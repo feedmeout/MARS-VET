@@ -79,6 +79,32 @@ const state = (page) => page.evaluate(() => ({
     submitting: !!window.app._submitting,
 }));
 
+test('a full phone keeps the unsaved draft warning until a real save', async ({ page, context }) => {
+    await recorderWriting(page);
+    await context.setOffline(true);
+    await expect(page.locator('#writing-offline-state')).toBeVisible();
+    await page.evaluate(() => {
+        const set = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+            if (key === 'marsvet-responses') throw new DOMException('Full', 'QuotaExceededError');
+            return set.call(this, key, value);
+        };
+        window.freeSpace = () => { Storage.prototype.setItem = set; };
+    });
+    await fill(page);
+    const card = page.locator('#writing-offline-state');
+    await expect(card).toContainText('Free up some space', { timeout: 2000 });
+    await expect(card).not.toContainText('saved locally');
+    await expect(page.locator('#offline-indicator')).not.toContainText('will sync', { timeout: 1000 });
+    await context.setOffline(false);
+    await expect(page.locator('.reconnected-message')).toContainText('Save your draft again');
+    await context.setOffline(true);
+    await page.evaluate(() => window.freeSpace());
+    await fill(page);
+    await expect(card).toContainText('saved locally');
+    expect(await page.evaluate(() => !!localStorage.getItem('marsvet-responses'))).toBe(true);
+});
+
 test('Submit pressed and its review left open: the end closes it and captures the report', async ({ page }) => {
     await recorderWriting(page);
     await fill(page);

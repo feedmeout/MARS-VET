@@ -1230,6 +1230,8 @@
         'offline.banner':             { en: "You're offline. Changes will sync when connection is restored.",
                                           el: 'Είσαι εκτός σύνδεσης. Οι αλλαγές θα συγχρονιστούν όταν επανέλθει η σύνδεση.' },
         'offline.reconnected':        { en: 'Back online! Your work is being synced.',                     el: 'Επανασύνδεση! Η εργασία σου συγχρονίζεται.' },
+        'offline.unsaved':            { en: "You're offline. Keep the report open.",                       el: 'Είσαι εκτός σύνδεσης. Κράτησε ανοιχτή την αναφορά.' },
+        'offline.retrySave':          { en: 'Back online. Save your draft again.',                         el: 'Η σύνδεση επανήλθε. Αποθήκευσε ξανά το πρόχειρό σου.' },
         'update.available':           { en: 'A new version is available!',                                 el: 'Υπάρχει νέα έκδοση!' },
         'update.now':                 { en: 'Update Now',                                                  el: 'Ενημέρωση τώρα' },
         // The worker auto-activates, so by the time the prompt appears

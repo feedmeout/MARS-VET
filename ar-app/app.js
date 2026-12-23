@@ -15563,13 +15563,15 @@ class MARSVETApp {
             try { this._flushDraftPublish(); } catch (e) { /* non-fatal */ }
         }
 
-        if (silent) {
-            if (writeOk) {
-                this._flashAutosaveIndicator();
-            } else {
-                this._flashAutosaveIndicator('error');
-            }
-        } else if (writeOk) {
+        const failed = !writeOk;
+        const changed = failed !== Boolean(this._draftSaveFailed);
+        if (changed) {
+            this._draftSaveFailed = failed;
+            window.OfflineManager?.updateOfflineIndicator?.();
+        }
+        if (silent || changed) this._flashAutosaveIndicator(writeOk ? 'saved' : 'error');
+        if (silent) return;
+        if (writeOk) {
             mvToast(window.i18nT('app.draftSaved', 'Draft saved!'));
         } else {
             mvAlert(window.i18nT('app.draftSaveQuotaFull',
@@ -15677,13 +15679,6 @@ class MARSVETApp {
             // Leave the error visible for 4 s, then restore — that's
             // long enough to read but short enough that the next
             // successful save resets it.
-            this._autosaveFlashTimer = setTimeout(() => {
-                const live = document.getElementById('writing-autosave-indicator');
-                if (live) {
-                    live.textContent = this._autosaveDefaultText;
-                    live.style.color = '';
-                }
-            }, 4000);
             return;
         }
 
@@ -15717,7 +15712,8 @@ class MARSVETApp {
             labelEl.textContent = window.i18nT('writing.reportFmt', 'Report {current} of {total}')
                 .replace('{current}', current).replace('{total}', total);
         }
-        if (indicatorEl) indicatorEl.textContent = '✓ ' + window.i18nT('writing.autosaving', 'Auto-saving as you type');
+        if (this._draftSaveFailed) this._flashAutosaveIndicator('error');
+        else if (indicatorEl) indicatorEl.textContent = '✓ ' + window.i18nT('writing.autosaving', 'Auto-saving as you type');
     }
 
     // ========================================================================

@@ -110,8 +110,9 @@ const OfflineManager = {
                 // Re-resolve the copy on every show — the banner is created
                 // once at init, and the user may have flipped EN/EL since.
                 const label = indicator.querySelector(':scope > span:not(.offline-indicator-icon)');
-                if (label) label.textContent = this._statesT('offline.banner',
-                    "You're offline. Changes will sync when connection is restored.");
+                if (label) label.textContent = window.app?._draftSaveFailed
+                    ? this._statesT('offline.unsaved', "You're offline. Keep the report open.")
+                    : this._statesT('offline.banner', "You're offline. Changes will sync when connection is restored.");
                 indicator.classList.add('visible');
                 // navigator.onLine saying false is a CLAIM, not a fact — on
                 // Windows a VPN or virtual adapter, a sleep-resume, or a
@@ -148,6 +149,14 @@ const OfflineManager = {
                 host.style.cssText = 'margin: 16px auto 0;';
                 const content = writingScreen.querySelector('.writing-content') || writingScreen;
                 content.insertBefore(host, content.firstChild);
+            }
+            if (window.app?._draftSaveFailed) {
+                window.MarsStates.renderStateCard(host, 'offline', {
+                    title: this._statesT('writing.autosaveError', 'Could not save — storage full'),
+                    body: this._statesT('app.draftSaveQuotaFull',
+                        'Could not save your draft — your device storage may be full. Free up some space or copy your response somewhere safe.')
+                });
+                return;
             }
             window.MarsStates.renderStateCard(host, 'offline', {
                 eyebrow: this._statesT('state-offline.eyebrow', 'Offline · saved locally'),
@@ -310,9 +319,11 @@ const OfflineManager = {
         message.className = 'reconnected-message';
         message.setAttribute('role', 'status');
         message.setAttribute('aria-live', 'polite');
-        message.innerHTML = `
-            <span>${this._statesT('offline.reconnected', 'Back online! Your work is being synced.')}</span>
-        `;
+        const label = document.createElement('span');
+        label.textContent = window.app?._draftSaveFailed
+            ? this._statesT('offline.retrySave', 'Back online. Save your draft again.')
+            : this._statesT('offline.reconnected', 'Back online! Your work is being synced.');
+        message.appendChild(label);
         message.style.cssText = `
             position: fixed;
             bottom: 20px;
