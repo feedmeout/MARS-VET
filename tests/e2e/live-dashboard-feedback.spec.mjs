@@ -52,6 +52,34 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('the connection, clock, lesson controls and language switch fit at 320 px and 200% text', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    await page.locator('.dashboard-header [data-lang=el]').press('Enter');
+    const header = page.locator('.dashboard-header');
+    const fit = async () => {
+        await expect(header.locator('.status-text')).toBeInViewport({ ratio: 0.99 });
+        await expect(header.locator('#session-time')).toBeVisible();
+        await expect(header.locator('#session-code-value')).toBeVisible();
+        await expect.poll(() => header.evaluate(h => {
+            const rect = s => h.querySelector(s).getBoundingClientRect();
+            const back = rect('#back-link');
+            const lang = rect('.mv-lang-switch');
+            return h.scrollWidth <= h.clientWidth + 1 &&
+                (back.bottom <= lang.top || back.right <= lang.left || back.top >= lang.bottom) &&
+                rect('#export-btn').right <= innerWidth && lang.right <= innerWidth &&
+                h.getBoundingClientRect().bottom <= document.querySelector('main').getBoundingClientRect().top + 1;
+        })).toBe(true);
+    };
+    await fit();
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await fit();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await fit();
+    await header.locator('[data-lang=en]').press('Enter');
+    await fit();
+});
+
 test('desktop: the header names the class, a hint answers, Message all and End say what they did', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openDashboard(page);

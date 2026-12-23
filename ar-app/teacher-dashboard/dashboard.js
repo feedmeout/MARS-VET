@@ -185,6 +185,13 @@ const Dashboard = {
      * Initialize the dashboard
      */
     async init() {
+        // A fixed two-line header can cover the first teams at large text sizes.
+        if (typeof ResizeObserver === 'function') {
+            const header = document.querySelector('.dashboard-header');
+            if (header) new ResizeObserver(() => {
+                header.classList.toggle('wrapped', header.offsetHeight > parseFloat(getComputedStyle(header).minHeight));
+            }).observe(header);
+        }
 
         // Initialize Firebase
         if (window.IS_FIREBASE_CONFIGURED) {

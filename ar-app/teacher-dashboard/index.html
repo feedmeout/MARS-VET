@@ -97,16 +97,16 @@
         <div class="header-right">
             <!-- Class session code: the hub's MARS-XXXX classSessions code
                  students join with (one session model — see dashboard.js) -->
-            <div class="session-code-display" id="session-code-display" style="display: none;">
-                <span class="session-code-label" data-i18n="dash.code.label">Session Code:</span>
-                <span class="session-code" id="session-code-value">------</span>
-                <span class="session-status" id="session-status-badge" data-i18n="dash.status.active">Active</span>
-            </div>
-
-            <!-- Elapsed time of the live class session; em-dash when none -->
-            <div class="session-info">
-                <span id="session-time">—</span>
-                <span class="session-label" data-i18n="dash.time.label">Session Time</span>
+            <div class="session-overview">
+                <div class="session-code-display" id="session-code-display" style="display: none;">
+                    <span class="session-code-label" data-i18n="dash.code.label">Session Code:</span>
+                    <span class="session-code" id="session-code-value">------</span>
+                    <span class="session-status" id="session-status-badge" data-i18n="dash.status.active">Active</span>
+                </div>
+                <div class="session-info">
+                    <span id="session-time">—</span>
+                    <span class="session-label" data-i18n="dash.time.label">Session Time</span>
+                </div>
             </div>
 
             <!-- Session Control Buttons. Every one keeps its words on a phone
