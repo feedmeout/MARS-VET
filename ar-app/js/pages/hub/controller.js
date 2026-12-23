@@ -17476,6 +17476,7 @@
             const field = id => document.getElementById(id);
             storyDraftId = draft?.id || null;
             openedDraft = draft ? JSON.stringify(draft) : null;
+            publishedStory = null;
             selectedTemplate = draft?.templateId ? TEMPLATE_DEFINITIONS[draft.templateId] : null;
             if (selectedTemplate) {
                 applyTemplateToWizard(selectedTemplate);

@@ -662,3 +662,17 @@ test('removing the selected subject while writing cannot silently publish the st
     assert.equal(docs.size, 0);
     assert.match(alerts[0], /pick a subject/i);
 });
+
+test('reopening an older draft in the same tab cannot undo a published revision with the same title', async () => {
+    const { hub, field, scenes, prompts, docs } = wizard();
+    field('writing-type').value = 'first';
+    await hub.saveStoryDraft();
+    scenes[0].querySelector('.scene-narrative').value = 'The compressor stopped at noon.';
+    await hub.publishStory();
+    await field('story-draft-list').children[0].querySelector('button').click();
+    assert.equal(scenes[0].querySelector('.scene-narrative').value, '');
+    hub.mvConfirm = async message => { prompts.push(message); return false; };
+    await hub.publishStory();
+    assert.equal(prompts.length, 1);
+    assert.equal([...docs.values()][0].locations[0].content.scenario.en, 'The compressor stopped at noon.');
+});
