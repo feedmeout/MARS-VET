@@ -212,6 +212,64 @@ test('Greek instructions and verdicts surround English report text', async ({ pa
     await expect(page.locator('.blank-expected [lang="en"]').first()).toHaveText('teamwork-required');
 });
 
+test('a language switch on the page keeps the ticks and turns the button, the banner and the sent mark', async ({ page }) => {
+    await openWriting(page);
+    const to = (lang) => page.locator(`#language-toggle-btn .mv-lang-opt[data-lang="${lang}"]`).click();
+    const submit = page.locator('#submit-btn');
+    // The answer page without a form, with its checklist.
+    await page.evaluate(() => window.app.switchScaffoldLevel('low'));
+    const ticks = page.locator('#checklist-items input[type="checkbox"]');
+    await ticks.nth(1).check();
+    await page.locator('#team-response').fill('The gauge reads six bar.');
+    await expect(submit).toHaveText('Submit Response');
+    await to('el');
+    await expect(submit).toHaveText('Στείλε την αναφορά');
+    await expect(ticks.nth(1)).toBeChecked();
+    await expect(ticks.nth(0)).not.toBeChecked();
+    await expect(page.locator('#team-response')).toHaveValue('The gauge reads six bar.');
+    // An open review closes with the switch; Submit opens it in the new language.
+    const review = page.locator('.ms-submit-review');
+    await submit.click();
+    await expect(review).toBeVisible();
+    await to('en');
+    await expect(review).toHaveCount(0);
+    await expect(submit).toHaveText('Submit Response');
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await expect(review.locator('.eyebrow')).toHaveText('Review before sending');
+    // Sent: the page stays locked, whatever the language.
+    await review.locator('[data-ms-submit]').click();
+    await expect(submit).toHaveText('✓ Submitted');
+    await to('el');
+    await expect(submit).toHaveText('✓ Στάλθηκε');
+    await expect(submit).toBeDisabled();
+    await expect(page.locator('#team-response')).toHaveJSProperty('readOnly', true);
+});
+
+test('a teammate scrolls through a long answer and is told in their language who writes', async ({ page }) => {
+    await openWriting(page);
+    await page.evaluate(() => {
+        const app = window.app;
+        app.switchScaffoldLevel('low');
+        app._isDesignatedWriter = () => false;
+        app._applyWritingRoleGate();
+        app._unsubscribeTeamDraft();   // the demo's Recorder would write over the lines
+        const box = document.getElementById('team-response');
+        box.value = Array.from({ length: 60 }, (_, i) => 'Line ' + (i + 1) + '.').join('\n');
+        box.scrollTop = 0;
+    });
+    const box = page.locator('#team-response');
+    await expect(page.locator('#writing-role-gate')).toContainText('is writing');
+    await box.scrollIntoViewIfNeeded();
+    await box.hover();
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => box.evaluate((el) => el.scrollTop)).toBeGreaterThan(50);
+    await expect(box).toHaveJSProperty('readOnly', true);
+    await page.locator('#language-toggle-btn .mv-lang-opt[data-lang="el"]').click();
+    await expect(page.locator('#writing-role-gate')).toContainText('γράφει');
+    await expect(page.locator('#submit-btn')).toHaveText('Συνέχεια');
+});
+
 test('at double text size a Greek review exposes the checklist and both actions', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openWriting(page, 'recorder', 'el');
@@ -305,7 +363,7 @@ test('empty blanks are asked about, the review names no role, and the result say
     await expect(review.locator('h3')).toHaveText('8 blanks are still empty. Send anyway?');
     await expect(review.locator('.eyebrow')).toHaveText('Review before sending');
     await expect(review).not.toContainText('Recorder');
-    await expect(review).toContainText('2 of 10 blanks filled');
+    await expect(review).toContainText('Blanks filled: 2 of 10');
     await expect(review).not.toContainText('/ 80 words');
     await review.getByRole('button', { name: 'Keep editing' }).click();
     await expect(review).toHaveCount(0);

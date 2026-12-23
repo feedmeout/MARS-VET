@@ -9615,6 +9615,7 @@ class MARSVETApp {
                 // the count beside Submit follows the language too.
                 this._applyWriteInEnglishNote();
                 this._updateFillCount();
+                this._retranslateWritingGate();
             } catch (e) { /* a failed re-render must never break the toggle */ }
         }
 
@@ -10882,6 +10883,7 @@ class MARSVETApp {
                 try { this._teamShareUnsub(); } catch (e) { /* no-op */ }
                 this._teamShareUnsub = null;
             }
+            this._pendingRemoteShares = null;
             const ref = this._teamShareDocRef();
             if (!ref) return;
             this._teamShareUnsub = ref.onSnapshot((snap) => {
@@ -10906,6 +10908,7 @@ class MARSVETApp {
         const ready = rn && typeof rn.applyRemoteShare === 'function' &&
             typeof rn.isActive === 'function' && rn.isActive();
         if (!ready) {
+            this._refreshShareButton();
             clearTimeout(this._remoteShareRetryTimer);
             if ((attempt || 0) < 10) {
                 this._remoteShareRetryTimer = setTimeout(
@@ -10958,9 +10961,11 @@ class MARSVETApp {
         const btn = document.getElementById('share-info-btn-' + this.currentLocationIndex);
         if (!btn || btn.disabled) return;
         const rn = window.RashomonNarrative;
-        if (!rn || !rn.isActive() || typeof rn.isPerspectiveShared !== 'function') return;
+        const live = !!rn && rn.isActive() && typeof rn.isPerspectiveShared === 'function';
         const roles = this._getEffectiveRoles() || [];
-        if (roles.length && roles.every((r) => rn.isPerspectiveShared(r))) {
+        // A class without an arm keeps the mark in the team's record alone.
+        const shared = (r) => (live ? rn.isPerspectiveShared(r) : !!(this._pendingRemoteShares || {})[r]);
+        if (roles.length && roles.every(shared)) {
             btn.textContent = window.i18nT('panel.sharedDone', '✓ Shared!');
             btn.style.background = '#1F7A4D';
             btn.style.borderColor = '#15613B';
@@ -12868,6 +12873,26 @@ class MARSVETApp {
         }
     }
 
+    /** Who writes, and the button beside it, in the language just chosen. */
+    _retranslateWritingGate() {
+        const btn = document.getElementById('submit-btn');
+        if (!btn || !document.getElementById('writing-screen')?.classList.contains('active')) return;
+        // An open review is in the other language: Submit opens it anew.
+        this._cancelSubmitReview?.();
+        // The writer's page stays as it is while the report is on its way:
+        // the gate would open the form and share it as a draft again.
+        const sent = btn.dataset.pending || btn.dataset.submitted;
+        if (!sent || !this._isDesignatedWriter()) {
+            document.getElementById('writing-seat-note')?.remove();
+            this._applyWritingRoleGate();
+        }
+        if (sent) {
+            btn.textContent = btn.dataset.submitted || this._pendingSubmissions?.has(this._teamDraftId())
+                ? window.i18nT('writing.submittedBtn', '✓ Submitted')
+                : window.i18nT('writing.sendingBtn', 'Sending…');
+        }
+    }
+
     // ── Live Recorder broadcast (real-time, read-only for other roles) ───────
     // The Recorder publishes their in-progress text to a deterministic
     // teamDrafts doc as they type (debounced, at most every few seconds —
@@ -13506,7 +13531,12 @@ class MARSVETApp {
         // the real guard, and transient unlock states (e.g. right after an
         // Undo) must not freeze the mirror.
         if (guidedVisible && ta && ta.value !== text) {
+            // Follow the writer to the last line, unless the teammate has
+            // scrolled back to read.
+            const top = ta.scrollTop;
+            const atEnd = ta.scrollHeight - top - ta.clientHeight < 8;
             ta.value = text;
+            ta.scrollTop = atEnd ? ta.scrollHeight : top;
             this.lastTextLength = ta.value.length;
             this._announceWatchUpdate('text');
             if (typeof this._updateFillCount === 'function') this._updateFillCount();
@@ -13549,12 +13579,14 @@ class MARSVETApp {
         const st = document.createElement('style');
         st.id = 'mv-writing-gate-style';
         st.textContent = [
-            // The form stays VISIBLE for every role — non-Recorders just can't
-            // interact with it (readOnly/disabled are set on the inputs too,
-            // so keyboard access is blocked as well as pointer access).
+            // The form stays VISIBLE for every role, and only the writer can
+            // change it (readOnly and _guardReadOnlyChecks). A finger still
+            // scrolls a long answer: without pointer events a phone showed
+            // the teammates its first lines and no more.
             '.writing-area.wa-readonly #structured-response input,',
             '.writing-area.wa-readonly #guided-freeform textarea,',
-            '.writing-area.wa-readonly #guided-freeform input { pointer-events:none; background:#F5F7F9 !important; color:#374151; }',
+            '.writing-area.wa-readonly #guided-freeform input { background:#F5F7F9 !important; color:#374151; }',
+            '.writing-area.wa-readonly input[type="checkbox"] { pointer-events:none; }',
             '.mv-live-preview { background:#F1F6F9; border:1px solid #BFD7E0; border-left:4px solid #11657D; border-radius:10px; padding:14px 16px; margin-bottom:14px; }',
             '.mv-live-preview h4 { margin:0 0 8px; font-size:0.9rem; color:#11657D; display:flex; align-items:center; gap:8px; font-weight:700; }',
             '.mv-live-preview .mv-live-dot { width:8px; height:8px; border-radius:50%; background:#1F7A4D; flex:none; animation:mvpulse 1.6s infinite; }',
@@ -14574,7 +14606,15 @@ class MARSVETApp {
             const template = this.currentScaffolding?.high?.template;
             const task = this.currentScenario?.locations?.[this.currentLocationIndex]?.writingTask;
             const checklistItems = !template && task?.instruction ? '' : this.extractChecklistFromTemplate(template);
-            document.getElementById('checklist-items').innerHTML = checklistItems;
+            const list = document.getElementById('checklist-items');
+            // The same list in another language keeps what the student ticked.
+            const ticked = opts.preserveWork
+                ? [...(list.querySelectorAll?.('input:checked') || [])].map((box) => box.dataset.index) : [];
+            list.innerHTML = checklistItems;
+            for (const i of ticked) {
+                const box = list.querySelector(`input[data-index="${i}"]`);
+                if (box) box.checked = true;
+            }
             // The fade's checklistEnabled (true at both levels in the study).
             const checklistBox = document.getElementById('writing-checklist');
             if (checklistBox) checklistBox.style.display = checklistItems && (!supports || supports.checklist) ? '' : 'none';
@@ -18837,6 +18877,9 @@ function MARSVET_bootApp() {
     function start() {
         if (started) return;
         started = true;
+        // A reload opens the first screen, not the one the browser remembers
+        // the position of: "Continue" was left above the top of the screen.
+        try { history.scrollRestoration = 'manual'; } catch (e) { /* the browser's own way */ }
         MARSVET_bootApp();
     }
     function onReady() { if (document.readyState !== 'loading') start(); }

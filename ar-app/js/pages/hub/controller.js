@@ -3973,7 +3973,7 @@
                     return list;
                 };
                 if (!remote && !creating) return save();
-                if ((creating || previousName) && list.some(c => c?.name?.toLowerCase() === entry.name.toLowerCase())) {
+                if ((creating || previousName) && list.some(c => c?.name !== previousName && mcSameClassName(c?.name, entry.name))) {
                     return { conflict: list, duplicate: true };
                 }
                 if (creating) {
@@ -4111,6 +4111,12 @@
         // unless the teacher had typed it into the name. Display only: the
         // name stays the class's key (condition pins, the session slot, track
         // inference), so nothing here renames a class.
+        // Two names that read alike in the class list are one name.
+        function mcSameClassName(a, b) {
+            const plain = (name) => String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+            return plain(a) !== '' && plain(a) === plain(b);
+        }
+
         function mcClassRecord(name) {
             try {
                 return (getClasses() || []).find(c => c && c.name === name) || null;
@@ -8308,21 +8314,15 @@
                 populateCardsScenarioDropdown();
                 if (window.StationCards) StationCards.relabel();
             }
-            if (!/^PAPER_/.test(arm)) {
-                if (typeof switchMaterialsTab === 'function') {
-                    switchMaterialsTab('qr-section', document.querySelector('.materials-sub-tab[data-on-click*="qr-section"]'));
-                }
-                const select = document.getElementById('station-cards-scenario');
-                if (select) {
-                    select.value = scenarioId || '';
-                    if (select.dataset) select.dataset.preset = scenarioId || '';
-                }
-                pmShowPreset('station-cards-preset-note', className);
-                showTop();
-                return;
-            }
+            const paper = /^PAPER_/.test(arm);
+            const section = paper ? 'cards-section' : 'qr-section';
             if (typeof switchMaterialsTab === 'function') {
-                switchMaterialsTab('cards-section', document.querySelector('.materials-sub-tab[data-on-click*="cards-section"]'));
+                switchMaterialsTab(section, document.querySelector(`.materials-sub-tab[data-on-click*="${section}"]`));
+            }
+            const cards = document.getElementById('station-cards-scenario');
+            if (cards) {
+                cards.value = scenarioId || '';
+                if (cards.dataset) cards.dataset.preset = scenarioId || '';
             }
             const list = document.getElementById('cards-scenario-select');
             if (list) {
@@ -8339,7 +8339,7 @@
             const mech = document.getElementById('print-mech-select');
             if (mech) mech.value = symmetric ? 'SYMMETRIC' : 'ASYMMETRIC';
             pmPrintChanged();
-            pmShowPreset('cards-preset-note', className);
+            pmShowPreset(paper ? 'cards-preset-note' : 'station-cards-preset-note', className);
             showTop();
         }
         window.mcOpenPrintForClass = mcOpenPrintForClass;
@@ -9786,7 +9786,7 @@
 
             const input = document.getElementById('mc-settings-rename-input');
             if (!input) return;
-            const newName = (input.value || '').trim();
+            const newName = (input.value || '').trim().replace(/\s+/g, ' ');
 
             if (!newName) {
                 mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.enterName', 'Please enter a name'), 'error');
@@ -9799,7 +9799,7 @@
 
             const classes = getClasses() || [];
             // Uniqueness check (same rule as mcV2SubmitCreateClass)
-            if (classes.some(c => c.name && c.name.toLowerCase() === newName.toLowerCase())) {
+            if (classes.some(c => c.name !== selected && mcSameClassName(c.name, newName))) {
                 mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.nameExists', 'A class with the same name already exists'), 'error');
                 return;
             }
@@ -11492,6 +11492,9 @@
                     return {
                         id: e.id,
                         who: e.participantId || hubT('hub.mc.grading.unknown', 'Unknown'),
+                        // Any teammate's phone may record the report; the
+                        // card names the student who sent it.
+                        sentBy: (e.data && e.data.recorderStudentId) || e.participantId || hubT('hub.mc.grading.unknown', 'Unknown'),
                         // Team identity for TEAM-LEVEL grading. The event only
                         // carries the submitter's pseudonym; the team lives on
                         // the session doc (la-module startSession). A missing or
@@ -11579,7 +11582,7 @@
                     g.subs.sort((a, b) => tsMs(b.timestamp) - tsMs(a.timestamp));
                     const canonical = g.subs[0] || {};          // latest report text
                     // Named for the class's own teacher outside a study.
-                    const contributors = [...new Set(g.subs.map(s => mcGradingStudentName(s.who, s.teamId, selected)).filter(Boolean))];
+                    const contributors = [...new Set(g.subs.map(s => mcGradingStudentName(s.sentBy, s.teamId, selected)).filter(Boolean))];
                     const eventIds = g.subs.map(s => s.id);
                     const awaitingGrade = g.subs.some(s => s.saving);
                     const allGraded = !awaitingGrade && g.subs.every(s => s.graded);
@@ -11788,8 +11791,8 @@
                 const _asked = (window.__mcGradingNamesAsked = window.__mcGradingNamesAsked || {});
                 const _pins = (typeof getConditionAssignments === 'function') ? (getConditionAssignments() || {}) : {};
                 const _unknown = hubT('hub.mc.grading.unknown', 'Unknown');
-                const _unnamed = enriched.filter(s => s && s.who && s.who !== _unknown
-                    && mcGradingStudentName(s.who, s.teamId, selected) === s.who);
+                const _unnamed = enriched.filter(s => s && s.sentBy && s.sentBy !== _unknown
+                    && mcGradingStudentName(s.sentBy, s.teamId, selected) === s.sentBy);
                 if (!_asked[selected] && !_pins[selected] && _unnamed.length) {
                     _asked[selected] = true;
                     const jobs = [];
@@ -11802,7 +11805,7 @@
                     if (jobs.length) {
                         Promise.all(jobs.map(j => Promise.resolve(j).catch(() => null))).then(() => {
                             const still = window.AppState ? AppState.getSelectedClassName() : null;
-                            const named = _unnamed.some(s => mcGradingStudentName(s.who, s.teamId, selected) !== s.who);
+                            const named = _unnamed.some(s => mcGradingStudentName(s.sentBy, s.teamId, selected) !== s.sentBy);
                             if (named && still === selected && mcActiveSubtab === 'grading' && !_stale()) mcLoadPendingSubmissions({ reuseReads: true });
                         });
                     }
@@ -12495,7 +12498,7 @@
         async function mcV2SubmitCreateClass() {
             const nameInput = document.getElementById('mc-v2-new-name');
             const weekSel = document.getElementById('mc-v2-new-week');
-            const name = ((nameInput && nameInput.value) || '').trim();
+            const name = ((nameInput && nameInput.value) || '').trim().replace(/\s+/g, ' ');
             const track = mcV2GetSelectedRadio('mc-v2-track') || null;
             // The condition choice is a research control: hidden in the
             // ordinary view, and then never sent.
@@ -12535,7 +12538,7 @@
             }
 
             const classes = getClasses() || [];
-            if (classes.some(c => c && c.name && c.name.toLowerCase() === name.toLowerCase())) {
+            if (classes.some(c => mcSameClassName(c?.name, name))) {
                 mcV2SetCreateClassError(hubT('hub.mc.create.errNameExists', 'A class with the same name already exists.'), nameInput);
                 if (nameInput) nameInput.focus();
                 return;
@@ -13570,7 +13573,7 @@
             const session = currentSession;
             const sessionId = session.sessionId;
 
-            if (!await mvConfirm(hubT('hub.mc.session.endConfirmMsg', 'Ending the session will prevent any further submissions.'), { title: hubT('hub.mc.session.endConfirmTitle', 'End the session?'), okText: hubT('hub.mc.session.endConfirmOk', 'End session'), cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true })) return;
+            if (!await mvConfirm(hubT('hub.mc.session.endConfirmMsg', 'Reports still open are handed in as they stand. After that the students can send nothing more.'), { title: hubT('hub.mc.session.endConfirmTitle', 'End the session?'), okText: hubT('hub.mc.session.endConfirmOk', 'End session'), cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true })) return;
 
             // The most damaging of the four, because it destroyed its own
             // handle. It cleared currentSession and localStorage whatever the
@@ -16283,7 +16286,8 @@
                 }
                 rememberEditRoles();
                 renderEditRoleChecks();
-                showEditDone('hub.ee.st.saved', 'Saved! Your classes outside the study will see your changes. Study classes keep the original scenario.', checkingOff.join(' '));
+                if (String(editing.id).startsWith('custom-')) showEditDone('hub.ee.st.savedOwn', 'Saved! Your classes will see your changes.', checkingOff.join(' '));
+                else showEditDone('hub.ee.st.saved', 'Saved! Your classes outside the study will see your changes. Study classes keep the original scenario.', checkingOff.join(' '));
             } catch (error) {
                 if (currentEditScenario !== editing) return;
                 editChanged = true;
@@ -17210,6 +17214,7 @@
                 </div>
             `;
             list.appendChild(div);
+            div.querySelector('.decision-location').value = num > 1 ? '2' : '1';
             if (window.HubI18n) HubI18n.apply();
         }
 
@@ -17644,7 +17649,7 @@
             }
             savedStoryState = state;
             renderStoryDrafts();
-            mvAlert(hubT('hub.ce.draftSaved', 'Draft saved! You can continue editing later.'));
+            mvAlert(hubT('hub.ce.draftSaved', 'Draft saved in this browser. You will find it again under “Create New Story”.'));
         }
 
         // Convert the wizard's story object into the MARS-VET scenario

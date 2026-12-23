@@ -43,6 +43,7 @@ function classes(run) {
         mcRenderClassList: noop, mcRenderDetailHeader: noop, currentSession: null,
         mcValidCefrLevel: () => true, getClasses: () => [{ name: 'New', specId: 'C01' }]
     };
+    scope.mcSameClassName = loadFn(hub, 'mcSameClassName', {});
     scope.saveClasses = loadFn(hub, 'saveClasses', scope);
     return { scope, writes, messages, remote };
 }
@@ -57,6 +58,13 @@ test('R2-MV-03: renaming an unstamped cloud class replaces its previous name', a
         document: { getElementById: () => ({ value: 'New' }) }
     })();
     assert.deepEqual(writes[0].classes.map(c => [c.name, c.specId]), [['New', 'C01'], ['Other', 'C02']]);
+});
+
+test('two class names that read alike are one name', () => {
+    const same = loadFn(hub, 'mcSameClassName', {});
+    assert.equal(same('Β Τουρισμού', 'Β  τουρισμού '), true);
+    assert.equal(same('Β Τουρισμού', 'Β2 Τουρισμού'), false);
+    assert.equal(same('', undefined), false);
 });
 
 test('MV-X-17: creating and deleting stop on refusal and continue on a late confirmation', async () => {
@@ -166,7 +174,7 @@ test('MV-X-16 AR and ordinary classes open the camera cards with the lesson sele
         loadFn(hub, 'mcOpenPrintForClass', {
             AppState, window: { AppState }, hubT: t, mcClassRecord: () => ({}), mcShownClassName: name => name, SESSION_STATES: { ENDED: 'ended' },
             currentSession: { className: 'K', scenarioId: 'story' }, getConditionAssignments: () => ({ K: { condition } }),
-            document, pmShowPreset: loadFn(hub, 'pmShowPreset', { document, hubT: t, mcShownClassName: name => name }), switchMaterialsTab: id => { section = id; }
+            document, pmShowPreset: loadFn(hub, 'pmShowPreset', { document, hubT: t, mcShownClassName: name => name }), switchMaterialsTab: id => { section = id; }, pmPrintChanged: noop
         })();
         assert.equal(section, 'qr-section');
         assert.equal(select.value, 'story');

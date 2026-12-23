@@ -74,7 +74,7 @@
                 'td.panel.vocabEngagement': 'Vocabulary Engagement',
                 'td.panel.profVocab': 'Professional Vocabulary (Real-time)',
                 'td.panel.writingSubmissions': 'Writing Submissions',
-                'td.panel.studentGrades': 'Team Grades (scale 1–20)',
+                'td.panel.studentGrades': 'Automatic Team Grades (scale 1–20)',
                 'td.grades.note': 'The app works out the grades from completion (40%), writing (35%) and engagement (25%). Writing reaches 100% at an average of 150 words per report. Engagement counts points opened, words looked up, information shared and votes, and reaches 100% at an average of 10 actions per student per scenario. You give your own grade in the Grading tab of the class; the download has both.',
                 // Scaffolding
                 'td.scaffold.desc': 'Distribution of student activity across the two scaffolding levels — weeks 1–3 are HIGH, weeks 4–6 are LOW.',
@@ -204,6 +204,7 @@
                 'td.modal.noContent': '(No content)',
                 'td.modal.viewSubmission': 'Submission',
                 'td.modal.teamGrade': 'Team grade:',
+                'td.modal.feedback': 'Feedback:',
                 'td.modal.gradeInHub': "Grades are entered in the Hub's Grading tab, once for the whole team.",
                 'td.modal.you': 'you',
                 'td.modal.gradedBy': 'Graded by',
@@ -306,7 +307,7 @@
                 'td.panel.vocabEngagement': 'Η χρήση του λεξιλογίου',
                 'td.panel.profVocab': 'Επαγγελματικό λεξιλόγιο (ζωντανά)',
                 'td.panel.writingSubmissions': 'Αναφορές που στάλθηκαν',
-                'td.panel.studentGrades': 'Βαθμοί των ομάδων (κλίμακα 1–20)',
+                'td.panel.studentGrades': 'Αυτόματοι βαθμοί των ομάδων (κλίμακα 1–20)',
                 'td.grades.note': 'Τους βαθμούς αυτούς τους υπολογίζει η εφαρμογή από την ολοκλήρωση (40%), το γράψιμο (35%) και τη συμμετοχή (25%). Το γράψιμο φτάνει το 100% με μέσο όρο 150 λέξεις ανά αναφορά. Η συμμετοχή μετρά τα σημεία που άνοιξαν οι μαθητές, τις λέξεις που πάτησαν, τις πληροφορίες που μοιράστηκαν και τις ψήφους τους, και φτάνει το 100% με μέσο όρο 10 ενέργειες ανά μαθητή και σενάριο. Τον δικό σας βαθμό τον βάζετε στην καρτέλα «Βαθμολόγηση» της τάξης· το αρχείο της εξαγωγής έχει και τους δύο.',
                 // Scaffolding
                 'td.scaffold.desc': 'Πόση από τη δουλειά των μαθητών έγινε με πλήρη βοήθεια στο γράψιμο (εβδομάδες 1–3) και πόση με λίγη βοήθεια (εβδομάδες 4–6).',
@@ -436,6 +437,7 @@
                 'td.modal.noContent': '(Χωρίς κείμενο)',
                 'td.modal.viewSubmission': 'Αναφορά',
                 'td.modal.teamGrade': 'Βαθμός ομάδας:',
+                'td.modal.feedback': 'Ανατροφοδότηση:',
                 'td.modal.gradeInHub': 'Οι βαθμοί μπαίνουν στην καρτέλα «Βαθμολόγηση» του κόμβου, μία φορά για όλη την ομάδα.',
                 'td.modal.you': 'εσάς',
                 'td.modal.gradedBy': 'Βαθμολόγηση από',
@@ -1028,6 +1030,8 @@
         }
 
         function refreshOnReturn() {
+            // A grade changed in the hub meanwhile.
+            reloadSubmissions();
             if (_realtimeLive || Date.now() - _lastRemoteAt < LA_RELOAD_MIN_MS) {
                 renderFromCache();
                 return;
@@ -2627,13 +2631,20 @@
             window.MARSVET_downloadDiscontinuityRegister({ files: [gradesFile], delayMs: 500 });
         }
 
+        /** The reports with the teacher's own grades, when they are on screen. */
+        function reloadSubmissions() {
+            if (document.getElementById('tab-grades')?.classList.contains('active')) loadSubmissions();
+        }
+
         function recalculateGrades() {
             loadData();
+            reloadSubmissions();
             mvAlert(tdT('td.alert.gradesRecalculated'));
         }
 
         function refreshData() {
             loadData();
+            reloadSubmissions();
         }
 
         // ==================== DEMO MODE ====================
@@ -3281,6 +3292,7 @@
                             (s.eventId && byId[s.eventId]) || null;
                         if (!dec) return;
                         if (dec.grade) s.teacherGrade = String(dec.grade);
+                        if (dec.feedback) s.teacherFeedback = String(dec.feedback);
                         const uid = dec.teacherUid;
                         if (uid && !names.has(uid)) {
                             names.set(uid, uid === myUid ? tdT('td.modal.you') :
@@ -3399,6 +3411,8 @@
                 document.getElementById('grade-team-grade-value').textContent = submission.teacherGrade;
                 document.getElementById('grade-team-grade-by').textContent =
                     submission.gradedBy ? `${tdT('td.modal.gradedBy')} ${submission.gradedBy}` : '';
+                document.getElementById('grade-team-grade-note').textContent =
+                    submission.teacherFeedback ? `${tdT('td.modal.feedback')} ${submission.teacherFeedback}` : '';
                 gradeBanner.style.display = '';
             } else {
                 gradeBanner.style.display = 'none';

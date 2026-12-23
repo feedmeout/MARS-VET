@@ -442,9 +442,9 @@
         'tour.s3.body':               { en: 'Three sizes — pick the most comfortable. It applies to the whole app.',
                                         el: 'Τρία μεγέθη — διάλεξε ό,τι σου ταιριάζει. Εφαρμόζεται σε όλη την εφαρμογή.' },
 
-        'tour.s4.title':              { en: 'Pick your subject and role',                                  el: 'Διάλεξε το μάθημα και τον ρόλο σου' },
-        'tour.s4.body':               { en: 'Your team has four roles — Navigator, Narrator, Recorder, Critic. Pick one. Your teacher will tell you the subject.',
-                                        el: 'Η ομάδα σου έχει τέσσερις ρόλους — Πλοηγός, Αφηγητής, Καταγραφέας, Κριτικός. Διάλεξε έναν. Ο/η εκπαιδευτικός θα σου πει το μάθημα.' },
+        'tour.s4.title':              { en: 'Pick your role',                                              el: 'Διάλεξε τον ρόλο σου' },
+        'tour.s4.body':               { en: 'Your team has four roles — Navigator, Narrator, Recorder, Critic. Each of you takes one. If the page asks for a subject too, your teacher will tell you which.',
+                                        el: 'Η ομάδα σου έχει τέσσερις ρόλους — Πλοηγός, Αφηγητής, Καταγραφέας, Κριτικός. Ο καθένας παίρνει έναν. Αν η σελίδα ζητήσει και μάθημα, ο/η εκπαιδευτικός θα σου πει ποιο.' },
 
         // Exit from the in-scenario (ar-screen) banner back to the list
         'ar.exitToScenarios':         { en: 'Scenarios',                                                   el: 'Σενάρια' },
@@ -481,8 +481,8 @@
         // Roster auto-placement replaced the old code-entry flow: the teacher
         // adds each student to a team and the app joins it automatically —
         // there is no team code for the student to type any more.
-        'tour.s5.body':               { en: 'Your teacher adds you to your team automatically. Once your subject and role are set, tap Start to begin. Tap Done to close the tour.',
-                                        el: 'Ο/Η εκπαιδευτικός σε βάζει αυτόματα στην ομάδα σου. Μόλις οριστούν το μάθημα και ο ρόλος σου, πάτα «Ξεκίνα». Πάτα «Τέλος» για να κλείσεις την ξενάγηση.' },
+        'tour.s5.body':               { en: 'Your teacher adds you to your team automatically. Once your role is set, tap Start to begin. Tap Done to close the tour.',
+                                        el: 'Ο/Η εκπαιδευτικός σε βάζει αυτόματα στην ομάδα σου. Μόλις οριστεί ο ρόλος σου, πάτα «Ξεκίνα». Πάτα «Τέλος» για να κλείσεις την ξενάγηση.' },
         // Guest (declined consent) variant — guests are never rostered, so
         // the "teacher adds you" promise above would be false for them.
         'tour.s5.body.guest':         { en: 'As a guest you need no team — pick a subject and a role, then tap Start to practise solo. Tap Done to close the tour.',

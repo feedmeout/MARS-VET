@@ -1247,7 +1247,7 @@
             <!-- Student Grades -->
             <div class="card">
                 <div class="card-header">
-                    <h3><span><span class="micon micon-chart-column" aria-hidden="true"></span></span> <span data-i18n="td.panel.studentGrades">Team Grades (scale 1–20)</span></h3>
+                    <h3><span><span class="micon micon-chart-column" aria-hidden="true"></span></span> <span data-i18n="td.panel.studentGrades">Automatic Team Grades (scale 1–20)</span></h3>
                     <div style="display: flex; gap: 8px;">
                         <button class="btn btn-outline btn-sm" data-on-click="recalculateGrades()"><span class="micon micon-rotate-cw" aria-hidden="true"></span> <span data-i18n="td.btn.recalculate">Recalculate</span></button>
                         <button class="btn btn-primary btn-sm" data-on-click="exportGrades()" data-i18n-title="td.btn.exportGrades.title" title="Download a CSV file with one line per team: the grade the app works out and, beside it, your own grade where you gave one. Not the same as the exports above."><span class="micon micon-download" aria-hidden="true"></span> <span data-i18n="td.btn.exportGrades">Export Grades</span></button>
@@ -1324,6 +1324,7 @@
                 <strong data-i18n="td.modal.teamGrade">Team grade:</strong>
                 <span id="grade-team-grade-value"></span>
                 <div id="grade-team-grade-by" style="color: var(--text-light); margin-top: 4px;"></div>
+                <div id="grade-team-grade-note" style="margin-top: 8px; white-space: pre-wrap; text-align: justify;"></div>
             </div>
 
             <!-- Student Writing -->
