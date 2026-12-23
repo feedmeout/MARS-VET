@@ -358,11 +358,8 @@
     color: var(--fg-3, var(--text-muted, #57626E));
     cursor: pointer;
     display: grid; place-items: center;
-    opacity: 0;
-    transition: opacity var(--dur-1, 120ms) ease, background var(--dur-1, 120ms) ease;
+    transition: background var(--dur-1, 120ms) ease;
 }
-.attn-card:hover .attn-dismiss,
-.attn-dismiss:focus-visible { opacity: 1; }
 .attn-dismiss:hover { background: var(--bg-inset, var(--chalk-200, #E5EAF0)); }
 
 

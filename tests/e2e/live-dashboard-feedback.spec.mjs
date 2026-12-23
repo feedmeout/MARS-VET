@@ -52,6 +52,19 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test.describe('a teacher using a touchscreen', () => {
+    test.use({ hasTouch: true, viewport: { width: 320, height: 640 } });
+    test('a single notice can be dismissed without first hovering a pointer', async ({ page }) => {
+        await openDashboard(page);
+        const dismiss = page.locator('#attn-panel .attn-dismiss').first();
+        await expect(dismiss).toBeVisible();
+        expect(await page.evaluate(() => matchMedia('(hover: none)').matches)).toBe(true);
+        await expect(dismiss).toHaveCSS('opacity', '1');
+        await dismiss.tap();
+        await expect(page.locator('#attn-panel .attn-card')).toHaveCount(0);
+    });
+});
+
 test('the priority filters and hint fit a 320 px phone with enlarged labels', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);
