@@ -206,6 +206,7 @@
                 a11yZoomIn: 'Zoom in',
                 a11yZoomOut: 'Zoom out',
                 a11yZoomReset: 'Reset zoom',
+                panLeft: 'Pan left', panRight: 'Pan right', panUp: 'Pan up', panDown: 'Pan down',
                 back: 'Back',
                 talk: 'Talk',
                 // The bar's More and the two rows of its menu.
@@ -288,6 +289,8 @@
                 a11yZoomIn: 'Μεγέθυνση',
                 a11yZoomOut: 'Σμίκρυνση',
                 a11yZoomReset: 'Επαναφορά ζουμ',
+                panLeft: 'Μετακίνηση αριστερά', panRight: 'Μετακίνηση δεξιά',
+                panUp: 'Μετακίνηση πάνω', panDown: 'Μετακίνηση κάτω',
                 back: 'Πίσω',
                 talk: 'Συνομιλία',
                 more: 'Περισσότερα',
@@ -440,6 +443,10 @@
             aria('zoom-in', t('a11yZoomIn'));
             aria('zoom-out', t('a11yZoomOut'));
             aria('zoom-reset', t('a11yZoomReset'));
+            document.querySelectorAll('[data-pan]').forEach(function (b) {
+                b.title = t('pan' + b.dataset.pan);
+                b.setAttribute('aria-label', b.title);
+            });
             // The zoom trio is glyph-only, so its `title` is a VISIBLE tooltip
             // and has to move with the label.
             ['zoom-in', 'zoom-out', 'zoom-reset'].forEach(function (id) {
@@ -1448,6 +1455,7 @@
             // stay in lockstep). The student then makes the call again.
             function changeVerdict() {
                 if (active == null) return;
+                var had = focusInCard();
                 delete verdicts[active];
                 // Back to step one: the observation is the judgement AND the
                 // finding, so re-opening it re-asks both.
@@ -1456,6 +1464,7 @@
                 if (isMarked(snap, active)) toggleHotspot(active);      // unmark
                 persistVerdicts(window.ARHotspots && window.ARHotspots.getObservationState());
                 render();
+                if (had) refocus('.fd-opt, .fd-word');
             }
 
             // Finding Builder — step two of the card. A clue's `note` drives an
@@ -1486,7 +1495,7 @@
                 els.build.setAttribute('aria-labelledby', 'fd-build-h');
                 var gl = document.createElement('div'); gl.className = 'fd-gloss';
                 if (judged) {
-                    var glb = document.createElement('b'); glb.textContent = task(note.term);
+                    var glb = document.createElement('b'); glb.lang = 'en'; glb.textContent = task(note.term);
                     gl.appendChild(glb); gl.appendChild(document.createTextNode(' — ' + pick(note.gloss)));
                 } else {
                     gl.appendChild(document.createTextNode(
@@ -1530,13 +1539,12 @@
                         var wo = (note.options || [])[wrongPick] || {};
                         var why = wo.why ? pick(wo.why) : '';
                         var h = document.createElement('div'); h.className = 'fd-bhint show'; h.id = 'fd-bhint';
-                        if (why) {
-                            h.textContent = '✗ ' + task(wo.word) + ' — ' + why;
-                        } else {
-                            h.textContent = (currentLang === 'el'
-                                ? '✗ «' + task(wo.word) + '» δεν ταιριάζει εδώ. Ψάξε τη λέξη που σημαίνει «' + pick(note.gloss) + '».'
-                                : '✗ “' + task(wo.word) + '” doesn’t fit here. Look for the word that means “' + pick(note.gloss) + '”.');
-                        }
+                        var word = document.createElement('span'); word.lang = 'en'; word.textContent = task(wo.word);
+                        h.textContent = why ? '✗ ' : (currentLang === 'el' ? '✗ «' : '✗ “');
+                        h.appendChild(word);
+                        h.appendChild(document.createTextNode(why ? ' — ' + why : (currentLang === 'el'
+                            ? '» δεν ταιριάζει εδώ. Ψάξε τη λέξη που σημαίνει «' + pick(note.gloss) + '».'
+                            : '” doesn’t fit here. Look for the word that means “' + pick(note.gloss) + '”.')));
                         els.build.appendChild(h);
                     }
                 } else {
@@ -1722,6 +1730,7 @@
                     row.className = 'fd-row ' + (text ? 'done' : 'pending') + (it.id === active && !text ? ' active' : '');
                     var rn = document.createElement('span'); rn.className = 'fd-rn'; rn.textContent = (n + 1) + '.';
                     var rt = document.createElement('span'); rt.className = 'fd-rtext'; rt.textContent = text || ' ';
+                    if (text && meta[it.id] && meta[it.id].note) rt.lang = 'en';
                     row.appendChild(rn); row.appendChild(rt); rows.appendChild(row);
                 });
                 els.reportNotes.appendChild(rows);
@@ -1784,8 +1793,10 @@
             function onGo() {
                 if (active == null) return;
                 if (!Object.prototype.hasOwnProperty.call(verdicts, active)) return;
+                var had = focusInCard();
                 var next = nextRequiredUnjudged(active);
                 if (next) focus(next); else toPicker();
+                if (had && next) refocus('.fd-opt, .fd-word');
                 // Camera view: open the next clue on the card too, so the
                 // zoom shows the clue the card asks about (and closes the
                 // last one when every clue is judged). A no-op elsewhere.
@@ -2315,7 +2326,10 @@
             var b = document.getElementById('more-btn');
             if (!m || !b) return;
             var band = document.getElementById('inspection-findings');
+            var zoom = document.getElementById('zoom-ctrl');
+            var scene = document.getElementById('scene-container');
             if (open) {
+                if (zoom && scene && !scene.classList.contains('cam-on')) m.appendChild(zoom);
                 m.style.left = Math.max(0, b.offsetLeft) + 'px';
                 m.hidden = false;
                 if (band) band.classList.add('has-menu');
@@ -2326,6 +2340,7 @@
                 var at = window.MV && MV.html.opener ? MV.html.opener() : document.activeElement;
                 var inside = !!(at && m.contains(at));
                 m.hidden = true;
+                if (zoom && scene && m.contains(zoom)) scene.appendChild(zoom);
                 if (band) band.classList.remove('has-menu');
                 b.setAttribute('aria-expanded', 'false');
                 if (inside && typeof b.focus === 'function') b.focus();
@@ -2776,9 +2791,9 @@
                         var card = document.createElement('div');
                         card.style.cssText = 'background: #EDF1F5; border-radius: 6px; padding: 12px; margin-bottom: 8px; border-left: 4px solid ' + color + '; cursor: pointer; transition: transform 0.15s;';
                         card.innerHTML =
-                            '<div style="display: flex; align-items: center; gap: 10px;">' +
+                            '<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">' +
                                 '<span style="font-size: 1.6em; flex-shrink: 0;">' + escC(avatar) + '</span>' +
-                                '<div style="flex: 1; min-width: 0; overflow-wrap: anywhere;">' +
+                                '<div style="flex: 1 1 4em; min-width: 0; overflow-wrap: anywhere;">' +
                                     '<div style="font-weight: 600; font-size: 0.95em; color: #121A24;">' + escC(name) + '</div>' +
                                     '<div style="font-size: 0.8em; color: #3E4A57;">' + escC(role) + '</div>' +
                                 '</div>' +
@@ -3107,6 +3122,7 @@
         (function () {
             placeDecidePage();
             window.addEventListener('resize', placeDecidePage);
+            window.addEventListener('scroll', placeDecidePage, { passive: true });
             window.addEventListener('orientationchange', placeDecidePage);
             try {
                 var head = document.querySelector('.ar-header');
@@ -3582,7 +3598,25 @@
             translateX = 0;
             translateY = 0;
             applyTransform();
+            syncZoomButtons();
         }
+
+        function panScene(dx, dy) {
+            translateX += dx / scale;
+            translateY += dy / scale;
+            clampTranslation();
+            applyTransform();
+        }
+
+        // Transformed clues can take keyboard focus beyond the clipped picture.
+        wrapperEl.addEventListener('focusin', function (e) {
+            if (scale <= 1 || !e.target.matches('.arov-hotspot, .scene-hotspot')) return;
+            var clue = e.target.getBoundingClientRect();
+            var x = clue.left + clue.width / 2, y = clue.top + clue.height / 2;
+            if (e.target.contains(document.elementFromPoint(x, y))) return;
+            var view = wrapperEl.parentNode.getBoundingClientRect();
+            panScene(view.left + view.width / 2 - x, view.top + view.height / 2 - y);
+        });
 
         function getTouchDist(t1, t2) {
             var dx = t1.clientX - t2.clientX;
@@ -3643,6 +3677,7 @@
                 var dist = getTouchDist(e.touches[0], e.touches[1]);
                 scale = pinchStartScale * (dist / pinchStartDist);
                 scale = Math.max(minScale, Math.min(maxScale, scale));
+                syncZoomButtons();
                 clampTranslation();
                 applyTransform();
                 showZoomLevel();
@@ -3683,8 +3718,13 @@
         function syncZoomButtons() {
             var zi = document.getElementById('zoom-in');
             var zo = document.getElementById('zoom-out');
+            var focused = document.activeElement;
             if (zi) zi.disabled = scale >= maxScale - 0.001;
             if (zo) zo.disabled = scale <= minScale + 0.001;
+            document.querySelectorAll('[data-pan]').forEach(function (b) { b.disabled = scale <= minScale; });
+            if (focused && focused.disabled && (focused === zi || focused === zo)) {
+                document.getElementById('zoom-reset').focus();
+            }
         }
         // Brighten the (normally dimmed) zoom controls for a moment whenever the
         // student is actually zooming, then let them fade back so they stay out
@@ -3711,9 +3751,18 @@
             var zr = document.getElementById('zoom-reset');
             if (zi) zi.addEventListener('click', function () { zoomBy(0.5); });
             if (zo) zo.addEventListener('click', function () { zoomBy(-0.5); });
-            if (zr) zr.addEventListener('click', function () { resetZoom(); showZoomLevel(); syncZoomButtons(); });
+            if (zr) zr.addEventListener('click', function () { resetZoom(); showZoomLevel(); });
+            document.querySelectorAll('[data-pan]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var d = b.dataset.pan;
+                    var x = d === 'Left' ? 1 : d === 'Right' ? -1 : 0;
+                    var y = d === 'Up' ? 1 : d === 'Down' ? -1 : 0;
+                    panScene(x * wrapperEl.offsetWidth / 3, y * wrapperEl.offsetHeight / 3);
+                });
+            });
             var sc = document.getElementById('scene-container');
             if (sc) sc.addEventListener('dblclick', function (e) {
+                if (e.target.closest('button')) return;
                 e.preventDefault();
                 if (scale > 1.01) { resetZoom(); }
                 else { scale = 2.2; clampTranslation(); applyTransform(); }

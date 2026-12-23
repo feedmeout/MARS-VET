@@ -186,7 +186,7 @@ test.describe('findings panel on an iPhone in Safari', () => {
         await expect(more).toHaveAttribute('aria-expanded', 'false');
         await more.click();
         await expect(more).toHaveAttribute('aria-expanded', 'true');
-        const rows = menu.locator('button');
+        const rows = menu.locator(':scope > button');
         await expect(rows).toHaveText(['Station Info', 'Characters']);
         await expect(rows.first()).toBeFocused();
         const at = await page.evaluate(() => {

@@ -336,6 +336,10 @@
     // ── DOM ─────────────────────────────────────────────────────────────────
     function build() {
         var root = el('div', 'arov-root'); S.root = root;
+        var logged = S.dom.logged = root.appendChild(el('span'));
+        logged.hidden = true;
+        logged.id = 'arov-logged';
+        logged.textContent = S.lang === 'el' ? 'Καταγράφηκε' : 'Logged';
         S.dom.spot = root.appendChild(el('div', 'arov-spot'));
         S.dom.wash = root.appendChild(el('div', 'arov-wash'));
 
@@ -750,7 +754,12 @@
             b.style.transform = 'translate(-50%,-50%) scale(' + Math.max(0, e) + ')';
             b.classList.toggle('is-active', !!active && active.id === f.id);
             b.classList.toggle('is-pinned', S.pinned === f.id);
-            b.classList.toggle('is-logged', !!S.logged[f.id]);
+            var logged = !!S.logged[f.id];
+            if (logged !== b.classList.contains('is-logged')) {
+                b.classList.toggle('is-logged', logged);
+                if (logged) b.setAttribute('aria-describedby', 'arov-logged');
+                else b.removeAttribute('aria-describedby');
+            }
             b.classList.toggle('is-beacon', beacon === f);
         });
 
@@ -2227,6 +2236,7 @@
         // built once with textContent; an already-active scene isn't rebuilt
         // on a language flip, so re-resolve from each tag's stored source).
         if (S.root) {
+            S.dom.logged.textContent = S.lang === 'el' ? 'Καταγράφηκε' : 'Logged';
             var tags = S.root.querySelectorAll('.arov-tag');
             for (var i = 0; i < tags.length; i++) {
                 var o = tags[i]._i18n;

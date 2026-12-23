@@ -103,7 +103,8 @@ test('resetZoom itself is unchanged', () => {
 
 test('the reset button still resets', () => {
     // The student needs a way back to fit; the row must not remove it.
-    assert.match(code(SRC), /zr\.addEventListener\('click', function \(\) \{ resetZoom\(\); showZoomLevel\(\); syncZoomButtons\(\); \}\)/);
+    assert.match(code(SRC), /zr\.addEventListener\('click', function \(\) \{ resetZoom\(\); showZoomLevel\(\); \}\)/);
+    assert.match(code(SRC), /function resetZoom\(\) \{[^}]*applyTransform\(\);\s*syncZoomButtons\(\);/);
 });
 
 test('the toggle keeps everything the earlier rows added', () => {

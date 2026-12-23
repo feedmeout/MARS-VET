@@ -635,6 +635,7 @@ class DecisionSystem {
         }
 
         this.currentDecision = decision;
+        this._answerNote = null;
         this.answerSelected = false;  // Reset for new decision
         this._suggestionSelection = null;  // advisory pick is per-decision
         this._remoteSuggestions = {};
@@ -749,6 +750,7 @@ class DecisionSystem {
             letterSpan.className = 'option-letter';
             letterSpan.textContent = letters[index];
             const textSpan = document.createElement('span');
+            textSpan.className = 'option-text';
             textSpan.textContent = this.getText(option.text);
             btn.appendChild(letterSpan);
             btn.appendChild(textSpan);
@@ -842,10 +844,12 @@ class DecisionSystem {
             btn.style.pointerEvents = 'none';
             btn.onclick = null;  // Remove onclick handler completely
             btn.classList.remove('selected');
+            btn.removeAttribute('aria-current');
             btn.style.opacity = '0.6';  // Dim unselected buttons
         });
         // Then mark the selected one
         buttonElement.classList.add('selected');
+        buttonElement.setAttribute('aria-current', 'true');
         buttonElement.style.opacity = '1';
 
         // ONE TEAM ANSWER. The team's record decides before this page shows
@@ -1150,7 +1154,7 @@ class DecisionSystem {
         document.head.appendChild(s);
     }
 
-    showFeedback(option) {
+    showFeedback(option, translateOnly = false) {
         // Defensively re-fetch feedbackElement if null (first-time initialization issue)
         if (!this.feedbackElement) {
             this.feedbackElement = document.getElementById('decision-feedback');
@@ -1191,6 +1195,7 @@ class DecisionSystem {
             }
         }
 
+        if (translateOnly) return;
         // Ensure the feedback panel becomes visible
         this.feedbackElement.style.display = 'block';
         this.feedbackElement.classList.add('active');
@@ -1206,7 +1211,12 @@ class DecisionSystem {
      */
     _revealContinue() {
         if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
-        this._bringIntoView(document.getElementById('decision-continue-btn'));
+        const next = document.getElementById('decision-continue-btn');
+        // Disabling the chosen answer can leave focus on the page.
+        if (next && next.offsetWidth && document.activeElement === document.body) {
+            next.focus({ preventScroll: true });
+        }
+        this._bringIntoView(next);
     }
 
     /**
@@ -1393,16 +1403,27 @@ class DecisionSystem {
 
     setLanguage(lang) {
         this.language = lang;
-        // A mid-decision EN/EL toggle repaints the OPEN decision (question,
-        // options, gate note, suggestion summary) in the new language — before
-        // the change, setLanguage only affected the next render.
-        if (this.currentDecision && !this.answerSelected) {
-            if (this.questionElement) {
-                this.questionElement.textContent = this.getText(this.currentDecision.question);
-            }
+        if (!this.currentDecision) return;
+        if (this.questionElement) {
+            this.questionElement.textContent = this.getText(this.currentDecision.question);
+        }
+        if (!this.answerSelected) {
             this.renderOptions(this.currentDecision.options);
             this._renderSuggestionSummary();
+            return;
         }
+        // Keep submitted options locked. A pending answer has no feedback yet.
+        if (!this.optionsElement) return;
+        this.optionsElement.querySelectorAll('.decision-option').forEach(btn => {
+            const option = this.currentDecision.options.find(o => String(o.id) === btn.dataset.optionId);
+            if (!option) return;
+            btn.querySelector('.option-text').textContent = this.getText(option.text);
+            if (btn.classList.contains('selected') && this.feedbackElement && this.feedbackElement.classList.contains('active')) {
+                this.showFeedback(option, true);
+            }
+        });
+        if (this._answerNote) this._finalizeGateNote(this._answerNote());
+        this._renderSuggestionBadges();
     }
 
     getText(obj) {
@@ -2417,18 +2438,21 @@ class DecisionSystem {
                 btn.style.pointerEvents = 'none';
                 btn.onclick = null;
                 btn.classList.remove('selected');
+                btn.removeAttribute('aria-current');
                 btn.style.opacity = '0.6';
                 if (btn.dataset && btn.dataset.optionId === String(option.id)) {
                     btn.classList.add('selected');
+                    btn.setAttribute('aria-current', 'true');
                     btn.style.opacity = '1';
                 }
             });
         }
 
         const submittedByRole = data.submittedByRole || 'recorder';
-        this._finalizeGateNote(submittedByRole === 'recorder'
+        this._answerNote = () => submittedByRole === 'recorder'
             ? this._t('decision.answeredByRecorder', 'Answered by your Recorder.', 'Απάντησε ο Καταγραφέας της ομάδας σου.')
-            : this._t('decision.answeredByTeam', 'Answered by your team.', 'Απάντησε η ομάδα σου.'));
+            : this._t('decision.answeredByTeam', 'Answered by your team.', 'Απάντησε η ομάδα σου.');
+        this._finalizeGateNote(this._answerNote());
 
         this.showFeedback(option);
         this._noteDemoRecorderConfirmed(data, option);
@@ -2473,10 +2497,11 @@ class DecisionSystem {
         if (!data || data.demoSimulated !== true || !option) return;
         if (typeof window === 'undefined' || window.MARSVET_DEMO_SIMULATED_TEAM !== true) return;
         if (this._suggestionSelection == null || String(this._suggestionSelection) !== String(option.id)) return;
-        this._finalizeGateNote(this._t('decision.demoRecorderConfirmed',
+        this._answerNote = () => this._t('decision.demoRecorderConfirmed',
             'Your Recorder (simulated in the demo) confirmed your suggestion: {opt}.',
             'Ο Καταγραφέας σου (εικονικός στη δοκιμή) επιβεβαίωσε την πρότασή σου: {opt}.')
-            .replace('{opt}', this._optionLetter(option.id)));
+            .replace('{opt}', this._optionLetter(option.id));
+        this._finalizeGateNote(this._answerNote());
     }
 
     // ==========================================
