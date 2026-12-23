@@ -4470,8 +4470,14 @@ const Dashboard = {
             box.innerHTML = '<div class="legend-item legend-empty">' + T('dash.map.noTeams', 'No teams yet') + '</div>';
             return;
         }
+        const trail = (g) => {
+            if (!this.showTrails || !g.locationHistory || g.locationHistory.length < 2) return '';
+            const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
+            const route = g.locationHistory.map(i => T('dash.map.station', `Station ${i + 1}`, { n: i + 1 }));
+            return '<br>' + this._escapeHtml(route.join(' → '));
+        };
         box.innerHTML = groups.map((g) => `
-            <div class="legend-item"><span class="legend-dot" style="background: ${g.color};" aria-hidden="true">${this._escapeHtml(this._teamMark(g.id))}</span> <span translate="no">${this._escapeHtml(g.id)}</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background: ${g.color};" aria-hidden="true">${this._escapeHtml(this._teamMark(g.id))}</span> <span><span translate="no">${this._escapeHtml(g.id)}</span>${trail(g)}</span></div>
         `).join('');
     },
 

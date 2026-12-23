@@ -52,6 +52,26 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('movement trails identify each team and its stations without relying on coloured dots', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    await page.evaluate(() => {
+        for (const id of ['Team B', 'Team C']) {
+            Dashboard.updateGroup({ ...Dashboard.groups[id].sessions[0], currentLocationIndex: 1 }, true);
+        }
+    });
+    const trails = page.locator('#show-trails');
+    const row = page.locator('.legend-item').filter({ hasText: 'Team B' });
+    await trails.press('Space');
+    await expect(page.locator('.group-trail-dot')).toHaveCount(2);
+    await expect(row).toContainText('Station 1 → Station 2');
+    await page.locator('.dashboard-header [data-lang=el]').press('Enter');
+    await expect(row).toContainText('Σταθμός 1 → Σταθμός 2');
+    await expect(page.locator('.legend-item').filter({ hasText: 'Team C' })).toContainText('Σταθμός 1 → Σταθμός 2');
+    await trails.press('Space');
+    await expect(row).not.toContainText('→');
+});
+
 test('the teacher can tell the stations apart in the live feed without hovering', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);
