@@ -52,6 +52,23 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('both columns of quick messages stay readable on an enlarged phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    for (const lang of ['el', 'en']) {
+        await page.locator(`.dashboard-header [data-lang=${lang}]`).press('Enter');
+        await page.locator('.group-card[data-group-id="Team A"]').press('Enter');
+        await page.locator('#quick-message-btn').press('Enter');
+        const dialog = page.locator('#group-message-modal');
+        await expect(dialog).toBeVisible();
+        await expect(dialog.locator('.quick-message-btn')).toHaveCount(4);
+        expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth &&
+            el.querySelector('.modal-close').getBoundingClientRect().width >= 24)).toBe(true);
+        await page.keyboard.press('Escape');
+    }
+});
+
 test('enlarged team names, support buttons and role status fit inside the team on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);
