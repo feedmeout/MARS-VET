@@ -34,16 +34,25 @@ function scripted({ docs = {}, failures = [], lesson = null, roleDoc = null, ses
         collection: (c) => ({ doc: (id) => refOf(c + '/' + id) }),
         runTransaction: async (fn) => {
             const fail = failures[n++];
-            if (fail) {
+            if (fail && !fail.lost) {
                 if (fail.land) Object.assign(docs, fail.land);
                 throw fail.error;
             }
-            const out = await fn({
-                get: async (r) => ({ exists: !!docs[r.path], data: () => docs[r.path] }),
-                set: (r, p) => writes.push([r.path, p]),
-            });
-            for (const [path, p] of writes.splice(0)) docs[path] = { ...(docs[path] || {}), ...p };
-            return out;
+            const run = async () => {
+                const out = await fn({
+                    get: async (r) => ({ exists: !!docs[r.path], data: () => docs[r.path] }),
+                    set: (r, p) => writes.push([r.path, p]),
+                });
+                for (const [path, p] of writes.splice(0)) docs[path] = { ...(docs[path] || {}), ...p };
+                return out;
+            };
+            const out = await run();
+            if (!fail) return out;
+            // Saved, but the reply never came: Firestore runs it again, or
+            // gives the error to the page.
+            if (fail.land) Object.assign(docs, fail.land);
+            if (fail.lost === 'again') return run();
+            throw fail.error;
         },
     };
     const seat = loadUmd(['ar-app/js/recorder-seat.js']).MARSVET_RecorderSeat;
@@ -125,6 +134,24 @@ test('the connection back after the other tab answered: the waiting answer finds
     const out = await r.d.claim({ id: 'opt_communication_breakdown' });
     assert.equal(out.taken, true);
     assert.equal(r.docs[DOC].optionId, 'opt_av_failure');
+});
+
+test('an answer that was saved but whose reply got lost is still this phone\'s own', async () => {
+    for (const lost of ['again', 'error']) {
+        const r = scripted({ lesson: 'active', failures: [{ lost, error: err('unavailable') }] });
+        assert.deepEqual(await r.d.claim({ id: 'opt_av_failure' }), { written: true });
+        assert.equal(r.docs[DOC].optionId, 'opt_av_failure');
+        // Also when the teacher locked the class right after it was saved.
+        const locked = scripted({ lesson: 'active', failures: [{ lost, error: err('unavailable'),
+            land: { 'classSessions/sess-1': { state: 'locked' } } }] });
+        assert.deepEqual(await locked.d.claim({ id: 'opt_av_failure' }), { written: true });
+    }
+});
+
+test('the same option from another tab, before anything was sent here, is still the other tab\'s', async () => {
+    const r = scripted({ failures: [{ error: err('unavailable'), land: { [DOC]: {
+        decisionId: 'dp_primary_failure', optionId: 'opt_av_failure', submittedByRole: 'recorder', updatedAt: 5 } } }] });
+    assert.equal((await r.d.claim({ id: 'opt_av_failure' })).taken, true);
 });
 
 test('the lesson locked or ended by the time the answer reaches the record: nothing is sent', async () => {
@@ -281,6 +308,17 @@ test('another lesson, or none running: the waiting answer is stale and dropped, 
         assert.deepEqual(r.claims, []);
         assert.equal(r.store.has('marsvet-pending-team-answer'), false);
     }
+});
+
+test('an answer the teacher added to the question waits until their story has come', async () => {
+    const r = resumer({ rec: { ...REC, optionId: 'opt_added' } });
+    await r.d.resume();
+    assert.deepEqual(r.claims, []);
+    assert.equal(r.store.has('marsvet-pending-team-answer'), true, 'the page starts with the ready story');
+    r.d.decisionPoints.dp_primary_failure.options.push({ id: 'opt_added' });
+    await r.d.resume();
+    assert.deepEqual(r.claims, [['opt_added', 'dp_primary_failure', 0]]);
+    assert.equal(r.store.has('marsvet-pending-team-answer'), false);
 });
 
 test('a page of another role or team waits it out: nothing sent, the answer kept for its own page', async () => {

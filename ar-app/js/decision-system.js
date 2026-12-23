@@ -903,6 +903,13 @@ class DecisionSystem {
                 this._finalizeGateNote(this._t('decision.notSentPausedMeanwhile',
                     "The class was paused while your answer was waiting, so it was not sent. Choose the team's answer again.",
                     'Το μάθημα σταμάτησε προσωρινά όσο η απάντησή σου περίμενε, οπότε δεν στάλθηκε. Διάλεξε ξανά την απάντηση της ομάδας.'));
+            } else if (claim.stopped === 'seat') {
+                // The options are suggestions now, under a line that names the sender.
+                const text = this._t('decision.notSentSeat',
+                    'Your answer was not sent: a teammate answers for the team now.',
+                    'Η απάντησή σου δεν στάλθηκε: για την ομάδα απαντά πλέον άλλο μέλος.');
+                if (document.getElementById('decision-gate-status')) this._setGateStatus(text);
+                else this._finalizeGateNote(text);
             }
             return;
         }
@@ -1587,7 +1594,7 @@ class DecisionSystem {
                 if (rec.teamId !== this.teamId || rec.scenarioId !== this.scenarioId || rec.role !== this.currentRole) continue;
                 const decision = this.decisionPoints && this.decisionPoints[rec.decisionId];
                 const option = decision && (decision.options || []).find((o) => o.id === rec.optionId);
-                if (!option) { this._clearPendingAnswer(rec); continue; }
+                if (!option) continue;   // one the teacher added: their story comes after the page's own start
                 const claim = await this._claimOfficialAnswer(option, {
                     decision, locationIndex: rec.locationIndex,
                     pausesSeen: (typeof rec.pausesSeen === 'number') ? rec.pausesSeen : undefined,
@@ -2173,9 +2180,18 @@ class DecisionSystem {
         const lesson = DecisionSystem._liveLessonRef(db);
         const claimRec = DecisionSystem._roleClaimRef(db);
         const myRole = this.currentRole || null;
+        // Sent, and the reply got lost: the next attempt finds this very
+        // answer in the record, and it is this phone's, not another's.
+        let sent = false;
+        const own = (d) => sent && !!d && d.optionId === payload.optionId
+            && d.submittedByRole === payload.submittedByRole && d.updatedAt === payload.updatedAt;
         const answerIn = (d) => (d && d.optionId && (!d.decisionId || d.decisionId === decisionId))
-            ? { taken: true, data: Object.assign({}, d, { decisionId }) } : null;
+            ? (own(d) ? { written: true } : { taken: true, data: Object.assign({}, d, { decisionId }) }) : null;
         const attempt = () => db.runTransaction(async (t) => {
+            if (sent) {
+                const mine = await t.get(ref);
+                if (mine && mine.exists && own(mine.data())) return { written: true };
+            }
             if (lesson) {
                 const ls = await t.get(lesson);
                 const ld = (ls && ls.exists) ? (ls.data() || {}) : {};
@@ -2205,6 +2221,7 @@ class DecisionSystem {
                 const holder = seats && seats.exists && seats.data().seats?.[payload.locationIndex]?.role;
                 if (holder && this._heldRoles().indexOf(holder) === -1) return { stopped: 'seat' };
             }
+            sent = true;
             t.set(ref, payload, { merge: true });
             return { written: true };
         });

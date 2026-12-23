@@ -155,6 +155,23 @@ test('a change of suggestion after Confirm cannot turn a split into unanimity', 
     assert.equal(verdict.isUnanimous, false);
 });
 
+test('an answer stopped because a teammate answers now says that it was not sent', async () => {
+    for (const [lang, said] of [['en', /not sent/], ['el', /δεν στάλθηκε/]]) {
+        const { ds, els, seat } = page({ role: 'recorder', lang });
+        const box = node('box');
+        els['decision-gate-styles'] = node('');
+        ds._discussHold = false;
+        box.insertBefore = (note) => { els[note.id] = note; note.children.forEach((c) => { if (c.id) els[c.id] = c; }); note.remove = () => { delete els[note.id]; }; };
+        ds.optionsElement = Object.assign(node('options'), { parentNode: box });
+        ds._styledConfirm = async () => true;
+        ds._claimOfficialAnswer = async () => { seat('critic'); return { stopped: 'seat' }; };
+        await ds.selectOption(OPTIONS[1], node('chosen'));
+        assert.equal(ds.answerSelected, false);
+        assert.match(els['decision-gate-note'].textContent, said);
+        assert.match(els['decision-gate-note'].textContent, lang === 'en' ? /Critic/ : /Κριτικ/, 'and who sends it');
+    }
+});
+
 test('a suggestion closes the card, says what was suggested and to whom, and leaves the decision open', () => {
     const p = page();
     p.ds.suggestOption(OPTIONS[0], null);

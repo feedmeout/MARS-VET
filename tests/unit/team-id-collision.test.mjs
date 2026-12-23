@@ -141,7 +141,7 @@ function loadFresh(opts = {}) {
     ctx.globalThis = ctx;
     vm.runInNewContext(pseudoCode, ctx);
     vm.runInNewContext(teamCode, ctx);
-    return { TeamManager: win.TeamManager, PseudonymisedIds: win.PseudonymisedIds, cloud, calls, store };
+    return { TeamManager: win.TeamManager, PseudonymisedIds: win.PseudonymisedIds, cloud, calls, store, win };
 }
 
 test('fresh device: hydrate then create — existing cloud teams are never overwritten', async () => {
@@ -260,4 +260,14 @@ test('PseudonymisedIds.bumpTeamCounterTo is monotonic', () => {
     PseudonymisedIds.bumpTeamCounterTo(3);        // must not lower it
     PseudonymisedIds.bumpTeamCounterTo('nope');   // garbage ignored
     assert.equal(PseudonymisedIds.mintTeamId('C01'), 'T006');
+});
+
+test('a new team whose reply got lost is saved once, under its first number', async () => {
+    const r = loadFresh();
+    const run = r.win.db.runTransaction;
+    r.win.db.runTransaction = async (f) => { await run(f); return run(f); };   // Firestore asks again
+    const made = r.TeamManager.createTeam({ classId: 'C01' });
+    assert.equal(await made.synced, true);
+    assert.deepEqual(r.cloud.map((t) => t.id), ['T001']);
+    assert.equal(r.TeamManager.getTeamByCode(made.code).id, 'T001');
 });
