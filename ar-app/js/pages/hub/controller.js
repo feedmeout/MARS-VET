@@ -17553,9 +17553,15 @@
             const story = collectStoryData(true);
             const templateId = document.getElementById('template-info-banner')?.dataset.templateId;
             const state = storyWizardState();
+            storyHeld = true;
+            const failed = () => mvAlert(hubT('hub.ce.draftFailed', 'Could not save this draft on this device. Keep the tab open, check the available storage and try again.'));
             let expected = openedDraft;
             for (;;) {
-                const drafts = safeParseStored('storyDrafts', {});
+                let drafts;
+                try {
+                    drafts = JSON.parse(localStorage.getItem('storyDrafts') || '{}');
+                    if (!drafts || typeof drafts !== 'object' || Array.isArray(drafts)) return failed();
+                } catch (_) { return failed(); }
                 const previous = drafts[story.id];
                 if (previous && previous.ownerUid !== ownerUid) {
                     mvAlert(hubT('hub.ce.draftUnavailable', 'This draft is no longer available on this device.'));
@@ -17570,12 +17576,12 @@
                     continue;
                 }
                 drafts[story.id] = { ...story, ownerUid, templateId, savedAt: new Date().toISOString() };
-                localStorage.setItem('storyDrafts', JSON.stringify(drafts));
+                try { localStorage.setItem('storyDrafts', JSON.stringify(drafts)); }
+                catch (_) { return failed(); }
                 openedDraft = JSON.stringify(drafts[story.id]);
                 break;
             }
             savedStoryState = state;
-            storyHeld = true;
             renderStoryDrafts();
             mvAlert(hubT('hub.ce.draftSaved', 'Draft saved! You can continue editing later.'));
         }

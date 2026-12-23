@@ -950,6 +950,8 @@
                                      el: 'Αυτό το πρόχειρο δεν είναι πλέον διαθέσιμο σε αυτή τη συσκευή.' },
         'hub.ce.draftChanged':     { en: 'This draft changed in another tab. Replace the saved draft with your version?',
                                      el: 'Το πρόχειρο άλλαξε σε άλλη καρτέλα. Θέλετε να αντικαταστήσετε το αποθηκευμένο πρόχειρο με τη δική σας εκδοχή;' },
+        'hub.ce.draftFailed':      { en: 'Could not save this draft on this device. Keep the tab open, check the available storage and try again.',
+                                     el: 'Το πρόχειρο δεν αποθηκεύτηκε σε αυτή τη συσκευή. Κρατήστε την καρτέλα ανοιχτή, ελέγξτε τον διαθέσιμο χώρο και δοκιμάστε ξανά.' },
         'hub.ce.draftSaved':       { en: 'Draft saved! You can continue editing later.',                           el: 'Το πρόχειρο αποθηκεύτηκε! Μπορείτε να συνεχίσετε την επεξεργασία αργότερα.' },
         'hub.ce.drafts':           { en: 'Saved drafts',                                                           el: 'Αποθηκευμένα πρόχειρα' },
         'hub.ce.discardStory':     { en: 'Discard unsaved changes and start a new story?',                         el: 'Να απορριφθούν οι μη αποθηκευμένες αλλαγές και να ξεκινήσει μια νέα ιστορία;' },

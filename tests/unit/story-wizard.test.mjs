@@ -541,3 +541,32 @@ test('a stale draft save confirms only the changes the other tab had made when t
     assert.equal(savedTitle(), 'My revision');
     assert.equal(vm.runInContext('storyUnsaved()', other.hub), false);
 });
+
+test('a full device keeps the last draft and the new words in the form, with a way to retry', async () => {
+    const { hub, field, alerts, storage } = wizard();
+    await hub.saveStoryDraft();
+    const before = storage.get('storyDrafts');
+    const write = hub.localStorage.setItem;
+    hub.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+    field('story-title').value = 'My unsaved revision';
+    alerts.length = 0;
+    await hub.saveStoryDraft();
+    assert.match(alerts[0], /could not save.*tab open/i);
+    assert.equal(storage.get('storyDrafts'), before);
+    assert.equal(field('story-title').value, 'My unsaved revision');
+    assert.equal(vm.runInContext('storyUnsaved()', hub), true);
+    hub.localStorage.setItem = write;
+    await hub.saveStoryDraft();
+    assert.equal(vm.runInContext('storyUnsaved()', hub), false);
+    assert.equal(Object.values(JSON.parse(storage.get('storyDrafts')))[0].meta.title, 'My unsaved revision');
+});
+
+test('if the list cannot be read, saving a new draft cannot wipe the other drafts on this device', async () => {
+    const { hub, storage, alerts } = wizard();
+    const original = JSON.stringify({ first: { id: 'first', ownerUid: 'teacher', meta: { title: 'First' } } });
+    storage.set('storyDrafts', original);
+    hub.localStorage.getItem = () => { throw new Error('storage unavailable'); };
+    await hub.saveStoryDraft();
+    assert.equal(storage.get('storyDrafts'), original);
+    assert.match(alerts[0], /could not save.*tab open/i);
+});
