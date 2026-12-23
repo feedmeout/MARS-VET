@@ -50,7 +50,7 @@ test('answering anything takes the hand-over offer down', () => {
     const at = Q.indexOf("host.addEventListener('change'");
     assert.notEqual(at, -1, 'the answer listeners moved — re-point this test');
     const region = Q.slice(Math.max(0, at - 900), at + 300);
-    assert.match(region, /const onAnswer = \(\) => \{ hideDraftOffer\(\); stashAnswers\(\); saveDraft\(\); \};/,
+    assert.match(region, /const onAnswer = \(event\) => \{\s*hideDraftOffer\(\);\s*stashAnswers\(\);\s*saveDraft\(\);/,
         'the same saveDraft that destroys the offered draft must retire the offer');
     assert.match(region, /host\.addEventListener\('change', onAnswer\)/);
     assert.match(region, /host\.addEventListener\('input', onAnswer\)/);
