@@ -149,7 +149,7 @@
                     hint: { en: '38 is above the 35 limit — the inlet temperature ___ it.', el: 'Οι 38 είναι πάνω από το όριο των 35 — η είσοδος το ___.' },
                     options: [
                         { word: { en: 'surpasses', el: 'ξεπερνά' }, ok: true },
-                        { word: { en: 'meets', el: 'πιάνει' }, ok: false, why: { en: 'to meet a limit is to reach it exactly — but 38°C is above 35°C.', el: 'το «πιάνει» σημαίνει φτάνει ακριβώς το όριο — όμως οι 38°C είναι πάνω από τους 35°C.' } },
+                        { word: { en: 'meets', el: 'πιάνει' }, ok: false, why: { en: 'to meet the limit here means 35°C or less — 38°C is too high.', el: 'το «πιάνει» εδώ σημαίνει έως 35°C — όμως η ένδειξη είναι 38°C.' } },
                         { word: { en: 'respects', el: 'τηρεί' }, ok: false, why: { en: 'to respect a limit is to stay within it — but the inlet reads 38°C.', el: 'το «τηρεί» σημαίνει μένει εντός του ορίου — όμως η είσοδος δείχνει 38°C.' } }
                     ]
                 }

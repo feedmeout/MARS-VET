@@ -159,7 +159,7 @@
                     hint: { en: 'It regains 85% of the airflow — the option ___ it.', el: 'Κερδίζει πίσω το 85% της ροής — η επιλογή το ___.' },
                     options: [
                         { word: { en: 'recovers', el: 'ανακτά' }, ok: true },
-                        { word: { en: 'exceeds', el: 'ξεπερνά' }, ok: false, why: { en: 'to exceed means to go above full flow — but 85% is below it.', el: 'το «ξεπερνά» σημαίνει πάει πάνω από την πλήρη ροή — όμως το 85% είναι κάτω από αυτήν.' } },
+                        { word: { en: 'exceeds', el: 'ξεπερνά' }, ok: false, why: { en: 'to exceed means to go above — the flow is exactly 85%.', el: 'το «ξεπερνά» σημαίνει «είναι πάνω από» — η ροή είναι ακριβώς 85%.' } },
                         { word: { en: 'blocks', el: 'μπλοκάρει' }, ok: false, why: { en: 'to block is to stop the airflow — but the option restores 85% of it.', el: 'το «μπλοκάρει» σημαίνει σταματά τη ροή — όμως η επιλογή αποκαθιστά το 85% της.' } }
                     ]
                 }
