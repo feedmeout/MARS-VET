@@ -1368,6 +1368,22 @@ function readingCentre(f) {
     return { x: parseFloat(style.left) * 12, y: parseFloat(style.top) * 8 };
 }
 
+test('the freezer readings leave the alarm log, shelves and meltwater visible', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-02', 0);
+    const f = faultsById(p);
+    const temp = readingCentre(f.freezer_temp_critical);
+    const dry = readingCentre(f.dry_evaporator_coils);
+    const stock = readingCentre(f.thawed_inventory_damage);
+    const water = readingCentre(f.floor_water_evidence);
+    const log = readingCentre(f.alarm_timeline_placard);
+    assert.ok(temp.y - 46 > 230, 'below the display and the whole-card button');
+    assert.ok(dry.y + 38 < 142, 'above the evaporator');
+    assert.ok(stock.x > 770 && stock.y < 630, 'away from the pool');
+    assert.ok(water.y - 40 > 705 && water.y + 40 < 800);
+    assert.ok(log.x > 240 && log.y - 52 > 444, 'comparison fits below the log');
+});
+
 test('the hidden report button takes no space beside the condenser intake', async () => {
     const p = page({ role: 'critic' });
     await liveAt(p, 'hvac-refrigeration-01', 1);

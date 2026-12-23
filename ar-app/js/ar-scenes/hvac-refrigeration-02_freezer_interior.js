@@ -81,10 +81,8 @@
             // gauge so the whole zone reads as "hot / failed", not just a number.
             freezer_temp_critical: {
                 anim: 'thermal', anchor: { x: 790, y: 183 }, status: 'danger', order: 1,
-                // Ring left of the thermal halo: below it (y +92) a phone-scale ring grazed
-                // the alarm-panel keep-clear and the displaced ring landed on the fault's
-                // own '+8°C' readout chip at its beat (the iPhone-SE RING-TAG find).
-                mark: { r: 110, text: { en: '+8°C · TARGET −18°C', el: '+8°C · ΣΤΟΧΟΣ −18°C' }, dx: 56, dy: 132 }, ringOff: { x: -150, y: 0 },
+                mark: { r: 110, text: { en: '+8°C · TARGET −18°C', el: '+8°C · ΣΤΟΧΟΣ −18°C' }, dx: 56, dy: 132 }, ringOff: { x: 180, y: 0 },
+                dataAt: { x: 806, y: 286 },
                 reading: { en: '+8°C', el: '+8°C' },
                 observed: { en: '+8°C now', el: '+8°C τώρα' },
                 expected: { en: '−18°C target', el: 'στόχος −18°C' },
@@ -111,7 +109,8 @@
             // Dry evaporator coils (ceiling unit) — the decisive "no refrigerant flowed" clue.
             dry_evaporator_coils: {
                 anim: 'mark', anchor: { x: 310, y: 186 }, status: 'danger', order: 2,
-                mark: { w: 134, h: 44, text: { en: 'NO FROST', el: 'ΧΩΡΙΣ ΠΑΓΟ' }, dy: -96 }, ringOff: { x: 172, y: 0 },
+                mark: { w: 134, h: 44, text: { en: 'NO FROST', el: 'ΧΩΡΙΣ ΠΑΓΟ' }, dy: -96 }, ringOff: { x: 218, y: 0 },
+                dataAt: { x: 320, y: 100 },
                 reading: { en: 'NO FROST', el: 'ΧΩΡΙΣ ΠΑΓΟ' },
                 observed: { en: 'coil bone dry', el: 'στεγνός εξατμιστής' },
                 expected: { en: 'frosted in use', el: 'με πάγο σε λειτουργία' },
@@ -135,10 +134,10 @@
                     ]
                 }
             },
-            // Thawed inventory — reticle hugs the full shelving unit; ring above it.
+            // The number sits beside the tubs and the reticle takes in the full shelf.
             thawed_inventory_damage: {
                 anim: 'mark', anchor: { x: 560, y: 460 }, status: 'info', order: 3,
-                mark: { w: 186, h: 176 }, ringOff: { x: 0, y: -226 },
+                mark: { w: 186, h: 176 }, ringOff: { x: 229, y: -10 }, dataAt: { x: 900, y: 366 },
                 reading: { en: 'STOCK thawed', el: 'ΕΜΠΟΡΕΥΜΑ ξεπαγωμένο' },
                 observed: { en: 'product thawed', el: 'ξεπαγωμένο προϊόν' },
                 expected: { en: 'frozen solid', el: 'πλήρως κατεψυγμένο' },
@@ -164,8 +163,8 @@
             },
             // Standing meltwater on the floor — ring beside the puddle, clear of the shelving.
             floor_water_evidence: {
-                anim: 'mark', anchor: { x: 560, y: 652 }, status: 'info', order: 4,
-                mark: { w: 120, h: 54 }, ringOff: { x: -110, y: 0 },
+                anim: 'mark', anchor: { x: 560, y: 682 }, status: 'info', order: 4,
+                mark: { w: 230, h: 32 }, ringOff: { x: 276, y: -16 }, dataAt: { x: 559, y: 747 },
                 reading: { en: 'WATER on floor', el: 'ΝΕΡΟ στο δάπεδο' },
                 observed: { en: 'meltwater pooled', el: 'λιωμένος πάγος' },
                 expected: { en: 'dry floor', el: 'στεγνό δάπεδο' },
@@ -192,7 +191,8 @@
             // Alarm-timeline placard — the 5-hour silent gap.
             alarm_timeline_placard: {
                 anim: 'mark', anchor: { x: 180, y: 360 }, status: 'info', order: 5,
-                mark: { w: 104, h: 84, text: { en: 'GAP · 5 H', el: 'ΚΕΝΟ · 5 Ω.' }, dy: 104 }, ringOff: { x: 140, y: 0 },
+                mark: { w: 104, h: 84, text: { en: 'GAP · 5 H', el: 'ΚΕΝΟ · 5 Ω.' }, dy: 104 }, ringOff: { x: -88, y: -154 },
+                dataAt: { x: 258, y: 510 },
                 reading: { en: 'GAP · 5 h', el: 'ΚΕΝΟ · 5 ω.' },
                 observed: { en: '5 h with no alarm', el: '5 ώρες χωρίς συναγερμό' },
                 expected: { en: 'continuous logging', el: 'συνεχής καταγραφή' },

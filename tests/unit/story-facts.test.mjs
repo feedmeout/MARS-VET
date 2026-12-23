@@ -48,6 +48,38 @@ function ring(v) {
 
 const cooler = scene('hvac-refrigeration-01', 0);
 
+test('the freezer floor reaches the door and both ice-cream tubs bulge', () => {
+    const room = scene('hvac-refrigeration-02', 0);
+    const pool = room.depth.parts.find((part) => part.id === 'puddle').box;
+    for (const art of [read(room.targetImg), picture('hvac-refrigeration-02', 0)]) {
+        const door = /<rect id="freezer-door" x="(\d+)" y="(\d+)" width="\d+" height="(\d+)"/.exec(art);
+        assert.ok(door && Math.abs(+door[1] - pool.x - pool.w) < 70);
+        assert.equal(+door[2] + +door[3], room.depth.wall.y);
+        for (const colour of ['#e9dcc4', '#e7d3c0']) {
+            const tub = art.split('\n').find((line) => line.includes('<path') && line.includes('fill="' + colour + '"'));
+            assert.ok(tub, 'the tub has curved sides');
+            const [left, , l, , , , right, r] = tub.split('"')[1].match(/\d+/g).map(Number);
+            assert.ok(l < left && r > right, 'both sides bow out');
+        }
+    }
+});
+
+test('the freezer inventory number clears the thermometer and sits beside the tubs', () => {
+    const v = scene('hvac-refrigeration-02', 0).visuals;
+    const stock = ring(v.thawed_inventory_damage);
+    const temp = ring(v.freezer_temp_critical);
+    const coil = ring(v.dry_evaporator_coils);
+    const water = ring(v.floor_water_evidence);
+    assert.ok(Math.hypot(stock.x - temp.x, stock.y - temp.y) > 160, 'separate phone tap targets');
+    assert.ok(stock.x - 46 > 740 && stock.x + 46 < 840 && stock.y > 394 && stock.y < 500);
+    assert.ok(coil.x - 62 > 454 && temp.x - coil.x > 160);
+    const log = ring(v.alarm_timeline_placard);
+    assert.ok(log.x + 62 < 176 && log.y + 62 < 273, 'above the log and left of the coil');
+    assert.ok(water.x - 46 > 786 && Math.abs(water.y - 683) < 30, 'beside the water at the door');
+    const { anchor, mark } = v.floor_water_evidence;
+    assert.ok(anchor.y - mark.h > 630 && anchor.y + mark.h > 705, 'reticle surrounds the pool below the meat');
+});
+
 test('the condenser numbers point to the intake and the record clear of the compressor and dial', () => {
     const items = scene('hvac-refrigeration-01', 1).visuals;
     const inlet = ring(items.blocked_air_intake);
