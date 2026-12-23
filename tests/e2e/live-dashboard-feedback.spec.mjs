@@ -52,6 +52,21 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('opening a map dot shows its full station even when the map name is abbreviated', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await page.locator('.group-position[data-group-id="Team A"]').press('Enter');
+    const details = page.locator('.group-details-grid');
+    for (const lang of ['en', 'el']) {
+        await page.locator(`.dashboard-header [data-lang=${lang}]`).press('Enter');
+        const name = await page.locator('[data-marker="2"] .marker-label').textContent();
+        await expect(details).toContainText(name);
+        expect(await details.evaluate(el => el.scrollWidth <= el.clientWidth &&
+            [...el.children].every(row => row.scrollWidth <= row.clientWidth))).toBe(true);
+    }
+});
+
 test('all seven teams at one station can be reached on the map of a small phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);

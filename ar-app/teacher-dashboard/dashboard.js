@@ -2157,7 +2157,7 @@ const Dashboard = {
         container.innerHTML = `
             <div class="group-details-grid">
                 <div class="detail-item">
-                    <div class="detail-item-label">${T('dash.details.station', 'Station')}</div>
+                    <div class="detail-item-label" id="team-station-name">${T('dash.details.station', 'Station')}</div>
                     <div class="detail-item-value">${stationText}</div>
                 </div>
                 <div class="detail-item">
@@ -2176,6 +2176,7 @@ const Dashboard = {
             </div>
             ${reportsBlock}
         `;
+        this._showStationName(group);
         restore();
 
         if (groupId === this.selectedGroupId) {
@@ -4350,6 +4351,15 @@ const Dashboard = {
         }
         this._stationLabels = labels;
         container.innerHTML = html;
+        this._showStationName(this.groups && this.groups[this.selectedGroupId]);
+    },
+
+    // The full name remains available when the map shortens it.
+    _showStationName(group) {
+        const label = group && group.hasProgress && this._stationLabels && this._stationLabels[group.currentLocation];
+        if (!label) return;
+        const name = document.getElementById('team-station-name');
+        if (name) name.textContent = label;
     },
 
     /**
