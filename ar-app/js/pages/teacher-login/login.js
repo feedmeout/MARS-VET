@@ -192,13 +192,10 @@
                 if (!document.body) return;
                 const bar = document.createElement('div');
                 bar.setAttribute('role', 'alert');
-                // pointer-events:none — informational strip; as a fixed top
-                // overlay it would swallow every tap beneath it (on phone
-                // widths it covers the language toggle).
-                bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;'
+                // Keep the language switch visible below a multi-line notice.
+                bar.style.cssText = 'width:100%;max-width:420px;margin-bottom:12px;'
                     + 'background:#FCF6F5;border-bottom:1px solid #F3D2CE;color:#96201A;'
                     + 'padding:12px 16px;text-align:center;line-height:1.5;'
-                    + 'pointer-events:none;'
                     + 'font-family:system-ui,-apple-system,sans-serif;font-size:0.9rem;';
                 const strong = document.createElement('strong');
                 const span = document.createElement('span');
@@ -216,7 +213,8 @@
                 document.addEventListener('marsvet-language-changed', say);
                 bar.appendChild(strong);
                 bar.appendChild(span);
-                document.body.appendChild(bar);
+                document.body.style.flexDirection = 'column';
+                document.body.prepend(bar);
             } catch (e) { /* nothing further is possible here */ }
         }
 
