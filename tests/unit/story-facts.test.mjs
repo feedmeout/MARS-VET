@@ -181,6 +181,17 @@ test('the hotel drip lands inside the tray and the tool and door numbers leave t
     assert.ok(tools.anchor.x + tools.mark.dx > 360 && tools.anchor.y + tools.mark.dy > 704);
 });
 
+test('the valve number stays by the body and the restaurant instruments leave their scales and targets visible', () => {
+    const v = scene('hvac-refrigeration-05', 0).visuals;
+    const valve = ring(v.hvac05_tev_stuck_closed);
+    const dial = ring(v.hvac05_suction_pressure_low);
+    const panel = ring(v.hvac05_temp_climbing);
+    assert.ok(valve.x + 64 < 465 && valve.x > 340 && valve.y > 260 && valve.y < 365);
+    assert.ok(dial.x > 160 && dial.x < 275 && dial.y + 64 < 410);
+    assert.ok(valve.x - dial.x > 136);
+    assert.ok(panel.x > 790 && panel.x + 64 < 940 && panel.y > 185 && panel.y < 285);
+});
+
 test('the condenser numbers point to the intake and the record clear of the compressor and dial', () => {
     const items = scene('hvac-refrigeration-01', 1).visuals;
     const inlet = ring(items.blocked_air_intake);

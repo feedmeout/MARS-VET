@@ -109,10 +109,11 @@
 
         visuals: {
             // Seized thermostatic expansion valve at the evaporator inlet — the ROOT cause.
-            // Reticle hugs dome + body + ports; chip on the clear wall to its left.
+            // The reticle covers the dome, body and ports.
             hvac05_tev_stuck_closed: {
                 anim: 'mark', anchor: { x: 520, y: 308 }, status: 'beacon', order: 1, root: true,
-                mark: { w: 52, h: 66, text: { en: 'TEV SEIZED', el: 'TEV ΚΟΛΛΗΜΕΝΗ' }, dx: -130, dy: -10 }, ringOff: { x: -90, y: 197 },
+                mark: { w: 52, h: 66, text: { en: 'TEV SEIZED', el: 'TEV ΚΟΛΛΗΜΕΝΗ' }, dx: -81, dy: -212 }, ringOff: { x: -142, y: 0 },
+                dataAt: { x: 490, y: 148 },
                 reading: { en: 'TEV seized', el: 'TEV μπλοκαρισμένη' },
                 observed: { en: 'valve stuck shut', el: 'βαλβίδα κλειστή' },
                 expected: { en: 'valve modulating', el: 'βαλβίδα ρυθμίζει' },
@@ -139,9 +140,10 @@
             // Suction pressure 0.5 bar (normal 2-3) — readout as a badge UNDER the dial so
             // the needle and scale stay visible (not on the dial face).
             hvac05_suction_pressure_low: {
-                anim: 'gauge', anchor: { x: 244, y: 592 }, status: 'danger', order: 2,
-                readout: { from: 2.5, to: 0.5, unit: ' bar', decimals: 1, chip: 'NORMAL<br>2–3 bar' },
-                ringOff: { x: -18, y: -232 },
+                anim: 'gauge', anchor: { x: 226, y: 478 }, status: 'danger', order: 2,
+                readout: { from: 2.5, to: 0.5, unit: ' bar', decimals: 1, chip: { en: 'NORMAL<br>2–3 bar', el: 'ΦΥΣΙΟΛ.<br>2–3 bar' } },
+                ringOff: { x: -12, y: -151 },
+                dataAt: { x: 278, y: 738 },
                 reading: { en: '0.5 bar', el: '0.5 bar' },
                 observed: { en: '0.5 bar', el: '0.5 bar' },
                 expected: { en: '2–3 bar normal', el: 'φυσιολ. 2–3 bar' },
@@ -165,11 +167,12 @@
                     ]
                 }
             },
-            // Cooler temperature climbing to +5°C — readout in-situ on the dark panel display.
+            // Cooler temperature climbing to +5°C — readout above the dark panel display.
             hvac05_temp_climbing: {
                 anim: 'gauge', anchor: { x: 1040, y: 224 }, status: 'danger', order: 3,
-                readout: { from: 1, to: 5, unit: '°C', decimals: 1, chip: 'TARGET<br>0–4°C' },
-                ringOff: { x: -136, y: 0 },
+                readout: { from: 1, to: 5, unit: '°C', decimals: 1, chip: { en: 'TARGET<br>0–4°C', el: 'ΣΤΟΧΟΣ<br>0–4°C' } },
+                ringOff: { x: -190, y: -20 },
+                dataAt: { x: 865, y: 108 },
                 reading: { en: '+5°C', el: '+5°C' },
                 observed: { en: '+5°C, climbing', el: '+5°C, ανεβαίνει' },
                 expected: { en: '0–4°C target', el: 'στόχος 0–4°C' },
@@ -196,7 +199,8 @@
             // Substitute valve in the van toolkit — not an exact match (status note).
             hvac05_substitute_valve_van: {
                 anim: 'mark', anchor: { x: 1050, y: 620 }, status: 'info', order: 4,
-                mark: { w: 134, h: 84, text: { en: 'SUBSTITUTE · NOT EXACT', el: 'ΥΠΟΚΑΤ. · ΟΧΙ ΑΚΡΙΒΕΣ' }, dy: -104 }, ringOff: { x: -168, y: 40 },
+                mark: { w: 134, h: 84, text: { en: 'SUBSTITUTE · NOT EXACT', el: 'ΥΠΟΚΑΤ. · ΟΧΙ ΑΚΡΙΒΕΣ' }, dx: -209, dy: 119 }, ringOff: { x: -212, y: -14 },
+                dataAt: { x: 807, y: 742 },
                 reading: { en: 'SUBSTITUTE · not exact', el: 'ΥΠΟΚΑΤ. · όχι ακριβές' },
                 observed: { en: 'not an exact match', el: 'όχι ακριβές ταίριασμα' },
                 expected: { en: 'exact replacement', el: 'ακριβές ανταλλακτικό' },
@@ -223,7 +227,8 @@
             // Previous wrench taps on the old valve seat — the wall-pinned detail card.
             hvac05_previous_repair_marks: {
                 anim: 'mark', anchor: { x: 1050, y: 430 }, status: 'info', order: 5,
-                mark: { w: 136, h: 86, text: { en: 'PRIOR WRENCH DAMAGE', el: 'ΦΘΟΡΑ ΑΠΟ ΚΛΕΙΔΙ' }, dy: -104 }, ringOff: { x: -168, y: 40 },
+                mark: { w: 136, h: 86, text: { en: 'PRIOR WRENCH DAMAGE', el: 'ΦΘΟΡΑ ΑΠΟ ΚΛΕΙΔΙ' }, dx: -405, dy: 78 }, ringOff: { x: -215, y: -80 },
+                dataAt: { x: 655, y: 503 },
                 reading: { en: 'WRENCH marks', el: 'ΣΗΜΑΔΙΑ κλειδιού' },
                 observed: { en: 'wrench marks on body', el: 'ίχνη στο σώμα' },
                 expected: { en: 'clean body', el: 'σώμα καθαρό' },

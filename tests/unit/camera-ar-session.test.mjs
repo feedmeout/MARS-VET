@@ -1455,6 +1455,26 @@ test('the hotel room comparisons fit between the doors, directory, tray and tool
     assert.ok(tools.x > 460 && tools.x < 690 && tools.y < 680);
 });
 
+test('the restaurant references switch language and the comparisons leave both valve cards clear', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-05', 0);
+    const f = faultsById(p);
+    const dial = f.hvac05_suction_pressure_low;
+    const temp = f.hvac05_temp_climbing;
+    const chip = (item) => item.dom.gauge.querySelector('.chip').innerHTML;
+    assert.equal(chip(dial), 'NORMAL<br>2–3 bar');
+    assert.equal(chip(temp), 'TARGET<br>0–4°C');
+    p.win.AROverlay.setLang('el');
+    assert.equal(chip(dial), 'ΦΥΣΙΟΛ.<br>2–3 bar');
+    assert.equal(chip(temp), 'ΣΤΟΧΟΣ<br>0–4°C');
+    const spare = readingCentre(f.hvac05_substitute_valve_van);
+    const marks = readingCentre(f.hvac05_previous_repair_marks);
+    assert.ok(spare.x < 934 && spare.y > 702);
+    assert.ok(marks.x < 805 && marks.y > 432 && marks.y < 565);
+    assert.ok(readingCentre(dial).y > 710 && readingCentre(dial).y < 755);
+    assert.ok(readingCentre(temp).y + 60 < 180);
+});
+
 test('the hidden report button takes no space beside the condenser intake', async () => {
     const p = page({ role: 'critic' });
     await liveAt(p, 'hvac-refrigeration-01', 1);

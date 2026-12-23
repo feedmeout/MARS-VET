@@ -204,6 +204,22 @@ test('the magnifier reads the clue\'s own words, in either language, in two line
     assert.deepEqual(plain(loupeLines('just words')), ['just words', '']);
 });
 
+test('the suction gauge shows half a bar on paper and in the room, with no second reading in the picture', () => {
+    const room = SCENES.find((entry) => entry.visuals.hvac05_suction_pressure_low);
+    const sp = room.lively.visuals.hvac05_suction_pressure_low;
+    const { dialAngle, dialValue } = L._logic;
+    const value = room.visuals.hvac05_suction_pressure_low.readout.to;
+    assert.equal(value, 0.5);
+    assert.equal(dialValue(sp, 8, true), value);
+    const kit = read('ar-app/' + room.targetImg.replace('_target.svg', '.svg'));
+    const needle = /<line x1="0" y1="0" x2="(-?\d+)" y2="(-?[\d.]+)"\/>/.exec(kit);
+    assert.ok(needle);
+    const angle = 360 + Math.atan2(+needle[2], +needle[1]) * 180 / Math.PI;
+    assert.ok(Math.abs(angle - dialAngle(sp, value)) < 0.5);
+    const target = read('ar-app/' + room.targetImg);
+    assert.doesNotMatch(target, /<line x1="0" y1="0" x2="-?\d+" y2="-?[\d.]+"\/>/);
+});
+
 test('the dial: zero bottom left, 15 at the top, stopped at its pins; 22 bar points into the red zone', () => {
     const sp = CONDENSER.lively.visuals.elevated_high_pressure;
     const { dialAngle } = L._logic;
