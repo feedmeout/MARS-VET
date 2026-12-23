@@ -328,6 +328,10 @@ test('1. decide(): a written seat holds; else the Recorder while checked in with
     // Firestore Timestamps and {seconds, nanoseconds} read alike.
     assert.equal(S.decide({ firstAt: { seconds: 0, nanoseconds: 0 }, beats: { recorder: { toMillis: () => 0 } } }, 0, s(91)).why, 'silent');
     assert.equal(S.docId('T025', 'tourism-01'), 'T025__tourism-01');
+    assert.equal(S.docId('T025', 'tourism-01', 'session_2'), 'T025__tourism-01__session_2');
+    // The report names the same lesson, so the access rules find the seat.
+    assert.ok(readSource(resolve(repo, 'ar-app', 'js', 'session-lock.js'), 'utf8')
+        .includes('if (data.sessionId) doc.sessionId = data.sessionId;'));
     // Who would take it, and when.
     assert.equal(S.heirOf(['critic']), 'critic');
     assert.equal(S.heirOf(['navigator', 'narrator']), 'narrator');
