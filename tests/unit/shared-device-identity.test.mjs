@@ -17,7 +17,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource, loadFn } from './source.mjs';
+import { readSource, appSource, fn, loadFn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -268,6 +268,36 @@ test('guest entry reaches the app with consent declined after the sweep', async 
     await loadFn(login, 'continueAsGuest', { window: win, sessionStorage, auth: null })();
     assert.equal(destination, 'index.html');
     assert.match(readSource(resolve(repo, 'ar-app/student-login.html'), 'utf8'), /src="js\/guest-mode\.js"/);
+});
+
+test('switching accounts on teacher login clears every form and the verification note', async () => {
+    const page = readSource(resolve(repo, 'ar-app/teacher-login.html'), 'utf8');
+    const forms = [...page.matchAll(/<form\b[\s\S]*?<\/form>/g)].map(([form]) => {
+        const inputs = [...form.matchAll(/<input\b[^>]*id="([^"]+)"/g)]
+            .map(([, id]) => ({ id, value: 'sample input' }));
+        return { inputs, reset() { inputs.forEach(input => { input.value = ''; }); } };
+    });
+    const fields = forms.flatMap(form => form.inputs);
+    assert.ok(fields.some(input => input.id === 'login-email'));
+    assert.ok(fields.some(input => input.id === 'teacher-pin'));
+    const note = { textContent: 'teacher@example.invalid' };
+    const calls = [];
+    const ctx = {
+        auth: { async signOut() { calls.push('out'); } },
+        currentUser: { uid: 'teacher' },
+        _activationUnsub() { calls.push('stop'); },
+        document: {
+            querySelectorAll: selector => selector === 'form' ? forms : [],
+            getElementById: id => id === 'verify-text' ? note : null,
+        },
+        showScreen: id => calls.push(id),
+    };
+    await vm.runInNewContext(fn(page, 'handleLogout') + '\nhandleLogout()', ctx);
+    for (const input of fields) assert.equal(input.value, '', input.id);
+    assert.equal(note.textContent, '');
+    assert.equal(ctx.currentUser, null);
+    assert.equal(ctx._activationUnsub, null);
+    assert.deepEqual(calls, ['stop', 'out', 'login-screen']);
 });
 
 // A teacher hands over the device from the student login page. Only the

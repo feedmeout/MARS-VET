@@ -979,6 +979,10 @@
 
         // Logout
         async function handleLogout() {
+            if (_activationUnsub) { try { _activationUnsub(); } catch (_) {} _activationUnsub = null; }
+            document.querySelectorAll('form').forEach(form => form.reset());
+            const note = document.getElementById('verify-text');
+            if (note) note.textContent = '';
             if (auth) {
                 await auth.signOut();
             }
