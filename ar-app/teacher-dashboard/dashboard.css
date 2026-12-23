@@ -1650,11 +1650,17 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 /* from 1101 px the open demo's DEMO bar is fixed to the
    top (above), and a header that flows with the page (Greek, research mode)
    started under it: "Πίσω στην τάξη" sat behind ΔΟΚΙΜΗ and could not be
-   clicked. The flowing header starts below the bar. */
+   clicked. The flowing header starts below the bar. And in Greek the session
+   code gives way to its status badge, so the header keeps to one row at
+   1280 px (students join by their team, not by the code). */
 @media (min-width: 1101px) and (max-width: 1366px) {
     html[lang="el"] .dashboard-header,
     body.mv-research-mode .dashboard-header {
         margin-top: var(--mv-demo-bar-h, 0px);
+    }
+    html[lang="el"] .session-code-label,
+    html[lang="el"] .session-code {
+        display: none;
     }
 }
 

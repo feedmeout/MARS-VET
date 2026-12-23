@@ -266,6 +266,9 @@ test('a failed live session lookup shows how to recover without offering a secon
     await expect(status).toContainText('ανανεώστε τη σελίδα');
     await page.evaluate(() => Dashboard._initClassSession());
     await expect(status).toHaveText('Ενεργό');
+    // In Greek the code gives way to its badge up to 1366 px: one row at 1280 px.
+    expect(await page.locator('.dashboard-header').evaluate((h) => h.offsetHeight)).toBeLessThan(80);
+    await page.setViewportSize({ width: 1440, height: 900 });
     await expect(page.locator('#session-code-value')).toBeVisible();
     await expect(status).not.toHaveAttribute('title', /Firestore/);
 });
