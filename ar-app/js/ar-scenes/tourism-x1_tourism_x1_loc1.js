@@ -229,7 +229,7 @@
                     term: { en: 'transposed', el: 'αντιμετατέθηκαν' },
                     gloss: { en: 'swapped in position', el: 'άλλαξαν θέση μεταξύ τους' },
                     pre: { en: 'The room digits were ', el: 'Τα ψηφία του δωματίου ' },
-                    post: { en: ': docket 350 was charged to Room 305.', el: ': το δελτίο του 350 χρεώθηκε στο δωμάτιο 305.' },
+                    post: { en: ': Room 350\'s docket was charged to Room 305.', el: ': το δελτίο του 350 χρεώθηκε στο δωμάτιο 305.' },
                     hint: { en: 'Swapped in position — the digits were ___: 350 became 305.', el: 'Άλλαξαν θέση μεταξύ τους — τα ψηφία ___: το 350 έγινε 305.' },
                     options: [
                         { word: { en: 'transposed', el: 'αντιμετατέθηκαν' }, ok: true },

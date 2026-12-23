@@ -248,13 +248,13 @@
                 note: {
                     term: { en: 'exceeds', el: 'υπερβαίνει' },
                     gloss: { en: 'goes above the allowed limit', el: 'ξεπερνά το επιτρεπτό όριο' },
-                    pre: { en: 'The 235-guest gala plan ', el: 'Το πλάνο γκαλά 235 ατόμων ' },
+                    pre: { en: 'The gala plan for 235 people ', el: 'Το πλάνο γκαλά 235 ατόμων ' },
                     post: { en: ' the 180-person fire-safety limit by 55.', el: ' το όριο πυρασφάλειας των 180 ατόμων κατά 55.' },
                     hint: { en: '235 is 55 over the 180 limit — the plan ___ it.', el: 'Τα 235 είναι 55 πάνω από το όριο των 180 — το πλάνο το ___.' },
                     options: [
                         { word: { en: 'exceeds', el: 'υπερβαίνει' }, ok: true },
                         { word: { en: 'meets', el: 'πιάνει' }, ok: false, why: { en: 'meets means reaches a limit exactly — but 235 is 55 above the 180 limit.', el: 'το «πιάνει» σημαίνει φτάνει ακριβώς το όριο — όμως οι 235 είναι 55 πάνω από τους 180.' } },
-                        { word: { en: 'respects', el: 'τηρεί' }, ok: false, why: { en: 'respects means stays within the rule — but the plan has 55 guests too many.', el: 'το «τηρεί» σημαίνει μένει μέσα στον κανόνα — όμως το πλάνο έχει 55 άτομα παραπάνω.' } }
+                        { word: { en: 'respects', el: 'τηρεί' }, ok: false, why: { en: 'respects means stays within the rule — but the plan has 55 people too many.', el: 'το «τηρεί» σημαίνει μένει μέσα στον κανόνα — όμως το πλάνο έχει 55 άτομα παραπάνω.' } }
                     ]
                 }
             }

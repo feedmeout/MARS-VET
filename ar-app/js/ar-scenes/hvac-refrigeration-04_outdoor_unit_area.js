@@ -108,8 +108,8 @@
                 note: {
                     term: { en: 'commissioned', el: 'σε λειτουργία' },
                     gloss: { en: 'installed, tested and signed off — cleared to run', el: 'εγκατεστημένο, ελεγμένο και εγκεκριμένο — έτοιμο για λειτουργία' },
-                    pre: { en: 'ODU-1 is fully ', el: 'Η ODU-1 είναι πλήρως ' },
-                    post: { en: ' and ready for the pressure test.', el: ' και έτοιμη για δοκιμή πίεσης.' },
+                    pre: { en: 'ODU-1 can be ', el: 'Η ODU-1 θα είναι ' },
+                    post: { en: ' only after it passes the pressure test.', el: ' μόνο αφού περάσει τη δοκιμή πίεσης.' },
                     hint: { en: 'Which word means installed and signed off?', el: 'Ποια λέξη σημαίνει εγκατεστημένο κι εγκεκριμένο;' },
                     options: [
                         { word: { en: 'commissioned', el: 'σε λειτουργία' }, ok: true },

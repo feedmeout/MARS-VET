@@ -242,8 +242,8 @@ test('the stamp reads its clue\'s own tag in two lines, in either language, and 
     const { stampLines, stampSize } = L._logic;
     const sp = CONDENSER.lively.visuals.service_history_gap;
     const tag = CONDENSER.visuals.service_history_gap.mark.text;
-    assert.deepEqual(plain(stampLines(tag.en)), ['OVERDUE', '8 MO']);
-    assert.deepEqual(plain(stampLines(tag.el)), ['ΕΚΠΡΟΘΕΣΜΟ', '8 Μ.']);
+    assert.deepEqual(plain(stampLines(tag.en)), ['OVERDUE', '5 MO']);
+    assert.deepEqual(plain(stampLines(tag.el)), ['ΕΚΠΡΟΘΕΣΜΟ', '5 Μ.']);
     assert.deepEqual(plain(stampLines('CHECKED')), ['CHECKED'], 'one line when the tag has no separator');
     for (const lang of ['en', 'el']) {
         for (const [line, max] of stampLines(tag[lang]).map((l, i) => [l, i ? 13 : 22])) {

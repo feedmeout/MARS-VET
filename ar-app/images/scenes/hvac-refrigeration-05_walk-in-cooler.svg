@@ -347,8 +347,9 @@
       <path d="M2 -38 C 16 -54, 64 -52, 84 -40" fill="none" stroke="#b87333" stroke-width="2.5"/>
       <rect x="72" y="-46" width="30" height="13" fill="#c47840" stroke="#6a3a10" stroke-width="1.5" rx="5"/>
       <g stroke="#3a4048" stroke-width="2"><line x1="78" y1="-47" x2="78" y2="-32"/><line x1="96" y1="-47" x2="96" y2="-32"/></g>
-      <text x="0" y="3" font-family="sans-serif" font-size="10" fill="#2a2010" text-anchor="middle" font-weight="bold">TES-5</text>
-      <text x="0" y="46" font-family="sans-serif" font-size="9" fill="#ffcf3a" text-anchor="middle" font-weight="bold">4 kW</text>
+      <!-- both on the body: under the valve the status strip covered its size -->
+      <text x="0" y="-3" font-family="sans-serif" font-size="11" fill="#2a2010" text-anchor="middle" font-weight="bold">TES-5</text>
+      <text x="0" y="13" font-family="sans-serif" font-size="12" fill="#2a2010" text-anchor="middle" font-weight="bold">4 kW</text>
     </g>
     <rect x="20" y="128" width="220" height="20" fill="#d89020"/>
     <text x="130" y="143" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">NOT EXACT MATCH</text>

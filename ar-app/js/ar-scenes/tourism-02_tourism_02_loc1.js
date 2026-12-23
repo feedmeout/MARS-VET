@@ -178,15 +178,15 @@
                     ]
                 },
                 note: {
-                    term: { en: 'overran', el: 'ξεπέρασε' },
-                    gloss: { en: 'ran on past the scheduled time', el: 'ξεπέρασε τον προγραμματισμένο χρόνο' },
-                    pre: { en: 'The first coffee break ', el: 'Το πρώτο διάλειμμα καφέ ' },
-                    post: { en: ' its scheduled slot by 45 minutes.', el: ' το προγραμματισμένο διάστημα κατά 45 λεπτά.' },
-                    hint: { en: 'It ran on past its scheduled time — the break ___ by 45 minutes.', el: 'Ξεπέρασε τον προγραμματισμένο χρόνο — το διάλειμμα ___ κατά 45 λεπτά.' },
+                    term: { en: 'behind schedule', el: 'καθυστέρησε' },
+                    gloss: { en: 'later than planned', el: 'αργότερα από ό,τι είχε προγραμματιστεί' },
+                    pre: { en: 'The first coffee break was ', el: 'Το πρώτο διάλειμμα καφέ ' },
+                    post: { en: ' by 45 minutes.', el: ' κατά 45 λεπτά.' },
+                    hint: { en: 'It came later than planned — the break was ___ by 45 minutes.', el: 'Ήρθε αργότερα από ό,τι είχε προγραμματιστεί — το διάλειμμα ___ κατά 45 λεπτά.' },
                     options: [
-                        { word: { en: 'overran', el: 'ξεπέρασε' }, ok: true },
-                        { word: { en: 'shortened', el: 'συντομεύτηκε' }, ok: false, why: { en: 'shortened means made briefer — but the break ran 45 minutes longer than planned, not shorter.', el: 'το «συντομεύτηκε» σημαίνει έγινε πιο σύντομο — όμως το διάλειμμα κράτησε 45 λεπτά παραπάνω, όχι λιγότερο.' } },
-                        { word: { en: 'advanced', el: 'προωθήθηκε' }, ok: false, why: { en: 'advanced means moved earlier — but the break ran 45 minutes past its slot.', el: 'το «προωθήθηκε» σημαίνει μεταφέρθηκε νωρίτερα — όμως το διάλειμμα κράτησε 45 λεπτά πέρα από την ώρα του.' } }
+                        { word: { en: 'behind schedule', el: 'καθυστέρησε' }, ok: true },
+                        { word: { en: 'ahead of schedule', el: 'επισπεύστηκε' }, ok: false, why: { en: 'ahead of schedule means earlier than planned — but the coffee came 45 minutes late.', el: 'το «επισπεύστηκε» σημαίνει έγινε νωρίτερα από ό,τι είχε προγραμματιστεί — όμως ο καφές άργησε 45 λεπτά.' } },
+                        { word: { en: 'extended', el: 'παρατάθηκε' }, ok: false, why: { en: 'extended means made longer — but the coffee was due at 10:00 and came at 10:45.', el: 'το «παρατάθηκε» σημαίνει κράτησε περισσότερο — όμως ο καφές άργησε: ήρθε 10:45, όχι 10:00.' } }
                     ]
                 }
             },

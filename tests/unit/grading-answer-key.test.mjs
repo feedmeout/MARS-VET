@@ -275,14 +275,29 @@ test('R3: a stem is spelt out as the word the location uses', () => {
     assert.equal(AK.expectedText(spec, 'el', loc), 'dietary / allergy / approved / donation');
 });
 
-test('a name, a code or a motto keeps the capitals of the station\'s texts', () => {
-    const loc = { text: 'Ms Brennan has the route code MA-45. The motto: “Four voices, one story.” Heat was found. The heat rose.' };
-    const spec = { accept: { en: ['brennan', 'ma-45', 'four voices, one story', 'heat', 'xk-7'] } };
-    assert.equal(AK.expectedText(spec, 'en', loc), 'Brennan / MA-45 / Four voices, one story / heat / xk-7');
+test('a name or a code keeps the capitals of the station\'s texts', () => {
+    const loc = { text: 'Ms Brennan has the route code MA-45. Heat was found. The heat rose.', desk: 'Guest Relations desk: open' };
+    const spec = { accept: { en: ['brennan', 'ma-45', 'guest relations', 'heat', 'xk-7'] } };
+    assert.equal(AK.expectedText(spec, 'en', loc), 'Brennan / MA-45 / Guest Relations / heat / xk-7');
     // Without the texts, as the key writes them.
-    assert.equal(AK.expectedText(spec, 'en'), 'brennan / ma-45 / four voices, one story / heat / xk-7');
+    assert.equal(AK.expectedText(spec, 'en'), 'brennan / ma-45 / guest relations / heat / xk-7');
     // The matcher asks for no capitals, whatever the teacher reads.
     assert.equal(AK.gradeBlank(spec, 'ma-45'), 'correct');
+});
+
+test('an ordinary word gets no capital from the start of a line, a label, a quotation or a tick box, nor from stress', () => {
+    const loc = {
+        form: 'Briefing or start: ____\nFan speed: Reduced\n[ ] Normal  [ ] Reduced',
+        task: 'Note that NO ice is present.',
+        log: '• Poor window sealing\nTechnician\'s answer: \'Working fine\'\n│ Copper pipe, 1/4 inch'
+    };
+    const spec = { accept: { en: ['briefing', 'reduced', 'normal', 'poor', 'working fine', 'copper', 'no ice'] } };
+    assert.equal(AK.expectedText(spec, 'en', loc), 'briefing / reduced / normal / poor / working fine / copper / no ice');
+    // In the stories too: the fan of the first cooler runs "reduced".
+    const cooler = KEYED.find((k) => k.id === 'hvac-refrigeration-01' && k.li === 0);
+    const words = cooler.high.answers.map((a) => AK.expectedText(a, 'en', cooler.loc));
+    assert.ok(words.some((w) => /(^| \/ )reduced( \/ |$)/.test(w)), words.join(' | '));
+    assert.ok(!words.some((w) => /Reduced/.test(w)), words.join(' | '));
 });
 
 test('R3: a real word is never turned into a different word', () => {

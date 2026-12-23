@@ -80,10 +80,10 @@
   "navigator.scene": "Το αρχείο μου δείχνει τον κωδικό διαδρομής μας: MA-45.",
   "navigator.keyDetail": "Ο κωδικός διαδρομής μας είναι MA-45.",
   "navigator.job": "Πρόσεχε το ρολόι.",
-  "narrator.clue": ["Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Τέσσερις φωνές, μία ιστορία.»","Δεν δείχνει τον κωδικό του Πλοηγού."],
+  "narrator.clue": ["Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Four voices, one story.»","Δεν δείχνει τον κωδικό του Πλοηγού."],
   "narrator.timeframe": "10:05",
   "narrator.witness": "Εσύ, διαβάζοντας την πλακέτα.",
-  "narrator.scene": "Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Τέσσερις φωνές, μία ιστορία.»",
+  "narrator.scene": "Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Four voices, one story.»",
   "narrator.keyDetail": "Το σύνθημα αντιγράφεται ακριβώς.",
   "narrator.job": "Διάβασε δυνατά την έτοιμη αίτηση.",
   "recorder.clue": ["Κάρτα μορφοποίησης, 10:10:","Το αρχείο μου δείχνει ότι ο Κριτικός εγκρίνει πριν την υποβολή.","Δεν δείχνει τι απορρίπτεται."],
@@ -1399,7 +1399,7 @@
   "critic.timeframe": "16 May, 11:00",
   "critic.witness": "Accounts.",
   "critic.scene": "My record shows she paid for Room 350's €46 dinner.",
-  "critic.keyDetail": "Room 350's guest had checked out, so we refund her.",
+  "critic.keyDetail": "The €46 dinner was not hers, so we refund it.",
   "critic.job": "Check each apology."
  },
  "tourism-x1#1 en": {
@@ -1453,7 +1453,7 @@
   "critic.timeframe": "16 Μαΐου, 11:00",
   "critic.witness": "Λογιστήριο.",
   "critic.scene": "Το αρχείο μου δείχνει ότι πλήρωσε το δείπνο €46 του δωματίου 350.",
-  "critic.keyDetail": "Ο επισκέπτης του 350 είχε αναχωρήσει, οπότε της επιστρέφουμε τα χρήματα.",
+  "critic.keyDetail": "Το δείπνο €46 δεν ήταν δικό της, οπότε της επιστρέφουμε τα χρήματα.",
   "critic.job": "Έλεγξε κάθε συγγνώμη."
  },
  "tourism-x1#1 el": {

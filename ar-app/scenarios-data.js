@@ -1150,8 +1150,8 @@ const SCENARIOS_DATA = {
                     "navigator"
                   ],
                   "expectedDiagnosis": {
-                    "en": "Ticket number 4, with a printed note: 'Teams are served when four perspectives have been heard.'",
-                    "el": "Εισιτήριο νούμερο 4, με τυπωμένη σημείωση: «Οι ομάδες εξυπηρετούνται όταν έχουν ακουστεί τέσσερις οπτικές.»"
+                    "en": "Ticket number 4, with a printed note: 'four perspectives heard'.",
+                    "el": "Εισιτήριο νούμερο 4, με τυπωμένη σημείωση: «four perspectives heard» (ακούστηκαν τέσσερις οπτικές)."
                   },
                   "reportFieldKey": "queue_ticket",
                   "required": true,
@@ -1284,7 +1284,7 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows the Ministry motto: “Four voices, one story.”\nIt does not show the Navigator's code.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Τέσσερις φωνές, μία ιστορία.»\nΔεν δείχνει τον κωδικό του Πλοηγού."
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Four voices, one story.»\nΔεν δείχνει τον κωδικό του Πλοηγού."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: Formatting card, 10:10:\nMy record shows the Critic approves before we submit.\nIt does not show what gets rejected.",
@@ -1338,7 +1338,7 @@ const SCENARIOS_DATA = {
                   },
                   "scene": {
                     "en": "My record shows the Ministry motto: “Four voices, one story.”",
-                    "el": "Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Τέσσερις φωνές, μία ιστορία.»"
+                    "el": "Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Four voices, one story.»"
                   },
                   "keyDetail": {
                     "en": "The motto must be copied exactly.",
@@ -2589,8 +2589,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "info",
                   "roleVisibility": ["critic"],
                   "expectedDiagnosis": {
-                    "en": "Recommended service interval is 3 months; the unit is more than twice overdue.",
-                    "el": "Το συνιστώμενο διάστημα συντήρησης είναι 3 μήνες· η μονάδα έχει μείνει χωρίς συντήρηση για πάνω από το διπλάσιο αυτού του διαστήματος."
+                    "en": "The recommended service interval is 3 months, so the service is 5 months overdue.",
+                    "el": "Το συνιστώμενο διάστημα συντήρησης είναι 3 μήνες· άρα η συντήρηση έχει καθυστερήσει 5 μήνες."
                   },
                   "reportFieldKey": "maintenance_history",
                   "required": false,
@@ -3497,8 +3497,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "info",
                   "roleVisibility": ["navigator", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Alarm fired at 02:47 but setpoint was still normal at 21:45. The thermal-mass delay means the real failure began earlier in the evening.",
-                    "el": "Ο συναγερμός ενεργοποιήθηκε στις 02:47 αλλά στις 21:45 η θερμοκρασία ήταν ακόμη στον στόχο. Η καθυστέρηση λόγω θερμικής μάζας σημαίνει ότι η πραγματική βλάβη ξεκίνησε νωρίτερα το βράδυ."
+                    "en": "The alarm fired at 02:47, but the temperature was still normal at 21:45. A full freezer warms up slowly, so the real failure began well before the alarm.",
+                    "el": "Ο συναγερμός χτύπησε στις 02:47, αλλά στις 21:45 η θερμοκρασία ήταν ακόμη φυσιολογική. Ένας γεμάτος καταψύκτης ζεσταίνεται αργά, άρα η πραγματική βλάβη άρχισε πολύ πριν από τον συναγερμό."
                   },
                   "reportFieldKey": "alarm_gap_analysis",
                   "required": false,
@@ -4253,7 +4253,7 @@ const SCENARIOS_DATA = {
                   "answers": [
                     {"accept":{"en":["stopped","not running","off","silent","shut down","0 a","0a"],"el":["σταματημεν","εκτος λειτουργιας","σταματησ","σβηστ"]},"hint":{"en":"Check the compressor's running state in the machinery-room scene.","el":"Ελέγξτε την κατάσταση λειτουργίας του συμπιεστή στη σκηνή του μηχανοστασίου."}},
                     {"accept":{"en":["hot","warm","high","elevated"],"el":["ζεστ","καυτ","υψηλ","θερμ"]},"hint":{"en":"A stopped unit should be cool — what did the team notice about the compressor housing?","el":"Μια σταματημένη μονάδα θα έπρεπε να είναι κρύα — τι παρατήρησε η ομάδα για το σώμα του συμπιεστή;"}},
-                    {"accept":{"en":["low","critically low","insufficient","below","deplet"],"el":["χαμηλ","λιγο","ανεπαρκ","εξαντλ","κατω απο"]},"hint":{"en":"Read the oil sight glass again.","el":"Διαβάστε ξανά τον δείκτη στάθμης λαδιού."}},
+                    {"accept":{"en":["low","critically low","insufficient","below","depleted","depletion"],"el":["χαμηλ","λιγο","ανεπαρκ","εξαντλ","κατω απο"]},"hint":{"en":"Read the oil sight glass again.","el":"Διαβάστε ξανά τον δείκτη στάθμης λαδιού."}},
                     {"accept":{"en":["burnt","burned","melted","pitted","damaged","burn","charred","scorch","blacken"],"el":["καμεν","λιωμεν","κατεστραμμ","απανθρακωμ","καψαλισμ","μαυρισμ"]},"hint":{"en":"Look at the electrical contactor — what state are its contacts in?","el":"Κοιτάξτε το ρελέ ισχύος (contactor) — σε τι κατάσταση είναι οι επαφές του;"}},
                     {"accept":{"en":["overload","overcurrent"],"el":["υπερφορτωσ","υπερφορτισ","υπερενταση"]},"hint":{"en":"The control panel names error E07 — what protection tripped?","el":"Ο πίνακας ελέγχου ονομάζει το σφάλμα E07 — ποια προστασία ενεργοποιήθηκε;"}},
                     {"accept":{"en":["00:23","0:23","12:23"],"el":["00:23","0:23","12:23"]},"hint":{"en":"What time does the control panel show for the E07 error?","el":"Ποια ώρα δείχνει ο πίνακας ελέγχου για το σφάλμα E07;"}},
@@ -4407,8 +4407,8 @@ const SCENARIOS_DATA = {
                   "el": "Αστοχία στεγανοποίησης πόρτας: ζεστός αέρας μπορεί να μπήκε από χαλασμένη στεγανοποίηση."
                 },
                 "consequence": {
-                  "en": "Evidence contradicts this: the door seal appears intact and closes properly. Also, a door seal issue would not cause dry evaporator coils. This hypothesis will need revision.",
-                  "el": "Τα στοιχεία το αντικρούουν: η στεγανοποίηση πόρτας φαίνεται άθικτη και κλείνει σωστά. Επίσης, ένα πρόβλημα στεγανοποίησης δεν θα προκαλούσε ξηρά πηνία εξατμιστή. Αυτή η υπόθεση θα χρειαστεί αναθεώρηση."
+                  "en": "Evidence contradicts this: Kostas pressed the door seal, and the door closes properly. Also, a door seal issue would not cause dry evaporator coils. This hypothesis will need revision.",
+                  "el": "Τα στοιχεία το αντικρούουν: ο Κώστας πίεσε το λάστιχο της πόρτας και η πόρτα κλείνει σωστά. Επίσης, ένα πρόβλημα στεγανοποίησης δεν θα προκαλούσε ξηρά πηνία εξατμιστή. Αυτή η υπόθεση θα χρειαστεί αναθεώρηση."
                 },
                 "isOptimal": false
               }
@@ -4464,8 +4464,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_shared_responsibility",
                 "text": {
-                  "en": "Preventable, shared responsibility: neglect caused it. A failed emergency response and untrained guard worsened it.",
-                  "el": "Αποτρέψιμη, κοινή ευθύνη: την προκάλεσε η αμέλεια. Η αποτυχημένη απόκριση και ο ανεκπαίδευτος φύλακας επιδείνωσαν τη ζημιά."
+                  "en": "Preventable, shared responsibility: neglect caused it, and a three-hour wait for help increased the losses.",
+                  "el": "Αποτρέψιμη, κοινή ευθύνη: την προκάλεσε αμέλεια, και η τρίωρη αναμονή για βοήθεια αύξησε τη ζημιά."
                 },
                 "consequence": {
                   "en": "This balanced, evidence-based assessment acknowledges all factors and provides the insurance company with complete information to process the claim fairly.",
@@ -4492,8 +4492,8 @@ const SCENARIOS_DATA = {
             },
             "feedbackByOptionId": {
               "opt_fully_preventable": {
-                "en": "Adjuster Kostas breathes out. 'It is not wrong, but it is naked. If I hand the insurer a single-finger report pointing only at the owner, they will reject the claim and the owner's lawyer will tear us apart for ignoring the untrained guard and the dead emergency line. Accurate is not the same as complete.'",
-                "el": "Ο πραγματογνώμονας Κώστας αναστενάζει. 'Δεν είναι λάθος, αλλά είναι λειψό. Αν δώσω στην ασφαλιστική μια αναφορά που δείχνει με το δάχτυλο μόνο τον ιδιοκτήτη, θα απορρίψουν την απαίτηση και ο δικηγόρος του ιδιοκτήτη θα μας διαλύσει που αγνοήσαμε τον μη εκπαιδευμένο φύλακα και τη νεκρή γραμμή έκτακτης ανάγκης. Η ακρίβεια δεν είναι το ίδιο με την πληρότητα.'"
+                "en": "Adjuster Kostas breathes out. 'It is not wrong, but it is naked. If I hand the insurer a single-finger report pointing only at the owner, they will reject the claim and the owner's lawyer will tear us apart for ignoring the guard's call and the three hours without an answer. Accurate is not the same as complete.'",
+                "el": "Ο πραγματογνώμονας Κώστας αναστενάζει. 'Δεν είναι λάθος, αλλά είναι λειψό. Αν δώσω στην ασφαλιστική μια αναφορά που δείχνει με το δάχτυλο μόνο τον ιδιοκτήτη, θα απορρίψουν την απαίτηση και ο δικηγόρος του ιδιοκτήτη θα μας διαλύσει που αγνοήσαμε την κλήση του φύλακα και τις τρεις ώρες χωρίς απάντηση. Η ακρίβεια δεν είναι το ίδιο με την πληρότητα.'"
               },
               "opt_shared_responsibility": {
                 "en": "Adjuster Kostas taps the file approvingly. 'That is the professional line — root cause named, contributing factors named, no finger-pointing beyond what the evidence supports. An insurer can actually process this. That is the report I will sign.'",
@@ -4553,8 +4553,8 @@ const SCENARIOS_DATA = {
             },
             "type": "witness",
             "description": {
-              "en": "The CoolTech technician who installed the split AC unit six weeks ago. He believes he did the job correctly and followed all procedures. He is frustrated that the customer is blaming him when he thinks the real problem is how the customer uses the system.",
-              "el": "Ο τεχνικός της CoolTech που εγκατέστησε το split AC πριν από έξι εβδομάδες. Πιστεύει ότι έκανε τη δουλειά σωστά και ακολούθησε όλες τις διαδικασίες. Είναι απογοητευμένος που η πελάτισσα τον κατηγορεί, ενώ ο ίδιος πιστεύει ότι το πραγματικό πρόβλημα είναι ο τρόπος που εκείνη χρησιμοποιεί το σύστημα."
+              "en": "The CoolTech technician who installed the split AC unit on 15 March. He believes he did the job correctly and followed all procedures. He is frustrated that the customer is blaming him when he thinks the real problem is how the customer uses the system.",
+              "el": "Ο τεχνικός της CoolTech που εγκατέστησε το split AC στις 15 Μαρτίου. Πιστεύει ότι έκανε τη δουλειά σωστά και ακολούθησε όλες τις διαδικασίες. Είναι απογοητευμένος που η πελάτισσα τον κατηγορεί, ενώ ο ίδιος πιστεύει ότι το πραγματικό πρόβλημα είναι ο τρόπος που εκείνη χρησιμοποιεί το σύστημα."
             },
             "personality": {
               "en": "Technical, detail-oriented, defensive when challenged. Communicates in facts and measurements. Becomes frustrated when technical explanations are not understood.",
@@ -5851,8 +5851,8 @@ const SCENARIOS_DATA = {
                 "el": "Η διαμεσολαβήτρια Ειρήνη σηκώνει το στυλό της. 'Προσοχή — να το φορτώσεις μόνο στον Ανδρέα σημαίνει να αγνοήσεις τη γραπτή υπόσχεση του πωλητή για 'τέλειο' ταίριασμα. Αν η αναφορά σου κατονομάζει μόνο τον τεχνικό, θα τον επανεκπαιδεύσεις και θα πουλήσεις πάλι στον επόμενο πελάτη το ίδιο υπερμέγεθες όνειρο.'"
               },
               "sales_fault": {
-                "en": "Mediator Eirini makes a note. 'The salesperson's 'perfect' email is damning, yes — but the technician walked into that apartment, took the measurements, and stayed silent on the wall extension. One-sided blame here invites a harassment complaint from the sales side. Your evidence shows more than one failure.'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη κρατάει σημείωση. 'Το email του πωλητή με το 'τέλειο' είναι καταδικαστικό, ναι — αλλά ο τεχνικός μπήκε σε αυτό το διαμέρισμα, πήρε τις μετρήσεις και σιώπησε για την επέκταση του τοίχου. Μονόπλευρη κατηγορία εδώ ανοίγει παράπονο παρενόχλησης από την πλευρά των πωλήσεων. Τα στοιχεία σου δείχνουν περισσότερες από μία αστοχίες.'"
+                "en": "Mediator Eirini makes a note. 'The salesperson's 'perfect' email is damning, yes — but the technician walked into that apartment, took the measurements, and left the limitations checklist blank. One-sided blame here invites a formal complaint from the sales side. Your evidence shows more than one failure.'",
+                "el": "Η διαμεσολαβήτρια Ειρήνη κρατάει σημείωση. 'Το email του πωλητή με το 'τέλειο' είναι καταδικαστικό, ναι — αλλά ο τεχνικός μπήκε σε αυτό το διαμέρισμα, πήρε τις μετρήσεις και άφησε κενή τη λίστα περιορισμών. Αν κατηγορήσουμε μόνο τη μία πλευρά, οι πωλήσεις θα κάνουν επίσημη καταγγελία. Τα στοιχεία σου δείχνουν περισσότερες από μία αστοχίες.'"
               },
               "shared_responsibility": {
                 "en": "Mediator Eirini smiles faintly. 'That is the verdict the evidence supports — a process that let sales overpromise and technical under-communicate, with no one required to bridge them. Naming it as a system failure lets us fix something real instead of sacrificing a scapegoat.'",
@@ -5918,8 +5918,8 @@ const SCENARIOS_DATA = {
                 "el": "Η διαμεσολαβήτρια Ειρήνη γνέφει αποφασιστικά. 'Τώρα διορθώνουμε την πραγματική καταγγελία. Το μοιρασμένο κόστος αναγνωρίζει τη δική μας πλευρά του σφάλματος, και η τεχνική αναβάθμιση — επιπλέον ισχύς, ζωνοποίηση, ό,τι ζητά η αξιολόγηση — σημαίνει ότι το διαμέρισμά της επιτέλους ψύχεται. Αυτή είναι λύση που κρατάει και έναν χρόνο μετά.'"
               },
               "service_package": {
-                "en": "Mediator Eirini leans back. 'Free service calls are a nice gesture, but if the unit is genuinely undersized for that wall extension, no amount of tune-ups will make it cool the room. You are buying goodwill without curing the symptom Sofia actually feels every August.'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη ακουμπά πίσω. 'Οι δωρεάν επισκέψεις σέρβις είναι ωραία χειρονομία, αλλά αν η μονάδα είναι πραγματικά υπομεγέθης για την επέκταση του τοίχου, καμία συντήρηση δεν θα την κάνει να ψύχει τον χώρο. Αγοράζεις καλή θέληση χωρίς να θεραπεύεις το σύμπτωμα που η Σοφία νιώθει κάθε Αύγουστο.'"
+                "en": "Mediator Eirini leans back. 'Free service calls are a nice gesture, but while the wall extension blocks the unit's airflow, no amount of tune-ups will make it cool the room. You are buying goodwill without curing the symptom Sofia actually feels on every hot day.'",
+                "el": "Η διαμεσολαβήτρια Ειρήνη ακουμπά πίσω. 'Οι δωρεάν επισκέψεις σέρβις είναι ωραία χειρονομία, αλλά όσο η επέκταση του τοίχου εμποδίζει τον αέρα της μονάδας, καμία συντήρηση δεν θα την κάνει να ψύχει τον χώρο. Αγοράζεις καλή θέληση χωρίς να θεραπεύεις το σύμπτωμα που η Σοφία νιώθει κάθε ζεστή μέρα.'"
               }
             }
           },
@@ -6683,8 +6683,8 @@ const SCENARIOS_DATA = {
               "el": "Τρεις εξωτερικές μονάδες σε διαφορετικές καταστάσεις ολοκλήρωσης απαιτούν διαφορετικές ενέργειες - μία έτοιμη για δοκιμή πίεσης, μία μπλοκαρισμένη λόγω έλλειψης διακόπτη και μία που χρειάζεται συνέχεια σωληνώσεων με κρίσιμη προειδοποίηση για κλειστή καμπή"
             },
             "transitionHook": {
-              "en": "With the outdoor unit status documented, Katerina needs to report on the 18 indoor units she installed across floors 1-4. Her room-by-room details will be critical for the incoming technician.",
-              "el": "Με την κατάσταση των εξωτερικών μονάδων τεκμηριωμένη, η Κατερίνα πρέπει να αναφέρει για τις 18 εσωτερικές μονάδες που εγκατέστησε στους ορόφους 1-4. Οι λεπτομέρειες δωμάτιο-δωμάτιο θα είναι κρίσιμες για την τεχνικό που παραλαμβάνει."
+              "en": "With the outdoor unit status documented, Katerina needs to report on the 32 indoor units on floors 1-4. Her room-by-room details will be critical for the incoming technician.",
+              "el": "Με την κατάσταση των εξωτερικών μονάδων τεκμηριωμένη, η Κατερίνα πρέπει να γράψει αναφορά για τις 32 εσωτερικές μονάδες των ορόφων 1-4. Οι λεπτομέρειες δωμάτιο-δωμάτιο θα είναι κρίσιμες για την τεχνικό που παραλαμβάνει."
             }
           },
           {
@@ -7645,8 +7645,8 @@ const SCENARIOS_DATA = {
               "recorder"
             ],
                   "expectedDiagnosis": {
-                    "en": "TEV stuck closed with zero superheat. Previous wrench-tap fix likely damaged the valve seat — this failure was a predictable consequence of that earlier shortcut.",
-                    "el": "Η TEV κόλλησε κλειστή με μηδενική υπερθέρμανση. Η προηγούμενη «επισκευή» με κλειδί πιθανώς κατέστρεψε την έδρα της βαλβίδας — αυτή η βλάβη ήταν αναμενόμενη συνέπεια εκείνης της συντόμευσης."
+                    "en": "TEV stuck closed. Previous wrench-tap fix likely damaged the valve seat — this failure was a predictable consequence of that earlier shortcut.",
+                    "el": "Η TEV κόλλησε κλειστή. Η προηγούμενη «επισκευή» με κλειδί πιθανώς κατέστρεψε την έδρα της βαλβίδας — αυτή η βλάβη ήταν αναμενόμενη συνέπεια εκείνης της συντόμευσης."
                   },
                   "reportFieldKey": "tev_valve_condition",
                   "required": true,
@@ -9476,8 +9476,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "info",
                   "roleVisibility": ["recorder"],
                   "expectedDiagnosis": {
-                    "en": "Semi-parallel execution completes in 3.5 days at €400 fire watch — the only approach fitting both the 10-day window and the budget. Sequential (5 days) is too tight; full parallel has access conflicts.",
-                    "el": "Ημι-παράλληλη εκτέλεση ολοκληρώνεται σε 3,5 μέρες με 400€ για επιτήρηση πυρασφάλειας — η μόνη προσέγγιση που χωρά τόσο στο 10ήμερο παράθυρο όσο και στον προϋπολογισμό. Η διαδοχική (5 μέρες) είναι πολύ στενή· η πλήρως παράλληλη έχει συγκρούσεις πρόσβασης."
+                    "en": "Semi-parallel execution takes 3.5 days, with €400 for the fire watch — the only approach that fits both the 4-day limit and the budget. Sequential (5 days) is too long; full parallel has access conflicts.",
+                    "el": "Ημι-παράλληλη εκτέλεση ολοκληρώνεται σε 3,5 μέρες με 400€ για επιτήρηση πυρασφάλειας — η μόνη προσέγγιση που χωρά τόσο στο όριο των 4 ημερών όσο και στον προϋπολογισμό. Η διαδοχική (5 μέρες) ξεπερνά το όριο· η πλήρως παράλληλη έχει συγκρούσεις πρόσβασης."
                   },
                   "reportFieldKey": "schedule_feasibility",
                   "required": true,
@@ -9692,7 +9692,7 @@ const SCENARIOS_DATA = {
                 "term": "clearance requirement",
                 "cefr": "B2",
                 "definition": {"en": "Minimum distance required by code or safety standards", "el": "Ελάχιστη απόσταση που απαιτούν οι κανονισμοί ή τα πρότυπα ασφαλείας"},
-                "greekTranslation": "απαίτηση εκκαθάρισης"
+                "greekTranslation": "απαιτούμενη ελεύθερη απόσταση"
               },
               {
                 "term": "leak detection",
@@ -11803,8 +11803,8 @@ const SCENARIOS_DATA = {
             ],
             "correctAnswer": "opt2_repair_retest",
             "explanation": {
-              "en": "A failed pressure test is repaired and repeated. Topping up only hides the leak, and a vacuum puts no pressure on the joints, so a weak joint can pass under vacuum and fail when the system runs at high pressure.",
-              "el": "Μια αποτυχημένη δοκιμή πίεσης επισκευάζεται και επαναλαμβάνεται. Η συμπλήρωση αζώτου απλώς κρύβει τη διαρροή, και το κενό δεν ασκεί πίεση στις συνδέσεις, οπότε μια αδύναμη σύνδεση μπορεί να περάσει τη δοκιμή κενού και να αστοχήσει όταν το σύστημα λειτουργεί με υψηλή πίεση."
+              "en": "After a failed pressure test, the leaking joint is repaired and the test is repeated. Topping up only hides the leak. A weak joint can hold under vacuum and still leak when the system runs at high pressure.",
+              "el": "Μετά από αποτυχημένη δοκιμή πίεσης, η σύνδεση που έχει διαρροή επισκευάζεται και η δοκιμή επαναλαμβάνεται. Η συμπλήρωση αζώτου απλώς κρύβει τη διαρροή. Μια αδύναμη σύνδεση μπορεί να αντέξει στη δοκιμή κενού και να έχει διαρροή όταν το σύστημα λειτουργεί με υψηλή πίεση."
             },
             "feedbackByOptionId": {
               "opt1_top_up": {
@@ -12750,8 +12750,8 @@ const SCENARIOS_DATA = {
                     "navigator"
                   ],
                   "expectedDiagnosis": {
-                    "en": "Ticket number 4, with a printed note: 'Teams are served when four perspectives have been heard.'",
-                    "el": "Εισιτήριο νούμερο 4, με τυπωμένη σημείωση: «Οι ομάδες εξυπηρετούνται όταν έχουν ακουστεί τέσσερις οπτικές.»"
+                    "en": "Ticket number 4, with a printed note: 'four perspectives heard'.",
+                    "el": "Εισιτήριο νούμερο 4, με τυπωμένη σημείωση: «four perspectives heard» (ακούστηκαν τέσσερις οπτικές)."
                   },
                   "reportFieldKey": "queue_ticket",
                   "required": true,
@@ -12884,7 +12884,7 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows the Ministry motto: “Four voices, one story.”\nIt does not show the Navigator's code.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Τέσσερις φωνές, μία ιστορία.»\nΔεν δείχνει τον κωδικό του Πλοηγού."
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Four voices, one story.»\nΔεν δείχνει τον κωδικό του Πλοηγού."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: Formatting card, 10:10:\nMy record shows the Critic approves before we submit.\nIt does not show what gets rejected.",
@@ -12938,7 +12938,7 @@ const SCENARIOS_DATA = {
                   },
                   "scene": {
                     "en": "My record shows the Ministry motto: “Four voices, one story.”",
-                    "el": "Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Τέσσερις φωνές, μία ιστορία.»"
+                    "el": "Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Four voices, one story.»"
                   },
                   "keyDetail": {
                     "en": "The motto must be copied exactly.",
@@ -14020,8 +14020,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "info",
                   "roleVisibility": ["navigator", "recorder"],
                   "expectedDiagnosis": {
-                    "en": "Two sea-view rooms are visible on floor 5 but both are taken. Only 507 is marked VIP-ready, and it is blocked.",
-                    "el": "Στον 5ο όροφο φαίνονται δύο δωμάτια με θέα, αλλά είναι και τα δύο πιασμένα. Μόνο το 507 είναι σημειωμένο ως έτοιμο για VIP, και είναι δεσμευμένο."
+                    "en": "Floor 5 has two other sea-view rooms, 501 and 503, but both are taken. Only 507 matches the booking, and it is blocked for a tour group.",
+                    "el": "Ο 5ος όροφος έχει άλλα δύο δωμάτια με θέα, το 501 και το 503, αλλά είναι και τα δύο πιασμένα. Μόνο το 507 ταιριάζει στην κράτηση, και είναι δεσμευμένο για ένα γκρουπ."
                   },
                   "reportFieldKey": "sea_view_inventory",
                   "required": true,
@@ -15183,10 +15183,10 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["projector","coffee","heat","technology","wi-fi","wifi","food"],"el":["προβολε","καφ","ζεστ","τεχνολογ","wi-fi","φαγητ"]},"hint":{"en":"The complaint lists several failures — technology, food service, room climate.","el":"Το παράπονο απαριθμεί αρκετές αστοχίες — τεχνολογία, εστίαση, θερμοκρασία αίθουσας."}},
                     null,
                     {"accept":{"en":["contract","18,500","18.500","18500","booking","premium"],"el":["συμβολαι","18.500","18,500","18500","κρατησ"]},"hint":{"en":"Record 1: what the client was promised, at what price — check the booking record.","el":"Αρχείο 1: τι υποσχέθηκαν στον πελάτη και σε ποια τιμή — δείτε το αρχείο κράτησης."}},
-                    {"accept":{"en":["shift report","coffee","45","f&b","food","09:45","9:45"],"el":["βαρδι","καφ","45","εστιασ","09:45","9:45"]},"hint":{"en":"Record 2: what does the F&B shift report show about the morning service?","el":"Αρχείο 2: τι δείχνει η αναφορά βάρδιας εστίασης για το πρωινό σέρβις;"}},
+                    {"accept":{"en":["shift report","coffee","45","f&b","food","10:45","10.45"],"el":["βαρδι","καφ","45","εστιασ","10:45","10.45"]},"hint":{"en":"Record 2: what does the F&B shift report show about the morning service?","el":"Αρχείο 2: τι δείχνει η αναφορά βάρδιας εστίασης για το πρωινό σέρβις;"}},
                     {"accept":{"en":["equipment log","projector","09:15","9:15","feedback","2.1","28"],"el":["εξοπλισμ","προβολε","09:15","9:15","αξιολογησ","2,1","2.1","28"]},"hint":{"en":"Record 3: the technical log or the feedback forms — what did it show?","el":"Αρχείο 3: το τεχνικό ημερολόγιο ή τα έντυπα αξιολόγησης — τι έδειξε;"}},
-                    {"accept":{"en":["coffee","projector","28","2.1","2,1","45","av","wi-fi","wifi","09:15","9:15","09:45","9:45","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","τεχνικ","wi-fi","09:15","9:15","σε κληση","εφεδρ"]},"hint":{"en":"State one concrete verified fact — a time, a temperature, a score, a delay.","el":"Καταγράψτε ένα συγκεκριμένο επιβεβαιωμένο γεγονός — ώρα, θερμοκρασία, βαθμολογία ή καθυστέρηση."}},
-                    {"accept":{"en":["coffee","projector","28","2.1","2,1","45","av","wi-fi","wifi","09:15","9:15","09:45","9:45","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","τεχνικ","wi-fi","09:15","9:15","σε κληση","εφεδρ"]},"hint":{"en":"State another concrete verified fact from a different record.","el":"Καταγράψτε άλλο ένα συγκεκριμένο επιβεβαιωμένο γεγονός από διαφορετικό αρχείο."}},
+                    {"accept":{"en":["coffee","projector","28","2.1","2,1","45","av","wi-fi","wifi","09:15","9:15","10:45","10.45","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","τεχνικ","wi-fi","09:15","9:15","σε κληση","εφεδρ"]},"hint":{"en":"State one concrete verified fact — a time, a temperature, a score, a delay.","el":"Καταγράψτε ένα συγκεκριμένο επιβεβαιωμένο γεγονός — ώρα, θερμοκρασία, βαθμολογία ή καθυστέρηση."}},
+                    {"accept":{"en":["coffee","projector","28","2.1","2,1","45","av","wi-fi","wifi","09:15","9:15","10:45","10.45","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","τεχνικ","wi-fi","09:15","9:15","σε κληση","εφεδρ"]},"hint":{"en":"State another concrete verified fact from a different record.","el":"Καταγράψτε άλλο ένα συγκεκριμένο επιβεβαιωμένο γεγονός από διαφορετικό αρχείο."}},
                     {"accept":{"en":["coffee","projector","28","2.1","2,1","45","av","wi-fi","wifi","09:15","9:15","backup","satisfaction","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","τεχνικ","wi-fi","εφεδρικ","ικανοποιησ","σε κληση","εφεδρ"]},"hint":{"en":"A third verified fact — every role holds a different record.","el":"Ένα τρίτο επιβεβαιωμένο γεγονός — κάθε ρόλος κρατά διαφορετικό αρχείο."}},
                     {"accept":{"en":["coffee","projector","28","2.1","2,1","45","av","wi-fi","wifi","staff","unaware","substitut","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","τεχνικ","wi-fi","προσωπικ","αντικαταστασ","σε κληση","εφεδρ"]},"hint":{"en":"A fourth verified fact — did every role contribute one?","el":"Ένα τέταρτο επιβεβαιωμένο γεγονός — συνεισέφερε κάθε ρόλος από ένα;"}},
                     {"accept":{"en":["projector","coffee","heat","temperature","technology","food","confirmed"],"el":["προβολε","καφ","ζεστ","θερμοκρασ","τεχνολογ","φαγητ","επιβεβαιω"]},"hint":{"en":"Which of the client's complaints do the records directly confirm?","el":"Ποια από τα παράπονα του πελάτη επιβεβαιώνουν άμεσα τα αρχεία;"}},
@@ -15600,7 +15600,7 @@ const SCENARIOS_DATA = {
                     null,
                     null,
                     {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","chairs","setup","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","καρεκλ","προετοιμασ","δικτυο επισκεπτ"]},"hint":{"en":"Failure 1, in time order — start with what was already wrong before 09:00.","el":"Αστοχία 1, με χρονική σειρά — ξεκινήστε με ό,τι ήταν ήδη λάθος πριν τις 09:00."}},
-                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","09:15","9:15","09:45","9:45","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","09:15","9:15","δικτυο επισκεπτ"]},"hint":{"en":"Failure 2 — what broke down next, and at what time?","el":"Αστοχία 2 — τι απέτυχε στη συνέχεια, και ποια ώρα;"}},
+                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","09:15","9:15","10:45","10.45","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","09:15","9:15","δικτυο επισκεπτ"]},"hint":{"en":"Failure 2 — what broke down next, and at what time?","el":"Αστοχία 2 — τι απέτυχε στη συνέχεια, και ποια ώρα;"}},
                     {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","backup","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","εφεδρικ","δικτυο επισκεπτ"]},"hint":{"en":"Failure 3 — check the records the other roles hold.","el":"Αστοχία 3 — δείτε τα αρχεία που κρατούν οι άλλοι ρόλοι."}},
                     {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","staff","briefing","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","προσωπικ","ενημερωσ","δικτυο επισκεπτ"]},"hint":{"en":"Failure 4 — four different departments each failed once.","el":"Αστοχία 4 — τέσσερα διαφορετικά τμήματα απέτυχαν από μία φορά."}},
                     {"accept":{"en":["budget","30","staff","cut","under-resourc","resources"],"el":["προυπολογισμ","περικοπ","30","προσωπικ","πορους"]},"hint":{"en":"A management decision six weeks earlier sits behind most failures — check the confidential documents.","el":"Μια διοικητική απόφαση έξι εβδομάδες νωρίτερα κρύβεται πίσω από τις περισσότερες αστοχίες — δείτε τα εμπιστευτικά έγγραφα."}},
@@ -15746,7 +15746,7 @@ const SCENARIOS_DATA = {
                 "id": "opt_food_quality",
                 "text": {
                   "en": "The food failures: frozen imported seafood at the Gala Dinner and coffee 45 minutes late.",
-                  "el": "Οι αστοχίες στο φαγητό: κατεψυγμένα εισαγόμενα θαλασσινά στο γκαλά δείπνο και καφές 45 λεπτά αργότερα."
+                  "el": "Οι αστοχίες στο φαγητό: κατεψυγμένα εισαγόμενα θαλασσινά στο γκαλά και καφές με 45 λεπτά καθυστέρηση."
                 },
                 "consequence": {
                   "en": "The assessment covers one category of failure and misses the bigger pattern. While food issues were serious, they were symptoms of the same systemic problems affecting all departments.",
@@ -19509,7 +19509,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Relocation Options","el":"Επιλογές Μετεγκατάστασης"},
-                  "content": {"en":"Partner hotel: only 2 rooms now (was 3)\nVilla: 30-min drive, limited transport\nMr. Katsaros: accessibility — neither fits as offered\nHybrid may be required; rating 4.7/5.0 at risk\nThreshold: a peak-season complaint could drop below 4.5","el":"Συνεργαζόμενο ξενοδοχείο: μόνο 2 δωμάτια πλέον (ήταν 3)\nΒίλα: 30 λεπτά οδικώς, περιορισμένη μεταφορά\nΚ. Κατσαρός: προσβασιμότητα — καμία δεν του ταιριάζει όπως προσφέρεται\nΕνδεχομένως υβριδική λύση· βαθμολογία 4,7/5,0 σε κίνδυνο\nΌριο: ένα παράπονο σε αιχμή ίσως ρίξει κάτω από 4,5"},
+                  "content": {"en":"Partner hotel: only 2 rooms now (was 3)\nVilla: 30-min drive, limited transport\nMr. Katsaros: accessibility — neither fits as offered\nHybrid may be required; rating 4.7/5.0 at risk\nFalling for 30 days: one complaint could take it below 4.5","el":"Συνεργαζόμενο ξενοδοχείο: μόνο 2 δωμάτια πλέον (ήταν 3)\nΒίλα: 30 λεπτά οδικώς, περιορισμένη μεταφορά\nΚ. Κατσαρός: προσβασιμότητα — καμία δεν του ταιριάζει όπως προσφέρεται\nΕνδεχομένως υβριδική λύση· βαθμολογία 4,7/5,0 σε κίνδυνο\nΠέφτει εδώ και 30 ημέρες· ένα παράπονο μπορεί να τη ρίξει κάτω από 4,5"},
                   "style": "info"
                 }
               ],
@@ -19622,8 +19622,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "neutral",
                   "roleVisibility": ["narrator"],
                   "expectedDiagnosis": {
-                    "en": "The hotel's online rating is 4.7/5.0. One poorly handled complaint during peak season could drop it below the 4.5 threshold that affects booking volume — a reputational ripple that outlasts the crisis itself.",
-                    "el": "Η online βαθμολογία του ξενοδοχείου είναι 4,7/5,0. Ένα παράπονο με κακό χειρισμό στην υψηλή σεζόν θα μπορούσε να τη ρίξει κάτω από το όριο του 4,5, που επηρεάζει τον όγκο των κρατήσεων — μια ζημιά στη φήμη που κρατά περισσότερο από την ίδια την κρίση."
+                    "en": "The hotel's online rating is 4.7/5.0, but it has been falling for 30 days. One poorly handled complaint now could drop it below the 4.5 threshold that affects booking volume — a reputational ripple that outlasts the crisis itself.",
+                    "el": "Η online βαθμολογία του ξενοδοχείου είναι 4,7/5,0, αλλά πέφτει εδώ και 30 ημέρες. Ένα παράπονο με κακό χειρισμό τώρα θα μπορούσε να τη ρίξει κάτω από το όριο του 4,5, που επηρεάζει τον όγκο των κρατήσεων — μια ζημιά στη φήμη που κρατά περισσότερο από την ίδια την κρίση."
                   },
                   "reportFieldKey": "reputation_exposure",
                   "required": false,
@@ -20245,8 +20245,8 @@ const SCENARIOS_DATA = {
               "el": "Τα αιτήματα της διοργανώτριας υπερβαίνουν τα όρια της κουζίνας, της βεράντας, της ηλεκτρικής παροχής και των αδειών, ενώ αρκετές απαιτήσεις των εμπλεκομένων αλληλοαναιρούνται, όλα μέσα σε προθεσμία δύο εβδομάδων."
             },
             "keyInfo": {
-              "en": "Endorses the integrated solution: keeping the chef count above the sponsor threshold via satellite stations, the branding compromise that retains both Chef Dupont and Naxos Gold, and using Mrs. Papadaki to fast-track the sound permit.",
-              "el": "Υιοθετεί την ολοκληρωμένη λύση: τη διατήρηση του αριθμού των σεφ πάνω από το όριο των χορηγών μέσω δορυφορικών σταθμών, τον συμβιβασμό σημάτων που διατηρεί τόσο τον σεφ Dupont όσο και τη Naxos Gold, και τη χρήση της κας Παπαδάκη για την επίσπευση της άδειας ήχου."
+              "en": "Endorses the integrated solution: keeping the chef count above the sponsor threshold via satellite stations, the branding compromise that retains both Chef Dupont and OLIO HELLAS, and asking Mrs. Papadaki to speed up the sound permit.",
+              "el": "Υιοθετεί την ολοκληρωμένη λύση: τη διατήρηση του αριθμού των σεφ πάνω από το όριο των χορηγών μέσω δορυφορικών σταθμών, τον συμβιβασμό σημάτων που διατηρεί τόσο τον σεφ Dupont όσο και την OLIO HELLAS, και τη βοήθεια της κας Παπαδάκη για την επίσπευση της άδειας ήχου."
             },
             "line": {
               "en": "I need a safe, legal plan within budget that I can defend to the owners.",
@@ -20343,8 +20343,8 @@ const SCENARIOS_DATA = {
               "el": "Να παρουσιάσει την κουζίνα του και να γυρίσει το τηλεοπτικό του αφιέρωμα υπό συνθήκες που θεωρεί αντάξιες του καλλιτεχνικού του κύρους."
             },
             "obstacle": {
-              "en": "His demands for an exclusive rooftop filming slot and for no sponsor branding near the stations clash directly with the Naxos Gold sponsorship and with regular guests' access to the rooftop bar.",
-              "el": "Οι απαιτήσεις του για αποκλειστική χρήση της ταράτσας για γυρίσματα και για απουσία σημάτων χορηγών κοντά στους σταθμούς συγκρούονται ευθέως με τη χορηγία της Naxos Gold και με την πρόσβαση των τακτικών πελατών στο μπαρ της ταράτσας."
+              "en": "His demands for an exclusive rooftop filming slot and for no sponsor branding near the stations clash directly with the OLIO HELLAS sponsorship and with regular guests' access to the rooftop bar.",
+              "el": "Οι απαιτήσεις του για αποκλειστική χρήση της ταράτσας για γυρίσματα και για απουσία σημάτων χορηγών κοντά στους σταθμούς συγκρούονται ευθέως με τη χορηγία της OLIO HELLAS και με την πρόσβαση των τακτικών πελατών στο μπαρ της ταράτσας."
             },
             "keyInfo": {
               "en": "Has stated in writing that he will withdraw if commercial branding is visible near the cooking stations; if he leaves, three allied French and Italian chefs leave too, dropping the chef count from twelve to eight.",
@@ -20621,8 +20621,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "info",
                   "roleVisibility": ["recorder"],
                   "expectedDiagnosis": {
-                    "en": "Live music must end by 11 PM per municipal ordinance; the special permit for extension has not been applied for. The gala's live band at 10:30 PM will violate this unless the permit is secured within 10 days — a regulatory constraint with a hard deadline.",
-                    "el": "Η ζωντανή μουσική πρέπει να σταματά στις 11 μ.μ. σύμφωνα με δημοτική διάταξη. Δεν έχει υποβληθεί αίτηση για την ειδική άδεια παράτασης. Η μπάντα του γκαλά στις 10:30 μ.μ. θα παραβιάσει τη διάταξη, εκτός αν η άδεια εξασφαλιστεί μέσα σε 10 ημέρες — ένας κανονιστικός περιορισμός με αυστηρή προθεσμία."
+                    "en": "Live music must end by 23:00 per municipal ordinance, and nobody has applied for the special permit to extend it. The gala's live band is booked from 22:30 to 00:30, so it breaks the rule after 23:00 unless the hotel gets the permit. The application must go in by 15 October.",
+                    "el": "Η ζωντανή μουσική πρέπει να σταματά στις 23:00 σύμφωνα με δημοτική διάταξη. Δεν έχει υποβληθεί αίτηση για την ειδική άδεια παράτασης. Η μπάντα του γκαλά έχει κλειστεί από τις 22:30 ως τις 00:30, άρα παραβιάζει τη διάταξη μετά τις 23:00, εκτός αν το ξενοδοχείο πάρει την άδεια. Η αίτηση πρέπει να γίνει έως τις 15 Οκτωβρίου."
                   },
                   "reportFieldKey": "noise_compliance",
                   "required": true,
@@ -20881,9 +20881,9 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["4","four","6","six","temporary","allergen","staff","capacity"],"el":["4","τεσσερ","6","εξι","προσωριν","αλλεργιογον","προσωπικ","δυναμικοτητ"]},"hint":{"en":"Chef Stavros set hard kitchen numbers — how many stations, how many extra staff?","el":"Ο σεφ Σταύρος έθεσε αυστηρά όρια κουζίνας — πόσοι σταθμοί, πόσο επιπλέον προσωπικό;"}},
                     {"accept":{"en":["halal","vegetarian","shellfish","separate","michelin","dietary"],"el":["χαλαλ","halal","χορτοφαγ","οστρακοειδ","ξεχωριστ","michelin","διατροφ"]},"hint":{"en":"The visiting chefs bring dietary and cultural requirements — list them.","el":"Οι φιλοξενούμενοι σεφ έχουν διατροφικές και πολιτισμικές απαιτήσεις — απαριθμήστε τις."}},
                     {"accept":{"en":["permit","11 pm","23:00","noise","sound","municipality","extension"],"el":["αδεια","23:00","11","θορυβ","ηχ","δημ","παρατασ"]},"hint":{"en":"What do the municipal rules say about music, and what paper is needed?","el":"Τι ορίζουν οι δημοτικοί κανόνες για τη μουσική, και ποιο έγγραφο απαιτείται;"}},
-                    {"accept":{"en":["sponsor","naxos","voyatzi","banner","logo","pouring"],"el":["χορηγ","naxos","voyatzi","βογιατζ","πανο","λογοτυπ","κερασμ"]},"hint":{"en":"The funding comes with brand-placement conditions — whose, and what do they demand?","el":"Η χρηματοδότηση συνοδεύεται από όρους προβολής — ποιων χορηγών, και τι απαιτούν;"}},
+                    {"accept":{"en":["sponsor","olio","voyatzi","banner","logo","pouring","naxos"],"el":["χορηγ","olio","voyatzi","βογιατζ","πανο","λογοτυπ","κερασμ","naxos"]},"hint":{"en":"The funding comes with brand-placement conditions — whose, and what do they demand?","el":"Η χρηματοδότηση συνοδεύεται από όρους προβολής — ποιων χορηγών, και τι απαιτούν;"}},
                     {"accept":{"en":["6","six","temporary","full capacity","staff"],"el":["6","εξι","προσωριν","πληρη","προσωπικ"]},"hint":{"en":"How many temporary staff does the kitchen need to run the festival safely?","el":"Πόσο έκτακτο προσωπικό χρειάζεται η κουζίνα για να τρέξει το φεστιβάλ με ασφάλεια;"}},
-                    {"accept":{"en":["tomorrow","2 weeks","two weeks","permit","10 days","deadline"],"el":["αυριο","2 εβδομαδ","δυο εβδομαδ","αδεια","10 ημερ","προθεσμ"]},"hint":{"en":"One application has a deadline of tomorrow — which permit, and why so soon?","el":"Μία αίτηση έχει προθεσμία αύριο — ποια άδεια, και γιατί τόσο σύντομα;"}},
+                    {"accept":{"en":["tomorrow","2 weeks","two weeks","permit","10 days","deadline","15 oct"],"el":["αυριο","2 εβδομαδ","δυο εβδομαδ","αδεια","10 ημερ","προθεσμ","15 οκτ"]},"hint":{"en":"One application has a deadline of tomorrow — which permit, and why so soon?","el":"Μία αίτηση έχει προθεσμία αύριο — ποια άδεια, και γιατί τόσο σύντομα;"}},
                     {"accept":{"en":["12","4","8","japanese","lebanese","alcohol","fire safety","noise","kitchen","stations"],"el":["12","4","8","ιαπων","λιβαν","αλκοολ","πυρασφαλ","θορυβ","κουζιν","σταθμ"]},"hint":{"en":"Conflict 1 — two parties want incompatible things. Name who clashes with whom.","el":"Σύγκρουση 1 — δύο πλευρές θέλουν ασύμβατα πράγματα. Πείτε ποιος συγκρούεται με ποιον."}},
                     {"accept":{"en":["12","4","8","japanese","lebanese","alcohol","toast","fire safety","noise","guests"],"el":["12","4","8","ιαπων","λιβαν","αλκοολ","προποσ","πυρασφαλ","θορυβ","επισκεπτ"]},"hint":{"en":"Conflict 2 — a cultural protocol clash sits inside the welcome ceremony.","el":"Σύγκρουση 2 — μια πολιτισμική σύγκρουση κρύβεται στην τελετή υποδοχής."}},
                     {"accept":{"en":["12","4","8","alcohol","toast","japanese","lebanese","stations","capacity","demo","meal"],"el":["12","4","8","αλκοολ","προποσ","ιαπων","λιβαν","σταθμ","δυναμικοτητ","επιδειξ","γευμα"]},"hint":{"en":"Which two numbers or protocols clash head-on with no obvious middle ground?","el":"Ποιοι δύο αριθμοί ή πρωτόκολλα συγκρούονται μετωπικά χωρίς προφανή μέση λύση;"}},
@@ -20936,8 +20936,8 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-06_tourism_06_loc2.svg",
             "content": {
               "introduction": {
-                "en": "Ms. Fontaine accepts 8 active chefs instead of 12, but no fewer. Chef Dupont can film for 90 minutes if he gets a VIP meet-and-greet. Sponsor Naxos Gold wants banners at every station; Marketing offers the entrance instead. The seated gala for 200 cannot change.",
-                "el": "Η κα Fontaine δέχεται 8 ενεργούς σεφ αντί για 12, αλλά όχι λιγότερους. Ο σεφ Dupont δέχεται γύρισμα 90 λεπτών, αν έχει συνάντηση με τους VIP. Ο χορηγός Naxos Gold θέλει πανό σε κάθε σταθμό· το μάρκετινγκ προτείνει την είσοδο. Το καθιστό δείπνο γκαλά για 200 δεν αλλάζει."
+                "en": "Ms. Fontaine accepts 8 active chefs instead of 12, but no fewer. Chef Dupont can film for 90 minutes if he gets a VIP meet-and-greet. Sponsor OLIO HELLAS wants banners at every station; Marketing offers the entrance instead. The seated gala for 200 cannot change.",
+                "el": "Η κα Fontaine δέχεται 8 ενεργούς σεφ αντί για 12, αλλά όχι λιγότερους. Ο σεφ Dupont δέχεται γύρισμα 90 λεπτών, αν έχει συνάντηση με τους VIP. Ο χορηγός OLIO HELLAS θέλει πανό σε κάθε σταθμό· το μάρκετινγκ προτείνει την είσοδο. Το καθιστό δείπνο γκαλά για 200 δεν αλλάζει."
               },
               "scenario": {
                 "en": "New conflicts surface, all linked.",
@@ -21296,8 +21296,8 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ"]},"hint":{"en":"Problem 1 and its agreed fix — start with the rooftop filming compromise.","el":"Πρόβλημα 1 και η συμφωνημένη λύση — ξεκινήστε από τον συμβιβασμό για τα γυρίσματα στην ταράτσα."}},
                     {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","local"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","τοπικ"]},"hint":{"en":"Problem 2 and its fix — how was the kitchen-capacity gap closed?","el":"Πρόβλημα 2 και η λύση του — πώς καλύφθηκε το κενό δυναμικότητας της κουζίνας;"}},
                     {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","voucher"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","κουπον"]},"hint":{"en":"Problem 3 and its fix — power, permits or placement.","el":"Πρόβλημα 3 και η λύση του — ρεύμα, άδειες ή τοποθέτηση σημάτων."}},
-                    {"accept":{"en":["dupont","90","8","fontaine","naxos","sponsor","meet-and-greet","vip","entrance"],"el":["dupont","90","8","fontaine","naxos","χορηγ","vip","εισοδο"]},"hint":{"en":"Name a concession: who accepted less, and what did they receive in exchange?","el":"Κατονομάστε έναν συμβιβασμό: ποιος δέχτηκε λιγότερα, και τι έλαβε ως αντάλλαγμα;"}},
-                    {"accept":{"en":["dupont","90","8","fontaine","naxos","sponsor","gala","entrance","staging","influencer","day pass"],"el":["dupont","90","8","fontaine","naxos","χορηγ","γκαλα","εισοδο","influencer"]},"hint":{"en":"A second trade-off — check the marketing team's compromise.","el":"Ένας δεύτερος συμβιβασμός — δείτε την πρόταση της ομάδας μάρκετινγκ."}},
+                    {"accept":{"en":["dupont","90","8","fontaine","olio","sponsor","meet-and-greet","vip","entrance","naxos"],"el":["dupont","90","8","fontaine","olio","χορηγ","vip","εισοδο","naxos"]},"hint":{"en":"Name a concession: who accepted less, and what did they receive in exchange?","el":"Κατονομάστε έναν συμβιβασμό: ποιος δέχτηκε λιγότερα, και τι έλαβε ως αντάλλαγμα;"}},
+                    {"accept":{"en":["dupont","90","8","fontaine","olio","sponsor","gala","entrance","staging","influencer","day pass","naxos"],"el":["dupont","90","8","fontaine","olio","χορηγ","γκαλα","εισοδο","influencer","naxos"]},"hint":{"en":"A second trade-off — check the marketing team's compromise.","el":"Ένας δεύτερος συμβιβασμός — δείτε την πρόταση της ομάδας μάρκετινγκ."}},
                     {"accept":{"en":["2,000","2.000","2000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher"],"el":["2.000","2,000","2000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον"]},"hint":{"en":"Task 1 with owner and deadline — one deposit is due tomorrow.","el":"Εργασία 1 με υπεύθυνο και προθεσμία — μία προκαταβολή λήγει αύριο."}},
                     {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει"]},"hint":{"en":"Task 2 — the sound permit route runs through a specific person.","el":"Εργασία 2 — η διαδρομή της άδειας ήχου περνά από συγκεκριμένο πρόσωπο."}},
                     {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs","insurance","rider"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει","ασφαλ","προσθετη καλυψ"]},"hint":{"en":"Task 3 — what must Operations secure before the outdoor stations can run?","el":"Εργασία 3 — τι πρέπει να εξασφαλίσει το τμήμα λειτουργιών πριν λειτουργήσουν οι υπαίθριοι σταθμοί;"}},
@@ -21500,8 +21500,8 @@ const SCENARIOS_DATA = {
                   "el": "Κοινές λύσεις: 2 σταθμοί επαγωγής, σήματα χορηγών αλλού, χώρος για τον σεφ Yamamoto, επίσπευση ασφάλισης."
                 },
                 "consequence": {
-                  "en": "Most responsive approach that preserves festival scale while respecting hard constraints. Induction cooktops avoid the fire-distance issue for 2 stations, creative sponsor placement satisfies both Chef Dupont and Naxos Gold, and the private dining room conflict can be surfaced and resolved. However, total infrastructure costs (€12,600) remain unbudgeted and require ownership approval.",
-              "el": "Η προσέγγιση που ανταποκρίνεται καλύτερα στην κατάσταση, διατηρεί την κλίμακα του φεστιβάλ ενώ σέβεται τους σκληρούς περιορισμούς. Οι επαγωγικές εστίες αποφεύγουν το ζήτημα της απόστασης από τη φωτιά για 2 σταθμούς, η δημιουργική τοποθέτηση χορηγών ικανοποιεί τόσο τον σεφ Dupont όσο και τη Naxos Gold, και η σύγκρουση για την ιδιωτική τραπεζαρία μπορεί να αναδειχθεί και να επιλυθεί. Ωστόσο, το συνολικό κόστος υποδομής (€12.600) παραμένει εκτός προϋπολογισμού και απαιτεί έγκριση από την ιδιοκτησία."
+                  "en": "Most responsive approach that preserves festival scale while respecting hard constraints. Induction cooktops avoid the fire-distance issue for 2 stations, creative sponsor placement satisfies both Chef Dupont and OLIO HELLAS, and the private dining room conflict can be surfaced and resolved. However, total infrastructure costs (€12,600) remain unbudgeted and require ownership approval.",
+              "el": "Η προσέγγιση που ανταποκρίνεται καλύτερα στην κατάσταση, διατηρεί την κλίμακα του φεστιβάλ ενώ σέβεται τους σκληρούς περιορισμούς. Οι επαγωγικές εστίες αποφεύγουν το ζήτημα της απόστασης από τη φωτιά για 2 σταθμούς, η δημιουργική τοποθέτηση χορηγών ικανοποιεί τόσο τον σεφ Dupont όσο και την OLIO HELLAS, και η σύγκρουση για την ιδιωτική τραπεζαρία μπορεί να αναδειχθεί και να επιλυθεί. Ωστόσο, το συνολικό κόστος υποδομής (€12.600) παραμένει εκτός προϋπολογισμού και απαιτεί έγκριση από την ιδιοκτησία."
                 },
                 "isOptimal": true
               },
@@ -21534,8 +21534,8 @@ const SCENARIOS_DATA = {
                 "el": "Η γενική διευθύντρια Σοφία βογγάει σιγά. «Έτσι καταλήγει η ιδιωτική τραπεζαρία διπλοκρατημένη — το τμήμα εστίασης λύνει το πρόβλημά του με τον σεφ Yamamoto χωρίς να ξέρει ότι το μάρκετινγκ την έχει ήδη υποσχεθεί στον επιθεωρητή Michelin. Αυτές οι συγκρούσεις είναι συνδεδεμένες· λύνοντάς τες μεμονωμένα εγγυόμαστε αντίφαση την ημέρα του φεστιβάλ. Μη μου φέρεις αυτό.»"
               },
               "integrated_workarounds": {
-                "en": "GM Sofia leans forward. 'Now we are thinking like one hotel. Induction cooktops pull two stations out of the fire-distance problem without cutting the chef list. The creative branding compromise keeps Dupont *and* Naxos Gold. Fast-track the insurance renewal and we are covered for the 500-person event. Get me a signed quote for the €12,600 and I will take it to ownership myself.'",
-                "el": "Η γενική διευθύντρια Σοφία σκύβει μπροστά. «Τώρα σκεφτόμαστε σαν ένα ξενοδοχείο. Οι επαγωγικές εστίες βγάζουν δύο σταθμούς από το πρόβλημα απόστασης πυρός χωρίς να κόψουμε τη λίστα σεφ. Ο δημιουργικός συμβιβασμός σημάτων κρατά τον Dupont *και* τη Naxos Gold. Επιτάχυνε την ανανέωση ασφάλισης και καλυπτόμαστε για την εκδήλωση 500 ατόμων. Φέρε μου υπογεγραμμένη προσφορά για τα €12.600 και την πηγαίνω στην ιδιοκτησία εγώ η ίδια.»"
+                "en": "GM Sofia leans forward. 'Now we are thinking like one hotel. Induction cooktops pull two stations out of the fire-distance problem without cutting the chef list. The creative branding compromise keeps Dupont *and* OLIO HELLAS. Fast-track the insurance renewal and the open-flame rider, and we are covered for the 500-person event. Get me a signed quote for the €12,600 and I will take it to ownership myself.'",
+                "el": "Η γενική διευθύντρια Σοφία σκύβει μπροστά. «Τώρα σκεφτόμαστε σαν ένα ξενοδοχείο. Οι επαγωγικές εστίες βγάζουν δύο σταθμούς από το πρόβλημα απόστασης πυρός χωρίς να κόψουμε τη λίστα σεφ. Ο δημιουργικός συμβιβασμός σημάτων κρατά τον Dupont *και* την OLIO HELLAS. Επιτάχυνε την ανανέωση της ασφάλισης και την πρόσθετη κάλυψη για ανοιχτή φλόγα, και καλυπτόμαστε για την εκδήλωση 500 ατόμων. Φέρε μου υπογεγραμμένη προσφορά για τα €12.600 και την πηγαίνω στην ιδιοκτησία εγώ η ίδια.»"
               },
               "postpone_festival": {
                 "en": "GM Sofia shakes her head. 'Ms. Fontaine's international tourism board contract has fixed dates. Chef Dupont flies in from Lyon on a booked flight. The media kits were sent last week. Asking for a two-week delay now does not solve the problem; it tells every partner we cannot deliver. We would never get another festival contract on this island.'",
@@ -21563,8 +21563,8 @@ const SCENARIOS_DATA = {
                   "el": "Υβριδική λύση: 8 σεφ επιτόπου, 4 σε δορυφορικά εστιατόρια, η τραπεζαρία στον Yamamoto, επείγουσα άδεια."
                 },
                 "consequence": {
-                  "en": "Addresses every major constraint while preserving festival scale. Keeps 12 chefs total (above sponsor threshold), respects fire safety and kitchen capacity, resolves the sponsor-chef branding conflict, and allocates the private dining room clearly. The Michelin inspector benefits from the 'VIP quality everywhere' approach rather than a dedicated space. Requires €12,600 infrastructure budget approval from ownership plus budget reallocation for marketing shortfall.",
-              "el": "Αντιμετωπίζει κάθε μεγάλο περιορισμό ενώ διατηρεί την κλίμακα του φεστιβάλ. Κρατά 12 σεφ συνολικά (πάνω από το όριο χορηγίας), σέβεται την πυρασφάλεια και τη χωρητικότητα της κουζίνας, επιλύει τη σύγκρουση χορηγού και σεφ για τα σήματα, και κατανέμει σαφώς την ιδιωτική τραπεζαρία. Ο επιθεωρητής Michelin επωφελείται από την προσέγγιση «ποιότητα VIP παντού» αντί για έναν αποκλειστικό χώρο. Απαιτεί έγκριση προϋπολογισμού υποδομής €12.600 από την ιδιοκτησία συν ανακατανομή προϋπολογισμού για το έλλειμμα μάρκετινγκ."
+                  "en": "Solves most of the constraints while preserving festival scale. Keeps 12 chefs total (above sponsor threshold), respects the limits of the kitchen and the terrace, resolves the sponsor-chef branding conflict, and allocates the private dining room clearly. The Michelin inspector benefits from the 'VIP quality everywhere' approach rather than a dedicated space. One limit stays open: the ballroom holds 180 people and the gala counts 235, so 55 of them need another space. Requires €12,600 infrastructure budget approval from ownership plus budget reallocation for marketing shortfall.",
+              "el": "Λύνει τους περισσότερους περιορισμούς ενώ διατηρεί την κλίμακα του φεστιβάλ. Κρατά 12 σεφ συνολικά (πάνω από το όριο χορηγίας), σέβεται τα όρια της κουζίνας και της βεράντας, επιλύει τη σύγκρουση χορηγού και σεφ για τα σήματα, και κατανέμει σαφώς την ιδιωτική τραπεζαρία. Ο επιθεωρητής Michelin επωφελείται από την προσέγγιση «ποιότητα VIP παντού» αντί για έναν αποκλειστικό χώρο. Ένα όριο μένει ανοιχτό: η αίθουσα χωρά 180 άτομα και το γκαλά μετρά 235, άρα τα 55 χρειάζονται άλλον χώρο. Απαιτεί έγκριση προϋπολογισμού υποδομής €12.600 από την ιδιοκτησία συν ανακατανομή προϋπολογισμού για το έλλειμμα μάρκετινγκ."
                 },
                 "isOptimal": true
               },
@@ -21605,8 +21605,8 @@ const SCENARIOS_DATA = {
             ],
             "feedbackByOptionId": {
               "balanced_hybrid": {
-                "en": "GM Sofia closes her notebook. 'This is the plan I can defend to ownership. Twelve chefs stays above the sponsor threshold, the private dining room is cleanly allocated to Chef Yamamoto with a 'VIP everywhere' strategy for the Michelin inspector, Mrs. Papadaki fast-tracks the sound permit, and shuttles handle parking. €12,600 is real money, but set against the €25,000 sponsorship it is a defensible ask. We will build it.'",
-                "el": "Η γενική διευθύντρια Σοφία κλείνει το σημειωματάριό της. «Αυτό είναι το σχέδιο που μπορώ να υπερασπιστώ στην ιδιοκτησία. Δώδεκα σεφ παραμένουν πάνω από το όριο χορηγίας, η ιδιωτική τραπεζαρία κατανέμεται καθαρά στον σεφ Yamamoto με στρατηγική “VIP παντού” για τον επιθεωρητή Michelin, η κα Παπαδάκη επισπεύδει την άδεια ήχου, και τα λεωφορεία αναλαμβάνουν το παρκάρισμα. Τα €12.600 είναι πραγματικά χρήματα, αλλά σε σχέση με τη χορηγία των €25.000 είναι υπερασπίσιμο αίτημα. Ας το χτίσουμε.»"
+                "en": "GM Sofia closes her notebook. 'This is the plan I can defend to ownership. With twelve chefs we stay above the sponsor threshold, the private dining room is cleanly allocated to Chef Yamamoto with a 'VIP everywhere' strategy for the Michelin inspector, Mrs. Papadaki fast-tracks the sound permit, and shuttles handle parking. €12,600 is real money, but set against the €25,000 sponsorship it is a defensible ask. Find me a space for the 55 people the ballroom cannot hold, and we will build it.'",
+                "el": "Η γενική διευθύντρια Σοφία κλείνει το σημειωματάριό της. «Αυτό είναι το σχέδιο που μπορώ να υπερασπιστώ στην ιδιοκτησία. Δώδεκα σεφ παραμένουν πάνω από το όριο χορηγίας, η ιδιωτική τραπεζαρία κατανέμεται καθαρά στον σεφ Yamamoto με στρατηγική “VIP παντού” για τον επιθεωρητή Michelin, η κα Παπαδάκη επισπεύδει την άδεια ήχου, και τα λεωφορεία αναλαμβάνουν το παρκάρισμα. Τα €12.600 είναι πραγματικά χρήματα, αλλά σε σχέση με τη χορηγία των €25.000 είναι υπερασπίσιμο αίτημα. Βρείτε μου χώρο για τα 55 άτομα που δεν χωρά η αίθουσα, και το χτίζουμε.»"
               },
               "cost_conservative": {
                 "en": "GM Sofia sighs. 'Eight chefs is below the sponsor's ten-chef minimum, so the €25,000 is gone. No live music means the rooftop bar is silent at the gala. This option protects the bottom line tonight and torpedoes the hotel's culinary reputation for the next five years. Do not hand ownership the win they want today at that price.'",
@@ -22355,8 +22355,8 @@ const SCENARIOS_DATA = {
                     "el": "Το αρχείο μου δείχνει ότι πλήρωσε το δείπνο €46 του δωματίου 350."
                   },
                   "keyDetail": {
-                    "en": "Room 350's guest had checked out, so we refund her.",
-                    "el": "Ο επισκέπτης του 350 είχε αναχωρήσει, οπότε της επιστρέφουμε τα χρήματα."
+                    "en": "The €46 dinner was not hers, so we refund it.",
+                    "el": "Το δείπνο €46 δεν ήταν δικό της, οπότε της επιστρέφουμε τα χρήματα."
                   },
                   "emotionalTone": "analytical_critical",
                   "arVisuals": {
