@@ -292,6 +292,27 @@ test('for a lesson that opens the phone reads its story alone, and the others it
     assert.deepEqual(r.shown().tourism, ['week0', 'tourism-01 by two'], 'what was there stays');
 });
 
+test('the page\u2019s own reading and a lesson\u2019s can run side by side: the lesson keeps its story and the list gets the rest', async () => {
+    const link = { teacherUid: 'one' }, lesson = { sessionId: 'L1', scenarioId: 'tourism-01' };
+    const start = () => reader({ one: by('one', 'week0', 'tourism-01', 'custom-x') }, { registry: { tourism: {}, 'subj-lab': { name: 'Laboratory' } }, link });
+    const all = { tourism: ['week0 by one', 'tourism-01 by one'], hvac: ['week0 by one'], 'subj-lab': ['custom-x by one'] };
+
+    const late = start();                         // the lesson is on its way when the page's reading begins
+    late.app._lessonStory = late.load(lesson);
+    const page = late.load();
+    await late.app._lessonStory;
+    assert.deepEqual(late.shown().tourism, ['week0', 'tourism-01 by one'], 'the lesson opens on its own answer');
+    await page;
+    assert.deepEqual(late.shown(), all);
+
+    const early = start();                        // and the other way round
+    const list = early.load();
+    early.app._lessonStory = early.load(lesson);
+    await Promise.all([list, early.app._lessonStory]);
+    assert.deepEqual(early.shown(), all);
+    assert.equal(early.app._storiesFor, 'L1');
+});
+
 test('a story in a subject that was made after the page was opened reaches the phone', async () => {
     const r = reader({ one: by('one', 'custom-x') }, { registry: { tourism: {} } });
     await r.load({ sessionId: 'L1', scenarioId: 'custom-x' });

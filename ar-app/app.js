@@ -8869,9 +8869,11 @@ class MARSVETApp {
     // built-in. Read-only and best-effort: on any error (no Firebase,
     // offline, guest mode) we silently keep the built-in content.
     // For a lesson that opens, its story alone, by name: the whole class asks
-    // in the same moment, and a teacher may have ten, a hundred KB each.
+    // in the same moment, and a teacher may have ten, a hundred KB each. The
+    // page's own read, for the list, never takes a lesson's story away.
     async loadCustomScenarios(lesson) {
-        const reading = this._storyRead = {};
+        const reading = {};
+        if (lesson) this._storyRead = reading;
         try {
             if (typeof SCENARIOS_DATA === 'undefined') return;
             const restore = () => {
@@ -8915,15 +8917,24 @@ class MARSVETApp {
             const subjects = window.SubjectsRegistry;
             const listed = Object.values(SCENARIOS_DATA).flatMap(d => d.scenarios.map(s => s.id));
             if (subjects && read.some(s => !listed.includes(s.id) && !subjects.get(s.specialization))) await subjects.load();
-            if (this._storyRead !== reading) return;   // another lesson has its own key
+            if (lesson) {
+                if (this._storyRead !== reading) return;   // another lesson has its own key
+            } else {
+                await this._lessonStory;   // it opened meanwhile, and goes first
+                if (window.CustomScenes?.usesReadyStories?.()) return;
+            }
             if (teacher() !== ownerUid) {   // in another teacher's class by now
                 if (lesson) this._storiesFor = null;
                 return;
             }
-            // One story takes its place among those read before it.
+            // A lesson's story takes its place among those read before it, and
+            // stays as that lesson found it when the page reads the others.
+            if (lesson) this._lessonRead = { ownerUid, id: lesson.scenarioId };
+            const kept = this._lessonRead?.ownerUid === ownerUid ? this._lessonRead.id : null;
+            const before = (this._teacherCopies || []).filter(s => s.ownerUid === ownerUid);
             this._teacherCopies = lesson
-                ? (this._teacherCopies || []).filter(s => s.ownerUid === ownerUid && s.id !== lesson.scenarioId).concat(read)
-                : read;
+                ? before.filter(s => s.id !== kept).concat(read)
+                : read.filter(s => s.id !== kept).concat(before.filter(s => s.id === kept));
             restore();
 
             let merged = 0;
