@@ -105,6 +105,26 @@
             auth = fb.auth;
             db = fb.db;
 
+            // Use typing time for the largest setup files. The next page still revalidates them.
+            let hinted = false;
+            function prefetchSetup() {
+                if (hinted || navigator.onLine === false || navigator.connection?.saveData) return;
+                try {
+                    if (navigator.serviceWorker?.controller) return;
+                    hinted = true;
+                    for (const file of ['app.js', 'scenarios-hvac.js', 'scenarios-tourism.js']) {
+                        const link = document.createElement('link');
+                        link.rel = 'prefetch';
+                        link.as = 'script';
+                        link.href = file;
+                        document.head.appendChild(link);
+                    }
+                } catch (_) { /* Optional on restricted browsers. */ }
+            }
+            document.addEventListener('input', event => {
+                if (/^(login|register)-(email|password)$/.test(event.target.id)) prefetchSetup();
+            });
+
             // Check auth state
             auth.onAuthStateChanged(async (user) => {
                 if (user) {
@@ -196,6 +216,7 @@
                     // collection). Upsert with merge so we never clobber an existing
                     // createdAt / progress, and refresh lastSeen so recency shows.
                     if (!user.isAnonymous && user.email) {
+                        prefetchSetup();
                         // Claim the device for the account here too: a
                         // persisted session can reach the app without passing
                         // through goToApp()'s Welcome screen, and that path

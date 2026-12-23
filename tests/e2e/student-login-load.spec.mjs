@@ -14,3 +14,34 @@ test('student login leaves the session and report controls to the lesson', async
     await page.waitForURL(/\/index\.html/);
     expect(await page.evaluate(() => !!(window.SessionJoin && window.MarsStates))).toBe(true);
 });
+
+test('a first sign-in gives the browser a head start on setup without running lesson code', async ({ context, page }) => {
+    await installFakeFirebase(context, { user: null });
+    await page.goto('/student-login.html');
+    const hints = page.locator('link[rel="prefetch"][as="script"]');
+    await expect(hints).toHaveCount(0);
+    await page.locator('#login-email').fill('student@example.test');
+    await page.locator('#login-password').fill('example-password');
+    expect(await hints.evaluateAll(links => links.map(l => l.getAttribute('href')).sort()))
+        .toEqual(['app.js', 'scenarios-hvac.js', 'scenarios-tourism.js']);
+    expect(await page.evaluate(() => !!(window.app || window.SCENARIOS_DATA))).toBe(false);
+    await expect(page.locator('#login-btn')).toBeEnabled();
+});
+
+for (const mode of ['saveData', 'installed', 'offline']) {
+    test(`student login skips setup downloads when ${mode}`, async ({ context, page }) => {
+        await installFakeFirebase(context, { user: null });
+        await page.addInitScript(mode => {
+            const fields = {
+                saveData: ['connection', { saveData: true }],
+                installed: ['serviceWorker', { controller: {} }],
+                offline: ['onLine', false],
+            };
+            const [key, value] = fields[mode];
+            Object.defineProperty(navigator, key, { value, configurable: true });
+        }, mode);
+        await page.goto('/student-login.html');
+        await page.locator('#login-email').fill('student@example.test');
+        await expect(page.locator('link[rel="prefetch"]')).toHaveCount(0);
+    });
+}
