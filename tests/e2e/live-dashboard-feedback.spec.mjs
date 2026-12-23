@@ -239,7 +239,7 @@ test('after the lesson\'s time there is nothing to unlock, on the live page and 
     await page.waitForURL(/\/hub\.html/);
     const card = page.locator('#mc-session-status-content');
     await expect(card).toContainText('TIME IS UP');
-    await expect(card).toContainText('were sent as they stood. Press End Session');
+    await expect(card).toContainText('The app sends open reports as they stand when time runs out. Press End Session');
     await expect(page.getByRole('button', { name: 'End Session' })).toBeVisible();
 });
 

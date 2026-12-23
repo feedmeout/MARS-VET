@@ -7111,7 +7111,7 @@
                                 aria-label="${this._esc(hubT('hub.roster.search', 'Search name or email'))}" aria-describedby="mcsr-search-help"
                                 data-on-input="MCStudentRoster.filter(this.value)"
                                 style="margin-left:auto;flex:0 1 220px;min-width:0;padding:5px 8px;border:1px solid #D0D7DE;border-radius:6px;font:inherit;font-size:0.82rem;resize:vertical;">${this._esc(this._filter)}</textarea>
-                            <span id="mcsr-search-help" style="font-size:0.8rem;color:#5B6470;">${this._esc(hubT('hub.roster.column', 'You can paste one sign-in email per line. Check the matches before you select anyone.'))}</span>
+                            <span id="mcsr-search-help" style="font-size:0.8rem;color:#5B6470;text-align:justify;">${this._esc(hubT('hub.roster.column', 'You can paste one sign-in email per line. Check the matches before you select anyone.'))}</span>
                             <span id="mcsr-matches" role="status" aria-atomic="true"></span>
                         </div>
                         ${tools}

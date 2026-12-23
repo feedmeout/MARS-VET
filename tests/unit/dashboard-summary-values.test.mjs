@@ -28,7 +28,7 @@ function dashboard(rows, decisions = []) {
         'fetchManualTeamGrades', 'exportGrades', 'updateStorytellingMetrics',
         'updateWritingQualityIndicator', 'updateLanguageLearningMetrics', 'updateCharts', 'tdStationLabels',
         'updateScaffolding', 'updateCollaborativeMetrics'];
-    if (src.includes('function dashboardTeamKey(')) functions.push('dashboardTeamKey');
+    if (src.includes('function dashboardTeamKey(')) functions.push('dashboardTeamKey', 'teamCodeWhereNeeded');
     vm.runInContext(functions.map(name => fn(src, name)).join('\n'), ctx);
     return ctx;
 }

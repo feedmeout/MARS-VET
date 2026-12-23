@@ -44,6 +44,7 @@ const { computeTeamGradeMetrics, calculateGreekGrade } = (() => {
         fnOf(TD, 'calculateGreekGrade'),
         fnOf(TD, 'wordCountForSubmission'),
         fnOf(TD, 'dashboardTeamKey'),
+        fnOf(TD, 'teamCodeWhereNeeded'),
         fnOf(TD, 'newestReports'),
         // The fix factored the per-scenario station count out of the metric
         // function. Lifted too, so the suite exercises the real collaborator

@@ -1324,6 +1324,19 @@
         }
 
         /**
+         * A team's code is shown only where its name does not tell it apart:
+         * two teams of one class with the same name.
+         * @param {object[]} sessions one session of each team, or more
+         * @returns {(s: object) => string} the code to show with a team, or ''
+         */
+        function teamCodeWhereNeeded(sessions) {
+            const name = s => JSON.stringify([s.teamName, s.className || s.classId]);
+            const teams = new Map();
+            sessions.forEach(s => teams.set(name(s), (teams.get(name(s)) || new Set()).add(dashboardTeamKey(s))));
+            return s => (teams.get(name(s)).size > 1 && s.teamId) || '';
+        }
+
+        /**
          * Each team's reports, the newest of each station. A report that goes
          * on in a later lesson is handed in by that lesson's end too, whole:
          * with both counted, the words of the first counted twice.
@@ -1575,6 +1588,7 @@
             // header must be able to see that the list is capped.
             const hiddenCount = allTeams.length - teamRows.length;
 
+            const teamCode = teamCodeWhereNeeded(allTeams.map(d => d.session));
             tbody.innerHTML = teamRows.map(d => {
                 // Progress based on COMPLETED locations (writing submissions), not visits
                 const reports = new Set();
@@ -1623,7 +1637,7 @@
                 // four read "Critic · 4 sessions", the role of whoever came last.
                 const who = [
                     d.session.className || d.session.classId,
-                    d.session.teamId,
+                    teamCode(d.session),
                     d.roles && d.roles.size > 1 ? '' : tdRoleName(d.session.role),
                     d.sessionCount > 1 ? `${d.sessionCount} ${tdT('td.team.sessions')}` : ''
                 ].filter(Boolean).join(' · ');
@@ -2259,10 +2273,11 @@
                 }
             });
 
+            const teamCode = teamCodeWhereNeeded(allData.map(d => d.session));
             return [...teamData.values()].map(data => {
                 const s = data.sessions[0].session;
                 const teamName = s.teamName || 'Unknown';
-                const teamLabel = [teamName, s.className || s.classId, s.teamId].filter(Boolean).join(' · ');
+                const teamLabel = [teamName, s.className || s.classId, teamCode(s)].filter(Boolean).join(' · ');
                 const sessionCount = data.sessions.length;
                 const participantCount = Math.max(1, data.participants.size);
                 const team = { teamName, teamLabel, teamId: s.teamId, sessionCount, participantCount };
