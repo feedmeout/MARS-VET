@@ -67,10 +67,10 @@ function processor(request, docs, dryRun = false, beforeWrite = () => {}) {
             };
         },
     };
-    const load = new Function('db', 'FieldValue', 'auth', 'deleteAuthAccount', 'dryRun', 'console', 'GRACE_DAYS',
+    const load = new Function('db', 'FieldValue', 'auth', 'deleteAuthAccount', 'dryRun', 'console', 'GRACE_DAYS', 'process',
         body + '\nreturn { markRequest, markApproved, purgeExpired, cancelRequest };');
     const api = load(db, FieldValue, { deleteUser: (uid) => deleted.push(uid) }, deleteAuthAccount, dryRun,
-        { log, warn: log, error: log }, 7);
+        { log, warn: log, error: log }, 7, { env: {} });
     return {
         req, deleted, logs,
         run: () => api.markApproved(),
