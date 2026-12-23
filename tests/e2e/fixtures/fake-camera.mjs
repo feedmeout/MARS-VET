@@ -8,13 +8,26 @@
  * loops. It returns where the art sits in the camera frame, so a test can
  * check that an overlay ring lands on its item.
  *
- * Only for tests: it writes into a temporary folder and touches nothing else.
+ * Only for tests: it writes into a temporary folder, which goes when the test
+ * worker ends, and touches nothing else.
  */
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 export const CAMERA = { width: 640, height: 480 };
+
+const folders = [];
+function folder(name) {
+    const dir = mkdtempSync(join(tmpdir(), name));
+    folders.push(dir);
+    return dir;
+}
+process.on('exit', () => {
+    for (const dir of folders) {
+        try { rmSync(dir, { recursive: true, force: true }); } catch { /* a browser still holds the file */ }
+    }
+});
 
 /**
  * @param {import('@playwright/test').Page} page  any page on the local app server
@@ -63,7 +76,7 @@ export async function renderStationCardY4m(page, artPath, opts = {}) {
     }
     const header = Buffer.from(`YUV4MPEG2 W${W} H${H} F30:1 Ip A1:1 C420jpeg\n`);
     const frame = Buffer.concat([Buffer.from('FRAME\n'), Y, U, V]);
-    const dir = mkdtempSync(join(tmpdir(), 'marsvet-cam-'));
+    const dir = folder('marsvet-cam-');
     const file = join(dir, 'card.y4m');
     writeFileSync(file, Buffer.concat([header, frame, frame]));
     return { file, art: out.art };
@@ -150,7 +163,7 @@ export async function renderShakyCardY4m(page, artPath, opts = {}) {
         chunks.push(Buffer.from('FRAME\n'), Buffer.from(out.yuv, 'base64'));
         frames.push(out.corners);
     }
-    const dir = mkdtempSync(join(tmpdir(), 'marsvet-shake-'));
+    const dir = folder('marsvet-shake-');
     const file = join(dir, 'shaky-card.y4m');
     writeFileSync(file, Buffer.concat(chunks));
     return { file, frames, fps };
