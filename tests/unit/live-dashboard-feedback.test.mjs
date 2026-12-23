@@ -509,6 +509,46 @@ test('typing the next message during a send keeps the new words in all three box
     }
 });
 
+test('a message that did not go waits for its team, and another team starts with its own box', async () => {
+    for (const [field, method] of [['group-message', 'sendGroupMessage'], ['modal-group-message', 'sendModalGroupMessage']]) {
+        const { D, el } = loadDashboard();
+        withTeams(D);
+        D.openModal = D.closeModal = () => {};
+        el(field).value = 'Typed before a team was chosen';
+        D.selectGroup('Team A');
+        assert.equal(el(field).value, 'Typed before a team was chosen', 'it is for the team chosen next');
+
+        el(field).value = 'Look at the gauge again.';
+        D.sendMessageToGroup = async () => false;
+        await D[method]();
+        assert.equal(el(field).value, 'Look at the gauge again.', 'there to try again');
+        D.selectGroup('Team B');
+        assert.equal(el(field).value, '', 'Team B does not get the words for Team A');
+        el(field).value = 'Well done.';
+        D.selectGroup('Team A');
+        assert.equal(el(field).value, 'Look at the gauge again.');
+
+        // Sent at last, while the teacher has gone on to Team B.
+        let arrive;
+        D.sendMessageToGroup = () => new Promise((resolve) => { arrive = resolve; });
+        const going = D[method]();
+        D.selectGroup('Team B');
+        assert.equal(el(field).value, 'Well done.');
+        arrive(true);
+        await going;
+        assert.equal(el(field).value, 'Well done.', 'the words for Team B stay');
+        D.selectGroup('Team A');
+        assert.equal(el(field).value, '', 'what went does not wait any more');
+
+        // A team that leaves takes its words out of the box.
+        el(field).value = 'One moment.';
+        D._clearSelection();
+        assert.equal(el(field).value, '');
+        D.selectGroup('Team A');
+        assert.equal(el(field).value, '', 'the box had no team, so it stays as it is');
+    }
+});
+
 test('a broadcast that reached nobody leaves the words to retry when reopened', async () => {
     for (const empty of [true, false]) {
         const { D, el } = loadDashboard();

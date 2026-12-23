@@ -523,6 +523,7 @@ const Dashboard = {
             this._encourageNext = {};
             this._scaffoldSet = {};
             this._clearSelection();
+            this._teamDrafts = {};
             for (const id of ['report-dialog', 'group-message-modal', 'alert-modal', 'broadcast-modal', 'session-code-modal']) {
                 this.closeModal(id);
             }
@@ -886,7 +887,7 @@ const Dashboard = {
         try { localStorage.removeItem('marsvet-active-session'); } catch (_) {}
         this._clearSessionAutoLock();
         if (this._classSessionUnsub) {
-            try { this._classSessionUnsub(); } catch (_) {}
+            try { this._classSessionUnsub(); window.MARSVET_Connection?.feed?.(true); } catch (_) {}
             this._classSessionUnsub = null;
         }
     },
@@ -1071,7 +1072,7 @@ const Dashboard = {
      */
     _watchClassSessionDoc() {
         if (this._classSessionUnsub) {
-            try { this._classSessionUnsub(); } catch (_) {}
+            try { this._classSessionUnsub(); window.MARSVET_Connection?.feed?.(true); } catch (_) {}
             this._classSessionUnsub = null;
         }
         if (!this.db || !this.classSession || !this.classSession.sessionId) return;
@@ -1081,6 +1082,7 @@ const Dashboard = {
             .doc(watchedId)
             .onSnapshot({ includeMetadataChanges: true }, doc => {
                 if (this.classSession?.sessionId !== watchedId) return;
+                window.MARSVET_Connection?.feed?.(!doc.metadata?.fromCache);
                 if (doc.metadata?.hasPendingWrites || doc.metadata?.fromCache) return;
                 const data = doc.exists ? { ...doc.data(), sessionId: doc.id } : null;
                 if (!data || data.state === 'ended') {
@@ -1123,7 +1125,7 @@ const Dashboard = {
         if (!next && prevId) this._checkEndedElsewhere(prev);
         if (!next) {
             if (this._classSessionUnsub) {
-                try { this._classSessionUnsub(); } catch (_) {}
+                try { this._classSessionUnsub(); window.MARSVET_Connection?.feed?.(true); } catch (_) {}
                 this._classSessionUnsub = null;
             }
         } else if (nextId !== prevId) {
@@ -1865,7 +1867,10 @@ const Dashboard = {
         if (!groupId || !this.groups[groupId]) return;
         // The HIGH/LOW buttons belong to the team they were set for.
         const previous = this.selectedGroupId;
-        if (previous && previous !== groupId) this._scaffoldSet[previous] = this._activeScaffoldLevel();
+        if (previous && previous !== groupId) {
+            this._scaffoldSet[previous] = this._activeScaffoldLevel();
+            this._swapDrafts(previous, groupId);
+        }
         this.selectedGroupId = groupId;
 
         // Update UI
@@ -1890,11 +1895,34 @@ const Dashboard = {
     },
 
     /**
+     * What was typed for a team and has not gone waits for that team: with
+     * another team chosen, the boxes hold the other team's own words. Text
+     * typed before any team was chosen stays, for the team chosen next.
+     * @private
+     */
+    _swapDrafts(from, to) {
+        const drafts = this._teamDrafts || (this._teamDrafts = {});
+        for (const id of ['group-message', 'modal-group-message']) {
+            const box = document.getElementById(id);
+            if (!box) continue;
+            drafts[`${from}\n${id}`] = box.value;
+            box.value = (to && drafts[`${to}\n${id}`]) || '';
+        }
+    },
+
+    /** @private A message that went while another team was chosen does not wait in the box any more. */
+    _draftSent(groupId, id, message) {
+        const key = `${groupId}\n${id}`;
+        if (this._teamDrafts?.[key]?.trim() === message) delete this._teamDrafts[key];
+    },
+
+    /**
      * No team chosen: the selection is dropped everywhere it shows (the
      * card, the details, the actions, the panel). Runs when the chosen team
      * leaves and when the session ends.
      */
     _clearSelection() {
+        if (this.selectedGroupId) this._swapDrafts(this.selectedGroupId, null);
         this.selectedGroupId = null;
         document.querySelectorAll('.group-card').forEach((card) => {
             card.classList.remove('selected');
@@ -3141,7 +3169,8 @@ const Dashboard = {
         } finally {
             done();
         }
-        if (sent && textarea.value.trim() === message) textarea.value = '';
+        if (sent && this.selectedGroupId !== groupId) this._draftSent(groupId, 'group-message', message);
+        else if (sent && textarea.value.trim() === message) textarea.value = '';
         if (sent) this._afterSend('group-send-btn', T('dash.do.messageSent', `Message sent to ${groupId}`, { team: groupId }));
         else this._toastLastFailure(T('dash.do.messageFailed', `The message did not reach ${groupId}. Check your connection and try again.`, { team: groupId }));
     },
@@ -3411,7 +3440,9 @@ const Dashboard = {
         } finally {
             done();
         }
-        if (box.value.trim() === message) {
+        if (this.selectedGroupId !== groupId) {
+            if (sent) this._draftSent(groupId, 'modal-group-message', message);
+        } else if (box.value.trim() === message) {
             this.closeModal('group-message-modal');
             if (sent) box.value = '';
         }

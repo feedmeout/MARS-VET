@@ -126,6 +126,41 @@ test('case 5: the newest question counts, not the slowest', async () => {
     assert.deepEqual(r.told, []);
 });
 
+test('case 5b: the site answers and the live updates do not: twenty seconds from memory alone, and the page says so', async () => {
+    const r = load();
+    r.clock.now += 5_000;
+    r.c.feed(false);
+    r.c.feed(false);                       // the database says it more than once
+    assert.equal(r.timers.length, 1);
+    assert.equal(r.c.offlineSince, null, 'a first answer from memory is no lost connection');
+    r.clock.now += 3_000;
+    r.c.feed(true);
+    assert.equal(r.timers.length, 0, 'the server has answered');
+
+    r.c.feed(false);
+    const from = r.clock.now;
+    assert.equal(r.timers[0].ms, 20_000);
+    await r.wait();
+    assert.equal(r.c.offlineSince, from, 'since the first moment, not since the discovery');
+    assert.deepEqual(r.told, [['marsvet-connection', from]]);
+    r.every().fn();                        // the site still answers
+    await settle();
+    assert.equal(r.c.offlineSince, from);
+    assert.equal(r.told.length, 1, 'nothing new to say');
+
+    r.net.answer = 'nothing';              // now the site too
+    r.on.window.offline();
+    await settle(); await r.wait();
+    assert.equal(r.c.offlineSince, from, 'the first of the two');
+    r.c.feed(true);
+    assert.notEqual(r.c.offlineSince, null, 'the site is still away');
+    r.net.answer = 'version';
+    r.on.window.online();
+    await settle();
+    assert.equal(r.c.offlineSince, null);
+    assert.equal(r.told.length, 2, 'gone once, back once');
+});
+
 test('case 6: it asks past every cache, with a limit, twice a minute and when the page comes to the front', async () => {
     const r = load();
     assert.equal(r.every().ms, 30_000);
