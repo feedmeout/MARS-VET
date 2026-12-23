@@ -617,7 +617,11 @@ none, or holds an older one than the document's `updatedAt`, including one the
 writer emptied (only typing empties the document, by the rule above). A copy
 saved before the times were recorded stays the device's. On the writing page,
 while nothing is typed, the form shows the device's copy
-(`_fillFormFromOwnCopy`). On Team Setup ("Continue where you left off") the
+(`_fillFormFromOwnCopy`). Typed into before the document was there, the form
+keeps what was typed since it opened and follows a newer document everywhere
+else (`_joinTeamAnswers`; in a free text the team's text comes first), and the
+broadcast waits for that read, half a minute at most (`_holdDraftUntil`). On
+Team Setup ("Continue where you left off") the
 Recorder's record of the station (`marsvet-active-scenario`) is brought up to
 the team's the same way (`_prefetchSetupDraft`), so the end can hand the report
 in without Continue.
@@ -634,17 +638,27 @@ the earlier one stopped. The end leaves every device at its station: a watcher's
 writing page holds the writer's text, so `autoSubmitWriting` neither saves nor
 submits it there and nobody moves on (seam `END-STAYS-AT-STATION`).
 
-- The report counts as sent until the writer's first edit in the later lesson
-  (`_noteWritingInput`), which opens it again on the device
-  (`_reopenReportFromEarlierLesson`): the earlier lesson's end handed it in (the
-  capture's record names another lesson and the receipt followed the capture
-  within seconds), or its receipt is older than the running lesson. A report the
-  team sent in the running lesson stays sent until it presses Submit again.
+- A report that a lesson's end handed in counts as sent until the writer's first
+  edit in the later lesson (`_noteWritingInput`), which opens it again on the
+  device (`_reopenReportFromEarlierLesson`): the capture's record names another
+  lesson and the receipt followed the capture within seconds, or the receipt is
+  older than the running lesson. A report the team sent itself (a document in
+  `pendingSubmissions`, replayed to every device at each start of the app) stays
+  as sent in every lesson. Until that listener's first snapshot no report is
+  opened again (`_teamSentItself`, `SessionLock.whenPendingRead`); one typed
+  into by then opens as soon as the team's document has been read
+  (`_recoverDraftFromTeam`).
 - From that edit on the draft is broadcast as before a submission, over the
   submitted document, and Submit or that lesson's end hands in the whole report
   once more: a second `writing_submission` of the station, whose last one the
   exports and Grading show. Where the page still holds exactly what the team's
-  record has as sent (`_teamHasTheReport`), the end hands in nothing.
+  record has as sent (`_teamHasTheReport`), the end hands in nothing. Next closes
+  with the edit, as at any station whose report is not sent; a report left open on
+  the way back to an earlier station is handed in by the end as well
+  (`marsvet-reopened-<draft id>`, `_handInReportsLeftOpen`).
+- The class standings (`_newestPerStation`) and the figures of the teacher's
+  analytics page (`newestReports`) count a station's newest report, as the later
+  one holds the whole of the earlier.
 - Another device, or a teammate in the Recorder's seat, opens the report with the
   team's answers: the submitted document keeps the blanks and ticks, and
   `_recoverDraftFromTeam` takes it over as it does an unsent draft, noting it as
@@ -758,6 +772,17 @@ app hands it on by itself, and nothing on the screen asks the team to.
   logs `recorder_seat_handover`. Nothing is decided from a snapshot served from
   the cache or carrying the device's own pending write, and a device off screen
   takes no seat, so an offline phone or one in a pocket hands nothing on.
+- **What a page knows** (seam `SEAT-KNOWN-AT-END`). The station page does not
+  follow the record: its check-in reads it, and a seat once read stays on the
+  device for its next page (`marsvet-seats`), as a written seat never changes.
+  `unsure()` says that a change may have been missed, because the page has not
+  read the record yet or the Recorder's phone was off screen for the whole window;
+  `whenRead(wait)` reads it. Two callers ask first: the form before it takes the
+  team's report over (`_whenTeamRead`, 3 s) and the lesson's end before it hands
+  a report in (`_handInAtTheEnd`, 8 s, then with what the device knows). Until 23
+  Dec 2026 the end took no report from a teammate in the seat who was in the AR
+  view, and a Recorder's phone woken after the lesson handed in its own, older
+  copy over the teammate's.
 - **Not in the research** (seam `RECORDER-NOT-IN-RESEARCH`). A student who
   declined or withdrew (`js/guest-mode.js`) enters with `watchOnly`
   (`app.js _enterSeat`, from `_collectionWithdrawn`; `scene-viewer.html

@@ -446,8 +446,15 @@ const SessionTimer = {
         this.warnings.expiredShown = true;
         this.stop();
 
-        // Auto-submit any current writing
-        this.autoSubmitWriting();
+        // Auto-submit any current writing, and what the team wrote on in at
+        // another station in a later lesson (app.js _handInReportsLeftOpen).
+        const app = window.app;
+        const handIn = () => {
+            this.autoSubmitWriting();
+            if (app && typeof app._handInReportsLeftOpen === 'function') app._handInReportsLeftOpen();
+        };
+        if (app && typeof app._handInAtTheEnd === 'function') app._handInAtTheEnd(handIn);
+        else handIn();
 
         // Close the phase log for the station the team was on when the
         // clock ran out. Nothing else does: PhaseTimer.endLocation() is

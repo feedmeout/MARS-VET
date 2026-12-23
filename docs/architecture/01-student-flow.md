@@ -895,8 +895,8 @@ line, with the button to write unchanged.
   `REPORT-UNTIMED`): the team writes for as long as it needs, and the lesson
   clock ends the lesson, sending a report in progress
   (`SessionTimer.autoSubmitWriting`). In a later lesson with the same scenario
-  the team goes on at the same station and writes on in the report, which is
-  sent again once something is added (seam `LATER-LESSON-REPORT`,
+  the team goes on at the same station and writes on in the report that end
+  handed in, which is sent again once something is added (seam `LATER-LESSON-REPORT`,
   [04-collab-realtime.md](04-collab-realtime.md)). `showWritingTask` starts no
   `WritingTaskTimer` and drops a deadline a tab parked before the change.
   Until then a per-task timer ran the Integrated Output phase (5 min, 30 s a
@@ -1180,7 +1180,7 @@ to localStorage.
 | Identity & consent | `marsvet_research_consent`, `marsvet_guest_mode`, `marsvet-student-id`, `marsvet-participant-id`, `marsvet_pseudonymised_ids`, `marsvet-owner-uid`, `mars-vet:tour-seen-v1` |
 | Team & class | `marsvet-team`, `marsvet-team-name`, `marsvet-active-class-session`, `marsvet-condition`, `marsvet-condition-assignments`, `marsvet-current-week`, `marsvet-deliberation-seconds`, `marsvet-class-info-mode` (the specialization lives inside the `marsvet-team` blob; nothing writes a `marsvet-specialization` key) |
 | Session clocks & locks | `marsvet-live-cache`, `marsvet-live-session-ended`, `marsvet-local-session-window`, `marsvet-session-timer`, `marsvet-station-clock` |
-| Progress & work | `marsvet-active-scenario`, `marsvet-completed-scenarios`, `marsvet-responses`, `marsvet:findings:<key>`, `mvet:tapped:<locationKey>`, `la_session_*`, `marsvet_questionnaire_done` |
+| Progress & work | `marsvet-active-scenario`, `marsvet-completed-scenarios`, `marsvet-responses`, `marsvet-response-times`, `marsvet-submitted-<draft id>`, `marsvet-end-capture-<draft id>`, `marsvet-reopened-<draft id>`, `marsvet-seats`, `marsvet:findings:<key>`, `mvet:tapped:<locationKey>`, `la_session_*`, `marsvet_questionnaire_done` |
 | Prefs & ops | `marsvet_language`, `marsvet-font-scale`, `marsvet-disable-gate`, `marsvet-debug` |
 | Offline queues | `marsvet-erasure-queue`, `marsvet-fb-offline-queue`, `marsvet_questionnaire_queue`, `marsvet-paper-micro-surveys` |
 | Demo | `__fakefs`, `marsvet-demo-touched` |

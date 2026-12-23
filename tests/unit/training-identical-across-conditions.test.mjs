@@ -333,6 +333,7 @@ test('LA dashboard: the scoring panels and the gradebook export read a practice-
     // The KPI row's outcome figures and the exported gradebook.
     const stats = fnOf(TD, 'updateStats');
     assert.match(stats, /const scoredReal = scoredSessions\(real\);/);
-    assert.equal((stats.match(/scoredReal\.forEach\(/g) || []).length, 3, 'words, time and completion');
+    assert.match(stats, /newestReports\(scoredReal\)\.forEach\(/, 'words');
+    assert.equal((stats.match(/scoredReal\.forEach\(/g) || []).length, 2, 'time and completion');
     assert.match(TD, /async function exportGrades\(\) \{[\s\S]{0,200}const allData = scoredSessions\(await gatherAllSessionData\(\)\);/);
 });

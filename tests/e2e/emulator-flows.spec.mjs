@@ -1273,6 +1273,43 @@ test('the second lesson on another tablet, and a third with the Recorder away: w
     await gradedWith(hub, team, ['answer 1', 'from the second lesson', 'from the third lesson']);
 });
 
+// A report the team sent itself is final once its Undo has passed, and the
+// server keeps it as it was. Opened again in the second lesson, it was left in the
+// team's record as a draft that no end handed in.
+test('a report the team sent itself stays as it was sent, whatever is typed in it in a second lesson', async ({ browser }) => {
+    test.setTimeout(420_000);
+    const scen = 'hvac-refrigeration-01';
+    const { hub, recorder, navigator, team } = await lessonOnStation(browser, 'Flow 2l');
+    const openedAnew = async () => {
+        await recorder.reload();
+        await recorder.getByRole('button', { name: 'Continue', exact: true }).click();
+        await expect(recorder.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    };
+    await writeDraft(recorder, { all: true });
+    await recorder.locator('#submit-btn').click();
+    await recorder.locator('.ms-submit-review').getByRole('button', { name: 'Submit response', exact: true }).click();
+    await expect.poll(async () => ((await emu.readDoc(`pendingSubmissions/${team.id}__${scen}__loc0`)) || {}).status,
+        { timeout: 60_000 }).toBe('final');
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+
+    await startNextLesson(hub, [recorder, navigator]);
+    await openedAnew();
+    await recorder.locator('#writing-task-btn').click();
+    const field = recorder.locator('#structured-response input.template-field').nth(3);
+    await expect(field).toHaveValue('answer 4');
+    await field.fill('from the second lesson');
+    await expect.poll(() => recorder.evaluate(() => /from the second lesson/.test(localStorage.getItem('marsvet-responses') || '')),
+        { timeout: 15_000, message: 'the phone keeps it' }).toBe(true);
+    await openedAnew();
+    await teacherEnds(hub);
+    await expect(recorder.locator('#session-expired-modal')).toBeVisible({ timeout: 30_000 });
+    await recorder.waitForTimeout(3_000);
+    await reportHandedIn(hub, team);
+    expect(await draftText(team, scen), 'the team has it as it was sent').toMatch(/answer 4/);
+    await gradedWith(hub, team, ['answer 4'], ['from the second lesson']);
+});
+
 test('findings 8 and 9: End from the live dashboard counts the team that played, and Open grading shows its report', async ({ browser }) => {
     test.setTimeout(300_000);
     const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 2i');

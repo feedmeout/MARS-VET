@@ -1631,18 +1631,19 @@
             'report) and who writes them (recorder_seat_handover) when a class goes on with the same scenario in a ' +
             'later lesson',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
-        summary: 'A report that was sent in one lesson, by the team or by the lesson\'s end, counted as sent for good on ' +
-            'the Recorder\'s phone. In a later lesson with the same scenario the Recorder could write on in it, but ' +
-            'teammates and the teacher did not see the typing, and when that lesson ended before Submit, what had been ' +
-            'added was not handed in, unless the phone had been opened anew and stood on the writing page at the end. ' +
+        summary: 'A report that the end of a lesson handed in counted as sent for good on the Recorder\'s phone. In a ' +
+            'later lesson with the same scenario the Recorder could write on in it, but teammates and the teacher did ' +
+            'not see the typing, and when that lesson ended before Submit, what had been added was not handed in, ' +
+            'unless the phone had been opened anew and stood on the writing page at the end. ' +
             'The station\'s last writing_submission then holds the earlier lesson\'s text. On another device, and for a ' +
             'teammate in the Recorder\'s seat, the form came up blank, and what was typed there replaced the team\'s ' +
             'report. The seat itself passed to a teammate as soon as one opened the AR view or the report before the ' +
             'Recorder was in, where a first lesson gives the Recorder 90 seconds. Now the form opens with the team\'s ' +
             'answers on whichever device writes, the writer\'s first edit in the later lesson opens the report again, ' +
             'and Submit or that lesson\'s end hands in the whole of it, so a station can have a writing_submission from ' +
-            'each lesson, the last with everything the team wrote. A report nobody changed is not handed in a second ' +
-            'time, and the Recorder has the 90 seconds in every lesson.',
+            'each lesson, the last with everything the team wrote; the class standings and the teacher\'s figures count ' +
+            'the newest of each station. A report nobody changed is not handed in a second time, one the team sent ' +
+            'itself stays as it was sent, and the Recorder has the 90 seconds in every lesson.',
         fixCommittedUtc: '2026-12-23',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
@@ -1677,6 +1678,31 @@
             flag: null
         },
         notFolded: 'No correction is applied. Leave the rows that detection finds out of counts of stations visited.'
+    }, {
+        id: 'SEAT-KNOWN-AT-END',
+        metric: 'which report the end of a lesson hands in (writing_submission, its text and word count, and the team\'s ' +
+            'shared report) at a station whose Recorder\'s seat has passed to a teammate',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (RECORDER-SEAT) two devices could be wrong about who holds the seat as a lesson ' +
+            'ended, because the station page did not read the record of it. A teammate in the seat who was in the AR ' +
+            'view, or had come back from it, counted as a watcher, and the team\'s report was not handed in at all. A ' +
+            'Recorder\'s phone that had been dark while the seat passed, and woke after the end, handed in its own, ' +
+            'older copy as well, and that copy stood as the station\'s last report. Now a device knows the seat on every ' +
+            'page of the station, and one that may have missed a change (its page has only just opened, or the ' +
+            'Recorder\'s phone was dark for 90 seconds) reads the record before it hands anything in, and hands in ' +
+            'without it after 8 seconds.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'At a station with a recorder_seat_handover before the change: two writing_submission events in one ' +
+            'lesson, the later one from the Recorder\'s session, are the teammate\'s report and the older copy after it; ' +
+            'a teammate\'s typing events with no writing_submission in that lesson are a report that was not handed in.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Where detection finds two reports, take the earlier one, the teammate\'s.'
     }],
     };
     }

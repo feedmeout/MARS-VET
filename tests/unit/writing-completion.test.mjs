@@ -54,7 +54,8 @@ function page(store = new Map()) {
         '_renderTaskTypeBadge', '_renderToldTicks', 'renderSceneObservations', '_renderDemoTeamShared',
         'loadScaffolding', '_renderTaskInstruction', 'updateWritingProgressStrip', 'renderHotspotChecklist',
         '_enterSeat', '_applyWritingRoleGate', '_noteWritingInput', '_flashAutosaveIndicator',
-        'renderCurrentLocation', '_finalizeTeamDraft', '_noteTeamReportSent', '_setWritingSurfacesReadOnly']) {
+        'renderCurrentLocation', '_finalizeTeamDraft', '_noteTeamReportSent', '_setWritingSurfacesReadOnly',
+        '_recoverDraftFromTeam']) {
         app[name] = () => {};
     }
     return { app, ta, form, els, timers, window };

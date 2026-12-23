@@ -16,6 +16,10 @@
  * and Firestore cancels a refused listener for good). No database at all (local mode)
  * arms nothing; the module never signs anyone in; a re-arm tears down its predecessor.
  *
+ * The first snapshot also tells the app which reports the team sent itself, and until
+ * then a report is not opened again in a later lesson: pendingUnread() says that it is
+ * still to come, and whenPendingRead() waits for it, not for good.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -37,7 +41,9 @@ const SRC = readFileSync(resolve(here, '..', '..', 'ar-app/js/session-lock.js'),
  */
 function realm({ configured = true, user = { uid: 'u1' } } = {}) {
     const waits = new Set();
+    const timers = [];
     const live = new Map();
+    const answers = [];
     const auth = {
         currentUser: user,
         onAuthStateChanged: (cb) => { waits.add(cb); return () => { waits.delete(cb); }; },
@@ -45,8 +51,9 @@ function realm({ configured = true, user = { uid: 'u1' } } = {}) {
     const db = {
         collection: (name) => ({
             where: (field, op, value) => ({
-                onSnapshot: () => {
+                onSnapshot: (next, fail) => {
                     assert.equal(name, 'pendingSubmissions');
+                    answers.push({ next: (docs = []) => next({ docChanges: () => docs }), fail });
                     live.set(value, (live.get(value) || 0) + 1);
                     return () => { live.set(value, live.get(value) - 1); };
                 },
@@ -62,6 +69,7 @@ function realm({ configured = true, user = { uid: 'u1' } } = {}) {
         localStorage: { getItem: () => null, removeItem() {}, setItem() {} },
         console: { log() {}, warn() {}, error() {} },
         JSON, Date, Object, String, Promise,
+        setTimeout: (fn, wait) => { timers.push({ fn, wait }); },
     };
     ctx.globalThis = ctx;
     vm.createContext(ctx);
@@ -72,7 +80,7 @@ function realm({ configured = true, user = { uid: 'u1' } } = {}) {
     const SL = ctx.window.SessionLock;
     const tick = (u = { uid: 'u1' }) => { auth.currentUser = u; [...waits].forEach((cb) => cb(u)); };
     const total = () => [...live.values()].reduce((a, b) => a + b, 0);
-    return { SL, live, waits, tick, total };
+    return { SL, live, waits, tick, total, answers, timers };
 }
 
 const ARM = { teamId: 'T101', studentId: 'S001', callbacks: {} };
@@ -114,6 +122,51 @@ test('a teardown while waiting for the user arms nothing later', () => {
     r.SL.teardownPendingListener();
     r.tick();
     assert.equal(r.total(), 0);
+});
+
+// ── what the first snapshot tells ────────────────────────────────────────────
+
+test('which reports the team sent is unknown until the first snapshot, and whoever waits for it goes on', async () => {
+    const told = async (r) => { let done = false; r.SL.whenPendingRead(3000).then(() => { done = true; }); await new Promise((f) => setImmediate(f)); return () => done; };
+    const pause = () => new Promise((f) => setImmediate(f));
+    const none = realm();
+    none.SL.init();
+    assert.equal(none.SL.pendingUnread(), false, 'nobody asked for the listener: a guest');
+    assert.equal((await told(none))(), true);
+
+    const r = realm({ user: null });
+    r.SL.init();
+    r.SL.initPendingSubmissionsListener(ARM);
+    assert.equal(r.SL.pendingUnread(), true, 'waiting for the user');
+    const early = await told(r);
+    r.tick();
+    assert.equal(r.SL.pendingUnread(), true);
+    assert.equal(early(), false);
+    r.answers[0].next();
+    await pause();
+    assert.equal(r.SL.pendingUnread(), false);
+    assert.equal(early(), true);
+    r.answers[0].next();                          // a later one changes nothing
+    assert.equal((await told(r))(), true);
+
+    r.SL.initPendingSubmissionsListener({ teamId: 'T_new', callbacks: {} });
+    assert.equal(r.SL.pendingUnread(), true, 'another team, another answer');
+    const refused = await told(r);
+    r.answers[1].fail(new Error('permission-denied'));
+    await pause();
+    assert.equal(refused(), true, 'refused: as far as the device knows');
+    assert.equal(r.SL.pendingUnread(), false);
+
+    const silent = realm();
+    silent.SL.init();
+    silent.SL.initPendingSubmissionsListener(ARM);
+    const late = await told(silent);
+    assert.equal(late(), false);
+    assert.equal(silent.timers.at(-1).wait, 3000);
+    silent.timers.at(-1).fn();
+    await pause();
+    assert.equal(late(), true, 'no answer in 3 s: on without it');
+    assert.equal(silent.SL.pendingUnread(), true);
 });
 
 // ── what must NOT change ─────────────────────────────────────────────────────

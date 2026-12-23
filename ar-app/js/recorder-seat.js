@@ -43,6 +43,13 @@
  * writers; at the next station the Recorder holds the seat again once their
  * phone checks in.
  *
+ * The station page does not follow the record, but a check-in reads it, and a
+ * seat, written once, is kept on the device, so a phone knows whom a station's
+ * seat names on every page. The station page took the Recorder for the writer
+ * whoever held the seat: at the lesson's end a teammate in the seat, back from
+ * the AR view, handed nothing in, and the Recorder's phone could hand in an
+ * older copy of the report after theirs.
+ *
  * WHAT IT NEVER DOES. It decides nothing on a record served from the device's
  * cache or with its own write still pending: an offline device cannot see
  * its teammates, so it hands nothing on. A phone that is not on screen takes
@@ -79,6 +86,7 @@
     var HEIRS = ['critic', 'narrator', 'navigator'];
     var COLLECTION = 'teamSeats';
     var ENTRY_KEY = 'marsvet-seat-entry';
+    var SEATS_KEY = 'marsvet-seats';
     var BEAT_MS = 30 * 1000;          // the Recorder's check-ins
     var HEIR_STEP_MS = 15 * 1000;     // the Narrator waits this long after the Critic, the Navigator twice
     var CHECKIN_GAP_MS = 20 * 1000;   // a page that repaints the station does not check in again sooner
@@ -209,6 +217,21 @@
         } catch (e) { return null; }
     }
 
+    /** The seats this device has read in a scenario's record. Each is written once and stays, so they hold on every page. */
+    function keptSeats(key) {
+        try {
+            var kept = JSON.parse(global.localStorage.getItem(SEATS_KEY) || 'null');
+            return (kept && kept.key === key && kept.seats) ? { seats: kept.seats } : null;
+        } catch (e) { return null; }
+    }
+    function keepSeats(key, data) {
+        try {
+            var seats = {};
+            Object.keys((data && data.seats) || {}).forEach(function (n) { seats[n] = { role: data.seats[n].role }; });
+            global.localStorage.setItem(SEATS_KEY, JSON.stringify({ key: key, seats: seats }));
+        } catch (e) { /* no storage: the next page reads the record again */ }
+    }
+
     /** decide() for this device: the record as given, its own station's seat, its own entry. */
     function judge(data, loc) {
         var now = estNow();
@@ -239,6 +262,21 @@
     }
 
     /**
+     * Has the Recorder's phone been off screen for the whole window, by its
+     * own clock? The seat may have passed. Date.now(), as the page's own
+     * clock can stop while a phone sleeps.
+     */
+    function dark(c) {
+        return c.roles.indexOf('recorder') !== -1 && c.seenAt !== null && Date.now() - c.seenAt >= quietMs();
+    }
+
+    /** On screen now: a phone that was dark no longer goes by the record it had read. */
+    function onScreenNow(c) {
+        if (dark(c)) c.read = false;
+        c.seenAt = Date.now();
+    }
+
+    /**
      * Check in: the scenario's record gets this device's roles at the
      * server's time, and is made, with `firstAt`, when it is not there yet.
      */
@@ -249,18 +287,29 @@
         if (!c.roles.length) return;             // watchOnly: nothing to record
         var ts = serverTime();
         if (!ts) return;
+        onScreenNow(c);
         c.lastCheckIn = clock();
+        var seen = null;
         try {
             store.runTransaction(function (tx) {
                 return tx.get(c.ref).then(function (snap) {
+                    seen = snap;
                     if (snap && snap.exists) {
                         tx.set(c.ref, { beats: beatsFor(c.roles, ts) }, { merge: true });
                     } else {
                         tx.set(c.ref, { teamId: c.team, scenarioId: c.scenarioId, firstAt: ts, beats: beatsFor(c.roles, ts) });
                     }
                 });
-            }).then(function () { if (cur === c) c.known = true; })
-              .catch(function () { /* offline or refused: the next check-in tries again */ });
+            }).then(function () {
+                if (cur !== c) return;
+                c.known = true;
+                // Read as the check-in was made: on a page that does not
+                // follow the record, all the device knows of the seat.
+                if (!c.unsub) takeIn(seen);
+            }).catch(function () {
+                // Offline or refused: the next check-in tries again.
+                if (cur === c && !c.unsub) look();
+            });
         } catch (e) { /* no transactions: nothing to share */ }
     }
 
@@ -268,6 +317,7 @@
     function beat() {
         var c = cur;
         if (!c || c.roles.indexOf('recorder') === -1 || !onScreen()) return;
+        onScreenNow(c);
         if (!c.known) { checkIn(); return; }
         var ts = serverTime();
         if (!ts) return;
@@ -323,11 +373,63 @@
         // Never on a cached record or one with this device's write pending:
         // only what the server has confirmed may hand the seat on.
         if (snap.metadata && (snap.metadata.fromCache || snap.metadata.hasPendingWrites)) return;
-        c.data = snap.exists ? (snap.data() || null) : null;
+        takeIn(snap);
+    }
+
+    /** The record as the server has it: keep it, and read the seat from it. */
+    function takeIn(snap) {
+        var c = cur;
+        c.data = (snap && snap.exists) ? (snap.data() || null) : null;
+        keepSeats(c.key, c.data);
         var t = newest(c.data);
         if (t !== null && (!c.anchor || t > c.anchor.server)) c.anchor = { server: t, local: clock() };
         c.tries = 0;
+        c.read = true;
         evaluate();
+        goOn(c);
+    }
+
+    /** Whoever waits for the record goes on (whenRead). */
+    function goOn(c) {
+        c.waiting.splice(0).forEach(function (done) { done(); });
+    }
+
+    /** Read the record once, from the server. */
+    function look() {
+        var c = cur;
+        if (!c) return;
+        try {
+            c.ref.get({ source: 'server' }).then(function (snap) { if (cur === c) takeIn(snap); })
+                .catch(function () { goOn(c); /* offline: as last read */ });
+        } catch (e) { goOn(c); /* as last read */ }
+    }
+
+    /**
+     * May the station's seat have passed without this device knowing? Its page
+     * has only just opened and has not read the record, or the Recorder's
+     * phone was dark. Not once the record names the holder, as a seat is
+     * written once, nor where no record is coming: no team, the open demo, a
+     * watching phone on a page that does not follow.
+     */
+    function unsure() {
+        var c = cur;
+        if (!c || (!c.roles.length && !c.unsub)) return false;
+        return (!c.read || dark(c)) && judge(c.data, c.loc).reason !== 'seated';
+    }
+
+    /**
+     * Resolves once this device knows who holds the seat at its station, or
+     * after `wait` ms without the record (offline).
+     */
+    function whenRead(wait) {
+        var c = cur;
+        if (!unsure()) return Promise.resolve();
+        var late = c.read;                       // dark until now, and nothing has asked for the record yet
+        return new Promise(function (done) {
+            c.waiting.push(done);
+            setTimeout(done, wait);
+            if (late) { c.read = false; look(); }
+        });
     }
 
     function publish(state) {
@@ -345,7 +447,7 @@
 
     /**
      * Read the seat at the device's station and, on an heir's phone that
-     * follows the record, set the time to take it. Until the record names
+     * follows the record and has it, set the time to take it. Until the record names
      * an heir, the Recorder holds the seat on every device: a takeover is
      * only real once it is written.
      */
@@ -355,7 +457,7 @@
         var d = judge(c.data, c.loc);
         publish(d.reason === 'seated' ? { holder: d.holder, reason: 'seated' } : { holder: 'recorder', reason: d.reason });
         clearTake(c);
-        if (!c.heir || !c.unsub || typeof d.dueAt !== 'number') return;
+        if (!c.heir || !c.unsub || !c.read || typeof d.dueAt !== 'number') return;
         var wait = d.dueAt + heirDelay(c.heir, c.data) - estNow();
         c.takeTimer = setTimeout(function () {
             if (cur !== c) return;
@@ -450,6 +552,8 @@
             beat();
             scheduleBeat();
             wakeLock(true);
+            // Dark long enough, and the seat has passed.
+            look();
         } else if (c.lastCheckIn === null || clock() - c.lastCheckIn >= CHECKIN_GAP_MS) {
             // Back on screen: a fresh check-in also gives this device a fresh
             // reading of the server's time.
@@ -488,9 +592,10 @@
                 loc: loc,
                 roles: roles,
                 heir: heirOf(roles),
-                unsub: null, data: null, anchor: null,
+                unsub: null, data: keptSeats(key), anchor: null,
                 beatTimer: null, takeTimer: null, tries: 0, taking: false,
-                known: false, lastCheckIn: null, entered: null, wake: null,
+                known: false, lastCheckIn: null, seenAt: null, entered: null, wake: null,
+                read: false, waiting: [],
                 state: { holder: 'recorder', reason: 'unknown' }
             };
         }
@@ -503,6 +608,8 @@
             c.heir = heirOf(roles);
             c.tries = 0;
         }
+        // Another station, or a page that begins to follow: read again.
+        if (moved ? !(c.unsub && opts.listen) : (opts.listen && !c.unsub)) c.read = false;
         if (fresh || moved || c.lastCheckIn === null || clock() - c.lastCheckIn >= CHECKIN_GAP_MS) checkIn();
         if (fresh || moved) scheduleBeat();
         wakeLock(c.roles.indexOf('recorder') !== -1);
@@ -519,11 +626,22 @@
         if (typeof c.unsub === 'function') { try { c.unsub(); } catch (e) {} }
         wakeLock(false);
         cur = null;
+        goOn(c);
     }
 
-    /** Who holds the seat at the station this device is at, as far as it knows. */
-    function state() {
-        return cur ? { holder: cur.state.holder, reason: cur.state.reason, key: cur.key + '__loc' + cur.loc } : null;
+    /**
+     * Who holds the seat at the station this device is at, or at another
+     * station of the scenario, as far as it knows.
+     */
+    function state(loc) {
+        if (!cur) return null;
+        var at = loc === undefined ? cur.loc : stationOf(loc);
+        var s = cur.state;
+        if (at !== cur.loc) {
+            s = judge(cur.data, at);
+            if (s.reason !== 'seated') s = { holder: 'recorder', reason: s.reason };
+        }
+        return { holder: s.holder, reason: s.reason, key: cur.key + '__loc' + at };
     }
 
     if (global.document && typeof global.document.addEventListener === 'function') {
@@ -542,6 +660,8 @@
         docId: docId,
         enter: enter,
         leave: leave,
-        state: state
+        state: state,
+        unsure: unsure,
+        whenRead: whenRead
     };
 }(typeof window !== 'undefined' ? window : globalThis));

@@ -1314,6 +1314,25 @@
             return text.trim().split(/\s+/).filter(Boolean).length;
         }
 
+        /**
+         * Each team's reports, the newest of each station. A report that goes
+         * on in a later lesson is handed in by that lesson's end too, whole:
+         * with both counted, the words of the first counted twice.
+         * @returns {Set<object>} their writing_submission events
+         */
+        function newestReports(allData) {
+            const newest = new Map();
+            allData.forEach(d => {
+                const team = d.session.teamId || [d.session.className, d.session.teamName].join('|');
+                d.events.filter(e => e.eventType === 'writing_submission').forEach(e => {
+                    const station = [team, d.session.scenarioId, e.data.locationIndex].join('|');
+                    const was = newest.get(station);
+                    if (!was || String(e.timestamp || '') >= String(was.timestamp || '')) newest.set(station, e);
+                });
+            });
+            return new Set(newest.values());
+        }
+
         // ==========================================
         // STATS UPDATE
         // ==========================================
@@ -1480,10 +1499,8 @@
             // as from every view that scores (see scoredSessions).
             const scoredReal = scoredSessions(real);
             let totalWords = 0;
-            scoredReal.forEach(d => {
-                d.events.filter(e => e.eventType === 'writing_submission').forEach(e => {
-                    totalWords += wordCountForSubmission(e);
-                });
+            newestReports(scoredReal).forEach(e => {
+                totalWords += wordCountForSubmission(e);
             });
             document.getElementById('stat-words-written').textContent = tdNumber(totalWords);
 
@@ -1640,14 +1657,12 @@
             const locationWordCounts = Array.from({ length: stations }, () => []);
             const locationTimes = Array.from({ length: stations }, () => []);
 
-            allData.forEach(d => {
-                d.events.filter(e => e.eventType === 'writing_submission').forEach(e => {
-                    const idx = e.data.locationIndex;
-                    if (idx >= 0 && idx < stations) {
-                        locationWordCounts[idx].push(wordCountForSubmission(e));
-                        locationTimes[idx].push((e.data.timeSpentSeconds || 0) / 60);
-                    }
-                });
+            newestReports(allData).forEach(e => {
+                const idx = e.data.locationIndex;
+                if (idx >= 0 && idx < stations) {
+                    locationWordCounts[idx].push(wordCountForSubmission(e));
+                    locationTimes[idx].push((e.data.timeSpentSeconds || 0) / 60);
+                }
             });
 
             const avgWords = locationWordCounts.map(arr =>
@@ -1931,14 +1946,14 @@
             // scenario's stations are hidden instead of drawn empty.
             const stations = stationsPerScenario();
 
+            // Count writing submissions per location (actual completion, not just visiting)
+            newestReports(allData).forEach(e => {
+                const idx = e.data.locationIndex;
+                if (typeof idx === 'number' && idx >= 0 && idx < stations) {
+                    phaseCompletions[idx]++;
+                }
+            });
             allData.forEach(d => {
-                // Count writing submissions per location (actual completion, not just visiting)
-                d.events.filter(e => e.eventType === 'writing_submission').forEach(e => {
-                    const idx = e.data.locationIndex;
-                    if (typeof idx === 'number' && idx >= 0 && idx < stations) {
-                        phaseCompletions[idx]++;
-                    }
-                });
                 // Resolution phase = scenario fully completed
                 if (d.events.some(e => e.eventType === 'scenario_completion')) {
                     phaseCompletions[3]++;
@@ -2177,6 +2192,7 @@
          */
         function computeTeamGradeMetrics(allData) {
             // Denominators are TEAM-level truths, not raw session counts.
+            const reports = newestReports(allData);
             const teamData = {};
             allData.forEach(d => {
                 const teamName = d.session.teamName || 'Unknown';
@@ -2202,7 +2218,7 @@
                 // reconnect never double-counts a location. The export used
                 // raw location_visit events, which a reconnecting student
                 // re-emits.
-                const writingSubmissions = d.events.filter(e => e.eventType === 'writing_submission');
+                const writingSubmissions = d.events.filter(e => reports.has(e));
                 writingSubmissions.forEach(e => {
                     const scen = d.session.scenarioId || 'unknown';
                     team.completedLocationKeys.add(`${scen}:${e.data.locationIndex}`);
