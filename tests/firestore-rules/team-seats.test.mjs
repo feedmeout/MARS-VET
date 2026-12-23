@@ -17,12 +17,13 @@ import {
     deleteField,
 } from 'firebase/firestore';
 import { useRulesTestEnv, testEnv, unauth, teammate, outsider, seedTeam } from './helpers.mjs';
+import { loadUmd } from '../unit/source.mjs';
 
 useRulesTestEnv('demo-rules-team-seats');
 
 // =====================================================================
 // teamSeats — the Recorder's seat (js/recorder-seat.js, seam RECORDER-SEAT).
-// One record per team and scenario: `firstAt` and each role's last check-in
+// One record per team's scenario in a lesson: `firstAt` and each role's last check-in
 // are the server's time; a station's seat, `seats.<n>`, is written once by a
 // teammate and only when the record shows the Recorder's silence by the
 // server's clock (90 s since the Recorder's last check-in, or since
@@ -31,9 +32,9 @@ useRulesTestEnv('demo-rules-team-seats');
 
 const SEAT_ID = 'T025__tourism-01';
 const SEAT_BASE = { teamId: 'T025', scenarioId: 'tourism-01' };
-async function seedSeat(data) {
+async function seedSeat(data, id = SEAT_ID) {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
-        await setDoc(doc(ctx.firestore(), `teamSeats/${SEAT_ID}`), { ...SEAT_BASE, ...data });
+        await setDoc(doc(ctx.firestore(), `teamSeats/${id}`), { ...SEAT_BASE, ...data });
     });
 }
 async function ago(seconds) {
@@ -43,6 +44,27 @@ async function ago(seconds) {
 function seatAt(role, reason) {
     return { role, reason, at: serverTimestamp() };
 }
+
+test('teamSeats: a fresh lesson opens with the Recorder and its own 90 s, without resetting the previous seat', async () => {
+    await seedTeam('T025');
+    const { docId } = loadUmd('ar-app/js/recorder-seat.js').MARSVET_RecorderSeat;
+    const first = docId('T025', 'tourism-01', 'session_1');
+    const next = docId('T025', 'tourism-01', 'session_2');
+    const who = teammate('critic-uid');
+    const old = doc(who, `teamSeats/${first}`);
+    const fresh = doc(who, `teamSeats/${next}`);
+    await seedSeat({ firstAt: await ago(120), beats: { critic: await ago(5) } }, first);
+    await assertSucceeds(updateDoc(old, { 'seats.0': seatAt('critic', 'absent'), newSeat: '0' }));
+    await assertSucceeds(setDoc(fresh, { ...SEAT_BASE, firstAt: serverTimestamp(), beats: { critic: serverTimestamp() } }));
+    assert.equal((await getDoc(fresh)).data().seats, undefined);
+    await assertFails(updateDoc(fresh, { 'seats.0': seatAt('critic', 'absent'), newSeat: '0' }));
+    await assertSucceeds(updateDoc(fresh, { 'beats.recorder': serverTimestamp() }));
+    await assertFails(getDoc(doc(outsider(), `teamSeats/${next}`)));
+    await assertFails(updateDoc(doc(outsider(), `teamSeats/${next}`), { 'beats.recorder': serverTimestamp() }));
+    await assertFails(updateDoc(old, { 'seats.0': deleteField() }));
+    await assertFails(deleteDoc(old));
+    assert.equal((await getDoc(old)).data().seats[0].role, 'critic');
+});
 
 test('teamSeats: a rostered teammate opens the record with the server\'s time, others check in, the team reads it', async () => {
     await seedTeam('T025');

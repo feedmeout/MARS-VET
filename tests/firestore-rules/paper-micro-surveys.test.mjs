@@ -36,6 +36,17 @@ test('paper_micro_surveys: an anonymous kiosk session CAN create a valid survey 
     await assertSucceeds(addDoc(collection(anonymous(), 'paper_micro_surveys'), validMicroSurvey()));
 });
 
+test('paper_micro_surveys: the kiosk can confirm an unchanged answer after a lost acknowledgement', async () => {
+    const kiosk = anonymous();
+    for (const owner of [{}, { teacherUid: 'teacher-survey' }]) {
+        const answer = validMicroSurvey({ id: owner.teacherUid ? 'micro_stamped' : 'micro_early', ...owner });
+        const ref = doc(kiosk, 'paper_micro_surveys', answer.id);
+        await assertSucceeds(setDoc(ref, answer));
+        await assertSucceeds(setDoc(ref, answer));
+        await assertFails(setDoc(ref, { ...answer, speakingAmount: 3 }));
+    }
+});
+
 test('paper_micro_surveys: an unauthenticated create is refused', async () => {
     // Kiosk sign-in step two. paper-survey.html signs in before it writes
     // (js/kiosk-auth.js), so a write with no sign-in comes from outside the app.

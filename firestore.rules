@@ -292,9 +292,22 @@ service cloud.firestore {
         isExistingAdmin();
     }
 
+    // A disconnected Recorder can press Send after a teammate has taken the
+    // station's seat in this lesson. The Navigator and Narrator can share one
+    // seat in a small team. A page that does not name the lesson is not held up.
+    function currentReportWriter() {
+      let d = request.resource.data;
+      let path = /databases/$(database)/documents/teamSeats/$(d.teamId + '__' + d.scenarioId + '__' + d.get('sessionId', ''));
+      let seats = exists(path) ? get(path).data.get('seats', {}) : {};
+      let holder = seats.get(string(d.get('locationIndex', 0)), {}).get('role', null);
+      let role = d.get('submittedByRole', null);
+      return d.get('sessionId', '') == '' || holder == null || role == holder ||
+        (holder in ['navigator', 'narrator'] && role in ['navigator', 'narrator']);
+    }
+
     // Validates the exact document shape the Recorder writes to
     // pendingSubmissions (js/session-lock.js writePendingSubmission) — a fixed
-    // 14-field literal, no spread. Locks the key set so junk fields can't be
+    // 14-field literal, no spread, plus the lesson. Locks the key set so junk fields can't be
     // injected and caps the guaranteed-string fields (the free-text
     // responseText is the only real size vector). recorderStudentId is a
     // string or null, so it is capped through strUnder. Used for both the
@@ -309,8 +322,11 @@ service cloud.firestore {
            // name the submitter. Capped at 64 like the same-named field on
            // isValidTeamDraft below. An unlisted key fails hasOnly and denies
            // the whole write, so it has to be listed here.
-           'submittedByRole']
+           'submittedByRole',
+           // The running lesson, whose seat record names the writer.
+           'sessionId']
         ) &&
+        strUnder(request.resource.data, 'sessionId', 128) &&
         strUnder(request.resource.data, 'teamId', 256) &&
         strUnder(request.resource.data, 'recorderStudentId', 256) &&
         strUnder(request.resource.data, 'submittedByRole', 64) &&
@@ -332,6 +348,23 @@ service cloud.firestore {
         request.resource.data.get('timeSpentSec', 0) is number &&
         request.resource.data.get('pendingUntilMs', 0) is number &&
         request.resource.data.get('version', 0) is number;
+    }
+
+    // A queued write from before a handover cannot replace the new
+    // writer's work. Another lesson starts with its own seats, and a page
+    // from before the lesson was named in the draft is not held up. Only a
+    // change of seat within the lesson costs a read.
+    function keepsDraftSeat() {
+      let d = request.resource.data;
+      let before = resource == null ? {} : resource.data;
+      let prior = before.get('role', 'recorder');
+      let role = d.get('role', 'recorder');
+      let lesson = d.get('sessionId', '');
+      return role == prior
+        || lesson != before.get('sessionId', '')
+        || (prior == 'recorder' && role in ['critic', 'narrator', 'navigator']
+          && get(/databases/$(database)/documents/teamSeats/$(d.teamId + '__' + d.scenarioId + (lesson == '' ? '' : '__' + lesson)))
+              .data.seats[string(d.locationIndex)].role == role);
     }
 
     // Validates the live team-draft doc the Recorder broadcasts while typing
@@ -367,8 +400,9 @@ service cloud.firestore {
            // states in template order) so watchers render the Recorder's
            // draft inside their own read-only form.
            'fields', 'checks', 'fieldCount', 'checkCount',
-           'writerUid']
+           'writerUid', 'sessionId']
         ) &&
+        strUnder(request.resource.data, 'sessionId', 128) &&
         request.resource.data.get('writerUid', null) == request.auth.uid &&
         strUnder(request.resource.data, 'teamId', 256) &&
         strUnder(request.resource.data, 'scenarioId', 256) &&
@@ -1231,7 +1265,7 @@ service cloud.firestore {
       allow create: if isValidPendingSubmission()
         && request.resource.data.get('status', '') == 'pending'
         && request.resource.data.get('teamId', '') == submissionId.split('__')[0]
-        && onTeamRoster(request.resource.data.teamId);
+        && onTeamRoster(request.resource.data.teamId) && currentReportWriter();
 
       // Update = resubmit overwrite (full valid doc) OR control-field flip.
       //
@@ -1252,7 +1286,7 @@ service cloud.firestore {
         && (
         ( resource.data.get('status', '') != 'final'
           && isValidPendingSubmission()
-          && request.resource.data.get('status', '') == 'pending' )
+          && request.resource.data.get('status', '') == 'pending' && currentReportWriter() )
         ||
         ( request.resource.data.diff(resource.data).affectedKeys().hasOnly(
             ['status', 'finalizedAt', 'finalizedBy']
@@ -1307,11 +1341,15 @@ service cloud.firestore {
       // So a stranger who knows a team's id cannot overwrite its live
       // draft. A writer removed from the roster mid-session keeps typing
       // until a teammate takes over, which is the trade for the quota.
-      allow create: if isValidTeamDraft() && isSignedInPerson()
+      allow create: if isValidTeamDraft() && isSignedInPerson() && keepsDraftSeat()
         && request.resource.data.get('teamId', '') == draftId.split('__')[0]
         && onTeamRoster(draftId.split('__')[0]);
-      allow update: if isValidTeamDraft() && isSignedInPerson()
+      allow update: if isValidTeamDraft() && isSignedInPerson() && keepsDraftSeat()
         && request.resource.data.get('teamId', '') == draftId.split('__')[0]
+        // Undo deletes the pending report first. A late teammate can
+        // no longer clear the standing once the team has sent again.
+        && (!resource.data.get('submitted', false) || request.resource.data.get('submitted', false)
+            || !exists(/databases/$(database)/documents/pendingSubmissions/$(draftId)))
         && (resource.data.get('writerUid', null) == request.auth.uid
             || onTeamRoster(draftId.split('__')[0]));
       // Delete is limited to the team's staff. The shape validators above do
@@ -1955,6 +1993,9 @@ service cloud.firestore {
         (!('selfSharedInfo' in request.resource.data) || request.resource.data.selfSharedInfo is bool) &&
         (!('teamDiscussed' in request.resource.data) || request.resource.data.teamDiscussed is bool) &&
         intIn(request.resource.data, 'speakingAmount', 1, 5);
+      // The kiosk retries the same answer when it misses the acknowledgement.
+      allow update: if request.auth != null && request.resource.data.id == surveyId &&
+        request.resource.data == resource.data;
     }
 
     // Research questionnaires — the T1/T2/T3 psychometric waves (S-FLCAS,
