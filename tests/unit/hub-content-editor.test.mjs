@@ -54,17 +54,30 @@ async function editor(original = scenario(), cloud, ready = []) {
         mvAlert: message => alerts.push(message),
         mvConfirm: async message => { prompts.push(message); return true; },
         firebase: { firestore: { FieldValue: { serverTimestamp: () => 1 } } },
-        fakeDb: { runTransaction: async fn => {
-            let write;
-            const result = await fn({ get: ref => ref.get(), set: (ref, data) => { write = () => ref.set(data); } });
-            if (write) await write();
-            return result;
-        }, collection: () => ({ doc: () => ({
-            get: async () => ({ exists: !!cloud, data: () => JSON.parse(JSON.stringify(cloud)) }),
-            set: async data => { cloud = ctx.saved = JSON.parse(JSON.stringify(data)); },
-            delete: async () => { cloud = ctx.saved = undefined; }
-        }) }) }
+        fakeDb: {
+            collection: () => ({ doc: () => ({
+                get: async () => ({ exists: !!cloud, data: () => JSON.parse(JSON.stringify(cloud)) }),
+                set: async data => { interleave(); cloud = ctx.saved = JSON.parse(JSON.stringify(data)); },
+                delete: async () => { interleave(); cloud = ctx.saved = undefined; }
+            }) }),
+            async runTransaction(work) {
+                let write;
+                const result = await work({
+                    get: ref => ref.get(), set: (ref, data) => { write = () => ref.set(data); },
+                    delete: ref => { write = () => ref.delete(); }
+                });
+                if (write && interleave()) return this.runTransaction(work);
+                if (write) await write();
+                return result;
+            }
+        }
     });
+    function interleave() {
+        if (!ctx.otherWrite) return false;
+        cloud = ctx.otherWrite;
+        ctx.otherWrite = null;
+        return true;
+    }
     vm.runInContext('db = fakeDb', ctx);
     field('edit-scenario-select').value = JSON.stringify({ scenario: original });
     const type = field('edit-writing-type');
@@ -1057,4 +1070,215 @@ test('an older ungraded addition does not block saving unrelated changes to a re
     const { field, save } = await editor(ready, old, [ready]);
     assert.match(rowsOf(field)[3], /edit-feedback-3-0-el/);
     assert.deepEqual((await save()).decisionPoints[3], extra);
+});
+
+test('the last choice wins when a successful scenario read finishes out of order', async () => {
+    const { ctx, field } = await editor();
+    let finish;
+    const slow = new Promise(resolve => { finish = resolve; });
+    const first = { ...scenario(), id: 'one', name: pair('First') };
+    const other = { ...scenario(), id: 'two', name: pair('Second') };
+    ctx.fakeDb.collection = () => ({ doc: id => ({
+        get: () => id === 'teacher__one' ? slow : Promise.resolve({ exists: false })
+    }) });
+    const list = field('edit-scenario-select');
+    list.value = JSON.stringify({ scenario: first });
+    const loading = ctx.loadScenarioForEdit();
+    list.value = JSON.stringify({ scenario: other });
+    await ctx.loadScenarioForEdit();
+    field('edit-name-en').value = 'Second in my class';
+    ctx.hubNoteChange(typed('edit-name-en'));
+    finish({ exists: true, data: () => first });
+    await loading;
+    assert.equal(field('edit-name-en').value, 'Second in my class');
+    assert.equal(vm.runInContext('currentEditScenario.id', ctx), 'two');
+    assert.ok(!leaves(ctx));
+});
+
+test('the previous form cannot be saved as a story that is still opening or was deselected', async () => {
+    const { ctx, field, alerts } = await editor();
+    let finish;
+    const writes = [];
+    ctx.fakeDb.collection = () => ({ doc: id => ({
+        get: () => new Promise(resolve => { finish = resolve; }), set: data => writes.push({ id, data })
+    }) });
+    const list = field('edit-scenario-select');
+    list.value = JSON.stringify({ scenario: { ...scenario(), id: 'other' } });
+    const read = ctx.loadScenarioForEdit();
+    assert.equal(field('editor-panels').style.display, 'none');
+    await ctx.saveScenarioToFirebase();
+    assert.match(alerts.pop(), /select a scenario/i);
+    list.value = '';
+    await ctx.loadScenarioForEdit();
+    finish({ exists: false });
+    await read;
+    assert.equal(field('editor-panels').style.display, 'none');
+    assert.equal(vm.runInContext('currentEditScenario', ctx), null);
+    assert.deepEqual(writes, []);
+});
+
+test('one station after two starts the media picker at the station it shows', async () => {
+    const { ctx, field } = await editor();
+    ctx.switchARContentLocation(1);
+    const short = { ...scenario(), id: 'custom-short', locations: [station('only')] };
+    field('edit-scenario-select').value = JSON.stringify({ scenario: short });
+    await ctx.loadScenarioForEdit();
+    ctx.addARImage();
+    assert.equal(vm.runInContext('currentEditScenario.locations.length', ctx), 1);
+    assert.equal(vm.runInContext('currentEditScenario.locations[0].arObjects.length', ctx), 1);
+});
+
+test('after reset elsewhere, opening a stale menu item restores the ready title, key and comments in the form and lists', async () => {
+    const ready = readyQuestions(), old = structuredClone(ready);
+    old.name = pair('My previous title');
+    old.decisionPoints[0].correctAnswer = 'b';
+    old.decisionPoints[0].feedbackByOptionId.a = pair('Previous comment');
+    const { ctx, field, save } = await editor(ready, undefined, [ready]);
+    ctx.hubListStory(old);
+    field('edit-scenario-select').value = JSON.stringify({ scenario: old });
+    await ctx.loadScenarioForEdit();
+    assert.equal(field('edit-name-en').value, ready.name.en);
+    assert.deepEqual(checked(rowsOf(field)[0]), ['a']);
+    assert.match(rowsOf(field)[0], /Read the display/);
+    assert.equal(listed(ctx).name.en, ready.name.en);
+    assert.deepEqual((await save()).decisionPoints, ready.decisionPoints);
+});
+
+test('a copy read on another device refreshes the answer the teacher can print', async () => {
+    const ready = readyQuestions(), copy = structuredClone(ready);
+    copy.decisionPoints[0].correctAnswer = 'b';
+    const { ctx, field } = await editor(ready, copy, [ready]);
+    assert.deepEqual(checked(rowsOf(field)[0]), ['b']);
+    assert.equal(listed(ctx).decisionPoints[0].correctAnswer, 'b');
+});
+
+test('the saved copy and the print list contain only the comments present when Save was pressed', async () => {
+    for (const during of ['read', 'write']) {
+        const ready = readyQuestions();
+        const { ctx, field, save } = await editor(ready, undefined, [ready]);
+        const original = ctx.fakeDb.collection().doc();
+        const type = () => {
+            ctx.updateEditFeedback(0, 0, 'en', 'Still drafting');
+            ctx.hubNoteChange(typed('edit-feedback-0-0-en'));
+        };
+        ctx.fakeDb.collection = () => ({ doc: () => ({
+            get: async () => { if (during === 'read') type(); return original.get(); },
+            set: async data => { await original.set(data); if (during === 'write') type(); }
+        }) });
+        ctx.updateEditFeedback(0, 0, 'en', 'Ready to share');
+        const result = await save();
+        assert.equal(result.decisionPoints[0].feedbackByOptionId.a.en, 'Ready to share');
+        assert.equal(listed(ctx).decisionPoints[0].feedbackByOptionId.a.en, 'Ready to share');
+        assert.equal(vm.runInContext('currentEditScenario.decisionPoints[0].feedbackByOptionId.a.en', ctx), 'Still drafting');
+        assert.ok(!leaves(ctx));
+        assert.match(line(field), /save again/i);
+    }
+});
+
+test('until the story save is confirmed a second click cannot save again or leave without warning', async () => {
+    const { ctx } = await editor();
+    let finish, writes = 0;
+    const pending = new Promise(resolve => { finish = resolve; });
+    ctx.fakeDb.collection = () => ({ doc: () => ({
+        get: async () => ({ exists: false }), set: () => { writes++; return pending; }
+    }) });
+    ctx.hubNoteChange(typed('edit-name-en'));
+    const saving = ctx.saveScenarioToFirebase();
+    await new Promise(resolve => setImmediate(resolve));
+    const warned = !leaves(ctx);
+    const second = ctx.saveScenarioToFirebase();
+    await new Promise(resolve => setImmediate(resolve));
+    finish();
+    await Promise.all([saving, second]);
+    assert.ok(warned);
+    assert.equal(writes, 1);
+    assert.ok(leaves(ctx));
+});
+
+test('late save or reset replies leave the second story, its status and its draft alone', async () => {
+    for (const action of ['save', 'reset', 'refusal']) {
+        const first = scenario(), second = { ...scenario(), id: 'other', name: pair('Second') };
+        const { ctx, field } = await editor(first, { ...first, name: pair('Ours') }, [first, second]);
+        let finish;
+        const pending = new Promise(resolve => { finish = resolve; });
+        ctx.fakeDb.collection = () => ({ doc: id => ({
+            get: async () => ({ exists: false }),
+            set: async () => { await pending; if (action === 'refusal') throw new Error('refused'); },
+            delete: () => pending, id
+        }) });
+        const saving = action === 'reset' ? ctx.resetScenarioChanges() : ctx.saveScenarioToFirebase();
+        await new Promise(resolve => setImmediate(resolve));
+        field('edit-scenario-select').value = JSON.stringify({ scenario: second });
+        await ctx.loadScenarioForEdit();
+        if (action !== 'refusal') {
+            field('edit-name-en').value = 'New work';
+            ctx.hubNoteChange(typed('edit-name-en'));
+        }
+        finish();
+        await saving;
+        assert.match(line(field), /Editing original version/, action);
+        assert.equal(field('edit-name-en').value, action === 'refusal' ? 'Second' : 'New work', action);
+        assert.equal(leaves(ctx), action === 'refusal', action);
+    }
+});
+
+test('a stale editor cannot silently replace a new answer or restore a reset story', async () => {
+    for (const reset of [true, false]) {
+        const ready = readyQuestions();
+        const old = { ...structuredClone(ready), name: pair('Old title') };
+        const { ctx, field, copy } = await editor(ready, old, [ready]);
+        const ref = ctx.fakeDb.collection().doc();
+        if (reset) await ref.delete();
+        else {
+            const later = structuredClone(old);
+            later.decisionPoints[0].correctAnswer = 'b';
+            await ref.set(later);
+        }
+        let asks = 0;
+        ctx.mvConfirm = async () => { asks++; return false; };
+        field('edit-name-en').value = 'My draft';
+        ctx.hubNoteChange(typed('edit-name-en'));
+        await ctx.saveScenarioToFirebase();
+        assert.equal(asks, 1);
+        if (reset) assert.equal(copy(), undefined);
+        else assert.equal(copy().decisionPoints[0].correctAnswer, 'b');
+        assert.equal(field('edit-name-en').value, 'My draft');
+        assert.ok(!leaves(ctx));
+        ctx.mvConfirm = async () => true;
+        await ctx.saveScenarioToFirebase();
+        assert.equal(copy().name.en, 'My draft');
+        assert.ok(leaves(ctx));
+    }
+});
+
+test('returning to the original asks before discarding work published since the story was opened', async () => {
+    const ready = readyQuestions();
+    const old = { ...structuredClone(ready), name: pair('Old title') };
+    const { ctx, field, copy } = await editor(ready, old, [ready]);
+    await ctx.fakeDb.collection().doc().set({ ...old, name: pair('New title') });
+    let count = 0;
+    ctx.mvConfirm = async () => ++count === 1;
+    await ctx.resetScenarioChanges();
+    assert.equal(count, 2);
+    assert.equal(copy().name.en, 'New title');
+    assert.equal(field('editor-panels').style.display, 'block');
+    assert.equal(field('edit-name-en').value, 'Old title');
+});
+
+test('a scene arriving between read and commit survives both Save and Back to the original', async () => {
+    for (const reset of [false, true]) {
+        const ready = readyQuestions();
+        const old = { ...structuredClone(ready), name: pair('Old title') };
+        const { ctx, field, copy, prompts } = await editor(ready, old, [ready]);
+        const wired = structuredClone(old);
+        wired.locations[0].customSceneId = 'cs__teacher__s__one';
+        wired.locations[0].content.hotspots = [{ id: 'cs__teacher__s__one__h1' }];
+        ctx.otherWrite = wired;
+        field('edit-name-en').value = 'New title';
+        if (reset) await ctx.resetScenarioChanges();
+        else await ctx.saveScenarioToFirebase();
+        assert.equal(copy()?.locations[0].customSceneId, 'cs__teacher__s__one');
+        assert.equal(copy()?.name.en, reset ? 'Title' : 'New title');
+        assert.equal(prompts.length, reset ? 1 : 0, 'a scene by itself is not a story conflict');
+    }
 });

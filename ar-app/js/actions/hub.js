@@ -264,6 +264,9 @@ MVActions.define({
     "sbPickLocation()": function (event) {
         sbPickLocation()
     },
+    "sbSelectLocation()": function (event) {
+        sbSelectLocation()
+    },
     "sbHandleImageUpload(this)": function (event) {
         sbHandleImageUpload(this)
     },
@@ -535,11 +538,17 @@ MVActions.define({
     "mcLoadPendingSubmissions()": function (event) {
         mcLoadPendingSubmissions()
     },
+    "mcRenderGradingSubtab()": function (event) {
+        mcRenderGradingSubtab()
+    },
     "mcPpRefreshRoster()": function (event) {
         mcPpRefreshRoster()
     },
     "mcPpSave()": function (event) {
         mcPpSave()
+    },
+    "mcPpoLoad()": function (event) {
+        mcPpoLoad()
     },
     "mcPpoSave()": function (event) {
         mcPpoSave()

@@ -3812,30 +3812,25 @@
 
         // Save classes to localStorage
         function saveClasses(classes, changed, removed = false, previousName = null) {
-            // Stamp each class with its pseudonymised C## spec id BEFORE
-            // persisting. The student app uses cls.specId to match its
-            // team.classId without needing the teacher's local pseudonym
-            // mapping. lookupClassroomPseudoId is read-only; if no mapping
-            // exists yet, fall back to getClassroomPseudoId which assigns
-            // one (idempotent — same name always returns the same id).
             const ownerUid = window.currentTeacher?.uid || null;
+            const oldName = previousName || changed?.name;
+            let before;
+            try {
+                const cached = JSON.parse(localStorage.getItem('marsvet-classes') || '[]');
+                before = cached.find(c => c && c.name === oldName);
+            } catch (_) { /* no saved list */ }
+            const creating = db && ownerUid && changed && !before && !previousName
+                && !removed && !changed.specId && !changed.isDefault;
+            // Keep existing ids. A new class gets its id in the list transaction.
             const stamped = (Array.isArray(classes) ? classes : []).map(c => {
                 if (!c || typeof c !== 'object' || !c.name) return c;
                 // firestore.rules range-checks the per-class settings, and one
                 // bad value refuses the WHOLE list.
                 let out = mcSanitiseClassSettings(c);
-                // Stamp ownership so a future merge/repair can tell whose
-                // class an entry is (the per-teacher doc already implies it,
-                // but entries get copied into localStorage and exports).
                 if (!out.ownerUid && ownerUid) {
                     out = Object.assign({}, out, { ownerUid });
                 }
-                // The Default Class sandbox is pinned to a fixed reserved id
-                // (C00). Force it here so any class object persisted with a
-                // STALE allocation-order specId (from before the id was pinned)
-                // is healed — otherwise startClassSession would prefer that
-                // stale specId and the live session would never match the
-                // student's team. Done before the `out.specId` short-circuit.
+                // Repair a stale sandbox id before trusting a stamped class.
                 if (typeof PseudonymisedIds !== 'undefined' && PseudonymisedIds
                     && out.isDefault === true
                     && out.name === PseudonymisedIds.DEFAULT_CLASSROOM_NAME) {
@@ -3845,6 +3840,7 @@
                     return out;
                 }
                 if (out.specId) return out;
+                if (creating && c === changed) return out;
                 let specId = null;
                 if (typeof PseudonymisedIds !== 'undefined' && PseudonymisedIds) {
                     try {
@@ -3859,43 +3855,104 @@
                 return specId ? Object.assign({}, out, { specId }) : out;
             });
 
-            localStorage.setItem('marsvet-classes', JSON.stringify(stamped));
-            // Also sync to the teacher's OWN Firestore doc. The sync used to
-            // write the single global settings/classes doc, which made class
-            // storage single-tenant: every save overwrote the WHOLE shared
-            // array, so one teacher's save clobbered every other teacher's
-            // classes (and their next-device login hydrated the clobbered
-            // list). teacherClasses/{uid} is owner-writable only — see
-            // firestore.rules. Merge only the changed class into the latest list.
-            if (!db || !ownerUid) return Promise.resolve(true);
+            const remember = list => localStorage.setItem('marsvet-classes', JSON.stringify(list));
+            if (!db || !ownerUid) {
+                remember(stamped);
+                return Promise.resolve(true);
+            }
+            // A refused save must leave the class available under its old name.
             const ref = db.collection('teacherClasses').doc(ownerUid);
             const entry = removed ? changed : stamped.find(c => c && c.name === changed.name);
-            const payload = list => ({ classes: list, ownerUid, updatedAt: new Date().toISOString() });
+            const ids = typeof PseudonymisedIds !== 'undefined' && PseudonymisedIds;
+            const limit = ids?.MAX_CLASSROOMS || 30;
+            const localNext = creating && ids ? ids.getAllMappings().nextClassroomNum : 1;
+            const differs = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
             const write = db.runTransaction(async tx => {
                 const snap = await tx.get(ref);
-                const remote = snap.exists && snap.data().classes;
-                if (!Array.isArray(remote)) {
-                    tx.set(ref, payload(stamped));
-                    return;
+                const data = snap.exists ? snap.data() : {};
+                const remote = Array.isArray(data.classes);
+                const list = remote ? data.classes.slice() : stamped.filter(c => !creating || c !== entry);
+                // Keep the high-water mark even when deleting the highest id.
+                // C00 and the demo classes are outside the allocation range.
+                let next = Number.isInteger(data.nextClassroomNum) ? Math.max(1, data.nextClassroomNum) : 1;
+                for (const c of list.concat(stamped, changed)) {
+                    const num = /^C\d{2}$/.test(c?.specId) ? Number(c.specId.slice(1)) : 0;
+                    if (num >= next && num <= limit) next = num + 1;
                 }
-                const list = remote.slice();
+                const save = () => {
+                    tx.set(ref, { classes: list, nextClassroomNum: next, ownerUid, updatedAt: new Date().toISOString() });
+                    return list;
+                };
+                if (!remote && !creating) return save();
+                if ((creating || previousName) && list.some(c => c?.name?.toLowerCase() === entry.name.toLowerCase())) {
+                    return { conflict: list, duplicate: true };
+                }
+                if (creating) {
+                    next = Math.max(next, localNext || 1);
+                    if (next > limit) return { conflict: list, full: true };
+                    list.push({ ...entry, specId: 'C' + String(next++).padStart(2, '0') });
+                    return save();
+                }
                 const index = list.findIndex(c => c && (entry.specId && c.specId
-                    ? c.specId === entry.specId : c.name === (previousName || entry.name)));
+                    ? c.specId === entry.specId : c.name === oldName));
+                const latest = list[index];
+                if (before && (!latest || latest.name !== oldName)) return { conflict: list };
                 if (removed) {
                     if (index >= 0) list.splice(index, 1);
+                } else if (before) {
+                    // Carry only the fields the teacher changed, including a return to a default.
+                    const merged = { ...latest };
+                    for (const key of Object.keys({ ...before, ...entry })) {
+                        if (!differs(before[key], entry[key])) continue;
+                        if (differs(before[key], latest[key]) && differs(entry[key], latest[key])) {
+                            return { conflict: list };
+                        }
+                        if (key in entry) merged[key] = entry[key];
+                        else delete merged[key];
+                    }
+                    list[index] = merged;
                 } else if (index >= 0) list[index] = entry;
                 else list.push(entry);
-                tx.set(ref, payload(list));
-            }).catch(err => {
-                if (err.code === 'unavailable' || (typeof navigator !== 'undefined' && navigator.onLine === false && err.code !== 'permission-denied')) {
-                    return ref.set(payload(stamped));
-                }
-                throw err;
+                return save();
             });
-            return hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS).then(() => true, err => {
-                if (err.message === 'timeout') mvToast(hubT('hub.mc.settings.syncing', 'Saved on the device, syncing…'));
-                else mvAlert(hubT('hub.mc.settings.saveFailed', 'Could not save the class online. Please try again.'));
-                return err.message === 'timeout' ? null : false;
+            // A transaction cannot queue an offline merge. Keep the form and pins
+            // in place until the server confirms the change, even on a slow link.
+            return hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS).catch(err => {
+                if (err.message !== 'timeout') throw err;
+                if (window.currentTeacher?.uid === ownerUid) {
+                    mvToast(hubT('hub.mc.settings.syncing', 'Still syncing the class. Please keep this page open until the save finishes.'));
+                }
+                return write;
+            }).then(result => {
+                if (window.currentTeacher?.uid !== ownerUid) return false;
+                const list = result?.conflict || (Array.isArray(result) ? result : stamped);
+                if (creating && ids && !result?.conflict) {
+                    const created = list.find(c => c.name === entry.name);
+                    if (created?.specId) ids.rememberClassroomId(entry.name, created.specId);
+                }
+                remember(list);
+                if (result?.conflict || differs(stamped, list)) {
+                    const selected = window.AppState?.getSelectedClassName?.();
+                    if (result?.conflict && selected === oldName && !list.some(c => c?.name === selected && (!entry.specId || c.specId === entry.specId))) {
+                        AppState.setSelectedClass(null);
+                    }
+                    if (typeof mcRenderClassList === 'function') mcRenderClassList();
+                    if (typeof mcRenderDetailHeader === 'function') mcRenderDetailHeader();
+                    if (selected === oldName && typeof mcRenderSettingsSubtab === 'function') mcRenderSettingsSubtab();
+                }
+                if (result?.conflict) {
+                    if (result.duplicate) mvAlert(hubT('hub.mc.create.errNameExists', 'A class with the same name already exists.'));
+                    else if (result.full) mvAlert(hubT('hub.mc.create.limit', 'The class number limit has been reached. A new class cannot use a deleted class’s number.'));
+                    else mvAlert(hubT('hub.mc.settings.changed', 'The class changed elsewhere. Check the latest class list and settings before trying again.'));
+                    return false;
+                }
+                return true;
+            }, err => {
+                if (window.currentTeacher?.uid !== ownerUid) return false;
+                if (!removed && !previousName && changed.name === window.AppState?.getSelectedClassName()
+                    && typeof mcRenderSettingsSubtab === 'function') mcRenderSettingsSubtab();
+                mvAlert(hubT('hub.mc.settings.saveFailed', 'Could not save the class online. Please try again.'));
+                return false;
             });
         }
 
@@ -4459,7 +4516,11 @@
                 place.value = locationId;
                 sbSelectLocation();
             }
-            document.getElementById('sb-library-btn')?.focus();
+            const library = document.getElementById('sb-library-btn');
+            if (library?.disabled && sbState) {
+                place?.focus();
+                sbState.focusFrom = place;
+            } else library?.focus();
         }
 
         /** The New class form with the subject chosen. */
@@ -4905,22 +4966,23 @@
             const scenarioId = document.getElementById('sb-scenario-select')?.value || '';
             const locationId = document.getElementById('sb-location-select')?.value || '';
             const editor = document.getElementById('sb-editor');
-            sbError('');
-            sbStatus('');
-            hubNextStep('sb-next', '');
-            if (!scenarioId || !locationId) {
-                sbState = null;
-                if (editor) editor.style.display = 'none';
-                document.getElementById('sb-image-meta').textContent = '';
+            // Redrawing the lists keeps the current draft or pending read.
+            if (sbState && sbState.scenarioId === scenarioId && sbState.locationId === locationId) {
+                sbRefreshEditor();
                 return;
             }
 
-            // Same target re-selected (e.g. the teacher toured another subtab
-            // and came back): keep the in-progress state instead of
-            // re-hydrating from the saved doc, which would discard unsaved
-            // hotspot edits.
-            if (sbState && sbState.scenarioId === scenarioId && sbState.locationId === locationId) {
-                sbRefreshEditor();
+            sbError('');
+            sbStatus('');
+            hubNextStep('sb-next', '');
+            if (editor) editor.style.display = 'none';
+            document.getElementById('sb-image-meta').textContent = '';
+            const retry = document.getElementById('sb-retry');
+            if (retry) retry.hidden = true;
+            const pictures = ['sb-image-input', 'sb-library-btn'].map(id => document.getElementById(id)).filter(Boolean);
+            pictures.forEach(el => { el.disabled = !!(scenarioId && locationId); });
+            if (!scenarioId || !locationId) {
+                sbState = null;
                 return;
             }
 
@@ -4937,9 +4999,10 @@
             if (window.CustomScenes && db) {
                 try {
                     CustomScenes.clearCache();
-                    const doc = await CustomScenes.getForLocation(scenarioId, locationId);
-                    // The teacher may have switched target while we awaited.
-                    if (!sbState || sbState.scenarioId !== scenarioId || sbState.locationId !== locationId) return;
+                    sbStatus(sbT('hub.mc.loading', 'Loading…'));
+                    const doc = await hubWithTimeout(CustomScenes.readForLocation(scenarioId, locationId), HUB_SAVE_TIMEOUT_MS);
+                    if (sbState !== opened) return;
+                    sbStatus('');
                     if (doc && doc.image) {
                         sbState.image = doc.image;
                         sbState.imageW = doc.imageW || 0;
@@ -4963,10 +5026,19 @@
                         }));
                         sbHydrateObjects(doc);
                     }
-                } catch (_) { /* treat as new scene */ }
+                } catch (_) {
+                    if (sbState !== opened) return;
+                    sbState = null;
+                    sbStatus(sbT('hub.sb.err.load', 'Could not load the scene. Check your connection and try again.'), 'error');
+                    if (retry) retry.hidden = false;
+                    return;
+                }
             }
-            if (sbState === opened) opened.kept = sbContent();
+            pictures.forEach(el => { el.disabled = false; });
+            opened.kept = sbContent();
             sbRefreshEditor();
+            if (opened.focusFrom && document.activeElement === opened.focusFrom) document.getElementById('sb-library-btn')?.focus();
+            delete opened.focusFrom;
         }
         window.sbSelectLocation = sbSelectLocation;
 
@@ -5042,39 +5114,40 @@
         async function sbHandleImageUpload(input) {
             const file = input && input.files && input.files[0];
             if (!file) return;
-            // The Upload control is visible and enabled from the moment
-            // the Scene Builder opens, but sbState is null until a scenario and
-            // location are picked. The handler returned in silence: no message, and —
-            // because the `input.value = ''` reset lives in the finally of the
-            // try BELOW — the file input kept the chosen file, so re-picking
-            // the SAME file after selecting a scenario fired no change event.
-            // The teacher's second attempt did nothing either, with still
-            // nothing said.
+            // Clearing the input lets the teacher pick the same file again.
             if (!sbState) {
                 sbStatus(sbT('hub.sb.err.pickTarget',
                     'Select a scenario and a location first, then upload the image.'), 'error');
                 input.value = '';
                 return;
             }
+            const target = sbState;
+            const request = target.upload = {};
+            const current = () => sbState === target && target.upload === request;
+            input.value = '';
             sbStatus(sbT('hub.sb.processing', 'Processing image…'));
             try {
                 const { dataUrl, w, h } = await sbDownscaleImage(file);
                 // Upload to Firebase Storage when enabled (returns a download
                 // URL); otherwise the call is a no-op that returns the same base64
                 // data URL, so behavior is unchanged until Storage is turned on.
-                sbState.image = (typeof window.MARSVET_uploadImageAsset === 'function')
+                if (!current()) return;
+                const image = (typeof window.MARSVET_uploadImageAsset === 'function')
                     ? await window.MARSVET_uploadImageAsset(dataUrl, { kind: 'scene-image', w, h })
                     : dataUrl;
+                if (!current()) return;
+                sbState.image = image;
                 sbState.imageW = w;
                 sbState.imageH = h;
                 sbStatus('');
                 sbRefreshEditor();
             } catch (err) {
+                if (!current()) return;
                 console.error('[sceneBuilder] image processing failed:', err);
                 sbStatus(sbT('hub.sb.err.image',
                     'Could not process the image. Use a JPEG/PNG photo or diagram (very detailed images may not compress small enough).'), 'error');
             } finally {
-                input.value = ''; // allow re-selecting the same file
+                if (target.upload === request) delete target.upload;
             }
         }
         window.sbHandleImageUpload = sbHandleImageUpload;
@@ -5118,6 +5191,7 @@
             // The teacher may have closed the dialog, or the target changed
             // while it was open.
             if (!picked || sbState !== target) return;
+            delete target.upload;
             sbState.image = picked.path;
             sbState.imageW = picked.width;
             sbState.imageH = picked.height;
@@ -6184,6 +6258,10 @@
 
         async function sbSaveScene() {
             if (!sbState || !window.CustomScenes) return;
+            if (sbState.upload) {
+                sbStatus(sbT('hub.sb.processing', 'Processing image…'));
+                return;
+            }
             const problems = sbValidate();
             if (problems.length) {
                 sbError(problems.join(' '));
@@ -9225,7 +9303,7 @@
             mcRenderClassList();
             mcRenderDetailHeader();
 
-            if (saved) mcSettingsShowStatus('mc-settings-week-status', hubT('hub.mc.settings.setToWeekN', 'Set to Week {n}').replace('{n}', week), 'success');
+            if (saved && AppState.getSelectedClassName() === selected) mcSettingsShowStatus('mc-settings-week-status', hubT('hub.mc.settings.setToWeekN', 'Set to Week {n}').replace('{n}', week), 'success');
         }
 
         // Save the class's deliberation time. No live-session confirm, unlike
@@ -9257,7 +9335,7 @@
             }
 
             classes[idx].deliberationSeconds = secs;
-            if (!await saveClasses(classes, classes[idx])) return;
+            if (!await saveClasses(classes, classes[idx]) || AppState.getSelectedClassName() !== selected) return;
 
             mcSettingsShowStatus('mc-settings-deliberation-status', hubT('hub.mc.settings.delibSet', 'Set to {n} seconds').replace('{n}', secs), 'success');
         }
@@ -9294,7 +9372,7 @@
 
             if (value === 'default') delete classes[idx].leaderboardWeights;
             else classes[idx].leaderboardWeights = value;
-            if (!await saveClasses(classes, classes[idx])) return;
+            if (!await saveClasses(classes, classes[idx]) || AppState.getSelectedClassName() !== selected) return;
 
             const done = value === 'writing'
                 ? hubT('hub.mc.settings.weightsSetWriting', 'Set to Writing first')
@@ -9329,7 +9407,7 @@
 
             if (value === 'B1') delete classes[idx].cefrLevel;
             else classes[idx].cefrLevel = value;
-            if (!await saveClasses(classes, classes[idx])) return;
+            if (!await saveClasses(classes, classes[idx]) || AppState.getSelectedClassName() !== selected) return;
 
             mcSettingsShowStatus('mc-settings-cefr-status',
                 hubT('hub.mc.settings.cefrSet', 'Set to {level}').replace('{level}', value), 'success');
@@ -9367,7 +9445,7 @@
             }
 
             classes[idx].infoMode = value;
-            if (!await saveClasses(classes, classes[idx])) return;
+            if (!await saveClasses(classes, classes[idx]) || AppState.getSelectedClassName() !== selected) return;
 
             mcSettingsShowStatus('mc-settings-info-status', value === 'shared'
                 ? hubT('hub.mc.settings.infoSetShared', 'Set to Shared information')
@@ -9640,35 +9718,34 @@
                 return;
             }
 
-            // Migrate the pseudonymised classroom mapping so the new name
-            // resolves to the same C## spec id that teams and events are
-            // already tagged with. Without the migration, a rename would orphan all
-            // team data for the class.
-            //
-            // The migration has to happen BEFORE saveClasses. saveClasses stamps any
-            // class lacking a specId by looking its NAME up in the very same
-            // mapping, and allocates a fresh id when the lookup misses. Run
-            // after the rename, the lookup asked for a name the mapping did
-            // not know yet — so an unstamped class was stamped with a BRAND
-            // NEW id, and the migration then pointed the name back at the
-            // old one. The record and its own data ended up on different
-            // ids: precisely the orphaning the migration exists to prevent,
-            // plus a burnt counter value. Migrating first means the lookup
-            // finds the old id and stamps it.
+            // The id lookup during save needs the mapping under the new name.
+            const mappingKey = 'marsvet_pseudonymised_ids';
+            let undoMapping;
             try {
-                const raw = localStorage.getItem('marsvet_pseudonymised_ids');
-                if (raw) {
-                    const mappings = JSON.parse(raw);
-                    if (mappings && mappings.classrooms && mappings.classrooms[selected]) {
-                        mappings.classrooms[newName] = mappings.classrooms[selected];
-                        delete mappings.classrooms[selected];
-                        localStorage.setItem('marsvet_pseudonymised_ids', JSON.stringify(mappings));
-                    }
+                const mappings = JSON.parse(localStorage.getItem(mappingKey));
+                const id = mappings?.classrooms?.[selected];
+                if (id) {
+                    const previous = mappings.classrooms[newName];
+                    mappings.classrooms[newName] = mappings.classrooms[selected];
+                    delete mappings.classrooms[selected];
+                    localStorage.setItem(mappingKey, JSON.stringify(mappings));
+                    undoMapping = () => {
+                        const latest = JSON.parse(localStorage.getItem(mappingKey));
+                        if (latest?.classrooms?.[newName] !== id || latest.classrooms[selected]) return;
+                        latest.classrooms[selected] = id;
+                        if (previous) latest.classrooms[newName] = previous;
+                        else delete latest.classrooms[newName];
+                        localStorage.setItem(mappingKey, JSON.stringify(latest));
+                    };
                 }
-            } catch (e) { /* ignore */ }
+            } catch (e) { /* storage unavailable */ }
 
             classes[idx].name = newName;
             const saved = await saveClasses(classes, classes[idx], false, selected);
+            if (saved === false) {
+                try { if (undoMapping) undoMapping(); } catch (_) { /* storage unavailable */ }
+                return;
+            }
 
             // Migrate condition assignment so the new name keeps the same condition.
             // Both names change: the old one is cleared, so the teacher's
@@ -9702,7 +9779,7 @@
             // (settings, which will reflect the new name in its controls —
             // including wiping the current pane's DOM, so any status
             // message must land AFTER the re-render).
-            if (window.AppState) {
+            if (window.AppState && AppState.getSelectedClassName() === selected) {
                 AppState.setSelectedClass(newName);
             }
 
@@ -9713,6 +9790,7 @@
             // Defer to after the synchronous re-render so the success
             // message appears on the freshly-rendered status element.
             setTimeout(() => {
+                if (AppState.getSelectedClassName() !== newName) return;
                 mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.renamedTo', 'Renamed to "{name}"').replace('{name}', newName), 'success');
             }, 0);
         }
@@ -9740,13 +9818,18 @@
             // But it locks the students out mid-task, so — same reasoning as
             // the supersede prompt — the confirm has to SAY so before they
             // answer, not report it afterwards.
-            const liveHere = !!(currentSession && currentSession.className === selected
-                && currentSession.state !== SESSION_STATES.ENDED);
-
-            // The ordinary view names no research, and says what happens to the
-            // class's teams: they keep their students, whom another class's
-            // Teams tab can take off them ("Take all off", or "Take off the
-            // team" one at a time).
+            const classId = (getClasses() || []).find(c => c.name === selected)?.specId;
+            const liveId = () => currentSession && currentSession.className === selected
+                && currentSession.state !== SESSION_STATES.ENDED ? currentSession.sessionId || currentSession : null;
+            const confirmedLesson = liveId();
+            const liveHere = !!confirmedLesson;
+            const lessonChanged = () => {
+                const now = liveId();
+                if (!now || now === confirmedLesson) return false;
+                mcSettingsShowStatus('mc-settings-delete-status',
+                    hubT('hub.mc.session.changed', 'The lesson has changed. Check its status before trying again.'), 'error');
+                return true;
+            };
             const researchView = typeof mcResearchModeOn === 'function' && mcResearchModeOn();
             const keptNote = researchView ? '' : ' ' + hubT('hub.mc.settings.confirmDeleteKept',
                 'Your students\u2019 saved work is kept. Its teams keep their students; to place them in another class, open that class\u2019s Teams tab and press "Take all off", or "Take off the team" for one student.');
@@ -9794,6 +9877,12 @@
             // the End button) gone, the session still ACTIVE on the server.
             // Keeping the class is recoverable: the teacher fixes their
             // connection and presses Delete again.
+            if (classes[idx].specId !== classId) {
+                mcSettingsShowStatus('mc-settings-delete-status',
+                    hubT('hub.mc.settings.changed', 'The class changed elsewhere. Check the latest class list and settings before trying again.'), 'error');
+                return;
+            }
+            if (lessonChanged()) return;
             if (liveHere && !await endSessionForDeletedClass(selected)) {
                 mcSettingsShowStatus('mc-settings-delete-status',
                     hubT('hub.mc.settings.deleteSessionEndFailed',
@@ -9801,6 +9890,7 @@
                 return;
             }
 
+            if (lessonChanged()) return;
             const removed = classes.splice(idx, 1)[0];
             if (await saveClasses(classes, removed, true) === false) return;
 
@@ -9833,7 +9923,7 @@
 
             // Clear the selection. The onClassChange listener rerenders
             // the detail header + active sub-tab into their empty states.
-            if (window.AppState) {
+            if (window.AppState && AppState.getSelectedClassName() === selected) {
                 AppState.setSelectedClass(null);
             }
 
@@ -9994,7 +10084,9 @@
             pane.innerHTML = `<p style="color: var(--text-light); font-style: italic;">${hubT('hub.mc.loading', 'Loading…')}</p>`;
             _ppDoc = { classId: specId, className: className, students: [], weeks: {} };
             _ppDirty = new Map();
-            const doc = _ppDoc;     // another class may be opened while this one is read
+            const doc = _ppDoc, loading = pane.firstChild;
+            // An app class reuses this pane without opening a paper document.
+            const current = () => _ppDoc === doc && pane.firstChild === loading;
             try {
                 if (db) {
                     // OWNER-KEYED doc id. Both teachers' first PAPER
@@ -10008,33 +10100,51 @@
                     const _ppUid = (firebase.auth().currentUser || {}).uid || null;
                     const ownedId = _ppUid ? (_ppUid + '__' + specId) : specId;
                     _ppDocId = ownedId;
-                    const snap = await db.collection('paperProgress').doc(ownedId).get();
-                    if (_ppDoc !== doc) return;
+                    const snap = await hubWithTimeout(db.collection('paperProgress').doc(ownedId).get(), HUB_SAVE_TIMEOUT_MS);
+                    if (!current()) return;
                     if (snap.exists) {
                         _ppDoc = Object.assign(_ppDoc, snap.data() || {});
                     } else if (_ppUid) {
-                        const legacy = await db.collection('paperProgress').doc(specId).get()
-                            .catch(() => null);
-                        if (_ppDoc !== doc) return;
+                        const legacy = await hubWithTimeout(db.collection('paperProgress').doc(specId).get(), HUB_SAVE_TIMEOUT_MS)
+                            .catch(err => {
+                                // A bare id owned by another teacher is unreadable by design.
+                                if (err.code === 'permission-denied') return null;
+                                throw err;
+                            });
+                        if (!current()) return;
                         const ld = (legacy && legacy.exists) ? (legacy.data() || {}) : null;
                         if (ld && (!ld.teacherUid || ld.teacherUid === _ppUid)) {
                             _ppDoc = Object.assign(_ppDoc, ld);
                         }
                     }
                 }
-            } catch (e) { console.warn('[paperProgress] load failed:', e); }
-            if (_ppDoc !== doc) return;
+            } catch (e) {
+                if (!current()) return;
+                console.warn('[paperProgress] load failed:', e);
+                pane.innerHTML = `<p role="alert">${hubT('hub.pp.loadFail', 'Could not load the grades and notes. Check your connection and try again.')}</p>
+                    <button type="button" class="btn btn-outline" data-on-click="mcRenderGradingSubtab()">${hubT('hub.ppo.retry', 'Try again')}</button>`;
+                return;
+            }
+            if (!current()) return;
 
+            // A rename keeps the same document id.
+            _ppDoc.className = className;
+            _ppDoc.classId = specId;
             // Normalise any legacy shape: `students` may have held name strings
             // or {id,name} objects — reduce to a flat list of ids.
             _ppDoc.students = (_ppDoc.students || [])
                 .map(s => (s && typeof s === 'object') ? s.id : s)
                 .filter(Boolean);
 
-            await _ppSeedRoster();
-            if (_ppDoc !== doc) return;
+            // Collect replaces a whole week, so the old rows remain a stable baseline.
+            doc.savedWeeks = { ...doc.weeks };
+            doc.savedStudents = new Set(doc.students.concat(Object.values(doc.savedWeeks).flatMap(w => Object.keys(w))));
+            const refreshed = await _ppSeedRoster();
+            if (!current()) return;
 
             mcPpPaint(pane, esc);
+            const status = document.getElementById('pp-status');
+            if (!refreshed && status) status.textContent = hubT('hub.pp.refreshFail', 'Could not refresh the roster. Check your connection and try again.');
         }
 
         // The render half, split out so the unsaved-edits guard above can
@@ -10152,6 +10262,21 @@
             return null;
         }
 
+        function mcPpoFillTeams() {
+            const esc = (v) => MV.html.escape(v, { apostrophe: false });
+            const teamSel = document.getElementById('ppo-team');
+            if (!teamSel) return;
+            const teams = mcPpoTeams();
+            // A roster change must not discard a tally still being typed.
+            if (_ppoDirty && _ppoKey && !teams.some(t => t.id === _ppoKey.teamId)) {
+                teams.push({ id: _ppoKey.teamId, name: _ppoKey.teamId + ' ' + hubT('hub.pp.notInRoster', '(not in current roster)') });
+            }
+            teamSel.innerHTML = teams.length
+                ? teams.map((t) => `<option value="${esc(t.id)}">${esc(t.name || t.code || t.id)}</option>`).join('')
+                : `<option value="">${hubT('hub.ppo.noTeams', 'No teams in the class yet')}</option>`;
+            if (_ppoKey && teams.some(t => t.id === _ppoKey.teamId)) teamSel.value = _ppoKey.teamId;
+        }
+
         function mcPpoInit() {
             const OC = window.MARSVET_ObserverCodes;
             const host = document.getElementById('ppo');
@@ -10161,12 +10286,8 @@
                 return;
             }
             // ' stays as it is, as it always has.
-            const esc = (v) => MV.html.escape(v, { apostrophe: false });
             const teamSel = document.getElementById('ppo-team');
-            const teams = mcPpoTeams();
-            teamSel.innerHTML = teams.length
-                ? teams.map((t) => `<option value="${esc(t.id)}">${esc(t.name || t.code || t.id)}</option>`).join('')
-                : `<option value="">${hubT('hub.ppo.noTeams', 'No teams in the class yet')}</option>`;
+            mcPpoFillTeams();
             const stSel = document.getElementById('ppo-station');
             stSel.innerHTML = mcPpoStations().map((n) => `<option value="${n}">${hubT('hub.ppo.stationN', 'Station {n}').replace('{n}', n)}</option>`).join('');
             const onSwitch = async (e) => {
@@ -10279,31 +10400,43 @@
         async function mcPpoLoad() {
             const OC = window.MARSVET_ObserverCodes;
             const status = document.getElementById('ppo-status');
-            if (!OC || !document.getElementById('ppo-fields')) return;
+            const fields = document.getElementById('ppo-fields');
+            if (!OC || !fields) return;
             const key = mcPpoCurrentKey();
-            _ppoKey = key;
             const id = OC.docId(key);
-            if (!id || !db) { mcPpoPaintFields(null); return; }
+            // The old fields belong to the previous station until this read succeeds.
+            const button = document.getElementById('ppo-save');
+            const coder = document.getElementById('ppo-coder');
+            button.disabled = coder.disabled = true;
+            fields.innerHTML = '';
+            _ppoDirty = false;
+            _ppoDraft = null;
+            _ppoKey = key;
+            const current = () => _ppoKey === key && document.getElementById('ppo-fields') === fields;
+            if (!id || !db) {
+                if (status) status.textContent = hubT('hub.ppo.pickTeam', 'Pick a team first.');
+                return;
+            }
             if (status) status.textContent = hubT('hub.mc.loading', 'Loading…');
-            let data = null;
             try {
                 const snap = await hubWithTimeout(db.collection(OC.COLLECTION).doc(id).get(), HUB_SAVE_TIMEOUT_MS);
-                if (snap && snap.exists && !(window.MarsErasure && MarsErasure.isErasing && MarsErasure.isErasing(snap))) {
-                    data = snap.data() || null;
-                }
+                if (!current()) return;
+                const data = snap?.exists && !window.MarsErasure?.isErasing?.(snap) ? snap.data() : null;
+                mcPpoPaintFields(data);
+                button.disabled = coder.disabled = false;
                 if (status) status.textContent = data ? hubT('hub.ppo.loaded', 'Saved codes loaded.') : hubT('hub.ppo.none', 'Not coded yet.');
             } catch (e) {
+                if (!current()) return;
                 console.warn('[observer codes] load failed:', e);
                 if (status) status.textContent = hubT('hub.ppo.loadFail', 'The saved codes could not be read — check your connection.');
+                fields.innerHTML = `<button type="button" class="btn btn-outline" data-on-click="mcPpoLoad()">${hubT('hub.ppo.retry', 'Try again')}</button>`;
             }
-            // Still the record asked for (the teacher may have switched again).
-            if (_ppoKey === key) mcPpoPaintFields(data);
         }
 
         window.mcPpoSave = async function () {
             const OC = window.MARSVET_ObserverCodes;
             const status = document.getElementById('ppo-status');
-            if (!OC || !db || !_ppDoc) return;
+            if (!OC || !db || !_ppDoc || document.getElementById('ppo-save')?.disabled) return;
             // The record on screen, not the selects: a kept week switch leaves
             // the form on the record it was loaded for.
             const key = _ppoKey;
@@ -10335,12 +10468,16 @@
                 const draft = _ppoDraft;
                 await hubWithTimeout(db.collection(OC.COLLECTION).doc(id).set(docData), HUB_SAVE_TIMEOUT_MS);
                 // A code typed in the meantime is still to be saved.
-                if (_ppoDraft === draft) {
-                    _ppoDirty = false;
-                    _ppoDraft = null;
+                if (_ppoKey !== key) return;
+                if (_ppoDraft !== draft) {
+                    if (status && _ppoDirty) status.textContent = hubT('hub.ppo.newer', 'Your latest changes are not saved yet. Save again.');
+                    return;
                 }
+                _ppoDirty = false;
+                _ppoDraft = null;
                 if (status) status.textContent = hubT('hub.ppo.saved', 'Observer codes saved.');
             } catch (e) {
+                if (_ppoKey !== key) return;
                 console.warn('[observer codes] save failed:', e);
                 if (status) status.textContent = (e && e.message === 'timeout')
                     ? hubT('hub.ppo.saveTimeout', 'Not saved yet — the connection is not responding. Keep the tab open and it will finish saving once you are back online.')
@@ -10409,9 +10546,11 @@
             if (!_ppDoc) return;
             const doc = _ppDoc, names = _ppNames = {};
             const rosterIds = [];
+            let refreshed = false;
             try {
                 if (window.TeamManager && typeof TeamManager.refreshClassTeamsFromCloud === 'function') {
                     const res = await TeamManager.refreshClassTeamsFromCloud(doc.classId);
+                    refreshed = !!res?.ok;
                     ((res && res.teams) || []).forEach(t => (t.members || []).forEach(m => {
                         if (!m || !m.id) return;
                         if (!names[m.id]) { names[m.id] = m.name || m.email || m.id; rosterIds.push(m.id); }
@@ -10429,6 +10568,7 @@
             (doc.students || []).forEach(push);
             Object.values(doc.weeks || {}).forEach(wk => Object.keys(wk || {}).forEach(push));
             doc.students = merged;
+            return refreshed;
         }
 
         // Pull the visible grid's values into _ppDoc for the current week.
@@ -10443,8 +10583,8 @@
                     att: tr.querySelector('.pp-att').checked,
                     s1: tr.querySelector('.pp-s1').checked,
                     s2: tr.querySelector('.pp-s2').checked,
-                    grade: (tr.querySelector('.pp-grade').value || '').slice(0, 40),
-                    note: (tr.querySelector('.pp-note').value || '').slice(0, 300)
+                    grade: tr.querySelector('.pp-grade').value || '',
+                    note: tr.querySelector('.pp-note').value || ''
                 };
             });
             if (!_ppDoc.weeks) _ppDoc.weeks = {};
@@ -10461,9 +10601,21 @@
             mcPpCollect();                 // keep the visible week's edits
             const status = document.getElementById('pp-status');
             if (status) status.textContent = hubT('hub.pp.refreshing', 'Refreshing roster…');
-            await _ppSeedRoster();
+            const doc = _ppDoc;
+            const refreshed = await _ppSeedRoster();
+            if (_ppDoc !== doc || status !== document.getElementById('pp-status')) return;
+            if (!refreshed) {
+                if (status) status.textContent = hubT('hub.pp.refreshFail', 'Could not refresh the roster. Check your connection and try again.');
+                return;
+            }
             mcPpPaintGrid();
-            if (status) { status.textContent = hubT('hub.pp.refreshed', 'Roster updated.'); setTimeout(() => { status.textContent = ''; }, 2000); }
+            mcPpoFillTeams();
+            if (_ppoKey?.teamId !== document.getElementById('ppo-team')?.value) mcPpoLoad();
+            if (status) {
+                const done = hubT('hub.pp.refreshed', 'Roster updated.');
+                status.textContent = done;
+                setTimeout(() => { if (status.textContent === done) status.textContent = ''; }, 2000);
+            }
         };
 
         window.mcPpSave = async function () {
@@ -10471,43 +10623,105 @@
             if (!_ppDoc || !db) return;
             mcPpCollect();
             try {
-                // Write only what the pane changed. A whole-doc non-merge
-                // set() would push every week from the pane's load-time copy,
-                // so two tabs (or two teachers — rules allow any teacher
-                // here) editing different weeks would erase each other's
-                // saves. The header merges; each edited week goes
-                // through a field-path update (set() treats dotted keys as
-                // literal names, update() as paths).
-                // Always the owner-keyed id (see the loader); never
-                // write the colliding bare classId.
-                const _saveUid = (firebase.auth().currentUser || {}).uid || null;
-                const ref = db.collection('paperProgress')
-                    .doc(_ppDocId || (_saveUid ? (_saveUid + '__' + _ppDoc.classId) : _ppDoc.classId));
-                const batch = db.batch();
-                batch.set(ref, {
-                    classId: _ppDoc.classId,
-                    className: _ppDoc.className,
-                    teacherUid: (firebase.auth().currentUser || {}).uid || null,
-                    students: _ppDoc.students || [],    // account codes only — no names
-                    updatedAt: new Date().toISOString()
-                }, { merge: true });
-                const weekUpdate = {};
-                const dirty = _ppDirty, saving = new Map(dirty);
-                saving.forEach((_, w) => { weekUpdate['weeks.' + w] = (_ppDoc.weeks || {})[w] || {}; });
-                if (Object.keys(weekUpdate).length) batch.update(ref, weekUpdate);
-                // Bounded like the team-grade commit: offline the commit never
-                // settles, so Save gave no feedback at all.
+                const doc = _ppDoc, dirty = _ppDirty, saving = new Map(dirty);
+                const uid = (firebase.auth().currentUser || {}).uid || null;
+                const ref = db.collection('paperProgress').doc(_ppDocId || (uid ? uid + '__' + doc.classId : doc.classId));
+                const before = { ...doc.savedWeeks }, edits = { ...doc.weeks };
+                for (const week of saving.keys()) {
+                    for (const [id, row] of Object.entries(edits[week] || {})) {
+                        if ((row.grade || '').length <= 40 && (row.note || '').length <= 300) continue;
+                        if (status) status.textContent = hubT('hub.pp.tooLong', 'Week {w}, {id} — use up to 40 characters for the grade and 300 for the note. Your entries have not been saved.')
+                            .replace('{w}', String(week).replace(/^W/, '')).replace('{id}', () => id);
+                        return;
+                    }
+                }
+                const students = (doc.students || []).slice();
+                const defaults = { att: false, s1: false, s2: false, grade: '', note: '' };
+                const commit = approved => db.runTransaction(async tx => {
+                    const snap = await tx.get(ref);
+                    const latest = snap.exists ? snap.data() : {};
+                    const codes = (latest.students || []).map(s => typeof s === 'string' ? s : s?.id).filter(Boolean);
+                    const present = new Set(codes.concat(Object.values(latest.weeks || {}).flatMap(w => Object.keys(w))));
+                    // Erasure removes the student from the saved list and every week.
+                    const removed = students.filter(id => snap.exists && doc.savedStudents?.has(id) && !present.has(id));
+                    const roster = [...new Set(codes.concat(students.filter(id => !removed.includes(id))))];
+                    const weeks = snap.exists ? {} : { ...before };
+                    const conflicts = [];
+                    saving.forEach((_, week) => {
+                        const rows = { ...(latest.weeks || weeks)[week] };
+                        for (const [id, values] of Object.entries(edits[week] || {})) {
+                            if (removed.includes(id)) continue;
+                            // Even an untouched absent student counts for the week.
+                            const row = { ...defaults, ...rows[id] };
+                            for (const field of Object.keys(defaults)) {
+                                const old = before[week]?.[id]?.[field] ?? defaults[field];
+                                const value = values[field] ?? defaults[field];
+                                if (value === old || value === row[field]) continue;
+                                if (row[field] !== old) conflicts.push([week, id, field, row[field], value]);
+                                row[field] = value;
+                            }
+                            rows[id] = row;
+                        }
+                        weeks[week] = rows;
+                    });
+                    if (conflicts.length && JSON.stringify(conflicts) !== approved) return { conflicts };
+                    tx.set(ref, {
+                        classId: doc.classId, className: doc.className, teacherUid: uid,
+                        students: roster, updatedAt: new Date().toISOString(),
+                        ...(Object.keys(weeks).length ? { weeks } : {})
+                    }, { merge: true });
+                    return { weeks, roster, removed };
+                });
                 if (status) status.textContent = hubT('hub.pp.saving', 'Saving…');
-                await hubWithTimeout(batch.commit(), HUB_SAVE_TIMEOUT_MS);
-                // An entry typed in the meantime is still to be saved.
-                saving.forEach((edit, w) => { if (dirty.get(w) === edit) dirty.delete(w); });
-                if (status) { status.textContent = hubT('hub.pp.saved', 'Saved.'); setTimeout(() => { status.textContent = ''; }, 2500); }
+                let result = await hubWithTimeout(commit(), HUB_SAVE_TIMEOUT_MS);
+                while (result.conflicts) {
+                    if (_ppDoc !== doc || status !== document.getElementById('pp-status')) return;
+                    const labels = { att: hubT('hub.pp.attended', 'Attended'), s1: hubT('hub.pp.s1', 'Station 1'),
+                        s2: hubT('hub.pp.s2', 'Station 2'), grade: hubT('hub.pp.grade', 'Writing grade'),
+                        note: hubT('hub.pp.note', 'Note (e.g. quality, help needed)') };
+                    const lines = result.conflicts.map(([w, id, key, saved, typed]) =>
+                        [hubT('hub.pp.week', 'Week') + ' ' + w.slice(1), id, labels[key], (saved || '—') + ' → ' + (typed || '—')].join(' · '));
+                    const replace = await mvConfirm(hubT('hub.pp.changed', 'These entries changed elsewhere. Replace the saved values with yours?')
+                        + '\n\n' + lines.join('\n'), { danger: true, okText: hubT('hub.pp.replace', 'Replace'), cancelText: hubT('hub.common.cancel', 'Cancel') });
+                    if (!replace || _ppDoc !== doc) {
+                        if (status) status.textContent = hubT('hub.pp.unsaved', 'Changes not saved. Your entries are still here.');
+                        return;
+                    }
+                    result = await hubWithTimeout(commit(JSON.stringify(result.conflicts)), HUB_SAVE_TIMEOUT_MS);
+                }
+                saving.forEach((edit, w) => {
+                    // Input typed during the write still needs a save.
+                    if (dirty.get(w) !== edit) {
+                        doc.savedWeeks[w] = edits[w];
+                        return;
+                    }
+                    dirty.delete(w);
+                    doc.savedWeeks[w] = doc.weeks[w] = result.weeks[w];
+                });
+                doc.savedStudents = new Set(result.roster);
+                if (result.removed.length) {
+                    doc.students = doc.students.filter(id => !result.removed.includes(id));
+                    for (const id of result.removed) {
+                        for (const week of [...Object.values(doc.weeks), ...Object.values(doc.savedWeeks)]) delete week[id];
+                    }
+                }
+                if (doc !== _ppDoc || !status) return;
+                if (result.removed.length || (saving.has(_ppWeek) && !dirty.has(_ppWeek))) mcPpPaintGrid();
+                if (dirty.size) {
+                    status.textContent = hubT('hub.ppo.newer', 'Your latest changes are not saved yet. Save again.');
+                    return;
+                }
+                if (result.removed.length) {
+                    status.textContent = hubT('hub.pp.removed', 'Saved the entries for the remaining students. Students removed from the register were left out.');
+                    return;
+                }
+                const saved = hubT('hub.pp.saved', 'Saved.');
+                status.textContent = saved;
+                setTimeout(() => { if (status.textContent === saved) status.textContent = ''; }, 2500);
             } catch (e) {
                 if (e && e.message === 'timeout') {
-                    // Not "failed" — the commit may still land while the tab
-                    // stays open.
                     console.warn('[paperProgress] save timed out');
-                    if (status) status.textContent = hubT('hub.pp.saveTimeout', 'Not saved yet — the connection is not responding. Keep the tab open and it will finish saving once you are back online; if you close the tab now the grades are lost.');
+                    if (status) status.textContent = hubT('hub.pp.saveTimeout', 'Save not confirmed. Keep the tab open and try again when connected. If you close the tab before saving, the grades are lost.');
                     return;
                 }
                 console.warn('[paperProgress] save failed:', e);
@@ -11699,11 +11913,12 @@
             const current = Number.isInteger(classes[idx].week) ? classes[idx].week : 1;
             if (current >= 6) return;
             classes[idx].week = current + 1;
-            await saveClasses(classes, classes[idx]);
+            const saved = await saveClasses(classes, classes[idx]);
+            if (saved === false) return;
             mcRenderClassList();
             mcRenderDetailHeader();
             mcV2RenderClassScreen();
-            mcSyncRevisionForClass(classes[idx]);
+            if (saved) mcSyncRevisionForClass(classes[idx]);
         }
         window.mcV2UnlockNextWeek = mcV2UnlockNextWeek;
 
@@ -12304,7 +12519,7 @@
             mcV2RenderClassScreen();
 
             const statusEl = document.getElementById('mc-new-class-status');
-            if (statusEl) {
+            if (saved && statusEl) {
                 statusEl.textContent = hubT('hub.mc.newClass.created', 'Created "{name}"').replace('{name}', name);
                 setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 3000);
             }
@@ -13608,7 +13823,9 @@
             };
             // Keep the grade and feedback in one row until the grade is valid or the teacher cancels.
             // A form that a redraw took away opens with what was typed in it.
-            const draft = (window._mcGradeDrafts || {})[group.report];
+            const drafts = window._mcGradeDrafts = window._mcGradeDrafts || {};
+            const draft = drafts[group.report];
+            if (draft?.saving) return;
             let grade = null;
             let typed = draft ? draft.value : (current || suggested);
             let feedback = draft ? draft.note : (group.currentFeedback || '');
@@ -13636,10 +13853,37 @@
                     .replace('{g}', typed) + '\n\n' + gradeMsg;
             }
 
+            // Keep the draft under the report id while the row is closed.
+            const pending = { value: typed, note: feedback, changed: true, saving: true };
+            if (group.report) drafts[group.report] = pending;
+            const button = window.document?.querySelector?.(`button[data-gid="${gid}"]`);
+            if (button) button.disabled = true;
+            const restore = () => {
+                if (button) button.disabled = false;
+                if (drafts[group.report] !== pending) return;
+                pending.saving = false;
+                mcReopenGradeRows();
+            };
             if (grade.endsWith('/20') && !typed.includes('/') && !await mvConfirm(
                 hubT('hub.mc.grading.confirm20', 'Saved as {grade}. Confirm?').replace('{grade}', grade),
-                { okText: hubT('hub.mc.grading.saveGrade', 'Save grade'), cancelText: hubT('hub.common.cancel', 'Cancel') })) return;
+                { okText: hubT('hub.mc.grading.saveGrade', 'Save grade'), cancelText: hubT('hub.common.cancel', 'Cancel') })) {
+                restore();
+                return;
+            }
 
+            const saved = () => {
+                if (button) button.disabled = false;
+                if (drafts[group.report] === pending) delete drafts[group.report];
+                if (group.report && !Object.values(window._mcGradingGroups || {}).some(g => g.report === group.report)) return;
+                mvToast(hubT('hub.mc.grading.teamGraded', 'Team report graded.'));
+                mcLoadPendingSubmissions({ reuseReads: true });
+            };
+            const failed = error => {
+                console.error('Error grading team report:', error);
+                restore();
+                mvAlert(hubT('hub.mc.grading.saveFail', 'The grade could not be saved. Please try again.'));
+            };
+            let write;
             try {
                 // One decision, fanned out across every submission in the team
                 // report. A batch keeps it atomic — all contributors get the
@@ -13696,11 +13940,9 @@
                 // read races it — so the queued mutation may live only in
                 // the SDK's memory, and the bound is what guarantees the
                 // teacher hears anything at all.)
-                await hubWithTimeout(batch.commit(), HUB_SAVE_TIMEOUT_MS);
-
-                mvToast(hubT('hub.mc.grading.teamGraded', 'Team report graded.'));
-                // Re-reads the decisions only: a grade changes nothing else.
-                mcLoadPendingSubmissions({ reuseReads: true });
+                write = batch.commit();
+                await hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS);
+                saved();
             } catch (error) {
                 if (error && error.message === 'timeout') {
                     // Deliberately NOT "the grade was lost". The commit is
@@ -13713,6 +13955,7 @@
                     // survive the teacher looking away. The list is NOT
                     // refreshed — the submission stays in Pending, which is
                     // the truthful state until the write is acknowledged.
+                    write.then(saved, failed);
                     console.warn('[grading] team grade commit timed out:', teamLbl);
                     mvAlert(
                         hubT('hub.mc.grading.saveTimeout',
@@ -13721,8 +13964,7 @@
                         { title: hubT('hub.mc.grading.saveTimeoutTitle', 'Grade not confirmed') });
                     return;
                 }
-                console.error('Error grading team report:', error);
-                mvAlert(hubT('hub.mc.grading.saveFail', 'The grade could not be saved. Please try again.'));
+                failed(error);
             }
         }
 
@@ -14110,8 +14352,9 @@
         // ==========================================
 
         let currentEditScenario = null;
-        let openedStory = null;
-        let savingStory = null;
+        let editLoad = 0;
+        let editBase = null;
+        const editWrites = new Set();
         let editedContent = {};
         let currentWritingLocationIndex = 0;
         let displayedWritingTask;
@@ -14372,7 +14615,7 @@
         // into the list if the teacher stays with it.
         async function pickScenarioForEdit() {
             const select = document.getElementById('edit-scenario-select');
-            if (editChanged && !await hubLoseChanges()) {
+            if ((editChanged || editWrites.has(currentEditScenario?.id)) && !await hubLoseChanges()) {
                 const open = [...select.options].find(o => o.value && JSON.parse(o.value).scenario.id === currentEditScenario.id);
                 if (open) open.selected = true;
                 return;
@@ -14386,54 +14629,64 @@
             const select = document.getElementById('edit-scenario-select');
             const panels = document.getElementById('editor-panels');
             const instructions = document.getElementById('editor-instructions');
+            const loading = document.getElementById('edit-loading');
+            const request = ++editLoad;
+            clearTimeout(editStatusTimer);
+            currentEditScenario = null;
+            editBase = null;
+            editVersion = '';
             editChanged = false;
-            openedStory = null;
+            if (panels) panels.style.display = 'none';
+            if (loading) loading.hidden = true;
 
             if (!select || !select.value) {
-                currentEditScenario = null;
-                if (panels) panels.style.display = 'none';
                 if (instructions) instructions.style.display = 'block';
                 return;
             }
 
             const data = JSON.parse(select.value);
-            let originalScenario = data.scenario;
+            const originalScenario = data.scenario;
 
             // Check if the SIGNED-IN teacher has their own custom copy in Firebase
             // (keyed by owner, so another teacher's copy is never loaded and a
             // built-in with no copy of your own shows the pristine original).
             const editDocId = customScenarioDocId(originalScenario.id);
-            currentEditScenario = originalScenario;
-            editVersion = '';
+            let story = originalScenario;
             if (db && editDocId) {
+                if (loading) loading.hidden = false;
                 try {
-                    const customDoc = version || await db.collection('customScenarios').doc(editDocId).get();
-                    if (currentEditScenario !== originalScenario) return;
+                    const customDoc = version || await hubWithTimeout(db.collection('customScenarios').doc(editDocId).get(), HUB_SAVE_TIMEOUT_MS);
+                    if (request !== editLoad) return;
                     const copy = customDoc.exists ? customDoc.data() : null;
+                    editBase = copy && JSON.parse(JSON.stringify(copy));
+                    // The menu can still hold a copy another device has reset.
                     const ready = hubReadyStories.get(originalScenario.id);
-                    openedStory = copy || ready || null;
-                    // Merge custom fields with original
-                    if (openedStory) currentEditScenario = JSON.parse(JSON.stringify(copy
-                        ? MARSVET_DecisionText.withAnswers({ ...originalScenario, ...copy }, ready) : ready));
-                    editVersion = copy && (!hubReadyStories.has(originalScenario.id) || readyStoryChanged(copy)) ? 'custom' : 'original';
+                    if (ready) story = JSON.parse(JSON.stringify(ready));
+                    if (copy) story = MARSVET_DecisionText.withAnswers({ ...story, ...copy }, ready);
+                    editVersion = copy && (!ready || readyStoryChanged(copy)) ? 'custom' : 'original';
+                    const listed = copy && editVersion === 'original' ? readyStoryWithScenes(story) : story;
+                    if (JSON.stringify(listed) !== JSON.stringify(originalScenario)) hubListStory(listed);
                 } catch (error) {
                     // On the ready words a save would replace the teacher's own.
+                    if (request !== editLoad) return;
                     console.error('Error loading custom scenario:', error);
-                    if (currentEditScenario !== originalScenario) return;   // another one was opened since
-                    currentEditScenario = null;
                     select.value = '';
                     if (panels) panels.style.display = 'none';
                     if (instructions) instructions.style.display = 'block';
                     mvAlert(hubT('hub.ee.err.load', 'The scenario could not be opened. Check the connection and choose it again.'));
                     return;
+                } finally {
+                    if (loading && request === editLoad) loading.hidden = true;
                 }
             }
+            currentEditScenario = story;
             showEditVersion();
 
             window.MARSVET_normalizeScenarioShape(currentEditScenario);
             editedContent = {};
             editTranslations.clear();
             currentRoleInfoLocationIndex = 0;
+            currentARContentLocationIndex = 0;
             rememberEditRoles();
             currentWritingLocationIndex = 0;
             populateWritingLocationSelector();
@@ -15712,6 +15965,62 @@
         }
 
         // Save scenario changes to Firebase
+        // A scene and the story can change independently. Compare only the
+        // words and answers and take the latest scenes on each transaction retry.
+        async function writeEditedStory(doc, ownerUid, editing, reset) {
+            const id = editing.id;
+            const draft = reset ? null : JSON.parse(JSON.stringify(editing));
+            let expected = editBase;
+            for (;;) {
+                const result = await hubWithTimeout(db.runTransaction(async tx => {
+                    const snap = await tx.get(doc);
+                    const stored = snap.exists ? snap.data() : null;
+                    const changed = stored && expected ? storyDiffers(stored, expected)
+                        : stored !== expected && (!hubReadyStories.has(id) || readyStoryChanged(stored || expected));
+                    if (changed) return { snap, conflict: stored };
+                    const story = reset ? readyStoryWithScenes({ ...stored, id })
+                        : takeScenes(JSON.parse(JSON.stringify(draft)), stored);
+                    const remove = reset && !story.locations.some(loc => loc.customSceneId);
+                    if (remove) tx.delete(doc);
+                    else tx.set(doc, {
+                        ...story, ownerUid, updatedBy: ownerUid,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    return { story, remove };
+                }), HUB_SAVE_TIMEOUT_MS);
+                if (result.story) {
+                    if (currentEditScenario === editing) editBase = result.remove ? null : result.story;
+                    return result.story;
+                }
+                if (currentEditScenario !== editing) return null;
+                // A retry checks the very version the teacher agreed to replace.
+                const choice = await (reset
+                    ? mvConfirm(hubT('hub.ee.resetChanged', 'Restore the original and discard those newer changes too? Your scenes will stay.'), {
+                        title: hubT('hub.ee.changed', 'The story has changed since you opened it'),
+                        okText: hubT('hub.ee.resetOk', 'Back to the original'),
+                        danger: true
+                    })
+                    : mvConfirm(hubT('hub.ee.which',
+                        'Keep your changes and replace the saved version of “{title}”, or load that version and lose your unsaved changes? Your scenes stay either way.')
+                        .replace('{title}', () => getText((result.conflict || hubReadyStories.get(id) || draft).name)), {
+                        title: hubT('hub.ee.changed', 'The story has changed since you opened it'),
+                        okText: hubT('hub.ee.keepMine', 'Keep mine'),
+                        otherText: hubT('hub.ee.loadNew', 'Load the new one'),
+                        danger: true
+                    }));
+                if (currentEditScenario !== editing) return null;
+                if (choice === null) {
+                    const tab = currentEditTab;
+                    if (result.conflict) hubListStory(result.conflict);
+                    else if (!hubReadyStories.has(id)) document.getElementById('edit-scenario-select').value = '';
+                    await loadScenarioForEdit(result.snap);
+                    goToEditTab(tab);
+                }
+                if (!choice) return null;
+                expected = result.conflict;
+            }
+        }
+
         async function saveScenarioToFirebase() {
             if (!db) {
                 mvAlert(hubT('hub.ee.err.noCloud', 'Cloud storage is not configured, so changes cannot be saved.'));
@@ -15724,11 +16033,9 @@
             }
 
             const editing = currentEditScenario;
-            if (savingStory === editing) return;
-            if (!await checkEditAnswers()) return;
+            if (editWrites.has(editing.id) || !await checkEditAnswers() || currentEditScenario !== editing) return;
             rememberEditWritingTask();
-            if (!await checkEditRoleAnswers()) return;
-            if (editing !== currentEditScenario || savingStory === editing) return;
+            if (!await checkEditRoleAnswers() || currentEditScenario !== editing || editWrites.has(editing.id)) return;
             const stations = currentEditScenario.locations || [];
             const unseenAt = stations.findIndex(loc => unseenMedia(loc?.arObjects));
             if (unseenAt !== -1) {
@@ -15738,7 +16045,6 @@
                 return;
             }
 
-            savingStory = editing;
             clearTimeout(editStatusTimer);
             document.getElementById('save-status').innerHTML = '<span style="color: var(--primary-text);"><span class="micon micon-save" aria-hidden="true"></span> ' + hubT('hub.ee.st.saving', 'Saving…') + '</span>';
 
@@ -15821,97 +16127,74 @@
                 const saveDocId = customScenarioDocId(currentEditScenario.id);
                 if (!ownerUid || !saveDocId) { throw new Error(hubT('hub.ee.err.signIn', 'You must be signed in to save a scenario.')); }
                 editChanged = false;   // what is typed from here on is not in the copy being saved
-                const draft = JSON.parse(JSON.stringify(editing));
+                editWrites.add(editing.id);
                 const doc = db.collection('customScenarios').doc(saveDocId);
-                let expected = openedStory;
-                while (true) {
-                    // A retry checks the very version the teacher agreed to replace.
-                    const result = await hubWithTimeout(db.runTransaction(async tx => {
-                        const snap = await tx.get(doc);
-                        const stored = snap.exists ? snap.data() : null;
-                        const latest = stored || hubReadyStories.get(draft.id) || null;
-                        if (latest && expected ? storyDiffers(latest, expected) : latest !== expected) {
-                            return { snap, latest };
-                        }
-                        const story = takeScenes(JSON.parse(JSON.stringify(draft)), stored);
-                        tx.set(doc, { ...story, ownerUid, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedBy: ownerUid });
-                        return { story };
-                    }), HUB_SAVE_TIMEOUT_MS);
-                    if (result.story) {
-                        hubListStory(result.story);
-                        if (editing !== currentEditScenario) return;
-                        openedStory = result.story;
-                        break;
+                const story = await writeEditedStory(doc, ownerUid, editing, false);
+                if (!story) {
+                    if (currentEditScenario === editing) {
+                        editChanged = true;
+                        showEditVersion();
                     }
-                    if (editing !== currentEditScenario) return;
-                    const typed = editChanged;
-                    editChanged = true;
-                    const choice = await mvConfirm(hubT('hub.ee.which',
-                        'Keep your changes and replace the saved version of “{title}”, or load that version and lose your unsaved changes? Your scenes stay either way.')
-                        .replace('{title}', () => getText((result.latest || draft).name)), {
-                        title: hubT('hub.ee.changed', 'The story has changed since you opened it'),
-                        okText: hubT('hub.ee.keepMine', 'Keep mine'),
-                        otherText: hubT('hub.ee.loadNew', 'Load the new one'),
-                        danger: true
-                    });
-                    if (editing !== currentEditScenario) return;
-                    if (choice === false) return showEditVersion();
-                    if (choice === null) {
-                        const tab = currentEditTab;
-                        if (result.latest) hubListStory(result.latest);
-                        else document.getElementById('edit-scenario-select').value = '';
-                        await loadScenarioForEdit(result.snap);
-                        goToEditTab(tab);
-                        return;
-                    }
-                    editChanged = typed;
-                    expected = result.latest;
+                    return;
                 }
-                if (!editChanged) {
-                    rememberEditRoles();
-                    renderEditRoleChecks();
-                }
+                hubListStory(story);
+                if (currentEditScenario !== editing) return;
                 editVersion = 'custom';
+                if (editChanged) {
+                    showEditDone('hub.ee.st.newer', 'Saved the earlier changes. Save again to include your latest edits.', checkingOff.join(' '));
+                    return;
+                }
+                rememberEditRoles();
+                renderEditRoleChecks();
                 showEditDone('hub.ee.st.saved', 'Saved! Your classes outside the study will see your changes. Study classes keep the original scenario.', checkingOff.join(' '));
             } catch (error) {
-                if (editing !== currentEditScenario) return;
+                if (currentEditScenario !== editing) return;
                 editChanged = true;
                 console.error('Save error:', error);
                 showEditFailed('hub.ee.st.saveFail', 'Error saving: ', error);
             } finally {
-                if (savingStory === editing) savingStory = null;
+                editWrites.delete(editing.id);
             }
         }
 
         // Back to the ready story as delivered. A story of the teacher's own has no
         // other version, and its document is the story itself: never for that one.
         async function resetScenarioChanges() {
-            const id = currentEditScenario?.id;
-            if (!db || !hubReadyStories.has(id)) return;
+            const editing = currentEditScenario;
+            const id = editing?.id;
+            if (!db || !hubReadyStories.has(id) || editWrites.has(id)) return;
             if (!await mvConfirm(hubT('hub.ee.resetMsg', 'What you changed in it is deleted for good, and your classes get the original again. Scenes you made for it stay.'),
                 { title: hubT('hub.ee.resetTitle', 'Back to the original scenario?'), okText: hubT('hub.ee.resetOk', 'Back to the original'), danger: true })) return;
 
+            if (currentEditScenario !== editing || editWrites.has(id)) return;
+            editWrites.add(id);
             clearTimeout(editStatusTimer);
+            const panels = document.getElementById('editor-panels');
+            const loading = document.getElementById('edit-loading');
+            panels.style.display = 'none';
+            loading.hidden = false;
             try {
                 const ownerUid = customScenarioOwnerUid();
                 const doc = db.collection('customScenarios').doc(customScenarioDocId(id));
-                const saved = await hubWithTimeout(doc.get(), HUB_SAVE_TIMEOUT_MS);
-                const story = readyStoryWithScenes({ ...(saved.exists && saved.data()), id });
-                await hubWithTimeout(!story.locations.some(loc => loc.customSceneId) ? doc.delete() : doc.set({
-                    ...story,
-                    ownerUid,
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    updatedBy: ownerUid
-                }), HUB_SAVE_TIMEOUT_MS);
-
+                const story = await writeEditedStory(doc, ownerUid, editing, true);
+                if (!story) return;
                 hubListStory(story);
+                if (currentEditScenario !== editing) return;
                 const tab = currentEditTab;
                 await loadScenarioForEdit();
+                if (currentEditScenario?.id !== id) return;
                 goToEditTab(tab);
                 showEditDone('hub.ee.st.reset', 'The original is back, for your classes too.');
             } catch (error) {
+                if (currentEditScenario !== editing) return;
                 console.error('Reset error:', error);
                 showEditFailed('hub.ee.st.fail', 'Error: ', error);
+            } finally {
+                editWrites.delete(id);
+                if (currentEditScenario === editing) {
+                    panels.style.display = 'block';
+                    loading.hidden = true;
+                }
             }
         }
 
@@ -16274,7 +16557,7 @@
         /** Where something waits to be saved, each place by the name it has on the page. Empty: nowhere. */
         function hubUnsaved() {
             return [...new Set([
-                () => (storyUnsaved() || editChanged) && hubT('hub.cl.subtab.scenarios', 'Scenario editor'),
+                () => (storyUnsaved() || editChanged || editWrites.size) && hubT('hub.cl.subtab.scenarios', 'Scenario editor'),
                 () => sceneUnsaved() && hubT('hub.cl.subtab.sceneBuilder', 'Scene Builder'),
                 () => Object.values(window._mcGradeDrafts || {}).some(draft => draft.changed) && hubT('hub.mc.tab.grading', 'Grading'),
                 mcPpUnsaved

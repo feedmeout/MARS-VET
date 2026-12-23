@@ -734,10 +734,10 @@ persisted. Editing is explicit-Save only, and unsaved edits survive tab switches
 language toggles and a visit to another class (`mcPpHold`). `W0` is the training session: the grid offers attendance
 and stations but no grade (the grade cell is read-only, with a note), and the
 paper standings (`_fetchPaperTeamEntries`) skip the week, since the training
-scenario is excluded from all scoring. `window.mcPpSave` batches a merged header plus
-field-path updates for **only the weeks actually touched** (`_ppDirty`), so
-concurrent tabs or colleagues editing different weeks do not clobber each other
-(`mcPpSave`).
+scenario is excluded from all scoring. `window.mcPpSave` merges the edited cells
+of the weeks in `_ppDirty` with the latest book in a transaction. Where two
+devices changed the same cell to different values, the teacher sees both and
+can confirm a replacement or leave the entries in the form.
 
 **PAPER classes — observer coding** (the `#ppo` section under the log, `mcPpo*`).
 The teacher (or an observer in the room) types in the printed set's observer sheet:
@@ -1465,7 +1465,7 @@ Line numbers are `ar-app/hub.html` unless another file is named.
 | `customScenarios/{uid}__{id}` | editor load, hub overlay, dashboard scenario labels | editor save / reset, story publish, scene-builder wiring |
 | `customScenes/{cs__uid__…}` | scene-builder load/delete checks | scene save, delete, legacy retire |
 | `subjects/{id}` | SubjectsRegistry load | save, delete |
-| `paperProgress/{uid}__{specId}` | paper-grading load (legacy adopt); export (`fetchOwnedPaperProgress`, owner-scoped) | `mcPpSave` batch |
+| `paperProgress/{uid}__{specId}` | paper-grading load (legacy adopt); export (`fetchOwnedPaperProgress`, owner-scoped) | `mcPpSave` transaction |
 | `observer_codes/{uid}__{classId}__{teamId}__W#__S#` | Grading pane observer coding (`mcPpoLoad`); research export (owner-scoped) | `mcPpoSave` (whole-record `set`) |
 | `questionnaires`, `paper_micro_surveys` | exports only | — |
 | `pseudonymised_ids` | exports (`fetchIdCrosswalk`); the `T###` mint census reads the retired team ids (`PseudonymisedIds.highestRetiredTeamNum`) | `team_T###` at mint (`PseudonymisedIds.mintTeamId`); its `retired` mark (`PseudonymisedIds.retireTeamId`, from `TeamManager.deleteTeam` and `stripMemberFromTeamCloud`) |

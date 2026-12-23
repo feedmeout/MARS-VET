@@ -123,9 +123,9 @@ test('an unsettled Firestore write is a permanent stall, not a slow one', async 
 // and it fails loudly if the code is reworded, where a hand-copied variant
 // would quietly test a fossil.
 const OLD_GRADE_FN = (() => {
-    const bounded = 'await hubWithTimeout(batch.commit(), HUB_SAVE_TIMEOUT_MS);';
+    const bounded = 'await hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS);';
     assert.ok(GRADE_FN.includes(bounded), 'the bounded commit must still be there to un-do');
-    return GRADE_FN.replace(bounded, 'await batch.commit();');
+    return GRADE_FN.replace(bounded, 'await write;');
 })();
 
 test('the OLD code did nothing whatsoever, forever — the finding', async () => {
@@ -260,7 +260,7 @@ test('no unbounded commit remains in the grading path', () => {
     // The scan that stops it coming back.
     assert.ok(!/await batch\.commit\(\);/.test(GRADE_FN),
         'the team-grade commit must go through hubWithTimeout');
-    assert.match(GRADE_FN, /await hubWithTimeout\(batch\.commit\(\), HUB_SAVE_TIMEOUT_MS\)/);
+    assert.match(GRADE_FN, /write = batch\.commit\(\);\s*await hubWithTimeout\(write, HUB_SAVE_TIMEOUT_MS\)/);
 });
 
 test('both failure messages exist in Greek', () => {

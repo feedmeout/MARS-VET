@@ -29,7 +29,10 @@ function classes(run) {
         collection: () => ({ doc: () => ref }),
         runTransaction: run || (async f => f({
             get: async () => ({ exists: true, data: () => ({ classes: remote }) }),
-            set: (r, data) => writes.push(data)
+            set: (r, data) => {
+                writes.push(data);
+                remote.splice(0, remote.length, ...data.classes);
+            }
         }))
     };
     const AppState = { getSelectedClassName: () => 'New' };
@@ -56,15 +59,16 @@ test('R2-MV-03: renaming an unstamped cloud class replaces its previous name', a
     assert.deepEqual(writes[0].classes.map(c => [c.name, c.specId]), [['New', 'C01'], ['Other', 'C02']]);
 });
 
-test('MV-X-17: creating and deleting stop on refusal and continue after a sync timeout', async () => {
+test('MV-X-17: creating and deleting stop on refusal and continue on a late confirmation', async () => {
     for (const create of [true, false]) {
         for (const timeout of [false, true]) {
-            const { scope, messages } = classes(timeout ? pending : async () => { throw new Error('denied'); });
+            let finish;
+            const { scope, messages } = classes(timeout ? () => new Promise(resolve => { finish = resolve; }) : async () => { throw new Error('denied'); });
             const selected = [], status = {};
             scope.AppState.setSelectedClass = name => selected.push(name);
             const ids = { 'mc-v2-new-name': { value: 'Created' }, 'mc-new-class-status': status };
             const pins = { New: {} };
-            await loadFn(hub, create ? 'mcV2SubmitCreateClass' : 'mcSettingsDeleteClass', {
+            const saving = loadFn(hub, create ? 'mcV2SubmitCreateClass' : 'mcSettingsDeleteClass', {
                 ...scope, mvConfirm: async () => true, mcValidDeliberationSeconds: () => true,
                 mcV2GetSelectedRadio: name => (name === 'mc-v2-track' ? 'tourism' : ''),
                 mcV2CloseCreateClassModal: noop, mcV2ApplyMode: noop, mcV2RenderClassScreen: noop,
@@ -72,6 +76,15 @@ test('MV-X-17: creating and deleting stop on refusal and continue after a sync t
                 document: { getElementById: id => ids[id], querySelectorAll: () => [] }, setTimeout: noop,
                 mcActiveSubtab: '', mcTabChosen: false
             })();
+            if (timeout) {
+                await new Promise(resolve => setTimeout(resolve, 50));
+                assert.match(messages[0], /syncing/i);
+                assert.deepEqual(selected, []);
+                assert.ok('New' in pins);
+                assert.equal(status.textContent, undefined);
+                finish();
+            }
+            await saving;
             assert.match(messages[0], timeout ? /syncing/i : /could not/i);
             assert.deepEqual(selected, timeout ? [create ? 'Created' : null] : []);
             if (!create) assert.equal('New' in pins, !timeout);
@@ -109,24 +122,31 @@ test('MV-X-07 merges a renamed class by id and removes only the deleted class', 
     assert.deepEqual(writes[1].classes.map(c => c.name), ['Other']);
 });
 
-test('MV-X-07 falls back to the local list only when offline', async () => {
+test('MV-X-07 an offline browser cannot queue a replacement of the whole class list', async () => {
     let calls = 0;
     const { scope, writes } = classes(async () => { calls++; throw Object.assign(new Error('offline'), { code: 'unavailable' }); });
     const list = scope.getClasses();
-    await scope.saveClasses(list, list[0]);
+    assert.equal(await scope.saveClasses(list, list[0]), false);
     assert.equal(calls, 1);
-    assert.equal(writes[0].classes[0].ownerUid, uid);
+    assert.deepEqual(writes, []);
 });
 
 test('MV-X-17 week and CEFR wait for the write and distinguish timeout from refusal', async () => {
     for (const [name, value] of [['mcSettingsUpdateWeek', '3'], ['mcSettingsUpdateCefrLevel', 'A2']]) {
-        for (const [run, copy] of [[pending, /syncing/i], [async () => { throw new Error('denied'); }, /could not/i]]) {
-            const { scope, writes, messages } = classes(run);
+        for (const slow of [true, false]) {
+            let refuse;
+            const { scope, writes, messages } = classes(slow ? () => new Promise((_res, reject) => { refuse = reject; }) : async () => { throw new Error('denied'); });
             const result = loadFn(hub, name, scope)(value);
             assert.deepEqual(messages, []);
+            if (slow) {
+                await new Promise(resolve => setTimeout(resolve, 50));
+                assert.equal(messages.length, 1);
+                assert.match(messages[0], /syncing/i);
+                refuse(new Error('denied'));
+            }
             await result;
-            assert.equal(messages.length, 1);
-            assert.match(messages[0], copy);
+            assert.equal(messages.length, slow ? 2 : 1);
+            assert.match(messages[messages.length - 1], /could not/i);
             assert.equal(writes.length, 0);
         }
     }

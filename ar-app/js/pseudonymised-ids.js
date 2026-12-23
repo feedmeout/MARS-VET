@@ -1542,6 +1542,15 @@ const PseudonymisedIds = {
         return pseudoId;
     },
 
+    // Store only the id confirmed by the class list transaction.
+    rememberClassroomId(name, id) {
+        const mappings = this._getStoredMappings();
+        mappings.classrooms[name] = id;
+        mappings.nextClassroomNum = Math.max(mappings.nextClassroomNum || 1, Number(id.slice(1)) + 1);
+        this._saveMappings(mappings);
+        this._syncToFirebase('classroom', name, id);
+    },
+
     /**
      * Mint a fresh pseudonymised classroom ID without requiring an internal ID.
      * @returns {string|null} A newly minted C## ID, or null if the cap is reached

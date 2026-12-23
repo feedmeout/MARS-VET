@@ -850,8 +850,10 @@ The transactional 30 s team-undo window.
 
 - **Path**: `teacherClasses/{teacherUid}` — one doc per teacher; replaces the
   single-tenant `settings/classes`.
-- **Writer**: the hub's `saveClasses` — `set({classes: <stamped>, ownerUid, updatedAt})`;
-  a one-time legacy migration adds `migratedFromLegacy: true`. `classes` entries are
+- **Writer**: the hub's `saveClasses` writes `{classes, nextClassroomNum, ownerUid, updatedAt}`
+  in one transaction. The optional `nextClassroomNum` starts above the teacher's
+  existing C01–C30 ids and never decreases, even on deletion. The sandbox and
+  demo ids do not count. A one-time legacy migration adds `migratedFromLegacy: true`. `classes` entries are
   class objects `{name, week, isDefault?, specId (C##; Default Class pinned to C00),
   ownerUid, deliberationSeconds?, infoMode?, leaderboardWeights?, cefrLevel?, …}`.
   - `deliberationSeconds` (optional, integer 10–60): the class's discussion window
@@ -1037,11 +1039,11 @@ The transactional 30 s team-undo window.
 - **Path**: `paperProgress/{teacherUid}__{classId}` — owner-keyed. Legacy bare
   `{classId}` docs are adopted into the owned id on first load and never written again
   (`ar-app/hub.html` loader).
-- **Writer**: the hub Grading pane for PAPER classes, in a batch: a header
-  `set({classId, className, teacherUid, students: [S###…], updatedAt}, {merge:true})`
-  plus per-dirty-week field-path `update({'weeks.W#': {…}})`, so only edited weeks are
-  written (hub.html paper-progress save — `set()` treats dotted keys as literal names, `update()`
-  as paths).
+- **Writer**: in the Grading pane, `mcPpSave` reads the current book and merges
+  the header and edited weeks in one transaction. Each edited week keeps a row for
+  every student, including absences. Changes to different cells survive. If a
+  saved value and the teacher's entry both differ from the value originally
+  shown, the teacher confirms a replacement before the transaction retries.
 - **Readers**: the hub loader (`doc.get`), `leaderboard-system._fetchPaperTeamEntries`
   (`where('teacherUid','==',uid)`), the hub research export `fetchOwnedPaperProgress`,
   and `analytics/research-analytics-export.js`.
