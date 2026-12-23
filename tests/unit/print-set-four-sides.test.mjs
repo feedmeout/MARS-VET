@@ -106,7 +106,7 @@ test('a story of the teacher\'s own keeps the rule, whatever it lacks: one stati
     // A story of the teacher's own may have no week: the set prints none.
     const set = await printSet({ id: 'custom-1', name: 'My story', locations: [bare('a')] }, {});
     assert.equal(all(sheetOf(set, 'case', 1).html, 'cm-title')[0], 'KitchenMy story');
-    assert.equal(textOf(cardOf(set, 1, 'critic').front).startsWith('🔍 CriticStation 1'), true);
+    assert.equal(textOf(cardOf(set, 1, 'critic').front).startsWith('🔍 CriticStation 1 · My story'), true);
 });
 
 test('each side says where it belongs, and each sheet carries its language', () => {
@@ -117,6 +117,12 @@ test('each side says where it belongs, and each sheet carries its language', () 
             const foot = all(s.html, 'cm-foot')[0];
             const [n, what] = side[`${s.kind} ${s.face}`.trim()] || [];
             if (!n) { assert.equal(foot, LABEL.sideTeacher[lang], where); continue; }
+            if (s.kind === 'cards') {
+                const heads = all(s.html, 'cm-role');
+                const line = `${LABEL.station[lang]} ${s.station} · ${tl(scenario.name, lang).split(': ')[0]}`;
+                assert.equal(heads.length, 4, where);
+                for (const head of heads) assert.ok(head.endsWith(line), `${where} ${s.face}: ${head}`);
+            }
             // The report's side says to decide where there is something to decide.
             const decide = s.kind === 'report' && decisionsAt(scenario, scenario.locations[s.station - 1], s.station - 1).length;
             assert.equal(foot, `${LABEL.side[lang].replace('{s}', s.station).replace('{n}', n)} · ${LABEL[decide ? 'sideDecide' : what][lang]}`, where);

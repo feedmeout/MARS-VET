@@ -2475,7 +2475,8 @@
             .cm-sheet.is-cut .cm-foot { bottom: 4.4mm; right: 6.5mm; font-size: 8px; }
             .cm-role { display: flex; justify-content: space-between; align-items: center; border-radius: 1mm; padding: .8mm 2.2mm; background: var(--role); color: #fff;
                        font-weight: 800; font-size: 12px; line-height: 1.3; }
-            .cm-role span + span { font-size: 10.5px; font-weight: 700; }
+            .cm-role > span:first-child { flex: none; }
+            .cm-role span + span { min-width: 0; margin-left: 2mm; text-align: right; font-size: 10.5px; font-weight: 700; }
             .cm-mission { font-size: .92em; font-style: italic; color: #3e4a57; }
             .cm-slip p, .cm-slip li { font-size: 1em; }
             .cm-sl-when { font-weight: 700; }
@@ -3271,7 +3272,8 @@
                         sideFoot(i + 1, 4, judged.length ? 'sideSharedBack' : 'sideNotes'))
                     ] });
                 } else {
-                    const cardHead = (role) => `<div class="cm-role"><span>${CM_ROLE_META[role].icon} ${upper(tl(CM_ROLE_META[role].label))}</span><span>${list(weekLine, `${L('station')} ${i + 1}`)}</span></div>`;
+                    const cardLine = list(`${L('station')} ${i + 1}`, tl(scenario.name).split(': ')[0] || weekLine);
+                    const cardHead = (role) => `<div class="cm-role"><span>${CM_ROLE_META[role].icon} ${upper(tl(CM_ROLE_META[role].label))}</span><span>${cardLine}</span></div>`;
                     const card = (role, face, inner) => `<div class="cm-card" data-role="${role}" data-face="${face}" style="--role:${CM_ROLE_META[role].color}"><div class="cm-card-in">${cardHead(role)}${inner}</div></div>`;
                     const front = (role) => {
                         // A role-gated clue with no judgement (a teacher-made
