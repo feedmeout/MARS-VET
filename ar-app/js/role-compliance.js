@@ -263,11 +263,13 @@ const RoleCompliance = {
     saveState() {
         // Withdrawn or never-consented: nothing about the student is persisted.
         if (window.ConsentManager && window.ConsentManager.isGuestMode()) return;
-        localStorage.setItem('marsvet-role-compliance', JSON.stringify({
-            currentRole: this.currentRole,
-            sessionId: this.sessionId,
-            actionLog: this.actionLog
-        }));
+        try {
+            localStorage.setItem('marsvet-role-compliance', JSON.stringify({
+                currentRole: this.currentRole,
+                sessionId: this.sessionId,
+                actionLog: this.actionLog
+            }));
+        } catch (e) { /* Keep the log in memory and let the writer save the draft. */ }
     },
 
     /**
