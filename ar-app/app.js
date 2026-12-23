@@ -9924,6 +9924,9 @@ class MARSVETApp {
                 }
             } catch (e) { /* the writing page restores it when opened */ }
         }
+        // Unlock can reopen the same station. Its first duration goes to the export.
+        const continuing = this.locationStartTime && this._timedScenarioId === this.currentScenario?.id &&
+            this._timedLocationIndex === this.currentLocationIndex;
         // Track time spent at previous location. We log against
         // _timedLocationIndex (the location that was actually being timed)
         // rather than currentLocationIndex-1 — they diverge when the
@@ -9938,7 +9941,7 @@ class MARSVETApp {
         // into fragments in the exported data (see setLanguage). The rendering
         // below is unconditional — the copy really does need repainting.
         if (!this._retranslating) {
-            if (this.locationStartTime &&
+            if (!continuing && this.locationStartTime &&
                 window.LA &&
                 typeof this._timedLocationIndex === 'number' &&
                 this._timedLocationIndex >= 0) {
@@ -9953,7 +9956,7 @@ class MARSVETApp {
             if (window.PhaseTimer && window.PhaseTimer.isActive()) {
                 window.PhaseTimer.endLocation();
             }
-            this._openStationClock();
+            if (!continuing) this._openStationClock();
         }
 
         const scenario = this.currentScenario;
@@ -9981,7 +9984,7 @@ class MARSVETApp {
         this._renderTrainingGuide(scenario);
 
         // Track location visit — arrivals only, not repaints.
-        if (window.LA && !this._retranslating) {
+        if (window.LA && !this._retranslating && !continuing) {
             window.LA.trackLocationVisit(
                 this.currentLocationIndex,
                 this.getText(location.name),
@@ -13568,6 +13571,7 @@ class MARSVETApp {
     _openStationClock() {
         const idx = this.currentLocationIndex;
         const scenarioId = (this.currentScenario && this.currentScenario.id) || null;
+        this._timedScenarioId = scenarioId;
         this._timedLocationIndex = idx;
 
         // A render before the scenario is known — the resume path does one on

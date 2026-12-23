@@ -109,7 +109,7 @@ test('all four lifecycle side effects are gated on it', () => {
     for (const [what, re] of [
         ['the duration flush', /if \(!this\._retranslating\) \{[\s\S]*?trackLocationDuration/],
         ['the phase close', /if \(!this\._retranslating\) \{[\s\S]*?PhaseTimer\.endLocation\(\)/],
-        ['the visit log', /if \(window\.LA && !this\._retranslating\)[\s\S]{0,120}trackLocationVisit/],
+        ['the visit log', /if \(window\.LA && !this\._retranslating && !continuing\)[\s\S]{0,120}trackLocationVisit/],
         ['the phase start', /if \(window\.PhaseTimer && !this\._retranslating &&[\s\S]{0,160}startLocation/],
     ]) {
         assert.match(body, re, `${what} must not fire on a repaint`);
