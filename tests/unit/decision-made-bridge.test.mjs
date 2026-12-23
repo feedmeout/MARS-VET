@@ -22,7 +22,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, method } from './source.mjs';
+import { readSource, method, loadMethod } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -140,6 +140,18 @@ test('the OLD placement really produced ~0 — demonstrated', () => {
 });
 
 // ── The bridge ──────────────────────────────────────────────────────────────
+
+test('the first vote is writable before a reload, and changing it retains the earlier choice', () => {
+    const votes = [];
+    const window = { LA: { logEvent: (type, data) => votes.push([type, data]) } };
+    const log = loadMethod(DEC, 'logVoteEvent', { window });
+    const ds = { currentDecision: { id: 'd' }, currentVotes: { navigator: 'a' }, teamSize: 2, locationIndex: 0 };
+    log.call(ds, 'navigator', 'a', undefined);
+    log.call(ds, 'navigator', 'b', 'a');
+    assert.deepEqual(votes.map(([type, data]) => [type, data.previousVote, data.isVoteChange]), [
+        ['decision_vote', null, false], ['decision_vote', 'a', true]
+    ]);
+});
 
 test('selectOption now logs decision_made', () => {
     const fn = code(method(DEC, 'selectOption'));

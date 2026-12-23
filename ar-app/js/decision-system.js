@@ -2738,7 +2738,7 @@ class DecisionSystem {
                 decisionId: this.currentDecision?.id,
                 role,
                 optionId,
-                previousVote,
+                previousVote: previousVote ?? null,
                 isVoteChange: previousVote !== undefined && previousVote !== optionId,
                 currentVoteCount: Object.keys(this.currentVotes).length,
                 teamSize: this.teamSize,
