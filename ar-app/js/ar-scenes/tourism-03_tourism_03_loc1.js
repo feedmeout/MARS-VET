@@ -234,7 +234,7 @@
                 observed: { en: 'husband away from 08:00', el: 'σύζυγος εκτός από 08:00' },
                 expected: { en: 'to check against the logs', el: 'προς έλεγχο με τα αρχεία' },
                 judge: {
-                    q: { en: 'Who could enter, the guest says?', el: 'Ποιος μπορούσε να μπει, κατά την πελάτισσα;' },
+                    q: { en: 'Who does she say could enter?', el: 'Ποιος μπορούσε να μπει, κατά την πελάτισσα;' },
                     opts: [
                         { label: { en: 'Only housekeeping', el: 'Μόνο το προσωπικό ορόφων' }, ok: true },
                         { label: { en: 'Her husband too', el: 'Και ο σύζυγός της' }, ok: false, why: { en: '“Her husband too” is not her answer — she says he was away from 08:00.', el: 'το «Και ο σύζυγός της» δεν είναι η απάντησή της — λέει ότι έλειπε από τις 08:00.' } }
