@@ -16619,6 +16619,7 @@
 
         let currentStoryStep = 1;
         let storyDraftId = null;
+        let openedDraft = null;
         let savedStoryState = null;
         function storyWizardState() {
             return JSON.stringify([collectStoryData(true), document.getElementById('template-info-banner')?.dataset.templateId]);
@@ -17456,7 +17457,13 @@
                 row.querySelector('button').addEventListener('click', async () => {
                     if (draft.ownerUid !== customScenarioOwnerUid()) return;
                     if (storyUnsaved() && !await hubLoseChanges()) return;
-                    fillStoryWizard(draft);
+                    const latest = safeParseStored('storyDrafts', {})[draft.id];
+                    if (!latest || latest.ownerUid !== customScenarioOwnerUid()) {
+                        renderStoryDrafts();
+                        mvAlert(hubT('hub.ce.draftUnavailable', 'This draft is no longer available on this device.'));
+                        return;
+                    }
+                    fillStoryWizard(latest);
                 });
                 list.appendChild(row);
             });
@@ -17466,6 +17473,7 @@
         function fillStoryWizard(draft) {
             const field = id => document.getElementById(id);
             storyDraftId = draft?.id || null;
+            openedDraft = draft ? JSON.stringify(draft) : null;
             selectedTemplate = draft?.templateId ? TEMPLATE_DEFINITIONS[draft.templateId] : null;
             if (selectedTemplate) {
                 applyTemplateToWizard(selectedTemplate);
@@ -17536,7 +17544,7 @@
         }
 
         // Save story draft
-        function saveStoryDraft() {
+        async function saveStoryDraft() {
             const ownerUid = customScenarioOwnerUid();
             if (!ownerUid) {
                 mvAlert(hubT('hub.ce.draftSignIn', 'Sign in to save a draft.'));
@@ -17544,10 +17552,29 @@
             }
             const story = collectStoryData(true);
             const templateId = document.getElementById('template-info-banner')?.dataset.templateId;
-            const drafts = safeParseStored('storyDrafts', {});
-            drafts[story.id] = { ...story, ownerUid, templateId, savedAt: new Date().toISOString() };
-            localStorage.setItem('storyDrafts', JSON.stringify(drafts));
-            savedStoryState = storyWizardState();
+            const state = storyWizardState();
+            let expected = openedDraft;
+            for (;;) {
+                const drafts = safeParseStored('storyDrafts', {});
+                const previous = drafts[story.id];
+                if (previous && previous.ownerUid !== ownerUid) {
+                    mvAlert(hubT('hub.ce.draftUnavailable', 'This draft is no longer available on this device.'));
+                    return;
+                }
+                const latest = previous ? JSON.stringify(previous) : null;
+                if (latest !== expected) {
+                    if (!await mvConfirm(hubT('hub.ce.draftChanged', 'This draft changed in another tab. Replace the saved draft with your version?'),
+                        { danger: true, okText: hubT('hub.ee.replace', 'Replace'), cancelText: hubT('hub.common.cancel', 'Cancel') })) return;
+                    if (ownerUid !== customScenarioOwnerUid() || storyDraftId !== story.id) return;
+                    expected = latest;
+                    continue;
+                }
+                drafts[story.id] = { ...story, ownerUid, templateId, savedAt: new Date().toISOString() };
+                localStorage.setItem('storyDrafts', JSON.stringify(drafts));
+                openedDraft = JSON.stringify(drafts[story.id]);
+                break;
+            }
+            savedStoryState = state;
             storyHeld = true;
             renderStoryDrafts();
             mvAlert(hubT('hub.ce.draftSaved', 'Draft saved! You can continue editing later.'));

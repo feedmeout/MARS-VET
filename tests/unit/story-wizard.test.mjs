@@ -499,3 +499,45 @@ test('clearing a station in the wizard cannot hide a published picture from the 
     await hub.publishStory();
     assert.equal(docs.get(key).locations.length, 1);
 });
+
+test('Open reads the draft as last saved, even when its row predates another tab’s edits', async () => {
+    const { hub, field, storage } = wizard();
+    hub.saveStoryDraft();
+    const next = wizard(storage);
+    next.hub.renderStoryDrafts();
+    const open = next.field('story-draft-list').children[0].querySelector('button');
+    field('story-title').value = 'Newer title';
+    hub.saveStoryDraft();
+    await open.click();
+    assert.equal(next.field('story-title').value, 'Newer title');
+});
+
+test('a stale draft save confirms only the changes the other tab had made when the question opened', async () => {
+    const { hub, field, storage } = wizard();
+    hub.saveStoryDraft();
+    const other = wizard(storage);
+    other.hub.renderStoryDrafts();
+    await other.field('story-draft-list').children[0].querySelector('button').click();
+    other.field('story-title').value = 'My revision';
+    const savedTitle = () => Object.values(JSON.parse(storage.get('storyDrafts')))[0].meta.title;
+    field('story-title').value = 'A newer revision';
+    hub.saveStoryDraft();
+    other.hub.mvConfirm = async message => {
+        other.prompts.push(message);
+        if (other.prompts.length === 1) {
+            field('story-title').value = 'One more revision';
+            hub.saveStoryDraft();
+            return true;
+        }
+        return false;
+    };
+    await other.hub.saveStoryDraft();
+    assert.equal(other.prompts.length, 2);
+    assert.equal(savedTitle(), 'One more revision');
+    assert.equal(other.field('story-title').value, 'My revision');
+    assert.equal(vm.runInContext('storyUnsaved()', other.hub), true);
+    other.hub.mvConfirm = async () => true;
+    await other.hub.saveStoryDraft();
+    assert.equal(savedTitle(), 'My revision');
+    assert.equal(vm.runInContext('storyUnsaved()', other.hub), false);
+});
