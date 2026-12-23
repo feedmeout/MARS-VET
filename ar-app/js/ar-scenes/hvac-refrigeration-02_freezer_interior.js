@@ -126,7 +126,7 @@
                     gloss: { en: 'uncovered, nothing on the surface', el: 'ακάλυπτος, χωρίς τίποτα στην επιφάνεια' },
                     pre: { en: 'The evaporator coil is completely ', el: 'Ο εξατμιστής είναι εντελώς ' },
                     post: { en: ', with no frost at all.', el: ', χωρίς καθόλου πάγο.' },
-                    hint: { en: 'No frost anywhere — the coil surface is ___.', el: 'Πάγος πουθενά — η επιφάνεια του εξατμιστή είναι ___.' },
+                    hint: { en: 'No frost anywhere — the coil surface is ___.', el: 'Πάγος πουθενά — ο εξατμιστής είναι ___.' },
                     options: [
                         { word: { en: 'bare', el: 'γυμνός' }, ok: true },
                         { word: { en: 'frosted', el: 'παγωμένος' }, ok: false, why: { en: 'frosted means covered in frost — but the coil has no frost at all.', el: 'το «παγωμένος» σημαίνει καλυμμένος με πάγο — όμως ο εξατμιστής δεν έχει καθόλου πάγο.' } },
