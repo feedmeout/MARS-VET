@@ -1288,6 +1288,7 @@ body {
     font-size: 0.75rem;
     color: var(--text-light);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     margin-top: 2px;
@@ -1297,22 +1298,17 @@ body {
     color: var(--text-muted);
 }
 
-/* The team and the time keep their width; a long station title gives way
-   and ends in "…" (its full text is the span's title attribute). */
+/* Station names also have to work without hover. */
 .activity-item .activity-content {
     min-width: 0;
 }
 
 .activity-meta > span {
-    flex: none;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
-.activity-meta > .activity-station {
-    flex: 0 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.activity-meta > .activity-time {
+    white-space: nowrap;
 }
 
 /* ==================== EMPTY STATES ==================== */

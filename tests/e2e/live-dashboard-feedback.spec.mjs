@@ -52,6 +52,20 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('the teacher can tell the stations apart in the live feed without hovering', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    await page.locator('.dashboard-header [data-lang=el]').press('Enter');
+    const stations = page.locator('#activity-feed .activity-station');
+    await expect(stations.first()).toContainText('Παράδοση');
+    for (const size of [100, 200]) {
+        await page.addStyleTag({ content: `html { font-size: ${size}% !important }` });
+        expect(await stations.evaluateAll(els => els.length > 1 && els.every(el =>
+            el.scrollWidth <= el.clientWidth + 1 && el.parentElement.scrollWidth <= el.parentElement.clientWidth + 1
+        ))).toBe(true);
+    }
+});
+
 test('dismissing the last attention card returns to the selected priority filter', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);
