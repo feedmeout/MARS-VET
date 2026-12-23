@@ -3971,7 +3971,12 @@ const Dashboard = {
             if (endBtn) endBtn.style.display = 'inline-flex';
 
             const over = this._lessonTimeIsUp(session);
-            if (over || session.state === 'locked') {
+            if (session.startUnconfirmed) {
+                statusBadge.textContent = T('dash.status.pending', 'Start unconfirmed');
+                statusBadge.className = 'session-status locked';
+                lockBtn.style.display = 'none';
+                unlockBtn.style.display = 'none';
+            } else if (over || session.state === 'locked') {
                 // Once the time has run out the lesson is over on every phone,
                 // and there is nothing left to unlock.
                 statusBadge.textContent = over ? T('dash.status.timeUp', 'Time is up') : T('dash.status.locked', 'Locked');

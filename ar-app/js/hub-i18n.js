@@ -599,8 +599,9 @@
         // server. Each names the state the CLASS is actually in, because that
         // is the thing the teacher has to act on: whether students can join,
         // submit, or are locked out right now.
-        'hub.mc.session.startUnconfirmed': { en: 'The session was not published, so students cannot join yet. Check your connection and press Start again.',
-                                             el: 'Το μάθημα δεν δημοσιεύτηκε, οπότε οι μαθητές δεν μπορούν ακόμη να μπουν. Ελέγξτε τη σύνδεσή σας και πατήστε ξανά «Έναρξη».' },
+        'hub.mc.session.pending':       { en: 'Start unconfirmed', el: 'Η έναρξη δεν έχει επιβεβαιωθεί' },
+        'hub.mc.session.startUnconfirmed': { en: 'Students cannot join until Start goes through. Keep the tab open and check your connection. If the button reappears, press Start again.',
+                                             el: 'Οι μαθητές μπορούν να μπουν μόλις επιβεβαιωθεί η έναρξη. Αφήστε την καρτέλα ανοιχτή και ελέγξτε τη σύνδεσή σας. Αν εμφανιστεί ξανά το κουμπί «Έναρξη», πατήστε το.' },
         'hub.mc.session.lockFailed':   { en: 'The session was NOT locked — students can still submit. Check your connection and try again.',
                                          el: 'Το μάθημα ΔΕΝ κλείδωσε — οι μαθητές μπορούν ακόμη να στείλουν εργασία. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.' },
         'hub.mc.session.readyOnly': { en: 'Choose an original scenario for a class in the study.', el: 'Για τάξη που συμμετέχει στην έρευνα, επιλέξτε ένα αρχικό σενάριο.' },

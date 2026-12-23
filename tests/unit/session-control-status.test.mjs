@@ -22,6 +22,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSource, hubSource, fn, loadFn, loadUmd } from './source.mjs';
+import { startLesson } from './session-start.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -70,6 +71,28 @@ test('End keeps the live lesson until the server confirms the local snapshot', (
     emit(false);
     assert.equal(ctx.currentSession, null);
     assert.ok(removed && closed);
+});
+
+test('Start keeps an unconfirmed handle without announcing ACTIVE until the teacher hears back', async () => {
+    const { p, published, saved, messages } = startLesson({ update: () => new Promise(() => {}) });
+    await p;
+    const live = {};
+    const els = { style: {}, contains: () => false };
+    const app = { getSelectedClassName: () => 'B3' };
+    const ctx = {
+        currentSession: saved[0], window: { AppState: app }, AppState: app,
+        SESSION_STATES: { ACTIVE: 'active', LOCKED: 'locked' }, _mcLastAnnouncedState: null,
+        mcRefreshAttnRail() {}, mcSyncAttnRail() {}, mcTabChosen: true,
+        mcV2Escape: String, mcShownClassName: String, mcScenarioDisplayName: String,
+        hubT: (_, fallback) => fallback,
+        document: { getElementById: id => id === 'mc-session-state-live' ? live : els },
+    };
+    vm.runInNewContext(fn(HUB, 'mcUpdateSessionUI') + '\nmcUpdateSessionUI();', ctx);
+    assert.match(live.textContent, /unconfirmed/i);
+    assert.match(messages[messages.length - 1].msg, /keep the tab open/i);
+    ctx.currentSession = published[0];
+    ctx.mcUpdateSessionUI();
+    assert.match(live.textContent, /ACTIVE/);
 });
 
 test('every control now checks whether the write landed', () => {

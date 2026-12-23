@@ -8692,8 +8692,10 @@
             const startTime = new Date(Number(currentSession.liveStartTimeMs) || currentSession.startTime);
             const elapsed = Math.floor((Date.now() - startTime.getTime()) / 1000 / 60);
             const timeIsUp = AppState.lessonTimeIsUp(currentSession);
-            const stateColor = timeIsUp || currentSession.state === SESSION_STATES.LOCKED ? '#C22D23' : '#1F7A4D';
-            const stateText = timeIsUp ? hubT('hub.mc.session.timeUp', 'TIME IS UP')
+            const stateColor = currentSession.startUnconfirmed ? '#92400E'
+                : timeIsUp || currentSession.state === SESSION_STATES.LOCKED ? '#C22D23' : '#1F7A4D';
+            const stateText = currentSession.startUnconfirmed ? hubT('hub.mc.session.pending', 'Start unconfirmed')
+                : timeIsUp ? hubT('hub.mc.session.timeUp', 'TIME IS UP')
                 : currentSession.state === SESSION_STATES.LOCKED ? hubT('hub.mc.session.locked', 'LOCKED') : hubT('hub.mc.session.active', 'ACTIVE');
             const stateIcon = timeIsUp || currentSession.state === SESSION_STATES.LOCKED
                 ? '<span class="micon micon-lock" aria-hidden="true"></span>'
@@ -8730,7 +8732,7 @@
                 </div>
             `;
 
-            const announced = timeIsUp ? 'time-up' : currentSession.state;
+            const announced = currentSession.startUnconfirmed ? 'pending' : timeIsUp ? 'time-up' : currentSession.state;
             if (announced !== _mcLastAnnouncedState) {
                 _mcLastAnnouncedState = announced;
                 const live = document.getElementById('mc-session-state-live');
@@ -13134,8 +13136,9 @@
             // the hub has no handle to end. Keeping it means End still works.
             // The message below is what tells the teacher which state they are
             // in — it must not claim students can join.
-            localStorage.setItem('marsvet-active-session', JSON.stringify(session));
-            currentSession = session;
+            // Only the local copy carries the flag. The confirmed snapshot replaces it.
+            currentSession = published ? session : { ...session, startUnconfirmed: true };
+            localStorage.setItem('marsvet-active-session', JSON.stringify(currentSession));
 
             // Auto-lock when the shared clock runs out — no teacher action needed.
             // (Each student device ALSO locks itself off the same liveStartTimeMs,
@@ -13155,7 +13158,7 @@
                 mcShowSessionMessage(hubT('hub.mc.session.started', 'Session started — students join automatically.'), 'success');
             } else {
                 mcShowSessionMessage(hubT('hub.mc.session.startUnconfirmed',
-                    'The session was not published, so students cannot join yet. Check your connection and press Start again.'), 'error');
+                    'Students cannot join until Start goes through. Keep the tab open and check your connection. If the button reappears, press Start again.'), 'error');
             }
         }
 

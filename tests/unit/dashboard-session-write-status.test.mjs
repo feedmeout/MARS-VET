@@ -246,6 +246,20 @@ test('case 2c: a page that has lost the platform says so, and judges no team', a
     assert.equal(word.textContent, 'Connected');
 });
 
+test('opening an unconfirmed Start from the hub keeps End available without announcing Active', async () => {
+    const { D, ctx, localStorage } = await started();
+    const session = { ...D.classSession, startUnconfirmed: true };
+    localStorage.setItem('marsvet-active-session', JSON.stringify(session));
+    D._adoptLocalSessionRecord();
+    const badge = ctx.document.getElementById('session-status-badge');
+    assert.match(badge.textContent, /unconfirmed/i);
+    assert.notEqual(ctx.document.getElementById('end-session-btn').style.display, 'none');
+    delete session.startUnconfirmed;
+    localStorage.setItem('marsvet-active-session', JSON.stringify(session));
+    D._adoptLocalSessionRecord();
+    assert.equal(badge.textContent, 'Active');
+});
+
 test('the live dashboard waits for confirmation before displaying the end summary', async () => {
     const { D, localStorage } = await started();
     const session = D.classSession;

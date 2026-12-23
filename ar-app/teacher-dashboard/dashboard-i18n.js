@@ -41,6 +41,7 @@
         'dash.code.label':          { en: 'Session Code:',                        el: 'Κωδικός:' },
         'dash.code.classTitle':     { en: 'Class: {name}',                        el: 'Τάξη: {name}' },
         'dash.status.active':       { en: 'Active',                               el: 'Ενεργό' },
+        'dash.status.pending':      { en: 'Start unconfirmed',                    el: 'Η έναρξη δεν έχει επιβεβαιωθεί' },
         'dash.status.locked':       { en: 'Locked',                               el: 'Κλειδωμένο' },
         'dash.status.timeUp':       { en: 'Time is up',                           el: 'Ο χρόνος τελείωσε' },
         'dash.status.unknown':      { en: 'Session unknown — reload',             el: 'Άγνωστη κατάσταση — ανανεώστε τη σελίδα' },
