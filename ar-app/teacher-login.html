@@ -22,7 +22,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
     <meta name="theme-color" content="#121A24">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <title data-i18n="teacherTitleTab">MARS-VET - Teacher Login</title>
+    <title data-i18n="teacherTitleTab">MARS-VET — Teacher Login</title>
     <!-- The «ΕΛ | EN» language switch (js/lang-switch.js), as on every page. -->
     <link rel="stylesheet" href="lang-switch.css">
     <style>
@@ -224,6 +224,7 @@
 
         .info-box {
             background: #D8E6ED;
+            overflow-wrap: break-word;
             border-left: 4px solid var(--primary);
             padding: 15px;
             margin-bottom: 20px;
@@ -391,7 +392,7 @@
             <!-- Screen 3: Enter PIN (first-time activation) -->
             <div id="pin-screen" class="screen">
                 <div class="info-box" id="pinWelcome" data-i18n="pinWelcome">
-                    Welcome! To activate your teacher account, enter the Teacher PIN provided by your administrator.
+                    Welcome! Enter the Teacher PIN provided by your administrator. If you are applying for a teacher account, the administrator will need to approve your request.
                 </div>
 
                 <form data-on-submit="handlePinSubmit(event)">
@@ -404,7 +405,7 @@
                 </form>
 
                 <div class="toggle-link" style="margin-top: 20px;">
-                    <p data-i18n="noPinHelp">Don't have a PIN? Contact your administrator.</p>
+                    <p data-i18n="noPinHelp">No PIN? Contact your administrator.</p>
                     <p style="margin-top: 10px;"><a href="#" data-on-click="handleLogout()" data-i18n="useDifferentAccount">Use different account</a></p>
                 </div>
             </div>

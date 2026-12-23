@@ -386,7 +386,7 @@ const WritingTaskTimer = {
                 <h3 id="writing-timer-title" style="margin: 0 0 10px 0; color: #B3261E;">${T('writing.timer.expired', "Time's Up!")}</h3>
                 <p style="margin: 0; color: #3E4A57;" id="writing-timer-status"
                    aria-live="assertive" aria-atomic="true">${
-                    T('writing.timer.submitting', "Sending your team's response…")}</p>
+                    T('writing.timer.submitting', "Sending your team’s response…")}</p>
                 <button type="button" id="writing-timer-dismiss" class="primary-btn"
                         style="margin-top: 16px; display: none;">${T('writing.timer.dismiss', 'OK')}</button>
             </div>

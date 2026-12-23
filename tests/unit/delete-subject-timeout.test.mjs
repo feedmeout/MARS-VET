@@ -94,7 +94,7 @@ test('2. a timed-out delete says keep the tab open and leaves the subject in pla
     r.fireTimers();
     await settled(done);
     const last = r.calls.status.at(-1);
-    assert.match(last.msg, /not deleted yet/i);
+    assert.match(last.msg, /We could not confirm that the .* was deleted/i);
     assert.match(last.msg, /keep the tab open/i);
     assert.deepEqual(r.calls.removed, [], 'the cache must not paint a delete that has not landed');
     assert.equal(r.calls.rendered, 0);

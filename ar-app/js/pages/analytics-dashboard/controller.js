@@ -69,13 +69,13 @@
                 'td.roleDist.empty': 'No roles recorded yet — they appear once students start a session.',
                 'td.panel.storytelling': 'Storytelling Engagement',
                 'td.panel.teamProgress': 'Team Progress',
-                'td.panel.roleInfoAccess': 'Role-Specific Info Access',
+                'td.panel.roleInfoAccess': 'Information views and shares by role',
                 'td.panel.commIndicators': 'Communication Indicators',
                 'td.panel.vocabEngagement': 'Vocabulary Engagement',
                 'td.panel.profVocab': 'Professional Vocabulary (Real-time)',
                 'td.panel.writingSubmissions': 'Writing Submissions',
                 'td.panel.studentGrades': 'Team Grades (scale 1–20)',
-                'td.grades.note': 'The app works out the grades from completion (40%), writing (35%) and engagement (25%). Writing reaches 100% at 150 words a report. Engagement counts points opened, words looked up, information shared and votes, and reaches 100% at 10 for each student in each scenario. You give your own grade in the Grading tab of the class; the download has both.',
+                'td.grades.note': 'The app works out the grades from completion (40%), writing (35%) and engagement (25%). Writing reaches 100% at an average of 150 words per report. Engagement counts points opened, words looked up, information shared and votes, and reaches 100% at an average of 10 actions per student per scenario. You give your own grade in the Grading tab of the class; the download has both.',
                 // Scaffolding
                 'td.scaffold.desc': 'Distribution of student activity across the two scaffolding levels — weeks 1–3 are HIGH, weeks 4–6 are LOW.',
                 'td.scaffold.high': 'HIGH (Wk 1–3)',
@@ -159,13 +159,17 @@
                 'td.team.sessions': 'sessions',
                 'td.team.session': 'session',
                 'td.team.online': 'online',
+                'td.team.teamOnline': 'team online',
                 'td.team.teamsOnline': 'teams online',
                 'td.team.ofTeamsOnline': 'of',
+                'td.team.oneMoreNotShown': 'more team not shown',
                 'td.team.moreNotShown': 'more teams not shown',
                 'td.team.completed': 'completed',
                 'td.team.completedOne': 'completed',
                 'td.team.noneYet': 'None',
+                'td.team.submittedOne': 'submitted',
                 'td.team.submitted': 'submitted',
+                'td.team.doneOne': 'Done',
                 'td.team.done': 'Done',
                 // Team status badges
                 'td.status.notStarted': 'Not Started',
@@ -241,15 +245,15 @@
                 'td.research.study.programme.student-evaluation': 'Student evaluation',
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Grades recalculated from current data.',
-                'td.alert.dataExportMissing': 'DataExport module not loaded. Please include data-export.js.',
-                'td.alert.analysisExportMissing': 'Analysis export module not loaded. Please include research-analytics-export.js.',
+                'td.alert.dataExportMissing': 'The export tool did not load. Reload the page and try again.',
+                'td.alert.analysisExportMissing': 'The analysis tool did not load. Reload the page and try again.',
                 'td.alert.analysisExportEmpty': 'No participants to export yet. The analysis dataset is built from sessions and questionnaire responses — sign in as a teacher and check that at least one of those exists.',
-                'td.alert.analysisExportFailed': 'The analysis dataset could not be built — check the console. Reading it needs a signed-in teacher account.',
+                'td.alert.analysisExportFailed': 'We could not prepare the analysis dataset. Check your connection, make sure you are signed in as a teacher and try again.',
                 'td.alert.manipExportEmpty': 'No team has AR sessions to export yet. The manipulation check is built from the teams\' AR sessions — sign in as a teacher and check that at least one exists.',
                 'td.alert.observerExportEmpty': 'No observer codes to export yet. They are typed in under Grading in the hub, for a paper class, from the observer coding sheet of the print kit.',
                 'td.alert.researchExportFailed': 'The export could not be built. Reading it needs a signed-in teacher account — sign in and try again.',
                 'td.alert.readFailed': 'Export stopped. Could not read {collections}.',
-                'td.confirm.clearData': 'Clear Data removes the sample data and the copy of the session records the dashboard keeps on the device. Nothing in the database is deleted: the research record only grows, and the dashboard reloads it. Sessions the device has not sent yet stay on it until they are sent.\n\nContinue?',
+                'td.confirm.clearData': 'Clear Data removes the sample data and the copy of the session records the dashboard keeps on the device. Nothing in the database is deleted. The dashboard reloads the available records. Sessions the device has not sent yet stay on it until they are sent.\n\nContinue?',
                 'td.alert.clearPartial': 'Some of the data on the device may not have been cleared. Reload the page and try again.'
             },
             el: {
@@ -297,13 +301,13 @@
                 'td.roleDist.empty': 'Δεν έχουν καταγραφεί ρόλοι ακόμη· εμφανίζονται μόλις οι μαθητές ξεκινήσουν.',
                 'td.panel.storytelling': 'Η πορεία μέσα στην ιστορία',
                 'td.panel.teamProgress': 'Η πρόοδος των ομάδων',
-                'td.panel.roleInfoAccess': 'Πόσο άνοιξε κάθε ρόλος τις δικές του πληροφορίες',
+                'td.panel.roleInfoAccess': 'Προβολές και μοίρασμα πληροφοριών ανά ρόλο',
                 'td.panel.commIndicators': 'Η επικοινωνία στην ομάδα',
                 'td.panel.vocabEngagement': 'Η χρήση του λεξιλογίου',
                 'td.panel.profVocab': 'Επαγγελματικό λεξιλόγιο (ζωντανά)',
                 'td.panel.writingSubmissions': 'Αναφορές που στάλθηκαν',
                 'td.panel.studentGrades': 'Βαθμοί των ομάδων (κλίμακα 1–20)',
-                'td.grades.note': 'Τους βαθμούς αυτούς τους υπολογίζει η εφαρμογή από την ολοκλήρωση (40%), το γράψιμο (35%) και τη συμμετοχή (25%). Το γράψιμο φτάνει το 100% με 150 λέξεις ανά αναφορά. Η συμμετοχή μετρά τα σημεία που άνοιξαν οι μαθητές, τις λέξεις που πάτησαν, τις πληροφορίες που μοιράστηκαν και τις ψήφους τους, και φτάνει το 100% με 10 ανά μαθητή σε κάθε σενάριο. Τον δικό σας βαθμό τον βάζετε στην καρτέλα «Βαθμολόγηση» της τάξης· το αρχείο της εξαγωγής έχει και τους δύο.',
+                'td.grades.note': 'Τους βαθμούς αυτούς τους υπολογίζει η εφαρμογή από την ολοκλήρωση (40%), το γράψιμο (35%) και τη συμμετοχή (25%). Το γράψιμο φτάνει το 100% με μέσο όρο 150 λέξεις ανά αναφορά. Η συμμετοχή μετρά τα σημεία που άνοιξαν οι μαθητές, τις λέξεις που πάτησαν, τις πληροφορίες που μοιράστηκαν και τις ψήφους τους, και φτάνει το 100% με μέσο όρο 10 ενέργειες ανά μαθητή και σενάριο. Τον δικό σας βαθμό τον βάζετε στην καρτέλα «Βαθμολόγηση» της τάξης· το αρχείο της εξαγωγής έχει και τους δύο.',
                 // Scaffolding
                 'td.scaffold.desc': 'Πόση από τη δουλειά των μαθητών έγινε με πλήρη βοήθεια στο γράψιμο (εβδομάδες 1–3) και πόση με λίγη βοήθεια (εβδομάδες 4–6).',
                 'td.scaffold.high': 'Πλήρης βοήθεια (εβδ. 1–3)',
@@ -335,7 +339,7 @@
                 'td.stat.peerScaffolding': 'Βοήθεια ανάμεσα στους μαθητές',
                 // Vocabulary engagement
                 'td.vocab.termsViewed': 'Λέξεις που άνοιξαν',
-                'td.vocab.repeatLookups': 'Λέξεις που ξανάνοιξαν',
+                'td.vocab.repeatLookups': 'Επαναλήψεις αναζήτησης',
                 'td.vocab.audioPlays': 'Φορές που άκουσαν την προφορά',
                 // Professional vocabulary
                 'td.badge.liveAnalysis': 'Ζωντανά',
@@ -387,13 +391,17 @@
                 'td.team.sessions': 'συνεδρίες',
                 'td.team.session': 'συνεδρία',
                 'td.team.online': 'σε σύνδεση',
+                'td.team.teamOnline': 'ομάδα σε σύνδεση',
                 'td.team.teamsOnline': 'ομάδες σε σύνδεση',
                 'td.team.ofTeamsOnline': 'από',
+                'td.team.oneMoreNotShown': 'ακόμη ομάδα δεν εμφανίζεται',
                 'td.team.moreNotShown': 'ακόμη ομάδες δεν εμφανίζονται',
                 'td.team.completed': 'ολοκληρώθηκαν',
                 'td.team.completedOne': 'ολοκληρώθηκε',
                 'td.team.noneYet': 'Κανένας ακόμη',
+                'td.team.submittedOne': 'στάλθηκε',
                 'td.team.submitted': 'στάλθηκαν',
+                'td.team.doneOne': 'ολοκληρωμένος',
                 'td.team.done': 'ολοκληρωμένοι',
                 // Team status badges
                 'td.status.notStarted': 'Δεν ξεκίνησε',
@@ -455,7 +463,7 @@
                 'td.research.manip.name': 'Έλεγχος Χειρισμού',
                 'td.research.manip.desc': 'Μία γραμμή για κάθε ομάδα × εβδομάδα: πρόσβαση στις πληροφορίες που έχει μόνο ο ρόλος, μοίρασμα ανάμεσα στους ρόλους και ισορροπία στον λόγο, δίπλα στις απαντήσεις της ομάδας στις ερωτήσεις ελέγχου της συνθήκης στο T2 και στο T3',
                 'td.research.observer.name': 'Κωδικοποίηση Παρατήρησης',
-                'td.research.observer.desc': 'Συνθήκη χαρτιού: μία γραμμή για κάθε ομάδα × σταθμό, οι μετρήσεις του φύλλου κωδικοποίησης παρατήρησης αντιστοιχισμένες στα μέτρα της εφαρμογής (ισορροπία στον λόγο, μοίρασμα, υποδείξεις, συμφωνία, λέξεις της αναφοράς), με τη σήμανση OBSERVER_CODED. Καταχωρούνται στη Βαθμολόγηση του κόμβου',
+                'td.research.observer.desc': 'Συνθήκη χαρτιού: μία γραμμή για κάθε ομάδα × σταθμό, οι μετρήσεις του φύλλου κωδικοποίησης παρατήρησης αντιστοιχισμένες στους δείκτες της εφαρμογής (ισορροπία στον λόγο, μοίρασμα, υποδείξεις, συμφωνία, λέξεις της αναφοράς), με τη σήμανση OBSERVER_CODED. Καταχωρούνται στη «Βαθμολόγηση» του Χώρου εκπαιδευτικού',
                 'td.research.all.name': 'Όλοι οι πίνακες της έρευνας',
                 'td.research.all.desc': 'Κάθε πίνακας της ερευνητικής εξαγωγής, από το σχολείο και τον εκπαιδευτικό ως τον μαθητή, με συνεδρίες, σταθμούς, ερωτηματολόγια, τον Έλεγχο Χειρισμού, την Κωδικοποίηση Παρατήρησης και τις όψεις ανάλυσης: αρχεία CSV μαζί με τον κατάλογο των γνωστών ασυνεχειών των δεδομένων',
                 'td.research.downloadAll': 'Λήψη όλων των πινάκων',
@@ -469,15 +477,15 @@
                 'td.research.study.programme.student-evaluation': 'Αξιολόγηση από μαθητές',
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Οι βαθμοί υπολογίστηκαν ξανά από τα τωρινά δεδομένα.',
-                'td.alert.dataExportMissing': 'Η μονάδα εξαγωγής (data-export.js) δεν φορτώθηκε. Φορτώστε ξανά τη σελίδα.',
-                'td.alert.analysisExportMissing': 'Η μονάδα της ανάλυσης (research-analytics-export.js) δεν φορτώθηκε. Φορτώστε ξανά τη σελίδα.',
+                'td.alert.dataExportMissing': 'Δεν φορτώθηκε το εργαλείο εξαγωγής. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.',
+                'td.alert.analysisExportMissing': 'Δεν φορτώθηκε το εργαλείο ανάλυσης. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.',
                 'td.alert.analysisExportEmpty': 'Δεν υπάρχουν ακόμη συμμετέχοντες για εξαγωγή. Το Σύνολο Δεδομένων Ανάλυσης φτιάχνεται από τις συνεδρίες και τις απαντήσεις στα ερωτηματολόγια: συνδεθείτε ως εκπαιδευτικός και ελέγξτε ότι υπάρχει τουλάχιστον ένα από τα δύο.',
-                'td.alert.analysisExportFailed': 'Το Σύνολο Δεδομένων Ανάλυσης δεν φτιάχτηκε (δείτε την κονσόλα του προγράμματος περιήγησης). Χρειάζεται συνδεδεμένο λογαριασμό εκπαιδευτικού.',
+                'td.alert.analysisExportFailed': 'Δεν μπορέσαμε να ετοιμάσουμε το σύνολο δεδομένων για ανάλυση. Ελέγξτε τη σύνδεσή σας, βεβαιωθείτε ότι έχετε συνδεθεί ως εκπαιδευτικός και δοκιμάστε ξανά.',
                 'td.alert.manipExportEmpty': 'Καμία ομάδα δεν έχει ακόμη συνεδρίες AR για εξαγωγή. Ο Έλεγχος Χειρισμού φτιάχνεται από τις συνεδρίες AR των ομάδων: συνδεθείτε ως εκπαιδευτικός και ελέγξτε ότι υπάρχει τουλάχιστον μία.',
                 'td.alert.observerExportEmpty': 'Δεν υπάρχει ακόμη κωδικοποίηση παρατήρησης για εξαγωγή. Καταχωρείται στη Βαθμολόγηση του κόμβου, για τάξη που δουλεύει σε χαρτί, από το φύλλο κωδικοποίησης παρατήρησης του έντυπου σετ σταθμών.',
                 'td.alert.researchExportFailed': 'Η εξαγωγή δεν φτιάχτηκε. Χρειάζεται συνδεδεμένο λογαριασμό εκπαιδευτικού: συνδεθείτε και δοκιμάστε ξανά.',
                 'td.alert.readFailed': 'Η εξαγωγή διακόπηκε. Δεν ήταν δυνατή η ανάγνωση των συλλογών {collections}.',
-                'td.confirm.clearData': 'Ο καθαρισμός αφαιρεί τα δοκιμαστικά δεδομένα και το αντίγραφο των συνεδριών που κρατά η σελίδα σε αυτή τη συσκευή. Από τη βάση δεδομένων δεν διαγράφεται τίποτα: το αρχείο της έρευνας μόνο μεγαλώνει, και η σελίδα το φορτώνει ξανά. Όσες συνεδρίες η συσκευή δεν έχει στείλει ακόμη μένουν σε αυτήν μέχρι να σταλούν.\n\nΝα γίνει ο καθαρισμός;',
+                'td.confirm.clearData': 'Ο καθαρισμός αφαιρεί τα δοκιμαστικά δεδομένα και το αντίγραφο των συνεδριών που κρατά η σελίδα σε αυτή τη συσκευή. Από τη βάση δεδομένων δεν διαγράφεται τίποτα. Η σελίδα φορτώνει ξανά τις διαθέσιμες εγγραφές. Όσες συνεδρίες η συσκευή δεν έχει στείλει ακόμη μένουν σε αυτήν μέχρι να σταλούν.\n\nΝα γίνει ο καθαρισμός;',
                 'td.alert.clearPartial': 'Ίσως δεν καθαρίστηκαν όλα τα δεδομένα της συσκευής. Φορτώστε ξανά τη σελίδα και δοκιμάστε πάλι.'
             }
         };
@@ -1510,9 +1518,10 @@
             // but it would hide teams that have finished — which is exactly
             // what a Team Progress panel exists to show.
             if (teamsOnline2) {
+                const onlineLabel = tdT(teams.length === 1 ? 'td.team.teamOnline' : 'td.team.teamsOnline');
                 teamsOnline2.textContent = teams.length === activeTeams.length
-                    ? `${activeTeams.length} ${tdT('td.team.teamsOnline')}`
-                    : `${activeTeams.length} ${tdT('td.team.ofTeamsOnline')} ${teams.length} ${tdT('td.team.teamsOnline')}`;
+                    ? `${activeTeams.length} ${onlineLabel}`
+                    : `${activeTeams.length} ${tdT('td.team.ofTeamsOnline')} ${teams.length} ${onlineLabel}`;
             }
 
             // Words written, average time and completion are outcome
@@ -1621,7 +1630,7 @@
                     statusText = tdT('td.status.completed');
                 } else if (uniqueCompletedLocations > 0) {
                     statusClass = 'badge-success';
-                    statusText = `${uniqueCompletedLocations}/${stations} ${tdT('td.team.done')}`;
+                    statusText = `${uniqueCompletedLocations}/${stations} ${tdT(uniqueCompletedLocations === 1 ? 'td.team.doneOne' : 'td.team.done')}`;
                 } else if (hasWritingActivity) {
                     statusClass = 'badge-success';
                     statusText = tdT('td.status.writing');
@@ -1654,7 +1663,7 @@
                             <div class="progress-bar" style="margin-bottom: 4px;">
                                 <div class="progress-fill progress-primary" style="width: ${progress}%"></div>
                             </div>
-                            <small>${progress}% (${uniqueCompletedLocations}/${stations} ${tdT('td.team.submitted')})</small>
+                            <small>${progress}% (${uniqueCompletedLocations}/${stations} ${tdT(uniqueCompletedLocations === 1 ? 'td.team.submittedOne' : 'td.team.submitted')})</small>
                         </td>
                         <td>${uniqueCompletedLocations > 0 ? `${uniqueCompletedLocations} ${uniqueCompletedLocations === 1 ? tdT('td.team.completedOne') : tdT('td.team.completed')}` : tdT('td.team.noneYet')}</td>
                         <td><span class="badge ${statusClass}">${statusText}</span></td>`}
@@ -1669,7 +1678,7 @@
                 tbody.innerHTML += `
                     <tr>
                         <td colspan="5" style="text-align: center; color: var(--text-light); font-size: 0.85rem;">
-                            ${hiddenCount} ${tdT('td.team.moreNotShown')}
+                            ${hiddenCount} ${tdT(hiddenCount === 1 ? 'td.team.oneMoreNotShown' : 'td.team.moreNotShown')}
                         </td>
                     </tr>
                 `;

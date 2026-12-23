@@ -343,8 +343,8 @@ test('and that message exists in Greek, not just English', () => {
     const at = I18N.indexOf("'team.createdPartial':");
     assert.notEqual(at, -1, 'must be in the shared table, not only the fallback');
     const entry = I18N.slice(at, at + 500);
-    assert.match(entry, /en: 'Created \{n\} of \{requested\} teams/);
-    assert.match(entry, /el: 'Δημιουργήθηκαν \{n\} από \{requested\} ομάδες/);
+    assert.match(entry, /en: 'Teams created: \{n\} of \{requested\}/);
+    assert.match(entry, /el: 'Νέες ομάδες: \{n\} από \{requested\}/);
 });
 
 test('the module-absent fallback is UNCHANGED', () => {

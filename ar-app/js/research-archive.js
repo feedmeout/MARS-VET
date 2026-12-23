@@ -671,7 +671,7 @@
     function checkLine(check) {
         if (check.stored === false) {
             const text = check.expectedRows !== null && check.rows !== check.expectedRows
-                ? fill(_t('hub.ra.check.count', '⚠ {found} rows found, {expected} expected: check the data before using them.'), { found: check.rows, expected: check.expectedRows })
+                ? fill(_t('hub.ra.check.count', '⚠ Rows found: {found}. Expected: {expected}. Check the data before use.'), { found: check.rows, expected: check.expectedRows })
                 : _t('hub.ra.check.changed', '⚠ The rows have changed since the import: check the data before using them.');
             return h('p', { class: 'ra-check warn', text });
         }
@@ -679,8 +679,8 @@
             return h('p', { class: 'ra-check', text: _t('hub.ra.check.unknown', 'The browser could not verify the rows.') });
         }
         const text = check.identical === true
-            ? fill(_t('hub.ra.check.identical', '✓ Verified: the {n} rows match the original data file.'), { n: check.rows })
-            : fill(_t('hub.ra.check.complete', '✓ Verified: all {n} rows are complete and unchanged.'), { n: check.rows });
+            ? fill(_t('hub.ra.check.identical', '✓ Rows verified against the original file: {n}.'), { n: check.rows })
+            : fill(_t('hub.ra.check.complete', '✓ Complete and unchanged rows verified: {n}.'), { n: check.rows });
         return h('p', { class: 'ra-check ok', text });
     }
 
@@ -691,7 +691,7 @@
         const name = tableName(file.table);
         const head = h('div', { class: 'ra-table-head' },
             h('strong', { text: name }),
-            entry.docs ? h('span', { class: 'ra-table-file', text: fill(_t('hub.ra.rows', '{n} rows'), { n: entry.docs.length }) }) : null,
+            entry.docs ? h('span', { class: 'ra-table-file', text: fill(entry.docs.length === 1 ? _t('hub.ra.oneRow', '{n} row') : _t('hub.ra.rows', '{n} rows'), { n: entry.docs.length }) }) : null,
             h('span', { class: 'ra-table-actions' },
                 h('button', { type: 'button', class: 'btn btn-primary', id: 'ra-download', disabled: !entry.check, onclick: () => download(file, entry),
                     title: _t('hub.ra.excel', 'Open the CSV in a text editor or a statistics package: Excel can turn values such as 1-3 into dates.') },

@@ -359,7 +359,7 @@
         const announceTime = (s) => {
             const key = s <= 5 ? 'submit-review.announce-final' : 'submit-review.announce-time';
             const fallback = s <= 5
-                ? `Submission will be final in ${s} seconds`
+                ? `Seconds until submission is final: ${s}`
                 : `${s} seconds remaining to undo`;
             announce.textContent = formatStr(t(key, fallback), { seconds: s });
         };
@@ -524,7 +524,7 @@
         const announceTime = (s) => {
             const key = s <= 5 ? 'submit-review.announce-final' : 'submit-review.announce-time';
             const fallback = s <= 5
-                ? `Submission will be final in ${s} seconds`
+                ? `Seconds until submission is final: ${s}`
                 : `${s} seconds remaining to undo`;
             announce.textContent = formatStr(t(key, fallback), { seconds: s });
         };
@@ -650,7 +650,7 @@
             </svg>
             <p class="eyebrow">${escapeHtml(t('completion.eyebrow', 'Scenario complete'))}</p>
             <h2>${escapeHtml(opts.title || '')}</h2>
-            <p class="subtitle">${escapeHtml(formatStr(t('completion.summary', '{locations} locations · {minutes} minutes · {vocab} vocabulary words'),
+            <p class="subtitle">${escapeHtml(formatStr(t('completion.summary', '{locations} · {minutes} · {vocab}'),
                 { locations: opts.locations ?? '', minutes: opts.minutes ?? '', vocab: opts.vocab ?? '' }))}</p>
             ${roles ? `<ul class="ms-completion-roles">${roles}</ul>` : ''}
             ${opts.route && opts.route.length ? `

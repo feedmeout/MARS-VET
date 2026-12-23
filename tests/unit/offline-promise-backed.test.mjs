@@ -142,7 +142,7 @@ test('the card\'s promise is left as written — it is true now', () => {
     // The fix turned on the persistence the promise assumed, and the queue above
     // covers the browsers where persistence cannot run. Softening the copy
     // would understate what the app now actually does.
-    assert.match(OM, /holding your team's response on the device/i);
+    assert.match(OM, /your team's response is held on the device/i);
 });
 
 test('the reconnect handler still calls it', () => {

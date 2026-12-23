@@ -298,7 +298,7 @@ test('after the lesson\'s time there is nothing to unlock, and the panel says so
     const timeUp = sessionFixture(now, { state: 'locked', ...cases['locked by the clock'] });
     const { api, win } = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify(timeUp) }, teams: [teamFixture()] });
     const text = draw(api);
-    assert.match(text(), /Time is up The app sends open reports as they stand when time runs out\. End closes the session\. The session time is up/);
+    assert.match(text(), /Time is up The app tries to send unfinished reports\. Check which reports you received, then select End to close the session\. The session time is up/);
     assert.doesNotMatch(text(), /making progress|Unlock|Live/);
 
     // The card was on screen when the time ran out: the press writes nothing.
@@ -324,7 +324,7 @@ test('without a connection no team is judged, and a card can still be put away',
     api._state.eventsLoaded = true;
     api._caches.recentEvents.push({ teamId: 'team_1', eventType: 'hotspot_tap', timestamp: new Date(now - 2 * MIN).toISOString() });
     const text = draw(api);
-    assert.match(text(), /All teams making progress/, 'precondition: a team at work');
+    assert.match(text(), /No current alerts/, 'precondition: a team at work');
 
     // Seven silent minutes later: the rule would name the team as stuck.
     api._caches.recentEvents[0].timestamp = new Date(now - 9 * MIN).toISOString();

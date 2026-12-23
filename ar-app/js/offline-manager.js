@@ -152,9 +152,9 @@ const OfflineManager = {
             window.MarsStates.renderStateCard(host, 'offline', {
                 eyebrow: this._statesT('state-offline.eyebrow', 'Offline · saved locally'),
                 title:   this._statesT('state-offline.title',
-                    "Your work is safe — we'll sync when you're back online"),
+                    "Your work is safe — it will sync when you are back online"),
                 body:    this._statesT('state-offline.body',
-                    "You can keep writing. We're holding your team's response on the device, and it will upload automatically the moment the connection returns.")
+                    "You can keep writing. Your team's response is held on the device, and it will upload automatically the moment the connection returns.")
             });
         } else if (host) {
             host.remove();

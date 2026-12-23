@@ -231,7 +231,7 @@ test('MV-X-18 a bare grade retains the suggested or previous /100 scale, explici
 
 test('MV-X-18 a bare school grade requires confirmation before any write', async () => {
     const r = await mark('17,5', {}, false);
-    assert.match(r.questions[0], /Saved as 17.5\/20/);
+    assert.match(r.questions[0], /Would you like to save the grade as 17\.5\/20\?/);
     assert.deepEqual(r.grades, []);
     assert.equal((await mark('20')).grades[0].grade, '20/20');
     assert.deepEqual((await mark('21')).questions, []);

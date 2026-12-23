@@ -44,6 +44,25 @@ test('MV-C-47: all four sign-in actions use the translated connection error', as
     }
 });
 
+test('each reset request uses the language selected on that sign-in page', async () => {
+    for (const page of ['student-login', 'teacher-login']) {
+        let lang = 'el';
+        const requests = [];
+        const auth = {
+            sendPasswordResetEmail(email) { requests.push([email, this.languageCode]); }
+        };
+        const reset = loadFn(repoSource('ar-app/js/pages/' + page + '/login.js'), 'handlePasswordReset', {
+            auth, window: { LoginI18n: { getLanguage: () => lang } },
+            document: { getElementById: id => id === 'reset-email' ? { value: 'alex@example.org' } : null },
+            tT: k => k, joinI18n: k => k, setLoading() {}, showAlert() {}, setTimeout() {}
+        });
+        await reset({ preventDefault() {} });
+        lang = 'en';
+        await reset({ preventDefault() {} });
+        assert.deepEqual(requests, [['alex@example.org', 'el'], ['alex@example.org', 'en']], page);
+    }
+});
+
 test('MV-X-44: teacher and team writing labels point to their controls', () => {
     for (const [src, id] of [[index, 'team-response'], [hub, 'writing-instructions'],
         [hub, 'scaffold-high-hints'], [hub, 'edit-writing-instructions']]) {

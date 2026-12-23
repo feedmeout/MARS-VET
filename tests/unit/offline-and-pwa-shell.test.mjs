@@ -138,9 +138,9 @@ test('it reads the same language key the app writes', () => {
 });
 
 test('its claim about saved work is hedged correctly', () => {
-    // "Anything you have ALREADY SAVED is safe" — not "your work is saved",
+    // "saved stays on your device" — not "your work is saved",
     // which offline.html cannot know. Same discipline as an earlier fix's deadline overlay.
-    assert.match(OFFLINE, /already saved on your device is safe/);
+    assert.match(OFFLINE, /saved stays on your device/);
     assert.ok(!/your work (has been|is) saved\b/i.test(OFFLINE),
         'the offline page must not assert a save it cannot verify');
 });

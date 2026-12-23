@@ -287,11 +287,12 @@
                 }
             });
         } else if (!window.IS_FIREBASE_CONFIGURED) {
-            showAlert('Firebase not configured. You can still use the app as a guest.', 'info');
+            showAlert(joinI18n('student.auth.err.guest', 'Sign-in has not been set up here. You can still use the app as a guest.'), 'info');
         }
 
         // UI Functions
         function showScreen(screenId) {
+            clearTimeout(handlePasswordReset.returnTimer);
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             const screen = document.getElementById(screenId);
             screen.classList.add('active');
@@ -490,12 +491,15 @@
 
             const email = document.getElementById('reset-email').value.trim();
 
+            clearTimeout(handlePasswordReset.returnTimer);
             setLoading('reset-btn', true);
 
             try {
+                auth.languageCode = (window.LoginI18n && window.LoginI18n.getLanguage()) || 'en';
                 await auth.sendPasswordResetEmail(email);
+                if (!document.getElementById('reset-screen')?.classList.contains('active')) return;
                 showAlert(joinI18n('auth.resetEmailSent', 'Password reset email sent! Check your inbox.'), 'success');
-                setTimeout(() => {
+                handlePasswordReset.returnTimer = setTimeout(() => {
                     showScreen('login-screen');
                 }, 3000);
             } catch (error) {
@@ -526,7 +530,7 @@
             } catch (error) {
                 signInStarted = false;
                 console.error('Login error:', error);
-                showAlert(authErrorMessage(error.code, 'student.auth.err.generic', 'Login failed. Please try again.'), 'error');
+                showAlert(authErrorMessage(error.code, 'student.auth.err.generic', 'Sign in failed. Please try again.'), 'error');
             } finally {
                 setLoading('login-btn', false);
             }
@@ -696,7 +700,7 @@
                 const teacherDoc = await db.collection('teachers').doc(result.user.uid).get();
                 if (teacherDoc.exists && teacherDoc.data().activated) {
                     await auth.signOut();
-                    showAlert(joinI18n('auth.err.teacherForStudent', 'Your Google account is registered as a teacher. Please use the Teacher Login.'), 'error');
+                    showAlert(joinI18n('auth.err.teacherForStudent', 'Your Google account is registered as a teacher. Use the Teacher Login instead.'), 'error');
                     return;
                 }
 

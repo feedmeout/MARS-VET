@@ -673,8 +673,7 @@ test('case 14: the row offers three plainly named presets, lists their weights, 
         { value: 'writing', selected: false, text: 'Writing first' },
         { value: 'collaboration', selected: false, text: 'Collaboration first' },
     ]);
-    assert.equal(r.help, 'Leaderboard scoring How the team leaderboard weighs its three scored metrics, in points out '
-        + 'of 100: Standard: word count 35, turn balance 25, info sharing 25 '
+    assert.equal(r.help, 'Leaderboard scoring How the leaderboard splits 85 points between the three criteria: Standard: word count 35, turn balance 25, info sharing 25 '
         + 'Writing first: word count 45, turn balance 20, info sharing 20 '
         + 'Collaboration first: word count 25, turn balance 30, info sharing 30 '
         + 'Every option adds the same +15 for consensus. Students see the weights on their Performance Breakdown.');

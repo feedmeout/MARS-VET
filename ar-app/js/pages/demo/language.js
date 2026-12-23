@@ -3,8 +3,7 @@
 // The start page in English or Greek. The choice follows the browser's language until the visitor picks
 // one; it is kept for the tab, and written to the demo's own copy of the key
 // the student app reads, so the student demo opens in the same language. Real
-// keys are not touched. The teacher hub is English only, and the Greek text
-// says so.
+// keys are not touched. Both the teacher and camera demos follow the choice.
 (function () {
     var T = {
         en: {
@@ -22,7 +21,7 @@
             p3p: 'Needs a phone. The printed card of a station comes alive in the phone’s camera, with the clues on it.',
             p3b: 'Open the camera demo',
             fine1: 'Everything runs on sample data in your browser. Nothing is saved to the real system.',
-            fine2: 'The student demo shows the role-divided version used in the study: each student sees only their own part of the story.',
+            fine2: 'In the student demo, each role sees shared evidence and some clues that only that role can see, as in the study.',
             consentLink: 'What students agree to',
             close: 'Close',
             busy: 'Setting up the sample class…',
@@ -44,7 +43,7 @@
             p3p: 'Θέλει κινητό. Η τυπωμένη κάρτα ενός σταθμού ζωντανεύει στην κάμερα του κινητού, με τα στοιχεία πάνω της.',
             p3b: 'Άνοιξε τη δοκιμή κάμερας',
             fine1: 'Όλα τρέχουν με δοκιμαστικά δεδομένα μόνο στη συσκευή σου. Τίποτα δεν αποθηκεύεται στο πραγματικό σύστημα.',
-            fine2: 'Η δοκιμή του μαθητή δείχνει την εκδοχή με μοιρασμένους ρόλους που χρησιμοποιεί η έρευνα: κάθε μαθητής βλέπει μόνο το δικό του κομμάτι της ιστορίας.',
+            fine2: 'Στη δοκιμή, όπως και στην έρευνα, οι μαθητές βλέπουν κοινά στοιχεία αλλά και στοιχεία μόνο για τον ρόλο τους.',
             consentLink: 'Τι αποδέχονται οι μαθητές',
             close: 'Κλείσιμο',
             busy: 'Ετοιμάζεται η δοκιμαστική τάξη…',
@@ -80,6 +79,7 @@
     function remember() {
         try {
             sessionStorage.setItem('marsvet-demo-lang', lang);
+            sessionStorage.setItem('camera-demo-lang', lang);
             // The demos' own copies of the app's language key (js/demo-storage.js
             // keeps a demo tab's keys under its prefix). Written raw unless this
             // page already runs inside the open demo's namespace.

@@ -136,8 +136,11 @@ const KEEPS_PLURAL = new Set([
     'alreadyHaveAccount', 'resetWelcome', 'areYouTeacher', 'areYouStudent', 'noPinHelp', 'pinWelcome',
     'pendingBody', 'auth.err.tooManyRequests', 'auth.err.network', 'auth.err.generic',
     'auth.err.studentForTeacher', 'auth.err.teacherForStudent',
-    // shared with the English-only hub's table (js/hub-i18n.js), whose copy
-    // must stay byte-identical; changed together when the hub gets Greek
+    // A teacher opening the student page with a teacher session.
+    'studentLogin.teacherNotice', 'studentLogin.goToHub', 'studentLogin.signOutToStudent',
+    // Team creation and session loading address the teacher. The teamwork
+    // highlight addresses the whole team.
+    'team.createdPartial', 'leaderboard.loading.runs', 'leaderboard.hl.teamwork',
     'grading.sub-allmatch', 'grading.sub-unvalidated', 'leaderboard.empty.teacher', 'leaderboard.enc.up',
     'leaderboard.enc.down', 'leaderboard.enc.flat', 'leaderboard.rec.rotation', 'leaderboard.rec.sharing',
     'leaderboard.rec.consensus', 'leaderboard.rec.plateau', 'leaderboard.rec.monitor', 'leaderboard.hl.tipRoles',

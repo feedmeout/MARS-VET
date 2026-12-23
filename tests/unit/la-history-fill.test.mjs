@@ -426,11 +426,11 @@ test('case 8: the hub says how many runs are still loading, in English and Greek
     const loading = teams.reduce((n, t) => n + (t.loadingRuns || 0), 0);
     assert.ok(loading > 0);
     const html = UI._buildTeacherView(teams, [], false);
-    assert.ok(html.includes(`Still loading ${loading} earlier team sessions on your device`), 'the notice, with the count');
-    assert.ok(!UI._buildTeacherView(board(LB, await visit(data, idb).feed()), [], false).includes('Still loading'),
+    assert.ok(html.includes(`Earlier team sessions still to load: ${loading}`), 'the notice, with the count');
+    assert.ok(!UI._buildTeacherView(board(LB, await visit(data, idb).feed()), [], false).includes('Earlier team sessions still to load:'),
         'and none once everything is in');
     for (const table of ['ar-app/js/hub-i18n.js', 'ar-app/js/login-i18n.js']) {
-        assert.match(read(table), /'leaderboard\.loading\.runs':\s*\{ en: 'Still loading \{n\} earlier team sessions[^']*',\s*el: '[^']*\{n\}[^']*' \}/,
+        assert.match(read(table), /'leaderboard\.loading\.runs':\s*\{ en: 'Earlier team sessions still to load: \{n\}[^']*',\s*el: '[^']*\{n\}[^']*' \}/,
             `${table} carries the notice in both languages`);
     }
 });

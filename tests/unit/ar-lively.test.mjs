@@ -433,7 +433,7 @@ test('the scene viewer loads it after the overlay, the service worker keeps it, 
     const l = sv.indexOf('<script src="js/ar-lively.js"></script>');
     assert.ok(o > 0 && l > o, 'scene-viewer.html loads js/ar-lively.js after js/ar-overlay.js');
     assert.match(read('ar-app/sw.js'), /'\/js\/ar-lively\.js',/);
-    assert.match(read('ar-app/camera-demo.html'), /<select id="cd-lively">\s*<option value="on">[^<]+<\/option>\s*<option value="off">[^<]+<\/option>/);
+    assert.match(read('ar-app/camera-demo.html'), /<select id="cd-lively">\s*<option value="on" data-el="Ναι, κινούμενα στοιχεία">[^<]+<\/option>\s*<option value="off" data-el="Όχι, στατικά στοιχεία">[^<]+<\/option>/);
     const js = read('ar-app/js/camera-demo.js');
     assert.match(js, /pref\('camera-demo-lively', 'on'\)/, 'on in the demo unless turned off');
     assert.match(js, /if \(lively === 'off'\) p\.set\('lively', 'off'\);/, 'off reaches the station\'s address');

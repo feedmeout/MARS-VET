@@ -170,8 +170,10 @@ test('and the PIN screen says which one happened', () => {
     const branches = (src.match(/=== WRITE_UNCONFIRMED\) \{\s*\n\s*showAlert\(tT\('teacher\.alert\.(activation|request)Unconfirmed'/g) || []).length;
     assert.equal(branches, 2,
         'the admin-bootstrap and request-approval branches must each explain an unconfirmed write');
-    assert.match(src, /Your PIN was correct/,
-        'the message must not let the teacher think they typed the wrong PIN');
+    assert.doesNotMatch(src, /Your PIN was correct/,
+        'a write deadline cannot tell the teacher whether the server accepted the PIN');
+    assert.match(src, /We could not confirm your request/);
+    assert.match(src, /We could not confirm activation/);
     // The old message survives for a write that genuinely failed.
     assert.match(src, /teacher\.alert\.activationFailed/);
 });

@@ -2157,7 +2157,9 @@ const Dashboard = {
             const n = (Number(d.locationIndex) || 0) + 1;
             const words = (Number.isFinite(d.wordCount) && d.wordCount > 0) ? d.wordCount
                 : String(d.text || '').trim().split(/\s+/).filter(Boolean).length;
-            const line = T('dash.details.reportLine', `Station ${n} · ${words} words`, { n, words });
+            const line = Number(words) === 1
+                ? T('dash.details.reportLineOne', `Station ${n} · ${words} word`, { n, words })
+                : T('dash.details.reportLine', `Station ${n} · ${words} words`, { n, words });
             return '<li class="team-report"><span>' + Dashboard._escapeHtml(line) + '</span>' +
                 '<button type="button" class="btn btn-secondary btn-sm" data-draft="' + Dashboard._escapeHtml(String(d.id || '')) + '"' +
                 ' data-on-click="Dashboard.openTeamReport(this.dataset.draft)">' + T('dash.details.readReport', 'Read report') + '</button></li>';
@@ -3086,7 +3088,7 @@ const Dashboard = {
         const btn = document.getElementById('broadcast-send-btn');
         if (btn && !btn.disabled) {
             btn.textContent = n
-                ? T(n === 1 ? 'dash.broadcast.sendAllOne' : 'dash.broadcast.sendAllN', `Send to all ${n} ${n === 1 ? 'team' : 'teams'}`, { n })
+                ? T(n === 1 ? 'dash.broadcast.sendAllOne' : 'dash.broadcast.sendAllN', n === 1 ? 'Send to 1 team' : `Send to all ${n} teams`, { n })
                 : T('dash.broadcast.sendAll', 'Send to all teams');
         }
     },
@@ -3137,11 +3139,11 @@ const Dashboard = {
         } else if (ok === total) {
             this.addActivityItem({
                 type: 'broadcast',
-                message: T('dash.do.broadcastLog', `Broadcast sent to all ${teams(total)}: "${message.substring(0, 50)}..."`,
+                message: T('dash.do.broadcastLog', `Broadcast sent to ${teams(total)}: "${message.substring(0, 50)}..."`,
                     { teams: teamsHere(total), text: message.substring(0, 50) }),
                 timestamp: Date.now()
             });
-            this._toast(T('dash.do.broadcastToast', `Message sent to all ${teams(total)}`, { teams: teamsHere(total) }));
+            this._toast(T('dash.do.broadcastToast', `Message sent to ${teams(total)}`, { teams: teamsHere(total) }));
         } else {
             this.addActivityItem({
                 type: 'alert',
@@ -3632,7 +3634,7 @@ const Dashboard = {
         // Lock and End ask different things, so a teacher can tell the pause
         // from the finish. Lock pauses and can be
         // undone, so it is not dressed as a danger; End is (below).
-        if (await mvConfirm(T('dash.lock.message', 'Pause submissions: students cannot send their reports while the session is locked. You can unlock it at any time.'),
+        if (await mvConfirm(T('dash.lock.message', 'Pause submissions: students cannot send their reports while the session is locked. You can unlock it until the session time is up.'),
             { title: T('dash.lock.title', 'Lock the session?'), okText: T('dash.lock.ok', 'Lock'), cancelText: T('dash.dialog.cancel', 'Cancel') })) {
             // The server decides whether students are locked out, so it is
             // asked BEFORE local state changes (hub.html lockClassSession,
@@ -4726,7 +4728,7 @@ const Dashboard = {
             ? T('dash.role.' + r, r.charAt(0).toUpperCase() + r.slice(1)) : null;
         const CONTENT = { introduction: 'the introduction', scenario: 'the scenario', vocabulary: 'the vocabulary list', info_overlay: 'the station information' };
         // A raw id the event carries (a phase, a writing step, a kind of
-        // help), worded in Greek on a Greek page; English keeps the id.
+        // help), worded in the page’s language.
         const word = (group, id) => (id == null || id === '') ? id : T(group + id, String(id));
         let term = null;
 
@@ -4745,11 +4747,13 @@ const Dashboard = {
                     ? T('dash.feed.phaseDone', `Completed phase ${data.phaseId}`, { phase: word('dash.phase.', data.phaseId) })
                     : T('dash.feed.phaseDoneAny', 'Completed phase');
                 case 'writing_event':    return data.action
-                    ? T('dash.feed.writing', `Writing ${data.action}`, { action: word('dash.writingAction.', data.action) })
+                    ? T('dash.feed.writing', `Writing: ${data.action}`, { action: word('dash.writingAction.', data.action) })
                     : T('dash.feed.writingAny', 'Writing');
                 case 'writing_submission': {
                     if (data.wordCount != null) {
-                        return T('dash.feed.report', `Submitted report (${data.wordCount} words)`, { words: data.wordCount });
+                        return Number(data.wordCount) === 1
+                            ? T('dash.feed.reportOne', `Submitted report (${data.wordCount} word)`, { words: data.wordCount })
+                            : T('dash.feed.report', `Submitted report (${data.wordCount} words)`, { words: data.wordCount });
                     }
                     return T('dash.feed.reportAny', 'Submitted report (submitted)');
                 }
@@ -4762,7 +4766,7 @@ const Dashboard = {
                     : T('dash.feed.checkOff', 'Unticked a checklist item');
                 case 'scaffolding_selection': return data.level
                     ? T('dash.feed.scaffold', `Scaffolding set to ${data.level}`, { level: word('dash.scaffold.level.', data.level) })
-                    : T('dash.feed.scaffoldAny', 'Scaffolding set to');
+                    : T('dash.feed.scaffoldAny', 'Writing support changed');
                 case 'cases_exclusive_info_viewed':
                     return T('dash.feed.exclusive', `${data.role || 'team member'} viewed their exclusive info`,
                         { role: roleName(data.role) || T('dash.role.member', 'team member') });

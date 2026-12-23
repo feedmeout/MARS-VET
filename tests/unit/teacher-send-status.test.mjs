@@ -188,7 +188,7 @@ test('a partial broadcast says how many it reached', () => {
 test('a full broadcast still reads as a success', () => {
     const src = member('async sendBroadcast()');
     assert.match(src, /} else if \(ok === total\) \{/);
-    assert.match(src, /Broadcast sent to all \$\{teams\(total\)\}/);
+    assert.match(src, /Broadcast sent to \$\{teams\(total\)\}/);
 });
 
 test('broadcasting to NO groups is not a success either', () => {

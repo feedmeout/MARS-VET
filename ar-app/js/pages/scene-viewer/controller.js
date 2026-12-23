@@ -215,7 +215,7 @@
                 info: 'Station Info',
                 decide: 'Decide',
                 decisionOpensThere: 'The next decision opens at that station.',
-                decisionMissedThere: 'A decision there is still to make.',
+                decisionMissedThere: 'Your team still has a decision to make there.',
                 decisionOpenThere: 'The decision you opened there is still open.',
                 goToStation: 'Go to Station {n}',
                 done: 'Done',

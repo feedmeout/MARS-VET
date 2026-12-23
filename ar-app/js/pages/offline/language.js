@@ -16,7 +16,7 @@
             var EN = {
                 't-title': 'You are offline',
                 't-body': 'The page is not saved on your device, so it cannot open without a connection.',
-                't-note': 'Anything you have already saved on your device is safe, and will be sent as soon as you are back online.',
+                't-note': 'Work you have already saved stays on your device. When you are back online, open the app again to check what was sent.',
                 't-retry': 'Try again',
                 't-home': 'Back to the app'
             };

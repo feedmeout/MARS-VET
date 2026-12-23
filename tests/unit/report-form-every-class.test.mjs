@@ -338,7 +338,7 @@ test('the review: no role in its title, the empty blanks asked about, a slip cou
     for (const [k, en, el] of [['submit-review.empty-some', '{n} blanks are still empty. Send anyway?', '{n} κενά είναι ακόμα άδεια. Τη στέλνεις έτσι;'],
         ['submit-review.empty-one', '1 blank is still empty. Send anyway?', '1 κενό είναι ακόμα άδειο. Τη στέλνεις έτσι;'],
         ['submit-review.send-anyway', 'Send anyway', 'Στείλε την έτσι'],
-        ['submit-review.blanks-some', '{filled} of {total} blanks filled', 'Συμπληρώθηκαν {filled} από τα {total} κενά']]) {
+        ['submit-review.blanks-some', 'Blanks filled: {filled} of {total}', 'Συμπληρωμένα κενά: {filled} από {total}']]) {
         const at = I18N.indexOf(`'${k}':`);
         assert.notEqual(at, -1, k);
         const entry = I18N.slice(at, I18N.indexOf('},', at));

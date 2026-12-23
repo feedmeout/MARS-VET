@@ -138,6 +138,10 @@
            the tab bar already provides separation. */
         .tab-panel > .section-title:first-child { margin-top: 6px; }
 
+        @media (max-width: 480px) {
+            .tabs { flex-wrap: wrap; }
+            .tab { flex-basis: 30%; }
+        }
         @media (max-width: 360px) {
             .tab { font-size: max(0.75rem, 0.72rem); }
         }
@@ -695,7 +699,7 @@
             </div>
             <div class="achievement locked" data-achv="wordSmith" role="group" aria-label="Not yet earned" data-i18n-aria-label="progress.achv.locked">
                 <div class="achievement-icon"><span class="micon micon-square-pen" aria-hidden="true"></span></div>
-                <div class="achievement-name" data-i18n="progress.achv.wordSmith.name">Word Smith</div>
+                <div class="achievement-name" data-i18n="progress.achv.wordSmith.name">Wordsmith</div>
                 <div class="achievement-desc" data-i18n="progress.achv.wordSmith.desc">Write 500+ words total</div>
             </div>
             <div class="achievement locked" data-achv="risingStar" role="group" aria-label="Not yet earned" data-i18n-aria-label="progress.achv.locked">
@@ -742,7 +746,7 @@
         <div id="feedback-list">
             <div class="empty-state">
                 <div class="empty-state-icon"><span class="micon micon-message-circle" aria-hidden="true"></span></div>
-                <p data-i18n="progress.empty.feedback">Feedback will appear here after teachers review your work.</p>
+                <p data-i18n="progress.empty.feedback">Your grade and your teacher’s comments appear here once they have marked your team’s report.</p>
             </div>
         </div>
         </section>

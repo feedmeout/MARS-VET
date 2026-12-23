@@ -1778,7 +1778,7 @@
         function printQRs() {
             const qrOutput = document.getElementById('qr-output');
             if (!qrOutput || qrOutput.children.length === 0) {
-                mvAlert(hubT('hub.pm.err.qrFirst', 'Please generate QR codes first before printing.'));
+                mvAlert(hubT('hub.pm.err.qrFirst', 'Please generate the QR code before printing.'));
                 return;
             }
 
@@ -6063,7 +6063,7 @@
                                 <select id="sb-hs-${h.n}-kd-role" class="sb-input" data-hotspot="${h.n}" data-on-change="sbSetHotspotScalar(Number(this.dataset.hotspot), 'keyDetailRole', this.value)">${roleOptions(h.keyDetailRole)}</select>
                             </div>
                             <div>
-                                <label class="sb-field-label" for="sb-hs-${h.n}-vocab">${esc(sbT('hub.sb.f.vocab', 'Vocabulary term (links the dictionary)'))}</label>
+                                <label class="sb-field-label" for="sb-hs-${h.n}-vocab">${esc(sbT('hub.sb.f.vocab', 'Vocabulary term (links to the dictionary)'))}</label>
                                 <input type="text" id="sb-hs-${h.n}-vocab" class="sb-input" value="${esc(h.vocab)}" placeholder="${esc(sbT('hub.sb.ph.vocab', 'e.g. compressor'))}" data-hotspot="${h.n}" data-on-input="sbSetHotspotScalar(Number(this.dataset.hotspot), 'vocab', this.value)">
                             </div>
                         </div>
@@ -6347,7 +6347,7 @@
             const content = sbContent();
             if (joined) sceneDoc.image = joined;
             try {
-                if (!db) throw new Error(sbT('hub.sb.err.noCloud', 'Cloud not configured — scenes cannot be published from the hub.'));
+                if (!db) throw new Error(sbT('hub.sb.err.noCloud', 'You cannot publish scenes from here because online storage has not been set up. Please contact the administrator.'));
 
                 // The owner is part of the scene's IDENTITY now
                 // (sbBuildSceneDoc keys the doc `cs__<uid>__…`), so it has to be
@@ -6475,7 +6475,7 @@
                     // still land, but only while the tab stays open, and the
                     // scenario wiring after it only happens on a re-publish.
                     console.warn('[sceneBuilder] save timed out:', sceneDoc.id);
-                    sbStatus(sbT('hub.sb.err.saveTimeout', 'Not published yet — the connection is not responding. Keep the tab open and press Publish again once you are back online; if you close the tab now the scene is lost.'), 'error');
+                    sbStatus(sbT('hub.sb.err.saveTimeout', 'We could not confirm that the scene was published. Keep the tab open and press Publish again when you reconnect. If you close it now, you may lose your changes.'), 'error');
                     return;
                 }
                 console.error('[sceneBuilder] save failed:', err);
@@ -6632,7 +6632,7 @@
                     // The queued delete may still land while the tab stays
                     // open; the scenario unwiring after it needs another Delete.
                     console.warn('[sceneBuilder] delete timed out:', sceneId);
-                    sbStatus(sbT('hub.sb.err.deleteTimeout', 'Not deleted yet — the connection is not responding. Keep the tab open and press Delete again once you are back online; if you close the tab now the scene stays.'), 'error');
+                    sbStatus(sbT('hub.sb.err.deleteTimeout', 'We could not confirm that the scene was deleted. Keep the tab open and press Delete again when you reconnect to finish removing the scene.'), 'error');
                     return;
                 }
                 console.error('[sceneBuilder] delete failed:', err);
@@ -6671,7 +6671,7 @@
                 if (err && err.message === 'timeout') {
                     // The queued delete may still land while the tab stays open.
                     console.warn('[subjects] delete timed out:', id);
-                    subjectsStatus(subjT('hub.subj.err.deleteTimeout', 'Not deleted yet — the connection is not responding. Keep the tab open and the delete will finish once you are back online; if you close the tab now the subject stays.'), 'error');
+                    subjectsStatus(subjT('hub.subj.err.deleteTimeout', 'We could not confirm that the subject was deleted. Keep the tab open so deletion can finish when you reconnect. Closing it now may interrupt the process.'), 'error');
                     return;
                 }
                 console.error('[subjects] delete failed:', err);
@@ -6712,7 +6712,7 @@
             if (roleHintEl) {
                 if (selected) {
                     roleHintEl.textContent = hubT('hub.mc.teams.roleRotationHint',
-                        'Team roles (Navigator, Narrator, Recorder, Critic) rotate automatically each week — every student takes every role across the cycle, so there is nothing to reassign by hand.');
+                        'Students pick their role in the app each week — roles already played are greyed out, so everyone takes every role across the cycle without anything to reassign by hand.');
                     roleHintEl.style.display = '';
                 } else {
                     roleHintEl.style.display = 'none';
@@ -6722,7 +6722,7 @@
             if (!selected) {
                 container.innerHTML = `
                     <div style="padding: 40px 20px; text-align: center; color: var(--text-light);">
-                        <p style="font-style: italic;">${hubT('hub.mc.teams.pickClass', 'Pick a class on the left to manage its teams.')}</p>
+                        <p style="font-style: italic;">${hubT('hub.mc.teams.pickClass', 'Pick a class to manage its teams.')}</p>
                     </div>
                 `;
                 if (window.MCStudentRoster) MCStudentRoster.render(null);
@@ -7152,8 +7152,8 @@
                     // the other classes' students too, would make the three
                     // numbers fail to add up.
                     const summaryTpl = unclaimed.length
-                        ? hubT('hub.roster.summaryNew', '{n} students · {assigned} in teams · {toPlace} waiting · {fresh} new sign-ins')
-                        : hubT('hub.roster.summary', '{n} students · {assigned} in teams · {toPlace} waiting');
+                        ? hubT('hub.roster.summaryNew', 'Students: {n} · In teams: {assigned} · Waiting: {toPlace} · New sign-ins: {fresh}')
+                        : hubT('hub.roster.summary', 'Students: {n} · In teams: {assigned} · Waiting: {toPlace}');
                     const summary = summaryTpl
                         .replace('{n}', here.length + toPlace.length)
                         .replace('{assigned}', here.length)
@@ -7700,7 +7700,7 @@
                 if (!jobs.length) return;
                 const names = jobs.map(j => this._label(j.email) + ' · ' + (j.team.name || j.team.code || '')).join('\n');
                 const ok = await mvConfirm(
-                    hubT('hub.roster.takeAllConfirm', 'Take {n} students off the teams of a class that is not in your list (deleted, or not yours), so you can place them in your classes? The work they saved stays where it is.')
+                    hubT('hub.roster.takeAllConfirm', 'Students in teams outside your class list: {n}. The classes may have been deleted or belong to someone else. Remove the students from those teams so you can place them in your classes? Their saved work is kept.')
                         .replace('{n}', jobs.length) + '\n\n' + names,
                     { title: hubT('hub.roster.takeAllTitle', 'Take the students off those teams?'),
                       okText: hubT('hub.roster.takeAllBtn', 'Take all off'),
@@ -8028,7 +8028,7 @@
                         : hubT('hub.roster.confirmFormNew', 'Place {n} students in {k} new teams ({sizes})?'))
                         .replace('{n}', free.length).replace('{k}', sizes.length).replace('{sizes}', sizes.join(', '))
                         + '\n\n' + free.map(e => this._label(e)).join('\n');
-                    if (unclaimedN) msg += '\n\n' + hubT('hub.roster.confirmUnclaimed', '{n} of them signed in but are not yet in any of your classes.').replace('{n}', unclaimedN);
+                    if (unclaimedN) msg += '\n\n' + hubT('hub.roster.confirmUnclaimed', 'Signed in but still outside your classes: {n}.').replace('{n}', unclaimedN);
                     const skipLines = this._skipLines(skip);
                     if (skipLines.length) msg += '\n\n' + skipLines.join('\n\n');
                     this._setBusy(true, null);   // the dialog says what happens next
@@ -8077,7 +8077,7 @@
                         : hubT('hub.roster.formDoneNew', 'Placed {n} students in {k} new teams.').replace('{n}', placedN).replace('{k}', teamsUsed);
                     this._note = done;
                     const lines = [done];
-                    if (unplaced.length) lines.push(hubT('hub.roster.err.teamsShort', 'Only {made} of the {needed} teams could be made (no team IDs left, or a team was not saved online), so the following students were not placed: {names}')
+                    if (unplaced.length) lines.push(hubT('hub.roster.err.teamsShort', 'New teams: {made} of {needed}. There were no team IDs left or a team could not be saved online. Students still waiting for a team: {names}')
                         .replace('{made}', made.filter(Boolean).length).replace('{needed}', sizes.length)
                         .replace('{names}', unplaced.map(e => this._label(e)).join(', ')));
                     if (lost.size) lines.push(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}')
@@ -8114,7 +8114,7 @@
             _errorHtml() {
                 const msg = this._error === 'permission'
                     ? hubT('hub.roster.err.permission',
-                        'Couldn’t read the student list — Firestore denied access. Check that teachers are allowed to read the “students” collection, then tap Refresh.')
+                        'Couldn’t read the student list — your account isn’t allowed to see it. Ask your administrator to give teachers access to the student list, then tap Refresh.')
                     : hubT('hub.roster.err.network',
                         'Couldn’t load the student list (network). Tap Refresh to retry.');
                 return `<div style="padding:12px 14px;background:#FDECEA;border:1px solid #F5C6C0;border-radius:8px;color:#9B2C22;font-size:0.82rem;">${this._esc(msg)}</div>`;
@@ -8130,7 +8130,7 @@
             if (!selected) {
                 pane.innerHTML = `
                     <div style="padding: 40px 20px; text-align: center; color: var(--text-light);">
-                        <p style="font-style: italic;">${hubT('hub.mc.session.pickClass', 'Pick a class on the left to start a session.')}</p>
+                        <p style="font-style: italic;">${hubT('hub.mc.session.pickClass', 'Pick a class to start a session.')}</p>
                     </div>
                 `;
                 return;
@@ -9038,7 +9038,7 @@
             if (!selected) {
                 pane.innerHTML = `
                     <div style="padding: 40px 20px; text-align: center; color: var(--text-light);">
-                        <p style="font-style: italic;">${hubT('hub.mc.settings.pickClass', 'Pick a class on the left to edit its settings.')}</p>
+                        <p style="font-style: italic;">${hubT('hub.mc.settings.pickClass', 'Pick a class to edit its settings.')}</p>
                     </div>
                 `;
                 return;
@@ -9146,7 +9146,7 @@
             // Unlocked, the help lists each preset's weights, one per line.
             const weightsHelp = weightsLocked
                 ? studyNote(hubT('hub.mc.settings.weightsHelpLocked', "Set by the research condition above: while it is assigned, teams are scored with the study's standard weights, because the leaderboard is part of the study design. Clear the research condition to change it here."))
-                : hubT('hub.mc.settings.weightsHelp', 'How the team leaderboard weighs its three scored metrics, in points out of 100:')
+                : hubT('hub.mc.settings.weightsHelp', 'How the leaderboard splits 85 points between the three criteria:')
                     + mcLeaderboardPresets().map(p => `<span style="display: block;">${p.detail}</span>`).join('')
                     + hubT('hub.mc.settings.weightsHelpBonus', 'Every option adds the same +15 for consensus. Students see the weights on their Performance Breakdown.')
                     + (teamsArmed
@@ -9196,7 +9196,7 @@
                 ? hubT('hub.mc.settings.condHelpSandbox', 'All teams in the testing class share the same condition.')
                 : hubT('hub.mc.settings.condHelp', 'All teams in the class share the same condition.');
             const weekHelp = isSandboxSettings
-                ? hubT('hub.mc.settings.weekHelpSandbox', 'Sets which week a one-click live session opens with (the sandbox unlocks every week for students).')
+                ? hubT('hub.mc.settings.weekHelpSandbox', 'Sets which week a one-click live session opens with — sandbox students can access weeks up to the selected one, exactly like a real class.')
                 : hubT('hub.mc.settings.weekHelp', 'Which curriculum week students can access right now.');
 
             // Sandbox: just the Reset button, bottom-left — no heading or
@@ -9209,7 +9209,7 @@
                     <section style="border: 1px solid #F3D2CE; border-radius: 12px; background: #FCF6F5; overflow: hidden;">
                         ${row(
                             `<span style="color: #96201A;">${hubT('hub.mc.settings.deleteHdr', 'Delete Class')}</span>`,
-                            `<span style="color: #B0564E;"><span class="mv-ordinary-only">${hubT('hub.mc.settings.deleteHelpPlain', 'Remove the class from your list. The work your students have saved is not deleted.')}</span><span class="mv-research-only">${hubT('hub.mc.settings.deleteHelp', 'Remove the class from your list. Research data in Firebase is not affected.')}</span></span>`,
+                            `<span style="color: #B0564E;"><span class="mv-ordinary-only">${hubT('hub.mc.settings.deleteHelpPlain', 'Remove the class from your list. The work your students have saved is not deleted.')}</span><span class="mv-research-only">${hubT('hub.mc.settings.deleteHelp', 'Remove the class from your list. Research data already collected is not affected.')}</span></span>`,
                             `<button type="button" class="btn btn-outline" style="padding: 8px 14px; font-size: 0.85rem; border-color: #C22D23; color: #C22D23;" data-on-click="mcSettingsDeleteClass()">${hubT('hub.mc.settings.deleteBtn', 'Delete the class')}</button>`,
                             'mc-settings-delete-status'
                         )}
@@ -9567,7 +9567,7 @@
                 if ((_prevPin && _prevPin !== conditionValue) || _movers.length || _liveHere) {
                     const _to = mcConditionLabel(conditionValue) || CONDITION_LABELS[conditionValue];
                     let _msg = hubT('hub.mc.settings.condChangeConfirm',
-                        'The class will move to {to}. {n} team(s) already in another arm will be restamped, and their students switch as soon as their device syncs.')
+                        'The class will move to {to}. Teams that will change condition: {n}. Students will see the change as soon as their devices sync.')
                         .replace('{to}', _to)
                         .replace('{n}', _movers.length);
                     if (_liveHere) {
@@ -9692,7 +9692,7 @@
                 const _stamped = _teams.filter(t => t && t.condition);
                 if (_stamped.length) {
                     const ok = await mvConfirm(hubT('hub.mc.settings.condClearConfirm',
-                        'The class has {n} team(s) already in {cond}. Clearing only removes the class setting — those teams and their students STAY in that arm, and new teams will no longer inherit a class condition. Clear it anyway?')
+                        'Teams already assigned: {n} in {cond}. Clearing the class setting leaves those teams and their students in that condition. New teams will have no condition. Clear the setting?')
                             .replace('{n}', _stamped.length)
                             .replace('{cond}', mcConditionLabel(_stamped[0].condition) || _stamped[0].condition),
                         { title: hubT('hub.mc.settings.condClearTitle', 'Clear the class condition?'),
@@ -9715,7 +9715,7 @@
                 mcSettingsShowStatus('mc-settings-condition-status',
                     _stamped.length
                         ? hubT('hub.mc.settings.condClearedTeamsKeep',
-                            'Class condition cleared. {n} existing team(s) keep their arm — their students stay in it until you assign a new condition.')
+                            'The class setting has been cleared. Teams keeping their current condition: {n}. Their students stay in that condition until you assign a new one.')
                             .replace('{n}', _stamped.length)
                         : hubT('hub.mc.settings.condCleared', 'Condition cleared'),
                     _stamped.length ? 'warning' : 'success');
@@ -9996,7 +9996,7 @@
             if (!selected) {
                 pane.innerHTML = `
                     <div style="padding: 40px 20px; text-align: center; color: var(--text-light);">
-                        <p style="font-style: italic;">${hubT('hub.mc.grading.pickClass', 'Pick a class on the left to grade its submissions.')}</p>
+                        <p style="font-style: italic;">${hubT('hub.mc.grading.pickClass', 'Pick a class to grade its submissions.')}</p>
                     </div>
                 `;
                 return;
@@ -10498,7 +10498,7 @@
             const sc = mcPpoScenario();
             if (sc && sc.id && Number(String(_ppWeek).slice(1)) === key.week) raw.scenarioId = sc.id;
             if (bad) {
-                if (status) status.textContent = hubT('hub.ppo.badNumber', 'Each count must be a whole number within its box\'s range.');
+                if (status) status.textContent = hubT('hub.ppo.badNumber', 'Each count must be a whole number within its box’s range.');
                 return;
             }
             const docData = OC.sanitize(raw);
@@ -10538,7 +10538,7 @@
             const esc = (s) => MV.html.escape(s, { apostrophe: false });
             const students = _ppDoc.students || [];
             if (!students.length) {
-                host.innerHTML = `<p style="color: var(--text-light); font-style: italic;">${hubT('hub.pp.empty2', 'No students. Roster your paper students by email in the Teams tab — once they sign in (to fill the questionnaire) they appear here automatically. Then use “Refresh roster”.')}</p>`;
+                host.innerHTML = `<p style="color: var(--text-light); font-style: italic;">${hubT('hub.pp.empty2', 'No students are listed yet. Add them by email in the Teams tab. Once they sign in for the research questionnaire, press “Refresh roster” here to see them.')}</p>`;
                 return;
             }
             const wk = (_ppDoc.weeks || {})[_ppWeek] || {};
@@ -10974,7 +10974,7 @@
             // a key with no team values beside it otherwise reads as a bug.
             const note = mirror.aligned
                 ? (mirror.counts.factual > 0
-                    ? `<div class="mc-key-tally">${hubT('hub.mc.grading.mirrorTally', '{correct} correct · {wrong} do not match · {blank} left blank, of {total} checked answers')
+                    ? `<div class="mc-key-tally">${hubT('hub.mc.grading.mirrorTally', 'Correct: {correct} · No match: {wrong} · Blank: {blank} · Checked: {total}')
                         .replace('{correct}', String(mirror.counts.correct))
                         .replace('{wrong}', String(mirror.counts.wrong))
                         .replace('{blank}', String(mirror.counts.empty))
@@ -11860,9 +11860,9 @@
             const msg = (err && (err.message || String(err))) || hubT('hub.common.unknownError', 'unknown error');
             screen.innerHTML = `
                 <div style="padding: 20px; background: #FBF1F0; border: 1px solid #fecaca; border-radius: 6px; color: #96201A;">
-                    <strong>${hubT('hub.mc.cls.renderError', 'Could not render the Class screen.')}</strong>
+                    <strong>${hubT('hub.mc.cls.renderError', 'We could not display the class page.')}</strong>
                     <div style="margin-top: 8px; font-size: 0.85rem; font-family: monospace; white-space: pre-wrap;">${mcV2Escape(msg)}</div>
-                    <div style="margin-top: 8px; font-size: 0.8rem;">${hubT('hub.mc.cls.renderErrorHint', 'Open the browser console for the full stack trace.')}</div>
+                    <div style="margin-top: 8px; font-size: 0.8rem;">${hubT('hub.mc.cls.renderErrorHint', 'Try reloading the page. If it keeps happening, report it to your administrator.')}</div>
                 </div>
             `;
         }
@@ -12006,7 +12006,7 @@
                 return;
             }
             const ok = await mvConfirm(
-                hubT('hub.sandbox.resetMsg', 'Clears all sandbox student data (responses, teams, roles, local analytics). Class settings are kept.'),
+                hubT('hub.sandbox.resetMsg', 'Resetting the testing class deletes its teams, sessions, responses, roles and local analytics. The class settings are kept.'),
                 { title: hubT('hub.sandbox.resetTitle', 'Reset the testing sandbox?'), okText: hubT('hub.sandbox.resetOk', 'Reset'), cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true }
             );
             if (!ok) return;
@@ -12184,7 +12184,7 @@
             mcRenderClassList();
             mcRenderDetailHeader();
             mcV2RenderClassScreen();
-            mvToast(toRemove.length === 1 ? hubT('hub.sandbox.resetDoneOne', 'Sandbox reset — cleared 1 key.') : hubT('hub.sandbox.resetDone', 'Sandbox reset — cleared {n} keys.').replace('{n}', toRemove.length));
+            mvToast(toRemove.length === 1 ? hubT('hub.sandbox.resetDoneOne', 'The testing class has been reset. One stored item was cleared.') : hubT('hub.sandbox.resetDone', 'The testing class has been reset. Stored items cleared: {n}.').replace('{n}', toRemove.length));
         }
         window.mcV2ResetDefaultClass = mcV2ResetDefaultClass;
 
@@ -12984,7 +12984,7 @@
             // teacher". Refuse with the remedy instead.
             if (!classId) {
                 mcShowSessionMessage(hubT('hub.mc.session.noClassId',
-                    'The class has no research ID on the current device, so students could not join the session. Open Settings for the class and re-save it (or start the session from the device where the class was created), then press Start again.'), 'error');
+                    'The class has no research ID on the current device, so the session could not start. Please open the class on the device where you created it, go to Session and press Start Session.'), 'error');
                 return;
             }
             // Start Live Session IS Go-Live: the shared clock starts now. The timer
@@ -13387,8 +13387,8 @@
             // prompt for the automatic "time is up" lock (silent).
             if (!silent && !await mvConfirm(
                 hubT('hub.mc.session.lockConfirmMsg',
-                    'Students will not be able to submit their reports until you unlock again. ' +
-                    'Locking is what you want when class time is up — cancel if you fat-fingered the button.'),
+                    'Students will not be able to submit their reports until you unlock the session. Lock ' +
+                    'it when class time is up. If you pressed the button by mistake, select Cancel.'),
                 { title: hubT('hub.mc.session.lockConfirmTitle', 'Lock the session now?'),
                   okText: hubT('hub.mc.session.lockConfirmOk', 'Lock'),
                   cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true }
@@ -13911,7 +13911,7 @@
                 mcReopenGradeRows();
             };
             if (grade.endsWith('/20') && !typed.includes('/') && !await mvConfirm(
-                hubT('hub.mc.grading.confirm20', 'Saved as {grade}. Confirm?').replace('{grade}', grade),
+                hubT('hub.mc.grading.confirm20', 'Would you like to save the grade as {grade}?').replace('{grade}', grade),
                 { okText: hubT('hub.mc.grading.saveGrade', 'Save grade'), cancelText: hubT('hub.common.cancel', 'Cancel') })) {
                 restore();
                 return;
@@ -14005,7 +14005,7 @@
                     console.warn('[grading] team grade commit timed out:', teamLbl);
                     mvAlert(
                         hubT('hub.mc.grading.saveTimeout',
-                             'The grade for {team} has not been saved yet — the connection is not responding. Keep the tab open and it will finish saving on its own once you are back online. If you close the tab now the grade is lost and you will have to enter it again.')
+                             'We could not confirm the grade for {team}. Keep the tab open so saving can finish when you reconnect. If you close it now, you may lose the grade.')
                             .replace('{team}', teamLbl),
                         { title: hubT('hub.mc.grading.saveTimeoutTitle', 'Grade not confirmed') });
                     return;
@@ -14072,7 +14072,7 @@
             }
             const ok = await mvConfirm(
                 hubT('hub.admin.pin.confirm', 'Set the new teacher activation PIN? Teachers you share it with can then request an account (you still approve each one).'),
-                { title: hubT('hub.admin.pin.title', 'Teacher activation PIN'), okText: hubT('hub.admin.pin.set', 'Set PIN') });
+                { title: hubT('hub.admin.pin.title', 'Teacher PIN'), okText: hubT('hub.admin.pin.set', 'Set PIN') });
             if (!ok) return;
             try {
                 const pinHash = await _sha256Hex(pin);
@@ -14192,7 +14192,7 @@
                 await mvAlert(hubT('hub.admin.selfRevoke', "You can't revoke your own admin access — ask another admin to do it, so the console is never left without an admin."), { title: hubT('hub.admin.selfRevokeTitle', "Can't revoke yourself") });
                 return;
             }
-            if (!await mvConfirm(hubT('hub.admin.revokeConfirm', "Revoke the teacher's access? They will need to re-enter the PIN to regain access."), { title: hubT('hub.admin.revokeTitle', 'Revoke access?'), okText: hubT('hub.admin.revoke', 'Revoke'), cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true })) return;
+            if (!await mvConfirm(hubT('hub.admin.revokeConfirm', "Revoke the teacher’s access? To regain access, the teacher must enter the PIN again and wait for an administrator to approve the request."), { title: hubT('hub.admin.revokeTitle', 'Revoke access?'), okText: hubT('hub.admin.revoke', 'Revoke'), cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true })) return;
 
             try {
                 await db.collection('teachers').doc(teacherId).update({
@@ -15498,7 +15498,7 @@
             if (tipEl) {
                 const numLoc = locations.length;
                 const total = numLoc * 2;
-                const tipText = hubT('hub.ee.dp.tip', '<strong>Tip:</strong> Add 2 decision points per location ({total} total for {n} locations). Decision points appear when students press the DECIDE button.').replace('{total}', total).replace('{n}', numLoc);
+                const tipText = hubT('hub.ee.dp.tip', '<strong>Tip:</strong> Add 2 decision points per location (total: {total}, locations: {n}). Decision points appear when students press the DECIDE button.').replace('{total}', total).replace('{n}', numLoc);
                 tipEl.innerHTML = `<span class="micon micon-lightbulb" aria-hidden="true"></span> ${tipText}`;
             }
 
@@ -16437,7 +16437,7 @@
 
         async function exportDataCSV() {
             if (!window.DataExport) {
-                mvAlert(hubT('hub.export.noModule', 'DataExport module not loaded. Please include analytics/data-export.js.'));
+                mvAlert(hubT('hub.export.noModule', 'The export tool did not load. Reload the page and try again.'));
                 return;
             }
             try {
@@ -16503,7 +16503,7 @@
                     study: scope.study
                 });
 
-                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables for {n} sessions, plus {q} questionnaire response(s) — {files} CSV files and the register of known dataset discontinuities.').replace('{n}', merged.length).replace('{q}', questionnaires.length).replace('{files}', tables.length));
+                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables. Sessions: {n}. Questionnaire responses: {q}. CSV files: {files}, plus the register of known dataset discontinuities.').replace('{n}', merged.length).replace('{q}', questionnaires.length).replace('{files}', tables.length));
             } catch (error) {
                 console.error('Export error:', error);
                 mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));
@@ -16515,7 +16515,7 @@
         // bundle (the 3 paper-grade tables + metadata) built from Firestore.
         async function exportDataJSON() {
             if (!window.DataExport) {
-                mvAlert(hubT('hub.export.noModule', 'DataExport module not loaded. Please include analytics/data-export.js.'));
+                mvAlert(hubT('hub.export.noModule', 'The export tool did not load. Reload the page and try again.'));
                 return;
             }
             try {
@@ -16566,7 +16566,7 @@
                 a.click();
                 URL.revokeObjectURL(url);
 
-                mvAlert(hubT('hub.export.bundleDone', 'Exported research bundle for {n} sessions, plus {q} questionnaire response(s).').replace('{n}', merged.length).replace('{q}', bundle.questionnaires.length));
+                mvAlert(hubT('hub.export.bundleDone', 'The research bundle has been exported. Sessions: {n}. Questionnaire responses: {q}.').replace('{n}', merged.length).replace('{q}', bundle.questionnaires.length));
             } catch (error) {
                 console.error('Export error:', error);
                 mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));
@@ -16697,7 +16697,7 @@
                 scaffolding: 'high',
                 writingTasks: ['incident_report', 'root_cause_analysis', 'corrective_action'],
                 languageFocus: ['Past tense narration', 'Deduction language', 'Cause & effect', 'Hypothesis'],
-                description: 'Forensic narrative - students work backward from outcome to discover what happened.'
+                description: 'Forensic narrative - students work backward from the outcome to discover what happened.'
             },
             'parallel-worlds': {
                 name: 'The Parallel Worlds',
@@ -16710,7 +16710,7 @@
                 scaffolding: 'high',
                 writingTasks: ['perspective_report', 'stakeholder_summary', 'multi_view_synthesis'],
                 languageFocus: ['Reported speech', 'Viewpoint language', 'Comparing perspectives', 'Diplomatic language'],
-                description: 'Multi-perspective narrative - same event seen through different character eyes.'
+                description: 'Multi-perspective narrative - same event seen through different characters’ eyes.'
             },
             'inheritance': {
                 name: 'The Inheritance',
@@ -16749,7 +16749,7 @@
                 scaffolding: 'low',
                 writingTasks: ['team_position_paper', 'meeting_minutes', 'joint_action_plan'],
                 languageFocus: ['Negotiation language', 'Meeting vocabulary', 'Collaborative writing', 'Consensus building'],
-                description: 'Multi-team convergence - different teams must coordinate on shared situation.'
+                description: 'Multi-team convergence - different teams must coordinate on a shared situation.'
             }
         };
 

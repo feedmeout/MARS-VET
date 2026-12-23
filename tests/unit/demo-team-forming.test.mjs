@@ -257,7 +257,7 @@ test('a team that could not be made, or did not reach the cloud, gets nobody', a
     let w = world({ students, ticked: students.map((s) => s.email), opts: { mintOnly: 1 } });
     await w.roster.formTeams();
     assert.equal(w.log.rostered.length, 4, 'only the team that exists is filled');
-    assert.match(w.log.alerts.at(-1), /Only 1 of the 2 teams could be made/);
+    assert.match(w.log.alerts.at(-1), /New teams: 1 of 2/);
     // Two teams made; the second's cloud write fails.
     w = world({ students, ticked: students.map((s) => s.email), opts: { syncFailsFor: ['T101'] } });
     await w.roster.formTeams();
@@ -276,7 +276,7 @@ test('the confirmation says how many of the ticked students no teacher has claim
     const students = [S('a'), S('b'), S('c', false)];
     const { roster, log } = world({ students, ticked: students.map((s) => s.email) });
     await roster.formTeams();
-    assert.match(log.confirms[0], /1 of them signed in but are not yet in any of your classes/);
+    assert.match(log.confirms[0], /Signed in but still outside your classes: 1/);
 });
 
 test('Move to never takes a team above four, and never moves a joined member or a student of another class', async () => {
@@ -365,7 +365,7 @@ test('the other classes\' placements follow this device\'s changes, not only the
 
 test('new sign-ins: counted in the summary, their group open when nobody else waits or a search is typed, with a hint', () => {
     // The class's own count: "in teams" and "waiting".
-    assert.match(HUB, /hubT\('hub\.roster\.summaryNew', '\{n\} students · \{assigned\} in teams · \{toPlace\} waiting · \{fresh\} new sign-ins'\)/);
+    assert.match(HUB, /hubT\('hub\.roster\.summaryNew', 'Students: \{n\} · In teams: \{assigned\} · Waiting: \{toPlace\} · New sign-ins: \{fresh\}'\)/);
     assert.match(HUB, /const openNew = searching \|\| toPlace\.length === 0;/);
     assert.match(HUB, /data-group="unclaimed" \$\{openNew \? 'open' : ''\}/);
     assert.match(HUB, /hubT\('hub\.roster\.unclaimedHint'/);

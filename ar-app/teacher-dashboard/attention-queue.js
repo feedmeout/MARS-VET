@@ -988,7 +988,7 @@
         // And a third state that is not calm at all. The panel keyed
         // its empty state on the FILTERED count, so a teacher who had tapped
         // High and left it there (the control has no reset and persists for
-        // the life of the page) was told "All teams making progress - nothing
+        // the life of the page) was told "No current alerts - nothing
         // needs attention right now" while medium and low cards sat behind the
         // filter. The one surface whose job is to say who needs help was
         // actively reporting the opposite.
@@ -1009,13 +1009,13 @@
         } else if (silence === 'over') {
             title = lang === 'el' ? 'Ο χρόνος τελείωσε' : 'Time is up';
             body = lang === 'el'
-                ? 'Όταν τελειώνει ο χρόνος, η εφαρμογή στέλνει τις ανοιχτές αναφορές όπως είναι. Το μάθημα κλείνει με το «Τέλος».'
-                : 'The app sends open reports as they stand when time runs out. End closes the session.';
+                ? 'Η εφαρμογή προσπαθεί να στείλει τις ημιτελείς αναφορές. Ελέγξτε ποιες λάβατε και πατήστε «Τέλος» για να κλείσετε το μάθημα.'
+                : 'The app tries to send unfinished reports. Check which reports you received, then select End to close the session.';
         } else if (live) {
-            title = lang === 'el' ? 'Όλες οι ομάδες προχωρούν' : 'All teams making progress';
+            title = lang === 'el' ? 'Δεν υπάρχουν ενεργές ειδοποιήσεις' : 'No current alerts';
             body = lang === 'el'
-                ? 'Τίποτα δεν χρειάζεται την προσοχή σας αυτή τη στιγμή. Συνεχίστε να παρακολουθείτε την τάξη.'
-                : 'Nothing needs attention right now. Continue monitoring the class.';
+                ? 'Συνεχίστε να παρακολουθείτε τις ομάδες όσο δουλεύουν. Οι ειδοποιήσεις που έχετε κλείσει δεν εμφανίζονται.'
+                : 'Keep checking on the teams as they work. Dismissed alerts are hidden.';
         } else {
             title = lang === 'el' ? 'Κανένα μάθημα σε εξέλιξη' : 'No active session';
             body = lang === 'el'

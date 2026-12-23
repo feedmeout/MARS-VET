@@ -206,7 +206,7 @@ const LeaderboardUI = {
             </div>`;
         } catch (e) {
             console.error('[LeaderboardUI] renderClassStandings error:', e);
-            container.innerHTML = this._renderError(this._t('leaderboard.error.dashboard', 'Failed to load standings'));
+            container.innerHTML = this._renderError(this._t('leaderboard.error.dashboard', 'Failed to load dashboard'));
         }
     },
 
@@ -574,7 +574,7 @@ const LeaderboardUI = {
                         ? `<span class="lb8-demo-label lb8-demo-label--on">${this._t('leaderboard.demo.modeLabel', 'Demo Mode')}</span>
                            <button class="lb8-btn-text" data-on-click="LeaderboardUI.refreshMockData()">${this._t('leaderboard.demo.refresh', 'Refresh')}</button>
                            ${platformDemo ? '' : `<button class="lb8-btn-text lb8-btn-text--danger" data-on-click="LeaderboardUI.disableDemoMode()">${this._t('leaderboard.demo.exit', 'Exit Demo')}</button>`}`
-                        : `<span class="lb8-demo-label">${teams.length > 0 ? this._t('leaderboard.demo.teamsCount', '{n} teams').replace('{n}', teams.length) : this._t('leaderboard.demo.noData', 'No data to show')}</span>
+                        : `<span class="lb8-demo-label">${teams.length > 0 ? (teams.length === 1 ? this._t('leaderboard.demo.oneTeam', '{n} team') : this._t('leaderboard.demo.teamsCount', '{n} teams')).replace('{n}', teams.length) : this._t('leaderboard.demo.noData', 'No data to show')}</span>
                            <button class="lb8-btn-text" data-on-click="LeaderboardUI.enableDemoMode()">${this._t('leaderboard.demo.enable', 'Demo')}</button>`
                     }
                     ${teams.length > 0 ? `<button class="lb8-btn-text" data-on-click="LeaderboardUI.exportCSV()">${this._t('leaderboard.demo.exportCsv', 'Export CSV')}</button>` : ''}
@@ -589,7 +589,7 @@ const LeaderboardUI = {
                      scored or counted Done yet (LeaderboardSystem.
                      _aggregateTeamsFromSessions); say so, rather than let the
                      Done column look short. -->
-                ${loadingRuns > 0 ? `<p class="lb8-scoring" role="status">${this._t('leaderboard.loading.runs', 'Still loading {n} earlier team sessions on your device: they are not in the scores or the Done column yet, and load a few lessons at a time each time the hub is opened.').replace('{n}', loadingRuns)}</p>` : ''}
+                ${loadingRuns > 0 ? `<p class="lb8-scoring" role="status">${this._t('leaderboard.loading.runs', 'Earlier team sessions still to load: {n}. Scores and the Done column exclude them for now. Each time you open the hub, a few more lessons load on your device.').replace('{n}', loadingRuns)}</p>` : ''}
 
                 ${teams.length === 0 ? `
                     <div class="lb8-empty-box">
@@ -937,7 +937,7 @@ const LeaderboardUI = {
     _generateHighlights(metrics) {
         const highlights = [];
         if (metrics.breakdown.turnBalance >= 80)
-            highlights.push(`<div class="lb-highlight good">${this._t('leaderboard.hl.teamwork', 'Excellent teamwork - everyone contributed equally!')}</div>`);
+            highlights.push(`<div class="lb-highlight good">${this._t('leaderboard.hl.teamwork', 'Great teamwork! You shared the work well.')}</div>`);
         if (metrics.breakdown.infoSharing >= 80)
             highlights.push(`<div class="lb-highlight good">${this._t('leaderboard.hl.sharing', 'Great information sharing between team members!')}</div>`);
         if (metrics.breakdown.consensusReached)
@@ -945,7 +945,7 @@ const LeaderboardUI = {
         if (metrics.breakdown.turnBalance < 60)
             highlights.push(`<div class="lb-highlight tip">${this._t('leaderboard.hl.tipRoles', 'Tip: Try rotating roles next time for more balanced participation.')}</div>`);
         if (metrics.breakdown.infoSharing < 60)
-            highlights.push(`<div class="lb-highlight tip">${this._t('leaderboard.hl.tipShare', 'Tip: Remember to share your unique information with teammates!')}</div>`);
+            highlights.push(`<div class="lb-highlight tip">${this._t('leaderboard.hl.tipShare', 'Tip: Tell your teammates what you found!')}</div>`);
         return highlights.join('') || `<div class="lb-highlight good">${this._t('leaderboard.hl.default', 'Good session! Keep practicing together.')}</div>`;
     },
 

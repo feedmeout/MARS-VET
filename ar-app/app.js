@@ -7759,7 +7759,7 @@ class MARSVETApp {
                 <div style="font-size:2.2rem;margin-bottom:10px;"><span class="micon micon-printer" aria-hidden="true"></span></div>
                 <h2 style="font-size:1.15rem;margin:0 0 10px;color:#121A24;">${window.i18nT('paper.notice.title', 'Your class works on paper')}</h2>
                 <p style="color:#3E4A57;line-height:1.55;margin:0;">${window.i18nT('paper.notice.body',
-                    "Your class is in the paper condition — you don't need the app for the lessons. Follow your teacher's printed station kit.")}</p>
+                    "Your class works on paper. Use the printed station sheets from your teacher. You do not need the app for lessons.")}</p>
                 <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px;">
                     <a href="student-progress.html?tab=research&paper=1" style="display:inline-block;padding:12px 20px;background:#11657D;color:#fff;border-radius:10px;text-decoration:none;font-weight:700;">${window.i18nT('paper.notice.profile', 'Open my profile')}</a>
                     <a href="student-progress.html?tab=standings&paper=1" style="display:inline-block;padding:12px 20px;background:#fff;color:#11657D;border:1.5px solid #11657D;border-radius:10px;text-decoration:none;font-weight:700;">${window.i18nT('paper.notice.rankings', 'Rankings')}</a>
@@ -9042,7 +9042,7 @@ class MARSVETApp {
                 eyebrow: tt('state-empty.eyebrow', 'Nothing here'),
                 title:   tt('state-empty.title', 'No scenarios unlocked'),
                 body:    tt('state-empty.body',
-                    "Your teacher will unlock scenarios in class. They will appear here as soon as week 1 begins.")
+                    "Your teacher will unlock scenarios in class. They will appear here when they are available for your subject.")
             });
             return;
         }
@@ -10000,7 +10000,7 @@ class MARSVETApp {
 
         // Update header
         document.getElementById('location-badge').textContent =
-            window.i18nT('ar.locationBadge', 'Location {n}/{total}')
+            window.i18nT('ar.locationBadge', 'Station {n}/{total}')
                 .replace('{n}', this.currentLocationIndex + 1)
                 .replace('{total}', scenario.locations.length);
         document.getElementById('location-name').textContent = this.getText(location.name);
@@ -14858,7 +14858,7 @@ class MARSVETApp {
                         .replace(/^[\s"'«»„“”]+|[\s"'«»„“”]+$/g, '')
                         .replace(/\s+/g, ' ')
                         .trim();
-                    const ariaLabel = labelSrc || lastLabel || ('Fill in the blank ' + (fieldOrdinal + 1));
+                    const ariaLabel = labelSrc || lastLabel || ((this.currentLanguage === 'el' ? 'Συμπλήρωσε το κενό ' : 'Fill in the blank ') + (fieldOrdinal + 1));
                     if (labelSrc) {
                         lastLabel = labelSrc;
                         preBoxLabel = labelSrc;
@@ -16020,8 +16020,8 @@ class MARSVETApp {
                 const isAR = (snap.condition || '').indexOf('AR_') === 0;
                 const remaining = snap.total - snap.markedTotal;
                 const msg = (isAR
-                    ? window.i18nT('app.obsRemainingAR', 'You still have {n} observation(s) to mark in the AR scene before you can submit the report. Open AR View and tap each pending item.')
-                    : window.i18nT('app.obsRemainingPaper', 'You still have {n} observation(s) to confirm on the observation sheet before you can submit the report.')
+                    ? window.i18nT('app.obsRemainingAR', 'Observations left to mark: {n}. Open AR View and tap each remaining item before you send the report.')
+                    : window.i18nT('app.obsRemainingPaper', 'Observations left to confirm on the sheet: {n}. Confirm them before you send the report.')
                 ).replace('{n}', remaining);
                 mvAlert(msg);
                 return;
@@ -16173,8 +16173,8 @@ class MARSVETApp {
                 ? {
                     ok: emptyBlanks === 0,
                     label: emptyBlanks === 0
-                        ? tt('submit-review.blanks-all', 'All {total} blanks filled', { total: writingStats.totalFields })
-                        : tt('submit-review.blanks-some', '{filled} of {total} blanks filled',
+                        ? tt('submit-review.blanks-all', 'All blanks filled: {total}', { total: writingStats.totalFields })
+                        : tt('submit-review.blanks-some', 'Blanks filled: {filled} of {total}',
                             { filled: writingStats.filledFields, total: writingStats.totalFields }),
                     note: ''
                 }
@@ -16213,7 +16213,7 @@ class MARSVETApp {
                         label: rolesContributed >= totalRoles
                             ? tt('submit-review.roles-contrib', 'All {count} roles are taken in your team', { count: totalRoles })
                             : tt('submit-review.roles-partial',
-                                'Only {contributed} of {total} roles are taken in your team',
+                                'Roles taken in your team: {contributed} of {total}',
                                 { contributed: rolesContributed, total: totalRoles }),
                         note: ''
                     },
@@ -17137,7 +17137,7 @@ class MARSVETApp {
                 : '';
             summaryHtml += `
                 <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #D0D7DE;">
-                    <strong>${window.i18nT('comp.locationFmt', 'Location {n}').replace('{n}', idx + 1)}: ${this.escapeHTML(this.getText(loc.name))}</strong>
+                    <strong>${window.i18nT('comp.locationFmt', 'Station {n}').replace('{n}', idx + 1)}: ${this.escapeHTML(this.getText(loc.name))}</strong>
                     <p style="margin-top: 8px; font-size: 0.9rem; color: #3E4A57; white-space: pre-line;">${body}</p>${teamNote}
                 </div>
             `;
@@ -18168,11 +18168,11 @@ class MARSVETApp {
             <div class="role-required-content">
                 <div class="role-required-icon"><span class="micon micon-user-round" aria-hidden="true"></span></div>
                 <h3 id="role-required-title">${window.i18nT('qr.roleRequired.title', 'Role Selection Required')}</h3>
-                <p>${window.i18nT('qr.roleRequired.intro', 'Before scanning a QR code, you need to:')}</p>
+                <p>${window.i18nT('qr.roleRequired.intro', 'Before you can open a scenario, you need to:')}</p>
                 <ol>
                     <li>${window.i18nT('qr.roleRequired.step1', 'Select your <strong>subject area</strong>')}</li>
                     <li>${window.i18nT('qr.roleRequired.step2', 'Choose your <strong>team role</strong>')}</li>
-                    <li>${window.i18nT('qr.roleRequired.step3', 'Enter your <strong>team name</strong>')}</li>
+                    <li>${window.i18nT('qr.roleRequired.step3', 'Wait for your teacher to <strong>add you to a team</strong>')}</li>
                 </ol>
                 <button class="primary-btn" type="button">
                     ${window.i18nT('qr.roleRequired.goToSetup', 'Go to Team Setup')}

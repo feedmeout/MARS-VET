@@ -149,7 +149,7 @@ test('the file count in the teacher-facing message is the number downloaded', ()
     // (MV-C-11): with two or more studies the export adds the study overlap
     // list as an eighth CSV, so the count is the length of the list the
     // register is given, never a number typed into the copy.
-    assert.match(HUB, /— \{files\} CSV files and the register of known dataset discontinuities\./);
+    assert.match(HUB, /CSV files: \{files\}, plus the register of known dataset discontinuities\./);
     assert.match(HUB, /\.replace\('\{files\}', tables\.length\)/);
     assert.ok(!/— [67] CSV files\./.test(HUB));
 });

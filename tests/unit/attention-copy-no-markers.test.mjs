@@ -101,7 +101,7 @@ test('case 1: the team-stuck card says what the evaluator measured, in both lang
     assert.equal(stuck.detail.en,
         'Nothing from the team for {minutes} minutes: no clue opened, nothing shared, no writing. They may need help.');
     assert.equal(stuck.detail.el,
-        'Καμία κίνηση της ομάδας εδώ και {minutes} λεπτά: κανένα στοιχείο, καμία κοινοποίηση, καθόλου γράψιμο. Ίσως χρειάζονται βοήθεια.');
+        'Καμία κίνηση εδώ και {minutes} λεπτά. Η ομάδα δεν άνοιξε ούτε μοιράστηκε στοιχεία και δεν έγραψε κάτι. Ίσως χρειάζεται βοήθεια.');
     for (const s of [stuck.headline.en, stuck.detail.en]) assert.ok(!/location advance|hotspot/i.test(s), s);
     for (const s of [stuck.headline.en, stuck.detail.en]) assert.ok(!EN_BAD.test(s), s);
     for (const s of [stuck.headline.el, stuck.detail.el]) assert.ok(!EL_BAD.test(s), s);

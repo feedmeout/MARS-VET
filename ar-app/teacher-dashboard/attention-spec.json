@@ -40,7 +40,7 @@
       },
       "detail": {
         "en": "Nothing from the team for {minutes} minutes: no clue opened, nothing shared, no writing. They may need help.",
-        "el": "Καμία κίνηση της ομάδας εδώ και {minutes} λεπτά: κανένα στοιχείο, καμία κοινοποίηση, καθόλου γράψιμο. Ίσως χρειάζονται βοήθεια."
+        "el": "Καμία κίνηση εδώ και {minutes} λεπτά. Η ομάδα δεν άνοιξε ούτε μοιράστηκε στοιχεία και δεν έγραψε κάτι. Ίσως χρειάζεται βοήθεια."
       },
       "actions": [
         { "id": "send-hint",      "kind": "primary", "label": { "en": "Send hint", "el": "Αποστολή υπόδειξης" } }
@@ -56,8 +56,8 @@
         "el": "δεν γράφει"
       },
       "detail": {
-        "en": "The Recorder hasn't typed in {minutes} minutes. The textarea has {wordCount} words so far.",
-        "el": "Ο Καταγραφέας δεν έχει γράψει τίποτα εδώ και {minutes} λεπτά. Η αναφορά έχει {wordCount} λέξεις μέχρι στιγμής."
+        "en": "The report draft has not changed for {minutes} minutes. Word count so far: {wordCount}.",
+        "el": "Το πρόχειρο της αναφοράς δεν έχει αλλάξει εδώ και {minutes} λεπτά. Αριθμός λέξεων μέχρι τώρα: {wordCount}."
       },
       "actions": [
         { "id": "send-nudge",        "kind": "primary", "label": { "en": "Send nudge", "el": "Αποστολή υπενθύμισης" } },
@@ -92,7 +92,7 @@
       },
       "detail": {
         "en": "The browser on the student's device refused a permission the app asked for, so part of the activity may not work for them.",
-        "el": "Ο περιηγητής σε αυτή τη συσκευή αρνήθηκε μια άδεια που ζήτησε η εφαρμογή, οπότε μέρος της δραστηριότητας ίσως δεν λειτουργεί."
+        "el": "Ο περιηγητής στη συσκευή του μαθητή δεν έδωσε την άδεια που ζήτησε η εφαρμογή. Ίσως μέρος της δραστηριότητας να μη λειτουργεί."
       },
       "actions": [
         { "id": "send-fix-link",   "kind": "primary", "label": { "en": "Send fix steps", "el": "Αποστολή οδηγιών" } }
@@ -108,8 +108,8 @@
         "el": "ζήτησε βοήθεια"
       },
       "detail": {
-        "en": "Tapped the help button {minutes} minutes ago. Note: {note}",
-        "el": "Πάτησε το κουμπί βοήθειας πριν {minutes} λεπτά. Σημείωση: {note}"
+        "en": "The help button was pressed {minutes} min ago. Note: {note}",
+        "el": "Το κουμπί βοήθειας πατήθηκε πριν από {minutes} λεπ. Σημείωση: {note}"
       },
       "actions": [
         { "id": "mark-handled", "kind": "primary", "label": { "en": "Mark resolved", "el": "Επιλύθηκε" } }
@@ -126,7 +126,7 @@
       },
       "detail": {
         "en": "Auto-flagged: {reason}. The response was submitted at {time}.",
-        "el": "Αυτόματη σημείωση: {reason}. Η αναφορά στάλθηκε στις {time}."
+        "el": "Αυτόματη επισήμανση για έλεγχο: {reason}. Η αναφορά στάλθηκε στις {time}."
       },
       "actions": [
         { "id": "open-submission", "kind": "primary", "label": { "en": "Review", "el": "Έλεγχος" } }

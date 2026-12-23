@@ -221,7 +221,7 @@ test('a filter that hides every card says so, instead of "all clear"', () => {
     assert.match(empty, /Καμία ειδοποίηση σε αυτό το φίλτρο/, 'EL too — Greek teachers');
     // The all-clear wording must now be unreachable while anything is hidden.
     const allClear = empty.slice(empty.indexOf('} else if (live) {'));
-    assert.match(allClear, /Nothing needs attention right now/,
+    assert.match(allClear, /No current alerts/,
         'the genuine all-clear is still there, one branch further down');
 });
 

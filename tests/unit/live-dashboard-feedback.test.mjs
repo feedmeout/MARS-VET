@@ -254,7 +254,7 @@ test('case 5: Message all says how many teams it reached, before and after', asy
     el('broadcast-message').value = 'Five minutes left.';
     await D.sendBroadcast();
     await tick();
-    assert.equal(toast(el), 'Message sent to all 2 teams');
+    assert.equal(toast(el), 'Message sent to 2 teams');
     assert.equal(D.db.writes.filter((w) => w.col === 'hints').length, 2);
 });
 

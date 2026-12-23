@@ -929,7 +929,7 @@
                 container.innerHTML = `
                     <div class="empty-state">
                         <div class="empty-state-icon"><span class="micon micon-message-circle" aria-hidden="true"></span></div>
-                        <p>${tProg('progress.empty.feedback', 'Feedback will appear here after teachers review your work.')}</p>
+                        <p>${tProg('progress.empty.feedback', 'Your grade and your teacher’s comments appear here once they have marked your team’s report.')}</p>
                     </div>
                 `;
                 return;

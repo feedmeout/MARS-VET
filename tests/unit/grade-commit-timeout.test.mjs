@@ -177,7 +177,7 @@ test('the offline message names the action that saves the grade', async () => {
 
     const { msg, opts } = r.calls.alert[0];
     assert.match(msg, /keep the tab open/i, 'the one action that persists the write');
-    assert.match(msg, /close the tab now the grade is lost/i, 'and the cost of not doing it');
+    assert.match(msg, /If you close it now, you may lose the grade\./i, 'and the cost of not doing it');
     assert.ok(opts && opts.title, 'it needs a title — this is a decision, not a notice');
 });
 

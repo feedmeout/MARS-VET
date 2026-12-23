@@ -117,7 +117,7 @@ test('open beside the class whose lesson runs, folded beside another, until the 
 });
 
 test('the count line counts the class\'s own students; team cards wrap in a grid', () => {
-    assert.match(HUB, /hubT\('hub\.roster\.summary', '\{n\} students · \{assigned\} in teams · \{toPlace\} waiting'\)/);
+    assert.match(HUB, /hubT\('hub\.roster\.summary', 'Students: \{n\} · In teams: \{assigned\} · Waiting: \{toPlace\}'\)/);
     assert.match(HUB, /\.replace\('\{n\}', here\.length \+ toPlace\.length\)/);
     assert.match(HUB, /\.tm8-carousel \{\s*display: grid !important;\s*grid-template-columns: repeat\(auto-fill, minmax\(220px, 1fr\)\);/);
 });

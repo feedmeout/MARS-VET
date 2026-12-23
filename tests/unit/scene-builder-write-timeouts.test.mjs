@@ -256,7 +256,7 @@ test('6. a timed-out delete says keep the tab open and delete again', async () =
     r.fireTimers();
     await settled(done);
     const last = r.calls.status.at(-1);
-    assert.match(last.msg, /not deleted yet/i);
+    assert.match(last.msg, /We could not confirm that the .* was deleted/i);
     assert.match(last.msg, /keep the tab open/i);
     assert.equal(r.ctx.sbState.existing, true, 'the editor must not paint "deleted" for a delete that has not landed');
 });
