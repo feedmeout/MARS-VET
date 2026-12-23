@@ -4159,6 +4159,8 @@
         function mcRenderClassList() {
             const container = document.getElementById('mc-class-list');
             if (!container) return;
+            const focused = document.activeElement;
+            const resume = focused && focused.parentElement === container && focused.dataset.className;
 
             const all = getClasses() || [];
             const classes = all.filter(c => !mcIsVerificationClass(c));
@@ -4191,6 +4193,7 @@
                     <button
                         type="button"
                         class="mc-class-btn${isActive ? ' active' : ''}"
+                        aria-current="${isActive ? 'true' : 'false'}"
                         data-class-name="${mcV2Escape(cls.name)}" data-on-click="mcSelectClass(this.dataset.className)"
                         style="
                             text-align: left;
@@ -4213,6 +4216,10 @@
                     </button>
                 `;
             }).join('');
+            if (resume) {
+                const button = Array.from(container.children).find(el => el.dataset.className === resume);
+                if (button) button.focus({ preventScroll: true });
+            }
         }
 
         // The tab a class opens on: Session while its lesson runs, else Teams.
@@ -4226,6 +4233,7 @@
 
         function mcSelectClass(name) {
             if (!window.AppState) return;
+            const fromList = window.document?.activeElement?.classList.contains('mc-class-btn');
             // Another class opens on its own first tab; a click on the class
             // already open keeps the tab the teacher is on.
             if (name !== AppState.getSelectedClassName()) {
@@ -4236,6 +4244,7 @@
             // Listeners re-render header + active sub-tab; explicitly refresh the
             // sidebar so the newly-selected item picks up the active style.
             mcRenderClassList();
+            if (fromList) document.getElementById('mc-detail-title').focus();
             // On a phone the class opens below its list: bring it into view
             // (otherwise only the button turns dark and nothing seems to happen).
             try {

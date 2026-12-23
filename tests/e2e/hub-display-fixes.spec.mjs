@@ -41,6 +41,28 @@ async function openTeams(page, cls) {
     await expect(page.locator('#mc-student-roster-container .mcsr-row').first()).toBeVisible({ timeout: 20_000 });
 }
 
+test('opening a class names it, brings focus to its heading and keeps the selected class in the list', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await enterAsTeacher(page);
+    const tourism = page.locator('.mc-class-btn', { hasText: TOURISM });
+    await tourism.press('Enter');
+    const title = page.locator('#mc-detail-title');
+    await expect(title).toHaveText(/Tourism/);
+    await expect(title).toBeFocused();
+    await expect(title).toBeInViewport();
+    await expect(tourism).toHaveAttribute('aria-current', 'true');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#mc-class-tabs [role="tab"]').first()).toBeFocused();
+    const hvac = page.locator('.mc-class-btn', { hasText: HVAC });
+    await hvac.focus();
+    await page.evaluate(() => mcRenderClassList());
+    await expect(hvac).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(title).toHaveText(/HVAC/);
+    await expect(title).toBeFocused();
+    await expect(tourism).not.toHaveAttribute('aria-current', 'true');
+});
+
 test('on a phone a student row is about 60 px, with the team menu beside the name', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await enterAsTeacher(page);
