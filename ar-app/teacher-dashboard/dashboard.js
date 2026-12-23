@@ -4016,6 +4016,7 @@ const Dashboard = {
             if (endBtn) endBtn.style.display = 'inline-flex';
 
             const over = this._lessonTimeIsUp(session);
+            const focused = document.activeElement;
             if (session.startUnconfirmed) {
                 statusBadge.textContent = T('dash.status.pending', 'Start unconfirmed');
                 statusBadge.className = 'session-status locked';
@@ -4028,11 +4029,15 @@ const Dashboard = {
                 statusBadge.className = 'session-status locked';
                 lockBtn.style.display = 'none';
                 unlockBtn.style.display = over ? 'none' : 'inline-flex';
+                if (focused === lockBtn || (over && focused === unlockBtn)) {
+                    (over ? statusBadge : unlockBtn).focus();
+                }
             } else {
                 statusBadge.textContent = T('dash.status.active', 'Active');
                 statusBadge.className = 'session-status active';
                 lockBtn.style.display = 'inline-flex';
                 unlockBtn.style.display = 'none';
+                if (focused === unlockBtn) lockBtn.focus();
             }
         } else if (this._classSessionRecoveryFailed) {
             // "we could not check" is not "there is no session".

@@ -52,6 +52,35 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('focus follows the lesson controls on lock, unlock and expiry, without interrupting messages', async ({ page }) => {
+    await openDashboard(page);
+    const lock = page.locator('#lock-session-btn');
+    const unlock = page.locator('#unlock-session-btn');
+    await lock.press('Enter');
+    await page.locator('.mv-dialog [data-act="ok"]').press('Enter');
+    await expect(unlock).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(lock).toBeFocused();
+    const broadcast = page.locator('#broadcast-btn');
+    await broadcast.focus();
+    await page.evaluate(() => {
+        Dashboard.classSession.state = 'locked';
+        Dashboard.updateSessionLockUI();
+    });
+    await expect(broadcast).toBeFocused();
+    await unlock.focus();
+    await page.evaluate(() => {
+        const s = Dashboard.classSession;
+        s.liveStartTimeMs = Date.now() - s.durationMs - 1000;
+        s.startTime = new Date(s.liveStartTimeMs).toISOString();
+        Dashboard.updateSessionLockUI();
+    });
+    await expect(unlock).toBeHidden();
+    await expect(page.locator('#session-status-badge')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#end-session-btn')).toBeFocused();
+});
+
 test('a locked lesson and an attention request remain legible without continuous pulsing', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openDashboard(page);
