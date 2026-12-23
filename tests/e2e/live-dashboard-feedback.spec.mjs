@@ -52,6 +52,23 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('opening a team on the map brings focus with it and Escape goes back to the same marker', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openDashboard(page);
+    const marker = page.locator('.group-position[data-group-id="Team A"]');
+    const title = page.locator('#team-panel-title');
+    await marker.press('Enter');
+    await expect(title).toBeFocused();
+    await expect(title).toBeInViewport();
+    await page.setViewportSize({ width: 320, height: 640 });
+    await marker.press('Space');
+    await expect(title).toBeFocused();
+    await page.evaluate(() => Dashboard.updateSpatialVisualization());
+    await page.keyboard.press('Escape');
+    await expect(marker).toBeFocused();
+    await expect(marker).toBeInViewport();
+});
+
 test('Tab from the last team keeps the priority filters clear of the fixed header and alerts', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openDashboard(page);

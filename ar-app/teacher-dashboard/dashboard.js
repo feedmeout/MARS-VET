@@ -1967,6 +1967,10 @@ const Dashboard = {
         }
         if (this._isSheetLayout()) this._openTeamSheet();
         else this._bringPanelIntoView();
+        const title = document.getElementById('team-panel-title');
+        if (title && typeof title.focus === 'function') {
+            try { title.focus({ preventScroll: true }); } catch (_) { /* focus is best-effort */ }
+        }
     },
 
     _renderTeamPanelHead() {
@@ -2001,7 +2005,8 @@ const Dashboard = {
         if (!head || typeof head.getBoundingClientRect !== 'function') return;
         const r = head.getBoundingClientRect();
         const vh = window.innerHeight || 0;
-        if (r.top >= 64 && r.top < vh * 0.5) return;
+        const offset = parseFloat(getComputedStyle(head).scrollMarginTop) || 64;
+        if (r.top >= offset && r.top < vh * 0.5) return;
         try { head.scrollIntoView({ behavior: this._scrollBehavior(), block: 'start' }); } catch (_) { /* old browser */ }
     },
 
@@ -2012,15 +2017,11 @@ const Dashboard = {
     _openTeamSheet() {
         const panel = document.getElementById('team-panel');
         if (!panel) return;
-        if (!panel.classList.contains('open')) this._sheetOpener = MV.html.opener() || null;
+        this._sheetOpener = MV.html.opener() || null;
         panel.classList.add('open');
         if (!this._sheetKeyHandler) this._sheetKeyHandler = (ev) => this._onSheetKey(ev);
         if (typeof document.addEventListener === 'function') document.addEventListener('keydown', this._sheetKeyHandler);
         panel.scrollIntoView({ block: 'start' });
-        const title = document.getElementById('team-panel-title');
-        if (title && typeof title.focus === 'function') {
-            try { title.focus({ preventScroll: true }); } catch (_) { /* focus is best-effort */ }
-        }
     },
 
     closeTeamSheet() {
@@ -2034,7 +2035,9 @@ const Dashboard = {
         if (!wasOpen) return;
         // The team list can redraw while the panel is open.
         const id = this.selectedGroupId;
-        let back = id ? document.querySelector(`.group-card[data-group-id="${this._cssEscape(id)}"]`) : null;
+        const marker = this._sheetOpener && this._sheetOpener.classList && this._sheetOpener.classList.contains('group-position');
+        const source = marker ? '.group-position' : '.group-card';
+        let back = id ? document.querySelector(`${source}[data-group-id="${this._cssEscape(id)}"]`) : null;
         if (!back) back = this._sheetOpener;
         this._sheetOpener = null;
         if (back && typeof back.focus === 'function' && back.isConnected !== false) {
