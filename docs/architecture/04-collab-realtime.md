@@ -564,7 +564,10 @@ the race to commit silently). **Commit** is a transaction flipping
 `status:'final'` plus `finalizedAt`/`finalizedBy` (`commitSubmission`);
 the first device past the deadline wins, and the winner is the one device that
 logs the report's `writing_submission`, under its own session, with the
-submitter in `data.recorderStudentId`. A device whose student has withdrawn or
+submitter in `data.recorderStudentId`. `finalizedBy` names the student, and
+`onFinal` replays every final document to each device at each start of the app,
+so a device logs only a commit it made itself (`SessionLock.finalizedHere`, kept
+in `marsvet-finalizing`; seam `REPORT-RECORDED-ONCE`). A device whose student has withdrawn or
 declined does not commit (`commitSubmission` returns `consent-withdrawn`
 before any transaction), since it could not record the report: the report
 waits for a consenting teammate's timer, or for the rescue on the next load of
@@ -686,7 +689,10 @@ submits it there and nobody moves on (seam `END-STAYS-AT-STATION`).
   lesson and the receipt followed the capture within seconds, or the receipt is
   older than the running lesson. A report the team sent itself (a document in
   `pendingSubmissions`, replayed to every device at each start of the app) stays
-  as sent in every lesson. Until that listener's first snapshot no report is
+  as sent in every lesson. Once it is final its page is closed for the writer too
+  (`_reportClosed`): the form is read-only and mirrors the team's document as a
+  watcher's does, the line above it says that the report is sent, and the button
+  goes on. Until that listener's first snapshot no report is
   opened again (`_teamSentItself`, `SessionLock.whenPendingRead`); one typed
   into by then opens as soon as the team's document has been read
   (`_recoverDraftFromTeam`).

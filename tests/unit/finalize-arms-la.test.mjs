@@ -101,7 +101,7 @@ const finalDoc = (over = {}) => ({
     ...over,
 });
 
-function withDom({ la, sessionOver } = {}, fn) {
+function withDom({ la, sessionOver, lock } = {}, fn) {
     const priorDoc = globalThis.document, priorWin = globalThis.window,
         priorLS = globalThis.localStorage;
     const store = {};
@@ -114,6 +114,7 @@ function withDom({ la, sessionOver } = {}, fn) {
     globalThis.window = {
         i18nT: (_key, fallback) => fallback,
         LA: la,
+        SessionLock: lock,
         MARSVET_SESSION_OVER: sessionOver === true ? true : undefined,
     };
     try { return fn(); }
@@ -203,4 +204,22 @@ test('case 8: a throwing trackSessionStart cannot take down the handler', () => 
     assert.doesNotThrow(() =>
         withDom({ la }, () => d._onPendingSubmissionFinalized('doc_1', finalDoc())));
     assert.equal(d._writingAnalyticsCommitted.size, 0, 'not marked — retryable');
+});
+
+test('only the device that made the report final records it, not the same student\'s next tablet', () => {
+    // The document names the student who won, and the listener hands every
+    // final report of the team to each device that opens the app: a student on
+    // another tablet in a later lesson recorded their earlier reports again.
+    const recorded = (here) => {
+        const asked = [];
+        const la = laStub({ active: true });
+        const d = winnerDevice({ la });
+        withDom({ la, lock: { finalizedHere: (...a) => { asked.push(a); return here; } } },
+            () => d._onPendingSubmissionFinalized('doc_1', finalDoc({ version: 7 })));
+        assert.deepEqual(asked, [['doc_1', 7]]);
+        assert.equal(d.responses['hvac-refrigeration-01']['hvac-refrigeration-01-loc1'], 'the team answer', 'the team goes on from it either way');
+        return la.events.map((e) => e.eventType);
+    };
+    assert.deepEqual(recorded(true), ['writing_submission', 'location_consensus']);
+    assert.deepEqual(recorded(false), []);
 });

@@ -1185,7 +1185,7 @@ to localStorage.
 | Identity & consent | `marsvet_research_consent`, `marsvet_guest_mode`, `marsvet-student-id`, `marsvet-participant-id`, `marsvet_pseudonymised_ids`, `marsvet-owner-uid`, `mars-vet:tour-seen-v1` |
 | Team & class | `marsvet-team`, `marsvet-team-name`, `marsvet-active-class-session`, `marsvet-condition`, `marsvet-condition-assignments`, `marsvet-current-week`, `marsvet-deliberation-seconds`, `marsvet-class-info-mode` (the specialization lives inside the `marsvet-team` blob; nothing writes a `marsvet-specialization` key) |
 | Session clocks & locks | `marsvet-live-cache`, `marsvet-live-session-ended`, `marsvet-local-session-window`, `marsvet-session-timer`, `marsvet-station-clock` |
-| Progress & work | `marsvet-active-scenario`, `marsvet-completed-scenarios`, `marsvet-responses`, `marsvet-response-times`, `marsvet-submitted-<draft id>`, `marsvet-end-capture-<draft id>`, `marsvet-reopened-<draft id>`, `marsvet-seats`, `marsvet:findings:<key>`, `mvet:tapped:<locationKey>`, `la_session_*`, `marsvet_questionnaire_done` |
+| Progress & work | `marsvet-active-scenario`, `marsvet-completed-scenarios`, `marsvet-responses`, `marsvet-response-times`, `marsvet-submitted-<draft id>`, `marsvet-end-capture-<draft id>`, `marsvet-reopened-<draft id>`, `marsvet-finalizing`, `marsvet-seats`, `marsvet:findings:<key>`, `mvet:tapped:<locationKey>`, `la_session_*`, `marsvet_questionnaire_done` |
 | Prefs & ops | `marsvet_language`, `marsvet-font-scale`, `marsvet-disable-gate`, `marsvet-debug` |
 | Offline queues | `marsvet-erasure-queue`, `marsvet-fb-offline-queue`, `marsvet_questionnaire_queue`, `marsvet-paper-micro-surveys` |
 | Demo | `__fakefs`, `marsvet-demo-touched` |

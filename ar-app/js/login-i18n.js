@@ -1382,6 +1382,8 @@
         'writing.notInResearchWriter': { en: 'You are not taking part in the research, so your device does not send the team\'s report. It passes to a teammate who takes part, and they write and send it. If nobody in your team takes part, tell your teacher.', el: 'Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει την αναφορά της ομάδας. Περνά σε ένα μέλος της ομάδας σου που συμμετέχει, και αυτό τη γράφει και τη στέλνει. Αν κανείς στην ομάδα σου δεν συμμετέχει, πες το στον εκπαιδευτικό σου.' },
         'writing.notInResearchWatcher': { en: 'You are not taking part in the research, so your device does not send the report.', el: 'Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει την αναφορά.' },
         'writing.reportNotSent': { en: 'Your report is not sent.', el: 'Η αναφορά σου δεν στάλθηκε.' },
+        // On the report's page, once the team has sent it (_applyWritingRoleGate).
+        'writing.reportSent': { en: 'Your team has sent the report.', el: 'Η ομάδα σου έστειλε την αναφορά.' },
         'app.reportStillMissingTeam': { en: 'Your team still has to send the station\'s report, so you are back at the station. The {role} writes it: tell them what your role found.',
                                           el: 'Η ομάδα σου πρέπει ακόμα να στείλει την αναφορά του σταθμού, γι\' αυτό επέστρεψες στον σταθμό. Τη γράφει ο {role}: πες του τι βρήκε ο ρόλος σου.' },
         'app.reportsStillMissingTeam': { en: 'Your team still has {n} reports to send. You are back at the first station without one. The {role} writes them: tell them what your role found.',

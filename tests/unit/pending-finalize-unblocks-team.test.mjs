@@ -245,11 +245,28 @@ test('both handlers share one definition of "same location"', () => {
 test('the restorer mirrors the role gate\'s markup, so they cannot drift', () => {
     // If the gate's label changes and the restorer's does not, the button
     // silently changes appearance after every submission.
-    const gate = code(APP).slice(code(APP).indexOf('const canWrite = this._isDesignatedWriter();'));
+    const gate = code(method(APP, '_applyWritingRoleGate'));
     for (const fragment of ['micon micon-circle-check', 'micon micon-arrow-right', 'Συνέχεια']) {
         assert.ok(gate.includes(fragment), `the gate must still use ${fragment}`);
         assert.ok(code(method(APP, '_restoreSubmitButtonAffordance')).includes(fragment),
             `and the restorer must match on ${fragment}`);
+    }
+});
+
+test('the open page says that the report is sent, on every device, as it becomes final', () => {
+    for (const [canWrite, open, station] of [[true, true, 0], [false, true, 0], [true, false, 0], [true, true, 1]]) {
+        const d = device({ canWrite, locationIndex: station });
+        const drawn = [];
+        d.ctx._reportClosed = () => true;
+        d.ctx._applyWritingRoleGate = () => drawn.push('drawn');
+        const page = { classList: { contains: (c) => c === 'active' && open } };
+        withDom(d.btn, () => {
+            const button = globalThis.document.getElementById;
+            globalThis.document.getElementById = (id) => (id === 'writing-screen' ? page : button(id));
+            d.ctx._onPendingSubmissionFinalized('doc_1', finalDoc());
+        });
+        assert.deepEqual(drawn, open && station === 0 ? ['drawn'] : [], JSON.stringify({ canWrite, open, station }));
+        if (station === 0) assert.match(d.btn.innerHTML, /Continue/, 'the writer\'s button goes on as well');
     }
 });
 

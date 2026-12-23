@@ -465,6 +465,7 @@ const SessionLock = {
         if (this._consentWithdrawn()) return { committed: false, reason: 'consent-withdrawn' };
         const ref = this.db.collection(this.PENDING_COLLECTION).doc(docId);
         const myStudentId = this._pendingListenerCtx ? this._pendingListenerCtx.studentId : 'unknown';
+        this._noteFinalizing(docId, expectedVersion);
         try {
             return await this.db.runTransaction(async (tx) => {
                 const snap = await tx.get(ref);
@@ -483,6 +484,29 @@ const SessionLock = {
             console.error('[SessionLock] commitSubmission failed:', err);
             return { committed: false, reason: 'error', error: err };
         }
+    },
+
+    /**
+     * Did this device make the report final? `finalizedBy` names the student,
+     * who may be on another device today; the one device that tried and won
+     * records the report (app.js _onPendingSubmissionFinalized). Kept on the
+     * device before the transaction starts, so that a tab closed right after
+     * it still records the report on its next load.
+     */
+    finalizedHere(docId, version) {
+        return this._finalizing().includes(docId + '@' + version);
+    },
+
+    _finalizing() {
+        let kept = [];
+        try { kept = JSON.parse(localStorage.getItem('marsvet-finalizing') || '[]'); } catch (_) { /* the memory copy serves */ }
+        return (Array.isArray(kept) ? kept : []).concat(this._finalizingNow || []);
+    },
+
+    _noteFinalizing(docId, version) {
+        const all = [...new Set(this._finalizing().concat(docId + '@' + version))].slice(-100);
+        this._finalizingNow = all;
+        try { localStorage.setItem('marsvet-finalizing', JSON.stringify(all)); } catch (_) { /* quota */ }
     },
 
     /**

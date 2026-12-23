@@ -70,7 +70,7 @@ function phone(store, clock, over = {}) {
     for (const m of ['_sameAnswers', '_noteWritingInput', '_reopenReportFromEarlierLesson', '_forgetReportSent', '_stationReportSent',
         '_saveSubmissionReceipt', '_takeEndCapture', '_tabKey', '_teamDraftId', '_teamDraftIdFor',
         '_writingSubmitKey', '_writingSubmitKeyFor', '_reportReceipt', '_teamHasTheReport', '_noteTeamReportSent',
-        '_reportSentHere', '_teamSentItself', '_markWritingAnalyticsCommitted', '_persistWritingCommitted']) {
+        '_reportSentHere', '_teamSentItself', '_reportClosed', '_markWritingAnalyticsCommitted', '_persistWritingCommitted']) {
         app[m] = loadMethod(APP, m, scope);
     }
     return Object.assign(app, over);
@@ -155,13 +155,58 @@ test('one the team sent itself stays as it was sent, in the next lesson too', ()
     }
     // Every report of the team comes with the listener's first snapshot, a final one too.
     assert.match(methodBody(APP, '_onPendingSubmissionAppeared'), /_noteTeamReportSent\(data, true\)/);
-    assert.match(methodBody(APP, '_onPendingSubmissionFinalized'), /_noteTeamReportSent\(data, true\)/);
+    assert.match(methodBody(APP, '_onPendingSubmissionFinalized'), /_noteTeamReportSent\(data, true, true\)/);
     // Undo took it back, and the end handed in what stood there.
     const { app } = nextDay();
     app._noteTeamReportSent(STATION, true);
     app._noteTeamReportSent(STATION, false);
     app._noteWritingInput();
     assert.equal(app._stationReportSent(), false);
+});
+
+test('once its Undo has passed, it is closed for the writer too; one that a lesson’s end handed in is not', () => {
+    const { app } = nextDay({ byHand: true, reloaded: true });
+    assert.equal(app._reportClosed(), false, 'sent, and still within its Undo');
+    app._noteTeamReportSent(STATION, true, true);
+    assert.equal(app._reportClosed(), true);
+    app.currentLocationIndex = 1;
+    assert.equal(app._reportClosed(), false, 'another station');
+    app.currentLocationIndex = 0;
+    app._revisionReadOnly = () => true;
+    assert.equal(app._reportClosed(), false, 'a finished week has its own page');
+    app._revisionReadOnly = () => false;
+    app._noteTeamReportSent(STATION, false);
+    assert.equal(app._reportClosed(), false, 'taken back');
+    assert.equal(nextDay().app._reportClosed(), false, 'the end handed it in, and the team goes on with it');
+});
+
+test('the closed page shows the report as the team’s record has it; an open one keeps what is being written', () => {
+    const shown = (closed) => {
+        const inputs = [{ value: 'typed since' }, { value: '' }];
+        const structured = { style: { display: 'block' }, querySelectorAll: (sel) => (sel === 'input.template-field' ? inputs : []) };
+        const document = { getElementById: (id) => (id === 'structured-response' ? structured : null) };
+        loadMethod(APP, '_applyDraftToReadOnlyForm', { document }).call({
+            currentScenario: { id: 'hvac-01' }, currentLocationIndex: 0,
+            _isDesignatedWriter: () => true, _reportClosed: () => closed, _announceWatchUpdate() {},
+        }, { scenarioId: 'hvac-01', locationIndex: 0, text: 'A: worn B: torn', fields: ['worn', 'torn'], submitted: true });
+        return inputs.map((i) => i.value);
+    };
+    assert.deepEqual(shown(true), ['worn', 'torn']);
+    assert.deepEqual(shown(false), ['typed since', '']);
+    // The same in free text; and a record that is not there, or is empty,
+    // takes nothing off the writer's page.
+    const box = (closed, data) => {
+        const text = { value: 'the phone’s copy' };
+        const document = { getElementById: (id) => (id === 'team-response' ? text : id === 'guided-freeform' ? { style: {} } : null) };
+        loadMethod(APP, '_applyDraftToReadOnlyForm', { document }).call({
+            currentScenario: { id: 'hvac-01' }, currentLocationIndex: 0,
+            _isDesignatedWriter: () => true, _reportClosed: () => closed, _announceWatchUpdate() {},
+        }, data && { scenarioId: 'hvac-01', locationIndex: 0, ...data });
+        return text.value;
+    };
+    assert.equal(box(true, { text: 'as it was sent' }), 'as it was sent');
+    assert.equal(box(false, { text: 'as it was sent' }), 'the phone’s copy');
+    for (const none of [null, { text: '' }, { text: ' ' }]) assert.equal(box(true, none), 'the phone’s copy');
 });
 
 test('until the app has been told which reports the team sent itself, typing opens none', () => {
@@ -611,9 +656,9 @@ test('the end on a teammate’s writing page: their screen stays, and the Record
     assert.deepEqual(ends(writer), ['saved', 'sent']);
 });
 
-test('Continue takes a teammate to the next station, and the end does not', async () => {
+test('Continue takes a teammate to the next station, and the writer of a report that is closed; the end does not', async () => {
     const inner = loadMethod(APP, '_submitWritingTaskInner', { window: { i18nT: (k, f) => f }, mvAlert: () => {} });
-    const moved = async (atTheEnd) => {
+    const moved = async (atTheEnd, writer) => {
         let went = 0;
         await inner.call({
             _revisionReadOnly: () => false,
@@ -622,13 +667,16 @@ test('Continue takes a teammate to the next station, and the end does not', asyn
             currentScenario: { id: 'hvac-01' },
             _isScenarioCompleted: () => false,
             _outsideTheLesson: () => false,
-            _isDesignatedWriter: () => false,
+            _isDesignatedWriter: () => writer,
+            _reportClosed: () => writer,
             proceedAfterWriting: () => { went++; },
         }, atTheEnd);
         return went;
     };
-    assert.equal(await moved(false), 1);
-    assert.equal(await moved(true), 0);
+    for (const writer of [false, true]) {
+        assert.equal(await moved(false, writer), 1);
+        assert.equal(await moved(true, writer), 0);
+    }
 });
 
 test('nor does it take the writer on, once the report is handed in', () => {

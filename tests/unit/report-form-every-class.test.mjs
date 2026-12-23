@@ -39,7 +39,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource, withMV } from './source.mjs';
+import { readSource, appSource, loadMethod, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -540,16 +540,34 @@ test('no phase notice once the station’s report is sent, from this device or a
     assert.equal(app._phaseNoticeText('warning', { phaseId: 'discovery', scenarioId: 'hvac-refrigeration-01', locationIndex: 1, remainingSec: 25 }).length > 0, true,
         'the next station has its own notices');
     // Wired to the listener, guarded for harnesses that lift a handler alone.
-    for (const [m, flag] of [['_onPendingSubmissionAppeared', 'true'], ['_onPendingSubmissionFinalized', 'true'], ['_onPendingSubmissionRemoved', 'false']]) {
+    for (const [m, flag] of [['_onPendingSubmissionAppeared', 'true'], ['_onPendingSubmissionFinalized', 'true, true'], ['_onPendingSubmissionRemoved', 'false']]) {
         assert.match(methodSource(APP, m), new RegExp(`if \\(typeof this\\._noteTeamReportSent === 'function'\\) this\\._noteTeamReportSent\\(data, ${flag}\\);`), m);
     }
+});
+
+test('the report check after Submit has its styles however the lesson opened its scenario', () => {
+    // Opened by its id (the live lesson, a reload), nothing had brought the
+    // collaboration panels, and the check came as a bare list, its words run
+    // together, until the page loaded again.
+    const calls = [];
+    const app = {
+        currentRole: 'recorder', collaborationEnabled: true, responses: {}, currentLanguage: 'en',
+        _isPaperStudent: () => false, _normalizeScenarioShape: (s) => s, _initCasesForScenario: () => calls.push('cases'),
+        showScreen: () => calls.push('station'), renderCurrentLocation() {}, _startSessionClock() {},
+    };
+    const scope = {
+        SCENARIOS_DATA: { hvac: { scenarios: [{ id: 'hvac-refrigeration-01', locations: [{}] }] } },
+        window: { CollabUI: { init: (role) => calls.push('panels for the ' + role) } },
+    };
+    loadMethod(APP, 'loadScenarioById', scope).call(app, 'hvac-refrigeration-01', 0);
+    assert.deepEqual(calls, ['cases', 'panels for the recorder', 'station']);
 });
 
 // ── The new words, in both languages ────────────────────────────────────────
 
 test('every new student-facing text has its Greek in the student table', () => {
     for (const k of ['writing.fillCount', 'writing.fillCount.one', 'writing.wordCount', 'writing.wordCount.one', 'writing.writeInEnglish',
-        'writing.help.title', 'sessionTimer.label', 'submit-review.blanks-all', 'submit-review.blanks-some', 'submit-review.empty-one',
+        'writing.help.title', 'writing.reportSent', 'sessionTimer.label', 'submit-review.blanks-all', 'submit-review.blanks-some', 'submit-review.empty-one',
         'submit-review.empty-some', 'submit-review.send-anyway', 'comp.closing', 'comp.closing.strong', 'comp.closing.plain',
         'grading.check-count', 'grading.check-open', 'grading.check-open-one', 'grading.blanks-title', 'grading.blank-right',
         'grading.blank-wrong', 'grading.blank-empty']) {
