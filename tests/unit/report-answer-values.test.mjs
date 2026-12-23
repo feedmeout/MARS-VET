@@ -104,6 +104,14 @@ test('one reading within a band stands, an unfinished interval does not', () => 
     check('hvac-refrigeration-01', 2, 13, ['10%', '12.5%'], ['10–%', '10% to']);
 });
 
+test('words, list marks and rooms beside a reading leave the mark as it is', () => {
+    check('hvac-refrigeration-01', 2, 3,
+        ['22 bar today', '22 today', '- 22 bar', '– 22', 'today 22 bar', '22 τώρα'], ['-22 bar', '22 to']);
+    check('hvac-refrigeration-01', 1, 3, ['6 °C today'], ['- 6 °C', '– 6']);
+    check('tourism-01', 1, 5, ['5 days', '- 5', '5 μέρες'], ['5 weeks', '14 days']);
+    check('hvac-refrigeration-04', 2, 23, ['301/302', '301/302/303'], ['301/402']);
+});
+
 test('a clock or decimal cannot supply a different numeric answer by accident', () => {
     check('tourism-02', 1, 7,
         ['45 minutes late', '10:45', '10.45', '10:45:00', '45,0 minutes'], ['09:45', '18:45', '0.45', '45,5']);

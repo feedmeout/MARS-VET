@@ -2144,8 +2144,10 @@ class DecisionSystem {
             if (there) return there;
             // A station can change writer without changing anyone's class role.
             if (lesson && myRole) {
-                const seats = await t.get(db.collection('teamSeats').doc(payload.teamId + '__' + payload.scenarioId));
-                const holder = seats.exists && seats.data().seats?.[payload.locationIndex]?.role;
+                const seat = window.MARSVET_RecorderSeat;
+                const seats = seat && await t.get(db.collection('teamSeats')
+                    .doc(seat.docId(payload.teamId, payload.scenarioId, seat.lessonId())));
+                const holder = seats && seats.exists && seats.data().seats?.[payload.locationIndex]?.role;
                 if (holder && this._heldRoles().indexOf(holder) === -1) return { stopped: 'seat' };
             }
             t.set(ref, payload, { merge: true });

@@ -243,6 +243,43 @@ for (const why of ['session locked', 'session expired', 'new lesson', 'team chan
     });
 }
 
+test('a pause keeps the score, and is not idle time', () => {
+    const h = loadEngine();
+    h.LS.init();
+    h.LS.startSession('hvac-refrigeration-01');
+    h.LS.noteActivity();
+    h.tick(1);
+    const before = h.LS.exportData();
+    const pause = loadMethod(APP, '_endPhaseLog', { window: { LivingStory: h.LS }, console: { warn() {} } });
+    pause('session locked', true);
+    assert.equal(h.LS.isActive(), false);
+    h.tick(20);   // ten minutes locked
+    assert.equal(h.LS.exportData().healthHistory.length, before.healthHistory.length);
+
+    h.LS.startSession('hvac-refrigeration-01');
+    assert.equal(h.intervals.size, 1);
+    const after = h.LS.exportData();
+    assert.equal(after.currentHealth, before.currentHealth);
+    assert.equal(after.sessionStartTime, before.sessionStartTime);
+    assert.equal(after.healthHistory.length, before.healthHistory.length);
+    assert.equal(h.LS.calculateHealth().breakdown.timeOnTask, before.healthBreakdown.timeOnTask);
+});
+
+test('a lesson that ends while paused does not hand its score to the next one', () => {
+    const h = loadEngine();
+    h.LS.init();
+    h.LS.startSession('hvac-refrigeration-01');
+    h.tick(1);
+    h.LS.pauseSession();
+    h.LS.endSession();
+    h.LS.startSession('hvac-refrigeration-01');
+    assert.equal(h.LS.exportData().healthHistory.length, 0);
+    h.LS.pauseSession();
+    h.LS.startSession('tourism-01');
+    assert.equal(h.LS.exportData().scenarioId, 'tourism-01');
+    assert.equal(h.LS.exportData().currentHealth, 50);
+});
+
 // ── The interruption with no cooldown ──────────────────────────────────
 
 test('a struggling team is no longer interrupted every 30 seconds', () => {

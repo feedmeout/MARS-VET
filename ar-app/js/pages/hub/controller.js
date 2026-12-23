@@ -7188,9 +7188,10 @@
             },
 
             filter(q) {
-                const needle = (q || '').trim().toLowerCase();
+                const lines = (q || '').toLowerCase().split(/[\r\n]+/).map(s => s.trim()).filter(Boolean);
+                const needle = lines[0] || '';
                 // A column filters the list already on screen. Only whole addresses match.
-                const column = needle && /[\r\n]/.test(q) ? needle.split(/[\r\n]+/).map(s => s.trim()).filter(Boolean) : null;
+                const column = lines.length > 1 ? lines : null;
                 const invalid = column && column.some(s => !/^[^\s@,;]+@[^\s@,;]+$/.test(s));
                 const emails = column && new Set(invalid ? [] : column);
                 this._filter = invalid ? '' : (q || '');
@@ -7211,7 +7212,7 @@
                 });
                 const status = document.getElementById('mcsr-matches');
                 if (status) status.textContent = invalid ? hubT('hub.roster.emailsOnly', 'Paste only email addresses, one per line.')
-                    : emails ? hubT('hub.roster.matches', 'Found {n} of {total} email addresses in this list.')
+                    : emails ? hubT('hub.roster.matches', 'Found {n} of {total} email addresses in the class list.')
                         .replace('{n}', found).replace('{total}', emails.size) : '';
                 // A group opens while a search finds someone in it: the new
                 // sign-ins (a search can tick them, selectAllShown, and the

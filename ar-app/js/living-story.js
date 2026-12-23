@@ -65,6 +65,9 @@ class LivingStory {
         /** @type {number|null} Session start timestamp */
         this._sessionStartTime = null;
 
+        /** @type {number|null} When a teacher's pause stopped the session */
+        this._pausedAt = null;
+
         /** @type {string} Current language */
         this._language = 'en';
 
@@ -120,6 +123,17 @@ class LivingStory {
             return;
         }
 
+        // The same story after a teacher's pause goes on with its score and its
+        // record. The pause does not count as idle time.
+        const since = this._pausedAt;
+        this._pausedAt = null;
+        if (since && this._scenarioId === (scenarioId || null)) {
+            this._active = true;
+            this._lastActivityTimestamp += Date.now() - since;
+            this._armUpdateInterval();
+            return;
+        }
+
         this._scenarioId = scenarioId || null;
         this._active = true;
         this._sessionStartTime = Date.now();
@@ -137,12 +151,7 @@ class LivingStory {
             timeOnTask: 50
         };
 
-        // Start periodic health recalculation (every 30 seconds)
-        this._clearUpdateInterval();
-        this._updateIntervalId = setInterval(() => {
-            this._periodicUpdate();
-        }, 30000);
-
+        this._armUpdateInterval();
 
         document.dispatchEvent(new CustomEvent('living-story-started', {
             detail: {
@@ -870,9 +879,28 @@ class LivingStory {
      * Idempotent, so calling it from more than one exit path is safe.
      */
     endSession() {
+        this._pausedAt = null;
         if (!this._active) return;
         this._active = false;
         this._clearUpdateInterval();
+    }
+
+    /** A teacher's pause: nothing is scored until the same story goes on. */
+    pauseSession() {
+        if (!this._active) return;
+        this.endSession();
+        this._pausedAt = Date.now();
+    }
+
+    /**
+     * Start periodic health recalculation (every 30 seconds).
+     * @private
+     */
+    _armUpdateInterval() {
+        this._clearUpdateInterval();
+        this._updateIntervalId = setInterval(() => {
+            this._periodicUpdate();
+        }, 30000);
     }
 
     /**

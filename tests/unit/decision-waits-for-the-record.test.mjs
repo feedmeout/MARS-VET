@@ -20,7 +20,7 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { loadMethod, repoSource } from './source.mjs';
+import { loadMethod, loadUmd, repoSource } from './source.mjs';
 
 const DEC = repoSource('ar-app/js/decision-system.js');
 const roleMovedAway = loadMethod(DEC, '_roleMovedAway');
@@ -46,7 +46,8 @@ function scripted({ docs = {}, failures = [], lesson = null, roleDoc = null, ses
             return out;
         },
     };
-    const window = { MARSVET_SESSION_OVER: sessionOver };
+    const seat = loadUmd(['ar-app/js/recorder-seat.js']).MARSVET_RecorderSeat;
+    const window = { MARSVET_SESSION_OVER: sessionOver, MARSVET_RecorderSeat: { docId: seat.docId, lessonId: () => 'sess-1' } };
     const DecisionSystem = {
         _liveLessonRef: () => (lesson ? refOf('classSessions/sess-1') : null),
         _roleClaimRef: () => (roleDoc ? { ref: refOf('roleRotationHistory/T001_w2'), studentId: 'S001' } : null),
@@ -73,7 +74,7 @@ test('a waiting answer follows the seat at its own station even if the class rol
     const r = scripted({
         lesson: 'active', roleDoc: { recorder: 'S001' },
         failures: [{ error: err('unavailable'), land: {
-            'teamSeats/T001__tourism-02': { seats: { '0': { role: 'critic' } } }
+            'teamSeats/T001__tourism-02__sess-1': { seats: { '0': { role: 'critic' } } }
         } }]
     });
     r.d.locationIndex = 1;
@@ -85,7 +86,7 @@ test('a waiting answer follows the seat at its own station even if the class rol
 
 test('a paired successor can send and an existing answer still wins after a handover', async () => {
     const r = scripted({ lesson: 'active', docs: {
-        'teamSeats/T001__tourism-02': { seats: { '0': { role: 'narrator' } } }
+        'teamSeats/T001__tourism-02__sess-1': { seats: { '0': { role: 'narrator' } } }
     } });
     r.d.currentRole = 'navigator';
     r.d._heldRoles = () => ['navigator', 'narrator'];

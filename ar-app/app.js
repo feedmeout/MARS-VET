@@ -3037,7 +3037,7 @@ class MARSVETApp {
         // actually on emitted no phase_complete and no location_phase_summary
         // at all. That is precisely the team the timing data is most
         // interesting for: the one that ran out of time.
-        this._endPhaseLog('session locked');
+        this._endPhaseLog('session locked', this._isPausedLock(lockedDoc));
         try { if (window.SessionTimer) window.SessionTimer.stop(); } catch (e) {}
         // A review still open (a pause: nothing is captured) is closed as
         // "keep editing" before the session page hides it: hidden, it never
@@ -8376,9 +8376,10 @@ class MARSVETApp {
      * @param {string} why  for the warning only — the student is never told.
      * @private
      */
-    _endPhaseLog(why) {
-        // A locked class has no activity to score or coach.
-        try { window.LivingStory?.endSession?.(); } catch (e) { /* still close the phase */ }
+    _endPhaseLog(why, paused) {
+        // A locked class has no activity to score or coach. After a pause the
+        // same story goes on with the score it had.
+        try { window.LivingStory?.[paused ? 'pauseSession' : 'endSession']?.(); } catch (e) { /* still close the phase */ }
         if (!window.PhaseTimer || typeof window.PhaseTimer.isActive !== 'function') return;
         if (!window.PhaseTimer.isActive()) return;
         try {
@@ -13229,6 +13230,8 @@ class MARSVETApp {
                 role: this._seatHolder?.() || 'recorder',
                 updatedAt: Date.now()
             };
+            const lesson = window.MARSVET_RecorderSeat?.lessonId?.();
+            if (lesson) payload.sessionId = lesson;
             const writerUid = this._draftWriterUid();
             if (writerUid) payload.writerUid = writerUid;
             if (form) Object.assign(payload, form);
@@ -17234,6 +17237,8 @@ class MARSVETApp {
                 submittedAt: Date.now()
             };
             if (teamMetrics) payload.teamMetrics = teamMetrics;
+            const lesson = window.MARSVET_RecorderSeat?.lessonId?.();
+            if (lesson) payload.sessionId = lesson;
             const writerUid = this._draftWriterUid();
             if (writerUid) payload.writerUid = writerUid;
             // The blanks stay with the sent report, for the teammates' forms

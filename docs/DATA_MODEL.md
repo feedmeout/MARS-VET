@@ -539,8 +539,8 @@ The transactional 30 s team-undo window.
   `marsvetTeamChannelKey(teamId, teamCode)` → the teamId, else `'code_' + CODE`, else
   `'noteam'` (`ar-app/app.js` `marsvetTeamChannelKey`; id built in `_teamDraftIdFor`).
 - **Writers** (student devices): the Recorder's live typing → debounced `.set({teamId,
-  scenarioId, locationIndex, text, role:'recorder', updatedAt, fields?, checks?,
-  fieldCount?, checkCount?})` (`_publishDraft`; `fields`/`checks` mirror the
+  scenarioId, locationIndex, text, role:'recorder', updatedAt, sessionId?, fields?,
+  checks?, fieldCount?, checkCount?})` (`_publishDraft`; `fields`/`checks` mirror the
   structured template per input). On a successful submit the acting writer overwrites
   with the finalized shape adding `submitted:true, wordCount, integrationScore,
   submittedByRole, submittedAt, teamMetrics?` (`_syncTeamSubmission`) and keeping the

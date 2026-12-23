@@ -101,7 +101,7 @@
         ['kg', /^(?:kg|kilograms?|kilos?|κιλα)(?!\p{L})/u],
         ['g', /^(?:g|grams?|γραμμαρια)(?!\p{L})/u],
         ['rolls', /^(?:rolls?|ρολα)(?!\p{L})/u],
-        ['nights', /^(?:nights?|διανυκτερευσεισ|νυχτεσ)(?!\p{L})/u],
+        ['nights', /^(?:nights?|days?|ημερεσ|μερεσ|διανυκτερευσεισ|νυχτεσ)(?!\p{L})/u],
         ['€', /^(?:€|eur|euros?|ευρω)(?!\p{L})/u],
         ['other', /^(?:mbar|atm|psi|[km]?pa|[cmdk]m|inches|in$|ft|feet|mg|tonnes?|lbs?|pounds?|days?|weeks?|years?|yrs?|hours?|min(?:utes?)?|ημερεσ|εβδομαδεσ|χρονια|λεπτα|ωρεσ|dollars?|usd|gbp|[$£])(?!\p{L})/u]
     ];
@@ -149,11 +149,13 @@
             const currency = /\b(?:usd|gbp)$/.test(before) ? 'other' : null;
             const label = m[2] || currency || (scale ? '/' + scale[1] : suffix && suffix[0]);
             let n = Number(m[3].replace(',', '.'));
-            if (m[1] && m[1] !== '+') n = -n;
+            // "- 22 bar" opens a list. Only a temperature can be below zero.
+            const listMark = unit !== '°C' && !before && /^[–—-]\s/.test(m[0]);
+            if (m[1] && m[1] !== '+' && !listMark) n = -n;
             const grams = label === 'g' && unit === 'kg';
             const named = !!unit && (label === unit || grams);
             const end = suffix ? tail.slice(suffix[1].exec(tail)[0].length).trimStart() : tail;
-            const unfinished = /^(?:[-–—−]|to|εωσ|μεχρι)\s*(.*)$/.exec(end);
+            const unfinished = /^(?:[-–—−]|(?:to|εωσ|μεχρι)(?!\p{L}))\s*(.*)$/u.exec(end);
             if (unfinished && (!unfinished[1] || UNITS.some(pair => pair[1].exec(unfinished[1])?.[0] === unfinished[1]))) return null;
             const range = /^(?:[-–—−]|to|up to|through|εωσ|μεχρι|με)\s*(?=[€$£+\d−-])/.exec(end);
             const bounds = [grams ? n / 1000 : n];
@@ -288,6 +290,9 @@
                 return alternativeMatches(a, v);
             });
             if (found) return 'correct';
+            // Answers of the key side by side, as in rooms 301/302.
+            const row = /(?:^|[^\d.,:\/])(\d+(?:\/\d+)+)(?![\d.,:\/])/.exec(v);
+            if (row && row[1].split('/').every(n => alternatives.includes(n))) return 'correct';
             const variant = latinVariant(rawValue);
             return variant !== v && alternatives.some(alt => normalizeAnswerText(alt) === variant)
                 ? 'correct' : 'wrong';

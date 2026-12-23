@@ -719,6 +719,7 @@
         heirOf: heirOf,
         heirDelay: heirDelay,
         docId: docId,
+        lessonId: lessonId,
         enter: enter,
         leave: leave,
         state: state,

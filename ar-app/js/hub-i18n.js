@@ -1435,7 +1435,7 @@
                                          el: 'Μπορείτε να επικολλήσετε τα email σύνδεσης, ένα σε κάθε γραμμή. Ελέγξτε τα αποτελέσματα πριν επιλέξετε μαθητές.' },
         'hub.roster.emailsOnly':       { en: 'Paste only email addresses, one per line.',
                                          el: 'Επικολλήστε μόνο διευθύνσεις email, μία σε κάθε γραμμή.' },
-        'hub.roster.matches':          { en: 'Found {n} of {total} email addresses in this list.',
+        'hub.roster.matches':          { en: 'Found {n} of {total} email addresses in the class list.',
                                          el: 'Βρέθηκαν {n} από τις {total} διευθύνσεις email στη λίστα.' },
         'hub.roster.refresh':          { en: 'Refresh',
                                          el: 'Ανανέωση' },
