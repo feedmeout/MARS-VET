@@ -618,6 +618,8 @@ class FirebaseService {
      */
     async processOfflineQueue() {
         if (this.offlineQueue.length === 0) return;
+        // A guest or a tracking preference can pause a shared device's uploads.
+        if (!this.db || this._isWriteBlocked()) return;
 
         // While offline the replayed writes never settle (they sit in
         // the SDK's own mutation queue), so the drain below stranded the
@@ -626,7 +628,6 @@ class FirebaseService {
         // rejected mid-stall. The reconnect handler re-invokes
         // processOfflineQueue() when the network returns.
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-
 
         const events = [];
         const sessions = [];

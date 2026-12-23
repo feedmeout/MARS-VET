@@ -63,7 +63,7 @@ function loadService({ commitFails = false, seed = {} } = {}) {
     };
     svc._isWriteBlocked = () => false;
     svc._activeClassTeacherUid = () => 'teacher-1';
-    return { svc, store, committed };
+    return { svc, store, committed, win: ctx.window };
 }
 
 const evt = (i) => ({ eventId: 'e' + i, eventType: 'writing_event', sessionId: 's1', n: i });
@@ -80,6 +80,38 @@ test('MV-C-19: local session replay preserves each owner and leaves missing owne
     assert.deepEqual(sessions.map(s => s.teacherUid), [null, 'old']);
     assert.deepEqual(committed.map(e => e.teacherUid), [null, 'old', null]);
 });
+
+// A guest visit or a tracking preference pauses uploads on a shared device.
+// The next permitted replay still needs the last student's unsent work.
+for (const reason of ['guest', 'do not track', 'database unavailable']) {
+    test('reconnecting with ' + reason + ' keeps the offline queue until a real upload', async () => {
+        const { svc, store, committed, win } = loadService();
+        delete svc._isWriteBlocked;
+        const key = 'marsvet-fb-offline-queue';
+        const db = svc.db;
+        const sessions = [];
+        db.collection = () => ({ doc: () => ({ set: async data => sessions.push(data) }) });
+        svc.currentUser = { uid: 'student' };
+        svc._enqueueOffline({ type: 'session', data: { sessionId: 's1', participantId: 'S001' } });
+        svc._enqueueOffline({ type: 'event', data: { ...evt(1), participantId: 'S001' } });
+        const saved = store.get(key);
+        if (reason === 'guest') svc.guestMode = true;
+        if (reason === 'do not track') win.MARSVET_doNotTrack = () => true;
+        if (reason === 'database unavailable') svc.db = null;
+        await svc.processOfflineQueue();
+        assert.deepEqual([sessions.length, committed.length], [0, 0]);
+        assert.equal(store.get(key), saved);
+        assert.equal(svc.offlineQueue.length, 2);
+
+        svc.db = db;
+        svc.guestMode = false;
+        win.MARSVET_doNotTrack = () => false;
+        await svc.processOfflineQueue();
+        assert.deepEqual(sessions.map(s => s.participantId), ['S001']);
+        assert.deepEqual(committed.map(e => e.eventId), ['e1']);
+        assert.equal(store.has(key), false);
+    });
+}
 
 test('a session replays after handover with its original teacher and the current writer', async () => {
     const { svc, store } = loadService();

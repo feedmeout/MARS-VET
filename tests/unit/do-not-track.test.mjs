@@ -113,11 +113,9 @@ test('C1: the gate it uses covers exactly the passive telemetry', () => {
         const head = body.lastIndexOf('async ', at);
         guarded.push(body.slice(head, body.indexOf('(', head)).replace('async ', '').trim());
     }
-    // syncLocalStorageToFirebase is the localStorage replay of the same
-    // sessions and events: telemetry too, gated so that nothing is marked as
-    // uploaded (and later pruned) while nothing could be uploaded.
+    // Both replay paths keep unconfirmed telemetry while uploads are paused.
     assert.deepEqual(guarded.sort(),
-        ['saveEvent', 'saveEventsBatch', 'saveSession', 'syncLocalStorageToFirebase'],
+        ['processOfflineQueue', 'saveEvent', 'saveEventsBatch', 'saveSession', 'syncLocalStorageToFirebase'],
         'the DNT gate must cover exactly these — a functional write here would cost a student their work');
 });
 

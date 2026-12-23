@@ -101,6 +101,8 @@ test('the drain empties before re-saving and keeps absent owners null', async ()
     const seen = [];
     const service = {
         offlineQueue: [{ type: 'session', data: { userId: 'old' } }, { type: 'event', data: { teacherUid: 'original' } }],
+        db: {},
+        _isWriteBlocked: () => false,
         _persistOfflineQueue() {},
         _writerUid: () => 'current',
         async saveSession(session) {
