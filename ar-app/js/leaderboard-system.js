@@ -1820,6 +1820,9 @@ const LeaderboardSystem = {
             const scope = this.localTeamScope();
             const index = JSON.parse(localStorage.getItem('la_sessions') || '[]');
             if (!Array.isArray(index)) return [];
+            // Undo reopens a finished story without erasing its earlier visit to the completion screen.
+            let done = null;
+            try { done = JSON.parse(localStorage.getItem('marsvet-completed-scenarios')); } catch (e) { /* use the events */ }
             const out = [];
             for (const sid of index) {
                 let blob = null;
@@ -1830,6 +1833,7 @@ const LeaderboardSystem = {
                 const events = Array.isArray(blob.events) ? blob.events : [];
                 const completed = events.some(e => e && e.eventType === 'scenario_completion');
                 if (!completed) continue;
+                if (Array.isArray(done) && !done.includes(blob.session.scenarioId)) continue;
                 // Training runs are visible in the story/chapters view but
                 // never in metrics or standings (see isPracticeScenario).
                 if (this.isPracticeScenario(blob.session.scenarioId)) continue;
