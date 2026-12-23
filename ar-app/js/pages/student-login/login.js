@@ -23,13 +23,6 @@
         function showConnectionUnavailable() {
             try {
                 if (!document.body) return;
-                const el = (window.LoginI18n && typeof window.LoginI18n.getLanguage === 'function'
-                    && window.LoginI18n.getLanguage() === 'el');
-                const title = el ? 'Δεν είναι δυνατή η σύνδεση αυτή τη στιγμή'
-                                 : 'Cannot reach the sign-in service';
-                const body = el
-                    ? 'Η σελίδα δεν μπόρεσε να φορτώσει όσα χρειάζεται για τη σύνδεση. Έλεγξε τη σύνδεσή σου ή το δίκτυο του σχολείου και ανανέωσε τη σελίδα.'
-                    : 'The page could not load what it needs to sign you in. Check your connection or your school network, then refresh the page.';
                 const bar = document.createElement('div');
                 bar.setAttribute('role', 'alert');
                 // Keep the language switch visible below a multi-line notice.
@@ -38,9 +31,20 @@
                     + 'padding:12px 16px;text-align:center;line-height:1.5;'
                     + 'font-family:system-ui,-apple-system,sans-serif;font-size:0.9rem;';
                 const strong = document.createElement('strong');
-                strong.textContent = title;
                 const span = document.createElement('span');
-                span.textContent = ' ' + body;
+                const say = () => {
+                    const el = (window.LoginI18n && typeof window.LoginI18n.getLanguage === 'function'
+                        && window.LoginI18n.getLanguage() === 'el');
+                    const title = el ? 'Δεν είναι δυνατή η σύνδεση αυτή τη στιγμή'
+                                     : 'Cannot reach the sign-in service';
+                    const body = el
+                        ? 'Η σελίδα δεν μπόρεσε να φορτώσει όσα χρειάζεται για τη σύνδεση. Έλεγξε τη σύνδεσή σου ή το δίκτυο του σχολείου και ανανέωσε τη σελίδα.'
+                        : 'The page could not load what it needs to sign you in. Check your connection or your school network, then refresh the page.';
+                    strong.textContent = title;
+                    span.textContent = ' ' + body;
+                };
+                say();
+                document.addEventListener('marsvet-language-changed', say);
                 bar.appendChild(strong);
                 bar.appendChild(span);
                 document.body.style.flexDirection = 'column';
@@ -388,6 +392,19 @@
             if (note && note.classList.contains('show')) checkEmailVerified(true);
         });
 
+        document.addEventListener('marsvet-language-changed', () => {
+            const note = document.getElementById('verify-email-note');
+            if (note && note.classList.contains('show')) renderVerifyNote();
+            const alert = document.getElementById('alert');
+            if (!alert || !alert.classList.contains('show')) return;
+            if (document.getElementById('teacher-signout-link')) {
+                showTeacherNotice(auth?.currentUser?.email || '');
+                return;
+            }
+            const key = joinI18n.saidFrom?.get(alert.textContent);
+            if (key) alert.textContent = joinI18n(key, alert.textContent);
+        });
+
         function showAlert(message, type) {
             const alert = document.getElementById('alert');
             alert.textContent = message;
@@ -440,7 +457,11 @@
         function joinI18n(key, fallback) {
             const lang = (window.LoginI18n && window.LoginI18n.getLanguage()) || 'en';
             const entry = window.LoginI18n && window.LoginI18n.map && window.LoginI18n.map[key];
-            return (entry && entry[lang]) || fallback;
+            const words = (entry && entry[lang]) || fallback;
+            // Keep the key of each message, as on the teacher sign-in page.
+            if (!joinI18n.saidFrom) joinI18n.saidFrom = new Map();
+            joinI18n.saidFrom.set(words, key);
+            return words;
         }
 
         // (handleJoinSession was removed: the class-session-code entry path
