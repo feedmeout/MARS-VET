@@ -975,9 +975,7 @@ const Dashboard = {
         const session = this.classSession;
         if (!session || !session.sessionId || session.state !== 'active') return;
 
-        // The server decides whether students are locked out, so it is asked
-        // before local state changes; a failed write leaves the session
-        // active here too, and says so.
+        // The clock stops submissions even if the record still says active.
         const lockedAt = new Date().toISOString();
         if (this.db) {
             const ok = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).update({
@@ -986,9 +984,10 @@ const Dashboard = {
                 lockedReason: 'time-expired',
             }));
             if (!ok) {
+                this.updateSessionLockUI();
                 this.addActivityItem({
                     type: 'alert',
-                    message: T('dash.do.autoLockFailed', 'Session time is up but the session was NOT locked — students can still submit. Check your connection and press Lock.'),
+                    message: T('dash.do.autoLockFailed', 'Session time is up. Students’ phones stop accepting reports at the deadline. The lock was not confirmed. Check your connection and press End.'),
                     timestamp: Date.now(),
                     severity: 'warning',
                 });
@@ -3632,7 +3631,9 @@ const Dashboard = {
                 if (!ok) {
                     this.addActivityItem({
                         type: 'alert',
-                        message: T('dash.do.lockFailed', 'The session was NOT locked — students can still submit. Check your connection and try again.'),
+                        message: this._lessonTimeIsUp(session)
+                            ? T('dash.do.autoLockFailed', 'Session time is up. Students’ phones stop accepting reports at the deadline. The lock was not confirmed. Check your connection and press End.')
+                            : T('dash.do.lockFailed', 'The session was NOT locked — students can still submit. Check your connection and try again.'),
                         timestamp: Date.now()
                     });
                     return;
@@ -3728,7 +3729,9 @@ const Dashboard = {
             if (!ok) {
                 this.addActivityItem({
                     type: 'alert',
-                    message: T('dash.do.endFailed', 'The session was NOT ended — students can still join and submit. Check your connection and press End again.'),
+                    message: this._lessonTimeIsUp(session)
+                        ? T('dash.do.endLate', 'Time is up. We could not confirm that the session closed. Check your connection and press End again.')
+                        : T('dash.do.endFailed', 'The session was NOT ended — students can still join and submit. Check your connection and press End again.'),
                     timestamp: Date.now()
                 });
                 return;
@@ -3940,10 +3943,10 @@ const Dashboard = {
             startBtn.style.display = 'none';
             if (endBtn) endBtn.style.display = 'inline-flex';
 
-            if (session.state === 'locked') {
+            const over = this._lessonTimeIsUp(session);
+            if (over || session.state === 'locked') {
                 // Once the time has run out the lesson is over on every phone,
                 // and there is nothing left to unlock.
-                const over = this._lessonTimeIsUp(session);
                 statusBadge.textContent = over ? T('dash.status.timeUp', 'Time is up') : T('dash.status.locked', 'Locked');
                 statusBadge.className = 'session-status locked';
                 lockBtn.style.display = 'none';

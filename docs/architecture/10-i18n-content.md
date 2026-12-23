@@ -1422,15 +1422,13 @@ ship real Greek (`Station 1`/`Σταθμός 1`, `Station 2`/`Σταθμός 2`)
 
 Scoping to be aware of when using it:
 
-- The writing-task form is loaded from **location 0** and written back to
-  **location 0 only** — broadcasting it replaced each station's own template
-  with station 1's.
-- The write is **field-scoped** (`wt.instruction = { ...prev, en: … }`)
-  because the form has no Greek instruction and no hints fields; rebuilding
-  the subtree wholesale wiped the authored Greek instruction and every
-  scaffolding hint — the material the report auto-check keys off.
-- The vocabulary panel edits **location 0's** list only, and only the
-  **English** definition (`updateVocabItem`). It normalises the
+- Each station keeps its own writing task and vocabulary list. Under Light
+  writing help, the teacher edits one English hint per line and can open Greek
+  to edit its translation. `collectEditHints` follows unchanged lines when they
+  move. A revised line keeps its Greek marked `elStale` until it is translated.
+  The separate sentence starters come from the task's genre.
+- The vocabulary panel edits the selected station's definitions
+  (`updateVocabItem`). It normalises the
   wizard's plain-string `definition` to `{en, el}` on first edit. Blank rows
   are pruned before save.
 - "Back to the original" (`resetScenarioChanges`) deletes the teacher's own copy

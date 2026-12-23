@@ -53,7 +53,12 @@ async function editor(original = scenario(), cloud, ready = []) {
         mvAlert: message => alerts.push(message),
         mvConfirm: async message => { prompts.push(message); return true; },
         firebase: { firestore: { FieldValue: { serverTimestamp: () => 1 } } },
-        fakeDb: { collection: () => ({ doc: () => ({
+        fakeDb: { runTransaction: async fn => {
+            let write;
+            const result = await fn({ get: ref => ref.get(), set: (ref, data) => { write = () => ref.set(data); } });
+            if (write) await write();
+            return result;
+        }, collection: () => ({ doc: () => ({
             get: async () => ({ exists: !!cloud, data: () => JSON.parse(JSON.stringify(cloud)) }),
             set: async data => { cloud = ctx.saved = JSON.parse(JSON.stringify(data)); },
             delete: async () => { cloud = ctx.saved = undefined; }
@@ -151,6 +156,68 @@ test('a save in the editor takes the scenes as the Scene Builder left them since
     assert.deepEqual(again.content.hotspots, [{ id: 'ready-point' }]);
     assert.equal(again.content.builtinHotspots, undefined);
     assert.deepEqual(again.content.narrativePerspectives.recorder, { focus: 'records', keyDetail: pair('Ready') });
+});
+
+test('a republished story can be loaded on the open tab without writing over it', async () => {
+    const own = { ...scenario(), id: 'custom-hotel' };
+    const { ctx, field, copy } = await editor(own, own);
+    ctx.goToEditTab(5);
+    field('edit-writing-instructions').value = 'My draft';
+    const published = structuredClone(own);
+    published.locations[0].writingTask.instruction.en = 'From the story form';
+    await ctx.fakeDb.collection().doc().set(published);
+    let question;
+    ctx.mvConfirm = async (message, options) => { question = { message, ...options }; return null; };
+    await ctx.saveScenarioToFirebase();
+    assert.match(question?.title || '', /story has changed/i);
+    assert.equal(question.okText, 'Keep mine');
+    assert.equal(question.otherText, 'Load the new one');
+    assert.equal(field('edit-writing-instructions').value, 'From the story form');
+    assert.equal(field('edit-panel-5').style.display, 'block');
+    assert.deepEqual(copy(), published);
+    assert.ok(leaves(ctx));
+    ctx.mvConfirm = async () => { throw new Error('asked again for the loaded story'); };
+    field('edit-name-en').value = 'New edit';
+    await ctx.saveScenarioToFirebase();
+    assert.equal(copy().name.en, 'New edit');
+});
+
+test('Keep mine applies only to the version shown, and Cancel leaves the editor dirty', async () => {
+    const { ctx, field, copy } = await editor(scenario(), scenario());
+    const publish = text => ctx.fakeDb.collection().doc().set({ ...scenario(), name: pair(text) });
+    await publish('Replacement');
+    field('edit-name-en').value = 'Mine';
+    const questions = [];
+    ctx.mvConfirm = async msg => {
+        questions.push(msg);
+        if (questions.length === 1) { await publish('Later still'); return true; }
+        return false;
+    };
+    await ctx.saveScenarioToFirebase();
+    assert.equal(questions.length, 2);
+    assert.match(questions[0], /Replacement/);
+    assert.match(questions[1], /Later still/);
+    assert.equal(copy().name.en, 'Later still');
+    assert.equal(field('edit-name-en').value, 'Mine');
+    assert.ok(!leaves(ctx));
+    ctx.mvConfirm = async () => { questions.push('yes'); return true; };
+    await ctx.saveScenarioToFirebase();
+    assert.equal(copy().name.en, 'Mine');
+    assert.ok(leaves(ctx));
+    await ctx.saveScenarioToFirebase();
+    assert.equal(questions.length, 3, 'a successful save updates the comparison');
+});
+
+test('only the scene or the save stamp changed, so the editor takes the scene without asking', async () => {
+    const ready = scenario();
+    const { ctx, prompts, save } = await editor(ready, undefined, [ready]);
+    const copy = structuredClone(ready);
+    copy.updatedAt = 123;
+    copy.locations[0].customSceneId = 'cs__teacher__s__one';
+    copy.locations[0].content.hotspots = [{ id: 'cs__teacher__s__one__h1' }];
+    await ctx.fakeDb.collection().doc().set(copy);
+    assert.equal((await save()).locations[0].customSceneId, copy.locations[0].customSceneId);
+    assert.deepEqual(prompts, []);
 });
 
 test('another story opened while a save runs does not go into the first one’s place', async () => {
@@ -277,6 +344,40 @@ test('MV-X-28 lines round-trip as hints and unchanged translations follow their 
     assert.deepEqual(low.hints[0], pair('Second'));
     assert.equal(low.hints[1].en, 'New hint');
     assert.equal(low.hints.length, 2);
+});
+
+test('a revised line keeps its own Greek across stations and saves until the teacher updates it', async () => {
+    const { ctx, field, save } = await editor();
+    const lines = field('edit-scaffold-low');
+    lines.value = 'Changed\nSecond';
+    ctx.switchWritingLocation('1');
+    lines.value = 'Inserted\nFirst\nSecond';
+    ctx.switchWritingLocation('0');
+    const hints = (story, i = 0) => story.locations[i].writingTask.scaffolding.low.hints;
+    const first = await save();
+    assert.deepEqual(hints(first), [{ ...pair('First'), en: 'Changed', elStale: true }, pair('Second')]);
+    assert.deepEqual(hints(first, 1), [{ en: 'Inserted', el: '' }, pair('First'), pair('Second')]);
+    const reopened = await editor(first);
+    const box = reopened.field('edit-hints-el');
+    assert.equal(box.open, true);
+    const greek = box.children[1].children[2];
+    assert.equal(greek.value, 'ΕΛ First');
+    greek.value = 'Νέα υπόδειξη';
+    greek.oninput();
+    assert.deepEqual(hints(await reopened.save()), [{ en: 'Changed', el: 'Νέα υπόδειξη' }, pair('Second')]);
+});
+
+test('a moved hint never gives its Greek to a replacement, even with repeated English lines', async () => {
+    const original = scenario();
+    original.locations[0].writingTask.scaffolding.low.hints.push({ en: 'First', el: 'Άλλο' }, 'Text');
+    const { field, save } = await editor(original);
+    field('edit-scaffold-low').value = 'First\nNew\nFirst\nSecond';
+    assert.deepEqual((await save()).locations[0].writingTask.scaffolding.low.hints,
+        [pair('First'), { en: 'New', el: '' }, { en: 'First', el: 'Άλλο' }, pair('Second')]);
+    field('edit-scaffold-low').value = 'Changed\nNew\nFirst\nSecond';
+    field('edit-scaffold-low').oninput();
+    assert.deepEqual((await save()).locations[0].writingTask.scaffolding.low.hints,
+        [{ en: 'Changed', el: 'ΕΛ First', elStale: true }, { en: 'New', el: '' }, { en: 'First', el: 'Άλλο' }, pair('Second')]);
 });
 
 test('MV-X-29 only a changed high template loses its answers and example and reports the station', async () => {

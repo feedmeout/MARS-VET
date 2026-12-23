@@ -385,7 +385,7 @@
         var open = typeof v.open === 'number' ? v.open : -1;
         v.items.forEach(function (w, i) {
             html += '<button type="button" class="vocab-item bv3-chip" data-vocab-idx="' + i + '"'
-                + ' data-def="' + esc(w.def) + '" aria-expanded="' + (i === open ? 'true' : 'false') + '"'
+                + ' lang="en" data-def="' + esc(w.def) + '" aria-expanded="' + (i === open ? 'true' : 'false') + '"'
                 + ' aria-controls="bv3-word-def" data-on-click="window.app.trackVocabTapAt(this)">'
                 + '<span class="vocab-term">' + esc(w.term) + '</span></button>';
         });
@@ -396,7 +396,9 @@
         return html;
     }
     function defInner(term, def) {
-        return '<p class="bv3-def-term">' + esc(term) + '</p><p class="bv3-def-text">' + esc(def) + '</p>';
+        // A missing Greek definition falls back to English.
+        var lang = /[Ͱ-Ͽἀ-῿]/.test(def) ? 'el' : 'en';
+        return '<p class="bv3-def-term" lang="en">' + esc(term) + '</p><p class="bv3-def-text" lang="' + lang + '">' + esc(def) + '</p>';
     }
 
     /**

@@ -168,7 +168,7 @@ test('the form flows in the page: no scroll box, no monospace, one block per lin
     const render = renderer();
     const html = render('Team name: ___\nDate: ___');
     assert.ok(!/max-height|overflow-y|monospace/.test(html), 'no box of its own');
-    assert.match(html, /^<div class="structured-template" role="group" lang="en" aria-label="[^"]+"><div class="tpl-line">/);
+    assert.match(html, /^<div class="structured-template" lang="en"><div class="tpl-line">/);
     assert.doesNotMatch(render('Όνομα ομάδας: ___'), /lang="en"/);
     assert.equal((html.match(/<div class="tpl-line">/g) || []).length, 2);
     assert.ok(!/>\s+</.test(html.replace(/<div class="tpl-line">/g, '')), 'no whitespace between the tags');

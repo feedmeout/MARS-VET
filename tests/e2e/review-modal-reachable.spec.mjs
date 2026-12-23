@@ -71,7 +71,7 @@ test.describe('the submit action stays reachable', () => {
     test('the real checklist: Submit is on-screen and actually submits', async ({ page }) => {
         await openReview(page, REAL_CHECKLIST);
 
-        await expect(page.locator('.ms-review-submit')).toBeFocused();
+        await expect(page.locator('.ms-submit-review h3')).toBeFocused();
         const seen = await fullyInViewport(page, '.ms-review-submit');
         expect(seen.ok, `submit button at ${JSON.stringify(seen.box)} in ${JSON.stringify(seen.view)}`)
             .toBe(true);
@@ -90,7 +90,9 @@ test.describe('the submit action stays reachable', () => {
             { label: 'Station', value: '3 of 3' },
         ]);
 
-        await expect(page.locator('.ms-review-submit')).toBeFocused();
+        await expect(page.locator('.ms-submit-review h3')).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(page.locator('.ms-review-checklist')).toBeFocused();
         const seen = await fullyInViewport(page, '.ms-review-submit');
         expect(seen.ok, `submit button at ${JSON.stringify(seen.box)} in ${JSON.stringify(seen.view)}`)
             .toBe(true);

@@ -513,8 +513,15 @@
         // UI Functions
         function showScreen(screenId) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(screenId).classList.add('active');
+            const screen = document.getElementById(screenId);
+            screen.classList.add('active');
             hideAlert();
+            // Let the link finish navigating and the welcome text settle.
+            requestAnimationFrame(() => {
+                if (!screen.classList.contains('active')) return;
+                const start = screen.querySelector('input, h2, #verify-text');
+                if (start) start.focus();
+            });
         }
 
         function showAlert(message, type) {

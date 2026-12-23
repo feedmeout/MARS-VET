@@ -4,7 +4,7 @@
 // Styled replacements for the browser's alert() / confirm() / prompt()
 // ("<site> says" boxes), matching the app's cards/buttons. Loaded by the
 // student app (index.html) and the teacher hub (hub.html). Exposes:
-//   window.mvConfirm(message, opts?) -> Promise<boolean>
+//   window.mvConfirm(message, opts?) -> Promise<boolean> (null for otherText)
 //   window.mvPrompt(message, default?, opts?) -> Promise<string|null>
 //   window.mvAlert(message, opts?)   -> Promise<void>   (fire-and-forget OK)
 //   window.mvToast(message)          -> transient bottom toast (3.2 s)
@@ -196,6 +196,7 @@
                 ${isPrompt && opts.note ? `<label class="mv-dialog-note-label" for="${uid}-n">${esc(opts.note.label)}</label><textarea class="mv-dialog-note" id="${uid}-n" rows="3"></textarea>` : ''}
                 <div class="mv-dialog-actions">
                   ${(isConfirm || isPrompt) ? `<button type="button" class="mv-btn mv-btn-ghost" data-act="cancel">${esc(opts.cancelText || ((w.MarsI18n && typeof w.MarsI18n.t === 'function') ? w.MarsI18n.t('common.cancel', 'Cancel') : 'Cancel'))}</button>` : ''}
+                  ${opts.otherText ? `<button type="button" class="mv-btn mv-btn-ghost" data-act="other">${esc(opts.otherText)}</button>` : ''}
                   <button type="button" class="mv-btn ${opts.danger ? 'mv-btn-danger' : 'mv-btn-primary'}" data-act="ok">${esc(opts.okText || 'OK')}</button>
                 </div>`;
             const input = ov.querySelector('.mv-dialog-input');
@@ -227,6 +228,7 @@
             ov.querySelector('[data-act="ok"]').addEventListener('click', ok);
             const cb = ov.querySelector('[data-act="cancel"]');
             if (cb) cb.addEventListener('click', cancel);
+            if (opts.otherText) ov.querySelector('[data-act="other"]').addEventListener('click', () => fin(null));
             const initial = input
                 || (opts.danger && cb ? cb : ov.querySelector('[data-act="ok"]'));
             const close = w.mvPageCard(ov, { initial, cancel });
@@ -243,7 +245,7 @@
         if (core && typeof core.has === 'function' && core.has(common)) return core.t(common, fallback);
         return (typeof w.i18nT === 'function') ? w.i18nT(key, fallback) : fallback;
     };
-    w.mvConfirm = (message, opts) => { opts = opts || {}; return mvDialog({ kind: 'confirm', message, title: opts.title || dT('dialog.confirmTitle', 'Please confirm'), okText: opts.okText || 'OK', cancelText: opts.cancelText || dT('dialog.cancel', 'Cancel'), danger: opts.danger }); };
+    w.mvConfirm = (message, opts) => { opts = opts || {}; return mvDialog({ kind: 'confirm', message, title: opts.title || dT('dialog.confirmTitle', 'Please confirm'), okText: opts.okText || 'OK', cancelText: opts.cancelText || dT('dialog.cancel', 'Cancel'), otherText: opts.otherText, danger: opts.danger }); };
     w.mvAlert = (message, opts) => { opts = opts || {}; return mvDialog({ kind: 'alert', message, title: opts.title || '', okText: opts.okText || 'OK' }); };
     w.mvPrompt = (message, defaultValue, opts) => { opts = opts || {}; return mvDialog({ kind: 'prompt', message, title: opts.title || '', defaultValue: defaultValue || '', okText: opts.okText || 'OK', cancelText: opts.cancelText || dT('dialog.cancel', 'Cancel'), note: opts.note || null }); };
     // A toast is the ONLY feedback several hub actions give, and it was

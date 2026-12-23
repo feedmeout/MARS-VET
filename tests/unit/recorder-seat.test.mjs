@@ -5,7 +5,7 @@
  * screen asking the team to do it (no "No Recorder in your team? Submit the answer yourself." line on
  * the Decide card).
  *
- * The record is one per team and scenario: the Recorder checks in wherever they are, `firstAt` dates
+ * The record is one per team and scenario in a lesson: the Recorder checks in wherever they are, `firstAt` dates
  * the scenario, and cases 6 to 9 run whole lessons through a stand-in server that keeps the rules' own
  * conditions (90 s of the Recorder's silence by the server's clock, each station's seat once). One
  * record per station would fail twice when run as a lesson: with the Recorder absent and three
@@ -551,7 +551,7 @@ test('9b. a later lesson: the Recorder has 90 s from the team\'s entry again, th
     critic.at(0, true);                                   // the AR view, another document of the tab
     await w.run(s(40));
     assert.deepEqual(w.server.log, [], 'the Recorder may still come');
-    assert.deepEqual({ ...critic.S.state() }, { holder: 'recorder', reason: 'grace', key: 'T025__tourism-01__loc0' });
+    assert.deepEqual({ ...critic.S.state() }, { holder: 'recorder', reason: 'grace', key: 'T025__tourism-01__lesson-2__loc0' });
     const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
     rec.at(0, false);
     await w.run(s(300));
@@ -576,10 +576,41 @@ test('9b. a later lesson: the Recorder has 90 s from the team\'s entry again, th
     assert.equal(critic.holder(), 'recorder');
     await w.run(s(2));
     assert.equal(critic.holder(), 'critic');
-    assert.deepEqual(critic.handovers(), [{ scenario_id: 'tourism-01', location_index: 0, to_role: 'critic', reason: 'silent', quiet_seconds: 90 }]);
+    assert.deepEqual(critic.handovers(), [{ scenario_id: 'tourism-01', location_index: 0, to_role: 'critic', reason: 'absent', quiet_seconds: 90 }]);
     critic.at(1, true);
     await w.run(s(2));
     assert.equal(critic.holder(), 'critic', 'the next station at once');
+});
+
+test('a passed seat survives a pause and reload, but the same station in a new lesson starts with the Recorder', async () => {
+    const w = world();
+    const opts = { roles: ['critic'], tab: {}, disk: {} };
+    const critic = w.phone('critic', opts);
+    critic.at(0, true);
+    await w.run(s(92));
+    assert.equal(critic.holder(), 'critic');
+    const previous = w.server.listeners[0];
+    const record = w.server.docs[previous.path];
+    w.pause();
+    critic.at(0, true);
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {}, disk: {} });
+    rec.at(0, false);
+    await w.run(s(1));
+    assert.equal(rec.holder(), 'critic');
+    rec.dies();
+    w.nextLesson('lesson-2');
+    critic.at(0, true);
+    assert.equal(critic.holder(), 'recorder', 'no seat from disk');
+    previous.cb({ exists: true, data: () => record });
+    assert.equal(critic.holder(), 'recorder', 'no late snapshot from the old lesson');
+    await w.run(s(89));
+    assert.equal(critic.holder(), 'recorder');
+    assert.equal(w.server.paths().length, 2);
+    assert.equal(w.server.docs[previous.path].seats[0].role, 'critic');
+    rec.at(0, true);
+    await w.run(s(120));
+    assert.equal(critic.holder(), 'recorder');
+    assert.equal(rec.holder(), 'recorder');
 });
 
 test('9c. a phone left open between two lessons gives the Recorder the 90 s again too', async () => {

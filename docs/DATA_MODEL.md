@@ -596,9 +596,10 @@ The transactional 30 s team-undo window.
 
 ### teamSeats
 
-- **Path**: `teamSeats/{teamId}__{scenarioId}` — `MARSVET_RecorderSeat.docId`
-  (`ar-app/js/recorder-seat.js`), one per team and scenario, from 7 Dec 2026 (seam
-  `RECORDER-SEAT`). Only a device with a team id takes part, and a device whose
+- **Path**: `teamSeats/{teamId}__{scenarioId}__{sessionId}` — `MARSVET_RecorderSeat.docId`
+  (`ar-app/js/recorder-seat.js`), one per team and scenario in a lesson (seam
+  `RECORDER-SEAT`). Without a lesson link the path ends at `{scenarioId}`.
+  Only a device with a team id takes part, and a device whose
   student is not in the research only reads it (`watchOnly`, seam
   `RECORDER-NOT-IN-RESEARCH`): no check-in, beat or seat.
 - **Fields**: `teamId`, `scenarioId`, `firstAt` (the scenario's first check-in),

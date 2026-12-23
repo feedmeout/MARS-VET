@@ -314,10 +314,9 @@ Key behaviours, all in `ar-app/hub.html`:
   Lock before it is a pause, which Unlock ends; after it Unlock opens nothing,
   and a pause that nobody ended hands the reports in then, as End does.
   `AppState.lessonTimeIsUp(session)` answers for both teacher pages: the hub's
-  Session tab and the live dashboard's badge then say "Time is up" in place of
-  "Locked", the dashboard's Unlock goes, and the attention queue raises no
-  "Unlock now" card. Until 23 Dec 2026 both pages offered Unlock for as long as the
-  session stayed locked, and told the teacher that students could send again.
+  Session tab and the live dashboard's badge then say "Time is up", even when
+  the automatic lock is unconfirmed. Both pages keep the session for End and
+  the attention queue stops asking for action on teams.
 - **Recovery and live-follow.** `loadActiveSession()` reads the
   localStorage record (shape-checked; foreign-teacher records dropped), then
   queries `classSessions` for the teacher's newest active/locked doc —
@@ -622,7 +621,11 @@ sandbox Reset) section. Every control carries an
   `deleteFromFirebase`); role claims live in `roleRotationHistory`
   (`stripMemberFromTeamCloud`, `deleteFromFirebase`).
 - **Logged-in students → team assignment** (`MCStudentRoster`) lists
-  students through the shared `MCStudentQuery` chokepoint (below). Assigning
+  students through the shared `MCStudentQuery` chokepoint (below). A teacher can
+  paste a column of sign-in email addresses in the search box. This filters
+  the rows already visible to the teacher by exact email, ignoring case and
+  duplicate lines. It saves no list and selects nobody. **Select all waiting**
+  still skips students already placed. Assigning
   writes the student's **email into the team's `roster` array**
   (`TeamManager.addToRoster`, team-manager.js). That roster entry is what the
   student app's auto-placement reads — the student lands in the team on their
@@ -862,6 +865,10 @@ ended and a demo that starts again set `window.hubLeaving` first.
     scenes of a story are the Scene Builder's alone, so the editor's save takes
     them from the stored copy too (`takeScenes`): the story may have stood open
     in the editor while one was made or deleted.
+    Save compares the story as opened with the one it reads in the transaction.
+    If the words changed, **Keep mine** replaces that version and **Load the new
+    one** opens it on the same tab. Cancel leaves both alone. A later change
+    asks again. A new scene or save stamp alone needs no question.
     "Back to the original" (`resetScenarioChanges`) shows
     while the copy says something the delivered story does not
     (`readyStoryChanged`), and never on a story of the teacher's own. It takes

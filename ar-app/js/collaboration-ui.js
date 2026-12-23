@@ -687,6 +687,8 @@ class CollaborationUI {
         // own words beside a mismatch, and beside a mismatch or an empty
         // blank one answer that matches, in English.
         const blanks = (counted && extra && Array.isArray(extra.blanks)) ? extra.blanks : [];
+        const reportText = text => el && /[A-Za-z]/.test(text) && !/[Ͱ-Ͽἀ-῿]/.test(text)
+            ? `<span lang="en">${esc(text)}</span>` : esc(text);
         const blankRow = (b) => {
             const status = b && b.status === 'correct' ? 'right' : b && b.status === 'wrong' ? 'wrong' : 'empty';
             const mark = status === 'right' ? '✓' : status === 'wrong' ? '✗' : '–';
@@ -699,11 +701,11 @@ class CollaborationUI {
             const shown = value.length > 60 ? value.slice(0, 57) + '…' : value;
             const answer = status === 'right' ? '' : String((b && b.expected) || '').trim();
             return `<li class="blank-${status}"><span class="blank-mark" aria-hidden="true">${mark}</span>`
-                + `<span class="blank-text"><span class="blank-label">${esc((b && b.label) || '')}</span>`
+                + `<span class="blank-text"><span class="blank-label">${reportText((b && b.label) || '')}</span>`
                 + `<span class="blank-verdict">`
-                + (status === 'wrong' && shown ? `<span class="blank-value">“${esc(shown)}”</span>` : '')
+                + (status === 'wrong' && shown ? `<span class="blank-value">“${reportText(shown)}”</span>` : '')
                 + `<span class="blank-status">${esc(words)}</span></span>`
-                + (answer ? `<span class="blank-expected">${esc(t('result.blank-expected', 'A matching answer: “{answer}”', 'Μια απάντηση που ταιριάζει: «{answer}»').replace('{answer}', () => answer))}</span>` : '')
+                + (answer ? `<span class="blank-expected">${esc(t('result.blank-expected', 'A matching answer: “{answer}”', 'Μια απάντηση που ταιριάζει: «{answer}»')).replace('{answer}', () => reportText(answer))}</span>` : '')
                 + `</span></li>`;
         };
         const blanksHTML = blanks.length

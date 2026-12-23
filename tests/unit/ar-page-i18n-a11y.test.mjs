@@ -193,8 +193,10 @@ test('the spoken Greek label matches the visible Greek label', () => {
     const visible = I18N.slice(I18N.indexOf("'ar.nav.writingTask'"), I18N.indexOf("'ar.nav.writingTask'") + 200);
     assert.match(visible, /Εργασία γραφής/);
     const spoken = I18N.slice(I18N.indexOf("'a11y.writingTask'"), I18N.indexOf("'a11y.writingTask'") + 200);
-    assert.match(spoken, /εργασίας γραφής/,
-        'the spoken label must reuse the visible label\'s vocabulary');
+    assert.match(spoken, /Εργασία γραφής/, 'voice control needs the words as displayed');
+    const back = I18N.split("'writing.backToLocation.aria'")[1].split('}')[0];
+    assert.match(back, /Πίσω στον σταθμό/);
+    assert.match(back, /Back to station/i);
 });
 
 test('the declarative applier is the single source of truth', () => {

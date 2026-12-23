@@ -181,6 +181,46 @@ test('the story form, the Scene Builder and the scenario editor leave one anothe
     expect(await stored()).toMatchObject({ description: { en: 'Another word' }, locations: [{ content: { hotspots: [{ label: { en: 'Lit burner' } }] } }] });
 });
 
+test('a story published again while the editor is open needs a choice before saving', async ({ page }) => {
+    await contentLibrary(page);
+    await page.click('[data-cl-tab="content-editor"]');
+    await page.fill('#story-title', 'The last visitor');
+    const dialog = page.getByRole('dialog');
+    const tab = n => page.click(`.wizard-step[data-step="${n}"]`);
+    const publish = () => page.click('[data-on-click="publishStory()"]');
+    const save = () => page.click('[data-on-click="saveScenarioChanges()"]');
+    const later = () => dialog.getByRole('button', { name: 'Later' }).click();
+    await tab(3);
+    await page.locator('.scene-card .scene-location').first().fill('Entrance');
+    await tab(5);
+    await page.fill('#scaffold-high', 'The visitor arrived at ___.');
+    await tab(6);
+    await page.click('[data-on-click="saveStoryDraft()"]');
+    await dialog.locator('[data-act="ok"]').click();
+    await publish();
+    await later();
+    await page.click('#btn-edit-story');
+    const list = page.locator('#edit-scenario-select');
+    await list.selectOption({ label: await list.locator('option', { hasText: 'The last visitor' }).textContent() });
+    await page.fill('#edit-name-en', 'Mine');
+    await page.click('#btn-create-story');
+    await page.click('#story-draft-list button');
+    await page.fill('#story-title', 'A later visitor');
+    await tab(6);
+    await publish();
+    await dialog.locator('[data-act="ok"]').click();
+    await later();
+    await page.click('#btn-edit-story');
+    await save();
+    await expect(dialog).toContainText('A later visitor');
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#edit-name-en')).toHaveValue('Mine');
+    await save();
+    await dialog.getByRole('button', { name: 'Load the new one' }).click();
+    await expect(page.locator('#edit-name-en')).toHaveValue('A later visitor');
+});
+
 test('the path and the animation block speak Greek, also when the language changes on the way', async ({ page }) => {
     await contentLibrary(page);
     await newSubject(page);

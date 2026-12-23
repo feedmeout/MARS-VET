@@ -220,7 +220,9 @@ test('the words: chips that keep the tap handler; one meaning open; the doorway 
     assert.equal((words.match(/<button type="button" class="vocab-item bv3-chip" data-vocab-idx="\d"/g) || []).length, 2);
     assert.equal((words.match(/data-on-click="window\.app\.trackVocabTapAt\(this\)"/g) || []).length, 2);
     assert.match(words, /data-vocab-idx="1"[^>]*aria-expanded="true"/);
-    assert.match(words, /<div id="bv3-word-def" class="bv3-def" aria-live="polite"><p class="bv3-def-term">hunting<\/p><p class="bv3-def-text">Αστάθεια<\/p><\/div>/);
+    assert.match(words, /<div id="bv3-word-def" class="bv3-def" aria-live="polite"><p class="bv3-def-term" lang="en">hunting<\/p><p class="bv3-def-text" lang="el">Αστάθεια<\/p><\/div>/);
+    const fallback = V.html.words({ lang: 'el', items: [{ term: 'job', def: 'A piece of work' }], open: 0 });
+    assert.match(fallback, /class="bv3-def-text" lang="en">A piece of work/);
     assert.match(words, /Λέξεις/);
     const door = V.html.doorway({ lang: 'en', image: 'images/scenes/x.svg', again: true });
     assert.equal((door.match(/<button/g) || []).length, 1);

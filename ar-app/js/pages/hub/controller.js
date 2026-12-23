@@ -7069,9 +7069,12 @@
                         ${noTeamsNotice}
                         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
                             <span style="font-size:0.78rem;color:#5B6470;">${this._esc(summary)}</span>
-                            <input type="text" placeholder="${this._esc(hubT('hub.roster.search', 'Search name or email'))}" value="${this._esc(this._filter)}"
+                            <textarea rows="1" autocomplete="off" spellcheck="false" placeholder="${this._esc(hubT('hub.roster.search', 'Search name or email'))}"
+                                aria-label="${this._esc(hubT('hub.roster.search', 'Search name or email'))}" aria-describedby="mcsr-search-help"
                                 data-on-input="MCStudentRoster.filter(this.value)"
-                                style="margin-left:auto;flex:0 1 200px;min-width:0;padding:5px 8px;border:1px solid #D0D7DE;border-radius:6px;font-size:0.78rem;" />
+                                style="margin-left:auto;flex:0 1 220px;min-width:0;padding:5px 8px;border:1px solid #D0D7DE;border-radius:6px;font:inherit;font-size:0.82rem;resize:vertical;">${this._esc(this._filter)}</textarea>
+                            <span id="mcsr-search-help" style="font-size:0.8rem;color:#5B6470;">${this._esc(hubT('hub.roster.column', 'You can paste one sign-in email per line. Check the matches before you select anyone.'))}</span>
+                            <span id="mcsr-matches" role="status" aria-atomic="true"></span>
                         </div>
                         ${tools}
                         <div class="mcsr-list">
@@ -7143,7 +7146,7 @@
                 // about half the row (CSS above), so a row is about 60 px;
                 // the name and e-mail keep the other half.
                 return `
-                    <div class="mcsr-row" data-search="${search}" style="display:flex;align-items:center;gap:10px;padding:8px 4px;border-top:1px solid #EEF1F4;">
+                    <div class="mcsr-row" data-search="${search}" data-account="${this._esc(s.email)}" style="display:flex;align-items:center;gap:10px;padding:8px 4px;border-top:1px solid #EEF1F4;">
                         ${tick}
                         <div style="min-width:0;flex:1;">
                             <div style="font-size:0.85rem;color:#1E2936;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</div>
@@ -7155,16 +7158,31 @@
             },
 
             filter(q) {
-                this._filter = q || '';
-                const needle = this._filter.trim().toLowerCase();
+                const needle = (q || '').trim().toLowerCase();
+                // A column filters the list already on screen. Only whole addresses match.
+                const column = needle && /[\r\n]/.test(q) ? needle.split(/[\r\n]+/).map(s => s.trim()).filter(Boolean) : null;
+                const invalid = column && column.some(s => !/^[^\s@,;]+@[^\s@,;]+$/.test(s));
+                const emails = column && new Set(invalid ? [] : column);
+                this._filter = invalid ? '' : (q || '');
+                let found = 0;
                 const rows = document.querySelectorAll('#' + this._containerId + ' .mcsr-row');
                 // A class, not style.display: the rows are display:flex
                 // inline, and putting display back to '' for a match dropped
                 // that, so every matching row stacked tick, name and menu.
                 rows.forEach(r => {
+                    if (emails) {
+                        const match = emails.has(r.dataset.account);
+                        r.classList.toggle('mcsr-off', !match);
+                        if (match) found++;
+                        return;
+                    }
                     const hay = r.getAttribute('data-search') || '';
                     r.classList.toggle('mcsr-off', !!needle && hay.indexOf(needle) === -1);
                 });
+                const status = document.getElementById('mcsr-matches');
+                if (status) status.textContent = invalid ? hubT('hub.roster.emailsOnly', 'Paste only email addresses, one per line.')
+                    : emails ? hubT('hub.roster.matches', 'Found {n} of {total} email addresses in this list.')
+                        .replace('{n}', found).replace('{total}', emails.size) : '';
                 // A group opens while a search finds someone in it: the new
                 // sign-ins (a search can tick them, selectAllShown, and the
                 // ticks must be in sight) and the other classes (a student
@@ -7428,7 +7446,7 @@
                 // it, a label that never wrapped squeezed the name column to
                 // 0 px on a phone (one letter per line).
                 return `
-                    <div class="mcsr-row" data-search="${search}" style="display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-top:1px solid #EEF1F4;">
+                    <div class="mcsr-row" data-search="${search}" data-account="${this._esc(s.email)}" style="display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-top:1px solid #EEF1F4;">
                         <span style="flex:none;width:22px;"></span>
                         <div style="min-width:0;flex:1;">
                             <div style="font-size:0.85rem;color:#1E2936;font-weight:600;overflow-wrap:anywhere;">${name}</div>
@@ -8476,11 +8494,11 @@
 
             const startTime = new Date(currentSession.startTime);
             const elapsed = Math.floor((Date.now() - startTime.getTime()) / 1000 / 60);
-            const stateColor = currentSession.state === SESSION_STATES.LOCKED ? '#C22D23' : '#1F7A4D';
-            const timeIsUp = currentSession.state === SESSION_STATES.LOCKED && AppState.lessonTimeIsUp(currentSession);
+            const timeIsUp = AppState.lessonTimeIsUp(currentSession);
+            const stateColor = timeIsUp || currentSession.state === SESSION_STATES.LOCKED ? '#C22D23' : '#1F7A4D';
             const stateText = timeIsUp ? hubT('hub.mc.session.timeUp', 'TIME IS UP')
                 : currentSession.state === SESSION_STATES.LOCKED ? hubT('hub.mc.session.locked', 'LOCKED') : hubT('hub.mc.session.active', 'ACTIVE');
-            const stateIcon = currentSession.state === SESSION_STATES.LOCKED
+            const stateIcon = timeIsUp || currentSession.state === SESSION_STATES.LOCKED
                 ? '<span class="micon micon-lock" aria-hidden="true"></span>'
                 : '<span class="micon micon-lock-open" aria-hidden="true"></span>';
 
@@ -8491,7 +8509,7 @@
             // would print "μ.μ." in the English hub).
             const hhmm = (d) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
             let clockLine = timeIsUp
-                ? hubT('hub.mc.session.timeUpLine', 'The reports the teams were writing in the app were sent as they stood. Press End Session to close the session or to start another one.')
+                ? hubT('hub.mc.session.timeUpLine', 'The app sends open reports as they stand when time runs out. Press End Session to close the session or to start another one.')
                 : hubT('hub.mc.session.running', 'Running {n} min').replace('{n}', Math.max(0, elapsed));
             if (currentSession.autoLockAfterMinutes && currentSession.state === SESSION_STATES.ACTIVE) {
                 const lockAt = new Date(startTime.getTime() + currentSession.autoLockAfterMinutes * 60000);
@@ -8515,8 +8533,8 @@
                 </div>
             `;
 
-            if (currentSession.state !== _mcLastAnnouncedState) {
-                _mcLastAnnouncedState = currentSession.state;
+            if (stateText !== _mcLastAnnouncedState) {
+                _mcLastAnnouncedState = stateText;
                 const live = document.getElementById('mc-session-state-live');
                 if (live) live.textContent = `${mcShownClassName(currentSession.className)} — ${stateText}`;
             }
@@ -12777,7 +12795,6 @@
             if (session.durationMs) {
                 sessionAutoLockTimer = setTimeout(() => {
                     lockClassSession({ silent: true });
-                    mcShowSessionMessage(hubT('hub.mc.session.timeUpMsg', 'Session time is up — students are locked out.'), 'info');
                 }, session.durationMs);
             }
 
@@ -13065,11 +13082,7 @@
                   cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true }
             )) return;
 
-            // The server decides whether students are actually locked
-            // out, so ask it BEFORE changing local state. Setting
-            // `currentSession.state = LOCKED` first and keeping it when the
-            // write failed would show "Locked" over a doc that is still
-            // ACTIVE and a class that can still submit.
+            // Only a confirmed pause stops submissions before the deadline.
             const lockedAt = new Date().toISOString();
             const ok = await _sessionWrite(() =>
                 db.collection('classSessions').doc(currentSession.sessionId).update({
@@ -13083,7 +13096,10 @@
                 }));
 
             if (!ok) {
-                mcShowSessionMessage(hubT('hub.mc.session.lockFailed',
+                mcUpdateSessionUI();
+                mcShowSessionMessage(AppState.lessonTimeIsUp(currentSession)
+                    ? hubT('hub.mc.session.autoLockFailed', 'Session time is up. Students’ phones stop accepting reports at the deadline. The lock was not confirmed. Check your connection and press End Session.')
+                    : hubT('hub.mc.session.lockFailed',
                     'The session was NOT locked — students can still submit. Check your connection and try again.'), 'error');
                 return;
             }
@@ -13159,7 +13175,9 @@
                 }));
 
             if (!ok) {
-                mcShowSessionMessage(hubT('hub.mc.session.endFailed',
+                mcShowSessionMessage(AppState.lessonTimeIsUp(currentSession)
+                    ? hubT('hub.mc.session.endLate', 'Time is up. We could not confirm that the session closed. Check your connection and press End Session again.')
+                    : hubT('hub.mc.session.endFailed',
                     'The session was NOT ended — students can still join and submit. Check your connection and press End again.'), 'error');
                 return;
             }
@@ -14016,6 +14034,8 @@
         // ==========================================
 
         let currentEditScenario = null;
+        let openedStory = null;
+        let savingStory = null;
         let editedContent = {};
         let currentWritingLocationIndex = 0;
         let displayedWritingTask;
@@ -14282,13 +14302,15 @@
         window.pickScenarioForEdit = pickScenarioForEdit;
 
         // Load scenario into editor
-        async function loadScenarioForEdit() {
+        async function loadScenarioForEdit(version) {
             const select = document.getElementById('edit-scenario-select');
             const panels = document.getElementById('editor-panels');
             const instructions = document.getElementById('editor-instructions');
             editChanged = false;
+            openedStory = null;
 
             if (!select || !select.value) {
+                currentEditScenario = null;
                 if (panels) panels.style.display = 'none';
                 if (instructions) instructions.style.display = 'block';
                 return;
@@ -14305,10 +14327,13 @@
             editVersion = '';
             if (db && editDocId) {
                 try {
-                    const customDoc = await db.collection('customScenarios').doc(editDocId).get();
+                    const customDoc = version || await db.collection('customScenarios').doc(editDocId).get();
+                    if (currentEditScenario !== originalScenario) return;
                     const copy = customDoc.exists ? customDoc.data() : null;
+                    const ready = hubReadyStories.get(originalScenario.id);
+                    openedStory = copy || ready || null;
                     // Merge custom fields with original
-                    if (copy) currentEditScenario = { ...originalScenario, ...copy };
+                    if (openedStory) currentEditScenario = JSON.parse(JSON.stringify(copy ? { ...originalScenario, ...copy } : ready));
                     editVersion = copy && (!hubReadyStories.has(originalScenario.id) || readyStoryChanged(copy)) ? 'custom' : 'original';
                 } catch (error) {
                     // On the ready words a save would replace the teacher's own.
@@ -15193,6 +15218,65 @@
             renderVocabEditList();
         }
 
+        // Reserve exact matches before pairing edits by line. An insertion
+        // or a move must not borrow the next hint's Greek.
+        let editHints = [];
+        function collectEditHints() {
+            const lines = (document.getElementById('edit-scaffold-low')?.value || '').split('\n').filter(line => line.trim());
+            const previous = editHints.slice();
+            const english = h => typeof h === 'string' ? h : h?.en;
+            const take = index => {
+                const hint = previous[index];
+                previous[index] = null;
+                return hint;
+            };
+            const matches = lines.map((en, i) => english(previous[i]) === en ? take(i) : null);
+            lines.forEach((en, i) => {
+                if (matches[i]) return;
+                const index = previous.findIndex(h => english(h) === en);
+                if (index >= 0) matches[i] = take(index);
+            });
+            return lines.map((en, i) => {
+                if (matches[i]) return matches[i];
+                const old = lines.length === previous.length && previous[i];
+                return old?.el ? { ...old, en, elStale: true } : { en, el: '' };
+            });
+        }
+
+        function renderHintTranslations() {
+            const box = document.getElementById('edit-hints-el');
+            const hints = collectEditHints();
+            box.hidden = !hints.length;
+            box.innerHTML = '';
+            const title = document.createElement('summary');
+            title.dataset.i18n = 'hub.ee.el';
+            title.textContent = hubT('hub.ee.el', 'Greek');
+            box.appendChild(title);
+            hints.forEach((hint, i) => {
+                const row = document.createElement('label');
+                const line = document.createElement('span');
+                line.lang = 'en';
+                line.textContent = typeof hint === 'string' ? hint : hint.en;
+                const badge = document.createElement('small');
+                badge.dataset.i18n = 'hub.ee.elStale';
+                badge.textContent = hubT('hub.ee.elStale', 'still the old text');
+                badge.hidden = !hint.elStale;
+                if (!badge.hidden) box.open = true;
+                const greek = document.createElement('textarea');
+                greek.lang = 'el';
+                greek.value = hint.el || '';
+                greek.oninput = () => {
+                    const text = { ...(typeof hint === 'string' ? { en: hint } : hint), el: greek.value };
+                    if (text.el !== (hint.el || '')) delete text.elStale;
+                    badge.hidden = !text.elStale;
+                    hints[i] = text;
+                    editHints = hints;
+                };
+                [line, badge, greek].forEach(part => row.appendChild(part));
+                box.appendChild(row);
+            });
+        }
+
         function renderEditWritingTask() {
             const loc = currentEditScenario.locations?.[currentWritingLocationIndex];
             const writingTask = editedContent[currentWritingLocationIndex] || loc?.writingTask || currentEditScenario.writingTask || {};
@@ -15219,13 +15303,16 @@
             trackEditTranslation(instructionsEl, loc?.writingTask, 'instruction');
 
             const scaffolding = writingTask.scaffolding || {};
+            editHints = scaffolding.low?.hints || [];
+            if (scaffoldLowEl) {
+                scaffoldLowEl.value = editHints.map(h => typeof h === 'string' ? h : h.en || '').join('\n');
+                scaffoldLowEl.oninput = renderHintTranslations;
+                document.getElementById('edit-hints-el').open = false;
+                renderHintTranslations();
+            }
             if (scaffoldHighEl) scaffoldHighEl.value = scaffolding.high?.template || '';
-            if (scaffoldLowEl) scaffoldLowEl.value = (scaffolding.low?.hints || []).map(h => typeof h === 'string' ? h : h.en || '').join('\n');
             displayedWritingTask = JSON.stringify(collectEditWritingTask());
-            // The block editor only re-parses when the teacher ENTERS
-            // blocks mode. A teacher already in that mode who opens another
-            // scenario would keep the previous scenario's rows on screen, and
-            // the next edit serialises them back over the new scenario's template.
+            // An open block editor needs the new station's rows too.
             try {
                 if (scaffoldHighEl && window.TemplateBlockEditor && TemplateBlockEditor.resync) {
                     TemplateBlockEditor.resync(scaffoldHighEl);
@@ -15248,7 +15335,7 @@
                         hints: []
                     },
                     low: {
-                        hints: (document.getElementById('edit-scaffold-low')?.value || '').split('\n').filter(line => line.trim())
+                        hints: collectEditHints()
                     }
                 }
             };
@@ -15317,6 +15404,8 @@
                 return;
             }
 
+            const editing = currentEditScenario;
+            if (savingStory === editing) return;
             const stations = currentEditScenario.locations || [];
             const unseenAt = stations.findIndex(loc => unseenMedia(loc?.arObjects));
             if (unseenAt !== -1) {
@@ -15326,6 +15415,7 @@
                 return;
             }
 
+            savingStory = editing;
             clearTimeout(editStatusTimer);
             document.getElementById('save-status').innerHTML = '<span style="color: var(--primary-text);"><span class="micon micon-save" aria-hidden="true"></span> ' + hubT('hub.ee.st.saving', 'Saving…') + '</span>';
 
@@ -15375,11 +15465,8 @@
                     }
                     const low = wt.scaffolding.low = { ...(wt.scaffolding.low || {}) };
                     delete low.template;
-                    const previous = (low.hints || []).slice();
-                    low.hints = writingTask.scaffolding.low.hints.map(en => {
-                        const match = previous.findIndex(h => (typeof h === 'string' ? h : h.en) === en);
-                        return match === -1 ? { en, el: '' } : previous.splice(match, 1)[0];
-                    });
+                    low.hints = writingTask.scaffolding.low.hints;
+                    if (Number(index) === currentWritingLocationIndex) editHints = low.hints;
                 }
 
                 // Vocabulary edits land in memory through updateVocabItem's
@@ -15411,25 +15498,61 @@
                 const saveDocId = customScenarioDocId(currentEditScenario.id);
                 if (!ownerUid || !saveDocId) { throw new Error(hubT('hub.ee.err.signIn', 'You must be signed in to save a scenario.')); }
                 editChanged = false;   // what is typed from here on is not in the copy being saved
-                const story = currentEditScenario;   // another one may be opened meanwhile
+                const draft = JSON.parse(JSON.stringify(editing));
                 const doc = db.collection('customScenarios').doc(saveDocId);
-                const stored = await hubWithTimeout(doc.get(), HUB_SAVE_TIMEOUT_MS);
-                takeScenes(story, stored.exists ? stored.data() : null);
-                await hubWithTimeout(doc.set({
-                    ...story,
-                    ownerUid,
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    updatedBy: ownerUid
-                }), HUB_SAVE_TIMEOUT_MS);
-
-                hubListStory(story);
-
+                let expected = openedStory;
+                while (true) {
+                    // A retry checks the very version the teacher agreed to replace.
+                    const result = await hubWithTimeout(db.runTransaction(async tx => {
+                        const snap = await tx.get(doc);
+                        const stored = snap.exists ? snap.data() : null;
+                        const latest = stored || hubReadyStories.get(draft.id) || null;
+                        if (latest && expected ? storyDiffers(latest, expected) : latest !== expected) {
+                            return { snap, latest };
+                        }
+                        const story = takeScenes(JSON.parse(JSON.stringify(draft)), stored);
+                        tx.set(doc, { ...story, ownerUid, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedBy: ownerUid });
+                        return { story };
+                    }), HUB_SAVE_TIMEOUT_MS);
+                    if (result.story) {
+                        hubListStory(result.story);
+                        if (editing !== currentEditScenario) return;
+                        openedStory = result.story;
+                        break;
+                    }
+                    if (editing !== currentEditScenario) return;
+                    const typed = editChanged;
+                    editChanged = true;
+                    const choice = await mvConfirm(hubT('hub.ee.which',
+                        'Keep your changes and replace the saved version of “{title}”, or load that version and lose your unsaved changes? Your scenes stay either way.')
+                        .replace('{title}', () => getText((result.latest || draft).name)), {
+                        title: hubT('hub.ee.changed', 'The story has changed since you opened it'),
+                        okText: hubT('hub.ee.keepMine', 'Keep mine'),
+                        otherText: hubT('hub.ee.loadNew', 'Load the new one'),
+                        danger: true
+                    });
+                    if (editing !== currentEditScenario) return;
+                    if (choice === false) return showEditVersion();
+                    if (choice === null) {
+                        const tab = currentEditTab;
+                        if (result.latest) hubListStory(result.latest);
+                        else document.getElementById('edit-scenario-select').value = '';
+                        await loadScenarioForEdit(result.snap);
+                        goToEditTab(tab);
+                        return;
+                    }
+                    editChanged = typed;
+                    expected = result.latest;
+                }
                 editVersion = 'custom';
                 showEditDone('hub.ee.st.saved', 'Saved! Your own classes will see your changes (the built-in stays unchanged for everyone else).', checkingOff.join(' '));
             } catch (error) {
+                if (editing !== currentEditScenario) return;
                 editChanged = true;
                 console.error('Save error:', error);
                 showEditFailed('hub.ee.st.saveFail', 'Error saving: ', error);
+            } finally {
+                if (savingStory === editing) savingStory = null;
             }
         }
 

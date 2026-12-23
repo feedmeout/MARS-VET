@@ -43,7 +43,7 @@ export function loadCards(...modules) {
             querySelector(sel) {
                 if (sel === '.screen.active') return screen;
                 if (sel === 'button' && el.innerHTML.includes('<button')) return fields.button ||= el.appendChild(element('button'));
-                if (!['.mv-dialog-input', '.mv-dialog-note', '[data-act="ok"]', '[data-act="cancel"]'].includes(sel)) return null;
+                if (!['.mv-dialog-input', '.mv-dialog-note', '[data-act="ok"]', '[data-act="cancel"]', '[data-act="other"]'].includes(sel)) return null;
                 if (!el.innerHTML.includes(sel.replace(/^[.[]|\]$/g, ''))) return null;
                 if (!fields[sel]) fields[sel] = el.appendChild(element(sel.startsWith('[') ? 'button' : 'input'));
                 return fields[sel];

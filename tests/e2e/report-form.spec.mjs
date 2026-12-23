@@ -181,6 +181,118 @@ test.describe('on a phone', () => {
     });
 });
 
+test('station words and their translations have separate languages', async ({ page }) => {
+    await openWriting(page);
+    await page.locator('#writing-screen .back-btn').click();
+    const word = page.locator('#ar-screen .vocab-word').first();
+    await word.press('Enter');
+    await expect(page.locator('.vocab-popover .translation')).toHaveAttribute('lang', 'el');
+    await page.keyboard.press('Escape');
+    await page.locator('#language-toggle-btn [data-lang="el"]').click();
+    const chip = page.locator('#ar-screen .bv3-chip').first();
+    await chip.press('Enter');
+    await expect(chip).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.bv3-def-term')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.bv3-def-text')).toHaveAttribute('lang', 'el');
+});
+
+test('Greek instructions and verdicts surround English report text', async ({ page }) => {
+    await openWriting(page, 'recorder', 'el');
+    const language = locator => locator.evaluate(el => el.closest('[lang]').lang);
+    const group = page.getByRole('group', { name: /Συμπλήρωσε το πρότυπο/ });
+    expect(await language(group)).toBe('el');
+    const field = group.locator('input.template-field').nth(2);
+    expect(await language(field)).toBe('en');
+    await field.fill('four');
+    await page.click('#submit-btn');
+    await page.click('[data-ms-submit]');
+    await expect(page.locator('.blank-label').first()).toBeVisible();
+    expect(await language(page.locator('.blank-label span').first())).toBe('en');
+    expect(await language(page.locator('.blank-status').first())).toBe('el');
+    await expect(page.locator('.blank-expected [lang="en"]').first()).toHaveText('teamwork-required');
+});
+
+test('at double text size a Greek review exposes the checklist and both actions', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openWriting(page, 'recorder', 'el');
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await page.locator('#structured-response input.template-field').nth(2).fill('4');
+    for (const viewport of [{ width: 320, height: 640 }, { width: 720, height: 320 }]) {
+        await page.setViewportSize(viewport);
+        await page.click('#submit-btn');
+        const review = page.locator('.ms-submit-review');
+        await expect(review).toBeVisible();
+        const layout = await review.evaluate(el => ({
+            hidden: el.scrollHeight - el.clientHeight,
+            checklist: el.querySelector('ul').clientHeight
+        }));
+        expect(layout.hidden).toBeLessThanOrEqual(1);
+        expect(layout.checklist).toBeGreaterThan(70);
+        for (const action of ['cancel', 'submit']) {
+            const button = review.locator('[data-ms-' + action + ']');
+            await button.scrollIntoViewIfNeeded();
+            await expect(button).toBeInViewport({ ratio: 0.99 });
+            await button.click({ trial: true });
+        }
+        await page.keyboard.press('Escape');
+    }
+});
+
+test('the review starts at the question and returns to Submit after either way back', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openWriting(page, 'recorder', 'el');
+    await page.locator('#structured-response input.template-field').nth(2).fill('4');
+    const submit = page.locator('#submit-btn');
+    const review = page.locator('.ms-submit-review');
+    for (const key of ['Escape', 'Enter']) {
+        await submit.press('Enter');
+        await expect(review.locator('h3')).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(review).toBeVisible();
+        await page.keyboard.press('Tab');
+        if (await review.locator('.ms-review-checklist').evaluate(el => el === document.activeElement)) {
+            await page.keyboard.press('Tab');
+        }
+        await expect(review.locator('[data-ms-cancel]')).toBeFocused();
+        await page.keyboard.press(key);
+        await expect(review).toHaveCount(0);
+        await expect(submit).toBeFocused();
+    }
+});
+
+test('Undo returns to the draft without a stale result or Continue', async ({ page }) => {
+    await openWriting(page);
+    const field = page.locator('#structured-response input.template-field').nth(2);
+    const submit = page.locator('#submit-btn');
+    await field.fill('4');
+    await submit.press('Enter');
+    await page.locator('[data-ms-submit]').press('Enter');
+    await expect(page.locator('#feedback-section')).toBeVisible();
+    await page.locator('[data-ms-undo]').press('Enter');
+    await expect(field).toBeEditable();
+    await expect(field).toHaveValue('4');
+    await expect(page.locator('#feedback-section')).toBeHidden();
+    await expect(submit).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#scaffolding-section summary')).toBeFocused();
+});
+
+test('the result announces its headline without reading every answer or skipping Undo', async ({ page }) => {
+    await openWriting(page, 'recorder', 'el');
+    const status = page.locator('#writing-screen [role="status"]').filter({ hasText: 'Έλεγχος αναφοράς' });
+    await page.locator('#structured-response input.template-field').nth(2).fill('4');
+    await page.locator('#submit-btn').press('Enter');
+    await page.locator('[data-ms-submit]').press('Enter');
+    const headline = page.locator('.integration-headline');
+    await expect(headline).toBeVisible();
+    await expect(status).toHaveText(await headline.innerText());
+    await expect(page.locator('[data-ms-undo]')).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('[data-ms-undo]')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(status).toHaveCount(0);
+});
+
 test('empty blanks are asked about, the review names no role, and the result says what it measured', async ({ page }) => {
     await openWriting(page);
     const fields = page.locator('#structured-response input.template-field');

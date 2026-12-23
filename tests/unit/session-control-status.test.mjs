@@ -20,7 +20,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource, fn } from './source.mjs';
+import { readSource, hubSource, fn, loadFn, loadUmd } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -73,6 +73,26 @@ test('Lock does not claim students are locked out when they are not', () => {
         'the server must confirm before local state says LOCKED');
     assert.match(body, /if \(!ok\) \{[\s\S]{0,400}hub\.mc\.session\.lockFailed[\s\S]{0,400}return;/,
         'a failed lock must say so and stop');
+});
+
+test('a failed automatic lock and a failed End respect the lesson clock in the hub', async () => {
+    const { AppState } = loadUmd('ar-app/js/app-state.js');
+    const currentSession = { state: 'active', liveStartTimeMs: Date.now() - 60000, durationMs: 60000 };
+    const messages = [];
+    const scope = {
+        currentSession, AppState, _sessionWrite: async () => false, hubT: (key, fallback) => fallback,
+        mvConfirm: async () => true, mcShowSessionMessage: message => messages.push(message), mcUpdateSessionUI() {}
+    };
+    const lock = loadFn(HUB, 'lockClassSession', scope);
+    await lock({ silent: true });
+    assert.match(messages[0], /time is up.*phones.*stop/i);
+    assert.match(messages[0], /lock.*not confirmed/i);
+    await loadFn(HUB, 'endClassSession', scope)();
+    assert.doesNotMatch(messages[1], /can still/i);
+    assert.equal(currentSession.state, 'active');
+    currentSession.liveStartTimeMs = Date.now();
+    await lock();
+    assert.match(messages[2], /can still submit/i);
 });
 
 test('a failed Lock leaves the auto-lock timer armed', () => {

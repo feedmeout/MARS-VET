@@ -233,11 +233,11 @@
 
         pop.innerHTML = `
             <div class="term-row">
-                <span class="term">${term}</span>
+                <span class="term" lang="en">${term}</span>
                 <span class="ipa">${ipa}</span>
             </div>
-            <div class="translation">${trans}</div>
-            <div class="definition">${def}</div>
+            <div class="translation" lang="el">${trans}</div>
+            <div class="definition" lang="${lang === 'el' && entry.def?.el ? 'el' : 'en'}">${def}</div>
             <div class="controls">
                 ${('speechSynthesis' in window) ? `<span class="vocab-speak" role="group" aria-label="${lang === 'el' ? 'Προφορά' : 'Pronunciation'}">
                     <button class="play-btn" type="button" data-action="speak" aria-label="${lang === 'el' ? 'Εκφώνηση' : 'Speak'}">

@@ -477,7 +477,7 @@
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
         summary: 'From 7 December 2026 (owner\'s decision) the app hands the Recorder\'s seat on by itself. The ' +
             'Recorder\'s phone checks in every 30 seconds while the scenario is on its screen, at any station ' +
-            '(teamSeats, one record per team and scenario). When the Recorder has not checked in for 90 seconds by ' +
+            '(teamSeats, one record per team and scenario in a lesson). When the Recorder has not checked in for 90 seconds by ' +
             'the server\'s clock, or never checked in and the scenario opened 90 seconds before, a teammate at the ' +
             'station who follows the record (the last one to stand in, else the Critic, the Narrator, the Navigator) ' +
             'writes the report and sends the decisions for the rest of that station, and a Recorder whose phone ' +

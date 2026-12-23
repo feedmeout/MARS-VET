@@ -232,10 +232,11 @@ test('every restore goes through the one restorer', () => {
         /this\._restoreSubmitButtonAffordance\(\);/);
 });
 
-test('both handlers share one definition of "same location"', () => {
-    const body = code(APP);
-    const calls = body.match(/this\._pendingDocIsForCurrentLocation\(data\)/g) || [];
-    assert.equal(calls.length, 3, 'the finalize guard, the same-location draft guard and the undo strip\'s station (R12)');
+test('the strip, draft, result and finalization share one definition of "same location"', () => {
+    for (const name of ['_onPendingSubmissionAppeared', '_onPendingSubmissionRemoved',
+        '_retractTeamSubmission', '_onPendingSubmissionFinalized']) {
+        assert.match(code(method(APP, name)), /this\._pendingDocIsForCurrentLocation(?:\?\.)?\(data\)/, name);
+    }
     // And the predicate itself still compares both halves.
     const pred = method(APP, '_pendingDocIsForCurrentLocation');
     assert.match(pred, /data\.locationIndex === this\.currentLocationIndex/);

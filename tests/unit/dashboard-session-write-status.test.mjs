@@ -295,18 +295,24 @@ test('case 5: an offline Lock settles within the deadline instead of hanging', a
     assert.match(D.activityLog[D.activityLog.length - 1].message, /NOT locked/);
 });
 
-test('case 6: a rejected auto-lock leaves the session ACTIVE and says so', async () => {
-    // Same shape at the time-is-up path, which announced "students are
-    // locked out" over a doc that had not changed.
-    const { D, localStorage } = await started();
+test('a failed auto-lock leaves the record active but the students’ time is up', async () => {
+    const { D, win, ctx, localStorage } = await started();
+    vm.runInNewContext(read('ar-app/js/app-state.js'), { window: win, Date, Number });
+    D.classSession.liveStartTimeMs = Date.now() - D.classSession.durationMs;
     D.db = fakeDb('reject');
     await D._autoLockExpiredSession();
     assert.equal(D.classSession.state, 'active');
     assert.equal(mirror(localStorage).state, 'active');
     const last = D.activityLog[D.activityLog.length - 1];
     assert.equal(last.type, 'alert');
-    assert.match(last.message, /NOT locked/);
-    assert.ok(!feed(D).some((m) => /students are locked out/.test(m)));
+    assert.match(last.message, /lock.*not confirmed/i);
+    assert.match(last.message, /time is up.*phones.*stop/i);
+    assert.equal(ctx.document.getElementById('session-status-badge').textContent, 'Time is up');
+    assert.equal(ctx.document.getElementById('lock-session-btn').style.display, 'none');
+    assert.equal(ctx.document.getElementById('end-session-btn').style.display, 'inline-flex');
+    await D.endCurrentSession();
+    assert.match(feed(D).at(-1), /press End again/i);
+    assert.doesNotMatch(feed(D).join(' '), /can still|students are locked out/i);
 });
 
 test('case 7: the bounded helper exists and reports rather than assumes', () => {

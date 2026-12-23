@@ -116,7 +116,7 @@ body {
 
 /* Accessibility: visually hidden but exposed to assistive technology.
    Used for screen-reader-only transcripts, labels, and live regions. */
-.sr-only {
+.sr-only:not(:focus) {
     position: absolute !important;
     width: 1px !important;
     height: 1px !important;
@@ -4425,8 +4425,7 @@ h1,
     box-shadow: 0 1px 2px rgba(11, 16, 24, 0.04);
 }
 .consent-icon { display: none; }
-.consent-header::before {
-    content: "Research consent";
+.consent-caption {
     display: block;
     font-family: var(--font-condensed);
     font-size: 0.78rem;
@@ -5434,8 +5433,12 @@ h1,
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    max-height: calc(100vh - 48px);
-    max-height: calc(100dvh - 48px);
+    max-height: max(17rem, calc(100vh - 48px));
+    max-height: max(17rem, calc(100dvh - 48px));
+}
+/* A wrapped question and stacked actions need room at large text sizes. */
+@media (max-width: 552px) {
+    .ms-submit-review { max-height: none; }
 }
 
 .ms-submit-review > header {

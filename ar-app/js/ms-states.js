@@ -266,7 +266,7 @@
             modal.innerHTML = `
                 <header>
                     <span class="eyebrow">${escapeHtml(t('submit-review.eyebrow', 'Review before sending'))}</span>
-                    <h3 id="${titleId}">${escapeHtml(options.title || t('submit-review.title', "Submit your team's response?"))}</h3>
+                    <h3 id="${titleId}" tabindex="-1">${escapeHtml(options.title || t('submit-review.title', "Submit your team's response?"))}</h3>
                 </header>
                 <ul class="ms-review-checklist">${checklist}</ul>
                 ${meta ? `<div class="ms-review-meta">${meta}</div>` : ''}
@@ -292,10 +292,11 @@
                 document.removeEventListener('input', onEdit);
                 document.removeEventListener('keydown', onKeyDown);
                 takeOut(modal);
-                if (restoreFocus && previouslyFocused && typeof previouslyFocused.focus === 'function') {
-                    try { previouslyFocused.focus(); } catch (_) { /* noop */ }
-                }
                 resolve(result);
+                // Submit stays disabled until the caller finishes cancelling.
+                if (restoreFocus && result === 'cancel') requestAnimationFrame(() => {
+                    if (document.activeElement === document.body) previouslyFocused?.focus();
+                });
             };
 
             options.onOpen?.(() => close('cancel', false));
@@ -303,7 +304,10 @@
             modal.querySelector('[data-ms-cancel]').addEventListener('click', () => close('cancel'));
 
             requestAnimationFrame(() => {
-                modal.querySelector('[data-ms-submit]')?.focus();
+                if (!modal.isConnected) return;
+                const list = modal.querySelector('.ms-review-checklist');
+                if (list.scrollHeight > list.clientHeight) list.tabIndex = 0;
+                modal.querySelector('h3').focus();
                 modal.scrollIntoView({ block: 'nearest' });
             });
         });

@@ -86,7 +86,7 @@ test('the rule is scoped to the consent screen alone', () => {
 test('withdrawing consent clears the guard, so re-consent still works', () => {
     // app.js deliberately re-shows the screen. Without clearing the class it
     // would add .active to an element the head rule keeps display:none.
-    const at = APP.indexOf("document.getElementById('consent-screen').classList.add('active')");
+    const at = APP.indexOf("window.app.showScreen('consent-screen')");
     assert.notEqual(at, -1, 'the re-show path must still exist');
     const before = APP.slice(Math.max(0, at - 400), at);
     assert.match(before, /document\.documentElement\.classList\.remove\('consent-already-given'\)/,

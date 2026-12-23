@@ -59,6 +59,30 @@ test('on a phone a student row is about 60 px, with the team menu beside the nam
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+test('a pasted email column only filters existing accounts and Select all still takes waiting students only', async ({ page }) => {
+    await enterAsTeacher(page);
+    await openTeams(page, TOURISM);
+    const roster = page.locator('#mc-student-roster-container');
+    const search = roster.getByPlaceholder('Search name or email');
+    const rows = roster.locator('.mcsr-row:visible');
+    const ticks = roster.locator('.mcsr-tick:checked');
+    await search.fill(' StudentL@classroom.local\nstudentl@classroom.local\n\nstudentn@classroom.local\nstudentb@classroom.local\nl@classroom.local');
+    await expect(rows).toHaveCount(3);
+    await expect(roster.getByRole('status').filter({ hasText: '3 of 4' })).toBeVisible();
+    await expect(ticks).toHaveCount(0);
+    await roster.getByLabel('Select all waiting').check();
+    expect(await ticks.evaluateAll(els => els.map(e => e.dataset.email).sort()))
+        .toEqual(['studentl@classroom.local', 'studentn@classroom.local']);
+    await roster.getByLabel('Select all waiting').uncheck();
+    await search.fill('Paper Name Sample\nstudentn@classroom.local');
+    await expect(rows).toHaveCount(0);
+    await expect(roster.getByRole('status').filter({ hasText: 'only email addresses' })).toBeVisible();
+    expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]).includes('Paper Name Sample'))).toBe(false);
+    await search.fill('Student N');
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText('studentn@classroom.local');
+});
+
 test('team sizes read "Team of 4", "Team of 3", "Pair"', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await enterAsTeacher(page);

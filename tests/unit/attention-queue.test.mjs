@@ -298,7 +298,7 @@ test('after the lesson\'s time there is nothing to unlock, and the panel says so
     const timeUp = sessionFixture(now, { state: 'locked', ...cases['locked by the clock'] });
     const { api, win } = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify(timeUp) }, teams: [teamFixture()] });
     const text = draw(api);
-    assert.match(text(), /Time is up The reports the teams were writing in the app were sent as they stood\. End closes the session\. The session time is up/);
+    assert.match(text(), /Time is up The app sends open reports as they stand when time runs out\. End closes the session\. The session time is up/);
     assert.doesNotMatch(text(), /making progress|Unlock|Live/);
 
     // The card was on screen when the time ran out: the press writes nothing.
@@ -306,6 +306,14 @@ test('after the lesson\'s time there is nothing to unlock, and the panel says so
     win.unlockClassSession = () => { asked++; return true; };
     api._test.handleAction('unlock-now', {});
     assert.equal(asked, 0);
+});
+
+test('when the lock is not saved the panel still goes by the clock', () => {
+    const expired = sessionFixture(Date.now(), { startTime: new Date(Date.now() - 45 * MIN).toISOString() });
+    const { api } = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify(expired) }, teams: [teamFixture()] });
+    const text = draw(api);
+    assert.match(text(), /Time is up/);
+    assert.doesNotMatch(text(), /making progress|Unlock|Live/);
 });
 
 test('without a connection no team is judged, and a card can still be put away', () => {

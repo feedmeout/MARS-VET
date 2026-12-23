@@ -800,8 +800,12 @@ team's report and sends the team's answer at a decision. Until that day a
 teammate could take the seat with a link ("No Recorder in your team? …"); now the
 app hands it on by itself, and nothing on the screen asks the team to.
 
-- **The record.** One document per team and scenario,
-  `teamSeats/{team}__{scenarioId}`: `firstAt` (the scenario's first check-in),
+- **The record.** One document per team and scenario in a lesson,
+  `teamSeats/{team}__{scenarioId}__{sessionId}`. The station, report and AR view
+  read the same lesson ID from `marsvet-active-class-session`. Without a lesson
+  link the key ends at `{scenarioId}`. A pause keeps the record and a new lesson
+  starts one without changing the report or the old seat. Each document holds
+  `firstAt` (the scenario's first check-in),
   `beats.<role>` (each role's last check-in) and `seats.<station>` (the station's
   seat, once it has passed). The rules make every time the server's own.
 - **Check-ins.** Every device checks in when it opens a station page
@@ -1316,7 +1320,7 @@ only among the owning teacher's documents, never cross-teacher by class name.
 | Team shares | `teamShares/{team}_{scen}_loc{N}` doc | `_armTeamShareSync` from `renderCurrentLocation`, re-keyed per station | previous station's unsub |
 | Team draft mirror | `teamDrafts/{draftId}` doc | `_subscribeTeamDraft`; re-pointed by the team-channel heal | `_unsubscribeTeamDraft` |
 | Team decision | `teamDecisions/{team}__{scen}__{decision}` doc | `decision-system.js _subscribeTeamDecision`, per decision | `_unsubscribeTeamDecision` |
-| Recorder's seat | `teamSeats/{team}__{scen}` doc | `recorder-seat.js enter` with `listen`, from `app.js _enterSeat` (`showWritingTask`; the station page checks in without following) | `enter` without `listen`; `leave` (a new scenario, the scenario's screens left, page unload) |
+| Recorder's seat | `teamSeats/{team}__{scen}__{sessionId}` doc | `recorder-seat.js enter` with `listen`, from `app.js _enterSeat` (`showWritingTask`; the station page checks in without following) | `enter` without `listen`; `leave` (a new lesson or scenario, the scenario's screens left, page unload) |
 | Submit backstop | `classSessions/{adopted sessionId}` doc | `session-lock.js setupSessionListener`; re-pointed by `adoptSession` | replaced on re-subscribe |
 | Resume banner | `classSessions/{sessionId}` doc | `session-resume.js` init / `adoptSession` | Leave/Continue action; doc deleted |
 
@@ -1326,7 +1330,7 @@ Exactly one `onSnapshot` in the page itself — `teamShares/{...}`, re-keyed per
 station — plus the `classSessions/{linked sessionId}` watch inside
 `ar-app/js/ar-session-guard.js` and its localStorage clock poll, the
 `teamDecisions` follow inside `decision-system.js`, and the `teamSeats` follow
-inside `recorder-seat.js` (`enterSeat`, one record per scenario, from 7 Dec 2026). No
+inside `recorder-seat.js` (`enterSeat`, one record per scenario in a lesson). No
 roster, team or role listeners; the page reads the `marsvet-team` blob.
 
 ### Teacher hub (`ar-app/hub.html`)

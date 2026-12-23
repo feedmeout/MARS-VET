@@ -567,13 +567,11 @@ async function startNextLesson(hub, phones) {
     }
 }
 
-/** The team was last here a week ago: its record of who was there (teamSeats) says so. */
-async function aWeekLater(team, scen) {
-    const path = `teamSeats/${team.id}__${scen}`;
-    const record = await emu.readDoc(path);
-    const before = (t) => new Date(Date.parse(t) - 7 * 24 * 60 * 60 * 1000);
-    const beats = Object.fromEntries(Object.entries(record.beats).map(([role, t]) => [role, before(t)]));
-    await emu.setDoc(path, { ...record, firstAt: before(record.firstAt), beats });
+async function lessonSeat(page, team, scen) {
+    const id = await page.evaluate(() => JSON.parse(localStorage.getItem('marsvet-active-class-session')).sessionId);
+    const path = `teamSeats/${team.id}__${scen}__${id}`;
+    await expect.poll(() => emu.readDoc(path)).toBeTruthy();
+    return path;
 }
 
 /** The team's report for Station 1 reached the team draft, the events and Grading, once (or once a lesson: `times`). */
@@ -1327,16 +1325,21 @@ test('the second lesson on another tablet, and a third with the Recorder away: w
         await expect(fields(page).nth(5)).toHaveValue('worn and torn');
     };
     await writeDraft(recorder, { all: true });
+    const first = await lessonSeat(recorder, team, scen);
     await teacherEnds(hub);
     await reportHandedIn(hub, team);
     await recorder.context().close();
 
-    await aWeekLater(team, scen);
+    // The Navigator holds the seat at the end of the first lesson.
+    const week = Date.now() - 7 * 24 * 3600 * 1000;
+    await emu.setDoc(first, { teamId: team.id, scenarioId: scen, firstAt: new Date(week),
+        beats: { navigator: new Date(week) }, seats: { 0: { role: 'navigator', reason: 'absent', at: new Date(week + 120000) } }, newSeat: '0' });
     await navigator.reload();
     const tablet = await studentSignIn(await emulatorContext(browser, { viewport: { width: 820, height: 1180 } }), STUDENTS[0]);
     await expect(tablet.locator('#role-select')).toHaveValue('recorder', { timeout: 30_000 });
     await startNextLesson(hub, [navigator]);
     await openReport(navigator);
+    await expect(fields(navigator).first()).not.toBeEditable();
     await navigator.waitForTimeout(3_000);
     await expect(tablet.locator('#start-btn')).toBeEnabled({ timeout: 20_000 });
     await tablet.locator('#start-btn').click();
@@ -1352,10 +1355,12 @@ test('the second lesson on another tablet, and a third with the Recorder away: w
     await gradedWith(hub, team, ['answer 1', 'from the second lesson']);
 
     await tablet.context().close();
-    await aWeekLater(team, scen);
     await startNextLesson(hub, [navigator]);
-    // The 90 s the Recorder has to come, shortened on the phone; the record's
-    // silence, which the rules check, is a week.
+    // Shorten the wait on the phone and give this lesson 120 s of silence.
+    const third = await lessonSeat(navigator, team, scen);
+    const record = await emu.readDoc(third);
+    expect(record.seats).toBeUndefined();
+    await emu.setDoc(third, { ...record, firstAt: new Date(Date.now() - 120000) });
     await navigator.evaluate(() => { window.DecisionSystem = { RECORDER_QUIET_MS: 1_000 }; });
     await openReport(navigator);
     await expect(navigator.locator('#writing-seat-note')).toBeVisible({ timeout: 40_000 });

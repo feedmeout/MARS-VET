@@ -292,8 +292,10 @@
                                       el: 'Μια οπτική μπήκε στα «Κομμάτια της ιστορίας»' },
 
         // ── What the dashboard did (the feed and the toasts) ────────────
-        'dash.do.autoLockFailed':   { en: 'Session time is up but the session was NOT locked — students can still submit. Check your connection and press Lock.',
-                                      el: 'Ο χρόνος του μαθήματος τελείωσε, αλλά το μάθημα ΔΕΝ κλειδώθηκε — οι μαθητές μπορούν ακόμη να στέλνουν. Ελέγξτε τη σύνδεσή σας και πατήστε «Κλείδωμα».' },
+        'dash.do.autoLockFailed':   { en: 'Session time is up. Students’ phones stop accepting reports at the deadline. The lock was not confirmed. Check your connection and press End.',
+                                      el: 'Ο χρόνος τελείωσε. Μόλις λήξει ο χρόνος, οι μαθητές δεν μπορούν πια να στείλουν αναφορά από το κινητό τους. Το κλείδωμα δεν επιβεβαιώθηκε. Ελέγξτε τη σύνδεσή σας και πατήστε «Τέλος».' },
+        'dash.do.endLate':          { en: 'Time is up. We could not confirm that the session closed. Check your connection and press End again.',
+                                      el: 'Ο χρόνος τελείωσε. Δεν επιβεβαιώθηκε ότι έκλεισε το μάθημα. Ελέγξτε τη σύνδεσή σας και πατήστε ξανά «Τέλος».' },
         'dash.do.autoLocked':       { en: 'Session time is up — students are locked out.',
                                       el: 'Ο χρόνος του μαθήματος τελείωσε — οι μαθητές δεν μπορούν πια να στέλνουν.' },
         'dash.do.scaffoldNoTeamId': { en: 'Could not change scaffolding for {team} — no team id yet. It appears once the team\'s device has started a session.',

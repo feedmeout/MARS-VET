@@ -233,10 +233,9 @@
         return session.state === 'active' || session.state === 'locked';
     }
 
-    // Locked, and the lesson's time has run out: over for every student, and
-    // Unlock would open nothing (AppState.lessonTimeIsUp). It waits for End.
+    // The clock ends the lesson even when the automatic lock is not saved.
     function timeRanOut(session, now) {
-        return !!session && session.state === 'locked' && !!window.AppState &&
+        return !!session && !!window.AppState &&
             typeof window.AppState.lessonTimeIsUp === 'function' && window.AppState.lessonTimeIsUp(session, now);
     }
 
@@ -912,7 +911,7 @@
         // state, and whatever other classes' students are doing.
         state.sessionCurrent = isSessionCurrent(
             session, latestStudentSignalMs(session, teams), now);
-        if (!state.sessionCurrent) {
+        if (!state.sessionCurrent || timeRanOut(session, now)) {
             state.signals = [];
             return;
         }
@@ -1010,8 +1009,8 @@
         } else if (silence === 'over') {
             title = lang === 'el' ? 'Ο χρόνος τελείωσε' : 'Time is up';
             body = lang === 'el'
-                ? 'Οι αναφορές που έγραφαν οι ομάδες στην εφαρμογή στάλθηκαν όπως ήταν. Το μάθημα κλείνει με το «Τέλος».'
-                : 'The reports the teams were writing in the app were sent as they stood. End closes the session.';
+                ? 'Όταν τελειώνει ο χρόνος, η εφαρμογή στέλνει τις ανοιχτές αναφορές όπως είναι. Το μάθημα κλείνει με το «Τέλος».'
+                : 'The app sends open reports as they stand when time runs out. End closes the session.';
         } else if (live) {
             title = lang === 'el' ? 'Όλες οι ομάδες προχωρούν' : 'All teams making progress';
             body = lang === 'el'

@@ -489,6 +489,7 @@
         'tour.replay':                { en: 'Show tutorial again',                                         el: 'Δες ξανά την ξενάγηση' },
 
         // ====== Research consent screen (index.html) ======
+        'consent.caption':            { en: 'Research consent',                                             el: 'Συναίνεση για την έρευνα' },
         // First screen a student sees — legal text plus three consent
         // checkboxes. Until the block below was added, the screen was English
         // only, even after the EL toggle on student-login was used.
@@ -918,6 +919,8 @@
         'team.copied':                { en: 'Copied!',                                                     el: 'Αντιγράφηκε!' },
 
         // Achievement names + descriptions (6 badges in the grid)
+        'progress.achv.earned': { en: 'Earned', el: 'Το κέρδισες' },
+        'progress.achv.locked': { en: 'Not yet earned', el: 'Δεν το έχεις κερδίσει ακόμα' },
         'progress.achv.firstSteps.name': { en: 'First Steps',                                             el: 'Πρώτα Βήματα' },
         'progress.achv.firstSteps.desc': { en: 'Complete your first scenario',                            el: 'Ολοκλήρωσε το πρώτο σου σενάριο' },
         'progress.achv.teamPlayer.name': { en: 'Team Player',                                             el: 'Παίκτης Ομάδας' },
@@ -1061,7 +1064,7 @@
         'scenarios.play':             { en: 'Play',                                                       el: 'Παίξε' },
         'scenarios.trainingLine':     { en: 'A practice round: learn how the app works.',                 el: 'Γύρος εξάσκησης: μάθε πώς δουλεύει η εφαρμογή.' },
         'writing.backToLocation':     { en: 'Back to Station',                                            el: 'Πίσω στον σταθμό' },
-        'writing.backToLocation.aria':{ en: 'Back to station screen',                                     el: 'Πίσω στην οθόνη σταθμού' },
+        'writing.backToLocation.aria':{ en: 'Back to station screen',                                     el: 'Πίσω στον σταθμό' },
         'writing.title':              { en: 'Writing Task',                                               el: 'Εργασία γραφής' },
         'writing.autosaving':         { en: 'Auto-saving as you type',                                    el: 'Αποθηκεύεται μόνο του όσο γράφεις' },
         'writing.submitBtn':          { en: 'Submit Response',                                            el: 'Στείλε την αναφορά' },
@@ -1286,10 +1289,8 @@
         // now reuses the visible "AR View" / "Προβολή AR" (see the writing-task
         // note below), and names no camera: the view is a 2D scene.
         'a11y.arView':                { en: 'Open AR View',                                                el: 'Άνοιγμα Προβολής AR' },
-        // The spoken label must MATCH the visible one or voice control cannot
-        // activate the button by what is on screen — which is the whole point.
-        // ar.nav.writingTask renders "Άσκηση γραφής", so the label says the same.
-        'a11y.writingTask':           { en: 'Open writing task',                                           el: 'Άνοιγμα εργασίας γραφής' },
+        // Voice control needs the words as displayed.
+        'a11y.writingTask':           { en: 'Open writing task',                                           el: 'Εργασία γραφής' },
         'a11y.needHelp':              { en: 'Need help?',                                                  el: 'Χρειάζεσαι βοήθεια;' },
         'a11y.profile':               { en: 'Your profile',                                                el: 'Το προφίλ σου' },
         'a11y.progressSections':      { en: 'Progress sections',                                           el: 'Ενότητες προόδου' },

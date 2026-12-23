@@ -743,7 +743,7 @@
                             ${reports.map(r => `
                                 <div class="chapter-report">
                                     <div class="chapter-report-label">${tProg('progress.chapter.station', 'Station')} ${r.loc + 1}</div>
-                                    <div class="chapter-report-text">${escHtml(r.text)}</div>
+                                    <div class="chapter-report-text" lang="en">${escHtml(r.text)}</div>
                                 </div>`).join('')}
                         </div>` : '';
 
@@ -900,6 +900,8 @@
                 if (!el) return;
                 el.classList.remove('locked');
                 el.classList.add('earned');
+                el.setAttribute('data-i18n-aria-label', 'progress.achv.earned');
+                el.setAttribute('aria-label', tProg('progress.achv.earned', 'Earned'));
             };
             if (scenarios >= 1) earn('firstSteps');   // First Steps
             if (words >= 500) earn('wordSmith');      // Word Smith

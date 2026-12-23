@@ -440,16 +440,8 @@ function acceptConsent() {
         }
     }
 
-    // Hide consent screen, show landing screen
-    document.getElementById('consent-screen').classList.remove('active');
-    document.getElementById('landing-screen').classList.add('active');
-
-    // Update consent management UI
+    window.app.showScreen('landing-screen');
     updateConsentManagementUI();
-
-    // Consent granted → no longer a guest: restore the roster-placement copy
-    // and re-gate Start on a verified team.
-    if (window.app) window.app.refreshGuestLandingState();
 
     // first-time student tour. Fire it after the landing
     // screen is in the DOM and visible. maybeStartTour gates on the
@@ -680,14 +672,8 @@ async function declineConsent() {
             window.FirebaseService.guestMode = true;
         }
 
-        // Proceed to landing screen
-        document.getElementById('consent-screen').classList.remove('active');
-        document.getElementById('landing-screen').classList.add('active');
-
-        // Guest solo path: guests are untracked solo users and are never
-        // rostered, so swap the "your teacher will add you to a team" promise
-        // for honest guest copy and let Start work without a team.
-        if (window.app) window.app.refreshGuestLandingState();
+        window.app.showScreen('landing-screen');
+        updateConsentManagementUI();
     }
 }
 
@@ -877,8 +863,7 @@ function handleGrantConsent() {
     // Show consent screen. Clear the pre-paint guard set in index.html's
     // <head>, or the screen we are deliberately re-showing stays display:none.
     document.documentElement.classList.remove('consent-already-given');
-    document.getElementById('landing-screen').classList.remove('active');
-    document.getElementById('consent-screen').classList.add('active');
+    window.app.showScreen('consent-screen');
     ConsentManager.initConsentScreen();
 }
 
@@ -5269,7 +5254,7 @@ class MARSVETApp {
                     document.querySelectorAll('[role="dialog"][aria-modal="true"]'),
                     (dlg) => dlg.getClientRects().length > 0);
                 if (openModal) return;
-                const target = el.querySelector('h1, h2, h3') || el;
+                const target = el.querySelector(wanted === 'landing-screen' ? 'h2' : 'h1, h2, h3') || el;
                 if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
                 // preventScroll keeps the deliberate scrollTo(0, 0) above.
                 try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
@@ -6760,6 +6745,25 @@ class MARSVETApp {
         // Local first: it needs no network and it is what stops the student's
         // own device believing the location is finished.
         try { this._forgetReportSent(scenarioId, locationIndex); } catch (e) { /* non-fatal */ }
+
+        // The withdrawn result and its Continue belong to this station only.
+        if (this._pendingDocIsForCurrentLocation?.(data)) {
+            const result = document.getElementById('writing-result');
+            if (result) result.textContent = '';
+            const feedback = document.getElementById('feedback-section');
+            const active = document.activeElement;
+            const restore = active?.closest('.ms-review-undo, #feedback-section')
+                || (active === document.body && feedback?.firstChild);
+            if (feedback) {
+                feedback.style.display = 'none';
+                feedback.innerHTML = '';
+            }
+            if (restore) requestAnimationFrame(() => {
+                if (document.activeElement === document.body && this._pendingDocIsForCurrentLocation(data)) {
+                    document.getElementById('submit-btn')?.focus();
+                }
+            });
+        }
 
         // Un-complete the scenario the retraction just reopened. The Recorder
         // reaches showCompletion within seconds of the last submit (the 30s
@@ -13946,6 +13950,8 @@ class MARSVETApp {
         }
 
         // Clear feedback section
+        const result = document.getElementById('writing-result');
+        if (result) result.textContent = '';
         const feedbackSection = document.getElementById('feedback-section');
         if (feedbackSection) {
             feedbackSection.style.display = 'none';
@@ -14908,7 +14914,7 @@ class MARSVETApp {
             '<div class="tpl-line">' + line + (i < rendered.length - 1 ? '<br>' : '') + '</div>').join('');
         // No fixed height and no scroll box of its own: the form flows in the
         // page (app-styles.css, "The report form, every class").
-        return `<div class="structured-template" role="group"${MARSVETApp._isEnglishText(template) ? ' lang="en"' : ''} aria-label="${window.i18nT('writing.templateAria', 'Fill in the team response template')}">${html}</div>`;
+        return `<div class="structured-template"${MARSVETApp._isEnglishText(template) ? ' lang="en"' : ''}>${html}</div>`;
     }
 
     /**
@@ -16527,6 +16533,8 @@ class MARSVETApp {
                     feedbackSection.innerHTML = '';
                     feedbackSection.appendChild(integrationFeedback);
                     feedbackSection.style.display = 'block';
+                    const result = document.getElementById('writing-result');
+                    if (result) result.textContent = integrationFeedback.querySelector('.integration-headline')?.textContent.trim() || '';
 
                     // Add continue button
                     const continueBtn = document.createElement('button');

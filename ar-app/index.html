@@ -134,7 +134,7 @@
        data-on-focus="this.style.cssText='position:fixed;left:10px;top:10px;z-index:10000;background:#fff;color: #121A24;padding:8px 14px;border:2px solid #121A24;border-radius:6px;font-weight:600;'"
        data-on-blur="this.style.cssText='position:absolute;left:-9999px;top:auto;'" data-i18n="a11y.skipToMain">Skip to main content</a>
 
-    <div id="app" role="main">
+    <div id="app" role="main" tabindex="-1">
         <!-- Research Consent Screen -->
         <div id="consent-screen" class="screen active">
             <!-- Language toggle at the top of the consent screen so
@@ -147,6 +147,7 @@
             <div class="consent-container">
                 <div class="consent-header">
                     <div class="consent-icon"><span class="micon micon-clipboard-list" aria-hidden="true"></span></div>
+                    <span class="consent-caption" aria-hidden="true" data-i18n="consent.caption">Research consent</span>
                     <h1 data-i18n="consent.heading">Research Study Consent</h1>
                     <p class="consent-subtitle" data-i18n="consent.subtitle">MARS-VET Learning Analytics Study</p>
                 </div>
@@ -720,7 +721,7 @@
                 <!-- Smart Writing Area - adapts based on scaffolding level -->
                 <div class="writing-area">
                     <!-- Full Support: Structured fill-in-the-blank template -->
-                    <div id="structured-response" class="structured-response">
+                    <div id="structured-response" class="structured-response" role="group" aria-label="Fill in the team response template" data-i18n-aria-label="writing.templateAria">
                         <!-- Template fields populated by JavaScript based on task type -->
                     </div>
 
@@ -744,6 +745,7 @@
                 <div id="writing-actions" class="writing-actions">
                     <div id="writing-status" class="writing-status">
                         <span id="writing-fill-count" class="writing-fill-count"></span>
+                        <span id="writing-result" class="sr-only" role="status" aria-atomic="true"></span>
                     </div>
                     <!--
                         Save Draft was a manual no-op once autosave landed.

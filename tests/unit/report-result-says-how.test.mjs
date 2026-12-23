@@ -80,7 +80,7 @@ test('a wrong or empty blank shows a matching answer in English; a matching blan
     assert.match(html, /<li class="blank-empty">[^]*left empty[^]*<span class="blank-expected">A matching answer: “team”<\/span>/);
     assert.doesNotMatch(html.slice(html.indexOf('<li class="blank-right">'), html.indexOf('<li class="blank-wrong">')), /blank-expected/);
     const el = loadCollabUI('el').createIntegrationFeedback(result(0.21, bd), { blanks }).innerHTML;
-    assert.match(el, /Μια απάντηση που ταιριάζει: «teamwork-required»/, 'the answer stays English in Greek mode');
+    assert.match(el, /Μια απάντηση που ταιριάζει: «<span lang="en">teamwork-required<\/span>»/, 'the answer stays English in Greek mode');
 });
 
 test('one line says how the percentage is made when it is not the count, and none when it is', () => {

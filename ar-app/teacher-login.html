@@ -303,12 +303,12 @@
                 <form data-on-submit="handleLogin(event)">
                     <div class="form-group">
                         <label for="login-email" data-i18n="emailLabel">Email Address</label>
-                        <input type="email" id="login-email" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
+                        <input type="email" id="login-email" autocomplete="username" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
                     </div>
 
                     <div class="form-group">
                         <label for="login-password" data-i18n="passwordLabel">Password</label>
-                        <input type="password" id="login-password" data-i18n-placeholder="passwordPlaceholder" placeholder="Your password" required>
+                        <input type="password" id="login-password" autocomplete="current-password" data-i18n-placeholder="passwordPlaceholder" placeholder="Your password" required>
                     </div>
 
                     <button type="submit" class="btn btn-primary" id="login-btn" data-i18n="signInBtn">Sign In</button>
@@ -330,14 +330,14 @@
 
             <!-- Screen 4: Password Reset -->
             <div id="reset-screen" class="screen">
-                <div class="info-box" data-i18n="resetWelcome">
+                <div class="info-box" id="resetWelcome" data-i18n="resetWelcome">
                     Enter your email and we will send you a reset link.
                 </div>
 
                 <form data-on-submit="handlePasswordReset(event)">
                     <div class="form-group">
                         <label for="reset-email" data-i18n="emailLabel">Email Address</label>
-                        <input type="email" id="reset-email" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
+                        <input type="email" id="reset-email" autocomplete="email" aria-describedby="resetWelcome" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
                     </div>
 
                     <button type="submit" class="btn btn-primary" id="reset-btn" data-i18n="sendResetLink">Send Reset Link</button>
@@ -353,17 +353,17 @@
                 <form data-on-submit="handleRegister(event)">
                     <div class="form-group">
                         <label for="register-name" data-i18n="fullNameLabel">Full Name</label>
-                        <input type="text" id="register-name" data-i18n-placeholder="fullNamePlaceholder" placeholder="Your name" required>
+                        <input type="text" id="register-name" autocomplete="name" data-i18n-placeholder="fullNamePlaceholder" placeholder="Your name" required>
                     </div>
 
                     <div class="form-group">
                         <label for="register-email" data-i18n="emailLabel">Email Address</label>
-                        <input type="email" id="register-email" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
+                        <input type="email" id="register-email" autocomplete="email" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
                     </div>
 
                     <div class="form-group">
                         <label for="register-password" data-i18n="passwordLabel">Password</label>
-                        <input type="password" id="register-password" data-i18n-placeholder="passwordMin" placeholder="Min. 6 characters" required minlength="6">
+                        <input type="password" id="register-password" autocomplete="new-password" data-i18n-placeholder="passwordMin" placeholder="Min. 6 characters" required minlength="6">
                     </div>
 
                     <button type="submit" class="btn btn-primary" id="register-btn" data-i18n="createAccountBtn">Create Account</button>
@@ -380,7 +380,7 @@
                  (firestore.rules, isVerifiedAccount). Google accounts arrive
                  confirmed. The text is filled in by renderVerifyNote(). -->
             <div id="verify-screen" class="screen">
-                <div class="info-box" id="verify-text" role="status"></div>
+                <div class="info-box" id="verify-text" tabindex="-1" role="status"></div>
                 <button type="button" class="btn btn-primary" id="verify-btn" data-on-click="checkEmailVerified()" data-i18n="teacherVerifyCheck">I've confirmed my e-mail</button>
                 <button type="button" class="btn btn-outline" style="margin-top: 10px;" data-on-click="resendVerification()" data-i18n="teacherVerifyResend">Send the link again</button>
                 <div class="toggle-link" style="margin-top: 20px;">
@@ -390,14 +390,14 @@
 
             <!-- Screen 3: Enter PIN (first-time activation) -->
             <div id="pin-screen" class="screen">
-                <div class="info-box" data-i18n="pinWelcome">
+                <div class="info-box" id="pinWelcome" data-i18n="pinWelcome">
                     Welcome! To activate your teacher account, enter the Teacher PIN provided by your administrator.
                 </div>
 
                 <form data-on-submit="handlePinSubmit(event)">
                     <div class="form-group">
                         <label for="teacher-pin" data-i18n="teacherPinLabel">Teacher PIN</label>
-                        <input type="password" id="teacher-pin" class="pin-input" placeholder="••••••••" autocomplete="off" spellcheck="false" required>
+                        <input type="password" id="teacher-pin" aria-describedby="pinWelcome" class="pin-input" placeholder="••••••••" autocomplete="off" spellcheck="false" required>
                     </div>
 
                     <button type="submit" class="btn btn-primary" id="pin-btn" data-i18n="activateAccount">Activate Account</button>
@@ -417,7 +417,7 @@
             <div id="pending-screen" class="screen">
                 <div style="text-align:center; padding: 12px 0 4px;">
                     <div style="font-size:2.6rem; margin-bottom:12px;">⏳</div>
-                    <h2 style="margin-bottom:10px;" data-i18n="pendingTitle">Waiting for approval</h2>
+                    <h2 tabindex="-1" style="margin-bottom:10px;" data-i18n="pendingTitle">Waiting for approval</h2>
                 </div>
                 <div class="info-box" data-i18n="pendingBody">
                     Your PIN was accepted. Your teacher account now needs to be approved by the administrator before you can sign in. You'll be able to log in as soon as they approve it — no need to register again.
