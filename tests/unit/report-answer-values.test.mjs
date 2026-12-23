@@ -10,7 +10,14 @@ const { SCENARIOS_DATA, AnswerKey, MARSVET_AnswerMatch: matcher } = loadUmd([
 
 function check(story, station, blank, right, wrong) {
     const scenario = Object.values(SCENARIOS_DATA).flatMap(s => s.scenarios).find(s => s.id === story);
-    const key = scenario.locations[station - 1].writingTask.scaffolding.high.answers[blank - 1];
+    checkKey(scenario.locations[station - 1].writingTask.scaffolding.high.answers[blank - 1], right, wrong);
+}
+
+// A band no story asks for at the moment.
+const PRESSURE = { num: { value: 27.5, tol: 0.3 }, unit: 'bar' };
+const MONTHS = { range: { min: 3, max: 4 }, unit: 'months' };
+
+function checkKey(key, right, wrong) {
     assert.ok(key);
     for (const [status, answers] of [['correct', right], ['wrong', wrong]]) {
         for (const value of answers) {
@@ -21,7 +28,7 @@ function check(story, station, blank, right, wrong) {
 }
 
 test('the published decimal tolerance includes both endpoints', () => {
-    check('hvac-refrigeration-x1', 1, 4,
+    checkKey(PRESSURE,
         ['27,2 bar', '27.8', '27.50'], ['27.1999', '27.8001']);
     check('hvac-refrigeration-x1', 2, 7,
         ['4,1', '4.30 kg', '4.23'], ['4.09999', '4,30001']);
@@ -64,12 +71,12 @@ test('a report reading retains its sign, scale and unit', () => {
 });
 
 test('both ends of a reported interval must fit the band', () => {
-    check('hvac-refrigeration-01', 2, 12,
+    checkKey(MONTHS,
         ['3', '3–4', '3 to 4 months', 'κάθε 3 έως 4 μήνες'],
         ['3–12 months', '3 έως 7', '3 to 9', '3 weeks', '4-6 months', '3 μέχρι 8 μήνες', 'between 3 and 8 months']);
     check('hvac-refrigeration-01', 2, 13,
         ['10-15%', '10.5–14,5%', '12%'], ['10–50%', '12% to 77%', '10 euros', 'between 12% and 50%']);
-    check('hvac-refrigeration-x1', 1, 4,
+    checkKey(PRESSURE,
         ['27,2–27,8 bar'], ['27,5–40 bar', '27.5–27.9 bar']);
 });
 
@@ -98,7 +105,7 @@ test('a clock, room or elapsed time does not stand for a measurement', () => {
 });
 
 test('one reading within a band stands, an unfinished interval does not', () => {
-    check('hvac-refrigeration-01', 2, 12,
+    checkKey(MONTHS,
         ['3', '4 months', '3.5 months', '3 months to avoid repeat faults'],
         ['3–', '3 to', '3 έως', '3– months']);
     check('hvac-refrigeration-01', 2, 13, ['10%', '12.5%'], ['10–%', '10% to']);
@@ -109,7 +116,16 @@ test('words, list marks and rooms beside a reading leave the mark as it is', () 
         ['22 bar today', '22 today', '- 22 bar', '– 22', 'today 22 bar', '22 τώρα'], ['-22 bar', '22 to']);
     check('hvac-refrigeration-01', 1, 3, ['6 °C today'], ['- 6 °C', '– 6']);
     check('tourism-01', 1, 5, ['5 days', '- 5', '5 μέρες'], ['5 weeks', '14 days']);
-    check('hvac-refrigeration-04', 2, 23, ['301/302', '301/302/303'], ['301/402']);
+    check('hvac-refrigeration-04', 2, 23, ['rooms 304 to 308', '304 - 308', '304/305', '304/305/306'], ['304/402']);
+});
+
+test('small words inside a phrase and amounts without a separator keep the answer right', () => {
+    check('hvac-refrigeration-01', 2, 4,
+        ['reject the heat', 'It cannot get rid of the heat', 'expel its heat'], ['the heat', 'reject the dust']);
+    check('hvac-refrigeration-x1', 1, 7, ['without the nitrogen', 'χωρίς το άζωτο'], ['with the nitrogen']);
+    check('tourism-05', 1, 12, ['22000', '22000 euros', '22.000,00 €', '22 000'], ['2200', '220000', '122000']);
+    check('tourism-05', 2, 4, ['3400 €'], ['34000']);
+    check('hvac-refrigeration-02', 1, 7, ['χωρίς πάγο'], ['πίεση ή πάγο']);
 });
 
 test('a list or an amount still mentions the terms in an open explanation', () => {
@@ -149,7 +165,7 @@ test('number words count in numeric blanks, including the language of the form',
     check('hvac-refrigeration-02', 2, 8, ['fourteen months', 'δεκατέσσερις μήνες'], ['four months']);
     check('hvac-refrigeration-04', 1, 13, ['two rolls', 'δύο ρολά'], ['two hundred rolls']);
     check('hvac-refrigeration-04', 2, 4, ['six complete'], ['sixty complete']);
-    check('hvac-refrigeration-01', 2, 12, ['three months', 'τρεις μήνες', 'three to four months', 'κάθε τρεις με τέσσερις μήνες'],
+    checkKey(MONTHS, ['three months', 'τρεις μήνες', 'three to four months', 'κάθε τρεις με τέσσερις μήνες'],
         ['three to ten months', 'three years']);
 });
 

@@ -21,7 +21,7 @@
  * Both copies previously accepted an alternative if it appeared ANYWHERE in
  * the student's text:  a.length >= 2 && value.indexOf(a) !== -1
  *
- * The authored catalogue contains 2834 accept alternatives; 350 of the
+ * The authored catalogue contains 3005 accept alternatives; 368 of the
  * non-numeric ones are two to four characters long after normalisation
  * ("non-numeric" meaning not PURELY numeric — the /^\d+([.,:/]\d+)*$/ test
  * below — because only those keep their own digit-boundary rule; a mixed
@@ -276,6 +276,9 @@
             }
             // Trailing zeroes in readings, marks and prices do not change the value.
             if (value.replace(/[.,]0+$/, '') === a) return true;
+            // Students also write 22,000 as 22000 or 22.000.
+            if (/^\d{1,3}[.,]\d{3}$/.test(a) &&
+                value.replace(/[.,]00?$/, '').replace(/[.,](?=\d{3}$)/, '') === a.replace(/[.,]/, '')) return true;
             if (/^\d+[.,]\d$/.test(a) && value.replace(/0*(?:\/10)?$/, '') === a) return true;
             if (value === a + '/' + a || (a === '0' && /^0\/\d+$/.test(value))) return true;
             if (/^\d{4}$/.test(a) && value.startsWith(a + '/')) return true;
@@ -283,9 +286,18 @@
         return false;
     }
 
+    // "ή" (or) loses its accent and would look like the article "η".
+    const ARTICLES = new Set(('the a an its their his her our your ' +
+        'ο οι το τον την τη του τησ των τα τουσ τισ').split(' '));
+
+    function withoutArticles(text) {
+        return text.split(' ').filter(word => !ARTICLES.has(word)).join(' ');
+    }
+
     /**
      * Does one already-normalised alternative match an already-normalised
-     * student value? See the rule in the file header.
+     * student value? See the rule in the file header. "Reject the heat" also
+     * gives the phrase "reject heat".
      */
     function alternativeMatches(a, v) {
         if (!a || a.length < 1) return false;
@@ -303,15 +315,17 @@
             // \p{L}\p{N} rather than \w: \w is ASCII-only and would treat every
             // Greek letter as a boundary, making every Greek stem match
             // mid-word again — the exact bug, inverted.
-            return new RegExp(
+            if (new RegExp(
                 '(^|[^\\p{L}\\p{N}])' + escapeRe(a) + (wholeWordOnly ? '($|[^\\p{L}\\p{N}])' : ''),
                 'u'
-            ).test(v);
+            ).test(v)) return true;
         } catch (e) {
             // No Unicode property escapes (very old engine) — fall back to the
             // permissive behaviour rather than grading everyone wrong.
             return v.indexOf(a) !== -1;
         }
+        const phrase = withoutArticles(a), answer = withoutArticles(v);
+        return phrase.includes(' ') && (phrase !== a || answer !== v) && alternativeMatches(phrase, answer);
     }
 
     // A Greek keyboard can leave identical-looking capitals in an English answer.
@@ -359,8 +373,9 @@
             });
             if (found) return 'correct';
             // Answers of the key side by side, as in rooms 301/302.
-            const row = /(?:^|[^\d.,:\/])(\d+(?:\/\d+)+)(?![\d.,:\/])/.exec(v);
-            if (row && row[1].split('/').every(n => alternatives.includes(n))) return 'correct';
+            const row = /(?:^|[^\d.,:\/])(\d+(?:\/\d+)+)(?![\d.,:\/])(.*)$/.exec(v);
+            if (row && !OTHER_TEMPERATURE.test(row[2].trimStart()) &&
+                row[1].split('/').every(n => alternatives.includes(n))) return 'correct';
             const variant = latinVariant(rawValue);
             return variant !== v && alternatives.some(alt => normalizeAnswerText(alt) === variant)
                 ? 'correct' : 'wrong';
@@ -385,7 +400,7 @@
     }
 
     global.MARSVET_AnswerMatch = {
-        version: 22,
+        version: 23,
         normalizeAnswerText,
         firstNumber,
         acceptAlternatives,
