@@ -411,6 +411,9 @@ async function purgeExpired() {
         const shares = await redactTeamShares(reqDoc.get('pseudonym'));
         const tombstone = await scrubDeletedStudentTombstone(reqDoc.get('authUid'));
         const counts = await purgeByRequestId(reqDoc.id);
+        // A shared device can upload another participant's queued work.
+        counts.eventUploadersRedacted = await redactReportField('events', 'userId', reqDoc.get('authUid'));
+        counts.sessionUploadersRedacted = await redactReportField('sessions', 'userId', reqDoc.get('authUid'));
         Object.assign(counts, teams, paper, rotation, finalized, shares, tombstone, { recorderStudentIdRedacted, writerUidRedacted });
         // Last, the learner's sign-in account, which keeps an e-mail address
         // and a display name. An error here is thrown before the request is

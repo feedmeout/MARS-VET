@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { loadMethod, repoSource } from './source.mjs';
-import { eraseRecord } from '../../scripts/backup-lib.mjs';
+import { eraseRecord, splitRecord } from '../../scripts/backup-lib.mjs';
 import { deleteAuthAccount } from '../../scripts/erasure-auth-account.mjs';
 
 const source = repoSource('scripts/process-deletion-requests.mjs');
@@ -192,6 +192,34 @@ for (const n of [0, 2]) {
         assert.equal(docs.events.e._erasureRequestId, 'req');
         assert.match(h.logs.join(' '), n ? /multiple|more than one/i : /no claim|no account/i);
         assert.doesNotMatch(h.logs.join(' '), /S007|acctA|acctB/);
+    });
+}
+
+// A shared tablet replays a queued row under the current account and keeps
+// the original participant. The two students can withdraw independently.
+for (const collection of ['events', 'sessions']) {
+    test(collection + ' keep a classmate’s replay but forget the withdrawing uploader', async () => {
+        const replay = { participantId: 'S002', userId: 'u1', teacherUid: 'teacher' };
+        const other = { participantId: 'S003', userId: 'u3' };
+        const docs = { [collection]: {
+            replay: { ...replay }, other: { ...other }, own: { participantId: 'S001', userId: 'u1' },
+        } };
+        const h = processor({ pseudonym: 'S001', authUid: 'u1' }, docs);
+        await h.mark();
+        assert.deepEqual(docs[collection].replay, replay);
+        await h.purge();
+        assert.equal(h.req.status, 'done');
+        assert.deepEqual(docs[collection], { replay: { participantId: 'S002', teacherUid: 'teacher' }, other });
+    });
+
+    test(collection + ' backups forget an uploader on both full and split records', () => {
+        const row = { p: collection + '/replay', d: { participantId: 'S002', userId: 'u1' } };
+        const erasures = [{ requestId: 'req', authUid: 'u1', pseudonym: 'S001' }];
+        const { research, identity } = splitRecord(row);
+        assert.deepEqual(eraseRecord(row, erasures), research);
+        assert.deepEqual(eraseRecord(identity, erasures).d, { participantId: 'S002' });
+        assert.equal(eraseRecord(research, erasures), research);
+        assert.equal(eraseRecord(identity, [{ requestId: 'other', pseudonym: 'S002' }]), null);
     });
 }
 

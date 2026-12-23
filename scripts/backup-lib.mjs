@@ -348,6 +348,7 @@ export function eraseRecord(rec, erasures) {
     if (coll === 'teamShares' && d.shares && typeof d.shares === 'object') {
         for (const r of Object.keys(d.shares)) if (d.shares[r] && pseudos.has(d.shares[r].by)) { copy(); delete d.shares[r]; }
     }
+    if ((coll === 'sessions' || coll === EVENTS) && uids.has(d.userId)) { copy(); delete d.userId; }
     if (coll === 'teamDrafts' && uids.has(d.writerUid)) { copy(); delete d.writerUid; }
     if (coll === 'pendingSubmissions') {
         for (const field of ['recorderStudentId', 'finalizedBy']) {
