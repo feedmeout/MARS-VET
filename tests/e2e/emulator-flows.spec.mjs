@@ -533,6 +533,19 @@ async function teacherEnds(hub) {
     await expect(hub.locator('#mc-session-message')).toContainText('Session ended.', { timeout: 20_000 });
 }
 
+/** The running lesson's time is up in `seconds`, as if it had begun earlier; `phones`, in the app, have heard. */
+async function timeIsUpIn(hub, seconds, phones) {
+    const { id, durationMs } = (await emu.listDocs('classSessions')).find((d) => d.state === 'active');
+    const ends = Date.now() + seconds * 1000;
+    await hub.evaluate(([lesson, liveStartTimeMs]) => firebase.firestore().collection('classSessions').doc(lesson).update({ liveStartTimeMs }),
+        [id, ends - durationMs]);
+    for (const page of phones) {
+        await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null') || {}).endMs),
+            { timeout: 15_000 }).toBe(ends);
+    }
+    return ends;
+}
+
 /** The class's next lesson, with the same scenario: the phones go into it by themselves. */
 async function startNextLesson(hub, phones) {
     await classTab(hub, 'Session').click();
@@ -576,6 +589,20 @@ test('the lesson ends with the Recorder in the AR view: the drafted report is ha
     await draftAndBack(recorder);
     await intoAR(recorder);
     await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+});
+
+test('the lesson\'s time runs out with the Recorder in the AR view: the phone goes back to the app and hands the drafted report in, once', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 1b2');
+    await draftAndBack(recorder);
+    const ends = await timeIsUpIn(hub, 40, [recorder]);
+    await intoAR(recorder);
+    expect(Date.now(), 'the AR view opened in the lesson').toBeLessThan(ends);
+    await hub.waitForTimeout(ends - Date.now());
+    await hub.evaluate(() => lockClassSession({ silent: true }));   // as the hub's own timer does
+    await recorder.waitForURL(/index\.html/, { timeout: 15_000 });
+    await expect(recorder.locator('#session-expired-modal')).toBeVisible({ timeout: 20_000 });
     await reportHandedIn(hub, team);
 });
 
@@ -1178,6 +1205,21 @@ test('finding 7: a reload during the teacher\'s pause keeps the pause screen; Un
     await navigator.reload();
     await expect(navigator.locator('#session-expired-modal')).toBeVisible({ timeout: 20_000 });
     await expect(paused(navigator)).toHaveCount(0);
+});
+
+test('a lesson paused and never unlocked: when its time is up, the report is handed in, once', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, navigator, team } = await lessonOnStation(browser, 'Flow 2h2');
+    await writeDraft(recorder);
+    const ends = await timeIsUpIn(hub, 30, [recorder, navigator]);
+    await hub.evaluate(() => lockClassSession({ silent: true }));   // the live page's Lock, without its question
+    const paused = (p) => p.locator('#session-expired-modal[data-kind="paused"]');
+    for (const p of [recorder, navigator]) await expect(paused(p)).toBeVisible({ timeout: 20_000 });
+    expect((await emu.listDocs('events')).filter((e) => e.eventType === 'writing_submission'), 'a pause hands nothing in').toHaveLength(0);
+    for (const p of [recorder, navigator]) await expect(paused(p)).toHaveCount(0, { timeout: 60_000 });
+    expect(Date.now(), 'the pause lasted as long as the lesson').toBeGreaterThanOrEqual(ends);
+    for (const p of [recorder, navigator]) await expect(p.locator('#session-expired-modal')).toBeVisible();
+    await reportHandedIn(hub, team);
 });
 
 // A class of two hours: the end of the first lesson hands in what the Recorder

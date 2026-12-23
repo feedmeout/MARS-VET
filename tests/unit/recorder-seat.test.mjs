@@ -34,12 +34,14 @@
  *      takeover the server refuses is tried again.
  *  9b. A later lesson of the scenario: the Recorder has 90 s from the teammates' entry again, however
  *      old their last check-in, through a reload and the AR view; from then on the seat passes as before.
+ *  9c. So they have on a phone left open between two lessons, and after the teacher's pause.
  *  9d. The station page does not follow the record, and knows the holder all the same: a check-in reads
  *      it, and a seat once read stays on the device for its next page. It takes no seat there.
- *  9e. whenRead(): resolves once the record is read, at once where none is coming, early when the server
- *      cannot be reached, after the wait when nothing answers, and on leaving.
- *  9f. The Recorder's phone, dark while the seat passes: it is unsure from 90 s on, asks the record on
- *      whenRead() and when it comes back on screen, and then watches. Dark for less, it is sure.
+ *  9e. whenRead(): resolves once the record is read, at once where none is coming, after the wait when
+ *      nothing answers, and on leaving. Without a network it asks again every second.
+ *  9f. The Recorder's phone, dark while the seat passes, or lit and offline: it is unsure from 90 s on,
+ *      asks the record on whenRead() and when it is back in touch, and then watches. For less, it is sure.
+ *  9g. No seat passes once the lesson is over, or paused, on the app's pages and on the AR page.
  *  10. The rules' 90 s and the client's window are one number.
  *  11. The pages: both load the module before decision-system.js and the service worker keeps it; the
  *      shell checks in from the station page and follows the record from the writing page, and stops
@@ -96,6 +98,7 @@ function clone(v) {
 function world({ quiet = QUIET } = {}) {
     let now = 0;
     let lesson = 'lesson-1';
+    let pauses = 0;
     let seq = 0;
     const timers = [];
     const sched = {
@@ -199,7 +202,10 @@ function world({ quiet = QUIET } = {}) {
         const refFor = (path) => refs[path] || (refs[path] = {
             path,
             get: () => { if (server.down.has(who)) return offline(); server.reads++; return Promise.resolve(snapOf(server.docs[path] || null)); },
-            set: (data, opts) => { try { apply({ kind: 'set', data, merge: !!(opts && opts.merge) }, who, path); return Promise.resolve(); } catch (e) { return Promise.reject(e); } },
+            set: (data, opts) => {
+                if (server.down.has(who)) return new Promise(() => {});      // it waits for the network
+                try { apply({ kind: 'set', data, merge: !!(opts && opts.merge) }, who, path); return Promise.resolve(); } catch (e) { return Promise.reject(e); }
+            },
             onSnapshot: (opts, cb) => {
                 const l = { who, path, cb, off: false };
                 server.listeners.push(l);
@@ -255,7 +261,8 @@ function world({ quiet = QUIET } = {}) {
         if (tab) {
             const kept = (o) => ({ getItem: (k) => (k in o ? o[k] : null), setItem: (k, v) => { o[k] = String(v); } });
             const onDisk = kept(disk || {});
-            ctx.localStorage = { ...onDisk, getItem: (k) => (k === 'marsvet-active-class-session' ? JSON.stringify({ sessionId: lesson }) : onDisk.getItem(k)) };
+            const link = { 'marsvet-active-class-session': () => ({ sessionId: lesson }), 'marsvet-live-cache': () => ({ pausedCount: pauses }) };
+            ctx.localStorage = { ...onDisk, getItem: (k) => (k in link ? JSON.stringify(link[k]()) : onDisk.getItem(k)) };
             ctx.sessionStorage = kept(tab);
             ctx.Date = class extends Date { static now() { return now + 3_600_000; } };
         }
@@ -269,8 +276,8 @@ function world({ quiet = QUIET } = {}) {
         const S = ctx.MARSVET_RecorderSeat;
         const visibility = (v) => { document.visibilityState = v; (listeners.visibilitychange || []).forEach((f) => f()); };
         return {
-            name, S, logged, events, locks, ref: fb && fb.refFor('teamSeats/' + team + '__' + scenarioId),
-            at: (loc, listen) => S.enter({ team, scenarioId, locationIndex: loc, roles, listen, watchOnly }),
+            name, S, logged, events, locks, page: ctx, ref: fb && fb.refFor('teamSeats/' + team + '__' + scenarioId),
+            at: (loc, listen, over) => S.enter({ team, scenarioId, locationIndex: loc, roles, listen, watchOnly, over }),
             holder: () => (S.state() || {}).holder,
             hide: () => visibility('hidden'),
             show: () => visibility('visible'),
@@ -294,7 +301,7 @@ function world({ quiet = QUIET } = {}) {
             await settle();
         }
     }
-    return { phone, run, settle, server, now: () => now, nextLesson: (id) => { lesson = id; } };
+    return { phone, run, settle, server, now: () => now, nextLesson: (id) => { lesson = id; pauses = 0; }, pause: () => { pauses++; } };
 }
 
 // ── 1. the rule ──────────────────────────────────────────────────────────
@@ -594,7 +601,28 @@ test('9c. a phone left open between two lessons gives the Recorder the 90 s agai
     assert.equal(critic.holder(), 'critic');
 });
 
-// ── 9d to 9f. what a page knows of the seat ──────────────────────────────
+test('9c. and after the teacher\'s pause, when every phone had been put away', async () => {
+    const w = world();
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    [rec, critic].forEach((p) => p.at(0, true));
+    await w.run(s(300));
+    [rec, critic].forEach((p) => p.hide());
+    await w.run(s(600));
+    w.pause();                                            // counted on the lesson, and gone on with
+    const on = w.now();
+    critic.show();
+    critic.at(0, true);                                   // the first to wake opens the report
+    await w.run(s(60));
+    assert.deepEqual(w.server.log, [], 'the Recorder\'s phone may still be waking');
+    critic.at(1, true);
+    await w.run(on + s(89) - w.now());
+    assert.deepEqual(w.server.log, [], 'one window for the lesson that goes on, not one for each page');
+    await w.run(s(2));
+    assert.equal(critic.holder(), 'critic');
+});
+
+// ── 9d to 9g. what a page knows of the seat, and when it stands still ────
 
 test('9d. the station page knows the holder: from its check-in, and from the pages before it', async () => {
     const w = world();
@@ -650,14 +678,29 @@ test('9e. whenRead(): once the record is read, at once where none is coming, and
     await w.run(s(1));
     assert.equal(read.at, LATENCY, 'with the listener\'s first snapshot');
 
+    // No network: it asks every second. A phone just woken has its network a
+    // moment later, and at the lesson's end it is asked but once.
     w.server.down.add('recorder');
     const rec = w.phone('recorder', { roles: ['recorder'] });
     rec.at(0, false);
-    const off = answers(rec, s(3));
-    const from = w.now();
-    await w.settle();
-    assert.equal(off.at, from, 'no network, and no use in waiting');
+    let off = answers(rec, s(3));
+    let from = w.now();
+    await w.run(s(3) - 1);
+    assert.equal(off.at, null);
+    await w.run(1);
+    assert.equal(off.at, from + s(3), 'by what it knows');
     assert.equal(rec.S.unsure(), true);
+    from = w.now();
+    off = answers(rec, s(8));
+    await w.run(1500);
+    assert.equal(off.at, null);
+    w.server.down.delete('recorder');
+    await w.run(s(1));
+    assert.equal(off.at, from + s(2));
+    assert.equal(rec.S.unsure(), false);
+    const { reads } = w.server;
+    await w.run(s(10));
+    assert.equal(w.server.reads, reads, 'read, it is not asked for again');
 
     const critic = w.phone('critic', { roles: ['critic'] });
     critic.ref.onSnapshot = () => () => {};               // connected, and nothing comes
@@ -704,6 +747,51 @@ test('9f. the Recorder\'s phone, dark while the seat passes: unsure, it asks the
     }
 });
 
+test('9f. nor does a lit screen without a network hold the seat: back in touch, it reads the record', async () => {
+    const w = world();
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    rec.at(0, false);
+    critic.at(0, true);
+    await w.run(s(45));
+    w.server.down.add('recorder');
+    await w.run(s(60));
+    assert.equal(rec.S.unsure(), false, 'the server had its check-in 75 s ago');
+    await w.run(s(40));
+    assert.equal(critic.holder(), 'critic');
+    assert.equal(rec.S.unsure(), true, 'its later ones never left it');
+    assert.equal(rec.S.unsure(1), true, 'another station\'s seat may have passed as well');
+    w.server.down.delete('recorder');
+    await w.run(s(30));
+    assert.equal(rec.holder(), 'critic', 'the next check-in went out, and it asked');
+    assert.equal(rec.S.unsure(), false);
+    assert.equal(rec.S.unsure(1), false);
+});
+
+test('9g. no seat passes once the lesson is over, or paused: every phone is put away', async () => {
+    for (const page of ['the app', 'the AR page']) {
+        const w = world();
+        const rec = w.phone('recorder', { roles: ['recorder'] });
+        const critic = w.phone('critic', { roles: ['critic'] });
+        let over = false;
+        const says = page === 'the app' ? () => over : undefined;
+        rec.at(0, false);
+        critic.at(0, true, says);
+        await w.run(s(40));
+        rec.dies();                                       // dark in the lesson's last minute, the report on it not sent
+        over = true;
+        if (!says) critic.page.MARSVET_SESSION_OVER = true;
+        await w.run(s(300));                              // the Critic's phone, lit on "Session Complete"
+        assert.deepEqual(w.server.log, [], page);
+        assert.equal(critic.holder(), 'recorder');
+        over = false;                                     // unlocked, the station is entered again
+        if (!says) critic.page.MARSVET_SESSION_OVER = false;
+        critic.at(0, true, says);
+        await w.run(s(1));
+        assert.equal(critic.holder(), 'critic', page);
+    }
+});
+
 // ── 10. one number ───────────────────────────────────────────────────────
 
 test('10. the rules\' 90 s and the client\'s window are one number', () => {
@@ -735,6 +823,7 @@ test('11. the pages load the module first, check in from the station page, follo
     const enterSeat = body(APP, '    _enterSeat(listen) {');
     assert.match(enterSeat, /const team = this\.teamId \? String\(this\.teamId\) : '';/, 'the team\'s own id, as the rules check it');
     assert.match(enterSeat, /listen: !!listen/);
+    assert.match(enterSeat, /over: \(\) => this\._liveSessionEnded\(\) \|\| this\._liveWindowSpent\(\)/);
     const show = body(APP, '    showScreen(screenId) {');
     assert.match(show, /screenId === 'scenario-screen' \|\| screenId === 'waiting-room-screen'/);
     assert.match(show, /S\.leave\(\)/);

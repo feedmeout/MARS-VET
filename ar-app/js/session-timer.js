@@ -446,15 +446,13 @@ const SessionTimer = {
         this.warnings.expiredShown = true;
         this.stop();
 
-        // Auto-submit any current writing, and what the team wrote on in at
-        // another station in a later lesson (app.js _handInReportsLeftOpen).
+        // Auto-submit any current writing, and what was written and left
+        // unsent at another station (app.js _handInAtTheEnd).
         const app = window.app;
-        const handIn = () => {
-            this.autoSubmitWriting();
-            if (app && typeof app._handInReportsLeftOpen === 'function') app._handInReportsLeftOpen();
-        };
-        if (app && typeof app._handInAtTheEnd === 'function') app._handInAtTheEnd(handIn);
-        else handIn();
+        const capture = () => this.autoSubmitWriting();
+        let asking;
+        if (app && typeof app._handInAtTheEnd === 'function') asking = app._handInAtTheEnd(capture);
+        else capture();
 
         // Close the phase log for the station the team was on when the
         // clock ran out. Nothing else does: PhaseTimer.endLocation() is
@@ -468,12 +466,15 @@ const SessionTimer = {
         }
 
         // Log expiration. An End before the deadline carries its reason, so
-        // the data can tell it from the clock running out.
-        if (window.LA && window.LA.isActive) {
-            const data = { timestamp: new Date().toISOString() };
-            if (reason) data.reason = reason;
-            window.LA.logEvent('session_expired', data);
-        }
+        // the data can tell it from the clock running out. On a page that has
+        // only just opened (back from the AR view, a reload) the hand-in
+        // starts the log, once the team's record has answered.
+        const data = { timestamp: new Date().toISOString() };
+        if (reason) data.reason = reason;
+        const logs = () => !!(window.LA && window.LA.isActive);
+        const log = () => { if (logs()) window.LA.logEvent('session_expired', data); };
+        if (asking && !logs()) asking.then(log);
+        else log();
 
         this.showExpirationModal();
     },

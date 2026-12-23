@@ -180,8 +180,9 @@ test('the stations left open are sent past the guard, one after the other, and n
     const inner = methodBody(APP, '_submitWritingTaskInner');
     const review = inner.indexOf('if (!isAutoSubmit && window.MarsStates) {');
     const waits = [...inner.matchAll(/\bawait\b/g)].map((m) => m.index).filter((i) => !/^\s*(\/\/|\*)/.test(inner.slice(inner.lastIndexOf('\n', i) + 1, i)));
-    assert.equal(waits.length, 1, 'the review is all that a send waits for');
-    assert.ok(review !== -1 && waits[0] > review && waits[0] < inner.indexOf('this.saveDraft(true);', review), 'and an automatic one shows none');
+    assert.equal(waits.length, 2, 'the team\'s draft and the review are all that a send waits for');
+    assert.match(inner, /if \(!isAutoSubmit && this\._teamDraftComing && !\(await this\._waitForTeamDraft\(\)\)\) return;/, 'an automatic one does not wait for the draft');
+    assert.ok(review !== -1 && waits[1] > review && waits[1] < inner.indexOf('this.saveDraft(true);', review), 'and shows no review');
     // ...and while a station sent already is refused, before the send and in it.
     assert.match(methodBody(APP, '_handInReportsLeftOpen'),
         /if \([^;]*!this\._openSavedReportForCapture\(\)[^;]*\) continue;\s*this\._submitWritingTaskInner\(true\)/);

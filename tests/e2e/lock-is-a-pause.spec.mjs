@@ -115,11 +115,11 @@ test('the app: a pause reads "Class paused", and an End after it moves on to Ses
     await expect(page.locator('#session-expired-modal')).toContainText('Session Complete');
 });
 
-test('the app decides a pause from the teacher\'s times: a Lock before the clock\'s end, not at it, not an End', async ({ page }) => {
+test('the app decides a pause from the teacher\'s times: a Lock before the clock\'s end, not at it, not an End, and only until the time is up', async ({ page }) => {
     await page.goto('/index.html', { waitUntil: 'load' });
     await page.waitForFunction(() => !!window.app);
     const r = await page.evaluate(() => {
-        const start = Date.parse('2027-03-01T09:00:00Z');
+        const start = Date.now() - 20 * 60000;
         const doc = (state, lockedAtMin, extra = {}) => ({
             state, liveStartTimeMs: start, durationMs: 45 * 60000,
             lockedAt: new Date(start + lockedAtMin * 60000).toISOString(), ...extra,
@@ -127,6 +127,7 @@ test('the app decides a pause from the teacher\'s times: a Lock before the clock
         const p = (d) => window.app._isPausedLock(d);
         return {
             mid: p(doc('locked', 10)),
+            timeUp: p(doc('locked', 10, { liveStartTimeMs: start - 26 * 60000 })),
             deadline: p(doc('locked', 45)),
             late: p(doc('locked', 46)),
             ended: p(doc('ended', 10)),
@@ -135,7 +136,7 @@ test('the app decides a pause from the teacher\'s times: a Lock before the clock
             none: p(null),
         };
     });
-    expect(r).toEqual({ mid: true, deadline: false, late: false, ended: false, replaced: false, noTime: false, none: false });
+    expect(r).toEqual({ mid: true, timeUp: false, deadline: false, late: false, ended: false, replaced: false, noTime: false, none: false });
 });
 
 test('the AR page: a pause reads "Class paused", the end "Session Complete"', async ({ page }) => {

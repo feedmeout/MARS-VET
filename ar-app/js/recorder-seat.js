@@ -33,9 +33,10 @@
  * Navigator 15 s after that (a team of two already pairs the Recorder with
  * the Critic, TeamComposition). Before it takes a seat the heir's phone has
  * been in the scenario for those 90 s in the running lesson: when a class
- * goes on with the scenario in a later lesson, the Recorder's last check-in is
- * from the earlier one, and the first teammate to open the AR view took the
- * seat before the Recorder's phone was on. The heir's own phone writes
+ * goes on with the scenario in a later lesson, or after the teacher's pause,
+ * the Recorder's last check-in is from before it, and the first teammate to
+ * open the AR view took the seat before the Recorder's phone was on. The
+ * heir's own phone writes
  * `seats.<station>` in a transaction. The rules let each station's seat be
  * written once, and only when the record shows the Recorder's silence by the
  * server's clock. From then on every phone reads the same holder for the rest
@@ -53,7 +54,11 @@
  * WHAT IT NEVER DOES. It decides nothing on a record served from the device's
  * cache or with its own write still pending: an offline device cannot see
  * its teammates, so it hands nothing on. A phone that is not on screen takes
- * no seat. It never moves a role's piece of the story: the heir keeps their
+ * no seat, and none passes once the lesson is over, or paused (`over`): every
+ * phone is put away then, and nobody writes. The Critic's phone, lit on
+ * "Session Complete", took the seat of a Recorder whose phone had gone dark in
+ * the lesson's last minute, and the report on it was handed in by neither. It
+ * never moves a role's piece of the story: the heir keeps their
  * own card, and the absent Recorder's piece stays unread, as for any absent
  * student (js/team-size.js: capacity for scoring). It never runs in the open
  * demo, whose Recorder is simulated, or without a team.
@@ -92,6 +97,7 @@
     var CHECKIN_GAP_MS = 20 * 1000;   // a page that repaints the station does not check in again sooner
     var RETRY_MS = 10 * 1000;         // a takeover the server refused: try again
     var RETRIES = 6;
+    var ASK_AGAIN_MS = 1000;          // the record did not come, and someone waits for it (whenRead)
     var MARGIN_MS = 250;
 
     /** The grace window: DecisionSystem's, the one both gates read. */
@@ -201,14 +207,16 @@
     }
 
     /**
-     * When this device entered the scenario in the running lesson, by its own
-     * clock. The station page and the AR view are two documents of one tab, so
-     * it is kept in the tab's storage; null where nothing can be kept.
+     * When this device entered the scenario in the running lesson, or came
+     * back to it after the teacher's last pause, by its own clock. The station
+     * page and the AR view are two documents of one tab, so it is kept in the
+     * tab's storage; null where nothing can be kept.
      */
     function entryAt(key) {
         try {
             var link = JSON.parse(global.localStorage.getItem('marsvet-active-class-session') || 'null');
-            var lesson = String((link && link.sessionId) || '');
+            var live = JSON.parse(global.localStorage.getItem('marsvet-live-cache') || 'null');
+            var lesson = String((link && link.sessionId) || '') + '/' + (Number(live && live.pausedCount) || 0);
             var was = JSON.parse(global.sessionStorage.getItem(ENTRY_KEY) || 'null');
             if (was && was.key === key && was.lesson === lesson && typeof was.at === 'number') return was.at;
             var at = Date.now();
@@ -262,18 +270,30 @@
     }
 
     /**
-     * Has the Recorder's phone been off screen for the whole window, by its
-     * own clock? The seat may have passed. Date.now(), as the page's own
-     * clock can stop while a phone sleeps.
+     * Has the Recorder's phone been out of touch for the whole window, off
+     * screen or offline, by its own clock? The seat may have passed.
+     * Date.now(), as the page's own clock can stop while a phone sleeps.
      */
     function dark(c) {
         return c.roles.indexOf('recorder') !== -1 && c.seenAt !== null && Date.now() - c.seenAt >= quietMs();
     }
 
-    /** On screen now: a phone that was dark no longer goes by the record it had read. */
-    function onScreenNow(c) {
-        if (dark(c)) c.read = false;
+    /**
+     * The server has this device's check-in: only then was it in touch. A
+     * phone that was dark no longer goes by the record it had read, and asks.
+     */
+    function inTouch(c) {
+        var was = dark(c);
         c.seenAt = Date.now();
+        if (!was) return;
+        c.read = false;
+        if (!c.unsub) look();
+    }
+
+    /** Is the lesson over, or paused? The AR page says so itself (js/ar-session-guard.js), the app is asked. */
+    function lessonOver(c) {
+        if (global.MARSVET_SESSION_OVER === true) return true;
+        try { return !!(c.over && c.over()); } catch (e) { return false; }
     }
 
     /**
@@ -287,8 +307,8 @@
         if (!c.roles.length) return;             // watchOnly: nothing to record
         var ts = serverTime();
         if (!ts) return;
-        onScreenNow(c);
         c.lastCheckIn = clock();
+        c.checking = true;
         var seen = null;
         try {
             store.runTransaction(function (tx) {
@@ -301,28 +321,31 @@
                     }
                 });
             }).then(function () {
+                c.checking = false;
                 if (cur !== c) return;
                 c.known = true;
+                inTouch(c);
                 // Read as the check-in was made: on a page that does not
                 // follow the record, all the device knows of the seat.
                 if (!c.unsub) takeIn(seen);
             }).catch(function () {
                 // Offline or refused: the next check-in tries again.
+                c.checking = false;
                 if (cur === c && !c.unsub) look();
             });
-        } catch (e) { /* no transactions: nothing to share */ }
+        } catch (e) { c.checking = false; /* no transactions: nothing to share */ }
     }
 
     /** The Recorder's check-in on the clock: a plain merge once the record is known. */
     function beat() {
         var c = cur;
         if (!c || c.roles.indexOf('recorder') === -1 || !onScreen()) return;
-        onScreenNow(c);
         if (!c.known) { checkIn(); return; }
         var ts = serverTime();
         if (!ts) return;
         try {
             c.ref.set({ beats: beatsFor(c.roles, ts) }, { merge: true })
+                .then(function () { if (cur === c) inTouch(c); })
                 .catch(function () { if (cur === c) c.known = false; });
         } catch (e) { c.known = false; }
     }
@@ -394,41 +417,57 @@
         c.waiting.splice(0).forEach(function (done) { done(); });
     }
 
-    /** Read the record once, from the server. */
+    /**
+     * Read the record once, from the server. Offline the device goes on by
+     * what it last read; while someone waits for it, the record is asked for
+     * again: a phone just woken has its network a moment later.
+     */
     function look() {
         var c = cur;
         if (!c) return;
+        var failed = function () {
+            if (cur === c && c.waiting.length) setTimeout(function () { if (cur === c && c.waiting.length) look(); }, ASK_AGAIN_MS);
+        };
         try {
-            c.ref.get({ source: 'server' }).then(function (snap) { if (cur === c) takeIn(snap); })
-                .catch(function () { goOn(c); /* offline: as last read */ });
-        } catch (e) { goOn(c); /* as last read */ }
+            c.ref.get({ source: 'server' }).then(function (snap) { if (cur === c) takeIn(snap); }).catch(failed);
+        } catch (e) { failed(); }
     }
 
     /**
-     * May the station's seat have passed without this device knowing? Its page
-     * has only just opened and has not read the record, or the Recorder's
-     * phone was dark. Not once the record names the holder, as a seat is
-     * written once, nor where no record is coming: no team, the open demo, a
-     * watching phone on a page that does not follow.
+     * Is the record this device goes by out of date? Its page has only just
+     * opened and has not read it, or the Recorder's phone was dark or
+     * offline. Not where none is coming: no team, the open demo, a watching
+     * phone on a page that does not follow.
      */
-    function unsure() {
+    function outOfDate() {
         var c = cur;
-        if (!c || (!c.roles.length && !c.unsub)) return false;
-        return (!c.read || dark(c)) && judge(c.data, c.loc).reason !== 'seated';
+        return !!c && (!!c.roles.length || !!c.unsub) && (!c.read || dark(c));
     }
 
     /**
-     * Resolves once this device knows who holds the seat at its station, or
-     * after `wait` ms without the record (offline).
+     * May a station's seat, the one the device is at by default, have passed
+     * without this device knowing? Not once the record names its holder, as a
+     * seat is written once.
+     */
+    function unsure(loc) {
+        return outOfDate() && judge(cur.data, loc === undefined ? cur.loc : stationOf(loc)).reason !== 'seated';
+    }
+
+    /**
+     * Resolves once this device has the record as it is now, or after `wait`
+     * ms without it (offline).
      */
     function whenRead(wait) {
         var c = cur;
-        if (!unsure()) return Promise.resolve();
-        var late = c.read;                       // dark until now, and nothing has asked for the record yet
+        if (!outOfDate()) return Promise.resolve();
+        c.read = false;
         return new Promise(function (done) {
             c.waiting.push(done);
-            setTimeout(done, wait);
-            if (late) { c.read = false; look(); }
+            setTimeout(function () {
+                c.waiting = c.waiting.filter(function (w) { return w !== done; });
+                done();
+            }, wait);
+            if (!c.checking) look();             // a check-in under way reads it
         });
     }
 
@@ -472,6 +511,7 @@
         var store = db();
         if (!c || !store || !c.heir || !c.unsub || c.taking) return;
         if (!onScreen()) return;                 // a phone in a pocket takes no seat; back on screen, evaluate() again
+        if (lessonOver(c)) return;               // the lesson that goes on enters the station again
         var d = judge(c.data, c.loc);
         if (d.reason !== 'due' || estNow() < d.dueAt + heirDelay(c.heir, c.data)) { evaluate(); return; }
         var ts = serverTime();
@@ -566,9 +606,10 @@
      * Enter a station: check in, and with `listen` follow the record and
      * keep state() current. Within one scenario the record stays; a new
      * scenario starts another.
-     *   opts: { team, scenarioId, locationIndex, roles: [...], listen, watchOnly }
+     *   opts: { team, scenarioId, locationIndex, roles: [...], listen, watchOnly, over }
      * `watchOnly` (a student not in the research): follow and read only; the
      * device checks in under no role, never beats and never takes a seat.
+     * `over`: a function that says whether the lesson is over, or paused.
      */
     function enter(opts) {
         if (!opts || !opts.team || opts.team === 'noteam' || !Array.isArray(opts.roles) || !opts.roles.length) { leave(); return null; }
@@ -594,12 +635,13 @@
                 heir: heirOf(roles),
                 unsub: null, data: keptSeats(key), anchor: null,
                 beatTimer: null, takeTimer: null, tries: 0, taking: false,
-                known: false, lastCheckIn: null, seenAt: null, entered: null, wake: null,
-                read: false, waiting: [],
+                known: false, checking: false, lastCheckIn: null, seenAt: null, entered: null, wake: null,
+                read: false, waiting: [], over: null,
                 state: { holder: 'recorder', reason: 'unknown' }
             };
         }
         var c = cur;
+        c.over = typeof opts.over === 'function' ? opts.over : null;
         c.entered = entryAt(key);
         var moved = !fresh && (c.loc !== loc || c.roles.join() !== roles.join());
         if (moved) {

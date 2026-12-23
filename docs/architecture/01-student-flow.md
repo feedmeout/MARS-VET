@@ -387,13 +387,17 @@ Start runs `enterAfterTeamSetup()` (app.js):
    teacher's Lock before the clock's end (`_isPausedLock`, the teacher's own
    times) is a pause: the page reads "Class paused" and the marker carries
    `midLesson`, so the AR page's guard says the same; if the teacher then
-   ends the lesson, the page and the marker move on to "Session Complete"
-   (seam `LOCK-IS-A-PAUSE`).
+   ends the lesson, or its time runs out (`_pauseWatch`), the page and the marker
+   move on to "Session Complete", with the end's capture (seam
+   `LOCK-IS-A-PAUSE`). A page loaded again in the pause keeps
+   `marsvet-active-scenario`, so Unlock takes the student back to their station.
+   A device that was in the AR view, or had the app closed, as the lesson's time
+   ran out takes the lock-out when it is back (`_lessonEndMissed`).
    `_followClassAfterLockout` (app.js) keeps a `classSessions` listener
    alive so a teacher Unlock re-admits.
 3. **`ended-stale`** — an 'active' doc past its clock (teacher tab closed
    before auto-lock) shows the "Session ended" waiting room with a
-   check-your-device-clock hint.
+   check-your-device-clock hint, on a device that was not in that lesson.
 4. **Revision (class)** — any `state:'revision'` doc opens free untimed
    browsing.
 5. **Revision (per student)** — `_courseComplete()` (app.js) is true for
@@ -661,7 +665,8 @@ when `ConditionSystem.getCondition()` returns one).
   `marsvet-local-session-window` and `marsvet-live-session-ended` → a
   "Session Complete" page plus
   `window.MARSVET_SESSION_OVER=true` (which `decision-system`'s submit check
-  and `la-module.logEvent` consult). It also follows the linked `classSessions`
+  and `la-module.logEvent` consult), and back to `index.html` by itself when the
+  lesson's time ran out on the page. It also follows the linked `classSessions`
   doc, so a teacher Lock or End mid-clock `location.replace`s the student into
   `index.html` and the standard lockout.
 - **Exits all use `location.replace`** (`leaveViewer`, scene-viewer.html):
@@ -893,8 +898,8 @@ line, with the button to write unchanged.
   watcher's Submit is relabelled Continue and just advances.
 - The report is untimed (owner's test of 7 Dec 2026, second round, seam
   `REPORT-UNTIMED`): the team writes for as long as it needs, and the lesson
-  clock ends the lesson, sending a report in progress
-  (`SessionTimer.autoSubmitWriting`). In a later lesson with the same scenario
+  clock ends the lesson, sending every report in progress
+  (`_handInAtTheEnd`, app.js). In a later lesson with the same scenario
   the team goes on at the same station and writes on in the report that end
   handed in, which is sent again once something is added (seam `LATER-LESSON-REPORT`,
   [04-collab-realtime.md](04-collab-realtime.md)). `showWritingTask` starts no

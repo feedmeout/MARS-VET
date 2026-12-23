@@ -28,7 +28,8 @@
  *      the team's draft is still being read, the form keeps what was typed and
  *      follows the draft everywhere else, and nothing goes out before that: the
  *      first word typed on another tablet replaced the team's report, and on
- *      the same phone it stayed there unsent;
+ *      the same phone it stayed there unsent. So it does when the writer has
+ *      gone on to another station by then, and Submit waits for the draft too;
  *   3. the end's capture finds the station from the device's own record
  *      when it is not in memory (AR view, reload, Team Setup), for the
  *      ending lesson only.
@@ -217,7 +218,7 @@ function recovery({ own = null, ownStash = null, ownAt = 0, ownWords, teamDoc = 
         _formStation: 'tourism-02__loc0',
         collectWritingResponse: () => (form === 'textarea' ? box.value
             : 'A: ' + inputs.map((i) => i.value || '___').join(' B: ')),
-        saveDraft: (silent) => did.push(silent ? 'kept' : 'kept aloud'),
+        saveDraft(silent, key) { this.keptAs = key; did.push(silent ? 'kept' : 'kept aloud'); },
         _publishDraft: () => did.push('shared'),
         _sendDraftNow: () => did.push('sent'),
         _reopenReportFromEarlierLesson: () => { if (reopens) did.push('open again'); return reopens; },
@@ -239,7 +240,7 @@ function recovery({ own = null, ownStash = null, ownAt = 0, ownWords, teamDoc = 
     const window = seatRead ? { MARSVET_RecorderSeat: { whenRead: () => seatRead } } : {};
     const scope = { document, localStorage, window };
     for (const m of ['_whenTeamRead', '_teamSentItself', '_writingSubmitKeyFor', '_recoverDraftFromTeam', '_fillFormFromOwnCopy', '_readTeamDraft', '_responseSavedAt', '_noteResponseSaved',
-        '_reportReceipt', '_noteReportSentElsewhere', '_openedAgainHere', '_joinTeamAnswers', '_holdDraftUntil']) {
+        '_reportReceipt', '_noteReportSentElsewhere', '_openedAgainHere', '_joinTeamAnswers', '_typedInto', '_holdDraftUntil']) {
         app[m] = loadMethod(APP, m, scope);
     }
     /** The report opens, and the writer types before the team's draft is there. */
@@ -500,6 +501,43 @@ test('2. typed before the team\'s answers came, on a form that opened blank: wha
     assert.deepEqual(none.did, [], 'the team has written nothing yet');
 });
 
+test('2. and on to the next station before they came: the report is put together all the same, under its own station', async () => {
+    const r = recovery({ onPage: true });
+    const read = r.typing(({ inputs }) => { inputs[1].value = '7'; });
+    r.app.currentLocationIndex = 1;               // the form stays on the page until the next one opens
+    assert.equal(await read, true);
+    assert.deepEqual(values(r), ['worn and torn', '7']);
+    assert.deepEqual(r.did, ['kept'], 'not shared as the next station\'s');
+    assert.equal(r.app.keptAs, 'tourism-02-loc0');
+    // The next station's report is open by then: they wait for this one to open again.
+    const left = recovery({ onPage: true });
+    const coming = left.typing(({ inputs }) => { inputs[1].value = '7'; });
+    Object.assign(left.app.responses['tourism-02'], { 'tourism-02-loc0': 'A: ___ B: 7', 'tourism-02-loc0__structured': STASH(['', '7']) });
+    left.app._noteResponseSaved('tourism-02', 'tourism-02-loc0', 5000);
+    left.app.currentLocationIndex = 1;
+    left.app._formStation = 'tourism-02__loc1';
+    assert.equal(await coming, false);
+    assert.deepEqual(values(left), ['', '7'], 'not into the other station\'s form');
+    const late = left.app._lateDrafts.get('team_1__tourism-02__loc0');
+    assert.deepEqual([late.text, late.stash.fields[0], late.base.text], [DOC.text, 'worn and torn', undefined]);
+    await left.app._recoverDraftFromTeam({ loc: 0 });
+    left.app._formStation = 'tourism-02__loc0';          // showWritingTask fills the form with the device's copy, and then:
+    assert.equal(left.app._joinTeamAnswers(late.base, late.text, late.stash, 'tourism-02-loc0'), true);
+    assert.deepEqual(values(left), ['worn and torn', '7']);
+    assert.match(methodBody(APP, 'showWritingTask'), /this\._rehydrateStructuredFromText\(structuredEl, savedDraftForRehydrate\);\s*\}[^{]*if \(late\) \{\s*this\._lateDrafts\.delete\([^;]*;\s*this\._editedSinceOpen = true;\s*this\._joinTeamAnswers\(late\.base, late\.text, late\.stash, draftKeyForRehydrate\);/);
+    const seen = recovery({ onPage: true, own: DOC.text, ownStash: STASH(DOC.fields), ownAt: 1500 });
+    const again = seen.typing(({ inputs }) => { inputs[1].value = '7'; });
+    Object.assign(seen.app.responses['tourism-02'], { 'tourism-02-loc0': 'A: worn and torn B: 7' });
+    seen.app._noteResponseSaved('tourism-02', 'tourism-02-loc0', 5000);
+    seen.app._formStation = 'tourism-02__loc1';
+    await again;
+    assert.ok(!seen.app._lateDrafts, 'the form had opened with the team\'s answers: nothing is late');
+    const back = recovery({ loc: 1 });            // the end asks for a station other than the one on screen
+    assert.equal(await back.app._recoverDraftFromTeam({ loc: 0, intoForm: true }), true);
+    assert.equal(back.app.responses['tourism-02']['tourism-02-loc0'], DOC.text);
+    assert.ok(!back.app._teamDraftComing, 'and holds up nothing typed here');
+});
+
 test('2. on a form that opened with an older copy: only what the writer changed since is theirs', async () => {
     const newer = { ...DOC, text: 'A: Revised register B: 8 C: ___', fields: ['Revised register', '8', ''], updatedAt: 1800 };
     const mine = { onPage: true, formValues: ['Network incident record', '6', 'gone since'],
@@ -530,7 +568,7 @@ test('2. the boxes: a question the writer has answered stays theirs, the others 
     assert.deepEqual(r.boxes.map((b) => b.checked), [false, true, false, true, true], 'one answer to a question');
 });
 
-test('2. in a free text the team\'s comes first and what was typed follows it, once', async () => {
+test('2. in a free text the team\'s comes first and what was typed follows it, or stands where it was typed, once', async () => {
     const teamDoc = { scenarioId: 'tourism-02', locationIndex: 0, text: 'The coil was iced.', updatedAt: 2000 };
     const free = { onPage: true, form: 'textarea', teamDoc };
     const r = recovery(free);
@@ -540,6 +578,27 @@ test('2. in a free text the team\'s comes first and what was typed follows it, o
     const older = recovery({ ...free, own: 'The coil', ownAt: 1500, freeText: 'The coil' });
     await older.typing(({ box }) => { box.value += ', and the fan.'; });
     assert.equal(older.box.value, 'The coil was iced., and the fan.');
+    const newer = { ...teamDoc, text: 'The fan is worn. The coil is iced.' };
+    for (const [typed, becomes, why] of [
+        ['The big fan is worn.', 'The big fan is worn. The coil is iced.', 'in the middle'],
+        ['The fan is worn and torn.', 'The fan is worn and torn. The coil is iced.', 'before the last full stop'],
+        ['The fan is broken!', 'The fan is broken! The coil is iced.', 'one word for another'],
+        ['The fan is.', 'The fan is. The coil is iced.', 'a word taken out stays out'],
+    ]) {
+        const middle = recovery({ ...free, teamDoc: newer, own: 'The fan is worn.', ownAt: 1500, freeText: 'The fan is worn.' });
+        const station = middle.app._recoverDraftFromTeam();
+        await Promise.all([station, middle.typing(({ box }) => { box.value = typed; })]);
+        assert.equal(middle.box.value, becomes, why);
+    }
+    // The text it stood in is gone: after the team's, in whole words.
+    for (const [typed, becomes] of [
+        ['A fan. Very worn.', 'The fan is worn. The coil is iced.\nVery worn.'],
+        ['A fan.', newer.text],
+    ]) {
+        const other = recovery({ ...free, teamDoc: newer, own: 'A fan. Worn.', ownAt: 1500, freeText: 'A fan. Worn.' });
+        await other.typing(({ box }) => { box.value = typed; });
+        assert.equal(other.box.value, becomes);
+    }
 });
 
 test('2. a report opened again in the lesson does not count as sent once more, and one typed into before the app knew opens then', async () => {
@@ -567,6 +626,10 @@ test('2. nothing typed goes out before the team\'s draft has been read, or half 
     assert.equal(s.writes.length, 0);
     assert.equal(s.app._teamDraftComing.words, true, 'it waits');
     s.app._teamDraftComing = { at: 'tourism-02__loc1', words: false };
+    s.app._formStation = 'tourism-02__loc1';
+    s.app._sendDraftNow();
+    assert.equal(s.writes.length, 0, 'a form still in the page from the station before goes out under none');
+    s.app._formStation = 'tourism-02__loc0';
     s.app._sendDraftNow();
     assert.equal(s.writes.length, 1, 'another station\'s draft holds nothing up');
 
@@ -579,10 +642,15 @@ test('2. nothing typed goes out before the team\'s draft has been read, or half 
     };
     const words = holds();
     words.app._teamDraftComing.words = true;
+    let over = null;
+    words.app._teamDraftComing.over.then(() => { over = words.sent; });
+    await settle();
+    assert.equal(over, null);
     words.answer();
     await settle();
     assert.equal(words.sent, 1, 'the read is back');
     assert.equal(words.app._teamDraftComing, null);
+    assert.equal(over, 1, 'and Submit, or the lesson\'s end, goes on');
     const slow = holds();
     slow.app._teamDraftComing.words = true;
     assert.equal(slow.timers[0][1], 30000);
@@ -597,6 +665,31 @@ test('2. nothing typed goes out before the team\'s draft has been read, or half 
     const setup = recovery({ station: { scenarioId: 'tourism-02', locationIndex: 0, role: 'recorder' } });
     await setup.app._recoverDraftFromTeam({ station: { scenarioId: 'tourism-02', locationIndex: 0, role: 'recorder' } });
     assert.equal('_teamDraftComing' in setup.app, false, 'Team Setup has no form to hold');
+});
+
+test('2. Submit, pressed before the team\'s answers came, waits for them, 5 s at most; the lesson\'s end calls it off', async () => {
+    const submits = async (then) => {
+        const timers = [];
+        let came;
+        const app = {
+            at: 'tourism-02__loc0',
+            _draftLocationKey() { return this.at; },
+            _teamDraftComing: { at: 'tourism-02__loc0', over: new Promise((r) => { came = r; }) },
+        };
+        let goesOn = 'waits';
+        const wait = loadMethod(APP, '_waitForTeamDraft', { setTimeout: (f, ms) => timers.push([f, ms]) });
+        wait.call(app).then((r) => { goesOn = r; });
+        await settle();
+        assert.equal(goesOn, 'waits');
+        then({ app, came, timers });
+        await settle();
+        assert.equal(app._cancelSubmitReview, null);
+        return goesOn;
+    };
+    assert.equal(await submits(({ came }) => came()), true);
+    assert.equal(await submits(({ timers }) => { assert.equal(timers[0][1], 5000); timers[0][0](); }), true);
+    assert.equal(await submits(({ app }) => app._cancelSubmitReview()), false, 'the end hands the report in itself');
+    assert.equal(await submits(({ app, came }) => { app.at = 'tourism-02__loc1'; came(); }), false, 'at another station by then');
 });
 
 test('2. the station page and the writing page share one read, and the form still fills', async () => {
@@ -636,6 +729,7 @@ function station({ inMemory = null, pointer = null, lesson = 'tourism-02', role 
         _endingLessonScenarioId: lesson,
         _readActiveScenario: () => pointer,
         _scenarioDataById: (id) => (id === 'tourism-02' ? SCEN : id === 'tourism-01' ? { id, locations: [{}] } : null),
+        _seatHolder: () => 'recorder',
         _enterSeat() {},
     };
     const window = { LA: { isActive: false, trackSessionStart: (...a) => started.push(a) } };

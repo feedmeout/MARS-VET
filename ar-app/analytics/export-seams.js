@@ -1643,13 +1643,15 @@
             'and Submit or that lesson\'s end hands in the whole of it, so a station can have a writing_submission from ' +
             'each lesson, the last with everything the team wrote; the class standings and the teacher\'s figures count ' +
             'the newest of each station. A report nobody changed is not handed in a second time, one the team sent ' +
-            'itself stays as it was sent, and the Recorder has the 90 seconds in every lesson.',
+            'itself stays as it was sent, and the Recorder has the 90 seconds in every lesson, and again after a pause ' +
+            'by the teacher, where the seat passed at once too.',
         fixCommittedUtc: '2026-12-23',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
         detection: 'No event of its own. Before the change, a team with typing events in a later lesson of a scenario and ' +
             'no writing_submission in that lesson may have written on in a report that was not handed in, and a ' +
-            'recorder_seat_handover whose quiet_seconds are longer than a lesson passed before the Recorder could come.',
+            'recorder_seat_handover whose quiet_seconds reach back before the lesson\'s start, or before the end of a ' +
+            'pause, passed before the Recorder could come.',
         columns: {
             raw: null,
             corrected: null,
@@ -1680,29 +1682,40 @@
         notFolded: 'No correction is applied. Leave the rows that detection finds out of counts of stations visited.'
     }, {
         id: 'SEAT-KNOWN-AT-END',
-        metric: 'which report the end of a lesson hands in (writing_submission, its text and word count, and the team\'s ' +
-            'shared report) at a station whose Recorder\'s seat has passed to a teammate',
+        metric: 'which reports the end of a lesson hands in (writing_submission, its text and word count, and the ' +
+            'team\'s shared report), session_expired, and seats that pass after the end (recorder_seat_handover)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
-        summary: 'From 7 December 2026 (RECORDER-SEAT) two devices could be wrong about who holds the seat as a lesson ' +
+        summary: 'From 7 December 2026 (RECORDER-SEAT) a device could be wrong about who holds the seat as a lesson ' +
             'ended, because the station page did not read the record of it. A teammate in the seat who was in the AR ' +
-            'view, or had come back from it, counted as a watcher, and the team\'s report was not handed in at all. A ' +
-            'Recorder\'s phone that had been dark while the seat passed, and woke after the end, handed in its own, ' +
-            'older copy as well, and that copy stood as the station\'s last report. Now a device knows the seat on every ' +
-            'page of the station, and one that may have missed a change (its page has only just opened, or the ' +
-            'Recorder\'s phone was dark for 90 seconds) reads the record before it hands anything in, and hands in ' +
-            'without it after 8 seconds.',
+            'view, or had come back from it, counted as a watcher, and the team\'s report was not handed in at all; nor ' +
+            'was it when that teammate\'s phone was off by then. A Recorder\'s phone that had been dark while the seat ' +
+            'passed, or while the Recorder went on with a tablet, and woke after the end, handed in its own, older copy ' +
+            'as well, and that copy stood as the station\'s last report. A seat could pass after the end too, or during ' +
+            'a pause, to a teammate\'s phone that was still lit, and the Recorder could no longer write at that station. ' +
+            'A report that the writer had left unsent to go back to an earlier station was not handed in, nor was one ' +
+            'whose writer\'s page had been loaded again in a pause that the lesson\'s end followed, one whose writer ' +
+            'was in the AR view, or whose phone had closed the app, when the lesson\'s time ran out, or any in a pause ' +
+            'that the teacher did not end; from the change on each is. A phone in the AR view goes back to the app ' +
+            'then and logs session_expired there, which it did not; a page opened over a minute after the lesson logs ' +
+            'only a report that it hands in, at the time it does. Now a ' +
+            'device knows the seat on every page of the station; every device but a Recorder\'s phone that was in touch ' +
+            'all along reads the team\'s record before it hands anything in, for 10 seconds at most; the Recorder\'s ' +
+            'phone hands in for a teammate in the seat whose phone has not done so after 8 seconds; no seat passes ' +
+            'once a lesson is over or paused; and the end hands in every station written in during the lesson and left ' +
+            'unsent.',
         fixCommittedUtc: '2026-12-23',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
-        detection: 'At a station with a recorder_seat_handover before the change: two writing_submission events in one ' +
-            'lesson, the later one from the Recorder\'s session, are the teammate\'s report and the older copy after it; ' +
-            'a teammate\'s typing events with no writing_submission in that lesson are a report that was not handed in.',
+        detection: 'Before the change, two writing_submission events of a station in one lesson, the later one from a ' +
+            'Recorder\'s phone and holding less, are the team\'s report and the older copy after it; typing events at a ' +
+            'station with no writing_submission in that lesson are a report that was not handed in; and a ' +
+            'recorder_seat_handover after the lesson\'s end passed with nobody writing.',
         columns: {
             raw: null,
             corrected: null,
             flag: null
         },
-        notFolded: 'No correction is applied. Where detection finds two reports, take the earlier one, the teammate\'s.'
+        notFolded: 'No correction is applied. Where detection finds two reports, take the earlier one.'
     }],
     };
     }

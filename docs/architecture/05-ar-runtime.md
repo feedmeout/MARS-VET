@@ -359,7 +359,9 @@ navigation away from `app.js`'s timers and locks. It:
   6 h and outranked by a running live clock). On expiry it paints a
   non-dismissable "Session Complete" overlay and sets
   `window.MARSVET_SESSION_OVER = true`, which `decision-system`'s `_canSubmit`
-  and `la-module`'s `logEvent` consult.
+  and `la-module`'s `logEvent` consult. On a page opened in the running lesson
+  it then goes back to `index.html`, as at a teacher's Lock or End, because the
+  app hands in the report that was written and not sent.
 - when `marsvet-active-class-session.sessionId` exists and Firebase is
   configured, follows `classSessions/{id}`; state `locked`/`ended` **while the
   clock is still running** → `location.replace('index.html')`. The clock bound

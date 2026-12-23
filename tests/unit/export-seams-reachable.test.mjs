@@ -250,11 +250,12 @@ test('every seam is published, including the two that were stranded', () => {
     // engagement, the actions the student app records; at each download.
     // LATER-LESSON-REPORT: in a later lesson with the same scenario whoever
     // writes finds the team's answers and the first edit opens the report
-    // again; the Recorder has 90 s to come in every lesson.
+    // again; the Recorder has 90 s to come in every lesson, and after a pause.
     // END-STAYS-AT-STATION: a lesson's end moves no teammate's device on to
     // the next station.
     // SEAT-KNOWN-AT-END: the end hands in the report of whoever holds the
-    // Recorder's seat, also from the AR view, and no older copy after it.
+    // Recorder's seat, also from the AR view, and no older copy after it, and
+    // every station left unsent; no seat passes after it or in a pause.
     // DECISION-ONE-ANSWER: one team answer and one decision_made across tabs;
     // dated by the deploy.
     // ROLE-HELD-ONE: the weekly claim record decides the role a page shows
