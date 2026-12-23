@@ -258,6 +258,32 @@ test('case 5: Message all says how many teams it reached, before and after', asy
     assert.equal(D.db.writes.filter((w) => w.col === 'hints').length, 2);
 });
 
+test('the feed quotes a message, with dots only where the rest is left out', async () => {
+    const { D, el } = loadDashboard();
+    D.db = fakeDb('ok');
+    withTeams(D);
+    D.openModal = () => {};
+    D.closeModal = () => {};
+    D.selectedGroupId = 'Team A';
+    const lines = [];
+    D.addActivityItem = (item) => lines.push(item.message);
+    const long = 'Read the service card again and write down the two readings.';
+    await D.sendMessageToGroup('Team A', 'Who has the list?', 'hint');
+    await D.sendMessageToGroup('Team A', long, 'hint');
+    assert.equal(lines[0], 'Message sent to Team A: "Who has the list?"');
+    assert.equal(lines[1], 'Message sent to Team A: "Read the service card again and write down the two…"');
+    lines.length = 0;
+    for (const words of ['Five minutes left.', long]) {
+        D.broadcastMessage();
+        el('broadcast-message').value = words;
+        await D.sendBroadcast();
+        await tick();
+    }
+    const all = lines.filter((line) => line.startsWith('Broadcast'));
+    assert.deepEqual(all, ['Broadcast sent to 2 teams: "Five minutes left."',
+        'Broadcast sent to 2 teams: "Read the service card again and write down the two…"']);
+});
+
 test('case 6: Encourage shows its next words, and moves on to the next after a send', async () => {
     const { D, el } = loadDashboard();
     D.db = fakeDb('ok');

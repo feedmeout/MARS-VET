@@ -1405,7 +1405,8 @@ only a name needs a single team of that name in the export.
   overlapping `location_duration` intervals counted once. The station table
   uses the same elapsed time and the timestamp of the last recorded exit.
 - Collaboration (`updateCollaborativeMetrics`): dedupes by `eventId` first.
-  Role-Specific Info Access is the per-role share of
+  "How often each role opened its information" (earlier title: Role-Specific
+  Info Access) is the per-role share of
   `cases_exclusive_info_viewed` events carrying a known role. Sharing a card
   adds no views. Info Share Events counts `cases_info_sharing`. Decision
   Points counts **distinct** `team::decisionId` pairs from `decision_made`.

@@ -194,9 +194,9 @@ test('a line the page already wrote is worded again after a language switch', ()
     assert.equal(ctx.__RW(line), 'Η υπόδειξη στάλθηκε — Team A');
     // A value given in both languages is read in the page's language.
     const quoted = ctx.__T('dash.do.messageSentLog', 'x', { team: 'Team A', text: { en: 'Look again', el: 'Κοιτάξτε ξανά' } });
-    assert.equal(quoted, 'Μήνυμα — Team A: «Κοιτάξτε ξανά…»');
+    assert.equal(quoted, 'Μήνυμα — Team A: «Κοιτάξτε ξανά»');
     lang = 'en';
-    assert.equal(ctx.__RW(quoted), 'Message sent to Team A: "Look again..."');
+    assert.equal(ctx.__RW(quoted), 'Message sent to Team A: "Look again"');
 });
 
 test('the words a quick action SENDS are not in the table: students get the pair, as before', () => {

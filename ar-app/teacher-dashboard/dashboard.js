@@ -3067,7 +3067,9 @@ const Dashboard = {
         const textEl = isPair ? (message.el || null) : null;
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
         // What the feed quotes: the side of a pair in the page's language.
-        const quoted = { en: String(textEn).substring(0, 50), el: String((isPair && textEl) ? textEl : textEn).substring(0, 50) };
+        // Its first 50 characters, with dots only where the rest is left out.
+        const start = (text) => { const s = String(text); return s.length > 50 ? s.slice(0, 50).trimEnd() + '…' : s; };
+        const quoted = { en: start(textEn), el: start((isPair && textEl) ? textEl : textEn) };
         if (this.db) {
             const teamId = this._realTeamId(groupId);
             if (!teamId) {
@@ -3114,7 +3116,7 @@ const Dashboard = {
                 this.addActivityItem({
                     type: 'message',
                     groupId,
-                    message: T('dash.do.messageSentLog', `Message sent to ${groupId}: "${String(textEn).substring(0, 50)}..."`,
+                    message: T('dash.do.messageSentLog', `Message sent to ${groupId}: "${quoted.en}"`,
                         { team: groupId, text: quoted }),
                     timestamp: Date.now()
                 });
@@ -3234,6 +3236,8 @@ const Dashboard = {
         const teams = (n) => `${n} ${n === 1 ? 'team' : 'teams'}`;
         // The count in the page's language, for the words below.
         const teamsHere = (n) => T(n === 1 ? 'dash.n.teamsOne' : 'dash.n.teams', teams(n), { n });
+        // The feed quotes the start of the message, with dots only where the rest is left out.
+        const start = message.length > 50 ? message.slice(0, 50).trimEnd() + '…' : message;
         if (total === 0) {
             this.addActivityItem({
                 type: 'alert',
@@ -3244,8 +3248,8 @@ const Dashboard = {
         } else if (ok === total) {
             this.addActivityItem({
                 type: 'broadcast',
-                message: T('dash.do.broadcastLog', `Broadcast sent to ${teams(total)}: "${message.substring(0, 50)}..."`,
-                    { teams: teamsHere(total), text: message.substring(0, 50) }),
+                message: T('dash.do.broadcastLog', `Broadcast sent to ${teams(total)}: "${start}"`,
+                    { teams: teamsHere(total), text: start }),
                 timestamp: Date.now()
             });
             this._toast(T('dash.do.broadcastToast', `Message sent to ${teams(total)}`, { teams: teamsHere(total) }));

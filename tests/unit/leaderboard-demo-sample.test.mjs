@@ -206,6 +206,21 @@ test('in the open demo the LA dashboard’s sample is the HVAC class’s week-1 
     assert.ok(words.every((e) => e.data.professionalVocabCount > 0), 'the analyzer reads the HVAC terms');
 });
 
+test('the bars of how often each role opened its information fill for all four roles in the open demo', () => {
+    const views = { navigator: 0, narrator: 0, recorder: 0, critic: 0 };
+    for (const r of laSample({ openDemo: true })) {
+        const own = r.events.filter((e) => e.eventType === 'cases_exclusive_info_viewed');
+        assert.deepEqual([...new Set(own.map((e) => e.data.locationIndex))].sort(), [0, 1], r.session.role + ' opened its card at both stations');
+        assert.ok(own.every((e) => e.data.role === r.session.role), 'each phone shows its own role');
+        views[r.session.role] += own.length;
+    }
+    const total = Object.values(views).reduce((a, b) => a + b, 0);
+    assert.deepEqual(Object.values(views).map((n) => Math.round(100 * n / total)), [20, 25, 30, 25]);
+    // The chart counts views only (sharing has its own number beside it), so its title speaks of opening only.
+    const titles = [...TD.matchAll(/'td\.panel\.roleInfoAccess': '([^']+)'/g)].map((m) => m[1]);
+    assert.deepEqual(titles, ['How often each role opened its information', 'Πόσο άνοιξε κάθε ρόλος τις δικές του πληροφορίες']);
+});
+
 test('no sample team hands in more stations than a scenario has (the "3/2 submitted")', () => {
     for (const openDemo of [false, true]) {
         const counts = submitted(laSample({ openDemo }));

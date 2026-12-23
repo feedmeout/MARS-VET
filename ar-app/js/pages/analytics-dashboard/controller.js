@@ -69,7 +69,7 @@
                 'td.roleDist.empty': 'No roles recorded yet — they appear once students start a session.',
                 'td.panel.storytelling': 'Storytelling Engagement',
                 'td.panel.teamProgress': 'Team Progress',
-                'td.panel.roleInfoAccess': 'Information views and shares by role',
+                'td.panel.roleInfoAccess': 'How often each role opened its information',
                 'td.panel.commIndicators': 'Communication Indicators',
                 'td.panel.vocabEngagement': 'Vocabulary Engagement',
                 'td.panel.profVocab': 'Professional Vocabulary (Real-time)',
@@ -302,7 +302,7 @@
                 'td.roleDist.empty': 'Δεν έχουν καταγραφεί ρόλοι ακόμη· εμφανίζονται μόλις οι μαθητές ξεκινήσουν.',
                 'td.panel.storytelling': 'Η πορεία μέσα στην ιστορία',
                 'td.panel.teamProgress': 'Η πρόοδος των ομάδων',
-                'td.panel.roleInfoAccess': 'Προβολές και μοίρασμα πληροφοριών ανά ρόλο',
+                'td.panel.roleInfoAccess': 'Πόσο άνοιξε κάθε ρόλος τις δικές του πληροφορίες',
                 'td.panel.commIndicators': 'Η επικοινωνία στην ομάδα',
                 'td.panel.vocabEngagement': 'Η χρήση του λεξιλογίου',
                 'td.panel.profVocab': 'Επαγγελματικό λεξιλόγιο (ζωντανά)',
@@ -2960,11 +2960,11 @@
             const scenario = 'hvac-refrigeration-01';
             const stations = stationsPerScenario();
             const teams = [
-                { team: 'Team Demo', teamId: 'T001', dur: 1500, responses: [
+                { team: 'Team Demo', teamId: 'T001', dur: 1500, cardViews: { navigator: 2, narrator: 2, recorder: 3, critic: 3 }, responses: [
                     'The walk-in cooler reads 6 °C, above the 2-4 °C target. Frost covers the evaporator coils and the fan runs slowly, so the airflow is weak. The bottom of the door gasket is cracked, and warm air gets in. The cooler needs a manual defrost and a new door gasket.',
                     'The condenser coil is dirty, and fresh mulch blocks about a third of the air intake. The compressor runs almost all the time against a high head pressure. Clear the mulch, clean the coil and check the refrigerant charge before the next delivery.'
                 ] },
-                { team: 'Team Odyssey', teamId: 'T003', dur: 1800, responses: [
+                { team: 'Team Odyssey', teamId: 'T003', dur: 1800, cardViews: { navigator: 2, narrator: 3, recorder: 3, critic: 2 }, responses: [
                     'Temperature 6 °C, target 2-4 °C. Ice on the evaporator coils. The door gasket is cracked at the bottom. The defrost cycle is too short.',
                     'Mulch blocks the condenser. The compressor is loud and works too hard. Clean the condenser and move the mulch away from the intake.'
                 ] }
@@ -2989,6 +2989,12 @@
                     startTime: iso(startOffset),
                     endTime: iso(endOffset)
                 });
+                // Each phone shows its own role's card at every station, and
+                // some students come back to it.
+                const cardViews = (role) => Array.from({ length: t.cardViews[role] }, (_, n) => ({
+                    eventType: 'cases_exclusive_info_viewed', timestamp: iso(startOffset - (6 + n * 14) * MIN),
+                    data: { role, locationIndex: n % stations }
+                }));
                 const recorder = {
                     session: sessionFor('recorder'),
                     events: [
@@ -2996,7 +3002,7 @@
                         { eventType: 'vocabulary_interaction', timestamp: iso(startOffset - 3 * MIN), data: { term: 'evaporator coils', action: 'tap' } },
                         { eventType: 'decision_made', teamId: t.teamId, timestamp: iso(startOffset - 20 * MIN), data: { decisionId: 'dp1', teamId: t.teamId, option: 'B' } },
                         { eventType: 'cases_info_sharing', timestamp: iso(startOffset - 8 * MIN), data: { role: 'recorder' } },
-                        { eventType: 'cases_exclusive_info_viewed', timestamp: iso(startOffset - 6 * MIN), data: { role: 'recorder' } },
+                        ...cardViews('recorder'),
                         ...sampleActions('recorder', 6, now - startOffset)
                     ]
                 };
@@ -3024,7 +3030,8 @@
                     events: [
                         ...sampleActions(role, 5, now - startOffset),
                         { eventType: 'vocabulary_interaction', timestamp: iso(startOffset - 4 * MIN), data: { term: 'defrost cycle', action: 'tap' } },
-                        { eventType: 'cases_info_sharing', timestamp: iso(startOffset - 9 * MIN), data: { role } }
+                        { eventType: 'cases_info_sharing', timestamp: iso(startOffset - 9 * MIN), data: { role } },
+                        ...cardViews(role)
                     ]
                 }));
                 return [recorder, ...others];

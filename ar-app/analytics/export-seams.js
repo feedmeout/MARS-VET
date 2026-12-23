@@ -2561,7 +2561,7 @@
         notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
     }, {
         id: 'DASHBOARD-ROLE-VIEWS',
-        metric: 'Role-Specific Info Access',
+        metric: 'How often each role opened its information (earlier title: Role-Specific Info Access)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
         summary: 'The chart shows the share of role card views. A share press no longer adds two more views.',
         fixCommittedUtc: '2026-12-23',
