@@ -509,6 +509,33 @@ const Dashboard = {
     setupRealtimeListeners() {
         if (!this.db) return;
 
+        // A new lesson needs the first snapshot too, including teams already here.
+        if (this._lessonFeeds) {
+            this._lessonFeeds.stop();
+            this.groups = {};
+            this.alerts = [];
+            this.activityLog = [];
+            this._sessionTeam = {};
+            this._teamIdName = {};
+            this._teamEvents = [];
+            this._teamTotals = {};
+            this._countedEventIds = new Set();
+            this._hintsSent = {};
+            this._encourageNext = {};
+            this._scaffoldSet = {};
+            this._clearSelection();
+            for (const id of ['report-dialog', 'group-message-modal', 'alert-modal', 'broadcast-modal', 'session-code-modal']) {
+                this.closeModal(id);
+            }
+            window.AttentionQueue?.refresh?.();
+            this.renderGroups();
+            this.renderActivityFeed();
+            this.updateAlertBar();
+            this.updateKPIs();
+            this.updateSpatialVisualization();
+        }
+        const feeds = this._lessonFeeds = {};
+
         // Scope the groups listener to the teacher's CURRENT class session.
         // Without the scope the dashboard counts every active student session in
         // Firestore (including stale ones from previous tests/classes), so
@@ -533,6 +560,7 @@ const Dashboard = {
         const sessionsUnsubscribe = sessionsQuery
             .where('endTime', '==', null)
             .onSnapshot(snapshot => {
+                if (this._lessonFeeds !== feeds) return;
                 snapshot.docChanges().forEach(change => {
                     // A learner mid-erasure must vanish from the live
                     // dashboard too, not just from exports.
@@ -585,6 +613,7 @@ const Dashboard = {
             .orderBy('timestamp', 'desc')
             .limit(100)
             .onSnapshot(snapshot => {
+                if (this._lessonFeeds !== feeds) return;
                 const bumpedGroups = new Set();
                 snapshot.docChanges().forEach(change => {
                     if (window.MarsErasure.isErasing(change.doc)) return;
@@ -612,6 +641,7 @@ const Dashboard = {
             });
 
         this.unsubscribers.push(eventsUnsubscribe);
+        feeds.stop = () => { sessionsUnsubscribe(); eventsUnsubscribe(); };
 
         // Listen to teams collection for group data
         this._armTeamsListener();
@@ -675,7 +705,9 @@ const Dashboard = {
         // teacher list only their own teams and legacy unowned ones
         // (createdBy 'teacher'), since a team holds its students' names and
         // e-mails. One listener per owner value, sharing the handler.
+        const feeds = this._lessonFeeds;
         const onTeams = snapshot => {
+                if (this._lessonFeeds !== feeds) return;
                 snapshot.docChanges().forEach(change => {
                     if (window.MarsErasure.isErasing(change.doc)) return;
                     const data = { id: change.doc.id, ...change.doc.data() };
@@ -1097,6 +1129,7 @@ const Dashboard = {
             }
         } else if (nextId !== prevId) {
             this._watchClassSessionDoc();
+            if (this._lessonFeeds) this.setupRealtimeListeners();
         }
         // A hub tab just told us about a session, so "unknown" no
         // longer applies however the earlier Firestore read went.
@@ -3619,6 +3652,7 @@ const Dashboard = {
 
         this.classSession = session;
         this._persistLocalSessionRecord();
+        if (this._lessonFeeds) this.setupRealtimeListeners();
         this._refreshClassSessionCutoff();
         this._watchClassSessionDoc();
         this._armSessionAutoLock();

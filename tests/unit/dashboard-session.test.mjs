@@ -509,3 +509,55 @@ test('in a live lesson, the wider admin feed cannot mix in another teacher’s C
     send('sessions', 'legacy', { ...student, classCode: null });
     assert.equal(D.groups[student.teamName].sessions.length, 1);
 });
+
+test('adopting a different lesson clears the selection, cards, reports and activity, including another turn of the same class', () => {
+    for (const classId of ['C01', 'C02']) {
+        const { D, field, localStorage, send, student } = liveCards();
+        send('sessions', 'here', student);
+        send('events', 'report', { sessionId: 'here', classSessionId: 'live', timestamp: Date.now(),
+            eventType: 'writing_submission', data: { wordCount: 34, role: 'recorder' } });
+        D.selectedGroupId = student.teamName;
+        D.alerts.push({ groupId: student.teamName, resolved: false });
+        D._hintsSent[student.teamName] = 2;
+        assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 34);
+        const pause = { ...D.classSession, state: 'locked' };
+        localStorage.setItem('marsvet-active-session', JSON.stringify(pause));
+        D._adoptLocalSessionRecord();
+        assert.equal(D.selectedGroupId, student.teamName, 'a pause keeps the lesson');
+        const next = { ...D.classSession, classId, state: 'active', sessionId: 'later', classCode: 'MARS-NEW2' };
+        localStorage.setItem('marsvet-active-session', JSON.stringify(next));
+        D._adoptLocalSessionRecord();
+        assert.deepEqual(Object.keys(D.groups), []);
+        assert.equal(D.selectedGroupId, null);
+        assert.equal(D.alerts.length, 0);
+        assert.equal(D.activityLog.length, 0);
+        assert.equal(D._teamEvents.length, 0);
+        assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 0);
+        assert.equal(D._hintsSent[student.teamName], undefined);
+        assert.equal(field('kpi-active-groups').textContent, 0);
+        assert.equal(JSON.parse(localStorage.getItem('marsvet-active-session')).sessionId, 'later');
+    }
+});
+
+test('the new live feeds replay members already in the second lesson and ignore late callbacks', () => {
+    const { D, seen, localStorage, send, student } = liveCards();
+    const earlier = { ...seen };
+    const next = { ...D.classSession, classId: 'C02', sessionId: 'later', classCode: 'MARS-NEW2' };
+    const joined = { ...student, classId: next.classId, classCode: next.classCode };
+    send('sessions', 'joined', joined);
+    assert.deepEqual(Object.keys(D.groups), []);
+    localStorage.setItem('marsvet-active-session', JSON.stringify(next));
+    D._adoptLocalSessionRecord();
+    assert.ok(earlier.sessions.closed && earlier.events.closed && earlier.teams.closed);
+    send('sessions', 'joined', joined);
+    send('events', 'report', { sessionId: 'joined', classSessionId: 'later', timestamp: Date.now(),
+        eventType: 'writing_submission', data: { wordCount: 19 } });
+    send(earlier.teams, 'old', { name: student.teamName, createdBy: 'teacher', classId: 'C01' });
+    send(earlier.sessions, 'joined', joined, 'removed');
+    send(earlier.events, 'late', { sessionId: 'joined', timestamp: Date.now(),
+        eventType: 'writing_submission', data: { wordCount: 45 } });
+    const team = D.groups[student.teamName];
+    assert.equal(team.sessions.length, 1);
+    assert.equal(team.teamData, undefined);
+    assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 19);
+});
