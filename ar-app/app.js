@@ -8834,8 +8834,25 @@ class MARSVETApp {
     // For a lesson that opens, its story alone, by name: the whole class asks
     // in the same moment, and a teacher may have ten, a hundred KB each.
     async loadCustomScenarios(lesson) {
+        const reading = this._storyRead = {};
         try {
             if (typeof SCENARIOS_DATA === 'undefined') return;
+            const restore = () => {
+                if (!this._readyStories) {
+                    this._readyStories = new Map(Object.entries(SCENARIOS_DATA).map(([key, d]) => [key, [...d.scenarios]]));
+                }
+                for (const [key, d] of Object.entries(SCENARIOS_DATA)) {
+                    const ready = this._readyStories.get(key);
+                    if (ready) d.scenarios.splice(0, Infinity, ...ready);
+                    else delete SCENARIOS_DATA[key];
+                }
+            };
+            if (window.CustomScenes?.usesReadyStories?.(lesson)) {
+                if (lesson) this._storiesFor = lesson.sessionId;
+                this._teacherCopies = [];
+                restore();
+                return;
+            }
             if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return;
             // Scope to the JOINED CLASS's teacher (stored by session-join.js)
             // so a student only ever sees THAT teacher's scenario copies — the
@@ -8861,6 +8878,7 @@ class MARSVETApp {
             const subjects = window.SubjectsRegistry;
             const listed = Object.values(SCENARIOS_DATA).flatMap(d => d.scenarios.map(s => s.id));
             if (subjects && read.some(s => !listed.includes(s.id) && !subjects.get(s.specialization))) await subjects.load();
+            if (this._storyRead !== reading) return;   // another lesson has its own key
             if (teacher() !== ownerUid) {   // in another teacher's class by now
                 if (lesson) this._storiesFor = null;
                 return;
@@ -8869,17 +8887,7 @@ class MARSVETApp {
             this._teacherCopies = lesson
                 ? (this._teacherCopies || []).filter(s => s.ownerUid === ownerUid && s.id !== lesson.scenarioId).concat(read)
                 : read;
-            // From the ready stories again: a page stays open from one lesson to
-            // the next, and a copy its teacher has taken back since, or one of
-            // another teacher's, is not to stay.
-            if (!this._readyStories) {
-                this._readyStories = new Map(Object.entries(SCENARIOS_DATA).map(([key, d]) => [key, [...d.scenarios]]));
-            }
-            for (const [key, d] of Object.entries(SCENARIOS_DATA)) {
-                const ready = this._readyStories.get(key);
-                if (ready) d.scenarios.splice(0, Infinity, ...ready);
-                else delete SCENARIOS_DATA[key];
-            }
+            restore();
 
             let merged = 0;
             this._teacherCopies.forEach(custom => {
@@ -8929,7 +8937,7 @@ class MARSVETApp {
             // The resume banner named a teacher's story by its id until it was here.
             if (merged > 0 && document.getElementById('landing-resume-banner')) this._renderResumeBanner();
         } catch (err) {
-            if (lesson) this._storiesFor = null;   // not read: the next opening asks again
+            if (lesson && reading === this._storyRead) this._storiesFor = null;   // the next opening asks again
             console.warn('[customScenarios] overlay skipped:', err && err.message);
         }
     }

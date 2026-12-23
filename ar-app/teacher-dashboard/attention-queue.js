@@ -235,7 +235,7 @@
 
     // The clock ends the lesson even when the automatic lock is not saved.
     function timeRanOut(session, now) {
-        return !!session && !!window.AppState &&
+        return sessionIsLive(session) && !!window.AppState &&
             typeof window.AppState.lessonTimeIsUp === 'function' && window.AppState.lessonTimeIsUp(session, now);
     }
 
@@ -257,8 +257,8 @@
     // submissions by design (usually the auto-lock at time-up), so progress
     // signals (not-joined / team-stuck / idle-writer) are suppressed for it —
     // the one actionable card for a locked class is 'not-unlocked'.
-    function sessionIsOpen(session) {
-        return !!session && session.state === 'active';
+    function sessionIsOpen(session, now) {
+        return !!session && session.state === 'active' && !timeRanOut(session, now);
     }
 
     // Is the team in the PAPER arm? Signals derived from AR app
@@ -510,7 +510,7 @@
         // Active sessions only: once the session locks (auto-lock at
         // time-up included) nobody can meaningfully join any more, so an
         // empty slot stops being actionable.
-        if (!sessionIsOpen(session)) return [];
+        if (!sessionIsOpen(session, now)) return [];
         var startedAt = new Date(session.startTime).getTime();
         var minutesSinceStart = Math.floor((now - startedAt) / 60000);
         if (minutesSinceStart < SESSION_START_GRACE_MIN) return [];
@@ -555,7 +555,7 @@
     function evalTeamStuck(session, teams, now) {
         // Active sessions only: a locked session cannot advance by design,
         // and the 'not-unlocked' card already owns that condition.
-        if (!sessionIsOpen(session)) return [];
+        if (!sessionIsOpen(session, now)) return [];
         // A team is stuck when NOTHING has come from it for a while: no
         // event of any kind (a clue opened, a piece shared, a station
         // entered), no change to its Recorder's draft, no help request, no
@@ -621,7 +621,7 @@
     function evalIdleWriter(session, teams, now) {
         // Active sessions only — a locked session blocks submitting, so
         // nudging the Recorder to keep typing would contradict the lock.
-        if (!sessionIsOpen(session)) return [];
+        if (!sessionIsOpen(session, now)) return [];
         // The Recorder's live draft (teamDrafts) updates every few seconds
         // while they type (app.js _publishDraft: a 2.5 s pause, at most 10 s
         // apart) and is overwritten with submitted:true on submission —
@@ -680,7 +680,7 @@
     // telemetry and would read as silent all lesson — an attention bias by
     // study arm. No rule loaded means no card, not a guess.
     function evalCollabDropping(session, teams, now) {
-        if (!sessionIsOpen(session)) return [];
+        if (!sessionIsOpen(session, now)) return [];
         var CTr = window.MARSVET_CollabTrend;
         if (!CTr || typeof CTr.assess !== 'function') return [];
         var sinceMs = new Date(session.startTime).getTime();
@@ -866,7 +866,7 @@
             who: session.className,
             tokens: { scenario: session.scenarioId || '', minutes: String(minsLocked) },
             agoMin: minsLocked,
-            meta: { scenarioId: session.scenarioId || '', className: session.className },
+            meta: { scenarioId: session.scenarioId || '', className: session.className, sessionId: session.sessionId, lockedAt: session.lockedAt },
         }];
     }
 
@@ -1827,30 +1827,12 @@
                 return;
 
             case 'unlock-now':
-                // The time ran out while the card was on screen: it goes, and
-                // the panel says so.
-                if (timeRanOut(getCurrentSession(), Date.now())) { refresh(); return; }
-                // Re-points the live session to ACTIVE so students can submit
-                // again. On hub.html, unlockClassSession() is the same global
-                // the hub's own Unlock button calls (it clears state+lockedAt
-                // locally and in classSessions/{id}); the card clears on the
-                // refresh chained after it persists. On the standalone
-                // dashboard page that global doesn't exist, so perform the
-                // same update directly against classSessions + the shared
-                // local session record.
-                //
-                // The toast must not fire synchronously, BEFORE the
-                // write is attempted. unlockClassSession resolves a boolean to
-                // key off; otherwise a
-                // teacher on the Teams sub-tab who tapped Unlock would read
-                // "Unlocked" while the class stayed frozen: the hub's honest
-                // failure line goes to #mc-session-message, inside the Session
-                // sub-tab, which is display:none from here and not in the DOM
-                // at all until that sub-tab has been rendered once. The hub
-                // returns a boolean and the handler waits for it.
+                var paused = getCurrentSession();
+                if (!paused || paused.state !== 'locked' || timeRanOut(paused, Date.now()) ||
+                    paused.sessionId !== meta.sessionId || paused.lockedAt !== meta.lockedAt) { refresh(); return; }
                 if (typeof window.unlockClassSession === 'function') {
                     try {
-                        Promise.resolve(window.unlockClassSession())
+                        Promise.resolve(window.unlockClassSession(paused))
                             .catch(function () { return false; })
                             .then(function (ok) {
                                 refresh();
@@ -1866,31 +1848,12 @@
                     } catch (_) { stubbed(actionId); }
                     return;
                 }
-                var uSession = getCurrentSession();
-                var uDb = getDb();
-                if (!uSession || !uSession.sessionId || !uDb) { stubbed(actionId); return; }
-                var lockedAtClear = null;
-                try {
-                    if (window.firebase && firebase.firestore && firebase.firestore.FieldValue) {
-                        lockedAtClear = firebase.firestore.FieldValue.delete();
-                    }
-                } catch (_) {}
-                uDb.collection('classSessions').doc(uSession.sessionId).update({
-                    state: 'active',
-                    lockedAt: lockedAtClear,
-                }).then(function () {
-                    try {
-                        uSession.state = 'active';
-                        delete uSession.lockedAt;
-                        delete uSession.lockedAtMs;
-                        localStorage.setItem('marsvet-active-session', JSON.stringify(uSession));
-                    } catch (_) {}
+                var page = window.Dashboard;
+                if (!page || !page.classSession || page.classSession.sessionId !== paused.sessionId ||
+                    page.classSession.lockedAt !== paused.lockedAt) { refresh(); return; }
+                page.unlockCurrentSession().then(function (ok) {
                     refresh();
-                    toast(lang === 'el' ? 'Ξεκλειδώθηκε' : 'Unlocked');
-                }).catch(function () {
-                    // Was stubbed(), which says the action is
-                    // unavailable. It was available; the write failed, and the
-                    // session is still locked. Say that instead.
+                    if (ok) { toast(lang === 'el' ? 'Ξεκλειδώθηκε' : 'Unlocked'); return; }
                     toast(lang === 'el'
                         ? 'ΔΕΝ ξεκλειδώθηκε — οι μαθητές ακόμη δεν μπορούν να στείλουν. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.'
                         : 'NOT unlocked — students still cannot submit. Check your connection and try again.',

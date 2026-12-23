@@ -263,7 +263,10 @@ test('the auto-lock writes the same fields the manual lock does', () => {
     assert.match(fn, /state: 'locked',/);
     assert.match(fn, /lockedAt: lockedAt,/);
     assert.match(fn, /lockedReason: 'time-expired',/);
-    assert.match(fn, /collection\('classSessions'\)\.doc\(session\.sessionId\)\.update\(/);
+    assert.match(fn, /AppState\.changeLesson\(this\.db, session, \{/);
+    const controls = code(read('ar-app/js/app-state.js'));
+    assert.match(controls, /collection\('classSessions'\)\.doc\(session\.sessionId\)/);
+    assert.match(controls, /tx\.update\(ref, fields\)/);
 });
 
 test('the auto-lock does NOT ask the teacher anything', () => {

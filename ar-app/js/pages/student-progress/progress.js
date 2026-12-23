@@ -211,6 +211,7 @@
             try {
                 const link = JSON.parse(localStorage.getItem('marsvet-active-class-session') || 'null');
                 if (!link || !link.teacherUid || typeof SCENARIOS_DATA === 'undefined') return;
+                if (link.readyOnly || /^(AR|PAPER)_/.test(JSON.parse(localStorage.getItem('marsvet-condition') || 'null')?.condition)) return;
                 const snap = await firebase.firestore().collection('customScenarios')
                     .where('ownerUid', '==', link.teacherUid).get();
                 snap.forEach((doc) => {

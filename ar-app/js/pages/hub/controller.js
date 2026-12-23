@@ -1459,8 +1459,9 @@
                 if (snap.empty) return snap.metadata?.fromCache ? null : false;
                 let merged = 0;
                 snap.forEach(docSnap => {
-                    const custom = docSnap.data();
-                    if (!custom || !custom.id || !Array.isArray(custom.locations)) return;
+                    const stored = docSnap.data();
+                    if (!stored || !stored.id || !Array.isArray(stored.locations)) return;
+                    const custom = MARSVET_DecisionText.withAnswers(stored, hubReadyStories.get(stored.id));
                     let placed = false;
                     for (const specData of Object.values(SCENARIOS_DATA)) {
                         if (!specData || !Array.isArray(specData.scenarios)) continue;
@@ -1570,6 +1571,7 @@
                 renderEditCharactersList();
                 renderEditScenesList();
                 populateRoleInfoLocationSelector();
+                renderEditRoleChecks();
                 renderEditDecisionPointsList();
                 populateWritingLocationSelector();
                 renderARImagesList();
@@ -1905,13 +1907,39 @@
             if (clickedBtn) clickedBtn.classList.add('active');
         }
 
-        // Populate Physical Cards scenario dropdown
+        // A manual version choice leaves the class preset.
+        function pmStoryVersionChanged() {
+            const note = document.getElementById('cards-preset-note');
+            if (note) { note.hidden = true; delete note.dataset.className; }
+            populateCardsScenarioDropdown();
+        }
+
+        function mcRefreshClassStories() {
+            const name = window.AppState?.getSelectedClassName?.();
+            if (!name) return;
+            pmClassStoryVersion(name);
+            const choices = document.getElementById('mc-session-scenario-select');
+            if (choices) mcV2FillScenarioSelect(choices, name);
+            if (mcActiveSubtab === 'grading') mcLoadPendingSubmissions();
+        }
+
+        function pmClassStoryVersion(className) {
+            const version = document.getElementById('print-version-select');
+            if (!version) return;
+            version.value = mcUsesReadyStories(className) ? 'original' : 'own';
+            pmStoryVersionChanged();
+            const note = document.getElementById('station-cards-preset-note');
+            if (note) { note.hidden = true; delete note.dataset.className; }
+            if (window.StationCards) StationCards.relabel();
+        }
+
         function populateCardsScenarioDropdown() {
             const select = document.getElementById('cards-scenario-select');
             if (!select) return;
 
             // The chosen story stays chosen when the list is filled again. By its
             // id (and level), for the teacher's own copy of it has another text.
+            const original = document.getElementById('print-version-select')?.value === 'original';
             const which = (value) => { const s = JSON.parse(value || '{}'); return s.id + ' ' + s.printLevel; };
             const before = select.value;
             const chosen = which(before);
@@ -1927,7 +1955,8 @@
                 const seen = new Set();
                 const option = (scenario, text) => ({ value: JSON.stringify(scenario), text });
                 for (const [key, specData] of Object.entries(SCENARIOS_DATA)) {
-                    ((specData && specData.scenarios) || []).forEach(scenario => {
+                    ((specData && specData.scenarios) || []).forEach(story => {
+                        const scenario = original && story ? hubReadyStories.get(story.id) : story;
                         if (!scenario || seen.has(scenario.id)) return;
                         seen.add(scenario.id);
                         const title = hubScenarioName(scenario) || scenario.id;
@@ -3019,18 +3048,19 @@
                     const dpLoc = dp.location || dp.locationId;
                     return !dpLoc || dpLoc === location.id || dpLoc === (i + 1) || String(dpLoc) === String(i + 1);
                 });
-                // An option, its letter and, for the teacher's sheet, what the
-                // app says after the vote: whether it is the right one (some
-                // decisions have none; `correctAnswer` goes before `isOptimal`,
-                // as in app.js) and what it leads to. The app's longer feedback
-                // is spoken by a character; it stands in where there is no
-                // short text.
+                // Keep the short printed outcomes unless the teacher changes the key or the comment.
+                const original = hubReadyStories.get(scenario.id);
                 const optionsOf = (dp) => (Array.isArray(dp.options) ? dp.options : []).map((opt, oi) => {
                     const o = opt && typeof opt === 'object' ? opt : { text: opt };
+                    const base = original?.decisionPoints?.find(q => q.id === dp.id);
+                    const comment = dp.feedbackByOptionId?.[o.id];
+                    const key = MARSVET_DecisionText.rightId(dp);
+                    const changed = comment && (!base || key !== MARSVET_DecisionText.rightId(base)
+                        || tl(comment) !== tl(base.feedbackByOptionId?.[o.id]));
                     return {
                         letter: String.fromCharCode(65 + oi), text: tlx(o.text || o.label || o),
-                        right: typeof dp.correctAnswer === 'string' ? o.id === dp.correctAnswer : o.isOptimal === true,
-                        leads: tlx(o.consequence || o.consequences || (dp.feedbackByOptionId || {})[o.id])
+                        right: key != null && o.id === key,
+                        leads: changed ? tl(comment) : tlx(o.consequence || o.consequences || comment)
                     };
                 }).filter(o => o.text);
                 // On the report's side, before the writing, as in the app: the
@@ -3296,7 +3326,7 @@
                 const source = (m) => (!m.who || /^(You|Εσύ)[ ,]/.test(m.who) ? '' : ` (${tlx(m.who).replace(/\.$/, '')})`);
                 const detailsKey = keyDetails.map(m => `<p><b>${CM_ROLE_META[m.role].icon} ${tl(CM_ROLE_META[m.role].label)}:</b> ${tlx(m.keyDetail)}${source(m)}</p>`).join('');
                 const decisionsKey = locDecisions.filter(dp => optionsOf(dp).some(o => o.right || o.leads)).map(dp => `
-                    <div class="cm-key-choice"><p><b>⚖ ${tlx(dp.title || dp.name || dp.question || dp.prompt)}</b>${optionsOf(dp).some(o => o.right) ? '' : ` ${L('tOpen')}`}</p>
+                    <div class="cm-key-choice"><p><b>⚖ ${tlx(dp.question || dp.title || dp.name || dp.prompt)}</b>${optionsOf(dp).some(o => o.right) ? '' : ` ${L('tOpen')}`}</p>
                     ${optionsOf(dp).map(o => `<p>${o.right ? `✓&nbsp;<b>${o.letter}. ${o.text}</b>${o.leads ? ' —' : ''}` : `<b>${o.letter}.</b>`} ${o.leads}</p>`).join('')}</div>`).join('');
                 if (decisionsHtml.length) decideAt.push(i + 1);
                 // The words that the hub's Grading shows next to a report
@@ -8084,6 +8114,12 @@
                 const top = document.getElementById('pm-language');
                 if (top && typeof top.scrollIntoView === 'function') top.scrollIntoView({ block: 'start' });
             };
+            const version = document.getElementById('print-version-select');
+            if (version) {
+                version.value = arm || mcUsesReadyStories(className) ? 'original' : 'own';
+                populateCardsScenarioDropdown();
+                if (window.StationCards) StationCards.relabel();
+            }
             if (!/^PAPER_/.test(arm)) {
                 if (typeof switchMaterialsTab === 'function') {
                     switchMaterialsTab('qr-section', document.querySelector('.materials-sub-tab[data-on-click*="qr-section"]'));
@@ -8160,6 +8196,17 @@
         // a cloud refresh), so the field never jumps back to the default.
         const _mcScenarioChoice = Object.create(null);
 
+        function mcUsesReadyStories(className) {
+            if (!className) return false;
+            if (currentSession?.className === className && currentSession.readyOnly) return true;
+            return !!window.AppState?.usesReadyStories?.(className, mcClassRecord(className)?.specId, window.currentTeacher?.uid);
+        }
+
+        function mcStoryForClass(story) {
+            const name = window.AppState?.getSelectedClassName?.();
+            return story && mcUsesReadyStories(name) ? hubReadyStories.get(story.id) : story;
+        }
+
         // A scenario named the way the Session dropdown names it: "Week N ·
         // Title" ("Training · Title" for Week 0), "Sector · Title" for a library
         // scenario; the id itself only when the scenario is unknown. The
@@ -8169,7 +8216,8 @@
             if (!id || typeof SCENARIOS_DATA === 'undefined') return id || '';
             const lang = (window.HubI18n && HubI18n.getLanguage) ? HubI18n.getLanguage() : 'en';
             for (const [key, specData] of Object.entries(SCENARIOS_DATA)) {
-                const s = ((specData && specData.scenarios) || []).find(x => x && x.id === id);
+                const listed = ((specData && specData.scenarios) || []).find(x => x && x.id === id);
+                const s = window.mcStoryForClass ? mcStoryForClass(listed) : listed;
                 if (!s) continue;
                 const title = (s.name && (s.name[lang] || s.name.en)) || s.id;
                 if (scenarioLibraryLabel(s)) {
@@ -8187,8 +8235,7 @@
         function mcV2FillScenarioSelect(scenarioSelect, className) {
             const cls = mcClassRecord(className);
             const own = mcClassSubjectId(cls);
-            const pin = typeof getConditionAssignments === 'function' && (getConditionAssignments() || {})[className];
-            const ar = /^AR_/.test(typeof pin === 'string' ? pin : pin && pin.condition);
+            const study = window.AppState?.usesReadyStories?.(className, cls?.specId, window.currentTeacher?.uid);
             const lang = (window.HubI18n && HubI18n.getLanguage) ? HubI18n.getLanguage() : 'en';
             const title = (s) => (s && s.name && (s.name[lang] || s.name.en)) || (s && s.id) || '';
             const weekLabel = (w) => hubT('hub.mc.session.weekN', 'Week {n}').replace('{n}', w);
@@ -8200,9 +8247,9 @@
             const sectors = [];          // [{ key, label, items: [] }] in SCENARIOS_DATA order
             const seen = new Set();
             for (const [key, specData] of Object.entries(SCENARIOS_DATA)) {
-                for (const s of (specData && specData.scenarios) || []) {
+                for (const story of (specData && specData.scenarios) || []) {
+                    const s = study && story ? hubReadyStories.get(story.id) : story;
                     if (!s || seen.has(s.id)) continue;   // Week 0 lives in every bucket
-                    if (ar && /^custom-/.test(s.id)) continue;
                     seen.add(s.id);
                     if (scenarioLibraryLabel(s)) {
                         library.push({ id: s.id, text: `${scenarioSubjectLabel(s) || groupLabel(key)} · ${title(s)}` });
@@ -8336,9 +8383,10 @@
             try {
                 if (!currentSession || currentSession.state === SESSION_STATES.ENDED) return false;
                 if (currentSession.state === SESSION_STATES.LOCKED) {
-                    const t = currentSession.lockedAt ? new Date(currentSession.lockedAt).getTime()
-                        : new Date(currentSession.startTime).getTime() + (currentSession.durationMs || 0);
-                    if (Number.isFinite(t) && (Date.now() - t) > 30 * 60 * 1000) return false;
+                    const end = (Number(currentSession.liveStartTimeMs) || Date.parse(currentSession.startTime))
+                        + (Number(currentSession.durationMs) || Number(currentSession.autoLockAfterMinutes) * 60000);
+                    const t = Math.max(Date.parse(currentSession.lockedAt) || 0, end || 0);
+                    if (t && (Date.now() - t) > 30 * 60 * 1000) return false;
                 }
                 return true;
             } catch (e) { return false; }
@@ -8445,7 +8493,6 @@
             // session", contradicting the attention panel's "Session idle"
             // footer while the locked doc still existed. Call that state what
             // it is and point the teacher at starting a new session.
-            const STALE_LOCK_MS = 30 * 60 * 1000;
             const _staleLockedHTML = () => `
                 <p style="color: var(--text-light);">
                     <span class="micon micon-lock" aria-hidden="true"></span>
@@ -8476,10 +8523,7 @@
             // Locked and well past its clock (lockedAt, or start + duration):
             // a stale leftover, not a live session — show the start controls.
             if (currentSession.state === SESSION_STATES.LOCKED) {
-                const _lockedTs = currentSession.lockedAt
-                    ? new Date(currentSession.lockedAt).getTime()
-                    : new Date(currentSession.startTime).getTime() + (currentSession.durationMs || 0);
-                if (Number.isFinite(_lockedTs) && (Date.now() - _lockedTs) > STALE_LOCK_MS) {
+                if (!mcAttnRailWanted()) {
                     statusContent.innerHTML = _staleLockedHTML();
                     mcForgetAnnouncedState();
                     if (activeControls.contains(document.activeElement)) {
@@ -8492,7 +8536,7 @@
                 }
             }
 
-            const startTime = new Date(currentSession.startTime);
+            const startTime = new Date(Number(currentSession.liveStartTimeMs) || currentSession.startTime);
             const elapsed = Math.floor((Date.now() - startTime.getTime()) / 1000 / 60);
             const timeIsUp = AppState.lessonTimeIsUp(currentSession);
             const stateColor = timeIsUp || currentSession.state === SESSION_STATES.LOCKED ? '#C22D23' : '#1F7A4D';
@@ -8511,8 +8555,8 @@
             let clockLine = timeIsUp
                 ? hubT('hub.mc.session.timeUpLine', 'The app sends open reports as they stand when time runs out. Press End Session to close the session or to start another one.')
                 : hubT('hub.mc.session.running', 'Running {n} min').replace('{n}', Math.max(0, elapsed));
-            if (currentSession.autoLockAfterMinutes && currentSession.state === SESSION_STATES.ACTIVE) {
-                const lockAt = new Date(startTime.getTime() + currentSession.autoLockAfterMinutes * 60000);
+            if (!timeIsUp && currentSession.state === SESSION_STATES.ACTIVE) {
+                const lockAt = new Date(startTime.getTime() + (Number(currentSession.durationMs) || currentSession.autoLockAfterMinutes * 60000));
                 if (lockAt.getTime() > Date.now()) {
                     clockLine += ' · ' + hubT('hub.mc.session.locksAt', 'locks automatically at {time}').replace('{time}', hhmm(lockAt));
                 }
@@ -8533,8 +8577,9 @@
                 </div>
             `;
 
-            if (stateText !== _mcLastAnnouncedState) {
-                _mcLastAnnouncedState = stateText;
+            const announced = timeIsUp ? 'time-up' : currentSession.state;
+            if (announced !== _mcLastAnnouncedState) {
+                _mcLastAnnouncedState = announced;
                 const live = document.getElementById('mc-session-state-live');
                 if (live) live.textContent = `${mcShownClassName(currentSession.className)} — ${stateText}`;
             }
@@ -9414,6 +9459,7 @@
                     assignedBy: (window.currentTeacher && window.currentTeacher.email) || 'unknown'
                 };
                 saveConditionAssignments(assignments, [selected]);
+                if (typeof window.mcRefreshClassStories === 'function') window.mcRefreshClassStories();
 
                 // Propagate to the class's teams. The student app reads
                 // team.condition FIRST, so without the propagation the change never reaches
@@ -9528,6 +9574,7 @@
                 }
                 delete assignments[selected];
                 saveConditionAssignments(assignments, [selected]);
+                if (typeof window.mcRefreshClassStories === 'function') window.mcRefreshClassStories();
                 try { mcRenderSettingsSubtab(); } catch (_) {}
                 mcSettingsShowStatus('mc-settings-condition-status',
                     _stamped.length
@@ -10518,7 +10565,7 @@
             // loaded".
             let weekLevel = null;
             try {
-                const scenario = (typeof sbFindScenario === 'function') ? sbFindScenario(scenarioId) : null;
+                const scenario = mcStoryForClass(sbFindScenario(scenarioId));
                 const location = scenario && (scenario.locations || [])[locationIndex];
                 // Scaffolding is WEEK-based (research-config: weeks 1-3
                 // HIGH, 4-6 LOW), and at LOW the students write free prose into
@@ -11456,10 +11503,12 @@
 
             // Subscribe to future selection changes so the header + Class
             // screen refresh automatically.
-            AppState.onClassChange(() => {
+            AppState.onClassChange((name) => {
                 mcRenderDetailHeader();
                 mcV2ApplyMode();
+                pmClassStoryVersion(name);
             });
+            pmClassStoryVersion(AppState.getSelectedClassName());
 
             mcRenderClassList();
             mcRenderDetailHeader();
@@ -12487,6 +12536,10 @@
                 await hubWithTimeout(run(), HUB_SAVE_TIMEOUT_MS);
                 return true;
             } catch (error) {
+                if (error && error.message === 'lesson-changed') {
+                    mcShowSessionMessage(hubT('hub.mc.session.changed', 'The lesson has changed. Check its status before trying again.'), 'warning');
+                    return null;
+                }
                 if (error && error.message === 'timeout') {
                     console.error('[session] control write timed out — the session state on the ' +
                         'server is UNCONFIRMED:', error);
@@ -12693,6 +12746,13 @@
             };
 
             // Save to Firebase if available
+            if (window.AppState?.usesReadyStories?.(className, classId, session.teacherId)) {
+                if (!hubReadyStories.has(scenarioId)) {
+                    mcShowSessionMessage(hubT('hub.mc.session.readyOnly', 'Choose an original scenario for a class in the study.'), 'error');
+                    return;
+                }
+                session.readyOnly = true;
+            }
             const batch = db && db.batch();
             if (batch && priorId) {
                 batch.update(db.collection('classSessions').doc(priorId),
@@ -12795,7 +12855,7 @@
             if (session.durationMs) {
                 sessionAutoLockTimer = setTimeout(() => {
                     lockClassSession({ silent: true });
-                }, session.durationMs);
+                }, Math.max(0, session.liveStartTimeMs + session.durationMs - Date.now()));
             }
 
             mcUpdateSessionUI();
@@ -12833,10 +12893,11 @@
          */
         function _armAdoptedSessionClock() {
             if (!currentSession) return;
-            if (currentSession.autoLockAfterMinutes && currentSession.state === SESSION_STATES.ACTIVE) {
-                if (sessionAutoLockTimer) { clearTimeout(sessionAutoLockTimer); sessionAutoLockTimer = null; }
-                const elapsed = (Date.now() - new Date(currentSession.startTime).getTime()) / 1000 / 60;
-                const remaining = currentSession.autoLockAfterMinutes - elapsed;
+            if (sessionAutoLockTimer) { clearTimeout(sessionAutoLockTimer); sessionAutoLockTimer = null; }
+            const duration = Number(currentSession.durationMs) || Number(currentSession.autoLockAfterMinutes) * 60000;
+            if (duration > 0 && currentSession.state === SESSION_STATES.ACTIVE) {
+                const start = Number(currentSession.liveStartTimeMs) || Date.parse(currentSession.startTime);
+                const remaining = start + duration - Date.now();
                 if (!isFinite(remaining)) {
                     // NaN guard: a bare `else` for the lock branch is identical to
                     // `else if (remaining <= 0)` for every finite value and
@@ -12854,7 +12915,7 @@
                 } else if (remaining > 0) {
                     sessionAutoLockTimer = setTimeout(() => {
                         lockClassSession({ silent: true });
-                    }, remaining * 60 * 1000);
+                    }, remaining);
                 } else {
                     // Should have been locked already — lock now, no prompt.
                     lockClassSession({ silent: true });
@@ -12981,48 +13042,24 @@
 
             const watchedId = currentSession.sessionId;
             sessionDocUnsub = db.collection('classSessions').doc(watchedId)
-                .onSnapshot(docSnap => {
-                    if (!docSnap.exists) {
-                        // The doc was DELETED — another device's sandbox reset
-                        // removes Default Class sessions with ref.delete().
-                        // Returning here left the hub wedged on a phantom
-                        // ACTIVE session: Lock/End update() a missing doc,
-                        // fail not-found, and their "NOT ended/locked" error
-                        // copy told the teacher to retry forever. A gone doc
-                        // is an ended session — same idempotent cleanup.
+                .onSnapshot({ includeMetadataChanges: true }, docSnap => {
+                    // A pending write can still fail. Wait for the server before dropping the handle.
+                    if (!currentSession || currentSession.sessionId !== watchedId) return;
+                    if (docSnap.metadata?.hasPendingWrites || docSnap.metadata?.fromCache) return;
+                    const data = docSnap.exists && { ...docSnap.data(), sessionId: docSnap.id };
+                    if (!data || data.state === SESSION_STATES.ENDED) {
                         if (sessionAutoLockTimer) { clearTimeout(sessionAutoLockTimer); sessionAutoLockTimer = null; }
                         if (sessionUpdateInterval) { clearInterval(sessionUpdateInterval); sessionUpdateInterval = null; }
-                        if (currentSession && currentSession.sessionId === watchedId) {
-                            localStorage.removeItem('marsvet-active-session');
-                            currentSession = null;
-                            _mcLastAnnouncedState = null;   // Announce the next start afresh
-                        }
-                        if (sessionDocUnsub) { try { sessionDocUnsub(); } catch (e) { /* noop */ } sessionDocUnsub = null; }
-                        mcUpdateSessionUI();
-                        return;
-                    }
-                    const data = { ...docSnap.data(), sessionId: docSnap.id };
-                    if (data.state === SESSION_STATES.ENDED) {
-                        // Ended remotely (or our own end echoed back) —
-                        // idempotent cleanup, same steps as endClassSession.
-                        if (sessionAutoLockTimer) { clearTimeout(sessionAutoLockTimer); sessionAutoLockTimer = null; }
-                        if (sessionUpdateInterval) { clearInterval(sessionUpdateInterval); sessionUpdateInterval = null; }
-                        if (currentSession && currentSession.sessionId === watchedId) {
-                            localStorage.removeItem('marsvet-active-session');
-                            currentSession = null;
-                            _mcLastAnnouncedState = null;   // Announce the next start afresh
-                        }
+                        localStorage.removeItem('marsvet-active-session');
+                        currentSession = null;
+                        _mcLastAnnouncedState = null;
                         if (sessionDocUnsub) { try { sessionDocUnsub(); } catch (e) { /* noop */ } sessionDocUnsub = null; }
                     } else {
-                        // Slot may have moved on to another session meanwhile.
-                        if (!currentSession || currentSession.sessionId !== watchedId) return;
-                        // Locked remotely → the pending auto-lock is moot.
-                        if (data.state === SESSION_STATES.LOCKED && sessionAutoLockTimer) {
-                            clearTimeout(sessionAutoLockTimer);
-                            sessionAutoLockTimer = null;
-                        }
+                        const clockChanged = ['state', 'liveStartTimeMs', 'startTime', 'durationMs', 'autoLockAfterMinutes']
+                            .some(key => currentSession[key] !== data[key]);
                         currentSession = data;
                         localStorage.setItem('marsvet-active-session', JSON.stringify(currentSession));
+                        if (clockChanged) { _armAdoptedSessionClock(); return; }
                     }
                     mcUpdateSessionUI();
                 }, err => {
@@ -13066,6 +13103,8 @@
         // Lock the current session
         async function lockClassSession(opts) {
             if (!currentSession) return;
+            const session = currentSession;
+            const sessionId = session.sessionId;
             const silent = !!(opts && opts.silent);
 
             // Locking mid-session blocks every student from submitting
@@ -13083,18 +13122,22 @@
             )) return;
 
             // Only a confirmed pause stops submissions before the deadline.
+            if (currentSession?.sessionId !== sessionId) return;
             const lockedAt = new Date().toISOString();
             const ok = await _sessionWrite(() =>
-                db.collection('classSessions').doc(currentSession.sessionId).update({
+                window.AppState.changeLesson(db, session, {
                     state: SESSION_STATES.LOCKED,
                     lockedAt: lockedAt,
                     // Each pause counted: a team answer confirmed by a device
                     // that missed one offline is not sent (decision-system.js
                     // _claimOfficialAnswer). Unlock removes lockedAt, so the
                     // count is the lesson's only record that a pause happened.
-                    pausedCount: firebase.firestore.FieldValue.increment(1)
+                    pausedCount: firebase.firestore.FieldValue.increment(1),
+                    ...(silent ? { lockedReason: 'time-expired' } : {})
                 }));
 
+            if (currentSession?.sessionId !== sessionId) return;
+            if (ok === null) return;
             if (!ok) {
                 mcUpdateSessionUI();
                 mcShowSessionMessage(AppState.lessonTimeIsUp(currentSession)
@@ -13104,6 +13147,9 @@
                 return;
             }
 
+            if (currentSession.state !== SESSION_STATES.LOCKED) {
+                currentSession.pausedCount = (Number(session.pausedCount) || 0) + 1;
+            }
             currentSession.state = SESSION_STATES.LOCKED;
             currentSession.lockedAt = lockedAt;
 
@@ -13116,6 +13162,10 @@
 
             localStorage.setItem('marsvet-active-session', JSON.stringify(currentSession));
             mcUpdateSessionUI();
+            if (silent) {
+                mcShowSessionMessage(hubT('hub.mc.session.timeUpMsg', 'Session time is up — students are locked out.'), 'info');
+                return;
+            }
             mcShowSessionMessage(hubT('hub.mc.session.lockedMsg', 'Session locked! Students can no longer submit.'), 'warning');
         }
 
@@ -13129,18 +13179,23 @@
         // would stay frozen while the teacher had been told it was open.
         //
         // @returns {Promise<boolean>} true only if the doc is now ACTIVE.
-        async function unlockClassSession() {
+        async function unlockClassSession(paused) {
             if (!currentSession) return false;
+            if (paused && (currentSession.sessionId !== paused.sessionId || currentSession.lockedAt !== paused.lockedAt)) return false;
+            const session = currentSession;
+            const sessionId = session.sessionId;
 
             // Same order as lock: confirm, then adopt. Showing "Active"
             // over a doc still marked LOCKED left the whole class frozen while
             // the teacher had been told they could submit again.
             const ok = await _sessionWrite(() =>
-                db.collection('classSessions').doc(currentSession.sessionId).update({
+                window.AppState.changeLesson(db, session, {
                     state: SESSION_STATES.ACTIVE,
                     lockedAt: firebase.firestore.FieldValue.delete()
                 }));
 
+            if (currentSession?.sessionId !== sessionId) return false;
+            if (ok === null) return false;
             if (!ok) {
                 mcShowSessionMessage(hubT('hub.mc.session.unlockFailed',
                     'The session was NOT unlocked — students still cannot submit. Check your connection and try again.'), 'error');
@@ -13149,6 +13204,7 @@
 
             currentSession.state = SESSION_STATES.ACTIVE;
             delete currentSession.lockedAt;
+            _armAdoptedSessionClock();
 
             localStorage.setItem('marsvet-active-session', JSON.stringify(currentSession));
             mcUpdateSessionUI();
@@ -13159,6 +13215,8 @@
         // End the session completely
         async function endClassSession() {
             if (!currentSession) return;
+            const session = currentSession;
+            const sessionId = session.sessionId;
 
             if (!await mvConfirm(hubT('hub.mc.session.endConfirmMsg', 'Ending the session will prevent any further submissions.'), { title: hubT('hub.mc.session.endConfirmTitle', 'End the session?'), okText: hubT('hub.mc.session.endConfirmOk', 'End session'), cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true })) return;
 
@@ -13167,13 +13225,16 @@
             // write did, so a rejected End left a session still ACTIVE on the
             // server, still admitting students, and no longer reachable from
             // the hub to end. Confirm the write BEFORE letting go of it.
+            if (currentSession?.sessionId !== sessionId) return;
             const endTime = new Date().toISOString();
             const ok = await _sessionWrite(() =>
-                db.collection('classSessions').doc(currentSession.sessionId).update({
+                window.AppState.changeLesson(db, session, {
                     state: SESSION_STATES.ENDED,
                     endTime: endTime
                 }));
 
+            if (currentSession && currentSession.sessionId !== sessionId) return;
+            if (ok === null) return;
             if (!ok) {
                 mcShowSessionMessage(AppState.lessonTimeIsUp(currentSession)
                     ? hubT('hub.mc.session.endLate', 'Time is up. We could not confirm that the session closed. Check your connection and press End Session again.')
@@ -13231,16 +13292,19 @@
             // Nothing of the class's is live — nothing to do, delete away.
             if (!currentSession || currentSession.className !== className) return true;
             if (currentSession.state === SESSION_STATES.ENDED) return true;
+            const session = currentSession;
+            const sessionId = session.sessionId;
 
             const endTime = new Date().toISOString();
             if (db) {
                 const ok = await _sessionWrite(() =>
-                    db.collection('classSessions').doc(currentSession.sessionId).update({
+                    window.AppState.changeLesson(db, session, {
                         state: SESSION_STATES.ENDED,
                         endTime: endTime,
                         endedReason: 'class-deleted'
                     }));
                 if (!ok) return false;
+                if (currentSession?.sessionId !== sessionId) return true;
             }
             // No cloud configured: the session only ever existed in the local
             // browser, so there is no server doc to orphan and clearing the
@@ -14104,6 +14168,10 @@
         // Edit Tab Navigation
         function goToEditTab(tabNum) {
             currentEditTab = tabNum;
+            if (tabNum === 4 && currentEditScenario) {
+                rememberEditWritingTask();
+                renderEditRoleChecks();
+            }
 
             // Hide all panels
             document.querySelectorAll('.edit-panel').forEach(p => p.style.display = 'none');
@@ -14333,7 +14401,8 @@
                     const ready = hubReadyStories.get(originalScenario.id);
                     openedStory = copy || ready || null;
                     // Merge custom fields with original
-                    if (openedStory) currentEditScenario = JSON.parse(JSON.stringify(copy ? { ...originalScenario, ...copy } : ready));
+                    if (openedStory) currentEditScenario = JSON.parse(JSON.stringify(copy
+                        ? MARSVET_DecisionText.withAnswers({ ...originalScenario, ...copy }, ready) : ready));
                     editVersion = copy && (!hubReadyStories.has(originalScenario.id) || readyStoryChanged(copy)) ? 'custom' : 'original';
                 } catch (error) {
                     // On the ready words a save would replace the teacher's own.
@@ -14352,6 +14421,8 @@
             window.MARSVET_normalizeScenarioShape(currentEditScenario);
             editedContent = {};
             editTranslations.clear();
+            currentRoleInfoLocationIndex = 0;
+            rememberEditRoles();
             currentWritingLocationIndex = 0;
             populateWritingLocationSelector();
 
@@ -14956,6 +15027,7 @@
             trackEditTranslation(narratorEl, originalRoleInfo, 'narrator');
             trackEditTranslation(recorderEl, originalRoleInfo, 'recorder');
             trackEditTranslation(criticEl, originalRoleInfo, 'critic');
+            renderEditRoleChecks();
 
             // Trigger auto-expand for all collaboration textareas
             setTimeout(() => {
@@ -14963,6 +15035,143 @@
                     if (el) autoExpandTextarea(el);
                 });
             }, 0);
+        }
+
+        // Compare with the copy that was opened, and with the original for older copies.
+        const editRoleOriginals = new Map();
+        const editExpectedValues = new Map();
+
+        function rememberEditRoles() {
+            editExpectedValues.clear();
+            editRoleOriginals.clear();
+            for (const loc of currentEditScenario.locations || []) {
+                editRoleOriginals.set(loc, JSON.parse(JSON.stringify(loc.content?.roleExclusiveInfo || {})));
+            }
+        }
+
+        function changedRoleTexts(loc, station) {
+            const ready = hubReadyStories.get(currentEditScenario.id)?.locations?.find(l => l.id === loc.id);
+            const changes = [];
+            for (const role of ['navigator', 'narrator', 'recorder', 'critic']) {
+                const entered = station === currentRoleInfoLocationIndex && document.getElementById('edit-collab-' + role);
+                const now = loc.content?.roleExclusiveInfo?.[role];
+                for (const lang of ['en', 'el']) {
+                    const text = lang === 'en' && entered ? entered.value : now?.[lang] || '';
+                    for (const original of [editRoleOriginals.get(loc), ready?.content?.roleExclusiveInfo]) {
+                        const old = original?.[role]?.[lang];
+                        if (old && old !== text) changes.push([old, text]);
+                    }
+                }
+            }
+            return changes;
+        }
+
+        // A decimal or time is one value. A changed 16 or 6:00 is not a changed 6.
+        function roleHasValue(text, value) {
+            const match = window.MARSVET_AnswerMatch;
+            const key = match.normalizeAnswerText(value);
+            if (/^[+-]?\d+(?:[.,:]\d+)*$/.test(key)) {
+                const numbers = text.replace(/−/g, '-').replace(/(\d)[-–](?=\d)/g, '$1 ')
+                    .match(/[+-]?\d+(?:[.,:]\d+)*/g) || [];
+                const normal = s => s.includes(':') ? s.replace(/^0(?=\d)/, '') : Number(s.replace(',', '.'));
+                return numbers.some(s => normal(s) === normal(key));
+            }
+            return match.alternativeMatches(key, match.normalizeAnswerText(text));
+        }
+
+        function editRoleChecks(station) {
+            const loc = currentEditScenario.locations?.[station];
+            const high = loc?.writingTask?.scaffolding?.high;
+            if (!Array.isArray(high?.answers) || !window.AnswerKey) return [];
+            const task = editedContent[station];
+            if (task && task.scaffolding.high.template !== high.template) return [];
+            const changes = changedRoleTexts(loc, station);
+            const labels = AnswerKey.blankLabels(high.template);
+            const rows = [];
+            high.answers.forEach((spec, index) => {
+                if (!spec || !labels[index] || !(spec.num || spec.range || spec.accept)) return;
+                const draft = editExpectedValues.get(spec);
+                const parts = spec.num ? { value: spec.num.value } : spec.range ? { min: spec.range.min, max: spec.range.max }
+                    : { en: (spec.accept.en || []).join('\n'), el: (spec.accept.el || []).join('\n') };
+                const fields = { ...parts, ...draft };
+                const number = s => /^[+-]?\d+(?:[.,]\d+)?$/.test(String(s).trim()) ? Number(String(s).replace(',', '.')) : NaN;
+                const lines = s => s.split('\n').map(line => line.trim()).filter(Boolean);
+                const answer = spec.num ? { num: { ...spec.num, value: number(fields.value) } }
+                    : spec.range ? { range: { ...spec.range, min: number(fields.min), max: number(fields.max) } }
+                    : { accept: { ...spec.accept, en: lines(fields.en), el: lines(fields.el) } };
+                const candidates = answer.num ? [answer.num.value] : answer.range ? [answer.range.min, answer.range.max]
+                    : window.MARSVET_AnswerMatch.acceptAlternatives(answer);
+                const stale = candidates.filter(v => changes.some(([old, text]) => roleHasValue(old, v) && !roleHasValue(text, v)));
+                if (!stale.length && !draft) return;
+                const title = hubT('hub.ee.check.blank', 'Station {s}, blank {n} · {label}')
+                    .replace('{s}', station + 1).replace('{n}', index + 1).replace('{label}', labels[index]);
+                const old = spec.accept ? [...new Set(stale)].join(' / ') : AnswerKey.expectedText({ ...spec, ...answer });
+                const warning = stale.length ? hubT('hub.ee.check.stale', 'The role information changed. The report still expects {answer}.')
+                    .replace('{answer}', old) : '';
+                let error = '';
+                if (!candidates.length) error = hubT('hub.ee.check.empty', 'Enter at least one accepted answer.');
+                else if (!spec.accept && !candidates.every(Number.isFinite)) error = hubT('hub.ee.check.number', 'Enter a number.');
+                else if (answer.range && answer.range.min > answer.range.max) error = hubT('hub.ee.check.range', 'The minimum cannot exceed the maximum.');
+                rows.push({ station, index, spec, fields, answer, title, warning, error });
+            });
+            return rows;
+        }
+
+        function renderEditRoleChecks() {
+            const panel = document.getElementById('edit-role-checks');
+            if (!panel) return;
+            const rows = editRoleChecks(currentRoleInfoLocationIndex);
+            panel.hidden = !rows.length;
+            const captions = {
+                value: hubT('hub.ee.check.expected', 'Expected answer'),
+                min: hubT('hub.ee.check.min', 'Minimum'), max: hubT('hub.ee.check.max', 'Maximum'),
+                en: hubT('hub.ee.check.en', 'Accepted answers in English, one per line'),
+                el: hubT('hub.ee.check.el', 'Accepted answers in Greek, one per line')
+            };
+            panel.innerHTML = rows.map(({ index, spec, fields, title, warning, error }) => {
+                const inputs = Object.entries(fields).map(([part, value]) => {
+                    const attrs = `id="edit-expected-${index}-${part}" data-index="${index}" data-part="${part}"
+                        data-on-input="updateEditExpected(Number(this.dataset.index), this.dataset.part, this.value)"`;
+                    const control = spec.accept ? `<textarea ${attrs} lang="${part}" rows="4">${mcV2Escape(value)}</textarea>`
+                        : `<input ${attrs} type="text" inputmode="decimal" value="${mcV2Escape(String(value))}"> ${mcV2Escape(spec.unit || '')}`;
+                    return `<label>${captions[part]} ${control}</label>`;
+                }).join('');
+                return `<fieldset class="edit-answer">
+                    <legend>${mcV2Escape(title)}</legend>
+                    <p id="edit-check-note-${index}" role="status">${mcV2Escape(error || warning)}</p>
+                    <div class="edit-comments ce-stack">${inputs}</div>
+                </fieldset>`;
+            }).join('');
+        }
+
+        function updateEditExpected(index, part, value) {
+            const loc = currentEditScenario.locations[currentRoleInfoLocationIndex];
+            const spec = loc.writingTask.scaffolding.high.answers[index];
+            editExpectedValues.set(spec, { ...editExpectedValues.get(spec), [part]: value });
+            const row = editRoleChecks(currentRoleInfoLocationIndex).find(r => r.index === index);
+            document.getElementById('edit-check-note-' + index).textContent = row.error || row.warning;
+        }
+
+        async function checkEditRoleAnswers() {
+            const rows = (currentEditScenario.locations || []).flatMap((loc, i) => editRoleChecks(i));
+            const invalid = rows.find(row => row.error);
+            const stale = rows.filter(row => row.warning);
+            if (invalid || (stale.length && !await mvConfirm(stale.map(row => row.title + ' — ' + row.warning).join('\n\n'), {
+                title: hubT('hub.ee.check.confirm', 'Keep the expected answers and save?'),
+                okText: hubT('hub.ee.check.keep', 'Keep and save'), cancelText: hubT('hub.ee.check.review', 'Review answers')
+            }))) {
+                const row = invalid || stale[0];
+                goToEditTab(4);
+                document.getElementById('role-info-location-select').value = row.station;
+                switchRoleInfoLocation(row.station);
+                if (invalid) await mvAlert(row.title + ' — ' + row.error);
+                document.getElementById(`edit-expected-${row.index}-${Object.keys(row.fields)[0]}`)?.focus?.();
+                return false;
+            }
+            for (const row of rows) {
+                if (editExpectedValues.has(row.spec)) Object.assign(row.spec, row.answer);
+            }
+            return true;
         }
 
         function renderEditDecisionPointsList() {
@@ -15041,7 +15250,14 @@
                     ? (resolved.en || resolved.el || '') : (resolved || '');
 
                 // Handle options as array of objects with text.en or simple array of strings
-                const optionsText = (dp.options || []).map((opt, i) => renderEditDecisionOption(opt, i, index)).join('');
+                const base = readyDecision(dp);
+                const optionsText = (dp.options || []).map((opt, i) => renderEditDecisionOption(opt, i, index, base && dp)).join('');
+                const discussion = base && !MARSVET_DecisionText.rightId(base) ? `
+                    <label class="edit-answer-choice">
+                        <input type="radio" name="edit-right-${index}" value="" ${!MARSVET_DecisionText.rightId(dp) ? 'checked' : ''}
+                            data-index="${index}" data-on-change="chooseEditAnswer(Number(this.dataset.index), this.value)">
+                        ${hubT('hub.ee.dp.discussion', 'Discussion without a score')}
+                    </label>` : '';
 
                 // Get location value
                 const locValue = dp.location || dp.locationId || '';
@@ -15068,17 +15284,23 @@
                         </div>
                         <div class="ce-fill" style="flex: 1;">
                             <input type="text" value="${mcV2Escape(questionText)}" data-index="${index}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'question', this.value)" placeholder="What must the team decide?" data-i18n-placeholder="hub.ee.dp.ph.question" style="width: 100%; padding: 6px; border: 1px solid #D0D7DE; border-radius: 5px; font-size: 0.85rem; margin-bottom: 5px;">
+                            ${discussion}
                             ${optionsText}
+                            ${base ? `<button type="button" class="btn btn-outline" data-index="${index}" data-on-click="previewEditDecision(Number(this.dataset.index))">${hubT('hub.ee.dp.preview', 'Preview question and comments')}</button>` : ''}
                             <button class="btn btn-outline" data-index="${index}" data-on-click="addEditDecisionOption(Number(this.dataset.index))" data-i18n="hub.ee.dp.addOption">+ Add option</button>
                         </div>
                         <button data-index="${index}" data-on-click="removeEditDecisionPoint(Number(this.dataset.index))" style="background: #B3261E; color: white; border: none; padding: 5px 8px; border-radius: 5px; cursor: pointer; font-size: 0.8rem;" aria-label="Remove decision point" data-i18n-aria-label="hub.ce.row.aria.removeDp">×</button>
                     </div>
                 `;
                 trackEditTranslation(div.querySelector('input'), dp, 'question', dp.question || resolved);
-                (dp.options || []).forEach((opt, i) => trackEditTranslation(div.querySelector(`input[data-option="${i}"]`), opt, 'text'));
+                (dp.options || []).forEach((opt, i) => trackEditTranslation(div.querySelector(`input[type="text"][data-option="${i}"]`), opt, opt.label && !opt.text ? 'label' : 'text'));
                 container.appendChild(div);
             });
             if (window.HubI18n) HubI18n.apply();
+            container.querySelectorAll('.auto-expand-textarea').forEach(input => {
+                autoExpandTextarea(input);
+                input.addEventListener('input', () => autoExpandTextarea(input));
+            });
         }
 
         function addEditDecisionPoint() {
@@ -15098,6 +15320,7 @@
             const targetArray = currentEditScenario.decisionPoints || currentEditScenario.collaboration.decisionPoints;
             targetArray.push({
                 id: 'dp_custom_' + Date.now(),
+                ...(hubReadyStories.has(currentEditScenario.id) ? { feedbackByOptionId: {} } : {}),
                 question: { en: '', el: '' },
                 options: [],
                 location: firstLocId
@@ -15114,13 +15337,91 @@
             }
         }
 
-        function renderEditDecisionOption(opt, i, index) {
-            return `
+        function readyDecision(dp) {
+            const story = hubReadyStories.get(currentEditScenario.id);
+            if (!story || !dp.id) return null;
+            // Questions the teacher adds start as discussions.
+            return story.decisionPoints?.find(q => q.id && q.id === dp.id) || {};
+        }
+
+        function renderEditDecisionOption(opt, i, index, dp) {
+            const answer = `
                 <div style="display: flex; gap: 5px; margin-bottom: 5px; align-items: flex-start;">
-                    <div style="flex: 1; min-width: 0;"><input type="text" value="${mcV2Escape(getText(opt.text || opt))}" data-index="${index}" data-option="${i}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value, Number(this.dataset.option))" placeholder="Option" data-i18n-placeholder="hub.ee.dp.ph.options" aria-label="Option" data-i18n-aria-label="hub.ee.dp.ph.options" style="width: 100%; padding: 6px; border: 1px solid #D0D7DE; border-radius: 5px; font-size: 0.8rem;"></div>
+                    <div style="flex: 1; min-width: 0;"><input type="text" value="${mcV2Escape(getText(opt.text || opt.label || opt))}" data-index="${index}" data-option="${i}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value, Number(this.dataset.option))" placeholder="Option" data-i18n-placeholder="hub.ee.dp.ph.options" aria-label="Option" data-i18n-aria-label="hub.ee.dp.ph.options" style="width: 100%; padding: 6px; border: 1px solid #D0D7DE; border-radius: 5px; font-size: 0.8rem;"></div>
                     <button data-index="${index}" data-option="${i}" data-on-click="removeEditDecisionOption(Number(this.dataset.index), Number(this.dataset.option))" aria-label="Remove option" data-i18n-aria-label="hub.ee.dp.removeOption" class="btn btn-outline">×</button>
                 </div>
             `;
+            if (!dp) return answer;
+            const comment = MARSVET_DecisionText.feedback(dp, opt);
+            const letter = String.fromCharCode(65 + i);
+            const fields = ['en', 'el'].map(lang => `
+                <label>${lang === 'en' ? hubT('hub.ee.dp.feedbackEn', 'Comment in English') : hubT('hub.ee.dp.feedbackEl', 'Comment in Greek')}
+                    <textarea id="edit-feedback-${index}-${i}-${lang}" class="auto-expand-textarea" lang="${lang}" rows="4" required
+                        data-index="${index}" data-option="${i}" data-lang="${lang}" data-on-input="updateEditFeedback(Number(this.dataset.index), Number(this.dataset.option), this.dataset.lang, this.value)">${mcV2Escape(comment[lang] || '')}</textarea>
+                </label>`).join('');
+            return `<fieldset class="edit-answer">
+                <legend><label class="edit-answer-choice">${letter}
+                    <input type="radio" name="edit-right-${index}" value="${mcV2Escape(opt.id)}" ${MARSVET_DecisionText.rightId(dp) === opt.id ? 'checked' : ''}
+                        data-index="${index}" data-on-change="chooseEditAnswer(Number(this.dataset.index), this.value)">
+                    ${hubT('hub.ee.dp.correct', 'Correct answer')}
+                </label></legend>
+                ${answer}
+                <div class="edit-comments ce-stack">${fields}</div>
+            </fieldset>`;
+        }
+
+        function previewEditDecision(index) {
+            const dp = currentEditScenario.decisionPoints[index];
+            const text = MARSVET_DecisionText.answerKey(dp, subjLang(),
+                hubT('hub.ee.dp.correct', 'Correct answer'), hubT('hub.ee.dp.discussion', 'Discussion without a score'));
+            mvAlert(text, { title: hubT('hub.ee.dp.preview', 'Preview question and comments') });
+        }
+
+        function chooseEditAnswer(index, id) {
+            const dp = currentEditScenario.decisionPoints[index];
+            const base = readyDecision(dp);
+            if (!base || (id ? !dp.options.some(o => o.id === id) : MARSVET_DecisionText.rightId(base))) return;
+            if (id) dp.correctAnswer = id;
+            else delete dp.correctAnswer;
+            dp.options.forEach(opt => { opt.isOptimal = opt.id === id; });
+        }
+
+        function updateEditFeedback(index, optionIndex, lang, value) {
+            const dp = currentEditScenario.decisionPoints[index];
+            const opt = dp.options[optionIndex];
+            const text = MARSVET_DecisionText.feedback(dp, opt);
+            dp.feedbackByOptionId = dp.feedbackByOptionId || {};
+            dp.feedbackByOptionId[opt.id] = { ...text, [lang]: value };
+        }
+
+        async function checkEditAnswers() {
+            for (const [index, dp] of (currentEditScenario.decisionPoints || []).entries()) {
+                const base = readyDecision(dp);
+                if (!base) continue;
+                const right = MARSVET_DecisionText.rightId(dp);
+                // Keep an older addition ungraded until the teacher supplies a key or comments.
+                if (!base.id && !right && !dp.feedbackByOptionId) continue;
+                if ((right || MARSVET_DecisionText.rightId(base)) && dp.options.filter(o => o.id === right).length !== 1) {
+                    goToEditTab(4);
+                    await mvAlert(hubT('hub.ee.dp.needAnswer', 'Choose one correct answer for question {q}.').replace('{q}', index + 1));
+                    document.querySelector(`input[name="edit-right-${index}"]`)?.focus();
+                    return false;
+                }
+                for (const [i, opt] of dp.options.entries()) {
+                    const text = MARSVET_DecisionText.feedback(dp, opt);
+                    for (const lang of ['en', 'el']) {
+                        if (text[lang]?.trim()) continue;
+                        const message = lang === 'en'
+                            ? hubT('hub.ee.dp.needEn', 'Question {q}, answer {a}. Enter a comment in English before saving.')
+                            : hubT('hub.ee.dp.needEl', 'Question {q}, answer {a}. Enter a comment in Greek before saving.');
+                        goToEditTab(4);
+                        await mvAlert(message.replace('{q}', index + 1).replace('{a}', String.fromCharCode(65 + i)));
+                        document.getElementById(`edit-feedback-${index}-${i}-${lang}`)?.focus();
+                        return false;
+                    }
+                }
+            }
+            return true;
         }
 
         function addEditDecisionOption(index) {
@@ -15134,7 +15435,12 @@
 
         function removeEditDecisionOption(index, optionIndex) {
             const dp = (currentEditScenario.decisionPoints || currentEditScenario.collaboration?.decisionPoints)[index];
+            if (readyDecision(dp) && dp.options[optionIndex].id === MARSVET_DecisionText.rightId(dp)) {
+                mvAlert(hubT('hub.ee.dp.keepAnswer', 'Choose another correct answer before removing the selected option.'));
+                return;
+            }
             const [removed] = dp.options.splice(optionIndex, 1);
+            if (removed?.id && dp.feedbackByOptionId) delete dp.feedbackByOptionId[removed.id];
             if (removed?.id && removed.id === dp.correctAnswer) {
                 delete dp.correctAnswer;
                 mvAlert(hubT('hub.ee.dp.answerCleared', 'The correct answer has been cleared.'));
@@ -15150,6 +15456,7 @@
                 const options = targetArray[index].options;
                 const option = options[optionIndex];
                 if (typeof option === 'string') options[optionIndex] = value;
+                else if (!option.text && option.label) option.label.en = value;
                 else if (typeof option.text === 'object') option.text.en = value;
                 else option.text = value;
             } else if (field === 'question') {
@@ -15406,6 +15713,10 @@
 
             const editing = currentEditScenario;
             if (savingStory === editing) return;
+            if (!await checkEditAnswers()) return;
+            rememberEditWritingTask();
+            if (!await checkEditRoleAnswers()) return;
+            if (editing !== currentEditScenario || savingStory === editing) return;
             const stations = currentEditScenario.locations || [];
             const unseenAt = stations.findIndex(loc => unseenMedia(loc?.arObjects));
             if (unseenAt !== -1) {
@@ -15544,8 +15855,12 @@
                     editChanged = typed;
                     expected = result.latest;
                 }
+                if (!editChanged) {
+                    rememberEditRoles();
+                    renderEditRoleChecks();
+                }
                 editVersion = 'custom';
-                showEditDone('hub.ee.st.saved', 'Saved! Your own classes will see your changes (the built-in stays unchanged for everyone else).', checkingOff.join(' '));
+                showEditDone('hub.ee.st.saved', 'Saved! Your classes outside the study will see your changes. Study classes keep the original scenario.', checkingOff.join(' '));
             } catch (error) {
                 if (editing !== currentEditScenario) return;
                 editChanged = true;

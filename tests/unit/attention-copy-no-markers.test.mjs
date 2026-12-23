@@ -183,6 +183,9 @@ test('case 5: every team-addressed card leads with the team name and falls back 
         teamDrafts: [], helpRequests: [], submissions: [],
     };
     const parts = [
+        'var window = {};',
+        fn(AQ, 'sessionIsLive'),
+        fn(AQ, 'timeRanOut'),
         fn(AQ, 'sessionIsOpen'),
         fn(AQ, 'isPaperArmTeam'),
         fn(AQ, 'evalNotJoined'),

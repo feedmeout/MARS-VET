@@ -748,6 +748,14 @@ const Dashboard = {
             await this._withTimeout(run(), this.WRITE_TIMEOUT_MS);
             return true;
         } catch (error) {
+            if (error && error.message === 'lesson-changed') {
+                this.addActivityItem({
+                    type: 'alert',
+                    message: dashT('dash.do.changed', 'The lesson has changed. Check its status before trying again.'),
+                    timestamp: Date.now()
+                });
+                return null;
+            }
             if (error && error.message === 'timeout') {
                 console.error('[Dashboard] session control write timed out — the session state ' +
                     'on the server is UNCONFIRMED:', error);
@@ -809,6 +817,10 @@ const Dashboard = {
      */
     _clearClassSession() {
         this.classSession = null;
+        if (this._storyRead) {
+            this._forgetOwnStory();
+            this._renderLessonAnswers(null);
+        }
         // _clearClassSession cleared the session and the cutoff but never this.groups,
         // so a dashboard tab reused across class periods kept the previous
         // period's group cards on screen and in every KPI average. Ghost teams
@@ -978,11 +990,12 @@ const Dashboard = {
         // The clock stops submissions even if the record still says active.
         const lockedAt = new Date().toISOString();
         if (this.db) {
-            const ok = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).update({
+            const ok = await this._sessionWrite(() => window.AppState.changeLesson(this.db, session, {
                 state: 'locked',
                 lockedAt: lockedAt,
                 lockedReason: 'time-expired',
             }));
+            if (this.classSession?.sessionId !== session.sessionId || ok === null) return;
             if (!ok) {
                 this.updateSessionLockUI();
                 this.addActivityItem({
@@ -1020,16 +1033,18 @@ const Dashboard = {
         }
         if (!this.db || !this.classSession || !this.classSession.sessionId) return;
 
+        const watchedId = this.classSession.sessionId;
         this._classSessionUnsub = this.db.collection('classSessions')
-            .doc(this.classSession.sessionId)
-            .onSnapshot(doc => {
-                if (!doc.exists) return;
-                const data = { ...doc.data(), sessionId: doc.id };
-                if (data.state === 'ended') {
+            .doc(watchedId)
+            .onSnapshot({ includeMetadataChanges: true }, doc => {
+                if (this.classSession?.sessionId !== watchedId) return;
+                if (doc.metadata?.hasPendingWrites || doc.metadata?.fromCache) return;
+                const data = doc.exists ? { ...doc.data(), sessionId: doc.id } : null;
+                if (!data || data.state === 'ended') {
                     // Ended elsewhere (the hub, another device): the same
                     // summary as an End pressed here, counted before the
                     // teams go.
-                    const summary = this._endSummaryFor(this.classSession || data, data.endTime);
+                    const summary = this._endSummaryFor(this.classSession, data?.endTime);
                     this._clearClassSession();
                     this._showEndSummary(summary);
                 } else {
@@ -1043,6 +1058,7 @@ const Dashboard = {
                 this._refreshClassSessionCutoff();
                 this._refreshTeamsListenerScope();
                 this.updateSessionLockUI();
+                if (this.classSession) this.renderSpatialMarkers();
             }, error => {
                 console.warn('[Dashboard] Class session listener error:', error);
             });
@@ -3493,6 +3509,8 @@ const Dashboard = {
             submissions: []
         };
 
+        if (window.AppState?.usesReadyStories?.(cls.name, session.classId, session.teacherId)) session.readyOnly = true;
+
         if (this.db) {
             const batch = this.db.batch();
             // One active session per class (mirrors hub.html): end any prior
@@ -3620,14 +3638,16 @@ const Dashboard = {
             // asked BEFORE local state changes (hub.html lockClassSession,
             // same order). A failed write leaves the session active here too, and
             // the auto-lock timer armed, and says so.
+            if (this.classSession?.sessionId !== session.sessionId) return;
             const lockedAt = new Date().toISOString();
             if (this.db) {
-                const ok = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).update({
+                const ok = await this._sessionWrite(() => window.AppState.changeLesson(this.db, session, {
                     state: 'locked',
                     // Each pause counted (see the hub's lockClassSession).
                     pausedCount: firebase.firestore.FieldValue.increment(1),
                     lockedAt: lockedAt
                 }));
+                if (this.classSession?.sessionId !== session.sessionId || ok === null) return;
                 if (!ok) {
                     this.addActivityItem({
                         type: 'alert',
@@ -3640,6 +3660,7 @@ const Dashboard = {
                 }
             }
 
+            session.pausedCount = (Number(session.pausedCount) || 0) + 1;
             session.state = 'locked';
             session.lockedAt = lockedAt;
 
@@ -3661,31 +3682,33 @@ const Dashboard = {
      */
     async unlockCurrentSession() {
         const session = this.classSession;
-        if (!session || !session.sessionId || session.state === 'ended') return;
+        if (!session || !session.sessionId || session.state !== 'locked') return false;
         // The time ran out while the button was on screen.
-        if (this._lessonTimeIsUp(session)) { this.updateSessionLockUI(); return; }
+        if (this._lessonTimeIsUp(session)) { this.updateSessionLockUI(); return false; }
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
 
         // Same order as lock: confirm on the server, then adopt. Showing
         // "Active" over a doc still LOCKED left the class frozen while the
         // teacher had been told they could submit again.
         if (this.db) {
-            const ok = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).update({
+            const ok = await this._sessionWrite(() => window.AppState.changeLesson(this.db, session, {
                 state: 'active',
                 lockedAt: firebase.firestore.FieldValue.delete()
             }));
+            if (this.classSession?.sessionId !== session.sessionId || ok === null) return false;
             if (!ok) {
                 this.addActivityItem({
                     type: 'alert',
                     message: T('dash.do.unlockFailed', 'The session was NOT unlocked — students still cannot submit. Check your connection and try again.'),
                     timestamp: Date.now()
                 });
-                return;
+                return false;
             }
         }
 
         session.state = 'active';
         delete session.lockedAt;
+        this._armSessionAutoLock();
 
         this._persistLocalSessionRecord();
         this.updateSessionLockUI();
@@ -3695,7 +3718,7 @@ const Dashboard = {
             message: T('dash.do.unlocked', 'Session UNLOCKED - submissions enabled'),
             timestamp: Date.now()
         });
-
+        return true;
     },
 
     /**
@@ -3715,6 +3738,7 @@ const Dashboard = {
         // local record and the doc listener, so an End that failed used to
         // leave a doc still ACTIVE — still admitting students — with no way
         // to reach it from here.
+        if (this.classSession?.sessionId !== session.sessionId) return;
         const endTime = new Date().toISOString();
         // Counted before the write. While it is on its way the session
         // listener sees the session end, shows the summary and lets the teams
@@ -3722,10 +3746,11 @@ const Dashboard = {
         // 9a5aa64).
         const summary = this._endSummaryFor(session, endTime);
         if (this.db) {
-            const ok = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).update({
+            const ok = await this._sessionWrite(() => window.AppState.changeLesson(this.db, session, {
                 state: 'ended',
                 endTime: endTime
             }));
+            if (this.classSession?.sessionId !== session.sessionId || ok === null) return;
             if (!ok) {
                 this.addActivityItem({
                     type: 'alert',
@@ -4116,7 +4141,14 @@ const Dashboard = {
      * (_askOwnStory), else the one in the loaded SCENARIOS_DATA buckets.
      */
     _findScenario(scenarioId) {
-        if (this._ownStory && this._ownStory.id === scenarioId) return this._ownStory;
+        const ready = this._readyScenario(scenarioId);
+        if (this._ownStory && this._ownStory.id === scenarioId && !this._readyOnly()) {
+            return window.MARSVET_DecisionText?.withAnswers(this._ownStory, ready) || this._ownStory;
+        }
+        return ready;
+    },
+
+    _readyScenario(scenarioId) {
         const data = window.SCENARIOS_DATA;
         if (!data || !scenarioId) return null;
         for (const bucket of Object.values(data)) {
@@ -4127,26 +4159,73 @@ const Dashboard = {
         return null;
     },
 
-    /**
-     * The active scenario as its teacher has it: a story they wrote, which is
-     * in no bucket, or their copy of a ready one, whose stations may go by
-     * other names. The students read that copy. Asked for once, and what names
-     * a station is drawn again when it comes.
-     */
+    _readyOnly() {
+        const session = this.classSession;
+        const cls = session || this._resolveTeacherClass();
+        return session?.readyOnly || window.AppState?.usesReadyStories?.(
+            cls?.className || cls?.name, cls?.classId || cls?.specId, session?.teacherId || this.teacherScope?.uid);
+    },
+
+    _forgetOwnStory() {
+        const read = this._storyRead;
+        this._storyRead = null;
+        this._ownStory = null;
+        if (read?.stop) read.stop();
+        const panel = document.getElementById('lesson-answers');
+        if (panel) panel.open = false;
+    },
+
+    // Keep an open lesson in step with edits and resets in the hub.
     _askOwnStory(scenarioId) {
-        const owner = (this.classSession && this.classSession.teacherId)
-            || (this.teacherScope && this.teacherScope.uid);
-        const id = `${owner}__${scenarioId}`;
-        if (!owner || !scenarioId || !this.db || this._ownStoryAsked === id) return;
-        this._ownStoryAsked = id;
-        this.db.collection('customScenarios').doc(id).get().then((doc) => {
-            if (this._ownStoryAsked !== id) return;   // another scenario by now
+        const owner = this.classSession?.teacherId || this.teacherScope?.uid;
+        const sessionId = this.classSession?.sessionId;
+        const id = owner && scenarioId && this.db && !this._readyOnly() ? `${owner}__${scenarioId}` : null;
+        const prev = this._storyRead;
+        if (prev && prev.id === id && prev.sessionId === sessionId && !prev.failed) return;
+        this._forgetOwnStory();
+        const read = this._storyRead = { id, sessionId, pending: !!id };
+        if (!id) return;
+        const receive = doc => {
+            if (this._storyRead !== read || doc.metadata?.hasPendingWrites || doc.metadata?.fromCache) return;
+            read.pending = false;
             this._ownStory = doc.exists ? doc.data() : null;
-            if (!this._ownStory) return;
             this.renderSpatialMarkers();
             this.updateSpatialVisualization();
             this.renderActivityFeed();
-        }).catch(() => { this._ownStoryAsked = null; });
+        };
+        const failed = () => {
+            if (this._storyRead !== read) return;
+            read.failed = true;
+            this._ownStory = null;
+            this._renderLessonAnswers(null);
+        };
+        const ref = this.db.collection('customScenarios').doc(id);
+        if (sessionId && ref.onSnapshot) {
+            read.stop = ref.onSnapshot({ includeMetadataChanges: true }, receive, failed);
+        } else {
+            ref.get().then(receive, failed);
+        }
+    },
+
+    _renderLessonAnswers(scenario) {
+        const panel = document.getElementById('lesson-answers');
+        const list = document.getElementById('lesson-answer-list');
+        if (!panel || !list) return;
+        const points = this.classSession && !this._storyRead?.pending && scenario?.decisionPoints;
+        panel.hidden = !points?.length;
+        if (panel.hidden) {
+            list.textContent = '';
+            return;
+        }
+        const lang = dashLang();
+        list.textContent = points.map((dp, i) => {
+            const station = scenario.locations?.find(loc => loc.id === (dp.location || dp.locationId));
+            const name = station?.name;
+            const label = typeof name === 'string' ? name : name?.[lang] || name?.en || name?.el;
+            const key = window.MARSVET_DecisionText.answerKey(dp, lang,
+                dashT('dash.map.correct', 'Correct answer'), dashT('dash.map.discussion', 'Discussion without a score'));
+            return `${i + 1}. ${label ? label + '\n' : ''}${key}`;
+        }).join('\n\n\n');
     },
 
     /**
@@ -4163,6 +4242,7 @@ const Dashboard = {
         const scenarioId = this._activeScenarioId();
         this._askOwnStory(scenarioId);
         const scenario = this._findScenario(scenarioId);
+        this._renderLessonAnswers(scenario);
 
         let locations = null;
         if (scenario && Array.isArray(scenario.locations) && scenario.locations.length) {

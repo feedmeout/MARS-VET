@@ -1,4 +1,4 @@
-import { hubSource, loadFn } from './source.mjs';
+import { hubSource, loadFn, loadUmd } from './source.mjs';
 
 const hub = hubSource();
 const noop = () => {};
@@ -42,4 +42,20 @@ export function startLesson({ priorClass = 'B2', newClass = 'B3', confirms = tru
     scope._sessionWrite = loadFn(hub, '_sessionWrite', scope);
     const p = loadFn(hub, 'startClassSession', scope)({ className: newClass, scenarioId: 's', classId: 'C01' });
     return { p, updates, messages, confirmsAsked, warnings, published };
+}
+
+// A single-device transaction reads the lesson this browser last saved.
+export function lessonControls(storage) {
+    const { AppState } = loadUmd('ar-app/js/app-state.js');
+    const change = AppState.changeLesson;
+    AppState.changeLesson = (db, session, fields) => {
+        db.runTransaction = async cb => {
+            const batch = sessionBatch();
+            const data = () => JSON.parse(storage.getItem('marsvet-active-session') || '{"state":"active"}');
+            await cb({ ...batch, get: async () => ({ exists: true, data }) });
+            await batch.commit();
+        };
+        return change(db, session, fields);
+    };
+    return AppState;
 }

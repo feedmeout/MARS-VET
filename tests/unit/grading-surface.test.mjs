@@ -133,7 +133,7 @@ test('weekLevel is hoisted out of the try that computes it', () => {
     // a worse bug than the one being fixed.
     const body = code(HUB);
     const declAt = body.indexOf('let weekLevel = null;');
-    const tryAt = body.indexOf('const scenario = (typeof sbFindScenario');
+    const tryAt = body.indexOf('const scenario = mcStoryForClass(sbFindScenario');
     assert.ok(declAt > 0 && tryAt > declAt, 'declared before the try body');
     const useAt = body.indexOf("weekLevel === 'LOW'", tryAt);
     assert.ok(useAt > tryAt, 'and read after it');

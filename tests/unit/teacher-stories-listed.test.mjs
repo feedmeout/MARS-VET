@@ -11,7 +11,7 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { hubSource, loadFn, loadMethod, repoSource } from './source.mjs';
+import { hubSource, loadFn, loadMethod, loadUmd, repoSource } from './source.mjs';
 
 const HUB = hubSource();
 const later = () => new Promise((ok) => setImmediate(ok));
@@ -37,6 +37,8 @@ test('the hub asks for the teacher’s stories once it knows who has signed in, 
     const SubjectsRegistry = { get: (id) => (id === 'subj-lab' ? { id } : null), labelFor: () => 'Laboratory' };
     const overlay = loadFn(HUB, 'hubOverlayCustomScenarios', {
         SCENARIOS_DATA, db: store(written, asked), SubjectsRegistry, console,
+        MARSVET_DecisionText: loadUmd('ar-app/js/decision-text.js').MARSVET_DecisionText,
+        hubReadyStories: new Map(SCENARIOS_DATA.tourism.scenarios.map(s => [s.id, s])),
         window: { SubjectsRegistry, MCStudentQuery: { whenTeacher: (ms) => { waits.push(ms); return new Promise((ok) => { signedIn = ok; }); } } },
         customScenarioOwnerUid: () => teacher,
     });

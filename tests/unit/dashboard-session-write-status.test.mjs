@@ -25,7 +25,7 @@
  */
 
 import { test } from 'node:test';
-import { sessionBatch } from './session-start.mjs';
+import { sessionBatch, lessonControls } from './session-start.mjs';
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -114,6 +114,7 @@ function loadDashboard() {
         Date, JSON, Math, Number, Object, Array, Promise, String, Set, Map, isFinite, parseInt,
         _alerts: [], _popups: [],
     };
+    win.AppState = lessonControls(localStorage);
     ctx.globalThis = ctx;
     win.document = ctx.document;
     vm.runInNewContext(DASH, withMV(ctx));
@@ -206,7 +207,7 @@ test('case 2b: after the lesson\'s time the page offers no Unlock, and a late pr
     // Every phone goes by the lesson's own clock (js/app-state.js
     // lessonTimeIsUp): an Unlock after it was announced and opened nothing.
     const { D, win, ctx } = await started();
-    vm.runInNewContext(read('ar-app/js/app-state.js'), { window: win, Date, Number });
+    assert.ok(win.AppState.lessonTimeIsUp);
     const shown = (id) => ctx.document.getElementById(id);
     await D.lockCurrentSession();
     assert.equal(shown('session-status-badge').textContent, 'Locked');
@@ -300,6 +301,8 @@ test('a failed auto-lock leaves the record active but the students’ time is up
     vm.runInNewContext(read('ar-app/js/app-state.js'), { window: win, Date, Number });
     D.classSession.liveStartTimeMs = Date.now() - D.classSession.durationMs;
     D.db = fakeDb('reject');
+    D.classSession.liveStartTimeMs = Date.now() - D.classSession.durationMs - 1000;
+    D._persistLocalSessionRecord();
     await D._autoLockExpiredSession();
     assert.equal(D.classSession.state, 'active');
     assert.equal(mirror(localStorage).state, 'active');

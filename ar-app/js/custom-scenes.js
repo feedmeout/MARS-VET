@@ -294,23 +294,21 @@
         };
     }
 
-    // Both student pages must keep the original station behind a printed AR card.
-    function forStudent(custom, original) {
-        var condition;
+    // A class in either study arm uses the complete ready story.
+    function usesReadyStories(lesson) {
+        if (lesson?.readyOnly) return true;
         try {
-            condition = (JSON.parse(global.localStorage.getItem('marsvet-condition') || 'null') || {}).condition;
-        } catch (e) { return custom; }
-        if (typeof condition !== 'string' || !global.ResearchConfig.isARCondition(condition)) return custom;
-        if (!original) return null;
-        return {
-            ...custom,
-            locations: custom.locations.map(function (loc) {
-                if (!loc.customSceneId) return loc;
-                return original.locations.find(function (station) {
-                    return station.id === loc.id && station.sceneImage && !station.customSceneId;
-                }) || loc;
-            })
-        };
+            var stored = key => JSON.parse(global.localStorage.getItem(key) || 'null');
+            if (!lesson && stored('marsvet-active-class-session')?.readyOnly) return true;
+            if (/^(AR|PAPER)_/.test(stored('marsvet-condition')?.condition)) return true;
+            var team = stored('marsvet-team');
+            return /^(AR|PAPER)_/.test(team?.condition || global.TeamManager?.getTeamById?.(team?.teamId)?.condition);
+        } catch (e) { return false; }
+    }
+
+    function forStudent(custom, original) {
+        if (usesReadyStories()) return original || null;
+        return original?.decisionPoints ? global.MARSVET_DecisionText.withAnswers(custom, original) : custom;
     }
 
     function clearCache() { cache.clear(); }
@@ -320,6 +318,7 @@
         getForLocation: getForLocation,
         readForLocation: readForLocation,
         forStudent: forStudent,
+        usesReadyStories: usesReadyStories,
         onPicture: onPicture,
         toStage: toStage,
         toSpecScene: toSpecScene,

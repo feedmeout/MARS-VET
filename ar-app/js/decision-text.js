@@ -79,5 +79,50 @@
         return dp.title || body || { en: '', el: '' };
     }
 
-    root.MARSVET_DecisionText = { build: build, joinI18n: joinI18n };
+    function rightId(dp) {
+        if (typeof dp.correctAnswer === 'string') return dp.correctAnswer;
+        var best = (dp.options || []).find(function (opt) { return opt.isOptimal === true; });
+        return best ? best.id : null;
+    }
+
+    function feedback(dp, opt) {
+        return (dp.feedbackByOptionId || {})[opt.id] || opt.consequence || opt.consequences || {};
+    }
+
+    // Plain text for the teacher's preview and the live answer sheet.
+    function answerKey(dp, lang, correct, discussion) {
+        function text(v) {
+            return typeof v === 'string' ? v : (v && (v[lang] || v.en || v.el)) || '';
+        }
+        var key = rightId(dp);
+        var lines = [text(build(dp)) + (key ? '' : '\n' + discussion)];
+        (dp.options || []).forEach(function (opt, i) {
+            var label = String.fromCharCode(65 + i) + '. ' + text(opt.text || opt.label || opt);
+            if (key && key === opt.id) label += '  ✓ ' + correct;
+            lines.push(label + '\n' + text(feedback(dp, opt)));
+        });
+        return lines.join('\n\n');
+    }
+
+    // Older copies can lack a key or a comment. Match by id, never by position.
+    function withAnswers(copy, ready) {
+        if (!copy || !ready || copy === ready || !ready.decisionPoints) return copy;
+        var points = copy.decisionPoints || copy.collaboration?.decisionPoints || ready.decisionPoints;
+        return { ...copy, decisionPoints: points.map(function (dp) {
+            var base = ready.decisionPoints.find(function (q) { return q.id && q.id === dp.id; });
+            if (!base || !Array.isArray(dp.options)) return dp;
+            var merged = { ...dp, feedbackByOptionId: { ...dp.feedbackByOptionId } };
+            var key = rightId(base);
+            if (!rightId(dp) && key && dp.options.some(function (o) { return o.id === key; })) {
+                merged.correctAnswer = key;
+            }
+            dp.options.forEach(function (opt) {
+                var old = base.feedbackByOptionId?.[opt.id];
+                if (old) merged.feedbackByOptionId[opt.id] = { ...old, ...merged.feedbackByOptionId[opt.id] };
+            });
+            return merged;
+        }) };
+    }
+
+    root.MARSVET_DecisionText = { build: build, joinI18n: joinI18n, rightId: rightId, feedback: feedback, answerKey: answerKey, withAnswers: withAnswers };
 }(typeof window !== 'undefined' ? window : globalThis));

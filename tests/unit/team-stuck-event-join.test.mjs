@@ -63,6 +63,9 @@ const mapSnapshot = (() => {
 /** The real evaluator, with the real sessionIsOpen. */
 function evalTeamStuck(caches, session, teams, now) {
     const parts = [
+        'var window = {};',
+        fnOf(AQ, 'sessionIsLive'),
+        fnOf(AQ, 'timeRanOut'),
         fnOf(AQ, 'sessionIsOpen'),
         // evalTeamStuck now consults the team's arm, so its helper has to
         // come along; lifting a function without its dependencies is what made

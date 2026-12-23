@@ -1086,6 +1086,23 @@ body {
     padding: 20px;
 }
 
+.lesson-answers {
+    margin-top: 16px;
+    border-top: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.lesson-answers summary {
+    padding: 12px 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#lesson-answer-list {
+    white-space: pre-line;
+    line-height: 1.5;
+}
+
 .spatial-map {
     position: relative;
     background: #EDF1F5;

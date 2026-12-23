@@ -27,6 +27,7 @@
  * Run via:  cd tests && npm run test:unit
  */
 
+import { lessonControls } from './session-start.mjs';
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
@@ -114,6 +115,7 @@ function loadDashboard({ narrow = false } = {}) {
         Date, JSON, Math, Number, Object, Array, Promise, String, Set, Map, isFinite, parseInt,
         _alerts: [], _confirms: [],
     };
+    win.AppState = lessonControls(localStorage);
     ctx.globalThis = ctx;
     win.document = ctx.document; // as in a browser: MV.html.opener reads window.document
     vm.runInNewContext(DASH, withMV(ctx));

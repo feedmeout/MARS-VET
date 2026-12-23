@@ -324,6 +324,7 @@
                                     const sel = (window.AppState && typeof window.AppState.getSelectedClassName === 'function')
                                         ? window.AppState.getSelectedClassName() : null;
                                     if (r.changed.indexOf(sel) !== -1) {
+                                        if (typeof window.mcRefreshClassStories === 'function') window.mcRefreshClassStories();
                                         if (typeof mcRenderSettingsSubtab === 'function') {
                                             try { mcRenderSettingsSubtab(); } catch (_) {}
                                         }
@@ -822,6 +823,7 @@
                         // Then keep the pins in step with the cloud for as long
                         // as the hub is open, failed hydration or not: the
                         // listener catches up once the connection is back.
+                        if (typeof window.mcRefreshClassStories === 'function') window.mcRefreshClassStories();
                         watchConditionPins();
 
                         // Admin is the designated admin, or a teacher an admin

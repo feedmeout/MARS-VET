@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { repoSource, loadFn, loadMethod } from './source.mjs';
+import { repoSource, loadFn, loadMethod, loadUmd } from './source.mjs';
 
 const hub = repoSource('ar-app/js/pages/hub/controller.js');
 const dashboard = repoSource('ar-app/teacher-dashboard/dashboard.js');
@@ -155,17 +155,18 @@ test('MV-X-16 AR and ordinary classes open the camera cards with the lesson sele
 });
 
 const scenarios = { sector: { scenarios: [{ id: 'custom-mine', week: 2 }, { id: 'story', week: 2 }] } };
-test('MV-X-05 AR classes cannot select a teacher story, including a remembered choice', () => {
+test('MV-X-05 study classes cannot select a teacher story, including a remembered choice', () => {
     for (const condition of ['AR_SYMMETRIC', 'AR_ASYMMETRIC', 'PAPER_SYMMETRIC', null]) {
         const select = node();
         loadFn(hub, 'mcV2FillScenarioSelect', {
-            mcClassRecord: () => ({ week: 2 }), mcClassSubjectId: () => 'sector', window: {},
-            getConditionAssignments: () => ({ K: { condition } }), mcClassPinnedCondition: () => condition,
+            mcClassRecord: () => ({ week: 2 }), mcClassSubjectId: () => 'sector',
+            window: loadUmd('ar-app/js/app-state.js', { localStorage: storage(), getConditionAssignments: () => ({ K: { condition } }) }),
+            hubReadyStories: new Map([['story', { id: 'story', week: 2 }]]),
             SCENARIOS_DATA: scenarios, hubT: t, scenarioLibraryLabel: () => false,
             document: { createElement: node, getElementById: noop }, _mcScenarioChoice: { K: { id: 'custom-mine', week: 2 } }
         })(select, 'K');
         const choices = select.children.flatMap(group => group.children.map(o => o.value));
-        assert.deepEqual(choices, condition?.startsWith('AR_') ? ['story'] : ['custom-mine', 'story']);
+        assert.deepEqual(choices, condition ? ['story'] : ['custom-mine', 'story']);
         assert.equal(select.value, choices[0]);
     }
 });
@@ -348,7 +349,7 @@ test('MV-C-24 dashboard publishes the replacement and ends the previous lesson i
     const d = { db, teacherScope: user, _resolveTeacherClass: () => ({ name: 'K' }), _resolveScenarioForClass: () => 's',
         _resolveClassId: () => 'C01', _generateClassCode: noop, _withTimeout: p => p,
         _sessionWrite: async f => { await f(); return false; }, updateSessionLockUI: noop, addActivityItem: noop };
-    await loadMethod(dashboard, 'startNewSession').call(d);
+    await loadMethod(dashboard, 'startNewSession', { window: {} }).call(d);
     assert.deepEqual(direct, []);
     assert.equal(commits.length, 1);
     assert.equal(commits[0][0], 'old');

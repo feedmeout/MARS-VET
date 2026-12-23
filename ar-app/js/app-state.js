@@ -44,6 +44,45 @@
             return start > 0 && length > 0 && (now || Date.now()) >= start + length;
         },
 
+        // A research pin or a team still in an arm keeps the delivered story.
+        usesReadyStories: function (name, classId, owner) {
+            if (!name) return false;
+            var assigned = value => /^(AR|PAPER)_/.test(value);
+            try {
+                var pins = typeof getConditionAssignments === 'function' ? getConditionAssignments()
+                    : JSON.parse(localStorage.getItem('marsvet-condition-assignments') || '{}');
+                var pin = pins && pins[name];
+                var storedOwner = localStorage.getItem('marsvet-classes-owner-uid');
+                if ((!owner || !storedOwner || storedOwner === owner) &&
+                    assigned(typeof pin === 'string' ? pin : pin?.condition)) return true;
+            } catch (e) { /* look for a team assignment */ }
+            try {
+                if (!classId || !window.TeamManager) return false;
+                return window.TeamManager.getAllTeams(classId).some(team => team &&
+                    (!owner || !team.createdBy || team.createdBy === owner) && assigned(team.condition));
+            } catch (e) { return false; }
+        },
+
+        // A delayed pause or unlock must never reopen an ended lesson.
+        changeLesson: function (db, session, fields) {
+            var ref = db.collection('classSessions').doc(session.sessionId);
+            var expected = session.state;
+            var lockedAt = session.lockedAt;
+            var pauses = Number(session.pausedCount) || 0;
+            return db.runTransaction(async function (tx) {
+                var snapshot = await tx.get(ref);
+                var live = snapshot.exists && snapshot.data();
+                if (!live || live.state === 'ended' || (fields.state !== 'ended' && (
+                    live.state !== expected || live.lockedAt !== lockedAt ||
+                    (Number(live.pausedCount) || 0) !== pauses ||
+                    (fields.state === 'active' && (live.state !== 'locked' || AppState.lessonTimeIsUp(live))) ||
+                    (fields.state === 'locked' && live.state !== 'active') ||
+                    (fields.lockedReason === 'time-expired' && !AppState.lessonTimeIsUp(live))
+                ))) throw new Error('lesson-changed');
+                tx.update(ref, fields);
+            });
+        },
+
         /**
          * Set the currently selected class name.
          * No-op if the value is unchanged. Persists to localStorage and

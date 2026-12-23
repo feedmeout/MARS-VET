@@ -12,7 +12,7 @@ const answer = (...stories) => {
 };
 
 for (const page of ['app', 'viewer']) {
-    test(`MV-X-25 ${page} keeps the whole built-in station only for stored AR arms`, async () => {
+    test(`MV-X-25 ${page} keeps both original stations in every study arm`, async () => {
         for (const condition of ['AR_ASYM', 'AR_SYMMETRIC', 'PAPER_SYM', null]) {
             const scenarios = [{ id: 's', locations: [builtin, { id: 'two' }] }];
             const custom = [
@@ -34,9 +34,9 @@ for (const page of ['app', 'viewer']) {
             const overlay = page === 'app' ? loadMethod(appSource(), 'loadCustomScenarios', ctx)
                 : loadFn(viewer, 'overlayCustomScenarios', ctx);
             await overlay();
-            assert.deepEqual(scenarios[0].locations[0], condition?.startsWith('AR_') ? builtin : edited, condition);
-            assert.equal(scenarios[0].locations[1].name, 'Updated');
-            if (!condition?.startsWith('AR_')) assert.deepEqual(scenarios[1], custom[1]);
+            assert.deepEqual(scenarios[0].locations[0], condition ? builtin : edited, condition);
+            assert.equal(scenarios[0].locations[1].name, condition ? undefined : 'Updated');
+            assert.deepEqual(scenarios[1], condition ? undefined : custom[1]);
         }
     });
 }

@@ -2847,7 +2847,7 @@
 
         window.triggerDecisionPoint = function() {
             var ds = window.decisionSystem;
-            if (!ds) return;
+            if (!ds || ds.loadingStory) return;
             var target = decideTarget();
             if (target.kind === 'reopen') {
                 // Back to the one that was left, through the engine: reopen()
@@ -2951,6 +2951,11 @@
             var labelEl = document.getElementById('lbl-decide');
             if (!labelEl) return;
             var btn = labelEl.closest('.control-btn');
+            if (window.decisionSystem && window.decisionSystem.loadingStory) {
+                if (btn) { btn.style.pointerEvents = 'none'; btn.setAttribute('aria-disabled', 'true'); }
+                labelEl.textContent = t('loading');
+                return;
+            }
             var left = decisionLeftOpen();
             // With the card closed, the button's words say what is news: the
             // team's answer is in, or the Recorder is away and this student
@@ -3736,10 +3741,13 @@
                     var link = JSON.parse(localStorage.getItem('marsvet-active-class-session') || 'null');
                     ownerUid = (link && link.teacherUid) || null;
                 } catch (_) { /* no class link */ }
-                if (!ownerUid) return Promise.resolve();
-                return firebase.firestore().collection('customScenarios')
-                    .where('ownerUid', '==', ownerUid).get()
-                    .then(function (snap) {
+                if (!ownerUid || window.CustomScenes.usesReadyStories()) return Promise.resolve();
+                var read = firebase.firestore().collection('customScenarios')
+                    .where('ownerUid', '==', ownerUid).get();
+                // Only the first answer counts. Wait for the teacher's key.
+                var ds = window.decisionSystem;
+                if (ds) { ds.loadingStory = true; updateDecideButtonState(); }
+                return read.then(function (snap) {
                         snap.forEach(function (docSnap) {
                             var custom = docSnap.data();
                             if (!custom || !custom.id || !Array.isArray(custom.locations)) return;
@@ -3775,6 +3783,8 @@
                     })
                     .catch(function (err) {
                         console.warn('[SceneViewer] customScenarios overlay skipped:', err && err.message);
+                    }).finally(function () {
+                        if (ds) { ds.loadingStory = false; updateDecideButtonState(); }
                     });
             } catch (err) {
                 console.warn('[SceneViewer] customScenarios overlay skipped:', err && err.message);

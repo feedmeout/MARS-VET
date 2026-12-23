@@ -171,6 +171,12 @@ MVActions.define({
     "addEditCharacter()": function (event) {
         addEditCharacter()
     },
+    "renderEditRoleChecks()": function (event) {
+        renderEditRoleChecks()
+    },
+    "updateEditExpected(Number(this.dataset.index), this.dataset.part, this.value)": function (event) {
+        updateEditExpected(Number(this.dataset.index), this.dataset.part, this.value)
+    },
     "switchRoleInfoLocation(this.value)": function (event) {
         switchRoleInfoLocation(this.value)
     },
@@ -299,6 +305,9 @@ MVActions.define({
     },
     "printQRs()": function (event) {
         printQRs()
+    },
+    "pmStoryVersionChanged()": function (event) {
+        pmStoryVersionChanged()
     },
     "pmPrintChanged()": function (event) {
         pmPrintChanged()
@@ -609,6 +618,15 @@ MVActions.define({
     },
     "updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value, Number(this.dataset.option))": function (event) {
         updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value, Number(this.dataset.option))
+    },
+    "previewEditDecision(Number(this.dataset.index))": function (event) {
+        previewEditDecision(Number(this.dataset.index))
+    },
+    "chooseEditAnswer(Number(this.dataset.index), this.value)": function (event) {
+        chooseEditAnswer(Number(this.dataset.index), this.value)
+    },
+    "updateEditFeedback(Number(this.dataset.index), Number(this.dataset.option), this.dataset.lang, this.value)": function (event) {
+        updateEditFeedback(Number(this.dataset.index), Number(this.dataset.option), this.dataset.lang, this.value)
     },
     "addEditDecisionOption(Number(this.dataset.index))": function (event) {
         addEditDecisionOption(Number(this.dataset.index))

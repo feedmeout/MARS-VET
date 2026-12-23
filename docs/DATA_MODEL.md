@@ -383,6 +383,7 @@ The teacher-side live lesson: class code, scenario, shared clock, lock state.
 | `classCode` | string `MARS-XXXX` | the join code the teacher projects |
 | `className` | string | raw class name |
 | `classId` | string `C##` \| null | pseudonymised classroom id (C00 = Default Class sandbox) — the student's subscribe key |
+| `readyOnly` | optional boolean | A study lesson uses the original story. The class link carries this flag so the viewer can select the original before the team loads. |
 | `scenarioId` | string | scenario chosen: the week's, or a library extension scenario (`tourism-x1`, `hvac-refrigeration-x1`, outside the six-week sequence) the teacher picked |
 | `teacherId` | string uid \| `'unknown'` | owner; rules bind writes to it. Students copy it out as `teacherUid`, treating `'unknown'` as null |
 | `startTime` | ISO string | start |
@@ -1597,7 +1598,7 @@ sweep over `marsvet-`, `marsvet_`, `marsvet:`, `mvet:`, `mvet_`, `mvet-`, `mars-
 
 | Key | Contents | Written by |
 |---|---|---|
-| `marsvet-active-class-session` | `{sessionId, classCode, scenarioId, className, teacherUid, joinedAt}` — the class-session link every `teacherUid` stamp resolves from (a kiosk answer tries `marsvet-classes-owner-uid` first) | `ar-app/js/session-join.js` |
+| `marsvet-active-class-session` | `{sessionId, classCode, scenarioId, className, teacherUid, joinedAt, readyOnly?}` — the class-session link every `teacherUid` stamp resolves from (a kiosk answer tries `marsvet-classes-owner-uid` first) | `ar-app/js/session-join.js` |
 | `marsvet-team` | team blob `{teamId, teamCode, classId, …}`, read by la-module, leaderboard and questionnaire | `ar-app/app.js` `saveTeamData` |
 | `marsvet-team-name` | team display name | `app.js` |
 | `marsvet-team-composition` | member map read by `TeamComposition.init()`; its only writer (`registerMember`) has no caller in the app, so the key is never written | `js/team-composition.js` |

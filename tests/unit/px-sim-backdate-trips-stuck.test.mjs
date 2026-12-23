@@ -58,7 +58,10 @@ function lift(src, signature, from = 0) {
 const IDLE_CONST = AQ.match(/var IDLE_WRITER_THRESHOLD_MIN = \d+;/);
 assert.ok(IDLE_CONST, 'the idle-writer threshold moved');
 const evaluators = new Function('caches', 'Date', 'Math', [
-    lift(AQ, 'function sessionIsOpen(session) {'),
+    'var window = {};',
+    lift(AQ, 'function sessionIsLive(session) {'),
+    lift(AQ, 'function timeRanOut(session, now) {'),
+    lift(AQ, 'function sessionIsOpen(session, now) {'),
     lift(AQ, 'function isPaperArmTeam(team) {'),
     IDLE_CONST[0],
     lift(AQ, 'function evalTeamStuck(session, teams, now) {'),

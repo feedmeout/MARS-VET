@@ -201,6 +201,9 @@
 
         // ── Map of the stations ─────────────────────────────────────────
         'dash.map.title':           { en: 'Spatial Overview',                     el: 'Πού βρίσκονται οι ομάδες' },
+        'dash.map.answers':         { en: 'Questions and answers', el: 'Ερωτήσεις και απαντήσεις' },
+        'dash.map.correct':         { en: 'Correct answer', el: 'Σωστή απάντηση' },
+        'dash.map.discussion':      { en: 'Discussion without a score', el: 'Συζήτηση χωρίς βαθμολογία' },
         'dash.map.trails':          { en: 'Show movement trails',                 el: 'Εμφάνιση της διαδρομής' },
         'dash.map.noTeams':         { en: 'No teams yet',                         el: 'Καμία ομάδα ακόμη' },
         'dash.map.help':            { en: 'Each dot is a team, at the station it reported last. Select a dot to see the team.',
@@ -373,6 +376,8 @@
                                       el: 'Το μάθημα ΔΕΝ κλειδώθηκε — οι μαθητές μπορούν ακόμη να στέλνουν. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.' },
         'dash.do.locked':           { en: 'Session LOCKED - submissions disabled',
                                       el: 'Το μάθημα ΚΛΕΙΔΩΘΗΚΕ — οι αποστολές σταμάτησαν' },
+        'dash.do.changed': { en: 'The lesson has changed. Check its status before trying again.',
+            el: 'Το μάθημα άλλαξε. Ελέγξτε την κατάστασή του πριν δοκιμάσετε ξανά.' },
         'dash.do.unlockFailed':     { en: 'The session was NOT unlocked — students still cannot submit. Check your connection and try again.',
                                       el: 'Το μάθημα ΔΕΝ ξεκλειδώθηκε — οι μαθητές ακόμη δεν μπορούν να στέλνουν. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.' },
         'dash.do.unlocked':         { en: 'Session UNLOCKED - submissions enabled',

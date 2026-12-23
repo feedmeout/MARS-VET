@@ -12,13 +12,13 @@
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
-import { sessionBatch } from './session-start.mjs';
+import { sessionBatch, lessonControls } from './session-start.mjs';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
-import { withMV } from './source.mjs';
+import { withMV, loadUmd } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(here, '..', '..', 'ar-app', 'teacher-dashboard', 'dashboard.js');
@@ -129,6 +129,7 @@ function loadDashboard({ requestedIds } = {}) {
         _alerts: [],
         _timers: [],
     };
+    win.AppState = lessonControls(localStorage);
     ctx.globalThis = ctx;
     vm.runInNewContext(code, withMV(ctx));
     return { D: win.Dashboard, win, ctx, localStorage };
@@ -371,4 +372,69 @@ test('the live page names the stations as the teacher’s own copy of the scenar
     await new Promise((r) => setImmediate(r));
     D.renderSpatialMarkers();
     assert.equal(asked.filter((a) => a.endsWith('custom-late')).length, 3);
+});
+
+test('the live answer sheet follows the saved copy, study class, reset and end, even with late replies', () => {
+    const { D, win, ctx } = loadDashboard();
+    seedClassState(win);
+    win.MARSVET_DecisionText = loadUmd('ar-app/js/decision-text.js').MARSVET_DecisionText;
+    const story = win.SCENARIOS_DATA['hvac-refrigeration'].scenarios[0];
+    const q = { id: 'check', location: 'a', prompt: { en: 'Which?' }, correctAnswer: 'a',
+        options: [{ id: 'a', label: { en: 'Six' } }, { id: 'b', label: { en: 'Eight' } }],
+        feedbackByOptionId: { a: { en: 'Take six.' }, b: { en: 'Check the number.' } } };
+    story.decisionPoints = [q];
+    const own = structuredClone(story);
+    own.locations[0].name.en = 'My station';
+    own.decisionPoints[0].correctAnswer = 'b';
+    own.decisionPoints[0].feedbackByOptionId = { b: { en: 'Use <8> & compare.', el: 'Δες την ένδειξη.' } };
+    const els = {};
+    ctx.document.getElementById = id => (els[id] ||= stubElement());
+    const key = ctx.document.getElementById('lesson-answer-list');
+    const panel = ctx.document.getElementById('lesson-answers');
+    const doc = (data, metadata) => ({ exists: !!data, data: () => data, metadata });
+    const reads = [];
+    D.db = { collection: () => ({ doc: () => ({
+        get: () => { throw new Error('an open lesson follows changes'); },
+        onSnapshot(...args) {
+            const watch = { emit: args.find(f => typeof f === 'function') };
+            reads.push(watch);
+            return () => { watch.closed = true; };
+        }
+    }) }) };
+    function lesson(sessionId, readyOnly = false) {
+        D.classSession = { teacherId: 'teacher', sessionId, scenarioId: story.id, state: 'active', readyOnly };
+        D.renderSpatialMarkers();
+    }
+    lesson('first');
+    assert.doesNotMatch(key.textContent, /Take six/);
+    assert.equal(reads.length, 1);
+    reads[0].emit(doc(null, { fromCache: true }));
+    assert.doesNotMatch(key.textContent, /Take six/);
+    reads[0].emit(doc(own));
+    assert.equal(panel.hidden, false);
+    assert.match(key.textContent, /My station[\s\S]*Six\nTake six\.[\s\S]*Eight.*Correct answer\nUse <8> & compare/);
+    assert.equal(key.innerHTML, '');
+    win.MarsI18n = { lang: () => 'el' };
+    D.renderSpatialMarkers();
+    assert.match(key.textContent, /Δες την ένδειξη/);
+    panel.open = true;
+    lesson('study', true);
+    assert.equal(panel.open, false, 'keep answers private on a class change');
+    assert.ok(reads[0].closed);
+    reads[0].emit(doc(own));
+    D.renderSpatialMarkers();
+    assert.equal(reads.length, 1);
+    assert.match(key.textContent, /Six.*Correct answer\nTake six/);
+    assert.doesNotMatch(els['spatial-markers'].innerHTML, /My station/);
+    lesson('second');
+    assert.equal(reads.length, 2);
+    reads[1].emit(doc(own));
+    reads[0].emit(doc(null));
+    assert.match(key.textContent, /Δες την ένδειξη/);
+    reads[1].emit(doc(null));
+    assert.match(key.textContent, /Six.*Correct answer\nTake six/);
+    D._clearClassSession();
+    assert.ok(reads[1].closed);
+    assert.ok(panel.hidden);
+    assert.equal(key.textContent, '');
 });

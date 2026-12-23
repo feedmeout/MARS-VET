@@ -67,7 +67,10 @@ const session = { state: 'active', startTime: new Date(SESSION_START).toISOStrin
 
 function notJoined(teams) {
     const src = [
-        lift(AQ, 'function sessionIsOpen(session) {'),
+        'var window = {};',
+        lift(AQ, 'function sessionIsLive(session) {'),
+        lift(AQ, 'function timeRanOut(session, now) {'),
+        lift(AQ, 'function sessionIsOpen(session, now) {'),
         'var SESSION_START_GRACE_MIN = 5;',
         lift(AQ, 'function evalNotJoined(session, teams, now) {'),
     ].join('\n');
@@ -77,7 +80,10 @@ function notJoined(teams) {
 
 function teamStuck(teams, events) {
     const src = [
-        lift(AQ, 'function sessionIsOpen(session) {'),
+        'var window = {};',
+        lift(AQ, 'function sessionIsLive(session) {'),
+        lift(AQ, 'function timeRanOut(session, now) {'),
+        lift(AQ, 'function sessionIsOpen(session, now) {'),
         lift(AQ, 'function isPaperArmTeam(team) {'),
         lift(AQ, 'function evalTeamStuck(session, teams, now) {'),
     ].join('\n');

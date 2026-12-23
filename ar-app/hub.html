@@ -546,6 +546,16 @@
         }
 
         #story-wizard textarea, #editor-panels textarea { font-family: inherit; }
+        .edit-answer { min-width: 0; margin: 8px 0 12px; padding: 4px 12px 12px; background: white; border: 1px solid #D0D7DE; border-radius: 8px; }
+        .edit-answer-choice { display: inline-flex; gap: 8px; align-items: center; padding: 6px; cursor: pointer; font-size: .86rem; font-weight: 600; }
+        .edit-answer-choice input { width: 18px; height: 18px; margin: 0; accent-color: #16673A; }
+        #edit-role-checks { margin-top: 12px; font-size: .9rem; }
+        #edit-role-checks legend { font-weight: 600; }
+        #edit-role-checks [role="status"]:not(:empty) { margin: 6px 0 10px; padding: 8px; background: #FFF4CF; color: #693C00; }
+        #edit-role-checks input { width: 7em; max-width: 100%; padding: 6px; border: 1px solid #8794A0; border-radius: 6px; }
+        .edit-comments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .edit-comments label { display: block; font-size: .82rem; color: #3E4A57; }
+        .edit-comments textarea { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: .9rem; line-height: 1.4; resize: vertical; }
         .edit-el { margin-top: 4px; font-size: 0.8rem; }
         .edit-el summary { width: fit-content; padding: 4px 0; cursor: pointer; }
         .edit-el small { margin-left: 6px; padding: 2px 6px; border-radius: 5px; background: #F5EDDC; color: #704300; font-size: inherit; }
@@ -3716,7 +3726,7 @@ Remember to:
                                 <p style="font-size: 0.8em; color: #3E4A57; margin-bottom: 12px; background: #EEF1F8; padding: 8px; border-radius: 6px;" data-i18n-html="hub.ce.edit.roleTip">
                                     <span class="micon micon-lightbulb" aria-hidden="true"></span> Each role sees <strong>unique secret information</strong> they must share with the team. Edit per location above.
                                 </p>
-                                <div style="display: grid; gap: 12px;">
+                                <div style="display: grid; gap: 12px;" data-on-input="renderEditRoleChecks()">
                                     <div style="background: #D8E6ED; padding: 12px; border-radius: 8px; border-left: 3px solid var(--primary);">
                                         <label style="display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.85rem;"><span class="micon micon-compass" aria-hidden="true"></span> <span data-i18n="hub.ce.edit.navInfo">Navigator's Exclusive Info</span></label>
                                         <textarea id="edit-collab-navigator" class="auto-expand-textarea" placeholder="e.g., Inspection sequence: 1) Check X, 2) Check Y..." data-i18n-placeholder="hub.ce.edit.ph.nav" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;"></textarea>
@@ -3734,6 +3744,7 @@ Remember to:
                                         <textarea id="edit-collab-critic" class="auto-expand-textarea" placeholder="e.g., Quality checklist items to verify..." data-i18n-placeholder="hub.ce.edit.ph.cri" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;"></textarea>
                                     </div>
                                 </div>
+                                <div id="edit-role-checks" hidden></div>
                             </div>
 
                             <!-- Decision Points -->
@@ -4405,6 +4416,13 @@ Remember to:
                 <p id="cards-preset-note" role="status" hidden style="margin: 0 0 10px; padding: 8px 12px; background: #EEF6FA; border: 1px solid #B9D6E2; border-radius: 8px; color: #13384A; font-size: 0.88rem;"></p>
                 <span class="materials-label mv-ordinary-only" data-i18n="hub.pm.cards.labelPlain">Printable station kits for classes that work on paper, without the app. Choose a scenario to see its pages. Pick the Information that matches the class: Role-divided gives each role private evidence, Shared gives every role the same evidence.</span>
                 <div class="qr-controls">
+                    <span class="pm-field" style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <label for="print-version-select" data-i18n="hub.pm.version">Story version</label>
+                        <select id="print-version-select" data-on-change="pmStoryVersionChanged()">
+                            <option value="own" data-i18n="hub.pm.versionOwn">My copy when available</option>
+                            <option value="original" data-i18n="hub.pm.versionOriginal">Originals for the study</option>
+                        </select>
+                    </span>
                     <span class="pm-field" style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <label for="cards-scenario-select" data-i18n="hub.pm.scenario.label" style="font-size: 0.88rem; font-weight: 600; color: var(--text-light);">Scenario</label>
                         <select id="cards-scenario-select" data-on-change="pmPrintChanged()">
