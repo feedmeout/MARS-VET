@@ -1475,6 +1475,21 @@ test('the restaurant references switch language and the comparisons leave both v
     assert.ok(readingCentre(temp).y + 60 < 180);
 });
 
+test('the repair temperatures and contract fit in Greek without covering the report number', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-05', 1);
+    const f = faultsById(p);
+    const hot = readingCentre(f.hvac05_compressor_strain);
+    const job = readingCentre(f.hvac05_catering_contract);
+    const blank = readingCentre(f.hvac05_service_report_blank);
+    const product = f.hvac05_product_temp_12c;
+    p.win.AROverlay.setLang('el');
+    assert.equal(product.dom.gauge.querySelector('.chip').innerHTML, 'ΑΣΦΑΛΕΣ<br>< 4°C');
+    assert.ok(hot.x < 920 && hot.y < 430);
+    assert.ok(job.x > 269 && job.x < 425 && job.y > 685);
+    assert.ok(blank.y < 443 && Math.abs(blank.x - hot.x) > 283);
+});
+
 test('the hidden report button takes no space beside the condenser intake', async () => {
     const p = page({ role: 'critic' });
     await liveAt(p, 'hvac-refrigeration-01', 1);

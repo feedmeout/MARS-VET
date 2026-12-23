@@ -89,10 +89,11 @@
 
         visuals: {
             // Prior-inspection warning flag on the clipboard — document evidence.
-            // Reticle hugs the full 190×220 sheet; chip below it, ring on clear wall right.
+            // Reticle hugs the full 190×220 sheet; chip above it, ring on clear wall right.
             hvac05_inspector_prior_flag: {
                 anim: 'mark', anchor: { x: 355, y: 310 }, status: 'danger', order: 1,
-                mark: { w: 101, h: 116, text: { en: 'PRIOR FLAG · WARNING', el: 'ΠΡΟΗΓ. ΣΗΜ. · ΠΡΟΣΟΧΗ' }, dy: 134 }, ringOff: { x: 140, y: 0 },
+                mark: { w: 101, h: 116, text: { en: 'PRIOR FLAG · WARNING', el: 'ΠΡΟΗΓ. ΣΗΜ. · ΠΡΟΣΟΧΗ' }, dy: -205 }, ringOff: { x: 182, y: -76 },
+                dataAt: { x: 347, y: 114 },
                 reading: { en: 'PRIOR FLAG', el: 'ΠΡΟΗΓ. ΣΗΜΑΝΣΗ' },
                 observed: { en: 'prior inspection warning', el: 'προηγ. προειδοποίηση' },
                 expected: { en: 'no prior flags', el: 'καμία προηγ. σήμανση' },
@@ -116,11 +117,12 @@
                     ]
                 }
             },
-            // Product temperature now +12°C — readout in-situ on the alarm panel display.
+            // Product temperature now +12°C — readout above the alarm panel.
             hvac05_product_temp_12c: {
                 anim: 'gauge', anchor: { x: 890, y: 270 }, status: 'danger', order: 2,
-                readout: { from: 4, to: 12, unit: '°C', decimals: 0, chip: 'SAFE<br>< 4°C' },
-                ringOff: { x: 0, y: 96 },
+                readout: { from: 4, to: 12, unit: '°C', decimals: 0, chip: { en: 'SAFE<br>< 4°C', el: 'ΑΣΦΑΛΕΣ<br>< 4°C' } },
+                ringOff: { x: -193, y: 0 },
+                dataAt: { x: 742, y: 99 },
                 reading: { en: '+12°C', el: '+12°C' },
                 observed: { en: '+12°C', el: '+12°C' },
                 expected: { en: 'below 4°C safe', el: 'ασφαλές < 4°C' },
@@ -147,8 +149,9 @@
             // Compressor running hot at 92°C under strain — heat → thermal. Chip shifted
             // right so it clears ring ② and only kisses the panel's bottom edge.
             hvac05_compressor_strain: {
-                anim: 'thermal', anchor: { x: 1010, y: 470 }, status: 'danger', order: 3,
-                mark: { r: 100, text: { en: 'COMPRESSOR HOT · 92°C', el: 'ΣΥΜΠΙΕΣΤΗΣ ΚΑΥΤΟΣ · 92°C' }, dx: 60, dy: -118 }, ringOff: { x: -170, y: -70 },
+                anim: 'thermal', anchor: { x: 1031, y: 536 }, status: 'danger', order: 3,
+                mark: { r: 100, text: { en: 'COMPRESSOR HOT · 92°C', el: 'ΣΥΜΠΙΕΣΤΗΣ ΚΑΥΤΟΣ · 92°C' }, dx: -97, dy: -142 }, ringOff: { x: -228, y: -15 },
+                dataAt: { x: 869, y: 399 },
                 reading: { en: '92°C', el: '92°C' },
                 observed: { en: 'compressor 92°C', el: 'συμπιεστής 92°C' },
                 expected: { en: 'cooler running temp', el: 'πιο δροσερή λειτουργία' },
@@ -176,7 +179,8 @@
             // sheet (not on the sheet's right edge).
             hvac05_service_report_blank: {
                 anim: 'mark', anchor: { x: 600, y: 671 }, status: 'info', order: 4,
-                mark: { w: 184, h: 93, text: { en: 'SERVICE REPORT BLANK', el: 'ΚΕΝΗ ΑΝΑΦΟΡΑ ΣΕΡΒΙΣ' }, dy: -132 }, ringOff: { x: 220, y: 10 },
+                mark: { w: 184, h: 93, text: { en: 'SERVICE REPORT BLANK', el: 'ΚΕΝΗ ΑΝΑΦΟΡΑ ΣΕΡΒΙΣ' }, dx: -35, dy: -303 }, ringOff: { x: -20, y: -174 },
+                dataAt: { x: 511, y: 352 },
                 reading: { en: 'REPORT blank', el: 'ΑΝΑΦΟΡΑ κενή' },
                 observed: { en: 'F-GAS report empty', el: 'κενή αναφορά F-GAS' },
                 expected: { en: 'completed report', el: 'συμπληρωμένη αναφορά' },
@@ -203,7 +207,8 @@
             // €8,000 wedding-catering contract on the counter — the pressure/stakes.
             hvac05_catering_contract: {
                 anim: 'mark', anchor: { x: 210, y: 590 }, status: 'info', order: 5,
-                mark: { w: 174, h: 94, text: { en: '€8,000 SUNDAY', el: '€8.000 ΚΥΡΙΑΚΗ' }, dx: 60, dy: 118 }, ringOff: { x: 0, y: -122 },
+                mark: { w: 174, h: 94, text: { en: '€8,000 SUNDAY', el: '€8.000 ΚΥΡΙΑΚΗ' }, dx: 20, dy: 146 }, ringOff: { x: -55, y: -166 },
+                dataAt: { x: 316, y: 746 },
                 reading: { en: '€8,000 · Sunday', el: '€8.000 · Κυριακή' },
                 observed: { en: 'order due Sunday', el: 'παραγγελία για Κυριακή' },
                 expected: { en: 'no open commitment', el: 'καμία εκκρεμότητα' },

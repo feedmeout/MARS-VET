@@ -192,6 +192,22 @@ test('the valve number stays by the body and the restaurant instruments leave th
     assert.ok(panel.x > 790 && panel.x + 64 < 940 && panel.y > 185 && panel.y < 285);
 });
 
+test('the repair numbers identify the monitor, hot compressor, form and contract separately', () => {
+    const v = scene('hvac-refrigeration-05', 1).visuals;
+    const product = ring(v.hvac05_product_temp_12c);
+    const motor = ring(v.hvac05_compressor_strain);
+    const form = ring(v.hvac05_service_report_blank);
+    const contract = ring(v.hvac05_catering_contract);
+    const flag = v.hvac05_inspector_prior_flag;
+    const touch = 40 * 1200 / (390 * 0.94);
+    assert.ok(Math.max(Math.abs(product.x - motor.x), Math.abs(product.y - motor.y)) > touch, 'separate 40 px tap areas');
+    assert.ok(product.x < 720 && product.x > 640 && product.y > 190 && product.y < 325);
+    assert.ok(motor.x > 750 && motor.x < 848 && motor.y > 450 && motor.y < 600);
+    assert.ok(form.x > 445 && form.x < 715 && form.y + 64 < 580 && form.y > 439);
+    assert.ok(contract.x > 75 && contract.x < 220 && contract.y + 64 < 500);
+    assert.ok(flag.anchor.y + flag.mark.dy < 150);
+});
+
 test('the condenser numbers point to the intake and the record clear of the compressor and dial', () => {
     const items = scene('hvac-refrigeration-01', 1).visuals;
     const inlet = ring(items.blocked_air_intake);
