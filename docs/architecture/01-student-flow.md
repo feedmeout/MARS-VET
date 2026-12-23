@@ -370,9 +370,11 @@ Start runs `enterAfterTeamSetup()` (app.js):
    onto every `sessions`/`events` write, and the `match /sessions/{sessionId}` and `match /events/{eventId}` blocks of `firestore.rules`
    scope teacher reads to `resource.data.teacherUid`. `SessionLock.adoptSession`
    and `SessionResume.adoptSession` re-point. The app closes any stale "Session Complete"
-   screen, then `_dropIntoLiveScenario(live)` (app.js) aligns
-   `currentSpecialization` to the teacher's scenario, retries via
-   `loadCustomScenarios()` if the scenario is not in the catalogue yet, refuses
+   screen, then `_dropIntoLiveScenario(live)` (app.js) reads the lesson's story as
+   its teacher has it (`loadCustomScenarios(live)`), five seconds at most, and
+   `_openLiveScenario(live)` aligns
+   `currentSpecialization` to the teacher's scenario, waits on for a story of the
+   teacher's own that is not in the catalogue yet, refuses
    re-entry to an already-completed scenario, resumes at the saved station from
    `marsvet-active-scenario`, and calls `loadScenarioById(scenarioId,
    resumeAt)`. The clock is the shared teacher clock
@@ -999,7 +1001,9 @@ Journey, Standings, Feedback, Research (`?tab=` deep-linkable;
 - **Paper-arm students** (`?paper=1` or a persisted PAPER condition): Growth,
   Journey and Feedback are hidden and Research is the default tab.
 - Growth and Journey are computed from local evidence (`la_session_*` archives,
-  `marsvet-completed-scenarios`, words written).
+  `marsvet-completed-scenarios`, words written). `loadTeacherStories` lays the
+  stories of the class's teacher over the catalogue first, so each stands there
+  by its title.
 
 ## Guest and demo
 

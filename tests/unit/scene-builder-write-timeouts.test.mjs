@@ -62,7 +62,7 @@ function realm({ hang = false, saveSrc = SAVE_FN, deleteSrc = DELETE_FN } = {}) 
     const docRef = (c, id) => {
         const path = `${c}/${id}`;
         return {
-            get: async () => ({
+            get: async () => (mode.hangGet ? new Promise(() => {}) : {
                 id, exists: store.has(path),
                 data: () => JSON.parse(JSON.stringify(store.get(path)))
             }),
@@ -213,6 +213,16 @@ test('3. a timed-out publish says keep the tab open and publish again', async ()
     assert.match(last.msg, /publish again/i, 'the scenario wiring after the first write never ran');
     assert.doesNotMatch(last.msg, /could not save/i, 'the write may still land — do not call it failed');
     assert.equal(r.calls.error.length, 0, 'a timeout is a warning, not an error');
+
+    // The connection gone between the scene and its story, whose stored copy is read first.
+    const s = realm();
+    s.mode.hangGet = true;
+    const saved = s.save();
+    for (let i = 0; i < 20; i++) await tick();
+    s.fireTimers();
+    await settled(saved);
+    assert.match(s.calls.status.at(-1).msg, /publish again/i);
+    assert.deepEqual([...s.store.keys()], [`customScenes/cs__${UID}__${SCN}__${LOC}`]);
     assert.equal(r.calls.warn.length, 1);
 });
 

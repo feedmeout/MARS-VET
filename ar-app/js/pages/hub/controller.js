@@ -1368,43 +1368,61 @@
             }
         }
 
-        // The ready story behind a teacher's copy, with the scenes the teacher
-        // made for it, wired as sbSaveScene wires them. Scenes are made, changed
-        // and deleted in the Scene Builder, and the way back leaves them alone.
-        function readyStoryWithScenes(copy) {
-            const ready = JSON.parse(JSON.stringify(hubReadyStories.get(copy.id)));
-            for (const { id, customSceneId, content } of copy.locations || []) {
-                const loc = customSceneId && ready.locations.find(l => l.id === id);
-                if (!loc) continue;
-                loc.customSceneId = customSceneId;
+        // Gives a story the scenes of the teacher's stored copy, wired as
+        // sbSaveScene wires them, and no other. Scenes are made, changed and
+        // deleted in the Scene Builder alone. The story that another tool writes
+        // may have been opened or typed before that, and its save took the
+        // picture away from the class.
+        function takeScenes(story, stored) {
+            for (const loc of story.locations || []) {
+                const from = (stored?.locations || []).find(l => l.id === loc.id);
+                if (!loc.customSceneId && !from?.customSceneId) continue;
                 const own = loc.content = loc.content || {};
+                if (loc.customSceneId) {
+                    delete loc.customSceneId;
+                    own.hotspots = own.builtinHotspots || (own.hotspots || []).filter(h => !isSceneHotspot(h));
+                    delete own.builtinHotspots;
+                    const persp = own.narrativePerspectives || {};
+                    Object.keys(persp).forEach(role => dropSceneKeyDetail(persp, role, story.id, loc.id));
+                }
+                if (!from?.customSceneId) continue;
+                loc.customSceneId = from.customSceneId;
                 if (own.hotspots?.length) own.builtinHotspots = own.hotspots;
-                own.hotspots = (content?.hotspots || []).filter(isSceneHotspot);
-                for (const [role, said] of Object.entries(content?.narrativePerspectives || {})) {
+                own.hotspots = (from.content?.hotspots || []).filter(isSceneHotspot);
+                for (const [role, said] of Object.entries(from.content?.narrativePerspectives || {})) {
                     if (said?.keyDetailSource !== 'customScene') continue;
                     const { keyDetail, keyDetailSource } = said;
                     own.narrativePerspectives = own.narrativePerspectives || {};
                     own.narrativePerspectives[role] = { ...own.narrativePerspectives[role], keyDetail, keyDetailSource };
                 }
             }
-            return ready;
+            return story;
+        }
+
+        // The ready story behind a teacher's copy, with the scenes they made for it.
+        function readyStoryWithScenes(copy) {
+            return takeScenes(JSON.parse(JSON.stringify(hubReadyStories.get(copy.id))), copy);
+        }
+
+        // Whether a stored story says anything else than `story` with its scenes.
+        function storyDiffers(stored, story) {
+            const said = ({ ownerUid, createdAt, updatedAt, updatedBy, ...words }) => JSON.stringify(
+                window.MARSVET_normalizeScenarioShape(JSON.parse(JSON.stringify(words))),
+                (key, value) => (value && typeof value === 'object' && !Array.isArray(value))
+                    ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value);
+            return said(stored) !== said(takeScenes(JSON.parse(JSON.stringify(story)), stored));
         }
 
         // Whether a teacher's copy of a ready story says anything of its own: one
         // made by the Scene Builder holds the story as delivered and the scene.
         function readyStoryChanged(copy) {
-            const said = ({ ownerUid, updatedAt, updatedBy, ...story }) => JSON.stringify(
-                window.MARSVET_normalizeScenarioShape(JSON.parse(JSON.stringify(story))),
-                (key, value) => (value && typeof value === 'object' && !Array.isArray(value))
-                    ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value);
-            return said(copy) !== said(readyStoryWithScenes(copy));
+            return storyDiffers(copy, hubReadyStories.get(copy.id));
         }
 
         // A story just written to the cloud takes its place in the hub's own
-        // catalogue and lists: Scene Builder and the print materials read it there,
-        // and publishing a scene copies it from there. A copy, so that what is
-        // typed next and not saved stays out; and in every bucket, for the
-        // Week 0 story sits in all of them.
+        // catalogue and lists: Scene Builder and the print materials read it
+        // there. A copy, so that what is typed next and not saved stays out; and
+        // in every bucket, for the Week 0 story sits in all of them.
         function hubListStory(story) {
             if (typeof SCENARIOS_DATA === 'undefined') return;
             const copy = JSON.parse(JSON.stringify(story));
@@ -1428,11 +1446,17 @@
         async function hubOverlayCustomScenarios() {
             try {
                 if (typeof SCENARIOS_DATA === 'undefined' || !db) return false;
+                // The page is drawn before the sign-in has been read. Asked for
+                // then, the stories had no owner yet and stayed out of every
+                // list until the next save: a subject with a story was told to
+                // write its first, and its class was offered an HVAC lesson.
+                await window.MCStudentQuery.whenTeacher(Infinity);
                 const ownerUid = customScenarioOwnerUid();
                 if (!ownerUid) return false;
                 const snap = await db.collection('customScenarios')
                     .where('ownerUid', '==', ownerUid).get();
-                if (snap.empty) return false;
+                // Nothing in the browser's own store is no answer: null, as below.
+                if (snap.empty) return snap.metadata?.fromCache ? null : false;
                 let merged = 0;
                 snap.forEach(docSnap => {
                     const custom = docSnap.data();
@@ -1462,8 +1486,47 @@
                 return merged > 0;
             } catch (err) {
                 console.warn('[hub customScenarios] overlay skipped:', err && err.message);
-                return false;
+                return null;
             }
+        }
+
+        // Every list that names a subject or a story, filled again once the
+        // subjects have been read and once the teacher's own stories have. The
+        // page may be in use by then, so what was chosen in a list stays, and a
+        // part that nobody has opened yet is left for its first drawing.
+        function hubRefillStoryLists() {
+            const byId = (id) => document.getElementById(id);
+            populateSpecializationDropdown();
+            populateScenarioDropdown();
+            populateCardsScenarioDropdown();
+            populateEditScenarioSelect();
+            // A redraw under the fields of an open station takes the keyboard away.
+            if (byId('sb-scenario-select')?.options.length > 1 && !document.activeElement?.closest('#sb-editor')) renderSceneBuilder();
+            pmPrintChanged();
+            if (window.StationCards) StationCards.relabel();
+            // The stories decide each subject's next step.
+            if (renderSubjectsManager._subscribed) renderSubjectsManager();
+            // The Session tab: its list, and the running lesson's title.
+            const lesson = byId('mc-session-scenario-select');
+            if (lesson) {
+                mcV2FillScenarioSelect(lesson, AppState.getSelectedClassName());
+                mcUpdateSessionUI();
+            }
+        }
+
+        // The subjects, then the teacher's own stories, which wait for the sign-in.
+        // Without a connection both are asked for again: a list would lack them
+        // until the page was loaded anew.
+        async function hubReadStories(again) {
+            if (window.SubjectsRegistry) await SubjectsRegistry.load();
+            if (!again) hubRefillStoryLists();
+            const merged = await hubOverlayCustomScenarios();
+            if (merged === null) setTimeout(hubReadStories, 15000, true);
+            if (!merged) return;
+            hubRefillStoryLists();
+            // Reports drawn meanwhile named the story by its id, and were read
+            // against the ready story's form.
+            if (mcActiveSubtab === 'grading' && document.getElementById('mc-pending-submissions')) mcLoadPendingSubmissions();
         }
 
         // What a script drew once stays in the old language after a switch:
@@ -1601,26 +1664,8 @@
             populateSpecializationDropdown();
             populateWeekDropdown();
 
-            // Registry + published-scenario overlay, then re-render every
-            // selector that lists subjects or scenarios. Fire-and-forget so
-            // a slow/missing Firestore never blocks the hub.
-            const refreshAfterOverlay = () => {
-                populateSpecializationDropdown();
-                populateScenarioDropdown();
-                populateCardsScenarioDropdown();
-                if (typeof populateEditScenarioSelect === 'function') populateEditScenarioSelect();
-                // The teacher's stories decide each subject's next step. Only a
-                // list already drawn is drawn again: its first drawing also
-                // reads the subjects, and a hub nobody opens it in need not.
-                if (renderSubjectsManager._subscribed) renderSubjectsManager();
-            };
-            if (window.SubjectsRegistry) {
-                SubjectsRegistry.load()
-                    .then(() => hubOverlayCustomScenarios())
-                    .then(refreshAfterOverlay);
-            } else {
-                hubOverlayCustomScenarios().then(merged => { if (merged) refreshAfterOverlay(); });
-            }
+            // Fire-and-forget so a slow/missing Firestore never blocks the hub.
+            hubReadStories();
 
             // Base URL: prefer a teacher's saved override, otherwise
             // auto-detect from the current location. Without persistence a
@@ -1866,6 +1911,10 @@
             const select = document.getElementById('cards-scenario-select');
             if (!select) return;
 
+            // The chosen story stays chosen when the list is filled again. By its
+            // id (and level), for the teacher's own copy of it has another text.
+            const which = (value) => { const s = JSON.parse(value || '{}'); return s.id + ' ' + s.printLevel; };
+            const chosen = which(select.value);
             select.innerHTML = `<option value="">${(typeof window.i18nT === 'function') ? window.i18nT('hub.pm.opt.selectScenario', '-- Select Scenario --') : '-- Select Scenario --'}</option>`;
 
             if (typeof SCENARIOS_DATA !== 'undefined') {
@@ -1911,6 +1960,7 @@
                         const el = document.createElement('option');
                         el.value = o.value;
                         el.textContent = o.text;
+                        if (which(o.value) === chosen) el.selected = true;
                         og.appendChild(el);
                     });
                     select.appendChild(og);
@@ -5727,14 +5777,20 @@
             sbError('');
             sbStatus(sbT('hub.sb.saving', 'Saving scene…'));
 
+            // The station in hand. Another one may be picked while the save runs:
+            // the scene went to that one, and its picture with it.
+            const saving = sbState;
+
             // Objects are drawn into the picture now, so what is saved is
             // exactly what the preview shows.
             let joined = '';
             if (sbState.objects && sbState.objects.length) {
                 try {
                     joined = await sbComposeNow();
+                    if (sbState !== saving) return;
                 } catch (err) {
                     console.warn('[sceneBuilder] objects not joined:', err && err.message);
+                    if (sbState !== saving) return;
                     sbStatus('');
                     sbError((err && err.message === 'base-not-embeddable')
                         ? sbT('hub.sb.err.objBase', 'Objects can be added to library scenes and to photos uploaded here.')
@@ -5749,7 +5805,7 @@
             }
 
             const sceneDoc = sbBuildSceneDoc();
-            const saving = sbState, content = sbContent();
+            const content = sbContent();
             if (joined) sceneDoc.image = joined;
             try {
                 if (!db) throw new Error(sbT('hub.sb.err.noCloud', 'Cloud not configured — scenes cannot be published from the hub.'));
@@ -5795,7 +5851,7 @@
                 // SHARED ground, and teacher B hydrating and re-publishing
                 // must not delete teacher A's scene. Only the publishing
                 // teacher's own legacy copy is collapsed into their owned one.
-                await sbRetireOwnLegacyScene(sbOwnerUid);
+                await sbRetireOwnLegacyScene(sbOwnerUid, saving);
 
                 // Wire the scenario doc: the location carries the scene
                 // reference + the derived built-in-schema hotspots (which
@@ -5803,10 +5859,14 @@
                 // exact code paths the built-ins use), and the per-role key
                 // details land in narrativePerspectives (AR display + the
                 // print kit's SHEET C 🔑 line).
-                const scenario = sbFindScenario(sbState.scenarioId);
+                // From the teacher's stored copy: the page may still hold the
+                // ready story (its stories not read yet, or not at all), and
+                // that one, written back, took every word they had changed.
+                const stored = await hubWithTimeout(db.collection('customScenarios').doc(sbSaveDocId).get(), HUB_SAVE_TIMEOUT_MS);
+                const scenario = stored.exists ? stored.data() : sbFindScenario(saving.scenarioId);
                 if (!scenario) throw new Error('scenario missing from SCENARIOS_DATA');
                 const full = JSON.parse(JSON.stringify(scenario));
-                const loc = (full.locations || []).find(l => (l.id || '') === sbState.locationId);
+                const loc = (full.locations || []).find(l => (l.id || '') === saving.locationId);
                 if (!loc) throw new Error('location missing from scenario');
                 loc.customSceneId = sceneDoc.id;
                 if (!loc.content) loc.content = {};
@@ -5862,9 +5922,9 @@
                 if (typeof populateCardsScenarioDropdown === 'function') populateCardsScenarioDropdown();
                 CustomScenes.clearCache();
 
-                sbState.existing = true;
+                saving.existing = true;
                 saving.kept = content;
-                document.getElementById('sb-delete-btn').style.display = '';
+                if (sbState === saving) document.getElementById('sb-delete-btn').style.display = '';
                 sbStatus(sbT('hub.sb.saved', 'Scene published. Students see it at the location after a reload; the print kit picks it up on the next generation.'), 'success');
                 // A help for what comes next, never a reason to call a saved scene unsaved.
                 try { sbRenderNext(); } catch (e) { console.warn('[sceneBuilder] next step skipped:', e && e.message); }
@@ -5900,8 +5960,8 @@
         }
 
         /**
-         * Delete the legacy GLOBAL scene doc for the location currently open
-         * in the builder, but only when the signed-in teacher authored it.
+         * Delete the legacy GLOBAL scene doc of the location that the builder is
+         * saving or deleting, but only when the signed-in teacher authored it.
          *
          * `createdBy` is the discriminator the legacy id cannot provide: the
          * old `cs__<scenarioId>__<locationId>` key was shared by every teacher
@@ -5912,13 +5972,13 @@
          * Best-effort throughout: the retirement is cleanup, and a failure here must
          * never fail the publish or the delete that called it.
          */
-        async function sbRetireOwnLegacyScene(ownerUid) {
+        async function sbRetireOwnLegacyScene(ownerUid, { scenarioId, locationId }) {
             try {
-                if (!db || !ownerUid || !sbState) return false;
-                const legacyId = CustomScenes.docIdFor(sbState.scenarioId, sbState.locationId);
+                if (!db || !ownerUid) return false;
+                const legacyId = CustomScenes.docIdFor(scenarioId, locationId);
                 // Nothing to do when owner-keying is off (no uid) — the ids
                 // would be the same document.
-                if (legacyId === CustomScenes.docIdFor(sbState.scenarioId, sbState.locationId, ownerUid)) return false;
+                if (legacyId === CustomScenes.docIdFor(scenarioId, locationId, ownerUid)) return false;
                 // Bounded like the writes in sbSaveScene / sbDeleteScene that
                 // await the retirement: offline the delete never settles, and a bare
                 // await here stalled both callers past their own timeouts. A
@@ -5937,8 +5997,9 @@
 
         async function sbDeleteScene() {
             if (!sbState || !sbState.existing || !window.CustomScenes) return;
+            const deleting = sbState, { scenarioId, locationId } = sbState;   // as in sbSaveScene
             // A ready station gets its own picture and points back (below).
-            const station = ((sbFindScenario(sbState.scenarioId) || {}).locations || []).find(l => (l.id || '') === sbState.locationId);
+            const station = ((sbFindScenario(scenarioId) || {}).locations || []).find(l => (l.id || '') === locationId);
             if (!await mvConfirm(station && station.sceneImage
                 ? sbT('hub.sb.confirmDeleteReady', 'Delete the scene? Your picture is deleted with it (permanently). The station gets its ready picture and points back.')
                 : sbT('hub.sb.confirmDelete', 'Delete the scene? The image is deleted with it (permanently). Students keep the text content of the location.'), { title: sbT('hub.sb.confirmDeleteTitle', 'Delete scene?'), okText: sbT('hub.sb.delete', 'Delete'), cancelText: sbT('hub.common.cancel', 'Cancel'), danger: true })) return;
@@ -5947,14 +6008,14 @@
             // the signed-in teacher has no owned scene — a teacher must still be able to
             // remove a scene they themselves published under the legacy id.
             const _sbOwner = (window.currentTeacher || {}).uid || null;
-            const sceneId = CustomScenes.docIdFor(sbState.scenarioId, sbState.locationId, _sbOwner);
+            const sceneId = CustomScenes.docIdFor(scenarioId, locationId, _sbOwner);
             try {
                 if (db) {
                     const _ownedSnap = await db.collection('customScenes').doc(sceneId).get()
                         .catch(() => null);
                     const _targetId = (_ownedSnap && _ownedSnap.exists)
                         ? sceneId
-                        : CustomScenes.docIdFor(sbState.scenarioId, sbState.locationId);
+                        : CustomScenes.docIdFor(scenarioId, locationId);
                     // Bounded: offline the delete never settles (see sbSaveScene).
                     await hubWithTimeout(db.collection('customScenes').doc(_targetId).delete(), HUB_SAVE_TIMEOUT_MS);
                     // And the signed-in teacher's legacy copy, if one is still standing beside
@@ -5965,15 +6026,15 @@
                     // photo — and firestore.rules calls deleting the doc "the
                     // GDPR retention story". Gated on createdBy so a
                     // colleague's scene is never collateral.
-                    if (_targetId === sceneId) await sbRetireOwnLegacyScene(_sbOwner);
+                    if (_targetId === sceneId) await sbRetireOwnLegacyScene(_sbOwner, deleting);
                     // Unwire the scenario doc if it references the deleted scene.
-                    const sbUnwireDocId = customScenarioDocId(sbState.scenarioId);
+                    const sbUnwireDocId = customScenarioDocId(scenarioId);
                     const snap = sbUnwireDocId
                         ? await db.collection('customScenarios').doc(sbUnwireDocId).get()
                         : { exists: false };
                     if (snap.exists) {
                         const full = snap.data();
-                        const loc = (full.locations || []).find(l => (l.id || '') === sbState.locationId);
+                        const loc = (full.locations || []).find(l => (l.id || '') === locationId);
                         // Unwire whichever id the scenario actually
                         // references: _targetId is the doc we just deleted, and
                         // for a scene published under the legacy id that is the
@@ -6009,16 +6070,18 @@
                     }
                 }
                 CustomScenes.clearCache();
-                sbState.existing = false;
-                sbState.image = '';
-                sbState.hotspots = [];
-                sbState.objects = [];
-                sbState.selectedObj = null;
-                sbState.composed = null;
-                sbState.composedKey = '';
-                sbState.kept = sbContent();
-                sbRefreshEditor();
-                document.getElementById('sb-editor').style.display = 'none';
+                if (sbState === deleting) {
+                    sbState.existing = false;
+                    sbState.image = '';
+                    sbState.hotspots = [];
+                    sbState.objects = [];
+                    sbState.selectedObj = null;
+                    sbState.composed = null;
+                    sbState.composedKey = '';
+                    sbState.kept = sbContent();
+                    sbRefreshEditor();
+                    document.getElementById('sb-editor').style.display = 'none';
+                }
                 sbStatus(sbT('hub.sb.deleted', 'Scene and its image deleted.'), 'success');
             } catch (err) {
                 if (err && err.message === 'timeout') {
@@ -7821,13 +7884,13 @@
             const full = document.getElementById('mc-session-scenario-full');
             const paintFull = () => { if (full) full.textContent = fullText(scenarioSelect.value); };
             paintFull();
-            if (typeof scenarioSelect.addEventListener === 'function') {
-                scenarioSelect.addEventListener('change', () => {
-                    if (scenarioSelect.value) _mcScenarioChoice[className] = { id: scenarioSelect.value, week };
-                    else delete _mcScenarioChoice[className];
-                    paintFull();
-                });
-            }
+            // Set, not added: the list is filled again when the teacher's own
+            // stories arrive (hubRefillStoryLists).
+            scenarioSelect.onchange = () => {
+                if (scenarioSelect.value) _mcScenarioChoice[className] = { id: scenarioSelect.value, week };
+                else delete _mcScenarioChoice[className];
+                paintFull();
+            };
         }
 
         // Handler for the My Classes "Start Session" button — reads
@@ -13867,7 +13930,15 @@
                     if (copy) currentEditScenario = { ...originalScenario, ...copy };
                     editVersion = copy && (!hubReadyStories.has(originalScenario.id) || readyStoryChanged(copy)) ? 'custom' : 'original';
                 } catch (error) {
+                    // On the ready words a save would replace the teacher's own.
                     console.error('Error loading custom scenario:', error);
+                    if (currentEditScenario !== originalScenario) return;   // another one was opened since
+                    currentEditScenario = null;
+                    select.value = '';
+                    if (panels) panels.style.display = 'none';
+                    if (instructions) instructions.style.display = 'block';
+                    mvAlert(hubT('hub.ee.err.load', 'The scenario could not be opened. Check the connection and choose it again.'));
+                    return;
                 }
             }
             showEditVersion();
@@ -14959,14 +15030,18 @@
                 const saveDocId = customScenarioDocId(currentEditScenario.id);
                 if (!ownerUid || !saveDocId) { throw new Error(hubT('hub.ee.err.signIn', 'You must be signed in to save a scenario.')); }
                 editChanged = false;   // what is typed from here on is not in the copy being saved
-                await hubWithTimeout(db.collection('customScenarios').doc(saveDocId).set({
-                    ...currentEditScenario,
+                const story = currentEditScenario;   // another one may be opened meanwhile
+                const doc = db.collection('customScenarios').doc(saveDocId);
+                const stored = await hubWithTimeout(doc.get(), HUB_SAVE_TIMEOUT_MS);
+                takeScenes(story, stored.exists ? stored.data() : null);
+                await hubWithTimeout(doc.set({
+                    ...story,
                     ownerUid,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
                     updatedBy: ownerUid
                 }), HUB_SAVE_TIMEOUT_MS);
 
-                hubListStory(currentEditScenario);
+                hubListStory(story);
 
                 editVersion = 'custom';
                 showEditDone('hub.ee.st.saved', 'Saved! Your own classes will see your changes (the built-in stays unchanged for everyone else).', checkingOff.join(' '));
@@ -15360,6 +15435,7 @@
         // away itself (the session ended, the demo started again): it sets
         // hubLeaving first.
         let storyHeld = false;    // the story form holds a draft, or text of the teacher's
+        let publishedStory = null;   // the story the form published last, as it went out
         let editChanged = false;  // the ready scenario was changed since it was opened or saved
         window.hubLeaving = false;   // the teacher has said yes to leaving, or cannot stay
         const storyUnsaved = () => storyHeld && (savedStoryState === null || storyWizardState() !== savedStoryState);
@@ -16462,28 +16538,33 @@
                     const pubDocId = customScenarioDocId(scenario.id);
                     if (!pubOwnerUid || !pubDocId) { throw new Error(hubT('hub.ce.pub.signIn', 'You must be signed in to publish a story.')); }
                     const ref = db.collection('customScenarios').doc(pubDocId);
-                    const data = {
-                        ...scenario,
-                        ownerUid: pubOwnerUid,
-                        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                        updatedBy: pubOwnerUid
-                    };
-                    let confirmedTitle;
+                    // Published again, the draft takes the place of what stands
+                    // there. The teacher is asked first when that has another
+                    // title, or says more than this form has published: its Greek,
+                    // for one, is written in the scenario editor.
+                    const before = publishedStory?.id === scenario.id ? publishedStory : scenario;
+                    let agreed = null;
                     while (true) {
                         const conflict = await hubWithTimeout(db.runTransaction(async tx => {
                             const existing = await tx.get(ref);
-                            if (existing.exists) {
-                                const title = getText(existing.data().name);
-                                if (title !== story.meta.title && title !== confirmedTitle) return title;
-                            }
-                            tx.set(ref, data);
+                            const stored = existing.exists ? existing.data() : null;
+                            if (stored && !(agreed && !storyDiffers(stored, agreed)) &&
+                                (getText(stored.name) !== story.meta.title || storyDiffers(stored, before))) return stored;
+                            tx.set(ref, {
+                                ...takeScenes(scenario, stored),
+                                ownerUid: pubOwnerUid,
+                                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                                updatedBy: pubOwnerUid
+                            });
                             return null;
                         }), HUB_SAVE_TIMEOUT_MS);
                         if (conflict === null) break;
                         if (!await mvConfirm(hubT('hub.ce.pub.overwrite',
-                            'Replace the published story “{title}” with your draft?').replace('{title}', () => conflict))) return;
-                        confirmedTitle = conflict;
+                            'Replace the published story “{title}” with your draft? What you changed in it after publishing is lost. Its scenes stay.')
+                            .replace('{title}', () => getText(conflict.name)))) return;
+                        agreed = conflict;
                     }
+                    publishedStory = scenario;
                 } else {
                     // Local/demo mode — keep the legacy stash.
                     const customScenarios = safeParseStored('customScenarios', []);

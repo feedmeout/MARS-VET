@@ -6,6 +6,10 @@ import { appSource, loadFn, loadMethod, loadUmd, repoSource } from './source.mjs
 const viewer = repoSource('ar-app/scene-viewer.html');
 const builtin = { id: 'one', sceneImage: 'card', content: { hotspots: [{ id: 'original' }] } };
 const edited = { ...builtin, customSceneId: 'cs', content: { hotspots: [{ id: 'replacement' }] } };
+const answer = (...stories) => {
+    const docs = stories.map(data => ({ exists: true, data: () => structuredClone(data) }));
+    return { docs, forEach: f => docs.forEach(f) };
+};
 
 for (const page of ['app', 'viewer']) {
     test(`MV-X-25 ${page} keeps the whole built-in station only for stored AR arms`, async () => {
@@ -24,7 +28,7 @@ for (const page of ['app', 'viewer']) {
                     return null;
                 } },
                 firebase: { apps: [{}], firestore: () => ({ collection: () => ({ where: () => ({
-                    get: async () => custom.map(data => ({ data: () => structuredClone(data) }))
+                    get: async () => answer(...custom)
                 }) }) }) }
             });
             const overlay = page === 'app' ? loadMethod(appSource(), 'loadCustomScenarios', ctx)
@@ -46,7 +50,7 @@ test('MV-X-05: neither student loader adds a teacher story to an AR class', asyn
                 document: { getElementById: () => null }, MV: { fb: { ensure() {} } },
                 localStorage: { getItem: () => JSON.stringify({ teacherUid: 'teacher', condition }) },
                 firebase: { apps: [{}], firestore: () => ({ collection: () => ({ where: () => ({
-                    get: async () => [{ data: () => ({ id: 'new', specialization: 'hvac', locations: [edited] }) }]
+                    get: async () => answer({ id: 'new', specialization: 'hvac', locations: [edited] })
                 }) }) }) }
             });
             const overlay = page === 'app' ? loadMethod(appSource(), 'loadCustomScenarios', ctx)

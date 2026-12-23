@@ -182,3 +182,67 @@ test('6. so does publishing the scene again without a detail for the role', asyn
     await r.save();
     assert.deepEqual(recorder(r), { focus: 'records', keyDetail: READY_DETAIL });
 });
+
+// ── 7. the page may hold the ready story while the teacher has a copy of it ──
+test('7. a scene published on another day keeps what the teacher wrote, and their scene of another station', async () => {
+    const r = realm();
+    await r.save();
+    const copy = () => r.store.get(`customScenarios/${UID}__${SCN}`);
+    copy().name = { en: 'Our own cooler', el: 'Ο δικός μας θάλαμος' };
+    copy().locations.push({ id: 'plant-room', customSceneId: 'cs__plant-room' });
+    r.ctx.SCENARIOS_DATA.hvac.scenarios = [r.ctx.hubReadyStories.get(SCN)];
+    await r.save();
+    assert.equal(copy().name?.en, 'Our own cooler', 'the ready story was written over the teacher’s own');
+    assert.equal(copy().locations[1].customSceneId, 'cs__plant-room');
+    assert.deepEqual(r.ids(), [`${SCENE_ID}__h1`, `${SCENE_ID}__h2`]);
+    assert.equal(r.ctx.SCENARIOS_DATA.hvac.scenarios[0].name.en, 'Our own cooler', 'and the page has it from here on');
+});
+
+// ── 8. the station in hand, not the one that is open by then ───────────
+test('8. another station picked while a scene is published or deleted is left alone', async () => {
+    const r = realm(), retired = [], first = r.ctx.sbState, page = {};
+    r.ctx.document = { getElementById: (id) => page[id] ||= { style: {} } };
+    r.ctx.SCENARIOS_DATA.hvac.scenarios[0].locations.push({ id: 'plant-room', content: { hotspots: [] } });
+    r.ctx.sbRetireOwnLegacyScene = async (uid, station) => { retired.push(station.locationId); };
+    const pick = (ctx, scenarioId = SCN) => { ctx.sbState = { scenarioId, locationId: 'plant-room', existing: false, image: 'its own', hotspots: [] }; };
+    const wired = () => r.store.get(`customScenarios/${UID}__${SCN}`).locations.map((l) => l.customSceneId || null);
+
+    const publishing = r.save();
+    pick(r.ctx);
+    await publishing;
+    assert.deepEqual(wired(), [SCENE_ID, null], 'the class got the picture at the wrong station');
+    assert.deepEqual([first.existing, r.ctx.sbState.existing], [true, false]);
+    assert.equal(page['sb-delete-btn'], undefined, 'nothing to delete at the station that is open now');
+
+    r.ctx.sbState = first;
+    const deleting = r.del();
+    pick(r.ctx);
+    await deleting;
+    assert.deepEqual(wired(), [null, null], 'the story points at a deleted scene');
+    assert.equal(r.ctx.sbState.image, 'its own');
+    assert.equal(page['sb-editor'], undefined);
+    assert.deepEqual(retired, [LOC, LOC]);
+
+    // A station of another story, with nothing of the first one stored yet.
+    const t = realm(), out = t.save();
+    pick(t.ctx, 'another-story');
+    await out;
+    assert.equal(t.loc().customSceneId, SCENE_ID);
+    t.ctx.sbState = { ...t.ctx.sbState, scenarioId: SCN, locationId: LOC, existing: true };
+    const gone = t.del();
+    pick(t.ctx, 'another-story');
+    await gone;
+    assert.equal(t.loc().customSceneId, undefined);
+
+    // While the objects are still being drawn into the picture nothing is written yet, and nothing will be.
+    for (const drawn of [async () => 'joined', async () => { throw new Error('no file'); }]) {
+        const s = realm(), said = [];
+        s.ctx.ObjectPool = { MAX_IMAGE_CHARS: 1e6 };
+        s.ctx.sbError = (text) => said.push(text);
+        s.ctx.sbState.objects = [{}];
+        s.ctx.sbComposeNow = () => { pick(s.ctx); return drawn(); };
+        await s.save();
+        assert.equal(s.store.size, 0);
+        assert.deepEqual(said, [''], 'no complaint at the station that is open now');
+    }
+});

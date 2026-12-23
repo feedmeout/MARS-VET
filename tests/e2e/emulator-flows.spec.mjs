@@ -53,6 +53,7 @@
 import { test, expect, prepareContext } from '../fixtures.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import vm from 'node:vm';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as emu from './fixtures/emulator-rest.mjs';
@@ -167,6 +168,16 @@ async function seedTeacher(t, extra = {}, claims = undefined) {
     });
     // An existing pins doc stops the hub importing the legacy global map.
     await emu.setDoc(`teacherConditions/${t.uid}`, { assignments: {}, ownerUid: t.uid, updatedAt: now.toISOString() });
+}
+
+/** A story in the teacher's Scenario editor: a ready-made one that they changed, under its own id or a new one. */
+async function seedStory(from, change, id = from) {
+    const box = vm.createContext({ window: {} });
+    vm.runInContext(readFileSync(resolve(here, '..', '..', 'ar-app', 'scenarios-data.js'), 'utf8') + '\n;this.all = JSON.stringify(SCENARIOS_DATA);', box);
+    const [subject, { scenarios }] = Object.entries(JSON.parse(box.all)).find(([, s]) => s.scenarios.some((one) => one.id === from));
+    const story = scenarios.find((one) => one.id === from);
+    change(story);
+    await emu.setDoc(`customScenarios/${TEACHER.uid}__${id}`, { ...story, id, specialization: subject, ownerUid: TEACHER.uid });
 }
 
 /** Students the teacher's Teams tab lists: signed up, verified, claimed by the teacher. */
@@ -590,6 +601,46 @@ test('the lesson ends with the Recorder in the AR view: the drafted report is ha
     await intoAR(recorder);
     await teacherEnds(hub);
     await reportHandedIn(hub, team);
+});
+
+test('the same in a story that the teacher wrote, which reaches the phone after the class\'s record', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const story = 'custom-our-own-kitchen';
+    await seedStory('hvac-refrigeration-01', (s) => { s.name.en = 'Our own kitchen'; }, story);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 1b4', { scenario: story });
+    await draftAndBack(recorder);
+    await recorder.evaluate(() => { openARCameraView(); });
+    await recorder.waitForURL(/scene-viewer\.html/, { timeout: 30_000 });
+    await expect(recorder.locator('#back-btn')).toBeVisible({ timeout: 30_000 });
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team, story);
+    // Grading and the student's own page name the story, not its id.
+    await expect(hub.locator('#mc-pending-submissions')).toContainText('Our own kitchen');
+    await recorder.goto(`/student-progress.html?scenario=${story}`);
+    await expect(recorder.locator('#chapter-list')).toContainText('Our own kitchen', { timeout: 30_000 });
+});
+
+test('a ready-made story that the teacher changed: from the class\'s first lesson the phones and the live page have their words', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const place = 'The cooler of our own kitchen';
+    await seedStory('hvac-refrigeration-01', (s) => {
+        s.locations[0].name.en = place;
+        const help = s.locations[0].writingTask.scaffolding.high;
+        help.template = 'OUR OWN REPORT\n\n' + help.template;
+    });
+    const { hub, recorder, navigator, team } = await lessonOnStation(browser, 'Flow 1b5');
+    for (const page of [recorder, navigator]) await expect(page.locator('#location-name')).toHaveText(place);
+    await writeDraft(recorder);
+    await expect(recorder.locator('#structured-response')).toContainText('OUR OWN REPORT');
+    await teamDraftHasAnswers(team);
+    await recorder.reload();
+    await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await recorder.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect(recorder.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await expect(recorder.locator('#location-name')).toHaveText(place);
+    await hub.getByRole('button', { name: /Open live lesson/ }).click();
+    await hub.waitForURL(/teacher-dashboard/, { timeout: 30_000 });
+    await expect(hub.locator('#spatial-markers')).toContainText(place, { timeout: 45_000 });
 });
 
 test('the lesson\'s time runs out with the Recorder in the AR view: the phone goes back to the app and hands the drafted report in, once', async ({ browser }) => {

@@ -131,7 +131,7 @@ function realm({ hangGet = false, hangDelete = false, legacyDoc = { createdBy: U
             due.forEach((t) => t.fn());
             return due;
         },
-        retire: () => ctx.sbRetireOwnLegacyScene(UID),
+        retire: () => ctx.sbRetireOwnLegacyScene(UID, ctx.sbState),
         save: () => ctx.sbSaveScene(),
     };
 }

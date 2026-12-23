@@ -646,7 +646,7 @@ test('the print kit lists an extension scenario under the library and labels its
     assert.match(read('ar-app/js/hub-i18n.js'), /'hub\.pm\.opt\.libraryLighter':\{ en: 'weeks 4–6, lighter support', +el: 'εβδομάδες 4–6, λίγη βοήθεια στο γράψιμο' \}/);
 });
 
-test('the student app drops into an extension scenario the live session names, and never counts it towards the course', () => {
+test('the student app drops into an extension scenario the live session names, and never counts it towards the course', async () => {
     someExtensions();
     const store = new Map();
     const storage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
@@ -671,11 +671,18 @@ test('the student app drops into an extension scenario the live session names, a
         showScreen() {}, _renderWaitingRoom() {},
         _isGuestSolo: () => false,
     });
-    app._dropIntoLiveScenario({ scenarioId: 'tourism-x1', sessionId: 'session_1' });
+    // The lesson opens once the teacher's stories have been read (there are none here).
+    app.loadCustomScenarios = async () => {};
+    const drop = (live) => {
+        Object.assign(app, { _liveSession: live, _inLiveScenario: true });
+        app._dropIntoLiveScenario(live);
+        return new Promise((ok) => setImmediate(ok));
+    };
+    await drop({ scenarioId: 'tourism-x1', sessionId: 'session_1' });
     assert.deepEqual(loaded, [['tourism-x1', 0]], 'the session\'s scenario is loaded at its first station');
     assert.equal(app.currentSpecialization, 'tourism', 'the student follows it into its subject');
     loaded.length = 0;
-    app._dropIntoLiveScenario({ scenarioId: 'hvac-refrigeration-x1', sessionId: 'session_2' });
+    await drop({ scenarioId: 'hvac-refrigeration-x1', sessionId: 'session_2' });
     assert.deepEqual(loaded, [['hvac-refrigeration-x1', 0]], 'the HVAC one too');
     assert.equal(app.currentSpecialization, 'hvac-refrigeration', 'from a Tourism device, into HVAC');
     const hvacWeeks = SEQ.filter(({ bucket, sc }) => bucket === 'hvac-refrigeration' && sc.week >= 1).map(({ sc }) => sc.id);

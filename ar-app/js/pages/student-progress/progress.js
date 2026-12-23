@@ -203,6 +203,33 @@
             };
         }
 
+        // The stories of the teacher whose class the device joined, laid over
+        // the catalogue as in the app (app.js loadCustomScenarios). Without them
+        // a story that the teacher wrote stood on the page by its id, and its
+        // finished reports were not counted on another device.
+        async function loadTeacherStories() {
+            try {
+                const link = JSON.parse(localStorage.getItem('marsvet-active-class-session') || 'null');
+                if (!link || !link.teacherUid || typeof SCENARIOS_DATA === 'undefined') return;
+                const snap = await firebase.firestore().collection('customScenarios')
+                    .where('ownerUid', '==', link.teacherUid).get();
+                snap.forEach((doc) => {
+                    const story = doc.data();
+                    if (!story || !story.id || !Array.isArray(story.locations)) return;
+                    let placed = false;
+                    Object.values(SCENARIOS_DATA).forEach(({ scenarios }) => {
+                        const at = scenarios.findIndex(s => s.id === story.id);
+                        if (at !== -1) { scenarios[at] = story; placed = true; }
+                    });
+                    if (placed) return;
+                    if (!SCENARIOS_DATA[story.specialization]) SCENARIOS_DATA[story.specialization] = { scenarios: [] };
+                    SCENARIOS_DATA[story.specialization].scenarios.push(story);
+                });
+            } catch (e) {
+                console.warn('[progress] the teacher\'s stories were not read:', e && e.message);
+            }
+        }
+
         async function loadStudentData() {
             // Get team name from URL or localStorage
             const urlParams = new URLSearchParams(window.location.search);
@@ -260,9 +287,11 @@
             // Best-effort: pull the shared team-submission truth first so a
             // teammate's device reports the team's real submitted words and
             // quality (falls back silently to device-local evidence).
-            if (LB && typeof LB.primeTeamSubmissionTruth === 'function') {
-                try { await LB.primeTeamSubmissionTruth(); } catch (e) { /* local only */ }
-            }
+            const truthRead = (LB && typeof LB.primeTeamSubmissionTruth === 'function')
+                ? LB.primeTeamSubmissionTruth() : null;
+            const stories = loadTeacherStories();   // after that call, which starts Firebase
+            try { await truthRead; } catch (e) { /* local only */ }
+            await Promise.race([stories, new Promise(ok => setTimeout(ok, 3000))]);
             // `let`, not `const`: the demo seed below replaces it.
             let evidence = (LB && typeof LB.getLocalSessionMetrics === 'function')
                 ? LB.getLocalSessionMetrics(realTeamName)

@@ -1263,7 +1263,10 @@ Each also mirrors its save into the hub's in-memory `SCENARIOS_DATA` and
 repopulates the dropdowns, so print materials and class screens see it
 without a reload. On the student side, `app.js` `loadCustomScenarios`
 queries `customScenarios where ownerUid == <the joined class's
-teacher>` and overlays by id — with no class link, no overlay at all.
+teacher>` as the app starts, and the lesson's own story by its name before
+each lesson opens, and overlays by id — with no class link, no overlay at
+all. It starts from the ready stories every time, so a copy that the teacher
+has taken back does not stay.
 
 ### The story wizard
 
@@ -1305,8 +1308,10 @@ Conversion rules worth knowing before authoring with it:
   would *be* the HIGH condition. The Low Scaffolding textarea's lines are
   split and appended to `scaffolding.low.hints`, the one LOW surface
   students see.
-- The scenario id is `custom-<slug of title>` (or `custom-t<hash>`), which is
-  what makes republishing overwrite rather than duplicate — see invariant 9.
+- The scenario keeps the draft's id across edits and publishes, which is what
+  makes republishing replace the stored story rather than add a second one.
+  Its scenes stay. The teacher is asked before anything else that was written
+  in it after the publish is lost, the Greek above all.
 
 ### Template blocks
 

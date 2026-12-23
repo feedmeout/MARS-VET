@@ -828,7 +828,10 @@ ended and a demo that starts again set `window.hubLeaving` first.
     panel would not show (it draws images and diagrams over https, and links
     videos and documents). It then converts via `storyToScenario()` and writes
     `customScenarios/{uid}__{scenarioId}` with `ownerUid` (id built by
-    `customScenarioDocId`). The conversion
+    `customScenarioDocId`). Published again, the draft takes the place of the
+    stored story, which keeps its scenes (`takeScenes`); the teacher is asked
+    first when that one has another title or was changed since the form
+    published it (`storyDiffers`). The conversion
     deliberately never gives LOW scaffolding a fill-in `template` — a structured
     fill-in surface at LOW would *be* the HIGH condition, which is the
     manipulation under study — so LOW textarea prose becomes extra hints instead.
@@ -849,9 +852,17 @@ ended and a demo that starts again set `window.hubLeaving` first.
     Greek text saved that way keeps the mark (`elStale`) until it is rewritten.
     A character's place and words are what the students' Characters panel reads:
     `stations` (none: every station) and `line`.
-    `hubOverlayCustomScenarios` overlays own copies into
-    the in-memory `SCENARIOS_DATA` at load so every selector — print, session,
-    editor — sees them. "Back to the original" (`resetScenarioChanges`) shows
+    `hubReadStories` overlays own stories and copies into
+    the in-memory `SCENARIOS_DATA` as soon as the page knows who has signed in
+    (again after 15 s without a connection),
+    and `hubRefillStoryLists` fills every list again: print, session, editor,
+    Scene Builder, the subjects' next steps. What was chosen in a list stays.
+    No save starts from the page's own copy of a story, which may still be the
+    ready one: the editor and the Scene Builder read the stored one first. The
+    scenes of a story are the Scene Builder's alone, so the editor's save takes
+    them from the stored copy too (`takeScenes`): the story may have stood open
+    in the editor while one was made or deleted.
+    "Back to the original" (`resetScenarioChanges`) shows
     while the copy says something the delivered story does not
     (`readyStoryChanged`), and never on a story of the teacher's own. It takes
     the story from `hubReadyStories`, filled before any overlay, deletes the
@@ -1207,8 +1218,8 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   `_showTeamPanel` → `_openTeamSheet`; a dialog while open, Escape or Close shut
   it).
 - **Spatial Overview** (`updateSpatialVisualization`): station markers from
-  the active scenario's location names, custom scenarios resolved from
-  `customScenarios`, each name kept clear of its neighbours
+  the active scenario's location names, the teacher's own copy of it first
+  (`_askOwnStory`), each name kept clear of its neighbours
   (`_markerLabelWidth`); team dots marked with the team's letter, side by side
   above their station, with optional trails; a legend of the teams by name
   (`renderSpatialLegend`).

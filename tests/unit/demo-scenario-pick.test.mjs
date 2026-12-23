@@ -57,13 +57,11 @@ function world() {
     // One drawing of the Session tab: a fresh select, as the tab builds.
     const draw = () => {
         const select = el('select');
-        let onChange = null;
         Object.defineProperty(select, 'innerHTML', { set() { select.children = []; }, get() { return ''; } });
-        select.addEventListener = (type, h) => { if (type === 'change') onChange = h; };
         ctx.mcV2FillScenarioSelect(select, 'Class A');
-        return { select, pick(id) { select.value = id; onChange(); } };
+        return { select, pick(id) { select.value = id; select.onchange(); }, fill: () => ctx.mcV2FillScenarioSelect(select, 'Class A') };
     };
-    return { cls, draw, full };
+    return { cls, draw, full, stories: ctx.SCENARIOS_DATA };
 }
 
 test('a pick is kept across redraws for the week it was made in', () => {
@@ -81,6 +79,18 @@ test('a pick made in one week is dropped when the class moves to another week', 
     w.cls.week = 2;                                  // Settings → Curriculum week
     const tab = w.draw();
     assert.equal(tab.select.value, 'h2', 'the new week’s scenario, not last week’s pick');
+});
+
+test('the same list filled again, once the teacher’s own stories are in: they are offered, and a pick stays', () => {
+    const w = world();
+    const tab = w.draw();
+    tab.pick('t1');
+    w.stories['hvac-refrigeration'].scenarios.push({ id: 'custom-mine', week: 1, name: { en: 'Our kitchen' } });
+    tab.fill();
+    assert.equal(tab.select.value, 't1');
+    assert.ok(tab.select.children.some((g) => g.children.some((o) => o.value === 'custom-mine')));
+    tab.pick('custom-mine');
+    assert.equal(w.full.textContent, 'HVAC & Refrigeration · Week 1 · Our kitchen');
 });
 
 test('choosing the placeholder forgets the pick', () => {

@@ -306,11 +306,14 @@ re-evaluated on every snapshot:
 7. Otherwise the waiting room, in its `'ended'` copy when the
    newest doc is locked/ended with time still on its clock, else `'waiting'`.
 
-`_dropIntoLiveScenario(live)` aligns `currentSpecialization` to
-whichever subject bucket holds `live.scenarioId`; if the scenario is not
-resolvable yet (a teacher-authored custom scenario needing the just-written class
-linkage) it un-commits admission, holds the waiting room, and retries after
-`loadCustomScenarios()`.
+`_dropIntoLiveScenario(live)` waits in the waiting room for the lesson's story as
+its teacher has it, five seconds at most: `loadCustomScenarios(live)` reads that
+one document for each lesson, by the class linkage that the admission has just
+written (seam `TEACHER-COPY-FIRST-LESSON`). `_openLiveScenario(live)` then aligns
+`currentSpecialization` to whichever subject bucket holds `live.scenarioId`. A
+story of the teacher's own that is not there yet un-commits the admission and
+holds the waiting room; the record is taken again, as it stands by then, when the
+slow read is in, and ten seconds after one that failed.
 
 Re-arm paths for the one live-session listener: `enterAfterTeamSetup` (explicit
 entry, tears down any seeded follow first), `_rearmLiveFollowAfterNavigation`
