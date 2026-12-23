@@ -6471,6 +6471,7 @@ class MARSVETApp {
             // Same predicate as the finalize guard, one definition.
             if (data && data.recorderStudentId === this.studentId && data.responseText && sameLocation) {
                 ta.value = data.responseText;
+                this.lastTextLength = ta.value.length;
             }
         }
         if (window.LA && typeof window.LA.logEvent === 'function') {
@@ -11959,6 +11960,7 @@ class MARSVETApp {
             const ta = document.getElementById('team-response');
             if (!ta || stash || !text.trim() || ta.value.includes(text)) return false;
             ta.value = this._typedInto(text, String(base.text || ''), ta.value);
+            this.lastTextLength = ta.value.length;
         }
         if (typeof this._updateFillCount === 'function') this._updateFillCount();
         this.saveDraft(true, key);
@@ -12045,6 +12047,7 @@ class MARSVETApp {
             const ta = document.getElementById('team-response');
             if (!ta || stash || String(ta.value || '') === String(text || '')) return false;
             ta.value = String(text || '');
+            this.lastTextLength = ta.value.length;
             changed = true;
         }
         if (changed && typeof this._updateFillCount === 'function') this._updateFillCount();
@@ -13452,6 +13455,7 @@ class MARSVETApp {
         // Undo) must not freeze the mirror.
         if (guidedVisible && ta && ta.value !== text) {
             ta.value = text;
+            this.lastTextLength = ta.value.length;
             this._announceWatchUpdate('text');
             if (typeof this._updateFillCount === 'function') this._updateFillCount();
         }
@@ -13471,6 +13475,7 @@ class MARSVETApp {
         const guidedVisible = guided && guided.style.display !== 'none';
         if (ta && guidedVisible && !ta.value.trim()) {
             ta.value = this._lastDraftText;
+            this.lastTextLength = ta.value.length;
             try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
         }
 
@@ -13710,7 +13715,6 @@ class MARSVETApp {
         this._editedSinceOpen = false;
         this._formStation = this._draftLocationKey();   // whose form it is, on screen or left
         this.firstInputTracked = false; // Reset first input tracking
-        this.lastTextLength = 0; // For text change tracking
         this.lastProgressUpdate = Date.now(); // For periodic progress tracking
 
         // A new location = a new live-draft channel. Drop the previous
@@ -13820,6 +13824,7 @@ class MARSVETApp {
         const guidedActive = guidedEl && guidedEl.style.display !== 'none';
         if (textareaEl) {
             textareaEl.value = (savedDraft && guidedActive) ? savedDraft : '';
+            this.lastTextLength = textareaEl.value.length;
         }
 
         // ====================================================================
