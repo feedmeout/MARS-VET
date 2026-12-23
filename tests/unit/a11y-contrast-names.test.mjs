@@ -12,7 +12,7 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { appSource, hubSource, repoSource } from './source.mjs';
+import { appSource, hubSource, loadMethod, repoSource } from './source.mjs';
 
 const read = (rel) => repoSource('ar-app/' + rel);
 
@@ -71,6 +71,14 @@ test('a scenario-editor step not reached yet is faded but readable', () => {
     for (const a of [faded, ...marks.map((m) => Number(/opacity: ([\d.]+);/.exec(m)[1]))]) {
         const fg = over(rgb('#121A24'), a, rgb('#F7F9FB'));
         assert.ok(ratio(fg, rgb('#F7F9FB')) >= 4.5, `opacity ${a}: ${ratio(fg, rgb('#F7F9FB')).toFixed(2)}:1`);
+    }
+});
+
+test('all eight team colours can carry white letters on the map and its key', () => {
+    const colour = loadMethod(DASH, 'getGroupColor');
+    for (let i = 0; i < 8; i++) {
+        const bg = colour(i);
+        assert.ok(ratio(rgb('#FFFFFF'), rgb(bg)) >= 4.5, bg);
     }
 });
 

@@ -1416,7 +1416,7 @@ const Dashboard = {
     getGroupColor(index) {
         // The fourth is not the danger red (#B3261E): a team
         // colour must not look like an alert.
-        const colors = ['#121A24', '#11657D', '#0D5DC1', '#6B4FA0', '#4E5F94', '#2D9D93', '#C28E0E', '#A8612C'];
+        const colors = ['#121A24', '#11657D', '#0D5DC1', '#6B4FA0', '#4E5F94', '#247D75', '#8A650A', '#A8612C'];
         return colors[index % colors.length];
     },
 
