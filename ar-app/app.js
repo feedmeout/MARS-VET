@@ -6489,11 +6489,19 @@ class MARSVETApp {
             // Recorder's device no matter who tapped Undo, so it never guarded
             // anything here.
             // Same predicate as the finalize guard, one definition.
-            if (data && data.recorderStudentId === this.studentId && data.responseText && sameLocation) {
+            //
+            // Only into an empty box. After a slow send the form is open
+            // again (_localSubmitFallback), and the server's word that the
+            // report is gone can come long after the student wrote on.
+            if (data && data.recorderStudentId === this.studentId && data.responseText && sameLocation
+                && !ta.value.trim()) {
                 ta.value = data.responseText;
                 this.lastTextLength = ta.value.length;
             }
         }
+        // While the report stood, the rules refused the draft of a team that
+        // was writing on: share what the form holds now.
+        if (sameLocation && canWrite) this._publishDraft?.();
         if (window.LA && typeof window.LA.logEvent === 'function') {
             window.LA.logEvent('writing_submission_draft_restored', {
                 pendingSubmissionId: docId,
@@ -15214,7 +15222,11 @@ class MARSVETApp {
                                 console.warn('[Writing] Local undo could not retract the queued submission:', err);
                             });
                     }
-                    if (sid) this._retractTeamSubmission({ scenarioId: sid, locationIndex: ctx.locationIndex });
+                    if (sid) {
+                        const station = { scenarioId: sid, locationIndex: ctx.locationIndex };
+                        this._retractTeamSubmission(station);
+                        this._noteTeamReportSent?.(station, false);
+                    }
                 } catch (e) { /* the local marker above is already cleared */ }
             },
             onExpire: commit,
@@ -16330,8 +16342,13 @@ class MARSVETApp {
                 ]
             });
             this._cancelSubmitReview = null;
+            // A send this phone stopped waiting for is still its own: the form
+            // stayed open under the local strip, so what was corrected there
+            // takes the place of the first report.
+            const sentElsewhere = this._teamReportsSent?.has(submitKey)
+                && !this._localFallbackDocIds?.has(this._teamDraftId());
             if (choice !== 'submit' || submitKey !== this._writingSubmitKey()
-                || !this._isDesignatedWriter() || this._teamReportsSent?.has(submitKey)) {
+                || !this._isDesignatedWriter() || sentElsewhere) {
                 // User chose Keep editing (or Esc'd) — abort silently
                 return;
             }
