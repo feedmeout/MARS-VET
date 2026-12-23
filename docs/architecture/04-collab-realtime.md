@@ -360,7 +360,8 @@ is already held. Teardown is `_teardownLiveSession`.
 - **`ar-app/js/ar-session-guard.js`** — the scene-viewer's guard, since that page
   loads no `app.js`. It polls `liveWindowSpent()` / `localWindowSpent()` /
   `liveSessionEnded()` from localStorage and shows a non-dismissable
-  overlay, goes back to `index.html` when the lesson's time runs out on the page,
+  overlay, goes back to `index.html` when the lesson's time is up and the app has
+  not closed the lesson (its spent live cache is still there, for two hours),
   and arms one `onSnapshot` on the linked `classSessions/{sessionId}`
   that does `window.location.replace('index.html')` on a mid-lesson
   lock or end, and closes the page for work when an active lesson's doc
@@ -638,9 +639,13 @@ in without Continue.
 Tabs of one browser at the end: each tab records where it is
 (`marsvet-tab-<id>`, on every screen change and every 15 s, removed as it
 closes). A tab off the writing page leaves the station to a tab on it and logs
-nothing (`_otherTabWritingHere`); the first tab to hand the station's report in
-takes it for the lesson (`marsvet-end-capture-<draft id>`, `_takeEndCapture`),
-and another sends and logs nothing (`_endCaptureTakenElsewhere`).
+nothing (`_otherTabWritingHere`). It asks first whether that tab is still open
+(`_askOtherTabs`), as a browser that was killed takes no mark away: an open tab
+hears the question (`marsvet-tabs-asked`, a `storage` event) and renews its mark,
+and one not renewed within 2 s is removed. The first tab to hand the station's
+report in takes it for the lesson (`marsvet-end-capture-<draft id>`,
+`_takeEndCapture`), and another sends and logs nothing
+(`_endCaptureTakenElsewhere`).
 
 What the end hands in (`_handInAtTheEnd`, seam `SEAT-KNOWN-AT-END`): each
 station's report once, from whoever holds its seat.
@@ -670,18 +675,29 @@ station's report once, from whoever holds its seat.
   that nobody ended is the end once the lesson's time is up (`_pauseWatch`,
   `_endedByItsClock`), as an Unlock opens nothing then.
 - Nor is a report lost whose writer was not in the app when the time ran out. The
-  AR view goes back to it by itself (`ar-session-guard.js`), and a device that
-  still holds the spent `marsvet-live-cache`, which only a lock takes away, has
-  not closed that lesson: it keeps the station and hands in once the class's
-  record is here, for two hours (`_lessonEndMissed`). A page opened over a minute
-  after the lesson's time logs the report that it hands in, and nothing else of
-  the lesson (`_openedAfterTheLesson`): the student was not there at its end.
+  AR view goes back to it by itself, also when it is loaded again after the time
+  (`ar-session-guard.js`), and a device that still holds the spent
+  `marsvet-live-cache`, which only a lock takes away, has not closed that lesson:
+  it keeps the station and hands in once the class's record is here, for two
+  hours (`_lessonEndMissed`). The same where the page was closed while the end was
+  still asking the server: the lesson stands in `marsvet-end-owed` until its
+  reports are in (`_endHandedIn`).
+- A teacher's own story comes a moment after the class's record. A page that has
+  only just opened closes the lesson once the story is here (`_whenScenarioHere`).
+- Team Setup runs no clock. Where no teacher's page locks the lesson at its time,
+  a page left there looks at the class's record again a minute later
+  (`_endWatch`).
+- A page opened over a minute after the lesson, by its time or by the teacher's
+  End, logs the report that it hands in, and nothing else of the lesson
+  (`_openedAfterTheLesson`): the student was not there at its end.
 - A class that goes on meanwhile has its own end, and nothing goes from the last.
 
 A later lesson with the same scenario (seam `LATER-LESSON-REPORT`) goes on where
 the earlier one stopped. The end leaves every device at its station: a watcher's
 writing page holds the writer's text, so `autoSubmitWriting` neither saves nor
-submits it there and nobody moves on (seam `END-STAYS-AT-STATION`).
+submits it there and nobody moves on (seam `END-STAYS-AT-STATION`). A page left
+open goes on from that station; an app opened anew for the later lesson starts at
+the first one.
 
 - A report that a lesson's end handed in counts as sent until the writer's first
   edit in the later lesson (`_noteWritingInput`), which opens it again on the
@@ -802,7 +818,8 @@ app hands it on by itself, and nothing on the screen asks the team to.
   would take the seat counts the window from its own entry to the scenario in the
   running lesson at the earliest, and after a pause from its first page since
   (`entryAt`, sessionStorage `marsvet-seat-entry`; `pausedCount` in
-  `marsvet-live-cache`): the Recorder's last check-in is from before it, and
+  `marsvet-live-cache`, and in the AR view `MARSVET_LESSON_PAUSES`): the
+  Recorder's last check-in is from before it, and
   until 23 Dec 2026 the first teammate on a page that follows the record took the
   seat at once (seam `LATER-LESSON-REPORT`).
 - **The takeover.** A due seat goes to a device at that station that follows
@@ -823,7 +840,9 @@ app hands it on by itself, and nothing on the screen asks the team to.
   logs `recorder_seat_handover`. Nothing is decided from a snapshot served from
   the cache or carrying the device's own pending write, and a device off screen
   takes no seat, so an offline phone or one in a pocket hands nothing on. None
-  passes once the lesson is over or paused (`over`, asked as the seat is taken).
+  passes once the lesson is over or paused (`over`, asked as the seat is taken),
+  and a phone takes none in its first 5 s back on screen (`WAKE_MS`): one that
+  slept through a pause or an End learns of it a moment after it wakes.
 - **What a page knows** (seam `SEAT-KNOWN-AT-END`). The station page does not
   follow the record: its check-in reads it, and a seat once read stays on the
   device for its next page (`marsvet-seats`), as a written seat never changes.

@@ -35,8 +35,9 @@
  * been in the scenario for those 90 s in the running lesson: when a class
  * goes on with the scenario in a later lesson, or after the teacher's pause,
  * the Recorder's last check-in is from before it, and the first teammate to
- * open the AR view took the seat before the Recorder's phone was on. The
- * heir's own phone writes
+ * open the AR view took the seat before the Recorder's phone was on. A phone
+ * that slept through the pause learns of it a moment after it wakes, so it
+ * takes no seat in its first 5 s back on screen. The heir's own phone writes
  * `seats.<station>` in a transaction. The rules let each station's seat be
  * written once, and only when the record shows the Recorder's silence by the
  * server's clock. From then on every phone reads the same holder for the rest
@@ -97,6 +98,7 @@
     var CHECKIN_GAP_MS = 20 * 1000;   // a page that repaints the station does not check in again sooner
     var RETRY_MS = 10 * 1000;         // a takeover the server refused: try again
     var RETRIES = 6;
+    var WAKE_MS = 5 * 1000;           // a phone back on screen hears what the class did meanwhile
     var ASK_AGAIN_MS = 1000;          // the record did not come, and someone waits for it (whenRead)
     var MARGIN_MS = 250;
 
@@ -210,13 +212,15 @@
      * When this device entered the scenario in the running lesson, or came
      * back to it after the teacher's last pause, by its own clock. The station
      * page and the AR view are two documents of one tab, so it is kept in the
-     * tab's storage; null where nothing can be kept.
+     * tab's storage; null where nothing can be kept. The app counts the pauses
+     * in its lesson cache, the AR page for itself (js/ar-session-guard.js).
      */
     function entryAt(key) {
         try {
             var link = JSON.parse(global.localStorage.getItem('marsvet-active-class-session') || 'null');
             var live = JSON.parse(global.localStorage.getItem('marsvet-live-cache') || 'null');
-            var lesson = String((link && link.sessionId) || '') + '/' + (Number(live && live.pausedCount) || 0);
+            var pauses = Math.max(Number(live && live.pausedCount) || 0, Number(global.MARSVET_LESSON_PAUSES) || 0);
+            var lesson = String((link && link.sessionId) || '') + '/' + pauses;
             var was = JSON.parse(global.sessionStorage.getItem(ENTRY_KEY) || 'null');
             if (was && was.key === key && was.lesson === lesson && typeof was.at === 'number') return was.at;
             var at = Date.now();
@@ -511,7 +515,17 @@
         var store = db();
         if (!c || !store || !c.heir || !c.unsub || c.taking) return;
         if (!onScreen()) return;                 // a phone in a pocket takes no seat; back on screen, evaluate() again
+        if (c.litAt !== null && clock() - c.litAt < WAKE_MS) {
+            clearTake(c);
+            c.takeTimer = setTimeout(function () {
+                if (cur !== c) return;
+                c.takeTimer = null;
+                attempt();
+            }, WAKE_MS - (clock() - c.litAt));
+            return;
+        }
         if (lessonOver(c)) return;               // the lesson that goes on enters the station again
+        c.entered = entryAt(c.key);              // a pause this phone slept through: the 90 s again
         var d = judge(c.data, c.loc);
         if (d.reason !== 'due' || estNow() < d.dueAt + heirDelay(c.heir, c.data)) { evaluate(); return; }
         var ts = serverTime();
@@ -588,6 +602,7 @@
     function onVisibility() {
         var c = cur;
         if (!c || !onScreen()) return;
+        c.litAt = clock();
         if (c.roles.indexOf('recorder') !== -1) {
             beat();
             scheduleBeat();
@@ -635,7 +650,7 @@
                 heir: heirOf(roles),
                 unsub: null, data: keptSeats(key), anchor: null,
                 beatTimer: null, takeTimer: null, tries: 0, taking: false,
-                known: false, checking: false, lastCheckIn: null, seenAt: null, entered: null, wake: null,
+                known: false, checking: false, lastCheckIn: null, seenAt: null, entered: null, litAt: null, wake: null,
                 read: false, waiting: [], over: null,
                 state: { holder: 'recorder', reason: 'unknown' }
             };

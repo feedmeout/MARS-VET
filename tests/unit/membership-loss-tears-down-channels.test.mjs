@@ -80,7 +80,7 @@ function device({ store = {} } = {}) {
         _interventionsUnsub: () => ran.push('interventions'),
         _condWatchUnsub: () => ran.push('cond'),
         _teardownRoleCoord() {}, _teardownCaptainRaceWatch() {}, _unsubscribeTeamDraft() {},
-        _teardownLiveSession() {}, _clearLiveSessionEnded() {}, showScreen() {}, updateStartButton() {},
+        _teardownLiveSession() {}, _clearLiveSessionEnded() {}, _endHandedIn() {}, showScreen() {}, updateStartButton() {},
         _armRosterWatch() {},
         getCurrentWeek: () => 2,
     };

@@ -468,11 +468,13 @@ const SessionTimer = {
         // Log expiration. An End before the deadline carries its reason, so
         // the data can tell it from the clock running out. On a page that has
         // only just opened (back from the AR view, a reload) the hand-in
-        // starts the log, once the team's record has answered.
+        // starts the log, once the team's record has answered; on one opened
+        // long after the lesson, for the report alone.
         const data = { timestamp: new Date().toISOString() };
         if (reason) data.reason = reason;
         const logs = () => !!(window.LA && window.LA.isActive);
-        const log = () => { if (logs()) window.LA.logEvent('session_expired', data); };
+        const late = !!app && typeof app._openedAfterTheLesson === 'function' && app._openedAfterTheLesson();
+        const log = () => { if (logs() && !late) window.LA.logEvent('session_expired', data); };
         if (asking && !logs()) asking.then(log);
         else log();
 

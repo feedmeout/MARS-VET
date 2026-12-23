@@ -666,9 +666,9 @@ when `ConditionSystem.getCondition()` returns one).
   "Session Complete" page plus
   `window.MARSVET_SESSION_OVER=true` (which `decision-system`'s submit check
   and `la-module.logEvent` consult), and back to `index.html` by itself when the
-  lesson's time ran out on the page. It also follows the linked `classSessions`
-  doc, so a teacher Lock or End mid-clock `location.replace`s the student into
-  `index.html` and the standard lockout.
+  lesson's time is up and the app has not closed the lesson. It also follows the
+  linked `classSessions` doc, so a teacher Lock or End mid-clock
+  `location.replace`s the student into `index.html` and the standard lockout.
 - **Exits all use `location.replace`** (`leaveViewer`, scene-viewer.html):
   `goBackSmart()` → `index.html?resume=ar&scenario&location&lang&role`;
   `backToScenarios()` → `index.html?view=scenarios&lang`; and the "Begin inspection
@@ -900,8 +900,9 @@ line, with the button to write unchanged.
   `REPORT-UNTIMED`): the team writes for as long as it needs, and the lesson
   clock ends the lesson, sending every report in progress
   (`_handInAtTheEnd`, app.js). In a later lesson with the same scenario
-  the team goes on at the same station and writes on in the report that end
-  handed in, which is sent again once something is added (seam `LATER-LESSON-REPORT`,
+  the team writes on in the report that end handed in, which is sent again once
+  something is added; a page left open is at the same station still, an app
+  opened anew at the first (seam `LATER-LESSON-REPORT`,
   [04-collab-realtime.md](04-collab-realtime.md)). `showWritingTask` starts no
   `WritingTaskTimer` and drops a deadline a tab parked before the change.
   Until then a per-task timer ran the Integrated Output phase (5 min, 30 s a
@@ -1184,7 +1185,7 @@ to localStorage.
 |---|---|
 | Identity & consent | `marsvet_research_consent`, `marsvet_guest_mode`, `marsvet-student-id`, `marsvet-participant-id`, `marsvet_pseudonymised_ids`, `marsvet-owner-uid`, `mars-vet:tour-seen-v1` |
 | Team & class | `marsvet-team`, `marsvet-team-name`, `marsvet-active-class-session`, `marsvet-condition`, `marsvet-condition-assignments`, `marsvet-current-week`, `marsvet-deliberation-seconds`, `marsvet-class-info-mode` (the specialization lives inside the `marsvet-team` blob; nothing writes a `marsvet-specialization` key) |
-| Session clocks & locks | `marsvet-live-cache`, `marsvet-live-session-ended`, `marsvet-local-session-window`, `marsvet-session-timer`, `marsvet-station-clock` |
+| Session clocks & locks | `marsvet-live-cache`, `marsvet-live-session-ended`, `marsvet-end-owed`, `marsvet-local-session-window`, `marsvet-session-timer`, `marsvet-station-clock`, `marsvet-tab-<id>`, `marsvet-tabs-asked` |
 | Progress & work | `marsvet-active-scenario`, `marsvet-completed-scenarios`, `marsvet-responses`, `marsvet-response-times`, `marsvet-submitted-<draft id>`, `marsvet-end-capture-<draft id>`, `marsvet-reopened-<draft id>`, `marsvet-finalizing`, `marsvet-seats`, `marsvet:findings:<key>`, `mvet:tapped:<locationKey>`, `la_session_*`, `marsvet_questionnaire_done` |
 | Prefs & ops | `marsvet_language`, `marsvet-font-scale`, `marsvet-disable-gate`, `marsvet-debug` |
 | Offline queues | `marsvet-erasure-queue`, `marsvet-fb-offline-queue`, `marsvet_questionnaire_queue`, `marsvet-paper-micro-surveys` |

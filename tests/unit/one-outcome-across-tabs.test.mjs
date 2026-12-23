@@ -8,6 +8,9 @@
  *      student took the Navigator in a second tab: both private clues.
  *   6. Two tabs of one Recorder confirmed different answers 20 ms apart:
  *      two decision_made events and two scores, one team record.
+ * A browser that is killed leaves its tab's mark behind, and for 70 s a page
+ * opened again at the lesson's end left the report to a tab that was gone: it
+ * asks whether the tab is still open.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -22,18 +25,24 @@ const DEC = repoSource('ar-app/js/decision-system.js');
 
 // ── 3. the end, across tabs ────────────────────────────────────────────────
 
-function tab(store, { id, writing = false, station = 'hvac-01__loc0', lesson = 'sess-1', scenario = { id: 'hvac-01' } } = {}) {
+/** One tab of a browser whose storage is `store`; `tabs`, the open ones, hear what another writes there. */
+function tab(store, { id, writing = false, station = 'hvac-01__loc0', lesson = 'sess-1', scenario = { id: 'hvac-01' }, tabs = [], wait } = {}) {
+    const hears = [];
+    tabs.push(hears);
     const localStorage = {
         get length() { return store.size; },
         key: (i) => [...store.keys()][i],
         getItem: (k) => (store.has(k) ? store.get(k) : null),
-        setItem: (k, v) => store.set(k, String(v)),
+        setItem: (k, v) => {
+            store.set(k, String(v));
+            for (const other of tabs) if (other !== hears) other.forEach((fn) => fn({ key: k }));
+        },
         removeItem: (k) => store.delete(k),
     };
     const screen = { classList: { contains: () => writing } };
     const document = { getElementById: (x) => (x === 'writing-screen' ? screen : null) };
-    const window = { addEventListener() {} };
-    const scope = { localStorage, document, window, setInterval() {} };
+    const window = { addEventListener: (type, fn) => { if (type === 'storage') hears.push(fn); } };
+    const scope = { localStorage, document, window, setInterval() {}, setTimeout: wait };
     const app = {
         _tabId: id,
         currentScenario: scenario,
@@ -44,9 +53,10 @@ function tab(store, { id, writing = false, station = 'hvac-01__loc0', lesson = '
         _draftLocationKey: () => station,
         _readActiveScenario: () => ({ scenarioId: 'hvac-01', locationIndex: 0 }),
     };
-    for (const m of ['_tabKey', '_noteTabState', '_otherTabWritingHere', '_takeEndCapture', '_endCaptureTakenElsewhere']) {
+    for (const m of ['_tabKey', '_noteTabState', '_otherTabWritingHere', '_askOtherTabs', '_takeEndCapture', '_endCaptureTakenElsewhere']) {
         app[m] = loadMethod(APP, m, scope);
     }
+    app.killed = () => { hears.length = 0; };
     return app;
 }
 
@@ -77,6 +87,26 @@ test('3. a closed tab, another station, another team, or a record older than 70 
     store.set('marsvet-tab-y', JSON.stringify({ at: Date.now(), writing: true, station: 'hvac-01__loc0', team: 'team_2' }));
     store.set('marsvet-tab-z', JSON.stringify({ at: Date.now() - 71000, writing: true, station: 'hvac-01__loc0', team: 'team_1' }));
     assert.equal(b._otherTabWritingHere(), false);
+});
+
+test('3. a tab says that it is open when asked; the mark of one that was killed is taken away', async () => {
+    const store = new Map();
+    const tabs = [];
+    const waited = [];
+    const wait = (go, ms) => { waited.push(ms); go(); };
+    const open = tab(store, { id: 'open', writing: true, station: 'hvac-01__loc1', tabs });
+    const dead = tab(store, { id: 'dead', writing: true, tabs });
+    [open, dead].forEach((t) => t._noteTabState());
+    dead.killed();
+    const age = (id, ms) => { const m = JSON.parse(store.get('marsvet-tab-' + id)); store.set('marsvet-tab-' + id, JSON.stringify({ ...m, at: m.at - ms })); };
+    ['open', 'dead'].forEach((id) => age(id, 20000));
+    const back = tab(store, { id: 'back', scenario: { id: 'hvac-01' }, tabs, wait });
+    back._noteTabState();
+    assert.deepEqual([back._otherTabWritingHere(), back._otherTabWritingHere(0), back._otherTabWritingHere(1)], [true, true, true]);
+    await back._askOtherTabs();
+    assert.deepEqual(waited, [2000]);
+    assert.deepEqual([back._otherTabWritingHere(0), back._otherTabWritingHere(1)], [false, true]);
+    assert.ok(store.has('marsvet-tab-back'), 'its own mark stays');
 });
 
 test('3. a capture taken in an earlier lesson does not hold the next one back', () => {
