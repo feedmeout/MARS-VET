@@ -6332,7 +6332,7 @@
         }
 
         async function sbSaveScene() {
-            if (!sbState || !window.CustomScenes) return;
+            if (!sbState || sbState.writing || !window.CustomScenes) return;
             if (sbState.upload) {
                 sbStatus(sbT('hub.sb.processing', 'Processing image…'));
                 return;
@@ -6372,9 +6372,11 @@
                 }
             }
 
+            if (saving.writing || saving.upload) return;
             const sceneDoc = JSON.parse(JSON.stringify(sbBuildSceneDoc()));
             const content = sbContent();
             if (joined) sceneDoc.image = joined;
+            saving.writing = true;
             try {
                 if (!db) throw new Error(sbT('hub.sb.err.noCloud', 'You cannot publish scenes from here because online storage has not been set up. Please contact the administrator.'));
 
@@ -6460,11 +6462,17 @@
 
                 saving.existing = true;
                 saving.kept = content;
-                if (sbState === saving) document.getElementById('sb-delete-btn').style.display = '';
+                if (sbState !== saving) return;
+                document.getElementById('sb-delete-btn').style.display = '';
+                if (sbContent() !== content) {
+                    sbStatus(sbT('hub.sb.savedEarlier', 'Published the earlier scene. Publish again to include your latest changes.'));
+                    return;
+                }
                 sbStatus(sbT('hub.sb.saved', 'Scene published. Students see it at the location after a reload; the print kit picks it up on the next generation.'), 'success');
                 // A help for what comes next, never a reason to call a saved scene unsaved.
                 try { sbRenderNext(); } catch (e) { console.warn('[sceneBuilder] next step skipped:', e && e.message); }
             } catch (err) {
+                if (sbState !== saving) return;
                 if (err && err.message === 'timeout') {
                     console.warn('[sceneBuilder] save timed out:', sceneDoc.id);
                     sbStatus(sbT('hub.sb.err.saveTimeout', 'We could not confirm that the scene was published. Keep the tab open and press Publish again when you reconnect. If you close it now, you may lose your changes.'), 'error');
@@ -6472,6 +6480,8 @@
                 }
                 console.error('[sceneBuilder] save failed:', err);
                 sbStatus(sbT('hub.sb.err.save', 'Could not save: ') + hubErrorText(err), 'error');
+            } finally {
+                delete saving.writing;
             }
         }
         window.sbSaveScene = sbSaveScene;
@@ -6529,19 +6539,22 @@
         }
 
         async function sbDeleteScene() {
-            if (!sbState || !sbState.existing || !window.CustomScenes) return;
+            if (!sbState || sbState.writing || !sbState.existing || !window.CustomScenes) return;
             const deleting = sbState, { scenarioId, locationId } = sbState;   // as in sbSaveScene
             // A ready station gets its own picture and points back (below).
             const station = ((sbFindScenario(scenarioId) || {}).locations || []).find(l => (l.id || '') === locationId);
             if (!await mvConfirm(station && station.sceneImage
                 ? sbT('hub.sb.confirmDeleteReady', 'Delete the scene? Your picture is deleted with it (permanently). The station gets its ready picture and points back.')
                 : sbT('hub.sb.confirmDelete', 'Delete the scene? The image is deleted with it (permanently). Students keep the text content of the location.'), { title: sbT('hub.sb.confirmDeleteTitle', 'Delete scene?'), okText: sbT('hub.sb.delete', 'Delete'), cancelText: sbT('hub.common.cancel', 'Cancel'), danger: true })) return;
+            if (deleting.writing) return;
+            const content = sbState === deleting ? sbContent() : null;
             // Delete only OUR copy. `sbState.existing` may have been
             // loaded from a legacy global doc, so fall back to that id when
             // the signed-in teacher has no owned scene — a teacher must still be able to
             // remove a scene they themselves published under the legacy id.
             const _sbOwner = (window.currentTeacher || {}).uid || null;
             const sceneId = CustomScenes.docIdFor(scenarioId, locationId, _sbOwner);
+            deleting.writing = true;
             try {
                 if (!db) throw new Error(sbT('hub.sb.err.noCloud', 'Cloud not configured — scenes cannot be published from the hub.'));
                 const sbUnwireDocId = customScenarioDocId(scenarioId);
@@ -6588,21 +6601,27 @@
                 CustomScenes.clearCache();
                 if (result.full) hubListStory(result.full);
                 pmPrintChanged();
-                if (sbState === deleting) {
-                    sbState.existing = false;
-                    sbState.publishedAt = null;
-                    sbState.image = '';
-                    sbState.hotspots = [];
-                    sbState.objects = [];
-                    sbState.selectedObj = null;
-                    sbState.composed = null;
-                    sbState.composedKey = '';
-                    sbState.kept = sbContent();
+                if (sbState !== deleting) return;
+                deleting.existing = false;
+                deleting.publishedAt = null;
+                if (sbContent() !== content) {
+                    deleting.kept = null;
                     sbRefreshEditor();
-                    document.getElementById('sb-editor').style.display = 'none';
+                    sbStatus(sbT('hub.sb.deletedEarlier', 'Deleted the published scene. Your latest changes are still here. Publish to save them.'));
+                    return;
                 }
+                deleting.image = '';
+                deleting.hotspots = [];
+                deleting.objects = [];
+                deleting.selectedObj = null;
+                deleting.composed = null;
+                deleting.composedKey = '';
+                deleting.kept = sbContent();
+                sbRefreshEditor();
+                document.getElementById('sb-editor').style.display = 'none';
                 sbStatus(sbT('hub.sb.deleted', 'Scene and its image deleted.'), 'success');
             } catch (err) {
+                if (sbState !== deleting) return;
                 if (err && err.message === 'timeout') {
                     console.warn('[sceneBuilder] delete timed out:', sceneId);
                     sbStatus(sbT('hub.sb.err.deleteTimeout', 'We could not confirm that the scene was deleted. Keep the tab open and press Delete again when you reconnect to finish removing the scene.'), 'error');
@@ -6610,6 +6629,8 @@
                 }
                 console.error('[sceneBuilder] delete failed:', err);
                 sbStatus(sbT('hub.sb.err.delete', 'Could not delete: ') + hubErrorText(err), 'error');
+            } finally {
+                delete deleting.writing;
             }
         }
         window.sbDeleteScene = sbDeleteScene;

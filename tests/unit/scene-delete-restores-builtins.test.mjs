@@ -417,3 +417,53 @@ test('a picture replaced while the Delete question is open stays attached to the
     assert.equal(r.mode.status.kind, 'error');
     assert.match(r.mode.status.text, /reopen/i);
 });
+
+test('typing after Publish leaves the newer scene unsaved and says which version was saved', async () => {
+    const r = realm();
+    r.ctx.sbContent = () => r.ctx.sbState.image;
+    r.mode.edit = () => { r.ctx.sbState.image = 'next'; };
+    await r.save();
+    assert.equal(r.ctx.sbState.kept, 'x');
+    assert.equal(r.ctx.sbState.image, 'next');
+    assert.match(r.mode.status.text, /publish again/i);
+});
+
+test('a picture chosen after confirming Delete stays on screen as an unsaved draft', async () => {
+    const r = realm();
+    r.ctx.sbContent = () => r.ctx.sbState.image;
+    await r.save();
+    r.mode.edit = () => { r.ctx.sbState.image = 'next'; };
+    await r.del();
+    assert.equal(r.ctx.sbState.existing, false);
+    assert.equal(r.ctx.sbState.image, 'next');
+    assert.notEqual(r.ctx.sbState.kept, 'next');
+    assert.match(r.mode.status.text, /publish/i);
+});
+
+for (const action of ['save', 'del']) {
+    test(action + ' does not report a success or a failure on the next station', async () => {
+        for (const refuse of [false, 'customScenarios']) {
+            const r = realm();
+            await r.save();
+            r.mode.refuse = refuse;
+            r.mode.edit = () => {
+                r.ctx.sbState = { scenarioId: SCN, locationId: 'other' };
+                r.mode.status = { text: 'loading next station' };
+            };
+            await r[action]();
+            assert.equal(r.mode.status.text, 'loading next station');
+        }
+    });
+}
+
+test('repeated Publish clicks while the picture is saving only send one write', async () => {
+    const r = realm();
+    let attempts = 0;
+    const commit = r.ctx.db.runTransaction;
+    r.ctx.db.runTransaction = change => { attempts++; return commit(change); };
+    await Promise.all([r.save(), r.save()]);
+    assert.equal(attempts, 1);
+    assert.equal(r.mode.status.kind, 'success');
+    await r.save();
+    assert.equal(attempts, 2, 'Publish is available after confirmation');
+});
