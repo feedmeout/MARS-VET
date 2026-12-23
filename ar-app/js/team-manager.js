@@ -1738,7 +1738,8 @@ const TeamManager = {
             // Owner-scoped in the query (firestore.rules), and still filtered
             // below: the predicate is the one the dashboard and the
             // leaderboard apply too.
-            const snapshot = { docs: await this._ownedTeamDocs(db, (q) => q.where('classId', '==', classId)) };
+            // An empty offline query cannot replace the roster or tell Start there are no teams.
+            const snapshot = { docs: await this._ownedTeamDocs(db, (q) => q.where('classId', '==', classId), { source: 'server' }) };
             // Keep only teams the SIGNED-IN teacher owns (or legacy/unowned
             // docs). Class pseudo-ids are device-local and collide across
             // teachers (C01 for everyone's first class; C00 for every

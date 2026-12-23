@@ -223,6 +223,23 @@ test('refresh failure keeps the local cache (offline-safe)', async () => {
     assert.equal(TeamManager.getAllTeams('C01').map((t) => t.id).join(','), 'T001');
 });
 
+test('Start cannot count an empty offline query as a class with no teams', async () => {
+    const { TeamManager } = loadFresh({
+        localTeams: [{ id: 'T001', classId: 'C01', createdBy: TEACHER, isActive: true, members: [] }],
+    });
+    const query = {
+        where() { return this; },
+        async get(opts) {
+            if (opts && opts.source === 'server') throw new Error('unavailable');
+            return { docs: [], metadata: { fromCache: true } };
+        },
+    };
+    TeamManager._getDb = () => ({ collection: () => query });
+    const res = await TeamManager.refreshClassTeamsFromCloud('C01');
+    assert.equal(res.ok, false, 'Start cannot tell how many teams there are');
+    assert.equal(TeamManager.getAllTeams('C01').map((t) => t.id).join(','), 'T001');
+});
+
 test('syncTeamCounterFromCloud advances past the GLOBAL max across classes', async () => {
     // T007 is a colleague's team in another class: its doc is not this
     // teacher's to list, but every mint registers its T### in
