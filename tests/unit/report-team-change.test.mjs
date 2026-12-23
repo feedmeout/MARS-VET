@@ -19,10 +19,12 @@ function phone() {
     const store = new Map();
     const localStorage = {
         getItem: k => store.get(k) || null, setItem: (k, v) => store.set(k, String(v)),
+        get length() { return store.size; }, key: i => [...store.keys()][i],
         removeItem: k => store.delete(k)
     };
     const scope = {
         localStorage, window: {}, console: { warn() {} },
+        SCENARIOS_DATA: { hvac: { scenarios: [{ id: story, week: 1 }, { id: 'hvac-02', week: 2 }] } },
         firebase: { auth: () => ({ currentUser: { email: 'student@example.org' } }) }
     };
     const app = {
@@ -38,7 +40,7 @@ function phone() {
         '_reportClosed', '_writingSubmitKeyFor', '_writingSubmitKey', '_clearActiveScenario',
         '_responseSavedAt', '_noteResponseSaved', '_recoverDraftFromTeam', '_reportReceipt',
         '_teamDraftIdFor', '_draftLocationKey', '_markWritingAnalyticsCommitted',
-        '_persistWritingCommitted', '_healTeamIdFromRoster']) {
+        '_persistWritingCommitted', '_healTeamIdFromRoster', '_isScenarioCompleted', '_courseComplete']) {
         if (src.includes('    ' + name + '(') || src.includes('    async ' + name + '(')) {
             app[name] = loadMethod(src, name, scope);
         }
@@ -76,6 +78,25 @@ test('a sent report does not close the new team’s form or suppress its submiss
     assert.equal(app._reportClosed(), false);
     assert.ok(!app._teamReportsSent?.has(key) && !app._submittedLocations?.has(key));
     assert.equal(app._markWritingAnalyticsCommitted(key), true);
+});
+
+test('a finished story stays closed only on the team that finished it, and still counts for revision', () => {
+    const { app, store, leave, join } = phone();
+    app.currentSpecialization = 'hvac';
+    const done = 'marsvet-completed-scenarios';
+    store.set(done, JSON.stringify([story]));
+    assert.equal(app._isScenarioCompleted(story), true);
+    leave();
+    join('B');
+    assert.equal(app._isScenarioCompleted(story), false);
+    assert.equal(app._courseComplete(), false);
+    store.set(done, JSON.stringify(['hvac-02']));
+    assert.equal(app._courseComplete(), true);
+    leave();
+    join('A');
+    assert.equal(app._isScenarioCompleted(story), true);
+    assert.equal(app._isScenarioCompleted('hvac-02'), false);
+    assert.equal(app._courseComplete(), true);
 });
 
 test('returning to the original team restores its draft', () => {

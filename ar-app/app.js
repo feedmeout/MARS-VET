@@ -2200,6 +2200,13 @@ class MARSVETApp {
             try {
                 const raw = JSON.parse(localStorage.getItem('marsvet-completed-scenarios') || '[]');
                 if (Array.isArray(raw)) done = raw;
+                // Revision counts the student's weeks across roster changes.
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (!key || !key.startsWith('marsvet-completed-scenarios-')) continue;
+                    const previous = JSON.parse(localStorage.getItem(key));
+                    if (Array.isArray(previous)) done.push(...previous);
+                }
             } catch (e) { return false; }
             if (done.length === 0) return false;
             const finished = new Set(done);
@@ -5093,7 +5100,8 @@ class MARSVETApp {
             this._responseTimes = null;
             this._writingAnalyticsCommitted = null;
         }
-        for (const key of ['marsvet-responses', 'marsvet-response-times', 'marsvet-writing-committed']) {
+        for (const key of ['marsvet-responses', 'marsvet-response-times', 'marsvet-writing-committed',
+            'marsvet-completed-scenarios']) {
             const held = key + '-' + this.teamId;
             try {
                 const raw = localStorage.getItem(leaving ? key : held);
