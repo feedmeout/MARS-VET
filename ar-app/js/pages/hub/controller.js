@@ -2185,6 +2185,7 @@
             station:     { en: 'Station', el: 'Σταθμός' },
             week:        { en: 'Week', el: 'Εβδομάδα' },
             library:     { en: 'Library', el: 'Βιβλιοθήκη' },
+            lighter:     { en: 'Lighter', el: 'Λίγη βοήθεια' },
             min:         { en: 'min', el: 'λεπτά' },
             situation:   { en: 'Situation', el: 'Κατάσταση' },
             // ── The four steps, one sentence to an action. The case prints
@@ -2774,7 +2775,7 @@
                 : (scaffoldWeek <= 3 ? 'high' : 'low')).toString().toLowerCase();
 
             // A story without a week, a teacher's own, prints none.
-            const weekLine = scenarioLibraryLabel(scenario) ? L('library')
+            const weekLine = scenarioLibraryLabel(scenario) ? L(scenario.printLevel === 'low' ? 'lighter' : 'library')
                 : /^\d+$/.test(String(scenario.week)) ? `${L('week')} ${scenario.week}` : '';
             const list = (...parts) => parts.filter(Boolean).join(' · ');
             const scenarioLine = list(tl(scenario.name), weekLine);

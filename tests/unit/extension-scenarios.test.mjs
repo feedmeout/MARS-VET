@@ -648,9 +648,12 @@ test('the print kit lists an extension scenario under the library and labels its
                 assert.doesNotMatch(s.html.slice(0, s.html.indexOf('class="cm-title"') + 400), week, `${sc.id} ${lang} ${s.kind}: no week to print`);
             }
             assert.match(set.find((x) => x.kind === 'report').html, /<div class="cm-tpl">/, `${sc.id}: the form`);
+            const lighter = await printSet({ ...JSON.parse(JSON.stringify(sc)), printLevel: 'low' }, { lang });
+            for (const s of lighter.filter((x) => /^(case|report|teacher)$/.test(x.kind))) {
+                assert.ok(s.text.includes(lang === 'el' ? 'Λίγη βοήθεια' : 'Lighter'), `${sc.id} ${lang} ${s.kind}: lighter support`);
+            }
+            assert.doesNotMatch(lighter.find((x) => x.kind === 'report').html, /<div class="cm-tpl">/, `${sc.id}: lines for weeks 4 to 6`);
         }
-        const lighter = await printSet({ ...JSON.parse(JSON.stringify(sc)), printLevel: 'low' }, {});
-        assert.doesNotMatch(lighter.find((x) => x.kind === 'report').html, /<div class="cm-tpl">/, `${sc.id}: lines, not the form, for weeks 4 to 6`);
     }
     assert.match(HUB, /getScaffoldingWeekForScenario\(scenario, null\)/);
     assert.match(HUB, /scenario\.printLevel === 'low' && scenarioLibraryLabel\(scenario\)\s*\? window\.getScaffoldingWeekForScenario\(scenario, 4\)/,
