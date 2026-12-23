@@ -67,8 +67,6 @@
     <!-- The «ΕΛ | EN» language switch (lang-switch.css draws it). -->
     <script src="js/lang-switch.js"></script>
     <script src="scenarios-shared.js"></script>
-    <script src="scenarios-hvac.js"></script>
-    <script src="scenarios-tourism.js"></script>
     <!-- Firestore (compat) — three uses here: (1) read-only overlay of
          teacher-published customScenarios over the static bundles so
          registry-subject scenarios open in the scene viewer too; (2) the
@@ -128,7 +126,10 @@
     <script src="js/scene-3d.js"></script>
     <!-- The findings card reads the fixed answer order when a clue opens. -->
     <script src="js/option-order.js" async></script>
-    <!-- AR scene configs (self-register into window.AR_SCENES; add one per scene) -->
+    <!-- Each built-in story uses one catalogue and both of its stations. -->
+    <template id="scene-files">
+    <script src="scenarios-hvac.js"></script>
+    <script src="scenarios-tourism.js"></script>
     <script src="js/ar-scenes/hvac-refrigeration-01_walk_in_cooler.js"></script>
     <script src="js/ar-scenes/hvac-refrigeration-01_condenser_unit.js"></script>
     <script src="js/ar-scenes/hvac-refrigeration-02_freezer_interior.js"></script>
@@ -159,6 +160,8 @@
     <script src="js/ar-scenes/tourism-x1_tourism_x1_loc2.js"></script>
     <script src="js/ar-scenes/week0-ministry-01_calibration_office.js"></script>
     <script src="js/ar-scenes/week0-ministry-01_licensing_counter.js"></script>
+    </template>
+    <script src="js/pages/scene-viewer/scene-files.js"></script>
     <!-- Camera AR mode, behind its switch (off on the live app): the switch
          and its copy, then the mode itself. MindAR loads only when a station
          starts the camera. -->

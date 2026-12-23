@@ -225,6 +225,7 @@ const CACHE_FILES = [
     '/js/pages/index/loading-notice.js',
     '/js/actions/scene-viewer.js',
     '/js/pages/scene-viewer/font-scale.js',
+    '/js/pages/scene-viewer/scene-files.js',
     '/js/pages/scene-viewer/controller.js',
     '/js/actions/student-progress.js',
     '/js/pages/student-progress/back.js',
