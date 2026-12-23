@@ -81,12 +81,12 @@ const OfflineManager = {
         // rules.
         if (!document.getElementById('offline-indicator-fallback-style')) {
             let styled = false;
-            try { styled = getComputedStyle(indicator).position === 'fixed'; } catch (_) {}
+            try { styled = getComputedStyle(indicator).position === 'sticky'; } catch (_) {}
             if (!styled) {
                 const st = document.createElement('style');
                 st.id = 'offline-indicator-fallback-style';
                 st.textContent = `
-                    .offline-indicator { position: fixed; top: 0; left: 0; right: 0; background: #B3261E; color: white; padding: 8px 16px; text-align: center; font-size: 0.85rem; z-index: 9999; display: none; }
+                    .offline-indicator { position: sticky; top: 0; flex: none; grid-row: 1; pointer-events: none; background: #B3261E; color: white; padding: 8px 16px; text-align: center; font-size: 0.85rem; z-index: 9999; display: none; }
                     .offline-indicator.visible { display: block; }
                     .offline-indicator-icon { margin-right: 8px; }
                 `;

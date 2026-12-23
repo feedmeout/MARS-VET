@@ -2634,10 +2634,9 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
    ========================================== */
 
 .offline-indicator {
-    position: fixed;
+    position: sticky;
     top: 0;
-    left: 0;
-    right: 0;
+    pointer-events: none;
     background: #B3261E;
     color: white;
     padding: 8px 16px;
