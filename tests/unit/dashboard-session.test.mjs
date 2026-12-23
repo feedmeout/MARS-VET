@@ -471,7 +471,7 @@ function liveCards() {
     };
     const student = { teamName: 'Team Unity', teamId: 'T001', classId: 'C01', teacherUid: 'teacher',
         classCode: 'MARS-NEW1', startTime: D.classSession.startTime, currentLocationIndex: 0, progressPercentage: 50 };
-    return { D, field, seen, localStorage, send, student };
+    return { D, win, field, seen, localStorage, send, student };
 }
 
 test('the previous lesson in the same class cannot fill the new lesson with old cards and scores', () => {
@@ -560,4 +560,25 @@ test('the new live feeds replay members already in the second lesson and ignore 
     assert.equal(team.sessions.length, 1);
     assert.equal(team.teamData, undefined);
     assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 19);
+});
+
+test('sending the only report in a one-station story gives 100% as soon as the story arrives', () => {
+    const { D, win, field, seen, send, student } = liveCards();
+    const id = 'custom-plant-room';
+    D.classSession.scenarioId = id;
+    const draft = { teamKey: student.teamId, scenarioId: id, locationIndex: 0, submitted: true, updatedAtMs: Date.now() };
+    win.AttentionQueue = { getTeamDrafts: () => ({ teamKeys: [student.teamId], drafts: [draft] }) };
+    D._askOwnStory(id);
+    send('sessions', 'here', student);
+    let card;
+    D.renderGroupCard = name => { card = D.createGroupCardHTML(name); };
+    seen.customScenarios.emit({ exists: true, data: () => ({ id, locations: [{ id: 'loc_2', order: 1 }] }) });
+    assert.equal(field('kpi-avg-progress').textContent, '100%');
+    assert.match(card, /Station 1\/1/);
+    assert.match(card, /100%/);
+    D.updateGroupDetails(student.teamName);
+    assert.match(field('group-details-body').innerHTML, /Station 1\/1/);
+    seen.customScenarios.emit({ exists: true, data: () => ({ id, locations: [{ id: 'a' }, { id: 'b' }] }) });
+    assert.equal(field('kpi-avg-progress').textContent, '50%');
+    assert.match(card, /Station 1\/2/);
 });

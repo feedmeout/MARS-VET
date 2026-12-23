@@ -127,12 +127,11 @@ const Dashboard = {
     // Charts
     speakingChart: null,
 
-    // Stations per session — the denominator for a group's derived progress
-    // and the "Station n/N" labels. ResearchConfig when loaded, else the
-    // default. (The session clock is `durationMs` on the classSessions doc;
-    // no other study-calendar constant is read on the dashboard.)
+    // A teacher's own story may have just one station.
     get STATIONS_PER_SESSION() {
-        return window.ResearchConfig?.STATIONS_PER_SESSION || 2;
+        const id = this.classSession?.scenarioId;
+        const story = id && this._findScenario(id);
+        return story?.locations?.length || window.ResearchConfig?.STATIONS_PER_SESSION || 2;
     },
 
     // Deadline for every Firestore write that gates a control. An offline
@@ -4287,7 +4286,12 @@ const Dashboard = {
         const receive = doc => {
             if (this._storyRead !== read || doc.metadata?.hasPendingWrites || doc.metadata?.fromCache) return;
             read.pending = false;
+            const count = this.STATIONS_PER_SESSION;
             this._ownStory = doc.exists ? doc.data() : null;
+            if (sessionId && count !== this.STATIONS_PER_SESSION) {
+                Object.keys(this.groups).forEach(id => this.renderGroupCard(id));
+                this.updateKPIs();
+            }
             this.renderSpatialMarkers();
             this.updateSpatialVisualization();
             this.renderActivityFeed();
