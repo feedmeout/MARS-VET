@@ -52,7 +52,8 @@
             } catch (e) { /* nothing further is possible here */ }
         }
 
-        const SDK_READY = (typeof firebase !== 'undefined' && !!firebase && !!firebase.apps);
+        const SDK_READY = (typeof firebase !== 'undefined' && !!firebase && !!firebase.apps
+            && typeof firebase.auth === 'function' && typeof firebase.firestore === 'function');
         if (window.IS_FIREBASE_CONFIGURED && !SDK_READY) {
             showConnectionUnavailable();
         }
@@ -285,7 +286,7 @@
                     showWelcome(user.displayName || user.email, isNew);
                 }
             });
-        } else {
+        } else if (!window.IS_FIREBASE_CONFIGURED) {
             showAlert('Firebase not configured. You can still use the app as a guest.', 'info');
         }
 

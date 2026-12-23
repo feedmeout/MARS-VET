@@ -220,7 +220,8 @@
             } catch (e) { /* nothing further is possible here */ }
         }
 
-        const SDK_READY = (typeof firebase !== 'undefined' && !!firebase && !!firebase.apps);
+        const SDK_READY = (typeof firebase !== 'undefined' && !!firebase && !!firebase.apps
+            && typeof firebase.auth === 'function' && typeof firebase.firestore === 'function');
         if (window.IS_FIREBASE_CONFIGURED && !SDK_READY) {
             showConnectionUnavailable();
         }
@@ -370,6 +371,11 @@
                 }
             });
         } else {
+            showMissingSignIn();
+        }
+
+        function showMissingSignIn() {
+            if (window.IS_FIREBASE_CONFIGURED) return;  // the connection notice is already visible
             showAlert(tT('teacher.alert.cloudNotConfigured',
                 'Cloud sign-in is not configured for the current deployment. Contact the administrator.'), 'error');
         }
@@ -596,8 +602,7 @@
         // Handle Password Reset
         async function handlePasswordReset(event) {
             event.preventDefault();
-            if (!auth) return showAlert(tT('teacher.alert.cloudNotConfigured',
-                'Cloud sign-in is not configured for the current deployment. Contact the administrator.'), 'error');
+            if (!auth) return showMissingSignIn();
 
             const email = document.getElementById('reset-email').value.trim();
 
@@ -728,8 +733,7 @@
         // Handle Login
         async function handleLogin(event) {
             event.preventDefault();
-            if (!auth) return showAlert(tT('teacher.alert.cloudNotConfigured',
-                'Cloud sign-in is not configured for the current deployment. Contact the administrator.'), 'error');
+            if (!auth) return showMissingSignIn();
 
             const email = document.getElementById('login-email').value.trim();
             const password = document.getElementById('login-password').value;
@@ -750,8 +754,7 @@
         // Handle Registration
         async function handleRegister(event) {
             event.preventDefault();
-            if (!auth) return showAlert(tT('teacher.alert.cloudNotConfigured',
-                'Cloud sign-in is not configured for the current deployment. Contact the administrator.'), 'error');
+            if (!auth) return showMissingSignIn();
 
             const name = document.getElementById('register-name').value.trim();
             const email = document.getElementById('register-email').value.trim();
@@ -781,8 +784,7 @@
 
         // Handle Google Login
         async function handleGoogleLogin() {
-            if (!auth) return showAlert(tT('teacher.alert.cloudNotConfigured',
-                'Cloud sign-in is not configured for the current deployment. Contact the administrator.'), 'error');
+            if (!auth) return showMissingSignIn();
 
             // The button needs a busy state. signInWithPopup can take a
             // second to put a window on screen, and a teacher who sees
