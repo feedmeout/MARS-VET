@@ -707,8 +707,8 @@ const SCENARIOS_DATA = {
                     "el": "Το ύποπτα υγιές φυτό"
                   },
                   "observationPrompt": {
-                    "en": "Check the potted plant on the left and its watering log. Who has been watering it?",
-                    "el": "Ελέγξτε το φυτό στη γλάστρα στα αριστερά και το ημερολόγιο ποτίσματος. Ποιος το ποτίζει;"
+                    "en": "Check the potted plant by the window and its watering log. Who has been watering it?",
+                    "el": "Ελέγξτε το φυτό στη γλάστρα δίπλα στο παράθυρο και το ημερολόγιο ποτίσματος. Ποιος το ποτίζει;"
                   },
                   "position": {
                     "x": -0.8,
@@ -2839,7 +2839,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["dirty","dusty","covered in dust","covered with dust","covered in dirt","clogged","full of dust","fouled"],"el":["βρωμικ","βρομικ","σκον","φραγμεν","λερωμεν","βουλωμένα"]},"hint":{"en":"Look again at the condition of the condenser coils in the scene.","el":"Κοιτάξτε ξανά την κατάσταση των πηνίων του συμπυκνωτή στη σκηνή."}},
                     {"accept":{"en":["leaves","dirt","debris","mulch","yes","blocked","obstruct","restricted"],"el":["φυλλα","βρωμια","υπολειμμα","ναι","φλοιος","φραγμεν","εμποδ","περιορισμεν","φλοιό","ακαθαρσίες"]},"hint":{"en":"Inspect the bottom air intake of the unit — what is blocking it?","el":"Επιθεωρήστε την κάτω εισαγωγή αέρα της μονάδας — τι την εμποδίζει;"}},
                     {"num":{"value":22,"tol":1},"unit":"bar","hint":{"en":"Read the high-pressure gauge in the scene again and compare it with the normal range.","el":"Διαβάστε ξανά το μανόμετρο υψηλής πίεσης στη σκηνή και συγκρίνετε την ένδειξη με το κανονικό εύρος."}},
-                    {"accept":{"en":["reject heat","release heat","release the heat","get rid of heat","expel heat","remove heat","release enough heat","cool"],"el":["αποβαλ","απορριψ","απορριπτ","θερμοτητα","ζεστη","κρυωσ"]},"hint":{"en":"What job do the outdoor coils do with the heat from inside the cooler?","el":"Τι κάνουν τα εξωτερικά πηνία με τη θερμότητα από το εσωτερικό του θαλάμου;"}},
+                    {"accept":{"en":["reject heat","release heat","release the heat","get rid of heat","expel heat","remove heat","release enough heat","reject enough heat","remove enough heat","expel enough heat","get rid of enough heat","discharge heat","transfer heat","lose heat","dissipate","cool"],"el":["αποβαλ","απορριψ","απορριπτ","θερμοτητα","ζεστη","κρυωσ"]},"hint":{"en":"What job do the outdoor coils do with the heat from inside the cooler?","el":"Τι κάνουν τα εξωτερικά πηνία με τη θερμότητα από το εσωτερικό του θαλάμου;"}},
                     {"accept":{"en":["work harder","overwork","work too hard","strain","labor","labour","run constantly","work much harder","run longer","work longer","run more","work more","non-stop","nonstop","all the time"],"el":["πιο σκληρα","σκληροτερα","υπερλειτουργ","καταπον","υπερκοπωσ","συνεχεια","με κοπο","κοπιαζ","περισσοτερ","ασταματητα","ζορι"]},"hint":{"en":"What happens to the compressor when the pressure stays too high?","el":"Τι παθαίνει ο συμπιεστής όταν η πίεση παραμένει πολύ υψηλή;"}},
                     null,
                     null,
@@ -3951,8 +3951,8 @@ const SCENARIOS_DATA = {
                     "el": "Δείκτης λαδιού δείχνει χαμηλό επίπεδο"
                   },
                   "observationPrompt": {
-                    "en": "Inspect the sight glass above the compressor. Mark the oil level.",
-                    "el": "Επιθεωρήστε τον δείκτη λαδιού πάνω από τον συμπιεστή. Σημειώστε τη στάθμη."
+                    "en": "Inspect the sight glass on the compressor crankcase. Mark the oil level.",
+                    "el": "Επιθεωρήστε τον δείκτη λαδιού στο κάρτερ του συμπιεστή. Σημειώστε το επίπεδο."
                   },
                   "position": { "x": -0.1, "y": -0.1, "z": 0.45 },
                   "sceneX": 56,
@@ -12331,8 +12331,8 @@ const SCENARIOS_DATA = {
                     "el": "Το ύποπτα υγιές φυτό"
                   },
                   "observationPrompt": {
-                    "en": "Check the potted plant on the left and its watering log. Who has been watering it?",
-                    "el": "Ελέγξτε το φυτό στη γλάστρα στα αριστερά και το ημερολόγιο ποτίσματος. Ποιος το ποτίζει;"
+                    "en": "Check the potted plant by the window and its watering log. Who has been watering it?",
+                    "el": "Ελέγξτε το φυτό στη γλάστρα δίπλα στο παράθυρο και το ημερολόγιο ποτίσματος. Ποιος το ποτίζει;"
                   },
                   "position": {
                     "x": -0.8,

@@ -125,17 +125,22 @@ test('the call excerpt is on the tablet alongside the signed record', () => {
 test('the prompt of a document names the thing that holds it on the picture', () => {
     // Words and pictures were once corrected towards each other, and passed.
     const named = {
-        technician_view: { tech_install_records: ['tablet', 'tablet'], phone_recording_excerpt: ['tablet', 'tablet'], blank_limitation_fields: ['wall', 'τοίχο'] },
-        customer_view: { customer_temp_diary: ['coffee table', 'τραπεζάκι'], salesperson_email_promise: ['phone', 'κινητό'],
-            consumer_law_printout: ['desk', 'γραφείο'], service_call_history: ['printout', 'εκτύπωση'] }
+        'hvac-refrigeration-02': { compressor_unit: { low_oil_sight_glass: ['crankcase', 'κάρτερ'] } },
+        'hvac-refrigeration-03': {
+            technician_view: { tech_install_records: ['tablet', 'tablet'], phone_recording_excerpt: ['tablet', 'tablet'], blank_limitation_fields: ['wall', 'τοίχο'] },
+            customer_view: { customer_temp_diary: ['coffee table', 'τραπεζάκι'], salesperson_email_promise: ['phone', 'κινητό'],
+                consumer_law_printout: ['desk', 'γραφείο'], service_call_history: ['printout', 'εκτύπωση'] }
+        }
     };
-    const locations = story('hvac-refrigeration-03').locations;
-    for (const [id, clues] of Object.entries(named)) {
-        const { hotspots } = locations.find((l) => l.id === id).content;
-        for (const [clue, [en, el]] of Object.entries(clues)) {
-            const { observationPrompt } = hotspots.find((h) => h.id === clue);
-            assert.ok(observationPrompt.en.includes(en), clue + ': ' + observationPrompt.en);
-            assert.ok(observationPrompt.el.includes(el), clue + ': ' + observationPrompt.el);
+    for (const [id, stations] of Object.entries(named)) {
+        const { locations } = story(id);
+        for (const [station, clues] of Object.entries(stations)) {
+            const { hotspots } = locations.find((l) => l.id === station).content;
+            for (const [clue, [en, el]] of Object.entries(clues)) {
+                const { observationPrompt } = hotspots.find((h) => h.id === clue);
+                assert.ok(observationPrompt.en.includes(en), clue + ': ' + observationPrompt.en);
+                assert.ok(observationPrompt.el.includes(el), clue + ': ' + observationPrompt.el);
+            }
         }
     }
 });
@@ -375,6 +380,35 @@ test('Week 0: the motto the report asks for is on the Greek card as the picture 
     const el = story('week0-ministry-01').locations[1].content;
     assert.match(el.roleExclusiveInfo.narrator.el, /«Four voices, one story\.»/);
     assert.match(el.narrativePerspectives.narrator.scene.el, /«Four voices, one story\.»/);
+});
+
+test('an open point of the extension draws what its words name, as the printed picture has it', () => {
+    // The picture on the screen is the neutral one: bright copper, a filled sleeve,
+    // a dry joint. Opened with a frame only, joint J7 stood there bright under the
+    // question "Oxidised or clean?".
+    const shapes = (list) => list.flatMap(([tag, attrs, inner]) => [[tag, attrs], ...(inner ? shapes(inner) : [])]);
+    for (const [loc, id] of [[0, 'x1_leaking_tee_j4'], [0, 'x1_oxidised_joint_j7'], [0, 'x1_open_wall_sleeve'], [1, 'x1_flare_weeping']]) {
+        const v = scene('hvac-refrigeration-x1', loc).visuals[id];
+        assert.ok(Array.isArray(v.art) && v.art.length, id + ' has a drawing of its own');
+        const paper = picture('hvac-refrigeration-x1', loc), screen = read(scene('hvac-refrigeration-x1', loc).targetImg);
+        let onlyOnPaper = 0;
+        for (const [tag, a] of shapes(v.art)) {
+            if (tag === 'g') continue;
+            const start = '<' + tag + ' ' + (tag === 'path' ? 'd="' + a.d + '"'
+                : tag === 'rect' ? `x="${a.x}" y="${a.y}" width="${a.width}" height="${a.height}"`
+                    : `cx="${a.cx}" cy="${a.cy}"`);
+            assert.ok(paper.includes(start), id + ': the printed picture has ' + start);
+            if (!screen.includes(start)) onlyOnPaper += 1;
+        }
+        assert.ok(onlyOnPaper || id === 'x1_open_wall_sleeve', id + ': the neutral picture leaves it out');
+    }
+    // What drips off a joint under leak spray is foam, not the alert's red, and no
+    // pool of water hangs on the wall under a joint at the ceiling.
+    for (const v of [scene('hvac-refrigeration-x1', 0).visuals.x1_leaking_tee_j4, scene('hvac-refrigeration-x1', 1).visuals.x1_flare_weeping]) {
+        assert.equal(v.mark.pool, false);
+        assert.ok(v.mark.color);
+    }
+    assert.equal(scene('hvac-refrigeration-x1', 0).visuals.x1_open_wall_sleeve.anim, 'gasket');
 });
 
 test('a picture shows what its card says', () => {

@@ -154,7 +154,7 @@ test('every authored alternative still grades itself correct', () => {
     // The corpus count of accept alternatives; update it when a key gains or
     // loses one (the scenes' own wordings are pinned in
     // answer-keys-accept-scene-facts.test.mjs).
-    assert.equal(checked, 3005, 'the corpus walk found a different number of alternatives');
+    assert.equal(checked, 3013, 'the corpus walk found a different number of alternatives');
     assert.deepEqual(broken, [], 'these authored answers stopped being accepted');
 });
 

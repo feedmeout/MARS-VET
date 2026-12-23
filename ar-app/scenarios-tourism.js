@@ -421,8 +421,8 @@ window.SCENARIOS_DATA["tourism"] = {
                     "el": "Το ύποπτα υγιές φυτό"
                   },
                   "observationPrompt": {
-                    "en": "Check the potted plant on the left and its watering log. Who has been watering it?",
-                    "el": "Ελέγξτε το φυτό στη γλάστρα στα αριστερά και το ημερολόγιο ποτίσματος. Ποιος το ποτίζει;"
+                    "en": "Check the potted plant by the window and its watering log. Who has been watering it?",
+                    "el": "Ελέγξτε το φυτό στη γλάστρα δίπλα στο παράθυρο και το ημερολόγιο ποτίσματος. Ποιος το ποτίζει;"
                   },
                   "position": {
                     "x": -0.8,
