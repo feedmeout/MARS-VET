@@ -228,7 +228,7 @@
             'outdoor_unit_area': {
                 hvac04_odu1_ready: [220, 290, 220, 352],
                 hvac04_odu2_breaker_wait: [767, 440, 685, 425],
-                hvac04_odu3_bend_hazard: [906, 380, 904, 340],
+                hvac04_odu3_bend_hazard: [952, 395, 918, 348],
                 hvac04_materials_low: [592, 668, 536, 672]
             },
             'indoor_units_area': {

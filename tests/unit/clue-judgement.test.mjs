@@ -341,6 +341,11 @@ test('the call line on paper ends beside the transcript on the tablet', () => {
     assert.ok(x > 300 && x <= 320 && y > 640 && y < 720);
 });
 
+test('the rooftop line meets the pipe just beyond the kink without its dot covering the bend', () => {
+    const [, , x, y] = CJ.PAPER_PLACES['hvac-refrigeration-04'].outdoor_unit_area.hvac04_odu3_bend_hazard;
+    assert.ok(x > 912 && x < 938 && y >= 344 && y <= 351);
+});
+
 test('the customer paper lines reach the phone, testimony, law and printed calls', () => {
     const sites = CJ.PAPER_PLACES['hvac-refrigeration-03'].customer_view;
     function reaches(id, left, top, right, bottom) {

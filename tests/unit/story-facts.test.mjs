@@ -153,6 +153,21 @@ test('the diary number and frame sit with the four entries, and the five counts 
     assert.ok(live.neighbor_heat_testimony.items[0].x > 790 && live.neighbor_heat_testimony.items[0].x < 940);
 });
 
+test('the rooftop reticles match the empty breaker and the bend, with the stock number above the cylinder', () => {
+    const roof = scene('hvac-refrigeration-04', 0);
+    for (const id of ['hvac04_odu2_breaker_wait', 'hvac04_odu3_bend_hazard']) {
+        const { anchor, mark } = roof.visuals[id];
+        const slot = roof.lively.visuals[id];
+        assert.ok(Math.abs(anchor.x - slot.x - slot.w / 2) <= 5, id);
+        assert.ok(anchor.y - mark.h <= slot.y && anchor.y + mark.h >= slot.y + slot.h, id);
+        assert.ok(mark.w >= slot.w / 2 && mark.w < 50 && mark.h < 45, id);
+    }
+    const bend = ring(roof.visuals.hvac04_odu3_bend_hazard);
+    assert.ok(bend.x - 64 > 948 && bend.x < 1090 && bend.y < 330 && bend.y > 260);
+    const stock = ring(roof.visuals.hvac04_materials_low);
+    assert.ok(stock.x > 375 && stock.x < 430 && stock.y > 500 && stock.y + 64 < 608);
+});
+
 test('the condenser numbers point to the intake and the record clear of the compressor and dial', () => {
     const items = scene('hvac-refrigeration-01', 1).visuals;
     const inlet = ring(items.blocked_air_intake);

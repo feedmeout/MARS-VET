@@ -1429,6 +1429,18 @@ test('the customer readings fit and reveal the diary, promise and statement', as
     assert.ok(calls.x > 500 && calls.x < 800 && calls.y - 50 > 445);
 });
 
+test('the rooftop comparisons fit above the first two units and beside the materials', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-04', 0);
+    const f = faultsById(p);
+    const first = readingCentre(f.hvac04_odu1_ready);
+    const second = readingCentre(f.hvac04_odu2_breaker_wait);
+    const stock = readingCentre(f.hvac04_materials_low);
+    assert.ok(first.x > 285 && first.x < 385 && first.y + 60 < 230);
+    assert.ok(second.x > 480 && second.x < 655 && second.y + 60 < 350);
+    assert.ok(stock.x > 790 && stock.y - 60 > 580 && stock.y + 60 < 757);
+});
+
 test('the hidden report button takes no space beside the condenser intake', async () => {
     const p = page({ role: 'critic' });
     await liveAt(p, 'hvac-refrigeration-01', 1);
