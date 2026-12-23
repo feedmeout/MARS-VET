@@ -11441,8 +11441,12 @@
                 // teacherUid and is not returned (an admin still sees it in
                 // the analytics dashboard).
                 const decisions = {};
+                const saving = new Set();
                 const decSnap = await scopeToSelf(db.collection('gradingDecisions'), 'teacherUid').get();
-                decSnap.docs.forEach(d => { decisions[d.id] = d.data(); });
+                decSnap.docs.forEach(d => {
+                    if (d.metadata?.hasPendingWrites) saving.add(d.id);
+                    else decisions[d.id] = d.data();
+                });
 
                 // Step 4: merge events with decisions into a single view model.
                 const enriched = events.map(e => {
@@ -11476,6 +11480,7 @@
                         })(),
                         text: (e.data && e.data.responseText) || '',
                         wordCount: (e.data && e.data.wordCount) || 0,
+                        saving: saving.has(e.id) || (e.docIds || []).some(id => saving.has(id)),
                         graded: !!(dec && dec.graded),
                         grade: dec ? dec.grade : null,
                         feedback: dec ? dec.feedback : null,
@@ -11541,7 +11546,8 @@
                     // Named for the class's own teacher outside a study.
                     const contributors = [...new Set(g.subs.map(s => mcGradingStudentName(s.who, s.teamId, selected)).filter(Boolean))];
                     const eventIds = g.subs.map(s => s.id);
-                    const allGraded = g.subs.every(s => s.graded);
+                    const awaitingGrade = g.subs.some(s => s.saving);
+                    const allGraded = !awaitingGrade && g.subs.every(s => s.graded);
                     const gradedRef = g.subs.find(s => s.graded) || null;
                     // One auto-grade for the team report: prefer the canonical
                     // submission's, else any sibling that carries one.
@@ -11579,7 +11585,7 @@
                     };
                     return {
                         gid, teamName: g.teamName, scenarioId: g.scenarioId, locationIndex: g.locationIndex,
-                        canonical, contributors, count: g.subs.length, allGraded, autoGrade,
+                        canonical, contributors, count: g.subs.length, allGraded, awaitingGrade, autoGrade,
                         grade: gradedRef ? gradedRef.grade : null,
                         feedback: gradedRef ? gradedRef.feedback : null,
                         gradedAt: gradedRef ? gradedRef.gradedAt : null,
@@ -11663,7 +11669,9 @@
                                      collapsed into a single paragraph — the sections ran together
                                      even within the sliver that was visible. -->
                                 ${mcRenderAnswerMirror(g.canonical && g.canonical.text, g.scenarioId, g.locationIndex)}
-                                <button class="btn btn-primary btn-sm" data-gid="${mcV2Escape(g.gid)}" data-on-click="gradeTeamReport(this.dataset.gid)">${hubT('hub.mc.grading.gradeTeamBtn', 'Grade team report')}</button>
+                                ${g.awaitingGrade
+                                    ? `<p role="status">${hubT('hub.mc.grading.saveTimeoutTitle', 'Grade not confirmed')}</p>`
+                                    : `<button class="btn btn-primary btn-sm" data-gid="${mcV2Escape(g.gid)}" data-on-click="gradeTeamReport(this.dataset.gid)">${hubT('hub.mc.grading.gradeTeamBtn', 'Grade team report')}</button>`}
                             </div>
                         `;
                     }).join('');
@@ -13924,8 +13932,12 @@
             if (group.report) drafts[group.report] = pending;
             const button = window.document?.querySelector?.(`button[data-gid="${gid}"]`);
             if (button) button.disabled = true;
+            const label = button && button.textContent;
             const restore = () => {
-                if (button) button.disabled = false;
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = label;
+                }
                 if (drafts[group.report] !== pending) return;
                 pending.saving = false;
                 mcReopenGradeRows();
@@ -14023,6 +14035,7 @@
                     // the truthful state until the write is acknowledged.
                     write.then(saved, failed);
                     console.warn('[grading] team grade commit timed out:', teamLbl);
+                    if (button) button.textContent = hubT('hub.mc.grading.saveTimeoutTitle', 'Grade not confirmed');
                     mvAlert(
                         hubT('hub.mc.grading.saveTimeout',
                              'We could not confirm the grade for {team}. Keep the tab open so saving can finish when you reconnect. If you close it now, you may lose the grade.')

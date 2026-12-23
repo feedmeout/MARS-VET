@@ -114,7 +114,10 @@ function fakeDb(store, caller) {
             const docs = store[name] || {};
             if (name === 'gradingDecisions' && !decisionsAllowed(caller, filters, docs)) throw denied();
             const rows = Object.entries(docs).filter(([id, d]) => filters.every((f) => matches(id, d, f)));
-            return { docs: rows.map(([id, d]) => ({ id, exists: true, data: () => d })) };
+            return { docs: rows.map(([id, d]) => ({
+                id, exists: true, data: () => d,
+                metadata: { hasPendingWrites: name === 'gradingDecisions' && id === caller.pending },
+            })) };
         },
     });
     return { reads, collection: (name) => query(name, []) };
@@ -207,6 +210,15 @@ test('a teacher\'s Grading tab loads, with the graded report under its grade', a
     assert.match(r.pending, /Team 2/, 'the ungraded report stays pending');
     assert.match(r.pending, /Grade team report/);
     assert.ok(!/10\/100/.test(r.pending + r.graded), 'a colleague\'s decision never reaches the pane');
+});
+
+test('refreshing offline keeps a locally echoed grade out of Graded until it lands', async () => {
+    const r = await runGradingTab({ uid: A, isAdmin: false, pending: 'evt_1' });
+    assert.deepEqual(r.errors, []);
+    assert.doesNotMatch(r.graded, /Team 1|85\/100/);
+    assert.match(r.pending, /Team 1/);
+    assert.match(r.pending, /Grade not confirmed/);
+    assert.equal((r.pending.match(/Grade team report/g) || []).length, 1, 'only Team 2 can be graded');
 });
 
 test('and it asks for the teacher\'s own decisions, the shape the rule accepts', async () => {

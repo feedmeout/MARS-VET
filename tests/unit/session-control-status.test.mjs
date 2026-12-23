@@ -78,7 +78,7 @@ test('Start keeps an unconfirmed handle without announcing ACTIVE until the teac
     await p;
     const live = {};
     const els = { style: {}, contains: () => false };
-    const app = { getSelectedClassName: () => 'B3' };
+    const app = { getSelectedClassName: () => 'B3', lessonTimeIsUp: () => false };
     const ctx = {
         currentSession: saved[0], window: { AppState: app }, AppState: app,
         SESSION_STATES: { ACTIVE: 'active', LOCKED: 'locked' }, _mcLastAnnouncedState: null,
