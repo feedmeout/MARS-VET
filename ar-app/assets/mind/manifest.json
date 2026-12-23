@@ -11,10 +11,10 @@
       "locationId": "condenser_unit",
       "locationIndex": 1,
       "art": "images/scenes/hvac-refrigeration-01_condenser_unit_target.svg",
-      "artSha256": "8791709b0cdffafc46282b9f32b99e7edfbac4d56cedb162e48bec9303a9497b",
+      "artSha256": "8a1e300f2c18297b0edc7cadad4a5aa3d59f1046b6e105f9d2e34a09f17b7b61",
       "mind": "assets/mind/hvac-refrigeration-01_condenser_unit.mind",
-      "mindSha256": "b6c8c12ced6e027ab91cd2baa5d6f5ab45d824d005dc71b194e65fdefceb444d",
-      "bytes": 342492,
+      "mindSha256": "ce7eda0fbfead67f9c7385d4080ae17f14935424ea7fada04f2c5845fd4bf3f1",
+      "bytes": 341195,
       "features": {
         "fullScale": 190,
         "allScales": 1205,
@@ -56,14 +56,14 @@
       "locationId": "freezer_interior",
       "locationIndex": 0,
       "art": "images/scenes/hvac-refrigeration-02_freezer_interior_target.svg",
-      "artSha256": "b9e19e100389fd2ca0be1fe1b484bed384faad39ff0017c1dbba77c220b11c61",
+      "artSha256": "47d3f29824630819cc81d498f5971356df13ac4543c3a65575c4d732e10c8241",
       "mind": "assets/mind/hvac-refrigeration-02_freezer_interior.mind",
-      "mindSha256": "65b7b6ba5eaf17a0465b8faa973a92c330eab23998c1540cb1268fff20c5ca48",
-      "bytes": 335328,
+      "mindSha256": "c9c13507de65c36c693624da9546f1115794ecc24020a7c15b1f7ff5440c5783",
+      "bytes": 386308,
       "features": {
-        "fullScale": 185,
-        "allScales": 1171,
-        "tracking": 40
+        "fullScale": 218,
+        "allScales": 1446,
+        "tracking": 50
       }
     },
     "hvac-refrigeration-03_customer_view": {
