@@ -1282,3 +1282,20 @@ test('a scene arriving between read and commit survives both Save and Back to th
         assert.equal(prompts.length, reset ? 1 : 0, 'a scene by itself is not a story conflict');
     }
 });
+
+test('accepting a text overwrite from an older form cannot remove a new station with a picture', async () => {
+    const first = scenario();
+    first.locations.pop();
+    const { ctx, field, copy } = await editor(first, first);
+    const more = scenario();
+    more.locations[1].customSceneId = 'cs__teacher__s__two';
+    more.locations[1].content.hotspots = [{ id: 'cs__teacher__s__two__h1' }];
+    let asked = 0;
+    ctx.mvConfirm = async () => ++asked <= 1;
+    await ctx.fakeDb.collection().doc().set(more);
+    field('edit-name-en').value = 'Changed title';
+    await ctx.saveScenarioToFirebase();
+    assert.equal(copy().locations[1]?.customSceneId, 'cs__teacher__s__two');
+    assert.match(field('save-status').innerHTML, /two.*Scene Builder/);
+    assert.equal(field('edit-name-en').value, 'Changed title');
+});

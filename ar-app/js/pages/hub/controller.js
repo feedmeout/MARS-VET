@@ -1368,6 +1368,15 @@
             }
         }
 
+        // A picture needs its station to stay reachable in Scene Builder.
+        function checkSceneStations(story, stored) {
+            const missing = (stored?.locations || []).find(loc =>
+                loc.customSceneId && !story.locations.some(item => item.id === loc.id));
+            if (missing) throw new Error(hubT('hub.ce.pub.keepStation',
+                'The station “{name}” has a published picture. Keep the station or delete its picture in Scene Builder first.')
+                .replace('{name}', () => hubText(missing.name) || missing.id));
+        }
+
         // Gives a story the scenes of the teacher's stored copy, wired as
         // sbSaveScene wires them, and no other. Scenes are made, changed and
         // deleted in the Scene Builder alone. The story that another tool writes
@@ -16047,6 +16056,7 @@
                 const result = await hubWithTimeout(db.runTransaction(async tx => {
                     const snap = await tx.get(doc);
                     const stored = snap.exists ? snap.data() : null;
+                    checkSceneStations(reset ? hubReadyStories.get(id) : draft, stored);
                     const changed = stored && expected ? storyDiffers(stored, expected)
                         : stored !== expected && (!hubReadyStories.has(id) || readyStoryChanged(stored || expected));
                     if (changed) return { snap, conflict: stored };
@@ -17744,6 +17754,7 @@
                         const conflict = await hubWithTimeout(db.runTransaction(async tx => {
                             const existing = await tx.get(ref);
                             const stored = existing.exists ? existing.data() : null;
+                            checkSceneStations(scenario, stored);
                             if (stored && !(agreed && !storyDiffers(stored, agreed)) &&
                                 (getText(stored.name) !== story.meta.title || storyDiffers(stored, before))) return stored;
                             tx.set(ref, {

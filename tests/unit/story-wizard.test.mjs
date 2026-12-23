@@ -480,3 +480,22 @@ for (const item of ['media', 'question']) {
         assert.equal(docs.size, 1);
     });
 }
+
+test('clearing a station in the wizard cannot hide a published picture from the class and its author', async () => {
+    const { hub, scenes, docs, alerts } = wizard();
+    scenes[1].querySelector('.scene-location').value = 'Plant room';
+    await hub.publishStory();
+    const [key] = docs.keys();
+    docs.get(key).locations[1].customSceneId = 'cs__teacher__draft-1__loc_2';
+    docs.get(key).locations[1].content.hotspots = [{ id: 'cs__teacher__draft-1__loc_2__h1' }];
+    let asked = 0;
+    hub.mvConfirm = async () => ++asked <= 1;
+    scenes[1].querySelector('.scene-location').value = '';
+    await hub.publishStory();
+    assert.equal(docs.get(key).locations[1]?.customSceneId, 'cs__teacher__draft-1__loc_2');
+    assert.match(alerts[0], /Plant room.*Scene Builder/);
+    delete docs.get(key).locations[1].customSceneId;
+    docs.get(key).locations[1].content.hotspots = [];
+    await hub.publishStory();
+    assert.equal(docs.get(key).locations.length, 1);
+});
