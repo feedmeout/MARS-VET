@@ -7431,8 +7431,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "recorder"
             ],
                   "expectedDiagnosis": {
-                    "en": "TES-5 rated at 4 kW versus the 6 kW the system needs — 33 % undersized. Will cause compressor hunting and risk bearing damage within days.",
-                    "el": "TES-5 στα 4 kW έναντι 6 kW που χρειάζεται το σύστημα — 33 % μικρότερη. Θα προκαλέσει ταλάντωση στον συμπιεστή και κίνδυνο φθοράς των ρουλεμάν μέσα σε λίγες μέρες."
+                    "en": "TES-5 rated at 4 kW versus the 6 kW the system needs — 33 % undersized. Risk of valve hunting and bearing damage within days.",
+                    "el": "TES-5 στα 4 kW έναντι 6 kW που χρειάζεται το σύστημα — 33 % μικρότερη. Κίνδυνος ταλάντωσης της βαλβίδας και φθοράς των ρουλεμάν μέσα σε λίγες μέρες."
                   },
                   "reportFieldKey": "substitute_valve_assessment",
                   "required": true,

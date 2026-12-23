@@ -223,27 +223,27 @@
             // Previous wrench taps on the old valve seat — the wall-pinned detail card.
             hvac05_previous_repair_marks: {
                 anim: 'mark', anchor: { x: 1050, y: 430 }, status: 'info', order: 5,
-                mark: { w: 136, h: 86, text: { en: 'PRIOR WRENCH DAMAGE', el: 'ΠΡΟΗΓ. ΦΘΟΡΑ ΚΛΕΙΔΙΟΥ' }, dy: -104 }, ringOff: { x: -168, y: 40 },
+                mark: { w: 136, h: 86, text: { en: 'PRIOR WRENCH DAMAGE', el: 'ΦΘΟΡΑ ΑΠΟ ΚΛΕΙΔΙ' }, dy: -104 }, ringOff: { x: -168, y: 40 },
                 reading: { en: 'WRENCH marks', el: 'ΣΗΜΑΔΙΑ κλειδιού' },
-                observed: { en: 'old seat wrench-marked', el: 'παλιά έδρα χτυπημένη' },
-                expected: { en: 'clean seat', el: 'καθαρή έδρα' },
+                observed: { en: 'wrench marks on body', el: 'ίχνη στο σώμα' },
+                expected: { en: 'clean body', el: 'σώμα καθαρό' },
                 judge: {
-                    q: { en: 'Old valve seat?', el: 'Παλιά έδρα βαλβίδας;' },
+                    q: { en: 'Old valve body?', el: 'Παλιά βαλβίδα;' },
                     opts: [
                         { label: { en: 'Prior damage', el: 'Προηγ. φθορά' }, ok: true },
-                        { label: { en: 'Clean', el: 'Καθαρή' }, ok: false, why: { en: '“Clean” would mean an undamaged valve seat — but the old seat shows wrench marks.', el: 'το «Καθαρή» θα σήμαινε έδρα βαλβίδας χωρίς ζημιά — όμως η παλιά έδρα έχει σημάδια κλειδιού.' } }
+                        { label: { en: 'Clean', el: 'Καθαρή' }, ok: false, why: { en: '“Clean” would mean an undamaged valve body — but the old body shows wrench marks.', el: 'το «Καθαρή» θα σήμαινε βαλβίδα χωρίς ζημιά — όμως το σώμα της έχει σημάδια κλειδιού.' } }
                     ]
                 },
                 note: {
                     term: { en: 'bears', el: 'φέρει' },
                     gloss: { en: 'shows or carries on its surface', el: 'φέρει, έχει πάνω στην επιφάνειά της' },
-                    pre: { en: 'The old valve seat ', el: 'Η παλιά έδρα της βαλβίδας ' },
+                    pre: { en: 'The old valve body ', el: 'Η παλιά βαλβίδα ' },
                     post: { en: ' wrench marks from a previous repair attempt.', el: ' σημάδια κλειδιού από προηγούμενη απόπειρα επισκευής.' },
-                    hint: { en: 'It carries marks on its surface — the seat ___ them.', el: 'Έχει σημάδια στην επιφάνειά της — η έδρα τα ___.' },
+                    hint: { en: 'It carries marks on its surface — the body ___ them.', el: 'Έχει σημάδια πάνω της — η βαλβίδα τα ___.' },
                     options: [
                         { word: { en: 'bears', el: 'φέρει' }, ok: true },
-                        { word: { en: 'lacks', el: 'στερείται' }, ok: false, why: { en: 'to lack is to be without them — but the old seat plainly shows wrench marks.', el: 'το «στερείται» σημαίνει είναι χωρίς αυτά — όμως η παλιά έδρα δείχνει φανερά σημάδια κλειδιού, δεν τα στερείται.' } },
-                        { word: { en: 'hides', el: 'κρύβει' }, ok: false, why: { en: 'to hide is to keep them out of sight — but the wrench marks are visible.', el: 'το «κρύβει» σημαίνει τα κρατά κρυμμένα — όμως τα σημάδια κλειδιού είναι ορατά στην έδρα, δεν είναι κρυμμένα.' } }
+                        { word: { en: 'lacks', el: 'στερείται' }, ok: false, why: { en: 'to lack is to be without them — but the old body plainly shows wrench marks.', el: 'το «στερείται» σημαίνει είναι χωρίς αυτά — όμως η παλιά βαλβίδα έχει σημάδια κλειδιού, δεν τα στερείται.' } },
+                        { word: { en: 'hides', el: 'κρύβει' }, ok: false, why: { en: 'to hide is to keep them out of sight — but the wrench marks are visible.', el: 'το «κρύβει» σημαίνει τα κρατά κρυμμένα — όμως τα σημάδια κλειδιού είναι ορατά στο σώμα, δεν είναι κρυμμένα.' } }
                     ]
                 }
             }

@@ -108,7 +108,7 @@
                     gloss: { en: 'drew attention to as a concern', el: 'τράβηξε την προσοχή ως πρόβλημα' },
                     pre: { en: 'A previous inspection had already ', el: 'Προηγούμενος έλεγχος είχε ήδη ' },
                     post: { en: ' the kitchen with a warning.', el: ' αυτή την κουζίνα με προειδοποίηση.' },
-                    hint: { en: 'It drew attention to the kitchen as a concern — the inspection ___ it.', el: 'Τράβηξε την προσοχή στην κουζίνα ως πρόβλημα — ο έλεγχος την ___.' },
+                    hint: { en: 'It drew attention to the kitchen as a concern — the inspection ___ it.', el: 'Η κουζίνα είχε πρόβλημα — ο έλεγχος την είχε ___.' },
                     options: [
                         { word: { en: 'highlighted', el: 'επισημάνει' }, ok: true },
                         { word: { en: 'cleared', el: 'απαλλάξει' }, ok: false, why: { en: 'to clear a kitchen is to pass it — but the kitchen got a warning.', el: 'το «απαλλάξει» σημαίνει την περνά χωρίς παρατηρήσεις — όμως αυτή πήρε προειδοποίηση, δεν πέρασε.' } },
@@ -136,7 +136,7 @@
                     gloss: { en: 'gone past the safe limit', el: 'ξεπέρασε το ασφαλές όριο' },
                     pre: { en: 'The product temperature has ', el: 'Η θερμοκρασία του προϊόντος έχει ' },
                     post: { en: ' the 4 °C safe limit, now at +12 °C.', el: ' το ασφαλές όριο των 4 °C, τώρα στους +12 °C.' },
-                    hint: { en: '+12 is well past the 4 °C limit — the temperature has ___ it.', el: 'Οι +12 είναι πολύ πάνω από τους 4 °C — η θερμοκρασία το ___.' },
+                    hint: { en: '+12 is well past the 4 °C limit — the temperature has ___ it.', el: 'Στους +12 °C η θερμοκρασία έχει ___ το όριο των 4 °C.' },
                     options: [
                         { word: { en: 'overshot', el: 'ξεπεράσει' }, ok: true },
                         { word: { en: 'met', el: 'πιάσει' }, ok: false, why: { en: 'to meet a limit is to reach it exactly — but +12 °C is far beyond.', el: 'το «πιάσει» σημαίνει φτάνει ακριβώς στο όριο — όμως οι +12 °C είναι πολύ πιο πάνω.' } },
