@@ -5060,6 +5060,7 @@ class MARSVETApp {
         // next team's own (teamId-keyed) override is read fresh from storage.
         this._scaffoldOverride = null;
         this._inLiveScenario = false;
+        window.ConditionSystem?.forgetOtherTeam?.(null);   // the study arm goes with the team
         try { localStorage.removeItem('marsvet-team'); } catch (e) {}
         try { localStorage.removeItem('marsvet-team-name'); } catch (e) {}
         try { localStorage.removeItem('marsvet-live-cache'); } catch (e) {}
@@ -5657,6 +5658,7 @@ class MARSVETApp {
             this.teamName = data.teamName || '';
             this.teamCode = data.teamCode || '';
             this.teamId = data.teamId || null;
+            if (this.teamId) window.ConditionSystem?.forgetOtherTeam?.(this.teamId);
             this.teamVerified = data.teamVerified || false;
             this.isCaptain = data.isCaptain || false;
             this.currentRole = data.role || '';
@@ -7693,6 +7695,7 @@ class MARSVETApp {
      */
     loadConditionFromClassAssignment() {
         let matchedCondition = null;
+        if (this.teamId) window.ConditionSystem?.forgetOtherTeam?.(this.teamId);
 
         // First, check if team has a condition assigned via TeamManager
         if (window.TeamManager && this.teamId) {

@@ -280,7 +280,7 @@ async function feedback(data) {
                 return data.map(d => ({ data: () => ({ graded: true, scenarioId: 's', ...d }) }));
             }
         }) }) }) },
-        tProg: t, escHtml: String, scenarioTitleForId: String, loadTeacherStories: noop, setTimeout: noop,
+        tProg: t, escHtml: String, scenarioTitleForId: String, loadTeacherStories: noop, signInRestored: noop, setTimeout: noop,
         updateAchievements: noop, renderChapters: noop, updateCompetencies: noop
     };
     scope.renderFeedback = loadFn(progress, 'renderFeedback', scope);

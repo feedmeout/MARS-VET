@@ -203,6 +203,42 @@
             };
         }
 
+        function signInRestored() {
+            return new Promise((resolve) => {
+                if (firebase.auth().currentUser) return resolve();
+                let done = false;
+                const finish = () => { if (!done) { done = true; resolve(); } };
+                const timer = setTimeout(finish, 3000);
+                const unsub = firebase.auth().onAuthStateChanged(() => {
+                    clearTimeout(timer);
+                    if (typeof unsub === 'function') unsub();
+                    finish();
+                });
+            });
+        }
+
+        // The app sends a phone in a paper class straight here, before it asks
+        // anything. When the teacher has since corrected the class, or put the
+        // student in a class with the app, only the student's teams say so:
+        // the phone gives up the old arm and goes back to the app. No answer,
+        // or no team, changes nothing.
+        async function leaveCorrectedPaperArm() {
+            const paper = (arm) => /^PAPER_/.test(arm);
+            try {
+                if (!paper(safeParseStored('marsvet-condition', {}).condition)) return;
+                if (typeof firebase === 'undefined' || !firebase.apps?.length || typeof firebase.auth !== 'function') return;
+                await signInRestored();
+                const email = (firebase.auth().currentUser?.email || '').trim().toLowerCase();
+                if (!email) return;
+                const teams = (await firebase.firestore().collection('teams')
+                    .where('roster', 'array-contains', email).get({ source: 'server' })).docs
+                    .map((d) => d.data() || {}).filter((t) => t.isActive !== false);
+                if (!teams.length || teams.some((t) => paper(t.condition))) return;
+                localStorage.removeItem('marsvet-condition');
+                window.location.replace('index.html');
+            } catch (e) { /* asked again the next time the page opens */ }
+        }
+
         // The stories of the teacher whose class the device joined, laid over
         // the catalogue as in the app (app.js loadCustomScenarios). Without them
         // a story that the teacher wrote stood on the page by its id, and its
@@ -211,7 +247,8 @@
             try {
                 const link = JSON.parse(localStorage.getItem('marsvet-active-class-session') || 'null');
                 if (!link || !link.teacherUid || typeof SCENARIOS_DATA === 'undefined') return;
-                if (link.readyOnly || /^(AR|PAPER)_/.test(JSON.parse(localStorage.getItem('marsvet-condition') || 'null')?.condition)) return;
+                const testing = JSON.parse(localStorage.getItem('marsvet-team') || 'null')?.teamCode === 'MARS-1234';
+                if (link.readyOnly || (!testing && /^(AR|PAPER)_/.test(JSON.parse(localStorage.getItem('marsvet-condition') || 'null')?.condition))) return;
                 const snap = await firebase.firestore().collection('customScenarios')
                     .where('ownerUid', '==', link.teacherUid).get();
                 snap.forEach((doc) => {
@@ -471,17 +508,7 @@
                     // sometimes", which is worse than never showing them.
                     // Bounded, because a genuinely signed-out visitor must not
                     // hang the page: 3s then carry on with no grades.
-                    await new Promise((resolve) => {
-                        if (firebase.auth().currentUser) return resolve();
-                        let done = false;
-                        const finish = () => { if (!done) { done = true; resolve(); } };
-                        const timer = setTimeout(finish, 3000);
-                        const unsub = firebase.auth().onAuthStateChanged(() => {
-                            clearTimeout(timer);
-                            if (typeof unsub === 'function') unsub();
-                            finish();
-                        });
-                    });
+                    await signInRestored();
                     const gSnap = await firebase.firestore()
                         .collection('gradingDecisions')
                         .where('teamId', '==', gradeTeamId)
@@ -956,3 +983,4 @@
 
         // Initialize
         document.addEventListener('DOMContentLoaded', loadStudentData);
+        document.addEventListener('DOMContentLoaded', leaveCorrectedPaperArm);

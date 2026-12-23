@@ -3163,6 +3163,43 @@
             flag: null
         },
         notFolded: 'No correction is applied: a share that was not logged cannot be recovered.'
+    }, {
+        id: 'ARM-OF-OWN-TEAM',
+        metric: 'the study condition of a student who changed team (sessions.condition, research_condition and the events of the session)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The study condition that a phone keeps belongs to the team it came from and goes with it. Before, a student ' +
+            'moved from a team in a study condition to a class without one kept the old condition: the sessions and events ' +
+            'of the new team carried it, and after a paper class the phone went on opening the paper page. A phone whose ' +
+            'paper class was corrected to the app now returns to the app by itself.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A session that carries a condition while its team record has none was written before the change; the team ' +
+            'record is right.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'DECISION-LOST-REPLY',
+        metric: 'decision_made (one per team decision) when the connection breaks at the moment of the answer',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A team answer that was saved, but whose reply was lost on the way, is recognised by the sending phone as its ' +
+            'own and logged like any other. Before, the phone took it for a teammate\'s: teamDecisions held the answer and ' +
+            'no decision_made was logged for it.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A teamDecisions document with an optionId and no decision_made for its team and decisionId was written before ' +
+            'the change, or by a team whose sending phone never uploaded its events.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
     }],
     };
     }

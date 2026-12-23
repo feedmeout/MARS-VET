@@ -171,6 +171,7 @@ const SITES = [
 
     // ── ar-app/app.js ─────────────────────────────────────────────────────
     { file: 'ar-app/app.js', site: '_armRosterWatch(email) {', calls: { range: 1 }, shapes: [] },
+    { file: 'ar-app/student-progress.html', site: 'async function leaveCorrectedPaperArm() {', calls: { range: 1 }, shapes: [] },
     { file: 'ar-app/app.js', site: 'async _healTeamIdFromRoster() {', calls: { range: 1 }, shapes: [] },
     // The teacher -> team channels, bounded to today (hints, nudges;
     // interventions while no scaffolding override is cached).

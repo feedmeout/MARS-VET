@@ -127,7 +127,10 @@ A class has one arm; its teams inherit it. The chain, in order:
 4. **`ConditionSystem.setCondition()`** caches the value in
    `localStorage['marsvet-condition']`, logs `condition_assigned`, writes
    `sessions/{sessionId}.condition` plus a `conditions` collection doc, and
-   dispatches `condition-changed`.
+   dispatches `condition-changed`. The arm goes with its team:
+   `forgetOtherTeam()` drops it when the student leaves the team
+   (`_onTeamMembershipLost`), and at the start and on every Start when it names
+   another team than the saved one.
 5. **`la-module.js` listens for `condition-changed`** (wired in its
    `init()`), and calls `trackConditionChange()` when the value differs from
    `sessionData.condition`, so a mid-session correction reaches the record
@@ -187,7 +190,10 @@ the data:
   `student-progress.html?tab=research&paper=1`, stopping the session timer. So a
   paper student writes no `sessions` and no `events` document, ever. Their
   register is `paper_micro_surveys`, `questionnaires` and the teacher's
-  `paperProgress` log.
+  `paperProgress` log. That page asks the student's teams
+  (`leaveCorrectedPaperArm()` in `js/pages/student-progress/progress.js`): when
+  none of them is on paper any more, the phone drops the arm and returns to the
+  app.
 
 ### Weeks and scaffolding
 
@@ -1265,6 +1271,8 @@ every page that loads an export module must load it first. It publishes
 | `DECISION-SENDER-SEATS` (discontinuity) | While teammates were still joining, a phone could take the team for smaller than it is and give the sending of the decision to another role. The sender now follows the seats that the teacher assigned. Agreement is measured from the suggestions that the Recorder saw at Confirm; before, one that arrived while the answer was on its way counted too. Every answer confirmed without a connection is kept until it is sent; before, only the last one was. The first vote of a student is stored with previousVote null; before, the missing value could keep the event off the server until the page was loaded again. Each device changes when it loads the new bundle after deployment. |
 | `SESSION-ONE-TEAM` (discontinuity) | An analytics session closes when its student enters another lesson, moves to another team or finds the role taken on another device, and a session of one team is never resumed for another. Before, a moved student could go on in the old session, and the earlier reports in it then counted for the new team. Events that wait for a connection stay on the device while uploads are paused or fail; before, a reconnect could drop some. Each device changes when it loads the new bundle after deployment. |
 | `SHARES-PER-WEEK` (discontinuity) | What a team has shared at a station belongs to that team, story and week. Before, a phone that changed team or played the same story in another week showed the earlier shares as done: "Mark shared with my team" was already ticked and nothing was logged. A story that runs outside its own week has a sharing record of its own, whose name ends in _w and the week. Each device changes when it loads the new bundle after deployment. |
+| `ARM-OF-OWN-TEAM` (discontinuity) | The study condition that a phone keeps belongs to the team it came from and goes with it. Before, a student moved from a team in a study condition to a class without one kept the old condition: the sessions and events of the new team carried it, and after a paper class the phone went on opening the paper page. A phone whose paper class was corrected to the app now returns to the app by itself. Each device changes when it loads the new bundle after deployment. |
+| `DECISION-LOST-REPLY` (discontinuity) | A team answer that was saved, but whose reply was lost on the way, is recognised by the sending phone as its own and logged like any other. Before, the phone took it for a teammate's: teamDecisions held the answer and no decision_made was logged for it. Each device changes when it loads the new bundle after deployment. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker
