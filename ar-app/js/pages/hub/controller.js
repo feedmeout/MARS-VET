@@ -2646,7 +2646,10 @@
         function cmReadScene(scenario, loc) {
             if (!loc || !loc.customSceneId) return Promise.resolve(null);
             if (!window.CustomScenes || !db) return Promise.reject(new Error('no scenes'));
-            return hubWithTimeout(CustomScenes.readForLocation(scenario.id, loc.id), 8000);
+            return hubWithTimeout(CustomScenes.readForLocation(scenario.id, loc.id), 8000).then(scene => {
+                if (!scene || !scene.image) throw new Error('missing scene');
+                return scene;
+            });
         }
 
         // `mechanism` is the class's arm within the PAPER medium: 'ASYMMETRIC'
@@ -2827,7 +2830,7 @@
             for (let i = 0; i < scenario.locations.length; i++) {
                 const location = scenario.locations[i];
                 const content = location.content || {};
-                const sceneDoc = sceneDocs[i] && sceneDocs[i].image ? sceneDocs[i] : null;
+                const sceneDoc = sceneDocs[i];
 
                 // Normalised evidence items. Custom scenes carry their own
                 // hotspots (n/x/y/label/observation/roles) and no judgement:
@@ -3458,10 +3461,10 @@
         // The pictures' own shapes are needed before a side can be sized, and
         // no team can work a station without its picture. True once all of them
         // are there; false when one fails or has not come after eight seconds.
-        // Called as soon as the pictures are on the page: one that is complete
-        // by then was read before.
+        // A broken picture can be complete too.
         function cmPicturesReady(root) {
-            const come = [...root.querySelectorAll('.cm-scene img')].filter((img) => !img.complete).map((img) => new Promise((done) => {
+            const come = [...root.querySelectorAll('.cm-scene img')].map((img) => new Promise((done) => {
+                if (img.complete) { done(img.naturalWidth > 0); return; }
                 img.onload = () => done(true);
                 img.onerror = () => done(false);
             }));

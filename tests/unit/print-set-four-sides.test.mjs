@@ -637,7 +637,8 @@ test('a set waits for its pictures; one that does not come stops it, as any othe
         return [run({ querySelectorAll: () => images }), () => late()];
     };
     assert.equal(await wait([])[0], true, 'no picture to wait for');
-    assert.equal(await wait([{ complete: true }])[0], true, 'read before');
+    assert.equal(await wait([{ complete: true, naturalWidth: 400 }])[0], true, 'read before');
+    assert.equal(await wait([{ complete: true, naturalWidth: 0 }])[0], false, 'already broken');
     const two = [{ complete: false }, { complete: false }];
     const [both] = wait(two);
     two.forEach((img) => img.onload());
