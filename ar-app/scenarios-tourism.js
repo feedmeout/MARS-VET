@@ -2715,8 +2715,8 @@ window.SCENARIOS_DATA["tourism"] = {
               "el": "Η έμπειρη γενική διευθύντρια που συγκρότησε την ομάδα διερεύνησης μετά την καταστροφική κριτική στο TripAdvisor. Έχει 18 χρόνια στον κλάδο φιλοξενίας και έχει χειριστεί έρευνες για αποτυχίες εξυπηρέτησης στο παρελθόν. Ξέρει να διαβάζει την «ιστορία» πίσω από τις λειτουργικές αστοχίες."
             },
             "personality": {
-              "en": "Patient, methodical, and enjoys teaching through questions rather than giving answers directly. Uses professional language precisely but explains concepts clearly when asked.",
-              "el": "Υπομονετική, μεθοδική και απολαμβάνει να διδάσκει μέσω ερωτήσεων αντί να δίνει απαντήσεις άμεσα. Χρησιμοποιεί επαγγελματική γλώσσα με ακρίβεια αλλά εξηγεί καθαρά τις έννοιες όταν της ζητηθεί."
+              "en": "Patient and methodical. Enjoys teaching through questions rather than giving answers directly. Uses professional language precisely but explains concepts clearly when asked.",
+              "el": "Υπομονετική, μεθοδική. Απολαμβάνει να διδάσκει μέσω ερωτήσεων αντί να δίνει απαντήσεις άμεσα. Χρησιμοποιεί επαγγελματική γλώσσα με ακρίβεια αλλά εξηγεί καθαρά τις έννοιες όταν της ζητηθεί."
             },
             "goal": {
               "en": "To help the investigation team develop forensic thinking skills and understand the chain of causation that led to the service failure.",
@@ -2724,7 +2724,7 @@ window.SCENARIOS_DATA["tourism"] = {
             },
             "obstacle": {
               "en": "Limited time to complete the investigation before the client's legal team demands a formal response; some staff may be reluctant to share information.",
-              "el": "Περιορισμένος χρόνος για ολοκλήρωση της έρευνας πριν το νομικό τμήμα του πελάτη ζητήσει επίσημη απάντηση· ορισμένα μέλη του προσωπικού μπορεί να είναι απρόθυμα να μοιραστεί πληροφορίες."
+              "el": "Περιορισμένος χρόνος για ολοκλήρωση της έρευνας πριν το νομικό τμήμα του πελάτη ζητήσει επίσημη απάντηση· ορισμένα μέλη του προσωπικού ίσως είναι απρόθυμα να μοιραστούν πληροφορίες."
             },
             "keyInfo": {
               "en": "Reveals that she was off-site at a regional tourism board meeting on Day 1 and did not see the events coordinator's urgent email until 14:00, by which time the CEO's keynote had already been delivered without visuals and the client had made a formal verbal complaint.",
@@ -2928,7 +2928,7 @@ window.SCENARIOS_DATA["tourism"] = {
             },
             "type": "interior",
             "description": {
-              "en": "Location 1 of the The Conference Disaster: Reconstructing a Service Failure scenario.",
+              "en": "Location 1 of The Conference Disaster: Reconstructing a Service Failure scenario.",
               "el": "Τοποθεσία 1 του σεναρίου «Η Καταστροφή του Συνεδρίου: Ανασύνθεση μιας Αποτυχίας Εξυπηρέτησης»."
             },
             "markerId": "marker_tourism_02_loc1",
@@ -2967,7 +2967,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   "visualStyle": "info",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "The client paid a €18,500 premium rate for a 3-day conference including dedicated AV, two breakout rooms, and a dedicated conference Wi-Fi network.",
+                    "en": "The client paid an €18,500 premium rate for a 3-day conference with dedicated AV, two breakout rooms, and a dedicated conference Wi-Fi network.",
                     "el": "Ο πελάτης πλήρωσε premium τιμή €18.500 για τριήμερο συνέδριο με αποκλειστικό AV, δύο αίθουσες εργαστηρίων και αποκλειστικό δίκτυο Wi-Fi για το συνέδριο."
                   },
                   "reportFieldKey": "contract_scope",
@@ -3293,8 +3293,8 @@ window.SCENARIOS_DATA["tourism"] = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["aegean finance","finance group","conference client","client"],"el":["aegean finance","πελατ","ομιλος"]},"hint":{"en":"Which client organisation booked the conference? Check the contract record.","el":"Ποιος πελάτης έκανε την κράτηση του συνεδρίου; Δείτε το αρχείο συμβολαίου."}},
-                    {"accept":{"en":["projector","coffee","heat","technology","wi-fi","wifi","food"],"el":["προβολε","καφ","ζεστ","τεχνολογ","wi-fi","φαγητ"]},"hint":{"en":"The complaint lists several failures — technology, food service, room climate.","el":"Το παράπονο απαριθμεί αρκετές αστοχίες — τεχνολογία, εστίαση, θερμοκρασία αίθουσας."}},
+                    {"accept":{"en":["aegean finance","finance group","conference client","client","Kanellou"],"el":["aegean finance","πελατ","ομιλος"]},"hint":{"en":"Which client organisation booked the conference? Check the contract record.","el":"Ποιος πελάτης έκανε την κράτηση του συνεδρίου; Δείτε το αρχείο συμβολαίου."}},
+                    {"accept":{"en":["projector","coffee","heat","technology","wi-fi","wifi","food","28°C"],"el":["προβολε","καφ","ζεστ","τεχνολογ","wi-fi","φαγητ"]},"hint":{"en":"The complaint lists several failures — technology, food service, room climate.","el":"Το παράπονο απαριθμεί αρκετές αστοχίες — τεχνολογία, εστίαση, θερμοκρασία αίθουσας."}},
                     null,
                     {"accept":{"en":["contract","18,500","18.500","18500","booking","premium"],"el":["συμβολαι","18.500","18,500","18500","κρατησ"]},"hint":{"en":"Record 1: what the client was promised, at what price — check the booking record.","el":"Αρχείο 1: τι υποσχέθηκαν στον πελάτη και σε ποια τιμή — δείτε το αρχείο κράτησης."}},
                     {"accept":{"en":["shift report","coffee","45","f&b","food","10:45","10.45"],"el":["βαρδι","καφ","45","εστιασ","10:45","10.45"]},"hint":{"en":"Record 2: what does the F&B shift report show about the morning service?","el":"Αρχείο 2: τι δείχνει η αναφορά βάρδιας εστίασης για το πρωινό σέρβις;"}},
@@ -3303,9 +3303,9 @@ window.SCENARIOS_DATA["tourism"] = {
                     {"accept":{"en":["coffee","projector","28","2.1","2,1","45","av","wi-fi","wifi","09:15","9:15","10:45","10.45","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","τεχνικ","wi-fi","09:15","9:15","σε κληση","εφεδρ"]},"hint":{"en":"State another concrete verified fact from a different record.","el":"Καταγράψτε άλλο ένα συγκεκριμένο επιβεβαιωμένο γεγονός από διαφορετικό αρχείο."}},
                     {"accept":{"en":["coffee","projector","28","2.1","2,1","45","av","wi-fi","wifi","09:15","9:15","backup","satisfaction","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","τεχνικ","wi-fi","εφεδρικ","ικανοποιησ","σε κληση","εφεδρ"]},"hint":{"en":"A third verified fact — every role holds a different record.","el":"Ένα τρίτο επιβεβαιωμένο γεγονός — κάθε ρόλος κρατά διαφορετικό αρχείο."}},
                     {"accept":{"en":["coffee","projector","28","2.1","2,1","45","av","wi-fi","wifi","staff","unaware","substitut","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","τεχνικ","wi-fi","προσωπικ","αντικαταστασ","σε κληση","εφεδρ"]},"hint":{"en":"A fourth verified fact — did every role contribute one?","el":"Ένα τέταρτο επιβεβαιωμένο γεγονός — συνεισέφερε κάθε ρόλος από ένα;"}},
-                    {"accept":{"en":["projector","coffee","heat","temperature","technology","food","confirmed"],"el":["προβολε","καφ","ζεστ","θερμοκρασ","τεχνολογ","φαγητ","επιβεβαιω"]},"hint":{"en":"Which of the client's complaints do the records directly confirm?","el":"Ποια από τα παράπονα του πελάτη επιβεβαιώνουν άμεσα τα αρχεία;"}},
+                    {"accept":{"en":["projector","coffee","heat","temperature","technology","food","confirmed","28°C","Wi-Fi"],"el":["προβολε","καφ","ζεστ","θερμοκρασ","τεχνολογ","φαγητ","επιβεβαιω"]},"hint":{"en":"Which of the client's complaints do the records directly confirm?","el":"Ποια από τα παράπονα του πελάτη επιβεβαιώνουν άμεσα τα αρχεία;"}},
                     {"accept":{"en":["staff","unaware","wi-fi","wifi","briefing","schedule"],"el":["προσωπικ","δεν γνωριζ","wi-fi","ενημερωσ","προγραμμα"]},"hint":{"en":"One complaint is not yet explained by the records — which one?","el":"Ένα παράπονο δεν εξηγείται ακόμη από τα αρχεία — ποιο;"}},
-                    {"accept":{"en":["communication","handover","late","order","coordination","preparation"],"el":["επικοινων","παραδοση βαρδιας","καθυστερ","παραγγελ","συντονισμ","προετοιμασ"]},"hint":{"en":"Look at what the failures have in common — how did instructions travel between departments?","el":"Δείτε τι κοινό έχουν οι αστοχίες — πώς μεταφέρονταν οι οδηγίες μεταξύ των τμημάτων;"}},
+                    {"accept":{"en":["communication","handover","late","order","coordination","preparation","wrong mailbox"],"el":["επικοινων","παραδοση βαρδιας","καθυστερ","παραγγελ","συντονισμ","προετοιμασ","λάθος θυρίδα"]},"hint":{"en":"Look at what the failures have in common — how did instructions travel between departments?","el":"Δείτε τι κοινό έχουν οι αστοχίες — πώς μεταφέρονταν οι οδηγίες μεταξύ των τμημάτων;"}},
                     {"accept":{"en":["elena","coordinator","banquet","operations","technician","kitchen"],"el":["ελενα","συντονιστ","banquet","κουζιν","τεχνικ","επιχειρησ"]},"hint":{"en":"Who was closest to the failures and should be interviewed next?","el":"Ποιος ήταν πιο κοντά στις αστοχίες και πρέπει να κληθεί στη συνέχεια για συνέντευξη;"}},
                     null
                   ],
@@ -3348,7 +3348,7 @@ window.SCENARIOS_DATA["tourism"] = {
             },
             "type": "interior",
             "description": {
-              "en": "Location 2 of the The Conference Disaster: Reconstructing a Service Failure scenario.",
+              "en": "Location 2 of The Conference Disaster: Reconstructing a Service Failure scenario.",
               "el": "Τοποθεσία 2 του σεναρίου «Η Καταστροφή του Συνεδρίου: Ανασύνθεση μιας Αποτυχίας Εξυπηρέτησης»."
             },
             "markerId": "marker_tourism_02_loc2",
@@ -3443,8 +3443,8 @@ window.SCENARIOS_DATA["tourism"] = {
                 {
                   "id": "wifi_network_mismatch",
                   "label": {
-                    "en": "Wi-Fi password is for guest network, not conference",
-                    "el": "Ο κωδικός Wi-Fi είναι για το δίκτυο επισκεπτών, όχι του συνεδρίου"
+                    "en": "Wi-Fi card lists the guest network name",
+                    "el": "Η κάρτα Wi-Fi γράφει το όνομα του δικτύου επισκεπτών"
                   },
                   "observationPrompt": {
                     "en": "Mark the Wi-Fi instruction card. Note which SSID was given and what was promised.",
@@ -3716,12 +3716,12 @@ window.SCENARIOS_DATA["tourism"] = {
                     {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","chairs","setup","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","καρεκλ","προετοιμασ","δικτυο επισκεπτ"]},"hint":{"en":"Failure 1, in time order — start with what was already wrong before 09:00.","el":"Αστοχία 1, με χρονική σειρά — ξεκινήστε με ό,τι ήταν ήδη λάθος πριν τις 09:00."}},
                     {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","09:15","9:15","10:45","10.45","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","09:15","9:15","δικτυο επισκεπτ"]},"hint":{"en":"Failure 2 — what broke down next, and at what time?","el":"Αστοχία 2 — τι απέτυχε στη συνέχεια, και ποια ώρα;"}},
                     {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","backup","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","εφεδρικ","δικτυο επισκεπτ"]},"hint":{"en":"Failure 3 — check the records the other roles hold.","el":"Αστοχία 3 — δείτε τα αρχεία που κρατούν οι άλλοι ρόλοι."}},
-                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","staff","briefing","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","προσωπικ","ενημερωσ","δικτυο επισκεπτ"]},"hint":{"en":"Failure 4 — four different departments each failed once.","el":"Αστοχία 4 — τέσσερα διαφορετικά τμήματα απέτυχαν από μία φορά."}},
+                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","staff","briefing","ssid","guest network","mbps","frozen imported shrimp","logged the complaints as general feedback"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","προσωπικ","ενημερωσ","δικτυο επισκεπτ"]},"hint":{"en":"Failure 4 — four different departments each failed once.","el":"Αστοχία 4 — τέσσερα διαφορετικά τμήματα απέτυχαν από μία φορά."}},
                     {"accept":{"en":["budget","30","staff","cut","under-resourc","resources"],"el":["προυπολογισμ","περικοπ","30","προσωπικ","πορους"]},"hint":{"en":"A management decision six weeks earlier sits behind most failures — check the confidential documents.","el":"Μια διοικητική απόφαση έξι εβδομάδες νωρίτερα κρύβεται πίσω από τις περισσότερες αστοχίες — δείτε τα εμπιστευτικά έγγραφα."}},
-                    {"accept":{"en":["handover","briefing","email","dismissed","mailbox","no answer"],"el":["παραδοσ","ενημερωσ","email","αγνοηθηκ","απορριφθηκ","γραμματοκιβωτ"]},"hint":{"en":"How did messages between departments actually fail? One paper ended up in the wrong place.","el":"Πώς ακριβώς απέτυχαν τα μηνύματα μεταξύ τμημάτων; Ένα χαρτί κατέληξε σε λάθος θέση."}},
-                    {"accept":{"en":["setup order","order","escalation","procedure","log","process","system"],"el":["παραγγελ","κλιμακωσ","διαδικασ","καταγραφ","συστημα"]},"hint":{"en":"Which process step delivered the setup order too late for the kitchen?","el":"Ποιο βήμα διαδικασίας παρέδωσε την εντολή στησίματος πολύ αργά στην κουζίνα;"}},
-                    {"accept":{"en":["budget","30","briefing","briefed","staff","handover"],"el":["περικοπ","30","ενημερωσ","προσωπικ","παραδοσ"]},"hint":{"en":"The front desk knew nothing about the conference — why? And how was the events team resourced?","el":"Η ρεσεψιόν δεν γνώριζε τίποτα για το συνέδριο — γιατί; Και με τι πόρους δούλευε το τμήμα εκδηλώσεων;"}},
-                    {"accept":{"en":["handover","briefing","communication","silo","not informed"],"el":["παραδοσ","ενημερωσ","επικοινων","δεν ενημερωθηκ"]},"hint":{"en":"What single gap kept each department from seeing the whole picture?","el":"Ποιο κενό εμπόδιζε κάθε τμήμα να δει τη συνολική εικόνα;"}},
+                    {"accept":{"en":["handover","briefing","email","dismissed","mailbox","no answer","told no one"],"el":["παραδοσ","ενημερωσ","email","αγνοηθηκ","απορριφθηκ","γραμματοκιβωτ","λάθος θυρίδα"]},"hint":{"en":"How did messages between departments actually fail? One paper ended up in the wrong place.","el":"Πώς ακριβώς απέτυχαν τα μηνύματα μεταξύ τμημάτων; Ένα χαρτί κατέληξε σε λάθος θέση."}},
+                    {"accept":{"en":["setup order","order","escalation","procedure","log","process","system"],"el":["παραγγελ","κλιμακωσ","διαδικασ","καταγραφ","συστημα","εντολή στησίματος"]},"hint":{"en":"Which step delayed the setup order for the banquet team?","el":"Ποιο βήμα καθυστέρησε την εντολή στησίματος για το τμήμα δεξιώσεων;"}},
+                    {"accept":{"en":["budget","30","briefing","briefed","staff","handover"],"el":["περικοπ","30","ενημερωσ","προσωπικ","παραδοσ","δεν ενημερώθηκε ποτέ"]},"hint":{"en":"The front desk knew nothing about the conference — why? And how was the events team resourced?","el":"Η ρεσεψιόν δεν γνώριζε τίποτα για το συνέδριο — γιατί; Και με τι πόρους δούλευε το τμήμα εκδηλώσεων;"}},
+                    {"accept":{"en":["handover","briefing","communication","silo","not informed","never briefed"],"el":["παραδοσ","ενημερωσ","επικοινων","δεν ενημερωθηκ"]},"hint":{"en":"What single gap kept each department from seeing the whole picture?","el":"Ποιο κενό εμπόδιζε κάθε τμήμα να δει τη συνολική εικόνα;"}},
                     {"accept":{"en":["elena","warning","dismissed","operations manager","email","under-resourc"],"el":["ελενα","προειδοποιησ","απορριφθηκ","αγνοηθηκ","email"]},"hint":{"en":"Someone warned management in writing before the event — who, and what happened to the warning?","el":"Κάποιος προειδοποίησε γραπτώς τη διοίκηση πριν την εκδήλωση — ποιος, και τι απέγινε η προειδοποίηση;"}},
                     null,
                     null,

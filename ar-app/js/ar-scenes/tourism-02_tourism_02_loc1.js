@@ -196,7 +196,7 @@
                 mark: { w: 128, h: 95, rotate: 3 }, ringOff: { x: 0, y: 121 },
                 reading: { en: '09:15 FAILED', el: '09:15 ΒΛΑΒΗ' },
                 observed: { en: 'projector down, no backup', el: 'βλάβη, χωρίς εφεδρ.' },
-                expected: { en: 'working / backup ready', el: 'λειτουργ. / εφεδρ. έτοιμη' },
+                expected: { en: 'working / backup ready', el: 'λειτ. / εφεδρ. έτοιμος' },
                 judge: {
                     q: { en: 'Projector during the session?', el: 'Προβολέας στη συνεδρία;' },
                     opts: [
