@@ -284,6 +284,33 @@ test('MV-C-25: a new version restarts the strip and timer once, with the right v
     assert.deepEqual(commits, [['a', 11]]);
 });
 
+test('a disconnect when Undo expires retries only the same pending version', async () => {
+    const { app, window, appear, data, timers, strips } = pendingPage();
+    const calls = [];
+    window.SessionLock.commitSubmission = async (...args) => {
+        calls.push(args);
+        return calls.length === 2 ? { committed: true } :
+            { committed: false, reason: 'error', error: { code: 'unavailable' } };
+    };
+    const fire = async () => {
+        const [fn] = timers.keys();
+        timers.delete(fn);
+        await fn();
+    };
+    appear('a', data);
+    await fire();
+    assert.equal(timers.size, 1, 'no new snapshot arrives when the connection returns');
+    await fire();
+    assert.deepEqual(calls, [['a', 10], ['a', 10]]);
+    assert.equal(timers.size, 0);
+    assert.equal(strips.length, 1, 'the retry never restarts Undo');
+    appear('b', data);
+    const attempt = fire();
+    app._onPendingSubmissionRemoved('b', data);
+    await attempt;
+    assert.equal(timers.size, 0, 'removal while the transaction runs cancels the retry');
+});
+
 test('MV-C-26: returning restores the pending report without restarting it, and local Undo handles stay independent', () => {
     const { app, appear, data, strips, timers, ta, button, window, undos } = pendingPage();
     const id = 't__s__loc1';

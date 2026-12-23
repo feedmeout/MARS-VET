@@ -6356,13 +6356,22 @@ class MARSVETApp {
         const roleKey = (this.currentRole || '').toLowerCase();
         const jitter = Object.prototype.hasOwnProperty.call(roleJitter, roleKey) ? roleJitter[roleKey] : 200;
         const delay = remainingMs + jitter;
-        pending.timer = setTimeout(() => {
+        let retryMs = 5000;
+        const commit = async () => {
             pending.timer = null;
             if (this._pendingSubmissions.get(docId) !== pending) return; // doc replaced or removed
             if (window.SessionLock && typeof window.SessionLock.commitSubmission === 'function') {
-                window.SessionLock.commitSubmission(docId, pending.version);
+                const result = await window.SessionLock.commitSubmission(docId, pending.version);
+                // Transactions do not queue offline. An unchanged report
+                // produces no new snapshot on reconnect.
+                if (['unavailable', 'deadline-exceeded'].includes(result?.error?.code) &&
+                    this._pendingSubmissions.get(docId) === pending) {
+                    pending.timer = setTimeout(commit, retryMs);
+                    retryMs = Math.min(30000, retryMs * 2);
+                }
             }
-        }, delay);
+        };
+        pending.timer = setTimeout(commit, delay);
         pending.clear = () => {
             pending.strip?.dismiss();
             clearTimeout(pending.timer);
