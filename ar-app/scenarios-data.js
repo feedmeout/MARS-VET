@@ -13312,7 +13312,7 @@ const SCENARIOS_DATA = {
             },
             "personality": {
               "en": "Professional, detail-oriented, and calm under pressure. Uses questions to guide staff development. Values initiative and creative problem-solving.",
-              "el": "Επαγγελματίας, προσεκτικός στη λεπτομέρεια και ήρεμος υπό πίεση. Χρησιμοποιεί ερωτήσεις για να καθοδηγήσει την ανάπτυξη του προσωπικού. Εκτιμά την πρωτοβουλία και τη δημιουργική επίλυση προβλημάτων."
+              "el": "Επαγγελματίας, προσεκτική στη λεπτομέρεια και ήρεμη υπό πίεση. Χρησιμοποιεί ερωτήσεις για να καθοδηγήσει την ανάπτυξη του προσωπικού. Εκτιμά την πρωτοβουλία και τη δημιουργική επίλυση προβλημάτων."
             },
             "goal": {
               "en": "Maintain the hotel's reputation for excellent service while developing a skilled, independent team.",
@@ -13932,15 +13932,15 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["23:15","23.15","11:15"],"el":["23:15","23.15","11:15"]},"hint":{"en":"The arrivals log shows the expected arrival time.","el":"Το βιβλίο αφίξεων δείχνει την αναμενόμενη ώρα άφιξης."}},
                     {"num":{"value":5,"tol":0},"unit":"nights","hint":{"en":"The booking confirmation states the length of the stay.","el":"Η επιβεβαίωση κράτησης αναφέρει τη διάρκεια της διαμονής."}},
                     {"accept":{"en":["dietary","allerg","diet"],"el":["διατροφ","αλλεργ"]},"hint":{"en":"One special note in the booking concerns food — re-read the special requests.","el":"Μία ειδική σημείωση στην κράτηση αφορά το φαγητό — ξαναδιαβάστε τα ειδικά αιτήματα."}},
-                    {"accept":{"en":["kitchen","restaurant","food service","breakfast","room service","chef"],"el":["κουζιν","εστιατορι","πρωιν","σεφ","σερβις δωματιου"]},"hint":{"en":"Which department must know about the dietary note, and before which meal?","el":"Ποιο τμήμα πρέπει να ενημερωθεί για τη διατροφική σημείωση, και πριν από ποιο γεύμα;"}},
+                    {"accept":{"en":["kitchen","restaurant","food service","breakfast","room service","chef"],"el":["κουζιν","εστιατορι","πρωιν","σεφ","σερβις δωματιου","υπηρεσία δωματίων"]},"hint":{"en":"Which department must know about the dietary note, and before which meal?","el":"Ποιο τμήμα πρέπει να ενημερωθεί για τη διατροφική σημείωση, και πριν από ποιο γεύμα;"}},
                     {"accept":{"en":["sea view","sea-view","king","upper floor","upper"],"el":["θεα","θαλασσα","king","πανω οροφο","ψηλο οροφο"]},"hint":{"en":"The booking lists the room features the guest requires — view, floor, bed.","el":"Η κράτηση αναφέρει τα χαρακτηριστικά δωματίου που απαιτεί ο πελάτης — θέα, όροφος, κρεβάτι."}},
-                    {"accept":{"en":["507"],"el":["507"]},"hint":{"en":"Which available room satisfies every requirement on the chart?","el":"Ποιο διαθέσιμο δωμάτιο ικανοποιεί κάθε απαίτηση στον πίνακα;"}},
+                    {"accept":{"en":["507"],"el":["507"]},"hint":{"en":"Which room satisfies every requirement on the chart?","el":"Ποιο δωμάτιο ικανοποιεί κάθε απαίτηση στον πίνακα;"}},
                     {"accept":{"en":["sea view","sea-view","king","5th","fifth","full sea"],"el":["θεα","θαλασσα","king","5ο","πεμπτο"]},"hint":{"en":"Match the room's features against the guest's three requests.","el":"Αντιστοιχίστε τα χαρακτηριστικά του δωματίου με τα τρία αιτήματα του πελάτη."}},
                     {"accept":{"en":["not assigned","no room","unassigned","no sea-view room","conflict","???","unallocated","not allocated","tour group","held for","override","blocked"],"el":["δεν εχει ανατεθει","χωρις δωματιο","καμια αναθεση","συγκρουσ","δεν δειχνει","???","αδιαθετ","γκρουπ","κρατημεν","εγκριση διευθυντ"]},"hint":{"en":"What does the PMS show about the room allocation for this VIP booking?","el":"Τι δείχνει το PMS για την ανάθεση δωματίου αυτής της κράτησης VIP;"}},
                     null,
                     null,
-                    {"accept":{"en":["breakfast","reception","24-hour","24 hour","24","501","extension","night manager"],"el":["πρωιν","ρεσεψιον","24","501","εσωτερικ","υπευθυνο νυχτ","υπευθυνου νυχτ"]},"hint":{"en":"Which two pieces of hotel information must the guest receive at check-in? Check the late-arrival protocol.","el":"Ποιες δύο πληροφορίες του ξενοδοχείου πρέπει να λάβει ο πελάτης στο check-in; Δείτε το πρωτόκολλο για καθυστερημένες αφίξεις."}},
-                    {"accept":{"en":["late","23:15","tired","night"],"el":["αργα","23:15","κουρασμ","νυχτα","καθυστερημεν"]},"hint":{"en":"Think about the arrival time — why does tonight need special care?","el":"Σκεφτείτε την ώρα άφιξης — γιατί απόψε χρειάζεται ιδιαίτερη φροντίδα;"}},
+                    {"accept":{"en":["breakfast","reception","24-hour","24 hour","24","501","extension","night manager"],"el":["πρωιν","ρεσεψιον","24","501","εσωτερικ","υπευθυνο νυχτ","υπευθυνου νυχτ","υπεύθυνος νύχτας"]},"hint":{"en":"Which two pieces of hotel information must the guest receive at check-in? Check the late-arrival protocol.","el":"Ποιες δύο πληροφορίες του ξενοδοχείου πρέπει να λάβει ο πελάτης στο check-in; Δείτε το πρωτόκολλο για καθυστερημένες αφίξεις."}},
+                    {"accept":{"en":["late","23:15","tired","night","concierge closes at 22:00"],"el":["αργα","23:15","κουρασμ","νυχτα","καθυστερημεν","κονσιέρζ κλείνει στις 22:00"]},"hint":{"en":"Think about the arrival time — why does tonight need special care?","el":"Σκεφτείτε την ώρα άφιξης — γιατί απόψε χρειάζεται ιδιαίτερη φροντίδα;"}},
                     null,
                     {"accept":{"en":["breakfast","dietary","kitchen","restaurant","chef"],"el":["πρωιν","διατροφ","κουζιν","εστιατορι","σεφ"]},"hint":{"en":"What must be in place before the guest's first breakfast at 07:00?","el":"Τι πρέπει να έχει κανονιστεί πριν από το πρώτο πρωινό του πελάτη στις 07:00;"}},
                     null
@@ -14361,8 +14361,8 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["sunset dinner","sunset","spa","sailing","balcony","drink","all-inclusive"],"el":["ηλιοβασιλεμα","δειπνο","σπα","ιστιοπλο","μπαλκονι","ποτων","απεριοριστ"]},"hint":{"en":"Which signature experience does the upselling script recommend for a suite guest?","el":"Ποια ιδιαίτερη εμπειρία προτείνει το σενάριο upselling για πελάτη σουίτας;"}},
                     null,
                     {"accept":{"en":["09:00","9:00","9 am","9am","9 π.μ."],"el":["09:00","9:00","9 π.μ."]},"hint":{"en":"The quality review fixes the time of the follow-up courtesy call.","el":"Ο τελικός έλεγχος ποιότητας ορίζει την ώρα της τηλεφωνικής κλήσης φιλοφρόνησης."}},
-                    {"accept":{"en":["room change","guest profile","profile","log","reason","compensation"],"el":["αλλαγη δωματιου","προφιλ","καταχωρ","αιτιολογ","αποζημιωσ"]},"hint":{"en":"Which record must the Recorder complete for the morning shift and billing?","el":"Ποια καταχώρηση πρέπει να συμπληρώσει ο Καταγραφέας για την πρωινή βάρδια και τη χρέωση;"}},
-                    {"accept":{"en":["restaurant","room service","kitchen","food","housekeeping","spa","concierge"],"el":["εστιατορι","κουζιν","σερβις δωματιου","καθαριοτητ","σπα","concierge"]},"hint":{"en":"The dietary alert and the new room number must reach which teams before morning?","el":"Η διατροφική ειδοποίηση και ο νέος αριθμός δωματίου πρέπει να φτάσουν σε ποια τμήματα πριν το πρωί;"}}
+                    {"accept":{"en":["room change","guest profile","profile","log","reason","compensation","courtesy call"],"el":["αλλαγη δωματιου","προφιλ","καταχωρ","αιτιολογ","αποζημιωσ","κλήση φιλοφρόνησης"]},"hint":{"en":"Which record must the Recorder complete for the morning shift and billing?","el":"Ποια καταχώρηση πρέπει να συμπληρώσει ο Καταγραφέας για την πρωινή βάρδια και τη χρέωση;"}},
+                    {"accept":{"en":["restaurant","room service","kitchen","food","housekeeping","spa","concierge"],"el":["εστιατορι","κουζιν","σερβις δωματιου","καθαριοτητ","σπα","concierge","υπηρεσία δωματίων"]},"hint":{"en":"The dietary alert and the new room number must reach which teams before morning?","el":"Η διατροφική ειδοποίηση και ο νέος αριθμός δωματίου πρέπει να φτάσουν σε ποια τμήματα πριν το πρωί;"}}
                   ],
                   "hints": [
                     {"en": "State the problem first, then the solution you offered", "el": "Αναφέρετε πρώτα το πρόβλημα και μετά τη λύση που προσφέρατε"},
@@ -14500,7 +14500,7 @@ const SCENARIOS_DATA = {
             },
             "feedbackByOptionId": {
               "opt1_room401": {
-                "en": "The front desk supervisor leans in and lowers his voice. 'A partial sea view for a VIP who specifically booked for the view — he will stand at that window tonight and know we cut a corner. A renovated room does not cancel a missed promise. Try again.'",
+                "en": "The front desk supervisor leans in and lowers his voice. 'A partial sea view for a VIP who specifically booked for the view — he will stand at that window tonight and know we cut a corner. A renovated room cannot undo a broken promise. Try again.'",
                 "el": "Ο προϊστάμενος υποδοχής γέρνει κοντά και χαμηλώνει τη φωνή του. «Μερική θέα στη θάλασσα σε VIP που έκλεισε ειδικά για τη θέα — θα σταθεί στο παράθυρο απόψε και θα καταλάβει ότι πήραμε τον εύκολο δρόμο. Ανακαινισμένο δωμάτιο δεν ακυρώνει αθετημένη υπόσχεση. Δοκίμασε ξανά.»"
               },
               "opt2_room507": {
@@ -14570,7 +14570,7 @@ const SCENARIOS_DATA = {
                 "el": "Ο προϊστάμενος υποδοχής χαμογελά. «Υποδειγματικό. Αναβάθμιση σε Junior Suite και δείπνο στο εστιατόριο του ξενοδοχείου, ανακοινωμένα σε μία πρόταση ώστε να ακούσει τη συνολική χειρονομία μεμιάς. Αυτό μετατρέπει ένα πρόβλημα συντήρησης σε ιστορία αναβάθμισης που θα γράψει στο TripAdvisor.»"
               },
               "opt3_discount": {
-                "en": "The front desk supervisor's lips tighten. 'A ten-percent discount cheapens the whole stay — and opens a precedent for every VIP who hears Mr Harrington got money off. The Recovery Protocol exists exactly to avoid that: we give *experience*, not price cuts.'",
+                "en": "The front desk supervisor's lips tighten. 'A ten-percent discount cheapens the whole stay — and sets a precedent for every VIP who hears Mr Harrington got money off. The Recovery Protocol exists exactly to avoid that: we give *experience*, not price cuts.'",
                 "el": "Ο προϊστάμενος υποδοχής σφίγγει τα χείλη. «Έκπτωση δέκα τοις εκατό ευτελίζει όλη τη διαμονή — και δημιουργεί προηγούμενο για κάθε VIP που θα ακούσει ότι ο κ. Harrington πήρε έκπτωση. Το Πρωτόκολλο Αποκατάστασης υπάρχει ακριβώς για να το αποφεύγουμε αυτό: δίνουμε *εμπειρία*, όχι μειώσεις τιμής.»"
               }
             }
