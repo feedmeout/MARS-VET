@@ -163,6 +163,8 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
     // Where the scene viewer went: a station of the scenario (goToLocation)
     // or another page (location.replace).
     const went = [], replaced = [];
+    // The window's own listeners (pagehide, pageshow), fired by fire().
+    const heard = [];
     const win = {
         document, console: { log() {}, warn() {}, error() {} },
         location: { hostname: host, href: `http://${host}/scene-viewer.html`, search: '', replace: (u) => { replaced.push(u); } },
@@ -173,7 +175,7 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
         requestAnimationFrame: () => 0, cancelAnimationFrame() {},
         performance: { now: () => now },
         matchMedia: () => ({ matches: false }),
-        addEventListener() {}, removeEventListener() {},
+        addEventListener: (type, fn) => { heard.push({ type, fn }); }, removeEventListener() {},
         ResizeObserver: class { observe() {} disconnect() {} },
         navigator: {},
         LA: { events: [], logEvent(n, d) { this.events.push({ n, d: JSON.parse(JSON.stringify(d)) }); } },
@@ -266,6 +268,7 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
         caption: () => { const st = container.querySelector('.cam-stage'); return st ? st.querySelector('.cam-caption').textContent : null; },
         otherEvents: () => win.LA.events.filter((e) => e.n === 'ar_camera_other_card').map((e) => e.d),
         went, replaced,
+        fire: async (type, e) => { heard.filter((h) => h.type === type).forEach((h) => h.fn(e)); await flush(); },
     };
 }
 
@@ -398,6 +401,41 @@ test('whether the browser asks for the camera: it says so, it will not, or it ca
     assert.equal(await ask(says('granted')), false);
     assert.equal(await ask({ permissions: { query: () => Promise.reject(new TypeError('camera')) } }), true);
     assert.equal(await ask({}), true);
+});
+
+// Left with the phone's Back button and opened again with Forward, the page
+// comes back as the browser kept it. The camera view had ended when the page
+// was left and took the rings with it: a scene with nothing to tap, or, in the
+// screen view, a "Try camera again" that did nothing.
+// Fails against the unmodified tree: 1 of 1.
+test('a page the browser kept opens its station again', async () => {
+    const p = page();
+    await p.enter('hvac-refrigeration-01', 0);
+    inCamera(p);
+    await p.fire('pagehide', { persisted: true });
+    assert.equal(p.stage(), null, 'left: the camera view ends');
+    await p.fire('pageshow', { persisted: true });
+    inCamera(p);
+    assert.equal(p.cam.opened, 2);
+    assert.equal(p.win.CameraAR.state().session, 'searching');
+
+    // In the screen view, with a camera that has come free since.
+    const q = page();
+    q.cam.open = Object.assign(new Error('busy'), { name: 'NotReadableError' });
+    await q.enter('hvac-refrigeration-01', 0);
+    await q.advance(1);
+    onScreen(q);
+    q.cam.open = null;
+    await q.fire('pagehide', { persisted: true });
+    await q.fire('pageshow', { persisted: true });
+    inCamera(q);
+    assert.equal(q.notice(), null);
+
+    // An ordinary load also fires pageshow: the station is opened once.
+    const r = page();
+    await r.enter('hvac-refrigeration-01', 0);
+    await r.fire('pageshow', { persisted: false });
+    assert.equal(r.cam.opened, 1);
 });
 
 test('fallback "error" also covers MindAR failing to start, and the camera stopping', async () => {

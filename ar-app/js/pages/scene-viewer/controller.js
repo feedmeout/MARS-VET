@@ -1074,6 +1074,14 @@
             var btn = document.getElementById('fd-cam');
             if (btn && typeof btn.addEventListener === 'function') btn.addEventListener('click', toggleStationCamera);
         })();
+        // Back to the page with the browser's own Forward button: it comes back
+        // as it was left, without loading, and the camera view, with the rings
+        // on it, ended when it was left. The station opens as on a new entry.
+        window.addEventListener('pageshow', function (e) {
+            if (!e || !e.persisted || !camStation) return;
+            freshCameraEntry = true;
+            camStation.reactivate();
+        });
         // Set on a genuine new entry to a station (loadLocation's freshEntry),
         // so returning to a station is a new entry with the camera again.
         var freshCameraEntry = false;
