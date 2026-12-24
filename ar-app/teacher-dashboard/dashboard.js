@@ -2464,6 +2464,8 @@ const Dashboard = {
                 suggestions: [T('dash.alert.s.askQuiet', 'Ask the quiet role what they found'),
                     T('dash.alert.s.checkTurns', 'Check the team is taking turns'), T('dash.alert.s.encourage', 'Send encouragement')]
             });
+        } else if (trend) {
+            this._clearRuleAlerts(group.id, 'collaboration_dropping');
         }
     },
 

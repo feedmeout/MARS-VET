@@ -1288,11 +1288,12 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   (`collaboration_dropping`, `_collabTrend` → `MARSVET_CollabTrend.assess` in
   `js/collab-trend.js`): over the last 10 minutes, a role that took part earlier in
   the session — a contribution (typing turn, vote, share) or a hotspot tap — has
-  logged nothing while its teammates logged at least 3 contributions. It replaced a
+  logged nothing while its teammates logged at least 3 contributions; it clears when that
+  stops being so, as the rail's card does. It replaced a
   "collaboration below 30%" alert that compared the collaboration score, a running
   maximum, with the threshold and so could not report a decline. Alert bar plus a
-  detail modal with Dismiss (15-minute cooldown; a stuck alert's cooldown ends when
-  the rule clears it, so the team's next stall is raised at once, as the rail
+  detail modal with Dismiss (15-minute cooldown, which ends when the rule clears the
+  alert, so the team's next stall is raised at once, as the rail
   raises it) and Mark Resolved. Each alert has an id of its own (a counter beside
   the time), so Dismiss on one team's banner never dismisses another's. On a
   phone the bar leaves a stuck team to the "Needs attention" card right under

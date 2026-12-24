@@ -31,6 +31,7 @@ const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const AQ_SRC = read('ar-app/teacher-dashboard/attention-queue.js');
 const DASH_SRC = read('ar-app/teacher-dashboard/dashboard.js');
+const TREND_SRC = read('ar-app/js/collab-trend.js');
 
 const MIN = 60 * 1000;
 const T0 = Date.UTC(2026, 11, 2, 9, 0, 0);          // the page opens
@@ -91,6 +92,7 @@ function loadPage({ teams = [team('A'), team('C')], rail = 'delivered' } = {}) {
     ctx.globalThis = ctx;
     vm.createContext(ctx);
     vm.runInContext(AQ_SRC, ctx);
+    vm.runInContext(TREND_SRC, ctx);
     vm.runInContext(DASH_SRC, ctx);
 
     const AQ = win.AttentionQueue;
@@ -249,4 +251,29 @@ test('case 8: two teams that stall together get banners of their own', () => {
     p.D.dismissAlert();
     assert.equal(p.open('Team C').length, 1, 'Team C\'s banner stays');
     assert.deepEqual(p.open('Team D'), []);
+});
+
+// Fails against the unmodified tree: the "collaboration dropping" banner had no
+// clearing rule, so a team whose quiet role came back kept its banner and its
+// "needs help" mark for the rest of the lesson while the rail's card had gone.
+test('case 5: "collaboration dropping" clears when the quiet role is back, and a later drop is raised again', () => {
+    const p = loadPage();
+    let n = 0;
+    const turn = (role, atMs) => p.D._recordTeamEvent({ eventId: 'turn' + (++n), teamName: 'Team A',
+        eventType: 'cases_collaborative_contribution', timestamp: iso(atMs), data: { role } });
+    const drops = () => p.D.alerts.filter((a) => a.type === 'collaboration_dropping' && !a.resolved).length;
+    p.beat('A');
+    turn('critic', T0);
+    for (let m = 1; m <= 11; m += 2) turn('recorder', T0 + m * MIN);
+    p.at(T0 + 11 * MIN);
+    p.D.checkAlerts();
+    assert.equal(drops(), 1, 'precondition: the Critic has been silent for 11 minutes');
+    turn('critic', T0 + 12 * MIN);
+    p.at(T0 + 12 * MIN);
+    assert.deepEqual([...p.D.checkAlerts()], ['Team A'], 'the card is redrawn without its mark');
+    assert.equal(drops(), 0);
+    for (let m = 13; m <= 23; m += 2) turn('recorder', T0 + m * MIN);
+    p.at(T0 + 23 * MIN);
+    p.D.checkAlerts();
+    assert.equal(drops(), 1, 'silent again for 11 minutes: a new fact');
 });
