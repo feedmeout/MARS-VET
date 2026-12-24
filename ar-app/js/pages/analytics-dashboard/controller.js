@@ -2868,8 +2868,8 @@
                     // app logs scaffolding_selection on each pick (app.js), so a
                     // mid-session level change is realistic and lets the Peer
                     // Scaffolding (level-switch) counter read non-zero.
-                    { eventType: 'scaffolding_selection', timestamp: iso(startOffset - 2 * 60 * 1000), data: { level: i % 2 === 0 ? 'high' : 'low' } },
-                    { eventType: 'scaffolding_selection', timestamp: iso(startOffset - 6 * 60 * 1000), data: { level: i % 2 === 0 ? 'low' : 'high' } },
+                    { eventType: 'scaffolding_selection', timestamp: iso(startOffset - 2 * 60 * 1000), data: { level: i % 2 === 0 ? 'high' : 'low', locationIndex: 0 } },
+                    { eventType: 'scaffolding_selection', timestamp: iso(startOffset - 6 * 60 * 1000), data: { level: i % 2 === 0 ? 'low' : 'high', locationIndex: 1 } },
                     { eventType: 'vocabulary_interaction', timestamp: iso(startOffset - 3 * 60 * 1000), data: { term: 'VRF system', action: 'tap' } },
                     // The Collaboration tab reads decision_made (distinct
                     // by team + data.decisionId), cases_info_sharing, and the
@@ -3012,7 +3012,6 @@
                 const recorder = {
                     session: sessionFor('recorder'),
                     events: [
-                        { eventType: 'scaffolding_selection', timestamp: iso(startOffset - 2 * MIN), data: { level: 'high' } },
                         { eventType: 'vocabulary_interaction', timestamp: iso(startOffset - 3 * MIN), data: { term: 'evaporator coils', action: 'tap' } },
                         { eventType: 'decision_made', teamId: t.teamId, timestamp: iso(startOffset - 20 * MIN), data: { decisionId: 'dp1', teamId: t.teamId, option: 'B' } },
                         { eventType: 'cases_info_sharing', timestamp: iso(startOffset - 8 * MIN), data: { role: 'recorder' } },
@@ -3025,6 +3024,7 @@
                     const text = t.responses[s] || '';
                     const v = analyzeDemoVocab(text);
                     recorder.events.push({ eventType: 'location_visit', timestamp: iso(base), data: { locationIndex: s } });
+                    recorder.events.push({ eventType: 'scaffolding_selection', timestamp: iso(base), data: { level: 'high', locationIndex: s } });
                     recorder.events.push({ eventType: 'writing_submission', timestamp: iso(base - 12 * MIN), data: {
                         locationIndex: s,
                         wordCount: v.wordCount,
@@ -3239,6 +3239,19 @@
             const allData = await gatherAllSessionData(submissionIds);
             const submissions = [];
 
+            // The support a report was written with is in no field of the
+            // report: each of the team's devices logs the level its report
+            // form shows, at every station and whenever the level changes.
+            const shown = allData.flatMap(({ session, events }) => (events || [])
+                .filter(e => e.eventType === 'scaffolding_selection' && e.data?.level)
+                .map(e => ({ session: session || {}, at: String(e.timestamp || ''), station: e.data.locationIndex, level: e.data.level })))
+                .sort((a, b) => a.at.localeCompare(b.at));
+            const levelAt = (session, station, at) => {
+                const here = shown.filter(s => s.station === station && s.session.scenarioId === session.scenarioId
+                    && dashboardTeamKey(s.session) === dashboardTeamKey(session));
+                return (here.filter(s => s.at <= String(at || '')).pop() || here[0])?.level || 'unknown';
+            };
+
             allData.forEach(entry => {
                 const sessionMeta = entry.session || {};
                 const sessionId = sessionMeta.sessionId || sessionMeta.id;
@@ -3258,7 +3271,7 @@
                         timestamp: e.timestamp,
                         content: data.responseText || data.content || data.text || '',
                         wordCount: data.wordCount || 0,
-                        scaffoldingLevel: data.scaffoldingLevel || 'unknown'
+                        scaffoldingLevel: levelAt(sessionMeta, data.locationIndex, e.timestamp)
                         // `grade: data.grade` is not read back here: that
                         // field was written by the dashboard's own rubric modal into the
                         // la_session_* copy of the event, on the grading teacher's device

@@ -210,6 +210,25 @@ test('a team that has sent every report is complete, whoever ended the lesson', 
     assert.equal(rate(twice), '0%', 'neither one station twice nor one station of each story');
 });
 
+// Fails against the unmodified tree: the test below.
+test('the Support column gives the level the team had at the station', async () => {
+    const chose = (level, locationIndex, timestamp) => ({ eventType: 'scaffolding_selection', timestamp, data: { level, locationIndex } });
+    const rows = [
+        session('T001', 'B2', [report(0, 90, {}, '2026-12-01T09:20:00Z'), report(1, 90, {}, '2026-12-01T09:40:00Z')]),
+        // Every device of the team logs it; "Add scaffolding" raised station 2 before the report, station 1 after it.
+        session('T001', 'B2', [chose('low', 0, '2026-12-01T09:10:00Z'), chose('low', 1, '2026-12-01T09:25:00Z'),
+            chose('high', 1, '2026-12-01T09:30:00Z'), chose('high', 0, '2026-12-01T09:50:00Z')], { role: 'critic' }),
+        session('T002', 'B9', [report(0, 90, {}, '2026-12-01T09:15:00Z')]),
+        session('T002', 'B9', [chose('high', 0, '2026-12-01T09:00:00Z')], { scenarioId: 'hvac-02' }),
+    ];
+    const d = dashboard(rows);
+    d.renderSubmissions = data => { d.submissions = data; };
+    vm.runInContext(fn(src, 'loadSubmissions'), d);
+    await d.loadSubmissions();
+    const level = Object.fromEntries(d.submissions.map(s => [s.timestamp.slice(11, 16), s.scaffoldingLevel]));
+    assert.deepEqual(level, { '09:20': 'low', '09:40': 'high', '09:15': 'unknown' }, 'another story of a team says nothing of the report');
+});
+
 test('unread activity is not a failing grade on screen or in a fresh CSV', async () => {
     const unloaded = { ...session('T001', 'B2', [], { sessionId: 'old', scenarioId: 'hvac-02' }), eventsComplete: false };
     const rows = [unloaded, { ...paired[1], session: { ...paired[1].session, sessionId: 'other' } }];
