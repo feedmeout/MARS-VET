@@ -10967,11 +10967,28 @@ class MARSVETApp {
             this._teamShareUnsub = ref.onSnapshot((snap) => {
                 if (!snap.exists) return;
                 this._pendingRemoteShares = (snap.data() || {}).shares || {};
+                this._noteTeammateShare(this._pendingRemoteShares);
                 this._applyRemoteTeamShares(0);
             }, (e) => console.warn('[teamShares] listener:', e));
         } catch (e) {
             console.warn('[teamShares] arm failed:', e);
         }
+    }
+
+    /**
+     * A teammate marked a piece as shared: the student did not work alone
+     * (_hadCompanyThisRun). Kept with the run's own numbers, as every return
+     * from the AR view opens the page anew. A teammate outside the research
+     * is not named in the record; a role the student does not hold is theirs.
+     * @private
+     */
+    _noteTeammateShare(shares) {
+        const run = this.currentScenario;
+        const mine = this._getEffectiveRoles?.() || [this.currentRole];
+        if (this._teammateShared === run || !Object.entries(shares).some(([role, s]) => !!s
+            && (s.by ? s.by !== this.studentId : mine.indexOf(role) === -1))) return;
+        this._teammateShared = run;
+        this._saveCasesTileSnapshot();
     }
 
     // Feed the latest teamShares snapshot into the Rashomon engine. The first
@@ -17939,6 +17956,7 @@ class MARSVETApp {
                 integrationScore: Number(s.integrationScore) || 0,
                 totalSharingEvents: Number(s.totalSharingEvents) || 0,
                 totalContributions: Number(s.totalContributions) || 0,
+                teammateShared: this._teammateShared === this.currentScenario ? 1 : 0,
                 ts: Date.now()
             };
             // Never regress a previously-persisted (pre-reload) snapshot.
@@ -18152,6 +18170,9 @@ class MARSVETApp {
             const participants = (teamTruth && Array.isArray(teamTruth.participantRoles))
                 ? teamTruth.participantRoles : [];
             if (new Set(participants.map((r) => r && String(r)).filter(Boolean)).size > 1) return true;
+            // Nor do the votes tell of a teammate who shared a piece and
+            // suggested no answer (_noteTeammateShare).
+            if (Number(this._readCasesTileSnapshot?.()?.teammateShared) > 0) return true;
             const cases = window.CASES;
             const shares = cases && cases.infoSharing && Array.isArray(cases.infoSharing.infoSharingEvents)
                 ? cases.infoSharing.infoSharingEvents : [];
