@@ -5489,8 +5489,8 @@ h1,
 }
 .ms-review-checklist li {
     display: grid;
-    grid-template-columns: 22px 1fr auto;
-    gap: 12px;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 2px 12px;
     align-items: center;
     font-family: var(--font-ui);
     font-size: 0.92rem;
@@ -5509,11 +5509,16 @@ h1,
     color: var(--story-700, #7E1C46);
     border-color: var(--story-300, #E8BB99);
 }
+/* Under its row's words: beside them, the report's own words ("door gasket ·
+   airflow · perished") left them one syllable to a line on a phone. */
 .ms-review-checklist .note {
+    grid-column: 2;
     font-size: 0.78rem;
     font-family: var(--font-mono);
     color: var(--fg-3, var(--text-muted, #57626E));
 }
+
+.ms-review-checklist .note:empty { display: none; }
 
 .ms-review-meta {
     margin: 0 20px 14px;
