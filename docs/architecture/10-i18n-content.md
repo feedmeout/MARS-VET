@@ -972,8 +972,12 @@ means an open blank (no single right answer). A non-null entry carries
 `accept.en` and `accept.el` are the answer as people read it: the teacher's
 key, the printed key, the student's result, the hub's editor and the demo take
 it from there. `accept.also` (optional) holds everyday wordings of the same
-answer that only the check takes. A wording that also fits another fact of the
-station carries the words that tell the two apart ("not told", not "told").
+answer that only the check takes. A wording that also fits the opposite or
+another fact of the station carries the words that tell the two apart ("not
+told", not "told"), or the mark of its place: `^planning` counts only where it
+opens a clause and `it works$` only where it closes one, so "good planning" and
+"it works badly" do not count. Write into the list only what a text, a clue or
+the picture of that station states.
 When a teacher corrects an answer in the hub, its `also` list goes, so the
 corrected answer stands alone.
 
@@ -984,14 +988,18 @@ write them, so a key needs one form of each:
   15th, 15-March and Mar 15;
 - a clock time: `15:00` takes 3 pm, three p.m., 3:00, three o'clock, at 3 and
   3 in the afternoon. "At night" is before midnight for 6 to 11 and after it for
-  12 to 5. A span ("from 2 to 3 pm") is no single time;
+  12 to 5. A span ("from 2 to 3 pm") is read as typed, not as a single time;
 - short forms ("wasn't", "can't"), a hyphen between two letters, "minus 17", and
   a count in words with ago, late or left after it.
 
-A clause that says "I do not know", "I am not sure" or "no idea" (δεν ξέρω, δεν
-γνωρίζω, δεν είμαι σίγουρος, δεν έχω ιδέα) is left out before the check, with the
-rest of its sentence up to a "but" or "αλλά". What a person of the story did not
-know stays an answer.
+"I do not know", "I am not sure" or "no idea" (δεν ξέρω, δεν γνωρίζω, δεν είμαι
+σίγουρος, δεν έχω ιδέα) in the present tense is left out before the check, in
+number blanks too, and with it a clause that it opens ("if it is dirty", "about
+the drain", «αν …»), up to a full stop, a dash, a "but" or a comma that no "if"
+follows. What comes with "why" stays, since it states the fact, and so does an
+answer after the phrase ("not sure, 22 bar"). What a person of the story did not
+know stays an answer. A blank for what is not known yet has `"asksUnknown": true`
+beside its key; there only the phrase itself is left out.
 
 `tests/unit/scenario-grading-data.test.mjs` asserts the shape across the
 whole catalogue (blanks counted as `/_{3,}/g`), plus that the split sector

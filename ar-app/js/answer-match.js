@@ -21,7 +21,7 @@
  * Both copies previously accepted an alternative if it appeared ANYWHERE in
  * the student's text:  a.length >= 2 && value.indexOf(a) !== -1
  *
- * The authored catalogue contains 4648 accept alternatives; 450 of the
+ * The authored catalogue contains 5383 accept alternatives; 451 of the
  * non-numeric ones are two to four characters long after normalisation
  * ("non-numeric" meaning not PURELY numeric — the /^\d+([.,:/]\d+)*$/ test
  * below — because only those keep their own digit-boundary rule; a mixed
@@ -59,7 +59,11 @@
  *     answer: "wake-up" is "wake up". A hyphenated key also takes its words
  *     joined ("wakeup").
  *   - Purely numeric alternatives match a complete number, so
- *     "4" still does not match "45".
+ *     "4" still does not match "45". A wording that ends in a digit ends the
+ *     number too: "joint 4" is not "joint 40".
+ *   - An everyday wording (accept.also) may ask for its place in the answer:
+ *     "^planning" opens a clause, "it works$" closes one, so that "good
+ *     planning" and "it works badly" do not count.
  *
  * Measured over the whole authored corpus when the rule landed:
  *   2505 alternatives still grade themselves correct  (0 regressions)
@@ -231,7 +235,8 @@
     /**
      * Every accept alternative, EN + EL — students may mix languages — and
      * `also`, the everyday wordings of the same fact that the teacher's key and
-     * the hub's editor leave out.
+     * the hub's editor leave out. A wording of that list may start with ^ or end
+     * with $, see anchoredMatches.
      */
     function acceptAlternatives(spec) {
         const acc = (spec && spec.accept) || {};
@@ -308,12 +313,29 @@
         return text.split(' ').filter(word => !ARTICLES.has(word)).join(' ');
     }
 
+    const CLAUSE_START = '(?:(?:^|[.,;:!?()"«»“”])\\s?|(?:^|\\s)(?:and|but|that|because|so|και|αλλα|οτι|[-–—])\\s)';
+    const CLAUSE_END = '(?=\\s?(?:$|[.,;:!?()"«»“”])|\\s(?:[-–—]|(?:and|but|because|as|so|yet|now|too|also|again|already|' +
+        'there|here|then|και|αλλα|γιατι|επειδη|τωρα|πια)(?!\\p{L})))';
+
+    function withoutAnchors(alt) {
+        return alt.replace(/^\^|\$$/g, '');
+    }
+
+    // ^ asks that the wording opens a clause of the answer, $ that it closes one.
+    // "it works$" does not take "it works badly", "^planning$" not "good planning".
+    function anchoredMatches(a, v) {
+        const phrase = withoutArticles(replaceWordHyphens(withoutAnchors(a), ' '));
+        return new RegExp((a[0] === '^' ? CLAUSE_START : '(?:^|[^\\p{L}\\p{N}])') + escapeRe(phrase) +
+            (a.endsWith('$') ? CLAUSE_END : ''), 'u').test(withoutArticles(replaceWordHyphens(v, ' ')));
+    }
+
     /**
      * Does one already-normalised alternative match an already-normalised
      * student value? See the rule in the file header. "Reject the heat" also
      * gives the phrase "reject heat".
      */
     function alternativeMatches(a, v) {
+        if (/^\^|.\$$/.test(a)) return anchoredMatches(a, v);
         const authored = a;
         a = replaceWordHyphens(a, ' ');
         v = replaceWordHyphens(v, ' ');
@@ -333,7 +355,7 @@
             // Greek letter as a boundary, making every Greek stem match
             // mid-word again — the exact bug, inverted.
             if (new RegExp(
-                '(^|[^\\p{L}\\p{N}])' + escapeRe(a) + (wholeWordOnly ? '($|[^\\p{L}\\p{N}])' : ''),
+                '(^|[^\\p{L}\\p{N}])' + escapeRe(a) + (wholeWordOnly ? '($|[^\\p{L}\\p{N}])' : /\d$/.test(a) ? '(?!\\d)' : ''),
                 'u'
             ).test(v)) return true;
         } catch (e) {
@@ -360,7 +382,10 @@
         'νοεμβριου δεκεμβριου').split(' ');
     const MONTH = '(' + MONTHS.concat('jan feb mar apr jun jul aug sept sep oct nov dec'.split(' ')).join('|') + ')';
     // No lookbehind: iPads before iOS 16.4 cannot read it. The first group holds what stands before.
-    const DAY_MONTH = new RegExp('(^|[^\\d.,:/])(\\d{1,2})(?:st|nd|rd|th|ησ?)?(?: of |[ -])' + MONTH + '(?!\\p{L})\\.?', 'gu');
+    const DAY = "(^|[^\\d.,:/])(\\d{1,2})(?: ?(?:st|nd|rd|th|ησ?)(?!\\p{L}))?";
+    const DAY_MONTH = new RegExp(DAY + '[ -](?:(?:of|the|month|του|μηνοσ|στισ) )*' + MONTH + '(?!\\p{L})\\.?', 'gu');
+    // "15. March", "15/March", "15 (March)": read after "March 15", so that visit 2, March 15 stays the 15th.
+    const DAY_MARK_MONTH = new RegExp(DAY + ' ?[.,/(-] ?' + MONTH + '(?!\\p{L})\\.?', 'gu');
     const MONTH_DAY = new RegExp('(^|\\P{L})' + MONTH + '[.,]?[ -](?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?![\\d.,:/]*\\d)', 'gu');
     const HOURS = 'one two three four five six seven eight nine ten eleven twelve'.split(' ');
     const HOUR = '(\\d{1,2}|' + HOURS.join('|') + ')';
@@ -391,7 +416,8 @@
             .replace(/\b(did|does|do|was|were|is|are|has|have|had|could|would|should)n'?t\b/g, '$1 not')
             .replace(/(?:minus|μειον) (?=\d)/g, '-').replace(/^[-−–] (?=\d)/, '-')
             .replace(DAY_MONTH, (_, before, day, name) => before + Number(day) + ' ' + month(name))
-            .replace(MONTH_DAY, (_, before, name, day) => before + Number(day) + ' ' + month(name));
+            .replace(MONTH_DAY, (_, before, name, day) => before + Number(day) + ' ' + month(name))
+            .replace(DAY_MARK_MONTH, (_, before, day, name) => before + Number(day) + ' ' + month(name));
         const timed = words
             .replace(PAST_TO, (_, part, side, h) => side === 'past' ? hour(h) + (part === 'half' ? ':30' : ':15')
                 : (hour(h) + 10) % 12 + 1 + ':45')
@@ -407,22 +433,45 @@
         return TIME_SPAN.test(timed) ? words : timed;
     }
 
-    // "I do not know if it works" gives no answer, whatever stands after it. The
-    // rest of the sentence goes with it, up to a "but". What a guest or the staff
-    // did not know is an answer and stays.
-    const OPEN_CLAUSE = new RegExp('(^|[^\\p{L}\\p{N}\'’])(?:' + [
-        '(?:i|we)(?: \\p{L}+ly| still| just)? (?:(?:do|can) ?not|(?:don|can)[\'’‘´`]?t)(?: \\p{L}+ly| even)? (?:know|remember|recall)',
-        '(?:i am|we are|i[\'’‘´`]?m|we[\'’‘´`]re) not(?: \\p{L}+ly| very| so)? (?:sure|certain)',
-        '(?:i|we) (?:have|had|got) no (?:idea|clue)',
-        '(?:δεν|δε) (?:το |τα |τον |την )?(?:ξερω|ξερουμε|γνωριζω|γνωριζουμε|θυμαμαι|θυμομαστε)',
-        '(?:δεν|δε) (?:ειμαι|ειμαστε) (?:και )?(?:τοσο |πολυ )?(?:σιγουρ|βεβαι)\\p{L}+',
-        '(?:δεν|δε) (?:εχω|εχουμε) ιδεα'
-    ].join('|') + ')(?!\\p{L})(?:(?! but | αλλα )[^.,;:!?()])*', 'gu');
-    // The same without its subject, at the start of the answer.
-    const OPEN_START = /^(?:(?:do ?not|don['’‘´`]?t) know|not(?: really| very)? sure|no[ -](?:idea|clue))(?!\p{L})(?:(?! but )[^.,;:!?()])*/u;
+    // "I do not know if it works" gives no answer. The phrase goes, and with it the
+    // clause that it opens (if, whether, about, what, the …), up to a full stop, a
+    // comma, a dash or a "but". A guess after it stays ("not sure, 22 bar"), and so does
+    // what comes with "why": who asks why it stopped says that it stopped. What a
+    // guest or the staff did not know is an answer and stays.
+    const NOT = '(?: ?not| ?n? ?[\'’‘´`]? ?t)(?!\\p{L})';
+    const HOW = '(?: (?:\\p{L}+ly|still|just|also|even|quite|very|so|too|that|100 ?%|yet|now|at all))*';
+    const WE = '(?:i|we|(?:my|our) (?:team|group))';
+    const MAYBE = '(?: (?:το|τα|τον|την|τισ|και|τοσο|πολυ|ακομα|ακομη|καθολου|μπορω|μπορουμε|να|\\p{L}+(?:ωσ|υτα)))*';
+    const NO_ANSWER = [
+        WE + HOW + ' (?:do|does|can|could|will|would|wo|ca)' + NOT + HOW +
+            ' (?:know|remember|recall|say|tell|understand|find (?:it|out|the answer)|have (?:an?|any|the) (?:\\p{L}+ )?(?:idea|clue|answer))',
+        WE + '(?: (?:am|are|is)|[\'’‘´`]?m|[\'’‘´`]?re)' + HOW + ' (?:not' + HOW + ' (?:sure|certain)|unsure|uncertain)',
+        WE + '(?: have|[\'’‘´`]ve)?' + HOW + '(?: got)? no (?:idea|clue)',
+        WE + ' have' + NOT + '(?: got)? (?:an?|any|the) (?:\\p{L}+ )?(?:idea|clue|answer)',
+        '(?:δεν|δε)' + MAYBE + ' (?:ξερω|ξερουμε|γνωριζω|γνωριζουμε|θυμαμαι|θυμομαστε|θυμηθω|θυμηθουμε|καταλαβαινω|καταλαβαινουμε|πω|πουμε)',
+        '(?:δεν|δε) (?:ειμαι|ειμαστε)' + MAYBE + ' (?:σιγουρ|βεβαι)\\p{L}+',
+        '(?:δεν|δε) (?:εχω|εχουμε)(?: καμια| καμμια| την παραμικρη| την)? (?:ιδεα|απαντηση)',
+        'ιδεα δεν (?:εχω|εχουμε)'
+    ].join('|');
+    // The same without its subject, at the start of a clause.
+    const NO_ANSWER_START = '(?:(?:do|can|could)' + NOT + HOW + ' (?:know|remember|say|tell|understand)|dunno|idk|' +
+        'not' + HOW + ' sure|unsure|no[ -](?:idea|clue)|καμια ιδεα)';
+    const CLAUSE = '(?: (?:exactly|for sure|for certain|really|yet|at all|ακριβωσ|σιγουρα|ακομα|ακομη|καθολου)(?!\\p{L}))?(?:(?: ?[,(:])? ?(?:if|whether|αν|εαν|μηπωσ)|' +
+        ' (?:about|of|what|which|who|whose|when|where|how|that|the|this|these|those|it|its|his|her|their|our|any\\p{L}*|because|since|' +
+        'για|τι|ποι\\p{L}+|που|ποτε|πωσ|ποσ\\p{L}+|οτι|το|τη|την|τον|τα|τισ|τουσ|η|ο|οι|επειδη|διοτι))(?!\\p{L})' +
+        '(?:(?! (?:but|however|αλλα|ομωσ|ωστοσο) | [-–—] |,(?! (?:if|or|whether|αν|εαν|η) )|[;!?)]|[.:](?!\\d)).)*';
+    const noAnswer = clause => [
+        new RegExp('(^|[^\\p{L}\\p{N}\'’])(?:' + NO_ANSWER + ')(?!\\p{L})' + clause, 'gu'),
+        new RegExp('((?:^|[.,;:!?(]|\\s[-–—]) ?)' + NO_ANSWER_START + '(?!\\p{L})' + clause, 'gu')
+    ];
+    const OPEN_CLAUSE = noAnswer('(?:' + CLAUSE + ')?');
+    const OPEN_PHRASE = noAnswer('');
 
-    function withoutOpenClauses(v) {
-        return v.replace(OPEN_CLAUSE, '$1').replace(OPEN_START, '').trim();
+    // A key with asksUnknown belongs to a blank for what is not known yet. There only
+    // the phrase goes: "we do not know what happened to the Wi-Fi" names the Wi-Fi.
+    function withoutOpenClauses(v, spec) {
+        return (spec && spec.asksUnknown ? OPEN_PHRASE : OPEN_CLAUSE)
+            .reduce((text, pattern) => text.replace(pattern, '$1'), v).trim();
     }
 
     /**
@@ -433,6 +482,7 @@
     function gradeAgainstSpec(spec, rawValue) {
         let v = normalizeAnswerText(rawValue).replace(/(\d)(?:[oο]|[˚⁰◦]\s*)(?=[cf]\b)/g, '$1°');
         if (!v) return 'empty';
+        v = withoutOpenClauses(v, spec);
         if (spec && (spec.num || spec.range)) {
             // Mark the hour as a clock before looking for a measurement.
             v = v.replace(/\b(1[0-2]|0?[1-9])(?:[:.]([0-5]\d))?\s*([apπμ])\.?\s*[mμ]\.?(?!\p{L})/gu,
@@ -454,23 +504,24 @@
         }
         if (spec && spec.accept) {
             const alternatives = acceptAlternatives(spec);
-            const matches = text => alternatives.some((alt) => {
+            const matches = (text, asTyped) => alternatives.some((alt) => {
                 const a = normalizeAnswerText(alt).replace(/\bcan not\b/g, 'cannot');
+                // A key of the bare word "not" takes the word itself, not every "wasn't".
+                if (!asTyped && (a === 'not' || a === 'δεν')) return false;
                 // A key with a negative reading may also allow an unsigned shorthand.
                 if (alternatives.includes('-' + a) && (/\+\s*\d/.test(text) || text.includes('above zero'))) return false;
                 // "The staff had no idea" is not the answer "no".
                 return alternativeMatches(a, a === 'no' ? text.replace(/\bno[ -](?:idea|clue)\b/g, '') : text);
             });
-            v = withoutOpenClauses(v);
-            if (matches(v)) return 'correct';
+            if (matches(v, true)) return 'correct';
             const plain = plainForm(v);
-            if (plain !== v && matches(plain)) return 'correct';
+            if (plain !== v && matches(plain, false)) return 'correct';
             // Answers of the key side by side, as in rooms 301/302.
             const row = /(?:^|[^\d.,:\/])(\d+(?:\/\d+)+)(?![\d.,:\/])(.*)$/.exec(v);
             if (row && !OTHER_TEMPERATURE.test(row[2].trimStart()) &&
                 row[1].split('/').every(n => alternatives.includes(n))) return 'correct';
             const variant = latinVariant(rawValue);
-            return variant !== v && alternatives.some(alt => normalizeAnswerText(alt) === variant)
+            return variant !== v && alternatives.some(alt => withoutAnchors(normalizeAnswerText(alt)) === variant)
                 ? 'correct' : 'wrong';
         }
         return null;

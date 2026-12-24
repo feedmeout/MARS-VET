@@ -85,7 +85,8 @@ function measure() {
     const mixed = [];
     for (const spec of acceptSpecs()) {
         for (const alt of AM.acceptAlternatives(spec)) {
-            const a = AM.normalizeAnswerText(alt);
+            // The marks for the start and the end of a clause are no characters of the wording.
+            const a = AM.normalizeAnswerText(alt).replace(/^\^|\$$/g, '');
             if (!a) continue;
             total++;
             const short = a.length >= 2 && a.length <= 4;

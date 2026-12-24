@@ -367,7 +367,8 @@ test('each station\'s writing task has HIGH and LOW scaffolding, an aligned key 
                 assert.equal(['accept', 'num', 'range'].filter((k) => a[k] !== undefined).length, 1, `${where} [${i}]`);
                 assert.ok(isPair(a.hint), `${where} [${i}]: bilingual hint`);
                 if (a.accept) {
-                    for (const alt of AM.acceptAlternatives(a)) {
+                    // ^ and $ mark where a wording has to stand and are no part of the answer.
+                    for (const alt of AM.acceptAlternatives(a).map(alt => alt.replace(/^\^|\$$/g, ''))) {
                         assert.equal(AM.gradeAgainstSpec(a, alt), 'correct', `${where} [${i}]: "${alt}" grades itself correct`);
                     }
                 }

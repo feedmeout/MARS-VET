@@ -3204,19 +3204,23 @@
         id: 'REPORT-DATES-TIMES-WORDS',
         metric: 'structured report factualCorrect and score',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
-        summary: 'The check reads a date, a clock time and a short form in the usual ways of writing it. For 15 March: ' +
-            '15th March, the 15th of March, March the 15th, March 15, 15-March, Mar 15. For 15:00: 3 pm, three p.m., ' +
-            '3:00, three o\'clock, at 3, 3 in the afternoon; for 23:15 also quarter past eleven. An hour up to 11 ' +
-            'without a.m. or p.m. can name the afternoon; 3 am and 3 at night are still wrong for 15:00, and so is a ' +
-            'span such as 2 to 3 pm. For "was not": wasn\'t, also with the apostrophe that a phone types. Minus 17 ' +
-            'is −17, and a count in words can be followed by ago, late or left (fourteen months ago). A hyphen ' +
-            'between two letters reads as a space, in the key and in the answer (wake-up call, wake up call), and a ' +
-            'key with the hyphen also takes the words joined (wakeup). A hyphen beside a digit stays a range, a ' +
-            'minus sign or part of a code. A clause that says "I do not know", "I am not sure" or "no idea", in ' +
-            'either language, is left out with the rest of its sentence, up to a "but". It had counted in tourism-x1 ' +
-            'st. 1 blanks 5 and 6, whose keys take the bare "not" and "δεν", in tourism-02 st. 1 blank 14 ("δεν ' +
-            'γνωρίζω"), in tourism-03 st. 2 blank 10 ("no idea") and in hvac-refrigeration-03 st. 2 blank 14 ("δεν ' +
-            'ξέρω αν λειτουργεί"). With the same key, every other answer that counted before still counts.',
+        summary: 'The check reads a date, a clock time and a short form in the usual ways of writing it. For 15 March: 15th ' +
+            'March, the 15th of March, March the 15th, March 15, 15-March, Mar 15. For 15:00: 3 pm, three p.m., 3:00, ' +
+            'three o\'clock, at 3, 3 in the afternoon; for 23:15 also quarter past eleven. An hour up to 11 without a.m. ' +
+            'or p.m. can name the afternoon; 3 am and 3 at night are still wrong for 15:00. A span such as 2 to 3 pm is ' +
+            'read as typed, so it counts only where the key itself has 3 pm (tourism-x1 st. 1 blank 4). For "was not": ' +
+            'wasn\'t, also with the apostrophe that a phone types. Minus 17 is −17, and a count in words can be followed ' +
+            'by ago, late or left (fourteen months ago). A hyphen between two letters reads as a space, in the key and in ' +
+            'the answer (wake-up call, wake up call), and a key with the hyphen also takes the words joined (wakeup). A ' +
+            'hyphen beside a digit stays a range, a minus sign or part of a code. A wording that ends in a digit ends the ' +
+            'number too (joint 4 is not joint 40). "I do not know", "I am not sure" or "no idea" in the present tense, in ' +
+            'either language and in every kind of blank, is left out before the check, and with it a clause that it opens ' +
+            'with if, about, what, who, the and similar words, up to a full stop, a dash, a "but" or a comma that no if ' +
+            'follows. Before, a word of the key inside such a clause counted in every blank ("I do not know if it is ' +
+            'dirty"), and the phrase alone counted in tourism-x1 st. 1 blanks 5 and 6, whose keys take the bare "not" and ' +
+            '"δεν", in tourism-02 st. 1 blank 14 ("δεν γνωρίζω") and in tourism-03 st. 2 blank 10 ("no idea"). What ' +
+            'stands after "why" or after the dash still counts. At tourism-02 st. 1 blank 14, which asks for the claims ' +
+            'not yet explained, only the phrase goes.',
         fixCommittedUtc: '2026-12-24',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
@@ -3232,14 +3236,15 @@
         id: 'REPORT-KEYS-EVERYDAY-ENGLISH',
         metric: 'structured report factualCorrect and score of the built-in scenarios',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
-        summary: '212 of the 273 keyed blanks also take plain wordings of the right answer that their key lacked, as a ' +
-            'learner writes them: Sofia said that she "was not told", at breakfast there was "no food", the hidden ' +
-            'cost is "the contract". They stand in a list of their own (accept.also), which the teacher\'s key, the ' +
-            'printed key and the editor of the hub leave out. A wording that also fits another fact of the station ' +
-            'stands only with the words that tell them apart. Two keys ask for something else than before: ' +
-            'hvac-refrigeration-04 st. 1 blank 15 also takes the unions, which the station\'s own finding says are ' +
-            'low; 03 st. 1 blank 1 no longer takes the month alone in Greek, which let 29 March stand for the day of ' +
-            'the installation. No other answer that counted before lost its mark through a key.',
+        summary: '212 of the 273 keyed blanks also take plain wordings of the right answer that their key lacked, as a learner ' +
+            'writes them: Sofia said that she "was not told", at breakfast there was "no food", the hidden cost is "the ' +
+            'contract". They stand in a list of their own (accept.also), which the teacher\'s key, the printed key and ' +
+            'the editor of the hub leave out. A wording that also fits the opposite or another fact of the station ' +
+            'carries the words that tell them apart, or counts only where it opens or closes a clause ("it works", not ' +
+            '"it works badly"). A denial can still slip through ("not lost" holds "lost"), as with every key. Two keys ' +
+            'ask for something else than before: hvac-refrigeration-04 st. 1 blank 15 also takes the unions, which the ' +
+            'station\'s own finding says are low; 03 st. 1 blank 1 no longer takes the month alone in Greek, which let 29 ' +
+            'March stand for the day of the installation.',
         fixCommittedUtc: '2026-12-24',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new catalogue. The grading pane checks earlier reports again. A ' +
@@ -3294,11 +3299,11 @@
         id: 'STORY-WORDS-FEEDBACK',
         metric: 'what a student reads in one outcome of a decision and in two guide lines of the built-in scenarios',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
-        summary: 'hvac-refrigeration-03: the outcome of blaming the technician alone says that the next customer gets a ' +
-            'unit that is too small, as in the rest of the story; before, it said oversized. tourism-x1 st. 2: the ' +
-            'Critic\'s guide line asks what the hotel must do about the €46, and the Recorder\'s what was booked, how ' +
-            'early and what nobody planned; before, they asked for reasons and a name that the two cards do not hold. ' +
-            'The options, their order and the right choice are the same.',
+        summary: 'hvac-refrigeration-03: the outcome of blaming the technician alone says that the next customer gets a unit ' +
+            'that is too small, as in the rest of the story; before, it said oversized. tourism-x1: the Critic\'s guide ' +
+            'line at st. 1 asks what the hotel must do about the €46, and the Recorder\'s at st. 2 what was booked, how ' +
+            'early and what nobody planned; before, they asked for reasons and a name that the two cards do not hold. The ' +
+            'options, their order and the right choice are the same.',
         fixCommittedUtc: '2026-12-24',
         boundaryIsApproximate: true,
         boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +

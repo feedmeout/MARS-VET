@@ -148,13 +148,14 @@ test('every authored alternative still grades itself correct', () => {
             const a = N(alt);
             if (!a) continue;
             checked++;
-            if (AM.gradeAgainstSpec(spec, alt) !== 'correct') broken.push(alt);
+            // ^ and $ mark where a wording has to stand and are no part of the answer.
+            if (AM.gradeAgainstSpec(spec, alt.replace(/^\^|\$$/g, '')) !== 'correct') broken.push(alt);
         }
     }
     // The corpus count of accept alternatives; update it when a key gains or
     // loses one (the scenes' own wordings are pinned in
     // answer-keys-accept-scene-facts.test.mjs).
-    assert.equal(checked, 4648, 'the corpus walk found a different number of alternatives');
+    assert.equal(checked, 5383, 'the corpus walk found a different number of alternatives');
     assert.deepEqual(broken, [], 'these authored answers stopped being accepted');
 });
 
@@ -164,7 +165,8 @@ test('every authored stem still catches an inflected form', () => {
     for (const spec of acceptSpecs()) {
         for (const alt of AM.acceptAlternatives(spec)) {
             const a = N(alt);
-            if (a.length < 4 || /^\d/.test(a)) continue;
+            // A wording that opens or closes its clause is no stem; the next case holds it.
+            if (a.length < 4 || /^\d/.test(a) || /^\^|\$$/.test(a)) continue;
             const inflected = a + (/[Ͱ-Ͽἀ-῿]/.test(a) ? 'ος' : 'ing');
             checked++;
             if (!AM.alternativeMatches(a, inflected)) broken.push(a + ' -/-> ' + inflected);
@@ -174,6 +176,25 @@ test('every authored stem still catches an inflected form', () => {
     // A floor, not an equality — the point is that the walk is not vacuous.
     assert.ok(checked > 1500, `only ${checked} stems checked — the corpus walk broke`);
     assert.deepEqual(broken.slice(0, 10), [], 'prefix matching regressed for these stems');
+});
+
+test('a wording marked ^ or $ counts at that end of a clause only, across the whole corpus', () => {
+    let checked = 0;
+    const broken = [];
+    for (const spec of acceptSpecs()) {
+        for (const alt of AM.acceptAlternatives(spec)) {
+            const a = N(alt), opens = a.startsWith('^'), closes = a.endsWith('$');
+            if (!opens && !closes) continue;
+            const words = a.replace(/^\^|\$$/g, '');
+            checked++;
+            if (!AM.alternativeMatches(a, words)) broken.push(a + ' alone');
+            if (!AM.alternativeMatches(a, 'first, ' + words + ', then more')) broken.push(a + ' as a clause');
+            if (opens && AM.alternativeMatches(a, 'zz ' + words)) broken.push(a + ' after a word');
+            if (closes && AM.alternativeMatches(a, words + ' zz')) broken.push(a + ' before a word');
+        }
+    }
+    assert.ok(checked > 100, `only ${checked} such wordings`);
+    assert.deepEqual(broken, []);
 });
 
 test('burying an alternative mid-word is rejected across the whole corpus', () => {
