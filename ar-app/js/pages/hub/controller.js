@@ -11871,7 +11871,12 @@
             // dashboard has already made that class the chosen one.
             try {
                 const asked = /^#class-(settings|teams|session|grading)$/.exec(window.location.hash || '');
-                if (asked) mcActiveSubtab = asked[1];
+                if (asked) {
+                    mcActiveSubtab = asked[1];
+                    // The teacher's own choice: the lesson under way must not
+                    // open its Session tab over it (mcUpdateSessionUI).
+                    mcTabChosen = true;
+                }
             } catch (e) { /* no address to read: the default tab */ }
 
             // Subscribe to future selection changes so the header + Class
