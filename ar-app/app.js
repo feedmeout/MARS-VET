@@ -11089,6 +11089,9 @@ class MARSVETApp {
                 window.RashomonNarrative.advanceLocation(newIndex);
             }
 
+            // Next and Previous stand at the foot of the page: like Continue
+            // (proceedAfterWriting), the station opens at its top.
+            this.showScreen('ar-screen');
             this.renderCurrentLocation();
         }
     }

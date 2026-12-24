@@ -88,6 +88,18 @@ test('the student’s own card comes first, after the guide and the station line
     await expect(guide).toHaveJSProperty('open', true);
 });
 
+test('Next and Previous open the station at its top, not at the foot where they stand', async ({ page }) => {
+    await enterAs(page);
+    for (const [step, station] of [[1, '2'], [-1, '1']]) {
+        await page.locator('#next-location-btn').scrollIntoViewIfNeeded();
+        expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+        // Next waits for the report, so the step is taken through the function.
+        await page.evaluate((to) => window.app.navigateLocation(to), step);
+        await expect(page.locator('#ar-screen')).toContainText(new RegExp('station ' + station + '/2', 'i'));
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    }
+});
+
 test('the shared brief on a phone: nothing folded, every piece in view, each piece worded for the team', async ({ page }) => {
     await enterAs(page);
     // The demo follows the class's Information setting: Shared.
