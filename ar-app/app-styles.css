@@ -1293,6 +1293,11 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     margin-bottom: 10px;
 }
 
+/* The line under the end card touched the card's edge. */
+#completion-message {
+    margin-top: 20px;
+}
+
 .completion-summary {
     text-align: left;
     background: var(--card-bg);
@@ -5753,15 +5758,20 @@ h1,
     letter-spacing: 0.02em;
 }
 
+/* One card per role, centred for a team of any size. In four fixed columns
+   the fourth card of a Greek team ran off the stamp on a phone, so there
+   they sit two a row. */
 .ms-completion-roles {
     list-style: none;
     margin: 0 0 22px;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 10px;
 }
 .ms-completion-roles li {
+    flex: 0 1 calc(25% - 8px);
     display: grid;
     place-items: center;
     padding: 12px 8px 10px;
@@ -5793,13 +5803,8 @@ h1,
     font-weight: 700;
     font-size: max(0.75rem, 0.66rem);
 }
-/* The open demo's team card (app.js _renderCompletionStamp adds the class):
-   four cards, three of them "simulated", wider than a student's S-number.
-   At 390 px the fourth ran off the stamp; on a phone they sit two a row. */
 @media (max-width: 480px) {
-    .ms-completion-roles.ms-completion-roles--demo {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .ms-completion-roles li { flex-basis: calc(50% - 5px); }
 }
 
 .ms-completion-route {

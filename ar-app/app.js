@@ -10382,13 +10382,6 @@ class MARSVETApp {
             roles,
             route
         });
-        // The demo's four cards carry "simulated", wider than a student's
-        // S-number: at 390 px the fourth card ran off the stamp. On a phone
-        // they sit two a row (app-styles.css, .ms-completion-roles--demo).
-        if (window.MARSVET_DEMO_SIMULATED_TEAM === true) {
-            const roleList = host.querySelector('.ms-completion-roles');
-            if (roleList) roleList.classList.add('ms-completion-roles--demo');
-        }
     }
 
     /**

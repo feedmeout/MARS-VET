@@ -673,10 +673,10 @@
                     </ol>
                 </div>
             ` : ''}
-            <footer>
+            ${opts.onReview || opts.onContinue ? `<footer>
                 ${opts.onReview ? `<button type="button" class="ms-state-cta ms-state-cta-secondary" data-ms-review>${escapeHtml(t('completion.review', 'Review submissions'))}</button>` : ''}
                 ${opts.onContinue ? `<button type="button" class="ms-state-cta" data-ms-continue>${escapeHtml(t('completion.continue', 'Continue'))}</button>` : ''}
-            </footer>
+            </footer>` : ''}
         `;
         el.appendChild(card);
         if (opts.onReview) card.querySelector('[data-ms-review]')?.addEventListener('click', opts.onReview);
