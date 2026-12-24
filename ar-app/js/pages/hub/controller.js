@@ -2039,8 +2039,12 @@
             const note = document.getElementById(id);
             if (!note) return;
             note.dataset.className = className;
+            // A story of the teacher's own has no cards, so it is not in their list.
+            const cards = document.getElementById('station-cards-scenario');
+            const noCards = cards?.dataset?.preset && !cards.value && cards.options.length > 1;
             note.textContent = (id === 'cards-preset-note'
                 ? hubT('hub.pm.presetFor', 'Set for {class}: choose the print language, then print the team sheets.')
+                : noCards ? hubT('hub.pm.noStations', 'The scenario has no station cards.')
                 : hubT('hub.pm.stationPresetFor', 'For {class}, press Station cards to print.'))
                 .replace('{class}', () => mcShownClassName(className));
             note.hidden = false;

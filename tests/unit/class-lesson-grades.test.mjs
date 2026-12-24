@@ -182,6 +182,22 @@ test('MV-X-16 AR and ordinary classes open the camera cards with the lesson sele
     }
 });
 
+/**
+ * A lesson with a story of the teacher's own: it has no station cards, so the
+ * list of cards does not hold it, and "press Station cards to print" led to
+ * "Choose a scenario first".
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('the print page says that a lesson\'s story has no station cards, and does not ask to print them', () => {
+    for (const [value, says] of [['', /has no station cards/], ['story', /press Station cards/]]) {
+        const cards = { dataset: { preset: value || 'custom-mine' }, value, options: [{}, {}] }, note = { dataset: {} };
+        const document = { getElementById: id => ({ 'station-cards-scenario': cards, 'station-cards-preset-note': note })[id] };
+        loadFn(hub, 'pmShowPreset', { document, hubT: t, mcShownClassName: name => name })('station-cards-preset-note', 'K');
+        assert.match(note.textContent, says);
+        assert.equal(note.hidden, false);
+    }
+});
+
 const scenarios = { sector: { scenarios: [{ id: 'custom-mine', week: 2 }, { id: 'story', week: 2 }] } };
 test('MV-X-05 study classes cannot select a teacher story, including a remembered choice', () => {
     for (const condition of ['AR_SYMMETRIC', 'AR_ASYMMETRIC', 'PAPER_SYMMETRIC', null]) {
