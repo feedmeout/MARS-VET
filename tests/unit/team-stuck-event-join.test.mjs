@@ -146,6 +146,18 @@ test('a real location_visit event now reaches the cache', () => {
     assert.equal(caches.recentEvents[0].eventType, 'location_visit');
 });
 
+// Fails against the unmodified tree: a phone that sends an event again after a
+// slow answer leaves a second document of it, and three copies of one share
+// read as three contributions beside a "quiet" teammate.
+test('an event that arrived in three copies is read once; one without an id always counts', () => {
+    const [vote, share] = realEvents([['decision_vote', { role: 'critic' }], ['cases_info_sharing', { role: 'narrator' }]]);
+    assert.ok(vote.eventId && share.eventId, 'precondition: la-module gives every event an id');
+    const { eventId, ...old } = vote;
+    const caches = mapSnapshot([share, vote, share, { ...share }, old, old]);
+    assert.deepEqual(caches.recentEvents.map((e) => e.role), ['narrator', 'critic', 'critic', 'critic']);
+    assert.equal(caches.recentEvents[1].eventId, eventId);
+});
+
 test('the OLD read really did drop every event — demonstrated', () => {
     // Run the old expression against the events la-module actually produces.
     const docs = realEvents([

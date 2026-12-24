@@ -1574,18 +1574,18 @@ const Dashboard = {
      * Does a group pass the Teams Overview dropdown filter?
      * Categories mirror the card badge: "active" is the shared
      * ACTIVE_WINDOW_MS definition, "struggling" is an unresolved alert,
-     * "completed" is the session status.
+     * "completed" is a team that has finished the story (_hasFinished).
      */
     _groupMatchesFilter(groupId) {
         const group = this.groups[groupId];
         if (!group) return false;
         switch (this.groupFilter || 'all') {
             case 'active':
-                return group.status !== 'completed' && this._isGroupActive(group);
+                return this._isGroupActive(group);
             case 'struggling':
                 return this.alerts.some(a => a.groupId === groupId && !a.resolved);
             case 'completed':
-                return group.status === 'completed';
+                return this._hasFinished(group);
             default:
                 return true;
         }
@@ -2029,9 +2029,23 @@ const Dashboard = {
 
     /** The status word a team's card and panel show. */
     _groupStatusClass(group) {
-        return group.status === 'completed' ? 'completed' :
+        return this._hasFinished(group) ? 'completed' :
             group.status === 'paused' ? 'paused' :
             this._isGroupActive(group) ? 'active' : 'idle';
+    },
+
+    /**
+     * Has the team finished the lesson's story? The attention rail's reading
+     * (attention-queue.js hasFinished), so the card and the rail agree.
+     * group.status alone never said so: nothing sets it on this page, so a
+     * team that had sent every report stayed "active" and then "needs help",
+     * and the Completed filter was empty.
+     */
+    _hasFinished(group) {
+        if (group.status === 'completed') return true;
+        const aq = window.AttentionQueue;
+        const done = (aq && typeof aq.finishedTeams === 'function') ? aq.finishedTeams() : [];
+        return done.some((teamId) => this._groupIdForTeamId(teamId) === group.id);
     },
 
     /** Light the scaffolding button for `level` (null: none). */
@@ -2404,10 +2418,10 @@ const Dashboard = {
 
     /**
      * The shared "active" test (see ACTIVE_WINDOW_MS above): a recent
-     * signal from any member session, and not explicitly completed.
+     * signal from any member session, and the story not finished.
      */
     _isGroupActive(group) {
-        if (!group || group.status === 'completed' || group.status === 'paused') return false;
+        if (!group || group.status === 'paused' || this._hasFinished(group)) return false;
         const last = group.lastSignalMs || 0;
         return last > 0 && (Date.now() - last) < this.ACTIVE_WINDOW_MS;
     },
@@ -2510,7 +2524,8 @@ const Dashboard = {
         // its teammates carry on (js/collab-trend.js). Replaces the
         // score-below-30% alert, which could not fire once the running
         // maximum had passed 30.
-        const trend = this._collabTrend(group);
+        const finished = this._hasFinished(group);
+        const trend = finished ? null : this._collabTrend(group);
         if (trend && trend.dropping) {
             const who = trend.quietRoles.map((r) => r.charAt(0).toUpperCase() + r.slice(1)).join(', ');
             const whoHere = trend.quietRoles.map((r) => T('dash.role.' + r, r.charAt(0).toUpperCase() + r.slice(1))).join(', ');
@@ -2524,14 +2539,14 @@ const Dashboard = {
                 suggestions: [T('dash.alert.s.askQuiet', 'Ask the quiet role what they found'),
                     T('dash.alert.s.checkTurns', 'Check the team is taking turns'), T('dash.alert.s.encourage', 'Send encouragement')]
             });
-        } else if (trend) {
+        } else if (trend || finished) {
             this._clearRuleAlerts(group.id, 'collaboration_dropping');
         }
     },
 
     /**
      * The "collaboration dropping" reading for one group, from the team's
-     * buffered events and the class session's start (js/collab-trend.js).
+     * events and the class session's start (js/collab-trend.js).
      * Null when the rule is not loaded or no class session is running.
      */
     _collabTrend(group) {
@@ -2540,8 +2555,7 @@ const Dashboard = {
         const s = this.classSession;
         const sinceMs = (s && s.state !== 'ended' && s.startTime) ? new Date(s.startTime).getTime() : NaN;
         if (!Number.isFinite(sinceMs)) return null;
-        const events = this._teamEvents.filter((ev) => this._eventGroupId(ev) === group.id);
-        return CTr.assess(events, { sinceMs, now: Date.now() });
+        return CTr.assess(this._lessonEvents(group.id), { sinceMs, now: Date.now() });
     },
 
     /**
@@ -5321,6 +5335,7 @@ const Dashboard = {
     _recordTeamEvent(event) {
         const data = (event && event.data) || {};
         const record = {
+            eventId: (event && event.eventId) || null,
             sessionId: (event && event.sessionId) || null,
             teamName: (event && event.teamName) || data.teamName || null,
             eventType: (event && event.eventType) || null,
@@ -5342,9 +5357,10 @@ const Dashboard = {
         // the teacher watched "Words Submitted" GO DOWN. A figure labelled as
         // a total must not shrink.
         //
-        // The buffer stays: it is the right shape for the "active" signal and
-        // the per-role turn counts, both of which are about recent activity.
-        // The tiles get their own running totals instead.
+        // The buffer stays: it is the right shape for the "active" signal,
+        // which is about recent activity. The tiles get their own running
+        // totals instead, and the turns per role the lesson's events
+        // (_lessonEvents).
         //
         // Deduped by eventId for the same reason the export is: two retries
         // for one failed write are still two deliveries, and a counter that
@@ -5408,6 +5424,23 @@ const Dashboard = {
     },
 
     /**
+     * One team's events of this lesson, each once. This page's own feed opens
+     * with the teacher's last 100 events and keeps 500 for the whole class, a
+     * few minutes of a lesson, so shares counted there alone forgot who had
+     * taken part before. The attention rail on the page reads the class's
+     * last hour (AttentionQueue.getTeamEvents).
+     */
+    _lessonEvents(groupId) {
+        const aq = window.AttentionQueue;
+        const heard = (aq && typeof aq.getTeamEvents === 'function') ? aq.getTeamEvents(this._realTeamId(groupId)) : [];
+        const known = new Set(heard.map((ev) => ev.eventId));
+        // An event without an id cannot be matched, so it counts only while
+        // the rail holds nothing from the team.
+        return heard.concat(this._teamEvents.filter((ev) => this._eventGroupId(ev) === groupId &&
+            (ev.eventId ? !known.has(ev.eventId) : !heard.length)));
+    },
+
+    /**
      * Turns actually taken, per role, for one group.
      *
      * Reads the SAME canonical set the research export and the leaderboard
@@ -5423,9 +5456,8 @@ const Dashboard = {
     _teamTurnCounts(groupId) {
         const counts = { navigator: 0, narrator: 0, recorder: 0, critic: 0 };
         const CT = window.MARSVET_ContributionTypes;
-        for (const ev of this._teamEvents) {
+        for (const ev of this._lessonEvents(groupId)) {
             if (!ev.role || !Object.prototype.hasOwnProperty.call(counts, ev.role)) continue;
-            if (this._eventGroupId(ev) !== groupId) continue;
             if (CT && !CT.has(ev.eventType)) continue;
             counts[ev.role] += 1;
         }

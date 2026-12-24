@@ -552,6 +552,54 @@
         return out;
     }
 
+    // A team's events and drafts carry its doc id, or its code from a phone
+    // that never found the doc.
+    function isTeamKey(team, key) {
+        return !!key && (key === team.id || (!!team.code &&
+            (key === team.code || key === 'code_' + String(team.code).trim().toUpperCase())));
+    }
+
+    // The number of stations of a ready-made story; 0 for a story of the
+    // teacher's own, which the page does not hold.
+    function storyStations(scenarioId) {
+        var data = window.SCENARIOS_DATA || {};
+        for (var sector in data) {
+            var hit = ((data[sector] && data[sector].scenarios) || [])
+                .filter(function (s) { return s && s.id === scenarioId; })[0];
+            if (hit) return (hit.locations || []).length;
+        }
+        return 0;
+    }
+
+    // Has the team finished the lesson's story? It has sent the report of
+    // every station, or its phones logged the end of the story, which the
+    // student app opens only once every report is sent (a story of the
+    // teacher's own may have any number of stations). A draft written after
+    // that is work again: the Recorder pressed Undo.
+    function hasFinished(session, team) {
+        var startMs = new Date(session.startTime).getTime();
+        function mine(key) { return isTeamKey(team, key); }
+        var sent = {}, openMs = 0;
+        caches.teamDrafts.forEach(function (d) {
+            if (!mine(d.teamKey) || !(d.updatedAtMs >= startMs)) return;
+            if (d.submitted) sent[d.locationIndex] = true;
+            else openMs = Math.max(openMs, d.updatedAtMs);
+        });
+        var stations = storyStations(session.scenarioId);
+        if (stations && Object.keys(sent).length >= stations) return true;
+        return caches.recentEvents.some(function (e) {
+            if (e.eventType !== 'scenario_completion' || !mine(e.teamId)) return false;
+            var at = new Date(e.timestamp).getTime();
+            return at >= startMs && at >= openMs;
+        });
+    }
+
+    // The teams the two rules about work that stalls are asked about: one that
+    // has finished opens, shares and writes nothing more, and needs no help.
+    function teamsAtWork(session, teams) {
+        return teams.filter(function (team) { return !hasFinished(session, team); });
+    }
+
     function evalTeamStuck(session, teams, now) {
         // Active sessions only: a locked session cannot advance by design,
         // and the 'not-unlocked' card already owns that condition.
@@ -916,12 +964,13 @@
             return;
         }
         var all = [];
+        var atWork = teamsAtWork(session, teams);
         EVALUATORS.forEach(function (fn) {
             // No reading of the events yet, so no team-stuck card: the rule
             // reads an empty cache as nobody having moved (state.eventsLoaded).
             if (fn === evalTeamStuck && state.eventsLoaded === false) return;
             try {
-                var sigs = fn(session, teams, now);
+                var sigs = fn(session, (fn === evalTeamStuck || fn === evalCollabDropping) ? atWork : teams, now);
                 if (sigs && sigs.length) all = all.concat(sigs);
             } catch (e) {
                 console.warn('[AttentionQueue] evaluator threw:', e);
@@ -2065,6 +2114,7 @@
                         state.eventsLoaded = true;
                         caches.recentEvents = [];
                         var sessionTeams = {};
+                        var delivered = {};
                         keepVisible(snap).forEach(function (doc) {
                             var d = doc.data() || {};
                             // Every doc here passed the teacherUid scope, so
@@ -2073,6 +2123,11 @@
                             // event names one) for client_errors attribution,
                             // BEFORE the team guard below drops team-less docs.
                             if (d.classSessionId && session.sessionId && d.classSessionId !== session.sessionId) return;
+                            // A phone that sends an event again, unsure that
+                            // the first reached the server, leaves a second
+                            // document of it.
+                            if (d.eventId && delivered[d.eventId]) return;
+                            if (d.eventId) delivered[d.eventId] = true;
                             if (d.sessionId) {
                                 sessionTeams[d.sessionId] = d.teamId ||
                                     (d.data && (d.data.teamId || d.data.team_id)) ||
@@ -2098,6 +2153,7 @@
                                 (d.data && (d.data.teamId || d.data.team_id)) || null;
                             if (!teamId) return;
                             caches.recentEvents.push({
+                                eventId: d.eventId || null,
                                 teamId: teamId,
                                 eventType: d.eventType,
                                 timestamp: d.timestamp,
@@ -2301,9 +2357,31 @@
             var teams = getTeams(session);
             var t = Date.now();
             if (!isSessionCurrent(session, latestStudentSignalMs(session, teams), t)) return [];
-            return evalTeamStuck(session, teams, t).map(function (s) {
+            return evalTeamStuck(session, teamsAtWork(session, teams), t).map(function (s) {
                 return { teamId: s.meta.teamId, who: s.who, minutes: s.agoMin };
             });
+        },
+
+        // One team's events of this lesson, for the shares per role on the
+        // live dashboard: what the feed holds, up to an hour before the page
+        // opened.
+        getTeamEvents: function (teamId) {
+            var session = getCurrentSession();
+            if (!state.mountEl || !session || !teamId) return [];
+            var startMs = new Date(session.startTime).getTime();
+            var team = getTeams(session).filter(function (t) { return t.id === teamId; })[0] || { id: teamId };
+            return caches.recentEvents.filter(function (e) { return isTeamKey(team, e.teamId); }).map(function (e) {
+                return { eventId: e.eventId, eventType: e.eventType, role: e.role, tsMs: new Date(e.timestamp).getTime() };
+            }).filter(function (e) { return e.tsMs >= startMs; });
+        },
+
+        // The ids of the teams that have finished the lesson's story, for the
+        // live dashboard's cards.
+        finishedTeams: function () {
+            var session = getCurrentSession();
+            if (!state.mountEl || !session) return [];
+            return getTeams(session).filter(function (t) { return hasFinished(session, t); })
+                .map(function (t) { return t.id; });
         },
 
         // Exposed for tests / power use.

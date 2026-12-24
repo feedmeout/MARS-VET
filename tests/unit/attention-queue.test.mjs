@@ -398,6 +398,56 @@ test('team-stuck reads any activity: a team at work at one station is not stuck 
     assert.equal(out[0].agoMin, 6);
 });
 
+// Fails against the unmodified tree: a team that had sent the reports of both
+// stations was called stuck five minutes later ("They may need help"), in every
+// lesson with a team that finishes before the others.
+test('a team that has finished the story is not stuck; one that takes its report back is at work again', () => {
+    const now = Date.now();
+    const at = (min) => new Date(now - min * MIN).toISOString();
+    const team = teamFixture({ members: ['a', 'b', 'c', 'd'] });
+    const session = sessionFixture(now, { startTime: at(30) });
+    const load = (scenarioId) => {
+        const q = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify({ ...session, scenarioId }) }, teams: [team] });
+        q.win.SCENARIOS_DATA = { hvac: { scenarios: [{ id: 'hvac-01', locations: [{}, {}] }] } };
+        draw(q.api);
+        q.api._state.eventsLoaded = true;
+        q.api._caches.recentEvents.push({ teamId: 'team_1', eventType: 'location_visit', timestamp: at(12) });
+        return q.api;
+    };
+    const cards = (api) => { api.dismiss('nothing'); return Array.from(api._state.signals, (x) => x.signal); };
+    const finished = (api) => Array.from(api.finishedTeams?.() || []);
+    const draft = (n, submitted, min, over = {}) =>
+        ({ id: 'd' + n, teamKey: 'team_1', locationIndex: n, submitted, updatedAtMs: now - min * MIN, ...over });
+
+    // One report of two sent, then nothing for eight minutes: stuck.
+    const api = load('hvac-01');
+    api._caches.teamDrafts.push(draft(0, true, 14), draft(1, false, 8));
+    assert.deepEqual(cards(api), ['team-stuck', 'idle-writer']);
+    assert.deepEqual(Array.from(api.stuckTeams(), (t) => t.teamId), ['team_1']);
+    assert.deepEqual(finished(api), []);
+    // Both sent: finished, whatever key the phone wrote its draft under.
+    api._caches.teamDrafts[1] = draft(1, true, 8, { teamKey: 'code_MARS-1234' });
+    assert.deepEqual(cards(api), []);
+    assert.deepEqual(Array.from(api.stuckTeams()), []);
+    assert.deepEqual(finished(api), ['team_1']);
+    // Reports of an earlier lesson do not finish this one.
+    api._caches.teamDrafts[0] = draft(0, true, 90);
+    assert.deepEqual(finished(api), []);
+
+    // A story of the teacher's own, whose stations the page does not hold: the
+    // phones log its end once every report is sent.
+    const own = load('custom-1');
+    own._caches.teamDrafts.push(draft(0, true, 8));
+    assert.deepEqual(cards(own), ['team-stuck']);
+    own._caches.recentEvents.push({ teamId: 'team_1', eventType: 'scenario_completion', timestamp: at(7) });
+    assert.deepEqual(cards(own), []);
+    assert.deepEqual(finished(own), ['team_1']);
+    // Undo opens the report again: the team is at work, and can stall.
+    own._caches.teamDrafts[0] = draft(0, false, 6);
+    assert.deepEqual(cards(own), ['team-stuck', 'idle-writer']);
+    assert.deepEqual(finished(own), []);
+});
+
 // ── idle-writer now reads the live draft channel ────────────────────────────
 
 test('idle-writer: fires from a stalled teamDraft, not from undo-window docs', () => {

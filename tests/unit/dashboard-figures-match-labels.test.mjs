@@ -60,6 +60,7 @@ function board() {
     vm.createContext(ctx);
     vm.runInContext(CT, ctx, { filename: 'contribution-types.js' });
     const src = [
+        method(DASH, '_lessonEvents(groupId) {'),
         method(DASH, '_teamTurnCounts(groupId) {'),
         method(DASH, '_teamEventStats(groupId) {'),
         method(DASH, '_recordTeamEvent(event) {'),
