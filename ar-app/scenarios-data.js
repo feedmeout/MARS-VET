@@ -987,12 +987,12 @@ const SCENARIOS_DATA = {
                       "accept": {
                         "en": [
                   "team",
-                  "next certified",
-                  "us"
+                  "next certified"
                 ],
                         "el": [
                   "ομαδ"
-                ]
+                ],
+                        "also":["us"]
                       },
                       "hint": {
                         "en": "Read the engraving in the empty frame again (the Narrator saw it).",
@@ -1440,15 +1440,15 @@ const SCENARIOS_DATA = {
                       "accept": {
                         "en": [
                           "ma-45",
-                          "ma45",
-                          "ma 45"
+                          "ma45"
                         ],
                         "el": [
                   "ma-45",
                   "ma45",
                   "μα-45",
                   "μα45"
-                ]
+                ],
+                        "also":["ma 45"]
                       },
                       "hint": {
                         "en": "The route code is in the Navigator's record — copy it exactly.",
@@ -2363,9 +2363,9 @@ const SCENARIOS_DATA = {
                     null,
                     {"num":{"value":6,"tol":0.5},"unit":"°C","hint":{"en":"Re-read the temperature display panel in the scene — record the current reading, not the target.","el":"Ξαναδείτε τον πίνακα ένδειξης θερμοκρασίας στη σκηνή — καταγράψτε την τρέχουσα ένδειξη, όχι τον στόχο."}},
                     {"accept":{"en":["ice","iced","icy","frost","frozen"],"el":["παγο","παγωμ","παγετ","παχν"]},"hint":{"en":"Look again at the evaporator coils overlay — what has built up on them?","el":"Κοιτάξτε ξανά την επισήμανση για τα πηνία εξατμιστή — τι έχει συσσωρευτεί πάνω τους;"}},
-                    {"accept":{"en":["reduced","slow","weak","low","not working properly","below normal","poor","struggling","not normal","partly blocked","blocked by ice"],"el":["μειωμεν","αργ","χαμηλ","αδυναμ"]},"hint":{"en":"The evaporator panel reports the fan speed — what does it say?","el":"Ο πίνακας εξατμιστή αναφέρει την ταχύτητα του ανεμιστήρα — τι γράφει;"}},
-                    {"accept":{"en":["worn","cracked","damaged","degraded","torn","perish","split","not flush","loose","leaking","broken","brittle","poor","bad condition","bad shape"],"el":["φθαρμ","φθορ","ραγισμ","σκασμ","χαλασμ","σκισ","αποσαθρ","χαλαρ"]},"hint":{"en":"Check the door seal overlay — what condition is the gasket in?","el":"Ελέγξτε την επισήμανση του λάστιχου πόρτας — σε τι κατάσταση είναι;"}},
-                    {"accept":{"en":["bottom","lower edge","lower","low part","underneath"],"el":["κατω"]},"hint":{"en":"Which edge of the door gasket shows the damage? Re-check the door seal hotspot.","el":"Ποια άκρη του λάστιχου πόρτας παρουσιάζει τη φθορά; Ξαναελέγξτε το σχετικό σημείο."}},
+                    {"accept":{"en":["reduced","slow","weak","low","not working properly","below normal"],"el":["μειωμεν","αργ","χαμηλ","αδυναμ"],"also":["poor","struggling","not normal","partly blocked","blocked by ice"]},"hint":{"en":"The evaporator panel reports the fan speed — what does it say?","el":"Ο πίνακας εξατμιστή αναφέρει την ταχύτητα του ανεμιστήρα — τι γράφει;"}},
+                    {"accept":{"en":["worn","cracked","damaged","degraded","torn","perish","split","not flush"],"el":["φθαρμ","φθορ","ραγισμ","σκασμ","χαλασμ","σκισ","αποσαθρ","χαλαρ"],"also":["loose","leaking","broken","brittle","poor","bad condition","bad shape"]},"hint":{"en":"Check the door seal overlay — what condition is the gasket in?","el":"Ελέγξτε την επισήμανση του λάστιχου πόρτας — σε τι κατάσταση είναι;"}},
+                    {"accept":{"en":["bottom","lower edge"],"el":["κατω"],"also":["lower","low part","underneath"]},"hint":{"en":"Which edge of the door gasket shows the damage? Re-check the door seal hotspot.","el":"Ποια άκρη του λάστιχου πόρτας παρουσιάζει τη φθορά; Ξαναελέγξτε το σχετικό σημείο."}},
                     null,
                     null,
                     null,
@@ -2838,11 +2838,11 @@ const SCENARIOS_DATA = {
                   "example": "EXPLANATION FOR CUSTOMER\n\nDear Ms Karra,\n\nDuring my inspection of your outdoor cooling unit, I found:\n\nCONDITION OF CONDENSER:\nThe coils are clean, but stacked crates block the fan. System pressure: 21 bar (normal: 16-18 bar).\n\nWHY THIS MATTERS:\nWithout free airflow, the unit cannot move warm air away, so the compressor runs longer and uses more electricity.\n\nCONNECTION TO INDOOR PROBLEM:\nLess heat leaves outside, so your cold room cools more slowly.\n\nWHAT I RECOMMEND:\nKeep one metre clear around the unit and book maintenance every 3 months.\n\nBest regards,\nMaria Papadopoulos, CoolTech Services",
                   "template": "EXPLANATION FOR CUSTOMER\n\nDear Mr. Stavros,\n\nDuring my inspection of your outdoor cooling unit, I found:\n\nCONDITION OF CONDENSER:\n• The cooling coils are _______________\n• Debris blocking airflow: _______________\n• System pressure: ___ bar (normal: 16-18 bar)\n\nWHY THIS MATTERS:\nWhen the outdoor coils are dirty, the system cannot _______________.\nThis causes the compressor to _______________, which:\n- Increases your electricity costs\n- _______________\n- _______________\n\nCONNECTION TO INDOOR PROBLEM:\nThe dirty outdoor unit is connected to your indoor temperature problem because:\n_______________________________________________\n_______________________________________________\n\nWHAT I RECOMMEND:\n1. Clean the condenser coils today: _______________\n2. Remove debris from the unit base: _______________\n3. Schedule regular maintenance every ___ months\n\nBENEFITS OF REGULAR CLEANING:\n- Lower electricity bills (estimated ___% savings)\n- Longer equipment life\n- Consistent food storage temperatures\n- Reduced risk of expensive compressor failure\n\nDo you have any questions about these findings?\n\nBest regards,\n_______________\nCoolTech Services",
                   "answers": [
-                    {"accept":{"en":["dirty","dusty","covered in dust","covered with dust","covered in dirt","clogged","full of dust","fouled","blocked","not clean","filthy","covered with leaves","covered in leaves","full of leaves","with dust","with dirt","have dust","has dust","have dirt","has dirt","full of dirt","a lot of dust","a lot of dirt","lots of dust","lots of dirt","layer of dust","layer of dirt","there is dust","there is dirt","dirt covered","dust covered","covered by dust","covered by dirt"],"el":["βρωμικ","βρομικ","σκον","φραγμεν","λερωμεν","βουλωμένα"]},"hint":{"en":"Look again at the condition of the condenser coils in the scene.","el":"Κοιτάξτε ξανά την κατάσταση των πηνίων του συμπυκνωτή στη σκηνή."}},
-                    {"accept":{"en":["leaves","dirt","debris","mulch","yes","blocked","obstruct","restricted","leaf","plants","rubbish","trash","dust","grass"],"el":["φυλλα","βρωμια","υπολειμμα","ναι","φλοιος","φραγμεν","εμποδ","περιορισμεν","φλοιό","ακαθαρσίες"]},"hint":{"en":"Inspect the bottom air intake of the unit — what is blocking it?","el":"Επιθεωρήστε την κάτω εισαγωγή αέρα της μονάδας — τι την εμποδίζει;"}},
+                    {"accept":{"en":["dirty","dusty","covered in dust","covered with dust","covered in dirt","clogged","full of dust","fouled"],"el":["βρωμικ","βρομικ","σκον","φραγμεν","λερωμεν","βουλωμένα"],"also":["blocked","not clean","filthy","covered with leaves","covered in leaves","full of leaves","with dust","with dirt","have dust","has dust","have dirt","has dirt","full of dirt","a lot of dust","a lot of dirt","lots of dust","lots of dirt","layer of dust","layer of dirt","there is dust","there is dirt","dirt covered","dust covered","covered by dust","covered by dirt"]},"hint":{"en":"Look again at the condition of the condenser coils in the scene.","el":"Κοιτάξτε ξανά την κατάσταση των πηνίων του συμπυκνωτή στη σκηνή."}},
+                    {"accept":{"en":["leaves","dirt","debris","mulch","yes","blocked","obstruct","restricted"],"el":["φυλλα","βρωμια","υπολειμμα","ναι","φλοιος","φραγμεν","εμποδ","περιορισμεν","φλοιό","ακαθαρσίες"],"also":["leaf","plants","rubbish","trash","grass"]},"hint":{"en":"Inspect the bottom air intake of the unit — what is blocking it?","el":"Επιθεωρήστε την κάτω εισαγωγή αέρα της μονάδας — τι την εμποδίζει;"}},
                     {"num":{"value":22,"tol":1},"unit":"bar","hint":{"en":"Read the high-pressure gauge in the scene again and compare it with the normal range.","el":"Διαβάστε ξανά το μανόμετρο υψηλής πίεσης στη σκηνή και συγκρίνετε την ένδειξη με το κανονικό εύρος."}},
-                    {"accept":{"en":["reject heat","release heat","release the heat","get rid of heat","expel heat","remove heat","release enough heat","reject enough heat","remove enough heat","expel enough heat","get rid of enough heat","discharge heat","transfer heat","lose heat","dissipate","cool","give off heat","give out heat","send heat","let heat out","release hot air"],"el":["αποβαλ","απορριψ","απορριπτ","θερμοτητα","ζεστη","κρυωσ"]},"hint":{"en":"What job do the outdoor coils do with the heat from inside the cooler?","el":"Τι κάνουν τα εξωτερικά πηνία με τη θερμότητα από το εσωτερικό του θαλάμου;"}},
-                    {"accept":{"en":["work harder","overwork","work too hard","strain","labor","labour","run constantly","work much harder","run longer","work longer","run more","work more","non-stop","nonstop","all the time","work too much","work very hard","run harder","run for longer","run continuously","overheat","overload","use more energy"],"el":["πιο σκληρα","σκληροτερα","υπερλειτουργ","καταπον","υπερκοπωσ","συνεχεια","με κοπο","κοπιαζ","περισσοτερ","ασταματητα","ζορι"]},"hint":{"en":"What happens to the compressor when the pressure stays too high?","el":"Τι παθαίνει ο συμπιεστής όταν η πίεση παραμένει πολύ υψηλή;"}},
+                    {"accept":{"en":["reject heat","release heat","release the heat","get rid of heat","expel heat","remove heat","release enough heat","reject enough heat","remove enough heat","expel enough heat","get rid of enough heat","discharge heat","transfer heat","lose heat","dissipate","cool"],"el":["αποβαλ","απορριψ","απορριπτ","θερμοτητα","ζεστη","κρυωσ"],"also":["give off heat","give out heat","send heat","let heat out","release hot air"]},"hint":{"en":"What job do the outdoor coils do with the heat from inside the cooler?","el":"Τι κάνουν τα εξωτερικά πηνία με τη θερμότητα από το εσωτερικό του θαλάμου;"}},
+                    {"accept":{"en":["work harder","overwork","work too hard","strain","labor","labour","run constantly","work much harder","run longer","work longer","run more","work more","non-stop","nonstop","all the time"],"el":["πιο σκληρα","σκληροτερα","υπερλειτουργ","καταπον","υπερκοπωσ","συνεχεια","με κοπο","κοπιαζ","περισσοτερ","ασταματητα","ζορι"],"also":["work too much","work very hard","run harder","run for longer","run continuously","overheat","overload","use more energy"]},"hint":{"en":"What happens to the compressor when the pressure stays too high?","el":"Τι παθαίνει ο συμπιεστής όταν η πίεση παραμένει πολύ υψηλή;"}},
                     null,
                     null,
                     null,
@@ -3750,22 +3750,22 @@ const SCENARIOS_DATA = {
                     null,
                     null,
                     {"num":{"value":8,"tol":0},"unit":"°C","hint":{"en":"Check the current-conditions panel — what temperature is the freezer at now?","el":"Ελέγξτε τον πίνακα τρεχουσών συνθηκών — σε ποια θερμοκρασία βρίσκεται τώρα ο θάλαμος;"}},
-                    {"accept":{"en":["wet","water","flooded","standing water","covered in water","meltwater","pooled","puddle","soaked","slippery"],"el":["νερ","βρεγμεν","πλημμυρισ","λιωμεν"]},"hint":{"en":"What did you observe on the freezer floor?","el":"Τι παρατηρήσατε στο πάτωμα του θαλάμου;"}},
-                    {"accept":{"en":["thawed","spoiled","ruined","defrosted","melted","damaged","bulging","15,000","15.000","15000","soften","thaw","defrost","melting","spoilt","soft","destroyed","lost","warm","gone bad","went bad","bad condition"],"el":["ξεπαγωμ","χαλασμ","λιωμ","κατεστραμμ","φουσκωμ","15.000","15,000","15000","μαλακ"]},"hint":{"en":"Describe the state of the stored food — the damage panel summarises it.","el":"Περιγράψτε την κατάσταση των αποθηκευμένων τροφίμων — ο πίνακας ζημιών τη συνοψίζει."}},
-                    {"accept":{"en":["dry","no frost","frost-free","without frost","not frosted","no ice","bare","ice-free","not frozen","without ice","without any ice"],"el":["στεγν","ξηρ","χωρις παγο","γυμν","χωρίς καθόλου πάγο","κατάξερος"]},"hint":{"en":"Look at the evaporator coils — is there any frost on them?","el":"Κοιτάξτε τα πηνία εξατμιστή — υπάρχει πάγος πάνω τους;"}},
-                    {"accept":{"en":["rattling","grinding","strange noise","noise","loud","bang","rattle","strange sound","heard a sound","heard sounds"],"el":["θορυβ","τριξιμ","κροταλισμ","δυνατ","κρότο"]},"hint":{"en":"What did the guard hear near the freezer around midnight? Ask the teammate who has the witness statement.","el":"Τι άκουσε ο φύλακας κοντά στον θάλαμο γύρω στα μεσάνυχτα; Ρωτήστε το μέλος της ομάδας με την κατάθεση του μάρτυρα."}},
+                    {"accept":{"en":["wet","water","flooded","standing water","covered in water","meltwater","pooled"],"el":["νερ","βρεγμεν","πλημμυρισ","λιωμεν"],"also":["puddle","soaked","slippery"]},"hint":{"en":"What did you observe on the freezer floor?","el":"Τι παρατηρήσατε στο πάτωμα του θαλάμου;"}},
+                    {"accept":{"en":["thawed","spoiled","ruined","defrosted","melted","damaged","bulging","15,000","15.000","15000","soften"],"el":["ξεπαγωμ","χαλασμ","λιωμ","κατεστραμμ","φουσκωμ","15.000","15,000","15000","μαλακ"],"also":["thaw","defrost","melting","spoilt","soft","destroyed","lost","warm","gone bad","went bad","bad condition"]},"hint":{"en":"Describe the state of the stored food — the damage panel summarises it.","el":"Περιγράψτε την κατάσταση των αποθηκευμένων τροφίμων — ο πίνακας ζημιών τη συνοψίζει."}},
+                    {"accept":{"en":["dry","no frost","frost-free","without frost","not frosted","no ice","bare"],"el":["στεγν","ξηρ","χωρις παγο","γυμν","χωρίς καθόλου πάγο","κατάξερος"],"also":["ice-free","not frozen","without ice","without any ice"]},"hint":{"en":"Look at the evaporator coils — is there any frost on them?","el":"Κοιτάξτε τα πηνία εξατμιστή — υπάρχει πάγος πάνω τους;"}},
+                    {"accept":{"en":["rattling","grinding","strange noise","noise","loud","bang"],"el":["θορυβ","τριξιμ","κροταλισμ","δυνατ","κρότο"],"also":["rattle","strange sound","heard a sound","heard sounds"]},"hint":{"en":"What did the guard hear near the freezer around midnight? Ask the teammate who has the witness statement.","el":"Τι άκουσε ο φύλακας κοντά στον θάλαμο γύρω στα μεσάνυχτα; Ρωτήστε το μέλος της ομάδας με την κατάθεση του μάρτυρα."}},
                     {"accept":{"en":["2:47","02:47","2.47"],"el":["2:47","02:47","2.47"]},"hint":{"en":"At what exact time did the high-temperature alarm go off?","el":"Ποια ακριβώς ώρα χτύπησε ο συναγερμός υψηλής θερμοκρασίας;"}},
-                    {"accept":{"en":["alarm","called the manager","called","voicemail","phone","tried calling","rang","telephoned","left a message"],"el":["συναγερμ","καλεσε","τηλεφων","ειδοποιησε","κάλεσα","κλήση του φύλακα"]},"hint":{"en":"What did the guard do when the alarm sounded?","el":"Τι έκανε ο φύλακας όταν χτύπησε ο συναγερμός;"}},
-                    {"accept":{"en":["-17","normal","last normal","last check","was fine","were fine","still fine","was ok","were ok","still ok","everything ok"],"el":["-17","κανονικ","φυσιολογικ"]},"hint":{"en":"The timeline placard shows what was logged at 9:45 PM.","el":"Η πινακίδα χρονολογίου δείχνει τι καταγράφηκε στις 9:45 μ.μ."}},
-                    {"accept":{"en":["closed","store closed","closing","closes"],"el":["εκλεισε","κλειστ","κλεισιμο"]},"hint":{"en":"What happened at the store at 10:00 PM according to the timeline?","el":"Τι έγινε στο κατάστημα στις 10:00 μ.μ. σύμφωνα με το χρονολόγιο;"}},
+                    {"accept":{"en":["alarm","called the manager","called","voicemail","phone","tried calling"],"el":["συναγερμ","καλεσε","τηλεφων","ειδοποιησε","κάλεσα","κλήση του φύλακα"],"also":["rang","telephoned","left a message"]},"hint":{"en":"What did the guard do when the alarm sounded?","el":"Τι έκανε ο φύλακας όταν χτύπησε ο συναγερμός;"}},
+                    {"accept":{"en":["-17","normal","last normal"],"el":["-17","κανονικ","φυσιολογικ"],"also":["last check","was fine","were fine","still fine","was ok","were ok","still ok","everything ok"]},"hint":{"en":"The timeline placard shows what was logged at 9:45 PM.","el":"Η πινακίδα χρονολογίου δείχνει τι καταγράφηκε στις 9:45 μ.μ."}},
+                    {"accept":{"en":["closed","store closed","closing"],"el":["εκλεισε","κλειστ","κλεισιμο"],"also":["closes"]},"hint":{"en":"What happened at the store at 10:00 PM according to the timeline?","el":"Τι έγινε στο κατάστημα στις 10:00 μ.μ. σύμφωνα με το χρονολόγιο;"}},
                     {"accept":{"en":["alarm","high temp"],"el":["συναγερμ"]},"hint":{"en":"The timeline shows which event was triggered at 2:47 AM.","el":"Το χρονολόγιο δείχνει ποιο συμβάν ενεργοποιήθηκε στις 2:47 π.μ."}},
-                    {"accept":{"en":["discovered","found","discovery","discover","finds","noticed","arrived"],"el":["ανακαλυ","εντοπισ","βρεθηκε","βρηκαν","βρήκε"]},"hint":{"en":"What happened at 6:00 AM according to the timeline evidence?","el":"Τι έγινε στις 6:00 π.μ. σύμφωνα με τα στοιχεία του χρονολογίου;"}},
+                    {"accept":{"en":["discovered","found","discovery"],"el":["ανακαλυ","εντοπισ","βρεθηκε","βρηκαν","βρήκε"],"also":["discover","finds","noticed","arrived"]},"hint":{"en":"What happened at 6:00 AM according to the timeline evidence?","el":"Τι έγινε στις 6:00 π.μ. σύμφωνα με τα στοιχεία του χρονολογίου;"}},
                     null,
                     null,
                     null,
                     null,
-                    {"accept":{"en":["stopped","failed","no refrigerant","not running","quit","shut down","compressor failure","stops","broke down","broken","not working","did not work","no cooling","not cooling","not flowing","no flow","compressor problem"],"el":["σταματησ","χαλασ","επαψε","αστοχ","δεν λειτουργουσε","δεν κυκλοφορουσε","δεν έρεε"]},"hint":{"en":"Dry coils prove something about the refrigerant flow — what had the compressor done?","el":"Τα στεγνά πηνία αποδεικνύουν κάτι για τη ροή του ψυκτικού — τι είχε κάνει ο συμπιεστής;"}},
-                    {"accept":{"en":["thaw","refreeze","refroze","refrozen","melted","partial","temperature cycling","defrosted","defrosting","melting","temperature rose","temperature went up","temperature rise","warmed up"],"el":["ξεπαγωσ","ξαναπαγωσ","λιωσ","ελιωσ","μερικ"]},"hint":{"en":"What does bulging packaging tell you about what happened to the ice cream before it was found?","el":"Τι δείχνει η φουσκωμένη συσκευασία για το τι έπαθε το παγωτό πριν βρεθεί;"}},
+                    {"accept":{"en":["stopped","failed","no refrigerant","not running","quit","shut down","compressor failure"],"el":["σταματησ","χαλασ","επαψε","αστοχ","δεν λειτουργουσε","δεν κυκλοφορουσε","δεν έρεε"],"also":["stops","broke down","no cooling","not cooling","not flowing","no flow","compressor problem","compressor is broken","compressor was broken","compressor broken","compressor had broken","broken compressor","compressor was not working","compressor is not working","compressor not working","compressor did not work","compressor does not work","system was not working","system is not working","system not working","system did not work","system does not work","cooling system was not working","cooling system is not working","cooling system not working","cooling system did not work","cooling system does not work","unit was not working","unit is not working","unit not working","unit did not work","unit does not work","cooling was not working","cooling is not working","cooling not working","cooling did not work","cooling does not work"]},"hint":{"en":"Dry coils prove something about the refrigerant flow — what had the compressor done?","el":"Τα στεγνά πηνία αποδεικνύουν κάτι για τη ροή του ψυκτικού — τι είχε κάνει ο συμπιεστής;"}},
+                    {"accept":{"en":["thaw","refreeze","refroze","refrozen","melted","partial","temperature cycling"],"el":["ξεπαγωσ","ξαναπαγωσ","λιωσ","ελιωσ","μερικ"],"also":["defrosted","defrosting","melting","temperature rose","temperature went up","temperature rise","warmed up"]},"hint":{"en":"What does bulging packaging tell you about what happened to the ice cream before it was found?","el":"Τι δείχνει η φουσκωμένη συσκευασία για το τι έπαθε το παγωτό πριν βρεθεί;"}},
                     {"accept":{"en":["compressor","machinery room","machine room","plant room"],"el":["συμπιεστ","μηχανοστασ"]},"hint":{"en":"Where does senior engineer Dimitris suggest looking for the cause?","el":"Πού προτείνει ο ανώτερος μηχανικός Δημήτρης να αναζητήσετε την αιτία;"}}
                   ],
                   "hints": [
@@ -4253,26 +4253,26 @@ const SCENARIOS_DATA = {
                   "example": "TECHNICAL ANALYSIS - ROOT CAUSE INVESTIGATION\n\nCOMPRESSOR ROOM FINDINGS:\nThe condenser fan was seized and the compressor was very hot.\nError Code Analysis: E03 (high pressure), logged at 01:40.\n\nMAINTENANCE HISTORY REVIEW:\nThe fan bearings were last greased 20 months ago; the plan says every 6 months.\n\nCHAIN OF EVENTS (Cause → Effect):\nFirst, the dry bearings wore out. The worn bearings stopped the fan. As a result, the pressure rose. Eventually, the system shut down.\n\nTIMELINE UPDATE:\n• 01:40: E03 logged. • 03:15: Temperature alarm.\n\nCONCLUSION:\nThe evidence indicates that the failure was caused by missed lubrication. It was preventable.",
                   "template": "TECHNICAL ANALYSIS - ROOT CAUSE INVESTIGATION\n\nCOMPRESSOR ROOM FINDINGS:\n\nEquipment Condition:\n• Compressor status: _______________ (not running)\n• Compressor temperature: _______________ (unusual for a stopped unit)\n• Oil level: _______________\n• Contactor condition: _______________\n\nError Code Analysis:\n• Code: E07 - _______________\n• Time logged: _______________\n• This indicates that: _______________\n\nMAINTENANCE HISTORY REVIEW:\n• Last service was performed: _______________\n• Service was overdue by: _______________\n• Previous technician noted: _______________\n• This warning was: _______________ (followed/ignored)\n\nCHAIN OF EVENTS (Cause → Effect):\n1. First, _______________\n2. This caused _______________\n3. As a result, _______________\n4. Eventually, _______________\n5. Finally, the freezer _______________\n\nTIMELINE UPDATE:\n• 00:23 AM: Compressor _______________ (E07 logged)\n• 00:23 - 2:47 AM: Freezer maintained cold due to _______________\n• 2:47 AM: Temperature rose above alarm threshold because _______________\n\nCONCLUSION:\nThe evidence indicates that the failure was caused by _______________\nThis failure was / was not preventable because _______________",
                   "answers": [
-                    {"accept":{"en":["stopped","not running","off","silent","shut down","0 a","0a","inert","not working","failed","tripped","broken","out of order"],"el":["σταματημεν","εκτος λειτουργιας","σταματησ","σβηστ","σε στάση","αδρανής","ανενεργός"]},"hint":{"en":"Check the compressor's running state in the machinery-room scene.","el":"Ελέγξτε την κατάσταση λειτουργίας του συμπιεστή στη σκηνή του μηχανοστασίου."}},
-                    {"accept":{"en":["hot","warm","high","elevated","hotter","overheated","heated"],"el":["ζεστ","καυτ","υψηλ","θερμ"]},"hint":{"en":"A stopped unit should be cool — what did the team notice about the compressor housing?","el":"Μια σταματημένη μονάδα θα έπρεπε να είναι κρύα — τι παρατήρησε η ομάδα για το σώμα του συμπιεστή;"}},
-                    {"accept":{"en":["low","critically low","insufficient","below","depleted","depletion","lower than","under minimum","not enough","almost empty","nearly empty","is empty","was empty"],"el":["χαμηλ","λιγο","ανεπαρκ","εξαντλ","κατω απο"]},"hint":{"en":"Read the oil sight glass again.","el":"Διαβάστε ξανά τον δείκτη στάθμης λαδιού."}},
-                    {"accept":{"en":["burnt","burned","melted","pitted","damaged","burn","charred","scorch","blacken","black","destroyed"],"el":["καμεν","λιωμεν","κατεστραμμ","απανθρακωμ","καψαλισμ","μαυρισμ","φαγωμένες"]},"hint":{"en":"Look at the electrical contactor — what state are its contacts in?","el":"Κοιτάξτε το ρελέ ισχύος (contactor) — σε τι κατάσταση είναι οι επαφές του;"}},
-                    {"accept":{"en":["overload","overcurrent","over load","over-load"],"el":["υπερφορτωσ","υπερφορτισ","υπερενταση"]},"hint":{"en":"The control panel names error E07 — what protection tripped?","el":"Ο πίνακας ελέγχου ονομάζει το σφάλμα E07 — ποια προστασία ενεργοποιήθηκε;"}},
+                    {"accept":{"en":["stopped","not running","off","silent","shut down","0 a","0a","inert"],"el":["σταματημεν","εκτος λειτουργιας","σταματησ","σβηστ","σε στάση","αδρανής","ανενεργός"],"also":["not working","failed","tripped","broken","out of order"]},"hint":{"en":"Check the compressor's running state in the machinery-room scene.","el":"Ελέγξτε την κατάσταση λειτουργίας του συμπιεστή στη σκηνή του μηχανοστασίου."}},
+                    {"accept":{"en":["hot","warm","high","elevated"],"el":["ζεστ","καυτ","υψηλ","θερμ"],"also":["hotter","overheated","heated"]},"hint":{"en":"A stopped unit should be cool — what did the team notice about the compressor housing?","el":"Μια σταματημένη μονάδα θα έπρεπε να είναι κρύα — τι παρατήρησε η ομάδα για το σώμα του συμπιεστή;"}},
+                    {"accept":{"en":["low","critically low","insufficient","below","depleted","depletion"],"el":["χαμηλ","λιγο","ανεπαρκ","εξαντλ","κατω απο"],"also":["lower than","under minimum","not enough","almost empty","nearly empty","is empty","was empty"]},"hint":{"en":"Read the oil sight glass again.","el":"Διαβάστε ξανά τον δείκτη στάθμης λαδιού."}},
+                    {"accept":{"en":["burnt","burned","melted","pitted","damaged","burn","charred","scorch","blacken"],"el":["καμεν","λιωμεν","κατεστραμμ","απανθρακωμ","καψαλισμ","μαυρισμ","φαγωμένες"],"also":["black","destroyed"]},"hint":{"en":"Look at the electrical contactor — what state are its contacts in?","el":"Κοιτάξτε το ρελέ ισχύος (contactor) — σε τι κατάσταση είναι οι επαφές του;"}},
+                    {"accept":{"en":["overload","overcurrent"],"el":["υπερφορτωσ","υπερφορτισ","υπερενταση"],"also":["over load","over-load"]},"hint":{"en":"The control panel names error E07 — what protection tripped?","el":"Ο πίνακας ελέγχου ονομάζει το σφάλμα E07 — ποια προστασία ενεργοποιήθηκε;"}},
                     {"accept":{"en":["00:23","0:23","12:23"],"el":["00:23","0:23","12:23"]},"hint":{"en":"What time does the control panel show for the E07 error?","el":"Ποια ώρα δείχνει ο πίνακας ελέγχου για το σφάλμα E07;"}},
-                    {"accept":{"en":["before the alarm","hours before","before","stopped","failed","earlier","overload","tripped","broke down","shut down"],"el":["πριν","νωριτερα","σταματησ","χαλασ"]},"hint":{"en":"Compare the E07 time with the 02:47 temperature alarm — what does the gap tell you?","el":"Συγκρίνετε την ώρα του E07 με τον συναγερμό θερμοκρασίας στις 02:47 — τι δείχνει η διαφορά;"}},
+                    {"accept":{"en":["before the alarm","hours before","before","stopped","failed","earlier"],"el":["πριν","νωριτερα","σταματησ","χαλασ"],"also":["tripped","broke down","shut down"]},"hint":{"en":"Compare the E07 time with the 02:47 temperature alarm — what does the gap tell you?","el":"Συγκρίνετε την ώρα του E07 με τον συναγερμό θερμοκρασίας στις 02:47 — τι δείχνει η διαφορά;"}},
                     {"num":{"value":14,"tol":0},"unit":"months","hint":{"en":"The maintenance history panel shows how long ago the last service was.","el":"Ο πίνακας ιστορικού συντήρησης δείχνει πριν από πόσο καιρό έγινε το τελευταίο σέρβις."}},
                     {"num":{"value":8,"tol":0},"unit":"months","hint":{"en":"Required interval is 6 months and the last service was 14 months ago — by how much is it overdue?","el":"Το απαιτούμενο διάστημα είναι 6 μήνες και το τελευταίο σέρβις έγινε πριν 14 μήνες — πόσο έχει καθυστερήσει;"}},
-                    {"accept":{"en":["running hot","hot","oil change","oil analysis","oil","overheating","high temperature","warm"],"el":["ζεστ","λαδι","υπερθερμ","αλλαγη λαδιου"]},"hint":{"en":"What warning did the previous technician write in the maintenance history?","el":"Ποια προειδοποίηση έγραψε ο προηγούμενος τεχνικός στο ιστορικό συντήρησης;"}},
-                    {"accept":{"en":["ignored","not followed","declined","never","rejected","refused","dismissed"],"el":["αγνοηθηκε","δεν ακολουθηθηκε","απορριφθηκε","ποτε"]},"hint":{"en":"Was the warning acted on? Check the maintenance record.","el":"Ακολουθήθηκε η προειδοποίηση; Ελέγξτε το αρχείο συντήρησης."}},
+                    {"accept":{"en":["running hot","hot","oil change","oil analysis","oil"],"el":["ζεστ","λαδι","υπερθερμ","αλλαγη λαδιου"],"also":["overheating","high temperature","warm"]},"hint":{"en":"What warning did the previous technician write in the maintenance history?","el":"Ποια προειδοποίηση έγραψε ο προηγούμενος τεχνικός στο ιστορικό συντήρησης;"}},
+                    {"accept":{"en":["ignored","not followed","declined","never"],"el":["αγνοηθηκε","δεν ακολουθηθηκε","απορριφθηκε","ποτε"],"also":["rejected","refused","dismissed"]},"hint":{"en":"Was the warning acted on? Check the maintenance record.","el":"Ακολουθήθηκε η προειδοποίηση; Ελέγξτε το αρχείο συντήρησης."}},
                     null,
                     null,
                     null,
                     null,
                     null,
-                    {"accept":{"en":["stopped","tripped","shut down","failed","stops","trips","fails","shuts down","broke down","switched off"],"el":["σταματησ","επεσε","χαλασ","διεκοψε"]},"hint":{"en":"What did the compressor do at 00:23 when E07 was logged?","el":"Τι έκανε ο συμπιεστής στις 00:23 όταν καταγράφηκε το E07;"}},
-                    {"accept":{"en":["thermal mass","frozen inventory","frozen products","frozen goods","ice","frozen food","frozen stock","frozen items","frozen mass","cold products","cold stock"],"el":["θερμικη μαζα","θερμικης μαζας","κατεψυγμεν"]},"hint":{"en":"What kept the freezer cold for two hours after the compressor stopped?","el":"Τι κράτησε τον θάλαμο κρύο για δύο ώρες αφού σταμάτησε ο συμπιεστής;"}},
+                    {"accept":{"en":["stopped","tripped","shut down","failed"],"el":["σταματησ","επεσε","χαλασ","διεκοψε"],"also":["stops","trips","fails","shuts down","broke down","switched off"]},"hint":{"en":"What did the compressor do at 00:23 when E07 was logged?","el":"Τι έκανε ο συμπιεστής στις 00:23 όταν καταγράφηκε το E07;"}},
+                    {"accept":{"en":["thermal mass","frozen inventory","frozen products","frozen goods","ice"],"el":["θερμικη μαζα","θερμικης μαζας","κατεψυγμεν"],"also":["frozen food","frozen stock","frozen items","frozen mass","cold products","cold stock"]},"hint":{"en":"What kept the freezer cold for two hours after the compressor stopped?","el":"Τι κράτησε τον θάλαμο κρύο για δύο ώρες αφού σταμάτησε ο συμπιεστής;"}},
                     null,
-                    {"accept":{"en":["oil","lubrication","overheat","maintenance","neglect","late service","missed service","overdue service","service was overdue","no service"],"el":["λαδι","λιπανσ","υπερθερμ","συντηρησ","αμελεια"]},"hint":{"en":"Combine the oil level, the heat, and the service history into one root cause.","el":"Συνδυάστε τη στάθμη λαδιού, τη θερμότητα και το ιστορικό σέρβις σε μία βασική αιτία."}},
+                    {"accept":{"en":["oil","lubrication","overheat","maintenance","neglect"],"el":["λαδι","λιπανσ","υπερθερμ","συντηρησ","αμελεια"],"also":["late service","missed service","overdue service","service was overdue","no service"]},"hint":{"en":"Combine the oil level, the heat, and the service history into one root cause.","el":"Συνδυάστε τη στάθμη λαδιού, τη θερμότητα και το ιστορικό σέρβις σε μία βασική αιτία."}},
                     null
                   ],
                   "hints": [
@@ -5189,24 +5189,24 @@ const SCENARIOS_DATA = {
                   "example": "TECHNICIAN'S PERSPECTIVE SUMMARY\n\nGiorgos Petrou, the installation technician, provided the following account:\n\nWHAT GIORGOS CLAIMS HAPPENED:\nGiorgos stated that he had installed a ceiling unit in a bakery on 2 June. He explained that the ovens added a lot of heat. He claimed that the unit was the right size for the shop.\n\nEVIDENCE SUPPORTING HIS ACCOUNT:\nThe test results show that the shop cooled to 22 °C with the ovens off.\n\nGAPS OR LIMITATIONS IN HIS ACCOUNT:\nGiorgos did not measure the shop before the installation.\n\nKEY QUESTION FOR RESOLUTION:\nGiorgos believes the problem is the oven heat, not the unit.",
                   "template": "TECHNICIAN'S PERSPECTIVE SUMMARY\n\nAndreas Vlachos, the installation technician, provided the following account:\n\nWHAT ANDREAS CLAIMS HAPPENED:\n\nRegarding the installation:\n• Andreas stated that he installed the unit on _______________\n• He explained that the apartment was _______________\n• According to Andreas, he informed the customer that _______________\n\nRegarding the limitations:\n• The technician claimed that _______________\n• He pointed out that the outdoor unit location _______________\n• Andreas mentioned that the window insulation _______________\n\nRegarding the follow-up visit:\n• According to his account, when he returned _______________\n• He reported that the system was _______________\n• Andreas said that he observed _______________\n• He stated that he advised the customer to _______________\n\nEVIDENCE SUPPORTING HIS ACCOUNT:\n• Installation records show _______________\n• Test results indicate _______________\n• Customer signature confirms _______________\n\nGAPS OR LIMITATIONS IN HIS ACCOUNT:\n• Andreas did not document _______________\n• There is no written record of _______________\n• His account does not address _______________\n\nKEY QUESTION FOR RESOLUTION:\nAndreas believes the problem is _______________, not _______________",
                   "answers": [
-                    {"accept":{"en":["march 15","15 march","15/3","3/15","15.3","2024-03-15"],"el":["15 μαρτιου","15/3","15.3"]},"hint":{"en":"The installation record panel shows the date.","el":"Ο πίνακας αρχείων εγκατάστασης δείχνει την ημερομηνία."}},
+                    {"accept":{"en":["march 15","15 march","15/3","3/15","15.3","2024-03-15"],"el":["15 μαρτιου","δεκαπεντε μαρτιου","15/3","15.3"]},"hint":{"en":"The installation record panel shows the date.","el":"Ο πίνακας αρχείων εγκατάστασης δείχνει την ημερομηνία."}},
                     {"accept":{"en":["45","south"],"el":["45","νοτι"]},"hint":{"en":"The site survey notes the room size and the window orientation.","el":"Οι σημειώσεις αυτοψίας αναφέρουν το μέγεθος του χώρου και τον προσανατολισμό των παραθύρων."}},
-                    {"accept":{"en":["limit","hottest days","hot days","capacity","struggle","very hot","hot weather","extreme heat","heatwave","too small"],"el":["ορι","περιορισμ","ζεστες","καυσωνα","δυσκολ"]},"hint":{"en":"What verbal warning does Andreas claim he gave about performance?","el":"Ποια προφορική προειδοποίηση ισχυρίζεται ο Ανδρέας ότι έδωσε για την απόδοση;"}},
-                    {"accept":{"en":["working correctly","within its capacity","capacity","limit","correctly","normal","works","was working","is working","too small","it worked","unit worked","system worked","everything worked","had worked","was fine","were fine","system is fine","unit is fine","was ok","were ok","system is ok","unit is ok"],"el":["σωστα","κανονικα","ορι","εντος","δυναμικοτητ"]},"hint":{"en":"What does Andreas say about how the unit performs?","el":"Τι λέει ο Ανδρέας για το πώς αποδίδει η μονάδα;"}},
-                    {"accept":{"en":["direct sun","sun","south","sunlight","sunny"],"el":["ηλιο","ηλι","νοτι"]},"hint":{"en":"Where does the afternoon sun hit the outdoor unit? Check the concerns panel.","el":"Πού χτυπά ο απογευματινός ήλιος την εξωτερική μονάδα; Δείτε τον πίνακα παρατηρήσεων."}},
-                    {"accept":{"en":["poor","bad","inadequate","weak","insufficient","not good","not enough","low"],"el":["κακ","ανεπαρκ","φτωχ","ελλιπ"]},"hint":{"en":"What did Andreas note about the window insulation?","el":"Τι σημείωσε ο Ανδρέας για τη μόνωση των παραθύρων;"}},
-                    {"accept":{"en":["march 29","29 march","two weeks","2 weeks","29/3","29.3","14 days","fortnight"],"el":["29 μαρτιου","δυο εβδομαδ","δύο εβδομαδ","29/3"]},"hint":{"en":"The follow-up visit panel shows when he returned.","el":"Ο πίνακας της επανεπίσκεψης δείχνει πότε επέστρεψε."}},
-                    {"accept":{"en":["normal","working","functioning","fine","was ok","was good","ran well","ran correctly","ran properly","cooled well","it worked","unit worked","system worked","had worked","everything worked"],"el":["κανονικ","φυσιολογικ","λειτουργουσε"]},"hint":{"en":"What did the follow-up system test show?","el":"Τι έδειξε ο έλεγχος συστήματος στην επανεπίσκεψη;"}},
+                    {"accept":{"en":["limit","hottest days","hot days","capacity","struggle"],"el":["ορι","περιορισμ","ζεστες","καυσωνα","δυσκολ"],"also":["very hot","hot weather","extreme heat","heatwave","too small"]},"hint":{"en":"What verbal warning does Andreas claim he gave about performance?","el":"Ποια προφορική προειδοποίηση ισχυρίζεται ο Ανδρέας ότι έδωσε για την απόδοση;"}},
+                    {"accept":{"en":["working correctly","within its capacity","capacity","limit","correctly","normal"],"el":["σωστα","κανονικα","ορι","εντος","δυναμικοτητ"],"also":["was working","is working","too small","it worked","unit worked","system worked","everything worked","had worked","it works","unit works","system works","everything works","ac works","it was fine","it was ok","unit was fine","unit was ok","system was fine","system was ok","everything was fine","everything was ok","system is fine","unit is fine","system is ok","unit is ok"]},"hint":{"en":"What does Andreas say about how the unit performs?","el":"Τι λέει ο Ανδρέας για το πώς αποδίδει η μονάδα;"}},
+                    {"accept":{"en":["direct sun","sun","south"],"el":["ηλιο","ηλι","νοτι"],"also":["sunlight","sunny"]},"hint":{"en":"Where does the afternoon sun hit the outdoor unit? Check the concerns panel.","el":"Πού χτυπά ο απογευματινός ήλιος την εξωτερική μονάδα; Δείτε τον πίνακα παρατηρήσεων."}},
+                    {"accept":{"en":["poor","bad","inadequate","weak","insufficient"],"el":["κακ","ανεπαρκ","φτωχ","ελλιπ"],"also":["not good","not enough","low"]},"hint":{"en":"What did Andreas note about the window insulation?","el":"Τι σημείωσε ο Ανδρέας για τη μόνωση των παραθύρων;"}},
+                    {"accept":{"en":["march 29","29 march","two weeks","2 weeks","29/3","29.3"],"el":["29 μαρτιου","δυο εβδομαδ","δύο εβδομαδ","29/3"],"also":["14 days","fortnight"]},"hint":{"en":"The follow-up visit panel shows when he returned.","el":"Ο πίνακας της επανεπίσκεψης δείχνει πότε επέστρεψε."}},
+                    {"accept":{"en":["normal","working","functioning","fine"],"el":["κανονικ","φυσιολογικ","λειτουργουσε"],"also":["was ok","was good","ran well","ran correctly","ran properly","cooled well","it worked","unit worked","system worked","had worked","everything worked"]},"hint":{"en":"What did the follow-up system test show?","el":"Τι έδειξε ο έλεγχος συστήματος στην επανεπίσκεψη;"}},
                     {"accept":{"en":["windows open","open windows","windows were open","window","18"],"el":["παραθυρ","ανοιχτ","18"]},"hint":{"en":"What did Andreas observe in the apartment during the follow-up visit?","el":"Τι παρατήρησε ο Ανδρέας στο διαμέρισμα κατά την επανεπίσκεψη;"}},
-                    {"accept":{"en":["close","shut","closing","not open","not to open"],"el":["κλεισ","κλειστ"]},"hint":{"en":"What advice did he give the customer about the windows?","el":"Τι συμβουλή έδωσε στην πελάτισσα για τα παράθυρα;"}},
-                    {"accept":{"en":["32","24","40","signed","tests","tested","test result","test reading","test temperature","test passed","cooling test","customer signature","customer's signature","her signature","sofia's signature","with signature","the signature","a signature","signature of"],"el":["32","24","40","υπεγραψε","υπογραφ","υπογεγρ"]},"hint":{"en":"The installation record includes the cooling test figures and the signature.","el":"Το αρχείο εγκατάστασης περιλαμβάνει τις τιμές της δοκιμής ψύξης και την υπογραφή."}},
-                    {"accept":{"en":["pass","passed","within","spec","24","normal","works","is working","was working","was successful","were successful","is successful","are successful","successful test","successful installation","successful operation","a success","cooling correctly","cools correctly","cooled correctly","cools properly","cooled properly"],"el":["περασε","εντος","προδιαγραφ","24","κανονικ"]},"hint":{"en":"Did the commissioning tests meet the manufacturer specification?","el":"Πληρούσαν οι δοκιμές θέσης σε λειτουργία τις προδιαγραφές του κατασκευαστή;"}},
-                    {"accept":{"en":["signed","signature","acceptance","accepted","completion","agreed","satisfaction","is completed","was completed","are completed","were completed","is finished","was finished","are finished","were finished","is done","was done","are done","were done","is satisfied","was satisfied","work completed","job completed","installation completed","completed the","completed work","completed installation","work finished","job finished","installation finished","finished work","finished installation","work done","job done","installation done","satisfied customer","satisfied with"],"el":["υπεγραψε","υπογραφ","αποδοχ","αποδεχτηκε","ολοκληρωσ"]},"hint":{"en":"What does the customer's signature on the commissioning form confirm?","el":"Τι επιβεβαιώνει η υπογραφή της πελάτισσας στο πρωτόκολλο θέσης σε λειτουργία;"}},
-                    {"accept":{"en":["warning","limitation","verbal","capacity limits","additional measures","expected warm-day temp","limits","warned","advice","conversation","what he said","what he told"],"el":["προειδοποι","περιορισμ","προφορικ","πρόσθετα μέτρα"]},"hint":{"en":"Which fields on the checklist were left blank?","el":"Ποια πεδία της λίστας ελέγχου έμειναν κενά;"}},
-                    {"accept":{"en":["verbal","warning","limitation","agreement","recommended","capacity limits","additional measures","expected warm-day temp","limits","advice","conversation","what he said","what he told","oral"],"el":["προφορικ","προειδοποι","περιορισμ","συμφων","συστασ","πρόσθετα μέτρα"]},"hint":{"en":"What did Andreas say without writing it down?","el":"Τι είπε ο Ανδρέας χωρίς να το καταγράψει;"}},
-                    {"accept":{"en":["salesperson","sales","promise","seller","vendor"],"el":["πωλητ","υποσχεσ"]},"hint":{"en":"Whose promises to the customer are missing from the signed form?","el":"Ποιανού οι υποσχέσεις λείπουν από το υπογεγραμμένο έντυπο;"}},
-                    {"accept":{"en":["expectation","usage","capacity","undersized","customer","communication","the salesperson promised more","use","uses","windows","misunderstanding","miscommunication","salesperson","salesman","seller","promise","too small"],"el":["προσδοκ","χρησ","ορι","δυναμικοτητ","πελατ","επικοινων","ο πωλητής υποσχέθηκε περισσότερα"]},"hint":{"en":"In Andreas's view, where does the real problem come from?","el":"Κατά τον Ανδρέα, από πού προέρχεται το πραγματικό πρόβλημα;"}},
-                    {"accept":{"en":["installation","equipment","fault","unit","defect","his work","technical","machine","ac","air conditioner","air conditioning","system","device"],"el":["εγκαταστασ","εξοπλισμ","βλαβ","ελαττωμ","μοναδ","τεχνικ"]},"hint":{"en":"And what does he insist the problem is NOT?","el":"Και τι επιμένει ότι ΔΕΝ είναι το πρόβλημα;"}}
+                    {"accept":{"en":["close"],"el":["κλεισ","κλειστ"],"also":["closing","not open","not to open","shut the windows","shut the window","shut all the windows","shut them","windows shut","window shut"]},"hint":{"en":"What advice did he give the customer about the windows?","el":"Τι συμβουλή έδωσε στην πελάτισσα για τα παράθυρα;"}},
+                    {"accept":{"en":["32","24","40","signed"],"el":["32","24","40","υπεγραψε","υπογραφ","υπογεγρ"],"also":["tests","tested","test result","test reading","test temperature","test passed","cooling test","customer signature","customer's signature","her signature","sofia's signature","with signature","the signature","a signature","signature of"]},"hint":{"en":"The installation record includes the cooling test figures and the signature.","el":"Το αρχείο εγκατάστασης περιλαμβάνει τις τιμές της δοκιμής ψύξης και την υπογραφή."}},
+                    {"accept":{"en":["pass","passed","within","spec","24","normal"],"el":["περασε","εντος","προδιαγραφ","24","κανονικ"],"also":["is working","was working","was successful","were successful","is successful","are successful","successful test","successful installation","successful operation","a success","cooling correctly","cools correctly","cooled correctly","cools properly","cooled properly","it works","unit works","system works","everything works","ac works"]},"hint":{"en":"Did the commissioning tests meet the manufacturer specification?","el":"Πληρούσαν οι δοκιμές θέσης σε λειτουργία τις προδιαγραφές του κατασκευαστή;"}},
+                    {"accept":{"en":["signed","signature","acceptance","accepted","completion","agreed"],"el":["υπεγραψε","υπογραφ","αποδοχ","αποδεχτηκε","ολοκληρωσ"],"also":["work completed","job completed","installation completed","completed work","completed installation","work finished","job finished","installation finished","finished work","finished installation","work done","job done","installation done","installation was completed","installation is completed","installation was finished","installation is finished","installation was done","installation is done","work was completed","work is completed","work was finished","work is finished","work was done","work is done","job was completed","job is completed","job was finished","job is finished","job was done","job is done","it was completed","it is completed","it was finished","it is finished","it was done","it is done"]},"hint":{"en":"What does the customer's signature on the commissioning form confirm?","el":"Τι επιβεβαιώνει η υπογραφή της πελάτισσας στο πρωτόκολλο θέσης σε λειτουργία;"}},
+                    {"accept":{"en":["warning","limitation","verbal","capacity limits","additional measures","expected warm-day temp"],"el":["προειδοποι","περιορισμ","προφορικ","πρόσθετα μέτρα"],"also":["limits","warned","advice","conversation","what he said","what he told"]},"hint":{"en":"Which fields on the checklist were left blank?","el":"Ποια πεδία της λίστας ελέγχου έμειναν κενά;"}},
+                    {"accept":{"en":["verbal","warning","limitation","agreement","recommended","capacity limits","additional measures","expected warm-day temp"],"el":["προφορικ","προειδοποι","περιορισμ","συμφων","συστασ","πρόσθετα μέτρα"],"also":["limits","advice","conversation","what he said","what he told","oral"]},"hint":{"en":"What did Andreas say without writing it down?","el":"Τι είπε ο Ανδρέας χωρίς να το καταγράψει;"}},
+                    {"accept":{"en":["salesperson","sales","promise"],"el":["πωλητ","υποσχεσ"],"also":["seller","vendor"]},"hint":{"en":"Whose promises to the customer are missing from the signed form?","el":"Ποιανού οι υποσχέσεις λείπουν από το υπογεγραμμένο έντυπο;"}},
+                    {"accept":{"en":["expectation","usage","capacity","undersized","customer","communication","the salesperson promised more"],"el":["προσδοκ","χρησ","ορι","δυναμικοτητ","πελατ","επικοινων","ο πωλητής υποσχέθηκε περισσότερα"],"also":["use","uses","windows","misunderstanding","miscommunication","salesperson","salesman","seller","promise","too small"]},"hint":{"en":"In Andreas's view, where does the real problem come from?","el":"Κατά τον Ανδρέα, από πού προέρχεται το πραγματικό πρόβλημα;"}},
+                    {"accept":{"en":["installation","equipment","fault","unit","defect","his work","technical"],"el":["εγκαταστασ","εξοπλισμ","βλαβ","ελαττωμ","μοναδ","τεχνικ"],"also":["machine","ac","air conditioner","air conditioning","system","device"]},"hint":{"en":"And what does he insist the problem is NOT?","el":"Και τι επιμένει ότι ΔΕΝ είναι το πρόβλημα;"}}
                   ],
                   "hints": [
                     {"en": "Use reported speech verbs: stated, claimed, explained, mentioned, pointed out", "el": "Χρησιμοποιήστε ρήματα πλάγιου λόγου: δήλωσε, ισχυρίστηκε, εξήγησε, ανέφερε, επισήμανε"},
@@ -5693,25 +5693,25 @@ const SCENARIOS_DATA = {
                   "example": "CUSTOMER'S PERSPECTIVE SUMMARY\n\nEleni Daskalaki, the bakery owner, provided the following account:\n\nWHAT ELENI CLAIMS HAPPENED:\nEleni stated that she had asked for a unit for the whole shop. She explained that she expected 24 °C on summer mornings. She said that the shop reached 30 °C in July.\n\nCOMPARISON WITH TECHNICIAN'S ACCOUNT:\nBoth agree that the unit works with the ovens off. Giorgos claimed the size was right, but Eleni said the shop never cooled down.\n\nTHIRD PARTY INVOLVEMENT:\nThe supplier's brochure promised cooling for 60 m².\n\nCUSTOMER'S DESIRED OUTCOME:\nEleni is requesting a second unit at cost price because she believes the size was wrong.",
                   "template": "CUSTOMER'S PERSPECTIVE SUMMARY\n\nSofia Michailidou, the customer, provided the following account:\n\nWHAT SOFIA CLAIMS HAPPENED:\n\nBefore installation:\n• Sofia stated that she told the salesperson _______________\n• According to Sofia, the salesperson said the unit would be _______________\n• She explained that she expected _______________\n\nDuring installation:\n• The customer reported that the technician mentioned _______________\n• She said she understood this to mean _______________\n• Sofia claimed she was not told _______________\n\nAfter installation:\n• According to her account, the apartment temperature _______________\n• She stated that when she called for help _______________\n• Sofia felt that the technician _______________\n\nCOMPARISON WITH TECHNICIAN'S ACCOUNT:\n\nPoints of agreement:\n• Both parties agree that _______________\n• The records confirm _______________\n\nPoints of conflict:\n• Andreas claimed _______________, but Sofia said _______________\n• The technician stated _______________, however the customer experienced _______________\n\nTHIRD PARTY INVOLVEMENT:\nThe salesperson (not Andreas) told Sofia _______________\nThis created an expectation that _______________\n\nCUSTOMER'S DESIRED OUTCOME:\nSofia is requesting _______________ because she believes _______________",
                   "answers": [
-                    {"accept":{"en":["whole apartment","entire apartment","cool the whole","cool the entire","ολο","ολοκληρ","all the apartment","whole flat","entire flat","whole house","whole home","all rooms","every room","cool everything"],"el":["ολο το διαμερισμα","ολοκληρο","ολο"]},"hint":{"en":"What did Sofia say she wanted the unit to cool?","el":"Τι είπε η Σοφία ότι ήθελε να ψύχει η μονάδα;"}},
-                    {"accept":{"en":["perfect","ideal","excellent","be enough","be suitable","be great","great for","more than enough"],"el":["τελει"]},"hint":{"en":"One specific word appears in the salesperson's promise — check the expectations panel.","el":"Μία συγκεκριμένη λέξη υπάρχει στην υπόσχεση του πωλητή — δείτε τον πίνακα προσδοκιών."}},
-                    {"accept":{"en":["cool","cooling","comfortable","comfort","cold","low temperature","work well"],"el":["δροσερ","ψυξ","κρυο","ανετ"]},"hint":{"en":"What experience did Sofia expect on hot days?","el":"Τι εμπειρία περίμενε η Σοφία τις ζεστές μέρες;"}},
-                    {"accept":{"en":["hot days","hottest days","limitation","struggle","limits","hot weather","heat","high temperature","very hot"],"el":["ζεστες","καυσωνα","περιορισμ","δυσκολ"]},"hint":{"en":"What topic does she remember the technician mentioning?","el":"Ποιο θέμα θυμάται ότι ανέφερε ο τεχνικός;"}},
-                    {"accept":{"en":["normal","usual","not serious","extreme weather","extreme heat","heatwave","would be fine","will be fine","would be ok","will be ok","was fine","was ok","would not be a problem","will not be a problem","no problem with","no problem for","no problem in"],"el":["κανονικ","φυσιολογικ"]},"hint":{"en":"The communication panel shows what the customer understood.","el":"Ο πίνακας επικοινωνίας δείχνει τι κατάλαβε η πελάτισσα."}},
-                    {"accept":{"en":["limitation","writing","written","filter","maintenance","capacity limits","limits","capacity","too small","undersized","clearly"],"el":["περιορισμ","γραπτ","φιλτρο","συντηρησ"]},"hint":{"en":"What information was never given to her in writing?","el":"Ποια πληροφορία δεν της δόθηκε ποτέ γραπτώς;"}},
-                    {"accept":{"en":["28","29","30","hot","stayed high","high","warm","did not drop","did not fall","did not go down"],"el":["28","29","30","ζεστ","υψηλ"]},"hint":{"en":"Her temperature diary shows what the apartment reached on hot days.","el":"Το ημερολόγιο θερμοκρασίας δείχνει πού έφτανε το διαμέρισμα τις ζεστές μέρες."}},
-                    {"accept":{"en":["working correctly","working fine","correctly","five","5 calls","no one","nothing","no reply","unanswered","unacknowledged","none of them answered","nobody","no answer","no response","no help","not answer","never answered","not reply","not respond","ignored","was working","not help"],"el":["σωστα","κανονικα","πεντε","5","κανεις","τιποτα","καμία απάντηση","αναπάντητες","χωρίς ανταπόκριση","καμία δεν απαντήθηκε","λειτουργεί καλά"]},"hint":{"en":"What answer did she get each time she called for help?","el":"Τι απάντηση έπαιρνε κάθε φορά που τηλεφωνούσε για βοήθεια;"}},
-                    {"accept":{"en":["blame","dismiss","ignored","did not listen","not believe","blaming","accused","rude","unfair","not listen","not help","not care"],"el":["κατηγορ","αδιαφορ","απερριψε","αγνοησ","δεν την ακουσε","δεν την πιστεψε"]},"hint":{"en":"How did the technician's responses make her feel? Check the experience panel.","el":"Πώς την έκαναν να νιώθει οι απαντήσεις του τεχνικού; Δείτε τον πίνακα εμπειρίας."}},
+                    {"accept":{"en":["whole apartment","entire apartment","cool the whole","cool the entire","ολο","ολοκληρ"],"el":["ολο το διαμερισμα","ολοκληρο","ολο"],"also":["all the apartment","whole flat","entire flat","whole house","whole home","all rooms","every room","cool everything"]},"hint":{"en":"What did Sofia say she wanted the unit to cool?","el":"Τι είπε η Σοφία ότι ήθελε να ψύχει η μονάδα;"}},
+                    {"accept":{"en":["perfect"],"el":["τελει"],"also":["ideal","excellent","be enough","be suitable","be great","great for","more than enough"]},"hint":{"en":"One specific word appears in the salesperson's promise — check the expectations panel.","el":"Μία συγκεκριμένη λέξη υπάρχει στην υπόσχεση του πωλητή — δείτε τον πίνακα προσδοκιών."}},
+                    {"accept":{"en":["cool","cooling","comfortable"],"el":["δροσερ","ψυξ","κρυο","ανετ"],"also":["comfort","cold","low temperature","work well"]},"hint":{"en":"What experience did Sofia expect on hot days?","el":"Τι εμπειρία περίμενε η Σοφία τις ζεστές μέρες;"}},
+                    {"accept":{"en":["hot days","hottest days","limitation","struggle"],"el":["ζεστες","καυσωνα","περιορισμ","δυσκολ"],"also":["limits","hot weather","heat","high temperature","very hot"]},"hint":{"en":"What topic does she remember the technician mentioning?","el":"Ποιο θέμα θυμάται ότι ανέφερε ο τεχνικός;"}},
+                    {"accept":{"en":["normal"],"el":["κανονικ","φυσιολογικ"],"also":["usual","not serious","extreme weather","would be fine","will be fine","would be ok","will be ok","would not be a problem","will not be a problem","no problem with","no problem for","no problem in"]},"hint":{"en":"The communication panel shows what the customer understood.","el":"Ο πίνακας επικοινωνίας δείχνει τι κατάλαβε η πελάτισσα."}},
+                    {"accept":{"en":["limitation","writing","written","filter","maintenance","capacity limits"],"el":["περιορισμ","γραπτ","φιλτρο","συντηρησ"],"also":["limits","capacity","too small","undersized"]},"hint":{"en":"What information was never given to her in writing?","el":"Ποια πληροφορία δεν της δόθηκε ποτέ γραπτώς;"}},
+                    {"accept":{"en":["28","29","30","hot","stayed high"],"el":["28","29","30","ζεστ","υψηλ"],"also":["high","warm","did not drop","did not fall","did not go down"]},"hint":{"en":"Her temperature diary shows what the apartment reached on hot days.","el":"Το ημερολόγιο θερμοκρασίας δείχνει πού έφτανε το διαμέρισμα τις ζεστές μέρες."}},
+                    {"accept":{"en":["working correctly","working fine","correctly","five","5 calls","no one","nothing","no reply","unanswered","unacknowledged","none of them answered"],"el":["σωστα","κανονικα","πεντε","5","κανεις","τιποτα","καμία απάντηση","αναπάντητες","χωρίς ανταπόκριση","καμία δεν απαντήθηκε","λειτουργεί καλά"],"also":["nobody","no answer","no response","no help","not answer","never answered","not reply","not respond","ignored","not help","it was working","it is working","unit was working","unit is working","system was working","system is working","everything was working","everything is working","it works","unit works","system works","everything works","ac works"]},"hint":{"en":"What answer did she get each time she called for help?","el":"Τι απάντηση έπαιρνε κάθε φορά που τηλεφωνούσε για βοήθεια;"}},
+                    {"accept":{"en":["blame","dismiss","ignored","did not listen","not believe"],"el":["κατηγορ","αδιαφορ","απερριψε","αγνοησ","δεν την ακουσε","δεν την πιστεψε"],"also":["blaming","accused","unfair","not listen","not help","not care"]},"hint":{"en":"How did the technician's responses make her feel? Check the experience panel.","el":"Πώς την έκαναν να νιώθει οι απαντήσεις του τεχνικού; Δείτε τον πίνακα εμπειρίας."}},
                     null,
-                    {"accept":{"en":["test","signed","signature","pass","installation","32","24","installed"],"el":["δοκιμ","υπεγραψε","υπογραφ","περασε","εγκαταστασ","32","24"]},"hint":{"en":"What do the installation records objectively confirm?","el":"Τι επιβεβαιώνουν αντικειμενικά τα αρχεία εγκατάστασης;"}},
-                    {"accept":{"en":["verbal","explained","limitation","mentioned","warned","hot days","limits","he told","andreas told","had told","he informed","andreas informed","had informed","gave a warning","gave her a warning","gave warning","warning was given"],"el":["προφορικ","εξηγησ","περιορισμ","αναφερ","προειδοποίησε","ζεστές μέρες"]},"hint":{"en":"What does Andreas claim he told her during installation?","el":"Τι ισχυρίζεται ο Ανδρέας ότι της είπε κατά την εγκατάσταση;"}},
-                    {"accept":{"en":["never","normal use OK","no written information about system limitations","not told","not tell","not inform","not warn","not explain","not mention","nobody told","nobody said","nobody explained","nobody warned","nobody informed","nobody mentioned","nobody spoke","nobody gave","no one told","no one said","no one explained","no one warned","no one informed","no one mentioned","no one spoke","no one gave","she did not know","did not know about","did not know that","did not know the","knew nothing","she did not understand","was not clear","were not clear","not clearly","told her nothing","told nothing","said nothing","heard nothing","explained nothing","nothing about","nothing in writing","nothing written"],"el":["ποτε","δεν της ειπε","δεν το ειπε","κανονική χρήση ΟΚ","δεν έλαβε γραπτές πληροφορίες για τους περιορισμούς του συστήματος"]},"hint":{"en":"What is Sofia's exact objection to that claim?","el":"Ποια είναι η ακριβής αντίρρηση της Σοφίας σε αυτόν τον ισχυρισμό;"}},
-                    {"accept":{"en":["working","capacity","correctly","normal","works","it worked","unit worked","system worked","had worked","was fine","were fine","system is fine","unit is fine","was ok","were ok","system is ok","unit is ok"],"el":["λειτουργ","ορι","σωστα","κανονικ","δυναμικοτητ"]},"hint":{"en":"What did the technician state about the system's performance?","el":"Τι δήλωσε ο τεχνικός για την απόδοση του συστήματος;"}},
-                    {"accept":{"en":["28","29","30","hot","heat","high","warm","no cooling","not cool"],"el":["28","29","30","ζεστ","μεγιστ"]},"hint":{"en":"And what did the customer actually experience at home?","el":"Και τι βίωνε στην πραγματικότητα η πελάτισσα στο σπίτι;"}},
-                    {"accept":{"en":["perfect","ideal","whole apartment","entire apartment","whole flat","excellent","be enough","be suitable","be great","great for","more than enough"],"el":["τελει"]},"hint":{"en":"What exact promise did the salesperson make?","el":"Ποια ακριβώς υπόσχεση έδωσε ο πωλητής;"}},
-                    {"accept":{"en":["cool","perfect","whole apartment","entire","cold","all the apartment","whole flat","all rooms","would be enough","will be enough","was enough","is enough","big enough","strong enough","powerful enough","would work well","will work well","works well","worked well"],"el":["δροσερ","τελει","ολο το διαμερισμα","ολοκληρ","ψυξ"]},"hint":{"en":"What expectation did that promise create for the whole apartment?","el":"Ποια προσδοκία δημιούργησε αυτή η υπόσχεση για όλο το διαμέρισμα;"}},
-                    {"accept":{"en":["refund","money back","fix","repair","replace","proper solution","money","solution","solve","new unit","bigger unit","working unit","compensation"],"el":["επιστροφ","χρηματα","επισκευ","αντικαταστασ","να φτιαχτει","λυση","διόρθωση"]},"hint":{"en":"What outcome is Sofia asking for? Check the experience panel.","el":"Τι ζητά η Σοφία ως λύση; Δείτε τον πίνακα εμπειρίας."}},
-                    {"accept":{"en":["1,800","1800","1.800","does not work","doesn't work","not work","promised","misled","never worked properly","felt cheated","never worked","not cool","lied","cheated","not enough","too small","still hot","told it was perfect","is not good","was not good"],"el":["1.800","1800","δεν λειτουργει","δεν δουλευει","υποσχεθηκ","παραπλαν","δεν λειτούργησε ποτέ σωστά","εξαπατημένη"]},"hint":{"en":"What is her core belief about what she paid for?","el":"Ποια είναι η βασική της πεποίθηση για αυτό που πλήρωσε;"}}
+                    {"accept":{"en":["test","signed","signature","pass","installation","32","24"],"el":["δοκιμ","υπεγραψε","υπογραφ","περασε","εγκαταστασ","32","24"],"also":["installed"]},"hint":{"en":"What do the installation records objectively confirm?","el":"Τι επιβεβαιώνουν αντικειμενικά τα αρχεία εγκατάστασης;"}},
+                    {"accept":{"en":["verbal","explained","limitation","mentioned","warned","hot days"],"el":["προφορικ","εξηγησ","περιορισμ","αναφερ","προειδοποίησε","ζεστές μέρες"],"also":["limits","gave a warning","gave her a warning","gave warning","warning was given","told her about","told sofia about","told the customer about","he informed her","he informed sofia","he informed the customer","he informed the client","andreas informed her","andreas informed sofia","andreas informed the customer","andreas informed the client","had informed her","had informed sofia","had informed the customer","had informed the client"]},"hint":{"en":"What does Andreas claim he told her during installation?","el":"Τι ισχυρίζεται ο Ανδρέας ότι της είπε κατά την εγκατάσταση;"}},
+                    {"accept":{"en":["never","normal use OK","no written information about system limitations"],"el":["ποτε","δεν της ειπε","δεν το ειπε","κανονική χρήση ΟΚ","δεν έλαβε γραπτές πληροφορίες για τους περιορισμούς του συστήματος"],"also":["not told","not tell","not inform","not warn","not explain","not mention","nobody told","nobody said","nobody explained","nobody warned","nobody informed","nobody mentioned","nobody spoke","nobody gave","no one told","no one said","no one explained","no one warned","no one informed","no one mentioned","no one spoke","no one gave","she did not know","did not know about","did not know that","did not know the","knew nothing","she did not understand","was not clear","were not clear","not clearly","told her nothing","told nothing","said nothing","heard nothing","explained nothing","nothing about","nothing in writing","nothing written"]},"hint":{"en":"What is Sofia's exact objection to that claim?","el":"Ποια είναι η ακριβής αντίρρηση της Σοφίας σε αυτόν τον ισχυρισμό;"}},
+                    {"accept":{"en":["working","capacity","correctly","normal"],"el":["λειτουργ","ορι","σωστα","κανονικ","δυναμικοτητ"],"also":["it worked","unit worked","system worked","had worked","it works","unit works","system works","everything works","ac works","it was fine","it was ok","unit was fine","unit was ok","system was fine","system was ok","everything was fine","everything was ok","system is fine","unit is fine","system is ok","unit is ok"]},"hint":{"en":"What did the technician state about the system's performance?","el":"Τι δήλωσε ο τεχνικός για την απόδοση του συστήματος;"}},
+                    {"accept":{"en":["28","29","30","hot","heat","high"],"el":["28","29","30","ζεστ","μεγιστ"],"also":["warm","no cooling","not cool"]},"hint":{"en":"And what did the customer actually experience at home?","el":"Και τι βίωνε στην πραγματικότητα η πελάτισσα στο σπίτι;"}},
+                    {"accept":{"en":["perfect"],"el":["τελει"],"also":["ideal","whole apartment","entire apartment","whole flat","excellent","be enough","be suitable","be great","great for","more than enough"]},"hint":{"en":"What exact promise did the salesperson make?","el":"Ποια ακριβώς υπόσχεση έδωσε ο πωλητής;"}},
+                    {"accept":{"en":["cool","perfect","whole apartment","entire"],"el":["δροσερ","τελει","ολο το διαμερισμα","ολοκληρ","ψυξ"],"also":["cold","all the apartment","whole flat","all rooms","would be enough","will be enough","was enough","is enough","big enough","strong enough","powerful enough","would work well","will work well","works well","worked well"]},"hint":{"en":"What expectation did that promise create for the whole apartment?","el":"Ποια προσδοκία δημιούργησε αυτή η υπόσχεση για όλο το διαμέρισμα;"}},
+                    {"accept":{"en":["refund","money back","fix","repair","replace","proper solution"],"el":["επιστροφ","χρηματα","επισκευ","αντικαταστασ","να φτιαχτει","λυση","διόρθωση"],"also":["money","solution","solve","new unit","bigger unit","working unit","compensation"]},"hint":{"en":"What outcome is Sofia asking for? Check the experience panel.","el":"Τι ζητά η Σοφία ως λύση; Δείτε τον πίνακα εμπειρίας."}},
+                    {"accept":{"en":["1,800","1800","1.800","does not work","doesn't work","not work","promised","misled","never worked properly","felt cheated"],"el":["1.800","1800","δεν λειτουργει","δεν δουλευει","υποσχεθηκ","παραπλαν","δεν λειτούργησε ποτέ σωστά","εξαπατημένη"],"also":["never worked","not cool","lied","cheated","not enough","too small","still hot","told it was perfect","is not good","was not good"]},"hint":{"en":"What is her core belief about what she paid for?","el":"Ποια είναι η βασική της πεποίθηση για αυτό που πλήρωσε;"}}
                   ],
                   "hints": [
                     {"en": "Use reported speech verbs appropriate for the customer: said, explained, felt, believed", "el": "Χρησιμοποιήστε ρήματα πλάγιου λόγου κατάλληλα για την πελάτισσα: είπε, εξήγησε, ένιωσε, πίστευε"},
@@ -6648,19 +6648,19 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     {"accept":{"en":["pressure test","test","28 bar","nitrogen"],"el":["δοκιμη πιεσης","τεστ πιεσης","28 bar","αζωτο"]},"hint":{"en":"The ODU-1 status panel says what the night shift can begin immediately.","el":"Ο πίνακας κατάστασης ODU-1 λέει τι μπορεί να ξεκινήσει αμέσως η νυχτερινή βάρδια."}},
-                    {"accept":{"en":["harness","edge","fall","safety","rail","guardrail","height","barrier"],"el":["ιμαντ","ζωνη","ακρη","πτωσ","ασφαλει","σημεία αγκύρωσης"]},"hint":{"en":"Working near ODU-1 means working near which rooftop hazard? Check the safety protocol in your team's information.","el":"Η εργασία κοντά στην ODU-1 σημαίνει εργασία κοντά σε ποιον κίνδυνο της ταράτσας; Δείτε το πρωτόκολλο ασφαλείας στις πληροφορίες της ομάδας."}},
-                    {"accept":{"en":["8","20:00","tonight","8:00","eight","evening"],"el":["8","20:00","αποψε"]},"hint":{"en":"When is the 63A breaker expected on site?","el":"Πότε αναμένεται ο διακόπτης 63A στο εργοτάξιο;"}},
-                    {"accept":{"en":["electrical","install","connect","mcb","check","wire","fit","fitted","electrics","put the breaker","put it in","mount","replace the breaker","power"],"el":["ηλεκτρ","εγκαταστ","συνδεσ","ελεγ","καλωδ","τοποθετ"]},"hint":{"en":"What work is ODU-2 waiting on before it can be tested?","el":"Ποια εργασία περιμένει η ODU-2 πριν μπορέσει να δοκιμαστεί;"}},
-                    {"accept":{"en":["comm","communication","control wiring","signal"],"el":["επικοινων"]},"hint":{"en":"The form shows which ODU-2 wiring is in progress.","el":"Το έντυπο δείχνει ποια καλωδίωση προχωρά στην ODU-2."}},
+                    {"accept":{"en":["harness","edge","fall","safety"],"el":["ιμαντ","ζωνη","ακρη","πτωσ","ασφαλει","σημεία αγκύρωσης"],"also":["rail","guardrail","height","barrier"]},"hint":{"en":"Working near ODU-1 means working near which rooftop hazard? Check the safety protocol in your team's information.","el":"Η εργασία κοντά στην ODU-1 σημαίνει εργασία κοντά σε ποιον κίνδυνο της ταράτσας; Δείτε το πρωτόκολλο ασφαλείας στις πληροφορίες της ομάδας."}},
+                    {"accept":{"en":["8","20:00","tonight","8:00"],"el":["8","20:00","αποψε"],"also":["this evening","in the evening"]},"hint":{"en":"When is the 63A breaker expected on site?","el":"Πότε αναμένεται ο διακόπτης 63A στο εργοτάξιο;"}},
+                    {"accept":{"en":["electrical","install","connect","mcb","check","wire","fit","fitted","electrics"],"el":["ηλεκτρ","εγκαταστ","συνδεσ","ελεγ","καλωδ","τοποθετ"],"also":["put the breaker","put it in","replace the breaker","mount the breaker","mount it","power up","power on","turn on the power","switch on the power"]},"hint":{"en":"What work is ODU-2 waiting on before it can be tested?","el":"Ποια εργασία περιμένει η ODU-2 πριν μπορέσει να δοκιμαστεί;"}},
+                    {"accept":{"en":["comm","communication"],"el":["επικοινων"],"also":["control wiring","signal"]},"hint":{"en":"The form shows which ODU-2 wiring is in progress.","el":"Το έντυπο δείχνει ποια καλωδίωση προχωρά στην ODU-2."}},
                     {"accept":{"en":["piping","pipe","lines 3","line 3","lines","2/4"],"el":["σωλην","γραμμ","2/4"]},"hint":{"en":"ODU-3 is 2/4 done on which task?","el":"Η ODU-3 είναι στα 2/4 σε ποια εργασία;"}},
-                    {"accept":{"en":["wiring","comm","communication","cable"],"el":["καλωδι","επικοινων"]},"hint":{"en":"Which ODU-3 task has not started at all?","el":"Ποια εργασία της ODU-3 δεν έχει ξεκινήσει καθόλου;"}},
-                    {"accept":{"en":["bend","kink","line 3","radius","spring bender","tight"],"el":["καμπ","καμψ","τσακισ","γραμμη 3","ακτινα","κουρμπαδορ"]},"hint":{"en":"Line 3 of ODU-3 carries a specific hazard — check the warning hotspot.","el":"Η γραμμή 3 της ODU-3 έχει έναν συγκεκριμένο κίνδυνο — δείτε το σημείο προειδοποίησης."}},
-                    {"accept":{"en":["75","cylinder","3/4","three quarters"],"el":["75","φιαλ"]},"hint":{"en":"How much nitrogen remains? Check the materials hotspot and the inventory notes.","el":"Πόσο άζωτο απομένει; Δείτε το σημείο υλικών και τις σημειώσεις αποθέματος."}},
+                    {"accept":{"en":["wiring","comm","communication"],"el":["καλωδι","επικοινων"],"also":["cable"]},"hint":{"en":"Which ODU-3 task has not started at all?","el":"Ποια εργασία της ODU-3 δεν έχει ξεκινήσει καθόλου;"}},
+                    {"accept":{"en":["bend","kink","line 3","radius","spring bender"],"el":["καμπ","καμψ","τσακισ","γραμμη 3","ακτινα","κουρμπαδορ"],"also":["too tight"]},"hint":{"en":"Line 3 of ODU-3 carries a specific hazard — check the warning hotspot.","el":"Η γραμμή 3 της ODU-3 έχει έναν συγκεκριμένο κίνδυνο — δείτε το σημείο προειδοποίησης."}},
+                    {"accept":{"en":["75","cylinder"],"el":["75","φιαλ"],"also":["3/4","three quarters"]},"hint":{"en":"How much nitrogen remains? Check the materials hotspot and the inventory notes.","el":"Πόσο άζωτο απομένει; Δείτε το σημείο υλικών και τις σημειώσεις αποθέματος."}},
                     null,
                     {"num":{"value":18,"tol":0},"unit":"m","hint":{"en":"The inventory lists the remaining metres of 3/8-inch copper pipe.","el":"Το απόθεμα αναφέρει τα μέτρα σωλήνα χαλκού 3/8\" που απομένουν."}},
                     {"num":{"value":2,"tol":0},"unit":"rolls","hint":{"en":"The inventory lists how many rolls of insulation remain.","el":"Το απόθεμα αναφέρει πόσα ρολά μόνωσης απομένουν."}},
-                    {"accept":{"en":["6","4","nuts","coupling","unions","3/8"],"el":["6","4","παξιμαδ","ρακορ","συνδεσμ"]},"hint":{"en":"The inventory counts the flare nuts and couplings on site.","el":"Το απόθεμα μετρά τα παξιμάδια ρακόρ και τους συνδέσμους στο εργοτάξιο."}},
-                    {"accept":{"en":["5/8","7","copper","suction","3/8","unions","fittings"],"el":["5/8","7","χαλκ","αναρροφησ"]},"hint":{"en":"One pipe size is short for ODU-3 — which, and how much more is needed?","el":"Ένα μέγεθος σωλήνα δεν επαρκεί για την ODU-3 — ποιο, και πόσο ακόμη χρειάζεται;"}},
+                    {"accept":{"en":["6","4","nuts","coupling","unions"],"el":["6","4","παξιμαδ","ρακορ","συνδεσμ"],"also":["3/8"]},"hint":{"en":"The inventory counts the flare nuts and couplings on site.","el":"Το απόθεμα μετρά τα παξιμάδια ρακόρ και τους συνδέσμους στο εργοτάξιο."}},
+                    {"accept":{"en":["5/8","7","copper","suction"],"el":["5/8","7","χαλκ","αναρροφησ","ρακορ"],"also":["unions"]},"hint":{"en":"One pipe size is short for ODU-3 — which, and how much more is needed?","el":"Ένα μέγεθος σωλήνα δεν επαρκεί για την ODU-3 — ποιο, και πόσο ακόμη χρειάζεται;"}},
                     null,
                     null,
                     null
@@ -7101,30 +7101,30 @@ const SCENARIOS_DATA = {
                   "template": "INDOOR UNIT INSTALLATION STATUS\n═══════════════════════════════════════\n\nTechnician: Katerina Maniatis\nDate: _______________\nHandover To: Eleni Theodorou\n\n═══════════════════════════════════════\nFLOOR 1 (Rooms 101-108)\n═══════════════════════════════════════\n\n| Room | Mounted | Piped | Wired | Tested | Notes |\n|------|---------|-------|-------|--------|-------|\n| 101  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 102  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 103  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 104  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 105  | [X]     | [X]   | [X]   | [X]    | ⚠️ ___ |\n| 106  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 107  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 108  | [ ]     | [ ]   | [ ]   | [ ]    | ⛔ ___ |\n\nFloor 1 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOOR 2 (Rooms 201-208)\n═══════════════════════════════════════\n\n| Room | Status      | Notes                      |\n|------|-------------|----------------------------|\n| 201  | COMPLETE    |                            |\n| 202  | COMPLETE    |                            |\n| 203  | COMPLETE    |                            |\n| 204  | COMPLETE    |                            |\n| 205  | COMPLETE    |                            |\n| 206  | COMPLETE    |                            |\n| 207  | PARTIAL     | _______________            |\n| 208  | NO ACCESS   | _______________            |\n\nFloor 2 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOORS 3-4 STATUS\n═══════════════════════════════════════\n\nFloor 3: Rooms 301-303 COMPLETE, 304-308 _______________\nFloor 4: All rooms _______________, keys at _______________\n\n═══════════════════════════════════════\nPROBLEM ROOMS - DETAILED\n═══════════════════════════════════════\n\nRoom 105 Issue:\n• Problem: _______________\n• Temporary Fix: _______________\n• Permanent Fix Needed: _______________\n• Action for Night Shift: _______________\n\nRoom 207 Issue:\n• Problem: _______________\n• Parts Needed: _______________\n• When Available: _______________\n\nRoom 108 Issue:\n• Problem: _______________\n• Resolution: _______________\n• When Accessible: _______________\n\n═══════════════════════════════════════\nTOOL LOCATIONS\n═══════════════════════════════════════\n\nFloor 3 corridor: _______________\nFloor 4 storage: _______________\n\n═══════════════════════════════════════\nRECOMMENDED WORK ORDER FOR NIGHT SHIFT\n═══════════════════════════════════════\n\n1. _______________\n2. _______________\n3. _______________",
                   "answers": [
                     null,
-                    {"accept":{"en":["drain","condensate","drip tray","tray","standing water","stagnating","water","condensation","slope","leaking","a leak"],"el":["αποστραγγισ","συμπυκνωμ","δισκ","λεκαν","αποχετ","αποχ.","λιμνάζον νερό","λιμνάζει"]},"hint":{"en":"The Floor 1 status panel flags Room 105 with a specific issue.","el":"Ο πίνακας κατάστασης 1ου ορόφου επισημαίνει το Δωμάτιο 105 με συγκεκριμένο πρόβλημα."}},
-                    {"accept":{"en":["blocked","furniture","no access","access","inaccessible","cannot enter","can not enter"],"el":["μπλοκαρισμ","επιπλα","χωρις προσβαση","προσβασ"]},"hint":{"en":"Why can nobody work in Room 108 right now?","el":"Γιατί δεν μπορεί κανείς να εργαστεί στο Δωμάτιο 108 αυτή τη στιγμή;"}},
+                    {"accept":{"en":["drain","condensate","drip tray","tray","standing water","stagnating"],"el":["αποστραγγισ","συμπυκνωμ","δισκ","λεκαν","αποχετ","αποχ.","λιμνάζον νερό","λιμνάζει"],"also":["water","condensation","slope","leaking","a leak"]},"hint":{"en":"The Floor 1 status panel flags Room 105 with a specific issue.","el":"Ο πίνακας κατάστασης 1ου ορόφου επισημαίνει το Δωμάτιο 105 με συγκεκριμένο πρόβλημα."}},
+                    {"accept":{"en":["blocked","furniture","no access","access"],"el":["μπλοκαρισμ","επιπλα","χωρις προσβαση","προσβασ"],"also":["inaccessible","cannot enter","can not enter"]},"hint":{"en":"Why can nobody work in Room 108 right now?","el":"Γιατί δεν μπορεί κανείς να εργαστεί στο Δωμάτιο 108 αυτή τη στιγμή;"}},
                     {"num":{"value":6,"tol":0},"unit":"/8","hint":{"en":"Count the completed rooms on the Floor 1 status panel.","el":"Μετρήστε τα ολοκληρωμένα δωμάτια στον πίνακα κατάστασης του 1ου ορόφου."}},
-                    {"accept":{"en":["fitting","flare","mounted only","parts","1/4","only mounted","not piped","not connected","is missing a","are missing","missing part","missing connect","missing piping","missing pipe","missing union"],"el":["ρακορ","εξαρτημ","μονο τοποθετ","ανταλλακτικ","1/4"]},"hint":{"en":"Room 207 is PARTIAL for a specific reason — check the parts hotspot.","el":"Το Δωμάτιο 207 είναι ΜΕΡΙΚΩΣ ολοκληρωμένο για συγκεκριμένο λόγο — δείτε το σημείο εξαρτημάτων."}},
-                    {"accept":{"en":["guest","vip","occupied","11","11:00","client","customer"],"el":["επισκεπτ","πελατ","vip","κατειλημμ","11"]},"hint":{"en":"Who is in Room 208, and until when? Ask the teammate with the access schedule.","el":"Ποιος βρίσκεται στο Δωμάτιο 208 και μέχρι πότε; Ρωτήστε το μέλος με το πρόγραμμα πρόσβασης."}},
+                    {"accept":{"en":["fitting","flare","mounted only","parts","1/4"],"el":["ρακορ","εξαρτημ","μονο τοποθετ","ανταλλακτικ","1/4"],"also":["only mounted","not piped","not connected","is missing a","are missing","missing part","missing connect","missing piping","missing pipe","missing union"]},"hint":{"en":"Room 207 is PARTIAL for a specific reason — check the parts hotspot.","el":"Το Δωμάτιο 207 είναι ΜΕΡΙΚΩΣ ολοκληρωμένο για συγκεκριμένο λόγο — δείτε το σημείο εξαρτημάτων."}},
+                    {"accept":{"en":["guest","vip","occupied","11","11:00"],"el":["επισκεπτ","πελατ","vip","κατειλημμ","11"],"also":["client","customer"]},"hint":{"en":"Who is in Room 208, and until when? Ask the teammate with the access schedule.","el":"Ποιος βρίσκεται στο Δωμάτιο 208 και μέχρι πότε; Ρωτήστε το μέλος με το πρόγραμμα πρόσβασης."}},
                     {"num":{"value":6,"tol":0},"unit":"/8","hint":{"en":"Count the completed rooms on the Floor 2 status panel.","el":"Μετρήστε τα ολοκληρωμένα δωμάτια στον πίνακα κατάστασης του 2ου ορόφου."}},
-                    {"accept":{"en":["not started","pending","remaining","available","incomplete","not done","to do","open","released","accessible","not finished","not complete","not ready","ready to start","ready for work","waiting","can be done","not yet started","not yet done","not yet complete","not yet finished","not yet ready","not yet begun"],"el":["δεν ξεκινησ","εκκρεμ","διαθεσιμ","υπολοιπ","ανολοκληρωτ","ανοιχτ","ελευθερω","προσβάσιμα"]},"hint":{"en":"What state are rooms 304-308 in, according to the floors panel?","el":"Σε τι κατάσταση είναι τα δωμάτια 304-308 σύμφωνα με τον πίνακα ορόφων;"}},
-                    {"accept":{"en":["not started","0","available","pending","not done","open","released","accessible","not finished","not complete","not ready","ready to start","ready for work","incomplete","not yet started","not yet done","not yet complete","not yet finished","not yet ready","not yet begun"],"el":["δεν ξεκινησ","0","διαθεσιμ","εκκρεμ","ανοιχτοί","ελευθερωθεί","προσβάσιμα"]},"hint":{"en":"How much of Floor 4 has been done?","el":"Πόσο από τον 4ο όροφο έχει ολοκληρωθεί;"}},
+                    {"accept":{"en":["not started","pending","remaining","available","incomplete","not done","to do","open","released","accessible"],"el":["δεν ξεκινησ","εκκρεμ","διαθεσιμ","υπολοιπ","ανολοκληρωτ","ανοιχτ","ελευθερω","προσβάσιμα"],"also":["not finished","not complete","not ready","ready to start","ready for work","can be done","not yet started","not yet done","not yet complete","not yet finished","not yet ready","not yet begun"]},"hint":{"en":"What state are rooms 304-308 in, according to the floors panel?","el":"Σε τι κατάσταση είναι τα δωμάτια 304-308 σύμφωνα με τον πίνακα ορόφων;"}},
+                    {"accept":{"en":["not started","0","available","pending","not done","open","released","accessible"],"el":["δεν ξεκινησ","0","διαθεσιμ","εκκρεμ","ανοιχτοί","ελευθερωθεί","προσβάσιμα"],"also":["not finished","not complete","not ready","ready to start","ready for work","incomplete","not yet started","not yet done","not yet complete","not yet finished","not yet ready","not yet begun"]},"hint":{"en":"How much of Floor 4 has been done?","el":"Πόσο από τον 4ο όροφο έχει ολοκληρωθεί;"}},
                     {"accept":{"en":["reception","front desk"],"el":["ρεσεψιον","υποδοχ"]},"hint":{"en":"Who holds the master keycards, and where must they be collected?","el":"Ποιος κρατά τις κύριες κάρτες-κλειδιά και από πού πρέπει να παραληφθούν;"}},
-                    {"accept":{"en":["drain","slope","uphill","condensate","beam","water"],"el":["αποστραγγισ","κλισ","ανηφορ","συμπυκνωμ","δοκος"]},"hint":{"en":"What exactly is wrong with Room 105's drain pipe?","el":"Τι ακριβώς πάει στραβά με τον σωλήνα αποστράγγισης του Δωματίου 105;"}},
-                    {"accept":{"en":["tray","drip","bucket"],"el":["δισκ","λεκαν"]},"hint":{"en":"What temporary measure did Katerina install under the unit?","el":"Ποιο προσωρινό μέτρο τοποθέτησε η Κατερίνα κάτω από τη μονάδα;"}},
-                    {"accept":{"en":["drill","reroute","re-route","new drain","core","slope","route","change the drain","move the drain","fix the drain","correct the drain"],"el":["διατρησ","τρυπ","νεα διαδρομ","επαναδρομολογ","αλλάξει διαδρομή αποστράγγισης"]},"hint":{"en":"What does the permanent fix for the drain require?","el":"Τι απαιτεί η μόνιμη επισκευή της αποστράγγισης;"}},
-                    {"accept":{"en":["empty","turn off","switch off","re-route","not turn","not use","keep it off","turn it off","switch it off","clean the tray","fix the drain","check the tray","check the water","check the drain","check the drip tray","check the level","check room 105","check 105"],"el":["αδειασ","απενεργοποι","κλεισ","σβησ","αλλάξει διαδρομή αποστράγγισης"]},"hint":{"en":"What must the night shift do so the Room 105 tray does not overflow?","el":"Τι πρέπει να κάνει η νυχτερινή βάρδια ώστε ο δίσκος του 105 να μην ξεχειλίσει;"}},
-                    {"accept":{"en":["fitting","flare","1/4","piping","parts","not piped","not connected","no pipe","is missing a","are missing","missing part","missing connect","missing union"],"el":["ρακορ","εξαρτημ","1/4","σωληνωσ"]},"hint":{"en":"What is Room 207 waiting for before piping can finish?","el":"Τι περιμένει το Δωμάτιο 207 για να ολοκληρωθούν οι σωληνώσεις;"}},
+                    {"accept":{"en":["drain","slope","uphill","condensate","beam"],"el":["αποστραγγισ","κλισ","ανηφορ","συμπυκνωμ","δοκος"],"also":["water"]},"hint":{"en":"What exactly is wrong with Room 105's drain pipe?","el":"Τι ακριβώς πάει στραβά με τον σωλήνα αποστράγγισης του Δωματίου 105;"}},
+                    {"accept":{"en":["tray","drip"],"el":["δισκ","λεκαν"],"also":["bucket"]},"hint":{"en":"What temporary measure did Katerina install under the unit?","el":"Ποιο προσωρινό μέτρο τοποθέτησε η Κατερίνα κάτω από τη μονάδα;"}},
+                    {"accept":{"en":["drill","reroute","re-route","new drain","core"],"el":["διατρησ","τρυπ","νεα διαδρομ","επαναδρομολογ","αλλάξει διαδρομή αποστράγγισης"],"also":["slope","route","change the drain","move the drain","correct the drain"]},"hint":{"en":"What does the permanent fix for the drain require?","el":"Τι απαιτεί η μόνιμη επισκευή της αποστράγγισης;"}},
+                    {"accept":{"en":["empty","turn off","switch off","re-route"],"el":["αδειασ","απενεργοποι","κλεισ","σβησ","αλλάξει διαδρομή αποστράγγισης"],"also":["not turn","not use","keep it off","turn it off","switch it off","clean the tray","check the tray","check the water","check the drain","check the drip tray","check the level"]},"hint":{"en":"What must the night shift do so the Room 105 tray does not overflow?","el":"Τι πρέπει να κάνει η νυχτερινή βάρδια ώστε ο δίσκος του 105 να μην ξεχειλίσει;"}},
+                    {"accept":{"en":["fitting","flare","1/4","piping"],"el":["ρακορ","εξαρτημ","1/4","σωληνωσ"],"also":["parts","not piped","not connected","no pipe","is missing a","are missing","missing part","missing connect","missing union"]},"hint":{"en":"What is Room 207 waiting for before piping can finish?","el":"Τι περιμένει το Δωμάτιο 207 για να ολοκληρωθούν οι σωληνώσεις;"}},
                     {"accept":{"en":["1/4","flare","fitting"],"el":["1/4","ρακορ","εξαρτημ"]},"hint":{"en":"Which exact parts are at zero stock for Room 207?","el":"Ποια ακριβώς εξαρτήματα έχουν μηδενικό απόθεμα για το Δωμάτιο 207;"}},
-                    {"accept":{"en":["7","morning","warehouse","7:00","seven","tomorrow"],"el":["7","πρωι","αποθηκ"]},"hint":{"en":"When does the warehouse with the missing fittings open?","el":"Πότε ανοίγει η αποθήκη με τα εξαρτήματα που λείπουν;"}},
-                    {"accept":{"en":["furniture","blocked","access","inaccessible","cannot enter","can not enter"],"el":["επιπλα","μπλοκαρ","προσβασ"]},"hint":{"en":"What physically prevents work in Room 108?","el":"Τι εμποδίζει φυσικά την εργασία στο Δωμάτιο 108;"}},
+                    {"accept":{"en":["7","morning","warehouse","7:00"],"el":["7","πρωι","αποθηκ"]},"hint":{"en":"When does the warehouse with the missing fittings open?","el":"Πότε ανοίγει η αποθήκη με τα εξαρτήματα που λείπουν;"}},
+                    {"accept":{"en":["furniture","blocked","access"],"el":["επιπλα","μπλοκαρ","προσβασ"],"also":["inaccessible","cannot enter","can not enter"]},"hint":{"en":"What physically prevents work in Room 108?","el":"Τι εμποδίζει φυσικά την εργασία στο Δωμάτιο 108;"}},
                     null,
                     null,
                     {"accept":{"en":["pipe bender","bender","flaring","vacuum pump","tool"],"el":["κουρμπαδορ","εργαλει","αντλια κενου","εκχειλωσ"]},"hint":{"en":"Which tools are stored in the Floor 3 corridor?","el":"Ποια εργαλεία είναι αποθηκευμένα στον διάδρομο του 3ου ορόφου;"}},
                     {"accept":{"en":["brazing","torch","bracket","fitting","400"],"el":["συγκολλησ","φλογιστρ","βασ","εξαρτημ","400"]},"hint":{"en":"What equipment is kept in the Floor 4 storage room?","el":"Ποιος εξοπλισμός φυλάσσεται στην αποθήκη του 4ου ορόφου;"}},
-                    {"accept":{"en":["floor 3","3rd floor","304-308","304","305","306","307","308","third floor","floor three","level 3"],"el":["οροφο 3","3ο οροφο","3ου οροφου","τριτο","3ος οροφος"]},"hint":{"en":"The hotel manager named a priority area for the night shift — which floor comes first?","el":"Ο διευθυντής του ξενοδοχείου όρισε προτεραιότητα για τη νυχτερινή βάρδια — ποιος όροφος προηγείται;"}},
-                    {"accept":{"en":["208","floor 4","4th floor","401-408","401","fourth floor","floor four","level 4"],"el":["208","οροφο 4","4ο οροφο","τεταρτ","4ος όροφος"]},"hint":{"en":"What comes next in the recommended order, once Floor 3 is under way?","el":"Τι ακολουθεί στη συνιστώμενη σειρά, μόλις προχωρήσει ο 3ος όροφος;"}},
-                    {"accept":{"en":["floor 4","4th floor","208","401-408","401","fourth floor","floor four","level 4","207"],"el":["οροφο 4","4ο οροφο","τεταρτ","208","4ος όροφος"]},"hint":{"en":"And which area closes out the recommended work order?","el":"Και ποια περιοχή κλείνει τη συνιστώμενη σειρά εργασιών;"}}
+                    {"accept":{"en":["floor 3","3rd floor","304-308","304","305","306","307","308","third floor"],"el":["οροφο 3","3ο οροφο","3ου οροφου","τριτο","3ος οροφος"],"also":["floor three","level 3"]},"hint":{"en":"The hotel manager named a priority area for the night shift — which floor comes first?","el":"Ο διευθυντής του ξενοδοχείου όρισε προτεραιότητα για τη νυχτερινή βάρδια — ποιος όροφος προηγείται;"}},
+                    {"accept":{"en":["208","floor 4","4th floor","401-408","401"],"el":["208","οροφο 4","4ο οροφο","τεταρτ","4ος όροφος"],"also":["fourth floor","floor four","level 4"]},"hint":{"en":"What comes next in the recommended order, once Floor 3 is under way?","el":"Τι ακολουθεί στη συνιστώμενη σειρά, μόλις προχωρήσει ο 3ος όροφος;"}},
+                    {"accept":{"en":["floor 4","4th floor","208","401-408","401"],"el":["οροφο 4","4ο οροφο","τεταρτ","208","4ος όροφος"],"also":["fourth floor","floor four","level 4"]},"hint":{"en":"And which area closes out the recommended work order?","el":"Και ποια περιοχή κλείνει τη συνιστώμενη σειρά εργασιών;"}}
                   ],
                   "hints": [
                     {"en": "Use checkboxes and tables for quick scanning", "el": "Χρησιμοποιήστε κουτάκια επιλογής και πίνακες για γρήγορη ανάγνωση"},
@@ -10866,15 +10866,13 @@ const SCENARIOS_DATA = {
                       "accept": {
                         "en": [
                           "J4",
-                          "tee",
-                          "joint 4",
-                          "j 4",
-                          "j-4"
+                          "tee"
                         ],
                         "el": [
                           "J4",
                           "ταφ"
-                        ]
+                        ],
+                        "also":["joint 4","j 4","j-4"]
                       },
                       "hint": {
                         "en": "Which joint near the cold-room wall showed the leak?",
@@ -10907,7 +10905,6 @@ const SCENARIOS_DATA = {
                     {
                       "accept": {
                         "en": [
-                          "oxidised",
                           "oxid",
                           "scale",
                           "black",
@@ -10916,14 +10913,7 @@ const SCENARIOS_DATA = {
                           "dark",
                           "flaking",
                           "without nitrogen",
-                          "without a nitrogen purge",
-                          "burnt",
-                          "burned",
-                          "dirty",
-                          "no nitrogen",
-                          "not purged",
-                          "discolouration",
-                          "discoloration"
+                          "without a nitrogen purge"
                         ],
                         "el": [
                           "οξειδ",
@@ -10933,7 +10923,8 @@ const SCENARIOS_DATA = {
                           "ξεφλουδίζει",
                           "χωρίς άζωτο",
                           "χωρίς ροή αζώτου"
-                        ]
+                        ],
+                        "also":["oxidised","burnt","burned","dirty","no nitrogen","not purged","discolouration","discoloration"]
                       },
                       "hint": {
                         "en": "Look again at the colour of joint J7 compared with the joints beside it.",
@@ -10951,16 +10942,7 @@ const SCENARIOS_DATA = {
                           "two clips",
                           "no pipe clips",
                           "no support",
-                          "sagging",
-                          "sags",
-                          "not supported",
-                          "without clips",
-                          "without supports",
-                          "not enough clips",
-                          "hanging",
-                          "hangs",
-                          "loose",
-                          "not installed"
+                          "sagging"
                         ],
                         "el": [
                           "λειπ",
@@ -10970,7 +10952,8 @@ const SCENARIOS_DATA = {
                           "δεν τοποθετ",
                           "κρεμ",
                           "δεν έχουν στήριξη"
-                        ]
+                        ],
+                        "also":["sags","not supported","without clips","without supports","not enough clips","hanging","hangs","not installed"]
                       },
                       "hint": {
                         "en": "Look at the long span between two clips: is the run supported every 1.5 m, as on drawing M-03?",
@@ -10983,13 +10966,7 @@ const SCENARIOS_DATA = {
                           "open",
                           "unsealed",
                           "not sealed",
-                          "gap",
-                          "not closed",
-                          "no seal",
-                          "without seal",
-                          "needs seal",
-                          "must be sealed",
-                          "hole"
+                          "gap"
                         ],
                         "el": [
                           "ανοιχτ",
@@ -10998,7 +10975,8 @@ const SCENARIOS_DATA = {
                           "κενο",
                           "δεν ειναι σφραγ",
                           "δεν σφραγ"
-                        ]
+                        ],
+                        "also":["not closed","no seal","without seal","needs seal","must be sealed","hole"]
                       },
                       "hint": {
                         "en": "Look at the space around the pipes where they enter the cold room.",
@@ -11602,10 +11580,7 @@ const SCENARIOS_DATA = {
                           "base down",
                           "valve up",
                           "valve on top",
-                          "top pointing up",
-                          "straight up",
-                          "right way up",
-                          "valve at the top"
+                          "top pointing up"
                         ],
                         "el": [
                           "ορθι",
@@ -11614,7 +11589,8 @@ const SCENARIOS_DATA = {
                           "βάση κάτω",
                           "βάνα πάνω",
                           "με την κορυφή προς τα πάνω"
-                        ]
+                        ],
+                        "also":["straight up","right way up","valve at the top"]
                       },
                       "hint": {
                         "en": "How does the single-valve cylinder stand on the scale?",
@@ -11633,16 +11609,7 @@ const SCENARIOS_DATA = {
                           "without mounts",
                           "on concrete",
                           "no rubber pads",
-                          "no pads",
-                          "no rubber",
-                          "not on rubber",
-                          "without rubber",
-                          "without anti-vibration",
-                          "no antivibration",
-                          "without vibration",
-                          "without pads",
-                          "mounts missing",
-                          "missing mounts"
+                          "no pads"
                         ],
                         "el": [
                           "ακαμπτ",
@@ -11653,7 +11620,8 @@ const SCENARIOS_DATA = {
                           "στο τσιμεντο",
                           "χωρίς λαστιχένια πέλματα",
                           "δεν έχει πέλματα"
-                        ]
+                        ],
+                        "also":["no rubber","not on rubber","without rubber","without anti-vibration","no antivibration","without pads","mounts missing","missing mounts","without vibration mounts","without vibration pads"]
                       },
                       "hint": {
                         "en": "Look at the feet of the unit on the plinth: is there anything between steel and concrete?",
@@ -11671,23 +11639,7 @@ const SCENARIOS_DATA = {
                           "leak-free",
                           "leak free",
                           "tight",
-                          "fixed",
-                          "fix",
-                          "repair",
-                          "no leak",
-                          "less than 500",
-                          "vacuum is good",
-                          "passes",
-                          "remade",
-                          "made again",
-                          "is sealed",
-                          "are sealed",
-                          "be sealed",
-                          "been sealed",
-                          "fully sealed",
-                          "is stable",
-                          "stays stable",
-                          "be stable"
+                          "fixed"
                         ],
                         "el": [
                           "κρατ",
@@ -11695,7 +11647,8 @@ const SCENARIOS_DATA = {
                           "επισκευ",
                           "στεγαν",
                           "διορθ"
-                        ]
+                        ],
+                        "also":["fix","repair","no leak","less than 500","vacuum is good","passes","remade","made again","is sealed","are sealed","be sealed","been sealed","fully sealed","is stable","stays stable","be stable"]
                       },
                       "hint": {
                         "en": "What must the vacuum do before any refrigerant goes in?",
@@ -12667,12 +12620,12 @@ const SCENARIOS_DATA = {
                       "accept": {
                         "en": [
                   "team",
-                  "next certified",
-                  "us"
+                  "next certified"
                 ],
                         "el": [
                   "ομαδ"
-                ]
+                ],
+                        "also":["us"]
                       },
                       "hint": {
                         "en": "Read the engraving in the empty frame again (the Narrator saw it).",
@@ -13120,15 +13073,15 @@ const SCENARIOS_DATA = {
                       "accept": {
                         "en": [
                           "ma-45",
-                          "ma45",
-                          "ma 45"
+                          "ma45"
                         ],
                         "el": [
                   "ma-45",
                   "ma45",
                   "μα-45",
                   "μα45"
-                ]
+                ],
+                        "also":["ma 45"]
                       },
                       "hint": {
                         "en": "The route code is in the Navigator's record — copy it exactly.",
@@ -13987,18 +13940,18 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["harrington"],"el":["harrington","χαρινγκτον"]},"hint":{"en":"The reservation summary shows the guest's name.","el":"Η σύνοψη κράτησης δείχνει το όνομα του πελάτη."}},
                     {"accept":{"en":["23:15","23.15","11:15"],"el":["23:15","23.15","11:15"]},"hint":{"en":"The arrivals log shows the expected arrival time.","el":"Το βιβλίο αφίξεων δείχνει την αναμενόμενη ώρα άφιξης."}},
                     {"num":{"value":5,"tol":0},"unit":"nights","hint":{"en":"The booking confirmation states the length of the stay.","el":"Η επιβεβαίωση κράτησης αναφέρει τη διάρκεια της διαμονής."}},
-                    {"accept":{"en":["dietary","allerg","diet","shellfish","shell fish","seafood"],"el":["διατροφ","αλλεργ","οστρακοειδ"]},"hint":{"en":"One special note in the booking concerns food — re-read the special requests.","el":"Μία ειδική σημείωση στην κράτηση αφορά το φαγητό — ξαναδιαβάστε τα ειδικά αιτήματα."}},
-                    {"accept":{"en":["kitchen","restaurant","food service","breakfast","room service","chef","food & beverage","food and beverage","f&b","cook","waiters"],"el":["κουζιν","εστιατορι","πρωιν","σεφ","σερβις δωματιου","υπηρεσία δωματίων"]},"hint":{"en":"Which department must know about the dietary note, and before which meal?","el":"Ποιο τμήμα πρέπει να ενημερωθεί για τη διατροφική σημείωση, και πριν από ποιο γεύμα;"}},
-                    {"accept":{"en":["sea view","sea-view","king","upper floor","upper","seaview","view of the sea","view to the sea","sea-facing","high floor","big bed","large bed"],"el":["θεα","θαλασσα","king","πανω οροφο","ψηλο οροφο"]},"hint":{"en":"The booking lists the room features the guest requires — view, floor, bed.","el":"Η κράτηση αναφέρει τα χαρακτηριστικά δωματίου που απαιτεί ο πελάτης — θέα, όροφος, κρεβάτι."}},
+                    {"accept":{"en":["dietary","allerg","diet","shellfish"],"el":["διατροφ","αλλεργ","οστρακοειδ"],"also":["shell fish","seafood"]},"hint":{"en":"One special note in the booking concerns food — re-read the special requests.","el":"Μία ειδική σημείωση στην κράτηση αφορά το φαγητό — ξαναδιαβάστε τα ειδικά αιτήματα."}},
+                    {"accept":{"en":["kitchen","restaurant","food service","breakfast","room service","chef"],"el":["κουζιν","εστιατορι","πρωιν","σεφ","σερβις δωματιου","υπηρεσία δωματίων"],"also":["food & beverage","food and beverage","f&b","cook","waiters"]},"hint":{"en":"Which department must know about the dietary note, and before which meal?","el":"Ποιο τμήμα πρέπει να ενημερωθεί για τη διατροφική σημείωση, και πριν από ποιο γεύμα;"}},
+                    {"accept":{"en":["sea view","sea-view","king","upper floor","upper"],"el":["θεα","θαλασσα","king","πανω οροφο","ψηλο οροφο"],"also":["seaview","view of the sea","view to the sea","sea-facing","high floor","big bed","large bed"]},"hint":{"en":"The booking lists the room features the guest requires — view, floor, bed.","el":"Η κράτηση αναφέρει τα χαρακτηριστικά δωματίου που απαιτεί ο πελάτης — θέα, όροφος, κρεβάτι."}},
                     {"accept":{"en":["507"],"el":["507"]},"hint":{"en":"Which room satisfies every requirement on the chart?","el":"Ποιο δωμάτιο ικανοποιεί κάθε απαίτηση στον πίνακα;"}},
-                    {"accept":{"en":["sea view","sea-view","king","5th","fifth","full sea","seaview","view of the sea","view to the sea","upper floor","high floor","big bed","large bed"],"el":["θεα","θαλασσα","king","5ο","πεμπτο"]},"hint":{"en":"Match the room's features against the guest's three requests.","el":"Αντιστοιχίστε τα χαρακτηριστικά του δωματίου με τα τρία αιτήματα του πελάτη."}},
-                    {"accept":{"en":["not assigned","no room","unassigned","no sea-view room","conflict","???","unallocated","not allocated","tour group","held for","override","blocked","group","reserved","not available","unavailable","no assignment","manager approval","manager's approval","blank"],"el":["δεν εχει ανατεθει","χωρις δωματιο","καμια αναθεση","συγκρουσ","δεν δειχνει","???","αδιαθετ","γκρουπ","κρατημεν","εγκριση διευθυντ"]},"hint":{"en":"What does the PMS show about the room allocation for this VIP booking?","el":"Τι δείχνει το PMS για την ανάθεση δωματίου αυτής της κράτησης VIP;"}},
+                    {"accept":{"en":["sea view","sea-view","king","5th","fifth","full sea"],"el":["θεα","θαλασσα","king","5ο","πεμπτο"],"also":["seaview","view of the sea","view to the sea","upper floor","high floor","big bed","large bed"]},"hint":{"en":"Match the room's features against the guest's three requests.","el":"Αντιστοιχίστε τα χαρακτηριστικά του δωματίου με τα τρία αιτήματα του πελάτη."}},
+                    {"accept":{"en":["not assigned","no room","unassigned","no sea-view room","conflict","???","unallocated","not allocated","tour group","held for","override","blocked"],"el":["δεν εχει ανατεθει","χωρις δωματιο","καμια αναθεση","συγκρουσ","δεν δειχνει","???","αδιαθετ","γκρουπ","κρατημεν","εγκριση διευθυντ"],"also":["group","reserved","not available","unavailable","no assignment","manager approval","manager's approval","blank"]},"hint":{"en":"What does the PMS show about the room allocation for this VIP booking?","el":"Τι δείχνει το PMS για την ανάθεση δωματίου αυτής της κράτησης VIP;"}},
                     null,
                     null,
-                    {"accept":{"en":["reception","24-hour","24 hour","24","501","extension","night manager","front desk"],"el":["ρεσεψιον","24","501","εσωτερικ","υπευθυνο νυχτ","υπευθυνου νυχτ","υπεύθυνος νύχτας"]},"hint":{"en":"Whom can the guest call during the night, and on which number? Ask the Narrator.","el":"Ποιον μπορεί να καλέσει ο πελάτης τη νύχτα και σε ποιον αριθμό; Ρωτήστε τον Αφηγητή."}},
-                    {"accept":{"en":["late","23:15","tired","night","concierge","nobody at","nobody to","nobody will","nobody is at","nobody else","nobody can"],"el":["αργα","23:15","κουρασμ","νυχτα","καθυστερημεν","κονσιερζ"]},"hint":{"en":"Think about the arrival time — why does tonight need special care?","el":"Σκεφτείτε την ώρα άφιξης — γιατί απόψε χρειάζεται ιδιαίτερη φροντίδα;"}},
+                    {"accept":{"en":["reception","24-hour","24 hour","24","501","extension","night manager"],"el":["ρεσεψιον","24","501","εσωτερικ","υπευθυνο νυχτ","υπευθυνου νυχτ","υπεύθυνος νύχτας"],"also":["front desk"]},"hint":{"en":"Whom can the guest call during the night, and on which number? Ask the Narrator.","el":"Ποιον μπορεί να καλέσει ο πελάτης τη νύχτα και σε ποιον αριθμό; Ρωτήστε τον Αφηγητή."}},
+                    {"accept":{"en":["late","23:15","tired","night","concierge"],"el":["αργα","23:15","κουρασμ","νυχτα","καθυστερημεν","κονσιερζ"],"also":["nobody at","nobody to","nobody will","nobody is at","nobody else","nobody can"]},"hint":{"en":"Think about the arrival time — why does tonight need special care?","el":"Σκεφτείτε την ώρα άφιξης — γιατί απόψε χρειάζεται ιδιαίτερη φροντίδα;"}},
                     null,
-                    {"accept":{"en":["breakfast","dietary","kitchen","restaurant","chef","allergy","allergic","allergen","shellfish","f&b","food"],"el":["πρωιν","διατροφ","κουζιν","εστιατορι","σεφ"]},"hint":{"en":"What must be in place before the guest's first breakfast at 07:00?","el":"Τι πρέπει να έχει κανονιστεί πριν από το πρώτο πρωινό του πελάτη στις 07:00;"}},
+                    {"accept":{"en":["breakfast","dietary","kitchen","restaurant","chef"],"el":["πρωιν","διατροφ","κουζιν","εστιατορι","σεφ"],"also":["allergy","allergic","allergen","shellfish","f&b","food"]},"hint":{"en":"What must be in place before the guest's first breakfast at 07:00?","el":"Τι πρέπει να έχει κανονιστεί πριν από το πρώτο πρωινό του πελάτη στις 07:00;"}},
                     null
                   ],
                   "hints": [
@@ -14405,20 +14358,20 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["leak","water","blocked","tour group","flood","pipe","plumbing"],"el":["διαρρο","νερ","γκρουπ","μπλοκαρ","κρατημεν"]},"hint":{"en":"The maintenance alert names the problem in the reserved room.","el":"Η ειδοποίηση συντήρησης κατονομάζει το πρόβλημα στο κρατημένο δωμάτιο."}},
-                    {"accept":{"en":["alert","pms","system","21:30","maintenance","notification","alarm","technician","message"],"el":["ειδοποιησ","pms","συστημα","21:30","συντηρησ"]},"hint":{"en":"How did the team learn about the problem during room assignment?","el":"Πώς έμαθε η ομάδα για το πρόβλημα κατά την ανάθεση δωματίου;"}},
+                    {"accept":{"en":["leak","water","blocked","tour group"],"el":["διαρρο","νερ","γκρουπ","μπλοκαρ","κρατημεν"],"also":["flood","pipe","plumbing"]},"hint":{"en":"The maintenance alert names the problem in the reserved room.","el":"Η ειδοποίηση συντήρησης κατονομάζει το πρόβλημα στο κρατημένο δωμάτιο."}},
+                    {"accept":{"en":["alert","pms","system","21:30","maintenance"],"el":["ειδοποιησ","pms","συστημα","21:30","συντηρησ"],"also":["notification","alarm","technician","message"]},"hint":{"en":"How did the team learn about the problem during room assignment?","el":"Πώς έμαθε η ομάδα για το πρόβλημα κατά την ανάθεση δωματίου;"}},
                     null,
-                    {"accept":{"en":["upgrade","complimentary","better room","higher category","suite","superior room"],"el":["αναβαθμισ","δωρεαν"]},"hint":{"en":"The recovery protocol requires a specific first offer — check the communication protocol.","el":"Το πρωτόκολλο αποκατάστασης απαιτεί μια συγκεκριμένη πρώτη προσφορά — δείτε το πρωτόκολλο επικοινωνίας."}},
+                    {"accept":{"en":["upgrade","complimentary"],"el":["αναβαθμισ","δωρεαν"],"also":["better room","higher category","suite"]},"hint":{"en":"The recovery protocol requires a specific first offer — check the communication protocol.","el":"Το πρωτόκολλο αποκατάστασης απαιτεί μια συγκεκριμένη πρώτη προσφορά — δείτε το πρωτόκολλο επικοινωνίας."}},
                     {"accept":{"en":["dinner","meal"],"el":["δειπνο","γευμα"]},"hint":{"en":"A complimentary meal is part of the compensation — which one?","el":"Ένα δωρεάν γεύμα είναι μέρος της αποζημίωσης — ποιο;"}},
                     {"accept":{"en":["601","504"],"el":["601","504"]},"hint":{"en":"Which suite was the guest finally checked into?","el":"Σε ποια σουίτα τελικά έγινε το check-in του πελάτη;"}},
                     null,
-                    {"accept":{"en":["complimentary upgrade","upgrade","gesture","appreciation","loyalty","gift","thank","better room"],"el":["αναβαθμισ","χειρονομ","εκτιμησ","δωρεαν","πιστοτητ"]},"hint":{"en":"The protocol forbids the words \"broken\" or \"damaged\" — how is the change framed instead?","el":"Το πρωτόκολλο απαγορεύει τις λέξεις «χαλασμένο» ή «κατεστραμμένο» — πώς παρουσιάζεται αντ' αυτού η αλλαγή;"}},
-                    {"accept":{"en":["restaurant","spa","pool","beach","room service","breakfast","wellness","swimming"],"el":["εστιατορι","σπα","πισιν","παραλι"]},"hint":{"en":"List the hotel facilities in the information folder — dining, wellness, swimming, seaside.","el":"Απαριθμήστε τις εγκαταστάσεις από τον φάκελο πληροφοριών — εστίαση, ευεξία, κολύμβηση, παραλία."}},
-                    {"accept":{"en":["sunset dinner","sunset","spa","sailing","balcony","drink","all-inclusive","all inclusive","dinner","boat trip"],"el":["ηλιοβασιλεμα","δειπνο","σπα","ιστιοπλο","μπαλκονι","ποτων","απεριοριστ"]},"hint":{"en":"Which signature experience does the upselling script recommend for a suite guest?","el":"Ποια ιδιαίτερη εμπειρία προτείνει το σενάριο upselling για πελάτη σουίτας;"}},
+                    {"accept":{"en":["complimentary upgrade","upgrade","gesture","appreciation","loyalty"],"el":["αναβαθμισ","χειρονομ","εκτιμησ","δωρεαν","πιστοτητ"],"also":["gift","thank","better room"]},"hint":{"en":"The protocol forbids the words \"broken\" or \"damaged\" — how is the change framed instead?","el":"Το πρωτόκολλο απαγορεύει τις λέξεις «χαλασμένο» ή «κατεστραμμένο» — πώς παρουσιάζεται αντ' αυτού η αλλαγή;"}},
+                    {"accept":{"en":["restaurant","spa","pool","beach"],"el":["εστιατορι","σπα","πισιν","παραλι"],"also":["room service","breakfast","wellness","swimming"]},"hint":{"en":"List the hotel facilities in the information folder — dining, wellness, swimming, seaside.","el":"Απαριθμήστε τις εγκαταστάσεις από τον φάκελο πληροφοριών — εστίαση, ευεξία, κολύμβηση, παραλία."}},
+                    {"accept":{"en":["sunset dinner","sunset","spa","sailing","balcony","drink","all-inclusive"],"el":["ηλιοβασιλεμα","δειπνο","σπα","ιστιοπλο","μπαλκονι","ποτων","απεριοριστ"],"also":["all inclusive","boat trip"]},"hint":{"en":"Which signature experience does the upselling script recommend for a suite guest?","el":"Ποια ιδιαίτερη εμπειρία προτείνει το σενάριο upselling για πελάτη σουίτας;"}},
                     null,
                     {"accept":{"en":["09:00","9:00","9 am","9am","9 π.μ."],"el":["09:00","9:00","9 π.μ."]},"hint":{"en":"The quality review fixes the time of the follow-up courtesy call.","el":"Ο τελικός έλεγχος ποιότητας ορίζει την ώρα της τηλεφωνικής κλήσης φιλοφρόνησης."}},
-                    {"accept":{"en":["room change","guest profile","profile","log","reason","compensation","courtesy call","wake-up","change of room","new room","room number","601","507","upgrade"],"el":["αλλαγη δωματιου","προφιλ","καταχωρ","αιτιολογ","αποζημιωσ","κλήση φιλοφρόνησης","αφυπνισ"]},"hint":{"en":"Which record must the Recorder complete for the morning shift and billing?","el":"Ποια καταχώρηση πρέπει να συμπληρώσει ο Καταγραφέας για την πρωινή βάρδια και τη χρέωση;"}},
-                    {"accept":{"en":["restaurant","room service","kitchen","food","housekeeping","spa","concierge","f&b","chef"],"el":["εστιατορι","κουζιν","σερβις δωματιου","καθαριοτητ","σπα","concierge","υπηρεσία δωματίων"]},"hint":{"en":"The dietary alert and the new room number must reach which teams before morning?","el":"Η διατροφική ειδοποίηση και ο νέος αριθμός δωματίου πρέπει να φτάσουν σε ποια τμήματα πριν το πρωί;"}}
+                    {"accept":{"en":["room change","guest profile","profile","log","reason","compensation","courtesy call","wake-up"],"el":["αλλαγη δωματιου","προφιλ","καταχωρ","αιτιολογ","αποζημιωσ","κλήση φιλοφρόνησης","αφυπνισ"],"also":["change of room","new room","room number","moved to 601","changed to 601","move to 601","change to 601","moved to suite 601","changed to suite 601"]},"hint":{"en":"Which record must the Recorder complete for the morning shift and billing?","el":"Ποια καταχώρηση πρέπει να συμπληρώσει ο Καταγραφέας για την πρωινή βάρδια και τη χρέωση;"}},
+                    {"accept":{"en":["restaurant","room service","kitchen","food","housekeeping","spa","concierge"],"el":["εστιατορι","κουζιν","σερβις δωματιου","καθαριοτητ","σπα","concierge","υπηρεσία δωματίων"],"also":["f&b","chef"]},"hint":{"en":"The dietary alert and the new room number must reach which teams before morning?","el":"Η διατροφική ειδοποίηση και ο νέος αριθμός δωματίου πρέπει να φτάσουν σε ποια τμήματα πριν το πρωί;"}}
                   ],
                   "hints": [
                     {"en": "State the problem first, then the solution you offered", "el": "Αναφέρετε πρώτα το πρόβλημα και μετά τη λύση που προσφέρατε"},
@@ -15261,20 +15214,20 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["aegean finance","finance group","conference client","client","Kanellou","company","organiser","organizer","customer","director"],"el":["aegean finance","πελατ","ομιλος"]},"hint":{"en":"Which client organisation booked the conference? Check the contract record.","el":"Ποιος πελάτης έκανε την κράτηση του συνεδρίου; Δείτε το αρχείο συμβολαίου."}},
-                    {"accept":{"en":["projector","coffee","heat","hot","technology","wi-fi","wifi","food","28°C","internet","technical","28"],"el":["προβολε","καφ","ζεστ","τεχνολογ","wi-fi","φαγητ"]},"hint":{"en":"The complaint lists several failures — technology, food service, room climate.","el":"Το παράπονο απαριθμεί αρκετές αστοχίες — τεχνολογία, εστίαση, θερμοκρασία αίθουσας."}},
+                    {"accept":{"en":["aegean finance","finance group","conference client","client","Kanellou"],"el":["aegean finance","πελατ","ομιλος"],"also":["organiser","organizer","customer","finance company","client company"]},"hint":{"en":"Which client organisation booked the conference? Check the contract record.","el":"Ποιος πελάτης έκανε την κράτηση του συνεδρίου; Δείτε το αρχείο συμβολαίου."}},
+                    {"accept":{"en":["projector","coffee","heat","hot","technology","wi-fi","wifi","food","28°C"],"el":["προβολε","καφ","ζεστ","τεχνολογ","wi-fi","φαγητ"],"also":["internet","technical","28"]},"hint":{"en":"The complaint lists several failures — technology, food service, room climate.","el":"Το παράπονο απαριθμεί αρκετές αστοχίες — τεχνολογία, εστίαση, θερμοκρασία αίθουσας."}},
                     null,
                     {"accept":{"en":["contract","18,500","18.500","18500","booking","premium"],"el":["συμβολαι","18.500","18,500","18500","κρατησ"]},"hint":{"en":"Record 1: what the client was promised, at what price — check the booking record.","el":"Αρχείο 1: τι υποσχέθηκαν στον πελάτη και σε ποια τιμή — δείτε το αρχείο κράτησης."}},
                     {"accept":{"en":["shift report","coffee","45","forty-five minutes","forty five minutes","f&b","food","10:45","10.45"],"el":["βαρδι","καφ","45","σαράντα πέντε λεπτά","εστιασ","10:45","10.45"]},"hint":{"en":"Record 2: what does the F&B shift report show about the morning service?","el":"Αρχείο 2: τι δείχνει η αναφορά βάρδιας εστίασης για το πρωινό σέρβις;"}},
-                    {"accept":{"en":["equipment log","projector","09:15","9:15","feedback","2.1","28","technical log","temperature"],"el":["εξοπλισμ","προβολε","09:15","9:15","αξιολογησ","2,1","2.1","28"]},"hint":{"en":"Record 3: the technical log or the feedback forms — what did it show?","el":"Αρχείο 3: το τεχνικό ημερολόγιο ή τα έντυπα αξιολόγησης — τι έδειξε;"}},
-                    {"accept":{"en":["coffee","projector","28","2.1","2,1","45","forty-five minutes","forty five minutes","av","wi-fi","wifi","09:15","9:15","10:45","10.45","on-call","on call","hot","temperature","internet","no technician","technician was","technician only","technician not","technician did not","technician missing","without technician","dedicated technician"],"el":["καφ","προβολε","28","2,1","2.1","45","σαράντα πέντε λεπτά","τεχνικ","wi-fi","09:15","9:15","σε κληση","εφεδρ"]},"hint":{"en":"State one concrete verified fact — a time, a temperature, a score, a delay.","el":"Καταγράψτε ένα συγκεκριμένο επιβεβαιωμένο γεγονός — ώρα, θερμοκρασία, βαθμολογία ή καθυστέρηση."}},
-                    {"accept":{"en":["coffee","projector","28","2.1","2,1","45","forty-five minutes","forty five minutes","av","wi-fi","wifi","09:15","9:15","10:45","10.45","on-call","on call","hot","temperature","internet","no technician","technician was","technician only","technician not","technician did not","technician missing","without technician","dedicated technician"],"el":["καφ","προβολε","28","2,1","2.1","45","σαράντα πέντε λεπτά","τεχνικ","wi-fi","09:15","9:15","σε κληση","εφεδρ"]},"hint":{"en":"State another concrete verified fact from a different record.","el":"Καταγράψτε άλλο ένα συγκεκριμένο επιβεβαιωμένο γεγονός από διαφορετικό αρχείο."}},
-                    {"accept":{"en":["coffee","projector","28","2.1","2,1","45","forty-five minutes","forty five minutes","av","wi-fi","wifi","09:15","9:15","backup","satisfaction","on-call","on call","hot","temperature","internet","no technician","technician was","technician only","technician not","technician did not","technician missing","without technician","dedicated technician"],"el":["καφ","προβολε","28","2,1","2.1","45","σαράντα πέντε λεπτά","τεχνικ","wi-fi","εφεδρικ","ικανοποιησ","σε κληση","εφεδρ"]},"hint":{"en":"A third verified fact — every role holds a different record.","el":"Ένα τρίτο επιβεβαιωμένο γεγονός — κάθε ρόλος κρατά διαφορετικό αρχείο."}},
-                    {"accept":{"en":["coffee","projector","28","2.1","2,1","45","forty-five minutes","forty five minutes","av","wi-fi","wifi","staff","unaware","substitut","on-call","on call","hot","temperature","internet","no technician","technician was","technician only","technician not","technician did not","technician missing","without technician","dedicated technician"],"el":["καφ","προβολε","28","2,1","2.1","45","σαράντα πέντε λεπτά","τεχνικ","wi-fi","προσωπικ","αντικαταστασ","σε κληση","εφεδρ"]},"hint":{"en":"A fourth verified fact — did every role contribute one?","el":"Ένα τέταρτο επιβεβαιωμένο γεγονός — συνεισέφερε κάθε ρόλος από ένα;"}},
-                    {"accept":{"en":["projector","coffee","heat","hot","temperature","technology","food","confirmed","28°C","Wi-Fi","28","wifi","internet","technical"],"el":["προβολε","καφ","ζεστ","θερμοκρασ","τεχνολογ","φαγητ","επιβεβαιω"]},"hint":{"en":"Which of the client's complaints do the records directly confirm?","el":"Ποια από τα παράπονα του πελάτη επιβεβαιώνουν άμεσα τα αρχεία;"}},
-                    {"accept":{"en":["staff","unaware","wi-fi","wifi","briefing","schedule","internet","not informed","did not know","knew nothing","not aware"],"el":["προσωπικ","wi-fi","ενημερωσ","προγραμμα","δεν γνωριζε","δεν γνωριζαν","δεν γνωριζουν","δεν ηξερ"]},"hint":{"en":"One complaint is not yet explained by the records — which one?","el":"Ένα παράπονο δεν εξηγείται ακόμη από τα αρχεία — ποιο;"}},
-                    {"accept":{"en":["communication","handover","late","order","coordination","preparation","wrong mailbox","miscommunication","not inform","not told","not talk","planning","organisation","organization","wrong address","wrong email","wrong inbox","nobody told","nobody informed","nobody checked","nobody knew","nobody read","nobody talked","nobody spoke","nobody planned","nobody was told","nobody was informed","nobody passed","nobody shared","nobody organised","nobody organized","no one told","no one informed","no one checked","no one knew","no one read","no one talked","no one spoke","no one planned","no one was told","no one was informed","no one passed","no one shared","no one organised","no one organized"],"el":["επικοινων","παραδοση βαρδιας","καθυστερ","παραγγελ","συντονισμ","προετοιμασ","λάθος θυρίδα"]},"hint":{"en":"Look at what the failures have in common — how did instructions travel between departments?","el":"Δείτε τι κοινό έχουν οι αστοχίες — πώς μεταφέρονταν οι οδηγίες μεταξύ των τμημάτων;"}},
-                    {"accept":{"en":["elena","coordinator","banquet","operations","technician","kitchen","f&b","technical","maintenance","chef","events","av team","front desk"],"el":["ελενα","συντονιστ","banquet","κουζιν","τεχνικ","επιχειρησ"]},"hint":{"en":"Who was closest to the failures and should be interviewed next?","el":"Ποιος ήταν πιο κοντά στις αστοχίες και πρέπει να κληθεί στη συνέχεια για συνέντευξη;"}},
+                    {"accept":{"en":["equipment log","projector","09:15","9:15","feedback","2.1","28"],"el":["εξοπλισμ","προβολε","09:15","9:15","αξιολογησ","2,1","2.1","28"],"also":["technical log","temperature"]},"hint":{"en":"Record 3: the technical log or the feedback forms — what did it show?","el":"Αρχείο 3: το τεχνικό ημερολόγιο ή τα έντυπα αξιολόγησης — τι έδειξε;"}},
+                    {"accept":{"en":["coffee","projector","28","2.1","2,1","45","forty-five minutes","forty five minutes","av","wi-fi","wifi","09:15","9:15","10:45","10.45","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","σαράντα πέντε λεπτά","τεχνικ","wi-fi","09:15","9:15","σε κληση","εφεδρ"],"also":["hot","temperature","internet","no technician","technician only","technician not","technician did not","technician missing","without technician","no dedicated technician","without a dedicated technician","technician was not","technician was only","technician was missing","technician was absent"]},"hint":{"en":"State one concrete verified fact — a time, a temperature, a score, a delay.","el":"Καταγράψτε ένα συγκεκριμένο επιβεβαιωμένο γεγονός — ώρα, θερμοκρασία, βαθμολογία ή καθυστέρηση."}},
+                    {"accept":{"en":["coffee","projector","28","2.1","2,1","45","forty-five minutes","forty five minutes","av","wi-fi","wifi","09:15","9:15","10:45","10.45","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","σαράντα πέντε λεπτά","τεχνικ","wi-fi","09:15","9:15","σε κληση","εφεδρ"],"also":["hot","temperature","internet","no technician","technician only","technician not","technician did not","technician missing","without technician","no dedicated technician","without a dedicated technician","technician was not","technician was only","technician was missing","technician was absent"]},"hint":{"en":"State another concrete verified fact from a different record.","el":"Καταγράψτε άλλο ένα συγκεκριμένο επιβεβαιωμένο γεγονός από διαφορετικό αρχείο."}},
+                    {"accept":{"en":["coffee","projector","28","2.1","2,1","45","forty-five minutes","forty five minutes","av","wi-fi","wifi","09:15","9:15","backup","satisfaction","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","σαράντα πέντε λεπτά","τεχνικ","wi-fi","εφεδρικ","ικανοποιησ","σε κληση","εφεδρ"],"also":["hot","temperature","internet","no technician","technician only","technician not","technician did not","technician missing","without technician","no dedicated technician","without a dedicated technician","technician was not","technician was only","technician was missing","technician was absent"]},"hint":{"en":"A third verified fact — every role holds a different record.","el":"Ένα τρίτο επιβεβαιωμένο γεγονός — κάθε ρόλος κρατά διαφορετικό αρχείο."}},
+                    {"accept":{"en":["coffee","projector","28","2.1","2,1","45","forty-five minutes","forty five minutes","av","wi-fi","wifi","staff","unaware","substitut","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","σαράντα πέντε λεπτά","τεχνικ","wi-fi","προσωπικ","αντικαταστασ","σε κληση","εφεδρ"],"also":["hot","temperature","internet","no technician","technician only","technician not","technician did not","technician missing","without technician","no dedicated technician","without a dedicated technician","technician was not","technician was only","technician was missing","technician was absent"]},"hint":{"en":"A fourth verified fact — did every role contribute one?","el":"Ένα τέταρτο επιβεβαιωμένο γεγονός — συνεισέφερε κάθε ρόλος από ένα;"}},
+                    {"accept":{"en":["projector","coffee","heat","hot","temperature","technology","food","confirmed","28°C","Wi-Fi"],"el":["προβολε","καφ","ζεστ","θερμοκρασ","τεχνολογ","φαγητ","επιβεβαιω"],"also":["28","wifi","internet","technical"]},"hint":{"en":"Which of the client's complaints do the records directly confirm?","el":"Ποια από τα παράπονα του πελάτη επιβεβαιώνουν άμεσα τα αρχεία;"}},
+                    {"accept":{"en":["staff","unaware","wi-fi","wifi","briefing","schedule"],"el":["προσωπικ","δεν γνωριζ","wi-fi","ενημερωσ","προγραμμα"],"also":["internet","not informed","did not know","knew nothing","not aware","δεν ηξερ"]},"hint":{"en":"One complaint is not yet explained by the records — which one?","el":"Ένα παράπονο δεν εξηγείται ακόμη από τα αρχεία — ποιο;"}},
+                    {"accept":{"en":["communication","handover","late","order","coordination","preparation","wrong mailbox"],"el":["επικοινων","παραδοση βαρδιας","καθυστερ","παραγγελ","συντονισμ","προετοιμασ","λάθος θυρίδα"],"also":["miscommunication","not inform","not told","not talk","planning","organisation","organization","wrong address","wrong email","wrong inbox","nobody told","nobody informed","nobody checked","nobody knew","nobody read","nobody talked","nobody spoke","nobody planned","nobody was told","nobody was informed","nobody passed","nobody shared","nobody organised","nobody organized","no one told","no one informed","no one checked","no one knew","no one read","no one talked","no one spoke","no one planned","no one was told","no one was informed","no one passed","no one shared","no one organised","no one organized"]},"hint":{"en":"Look at what the failures have in common — how did instructions travel between departments?","el":"Δείτε τι κοινό έχουν οι αστοχίες — πώς μεταφέρονταν οι οδηγίες μεταξύ των τμημάτων;"}},
+                    {"accept":{"en":["elena","coordinator","banquet","operations","technician","kitchen"],"el":["ελενα","συντονιστ","banquet","κουζιν","τεχνικ","επιχειρησ"],"also":["f&b","maintenance","chef","events","av team","front desk","technical team","technical staff","technical department","technical support","technical manager","technical director","technical crew"]},"hint":{"en":"Who was closest to the failures and should be interviewed next?","el":"Ποιος ήταν πιο κοντά στις αστοχίες και πρέπει να κληθεί στη συνέχεια για συνέντευξη;"}},
                     null
                   ],
                   "hints": [
@@ -15681,16 +15634,16 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","chairs","setup","ssid","guest network","mbps","hot","temperature","technical","ac","a/c","air-conditioning","handover","room was not ready","budget"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","καρεκλ","προετοιμασ","δικτυο επισκεπτ"]},"hint":{"en":"Failure 1, in time order — start with what was already wrong before 09:00.","el":"Αστοχία 1, με χρονική σειρά — ξεκινήστε με ό,τι ήταν ήδη λάθος πριν τις 09:00."}},
-                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","09:15","9:15","10:45","10.45","ssid","guest network","mbps","hot","temperature","technical","ac","a/c","air-conditioning","handover","room was not ready"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","09:15","9:15","δικτυο επισκεπτ"]},"hint":{"en":"Failure 2 — what broke down next, and at what time?","el":"Αστοχία 2 — τι απέτυχε στη συνέχεια, και ποια ώρα;"}},
-                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","backup","ssid","guest network","mbps","hot","temperature","technical","ac","a/c","air-conditioning","handover","room was not ready"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","εφεδρικ","δικτυο επισκεπτ"]},"hint":{"en":"Failure 3 — check the records the other roles hold.","el":"Αστοχία 3 — δείτε τα αρχεία που κρατούν οι άλλοι ρόλοι."}},
-                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","staff","briefing","ssid","guest network","mbps","shrimp","general feedback","hot","temperature","technical","ac","a/c","air-conditioning","handover","room was not ready"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","προσωπικ","ενημερωσ","δικτυο επισκεπτ","γαριδ","γενικα σχολια"]},"hint":{"en":"Failure 4 — four different departments each failed once.","el":"Αστοχία 4 — τέσσερα διαφορετικά τμήματα απέτυχαν από μία φορά."}},
-                    {"accept":{"en":["budget","30","staff","cut","cuts","under-resourc","resources","-30","thirty percent","thirty per cent","less money","understaffing","understaffed","employees","cost cutting"],"el":["προυπολογισμ","περικοπ","30","τριάντα τοις εκατό","προσωπικ","πορους"]},"hint":{"en":"A management decision six weeks earlier sits behind most failures — check the confidential documents.","el":"Μια διοικητική απόφαση έξι εβδομάδες νωρίτερα κρύβεται πίσω από τις περισσότερες αστοχίες — δείτε τα εμπιστευτικά έγγραφα."}},
-                    {"accept":{"en":["handover","briefing","email","dismissed","mailbox","no answer","told no one","ignored","e-mail","inbox","wrong address","message","not informed","not told","not talk","poor communication","bad communication","weak communication","lack of communication","no communication","little communication","communication problem","communication gap","communication failure","communication failed","communication breakdown","communication was poor","communication was bad","miscommunication","not communicate","never communicated","nobody told","nobody informed","nobody answered","nobody replied","nobody read","nobody talked","nobody spoke","nobody knew","nobody was told","nobody was informed","nobody shared","nobody listened","no one told","no one informed","no one answered","no one replied","no one read","no one talked","no one spoke","no one knew","no one was told","no one was informed","no one shared","no one listened"],"el":["παραδοσ","ενημερωσ","email","αγνοηθηκ","απορριφθηκ","γραμματοκιβωτ","θυριδ"]},"hint":{"en":"How did messages between departments actually fail? One paper ended up in the wrong place.","el":"Πώς ακριβώς απέτυχαν τα μηνύματα μεταξύ τμημάτων; Ένα χαρτί κατέληξε σε λάθος θέση."}},
-                    {"accept":{"en":["setup order","order","escalation","procedure","log","process","system","logged","record","checklist","backup"],"el":["παραγγελ","κλιμακωσ","διαδικασ","καταγραφ","συστημα","στησιμ"]},"hint":{"en":"Which step delayed the setup order for the banquet team?","el":"Ποιο βήμα καθυστέρησε την εντολή στησίματος για το τμήμα δεξιώσεων;"}},
-                    {"accept":{"en":["budget","30","-30","thirty percent","thirty per cent","briefing","briefed","staff","handover","understaffed","employees","untrained","no training","not trained","never trained","without training","lack of training","little training","not informed","never informed","nobody informed","no one informed","did not know","knew nothing","not told","unbriefed","understaff"],"el":["περικοπ","30","ενημερωσ","προσωπικ","παραδοσ","δεν ενημερωθηκ","τριάντα τοις εκατό"]},"hint":{"en":"The front desk knew nothing about the conference — why? And how was the events team resourced?","el":"Η ρεσεψιόν δεν γνώριζε τίποτα για το συνέδριο — γιατί; Και με τι πόρους δούλευε το τμήμα εκδηλώσεων;"}},
-                    {"accept":{"en":["handover","briefing","communication","silo","not informed","never briefed","miscommunication","not told","not talk","not share","worked alone","not communicate","never communicated","no information","lack of information","missing information","information was not","information were not","information did not","information not","no shared","never informed","no meeting","never met","without a meeting","without meeting","not meet","missing meeting","lack of meeting","nobody told","nobody informed","nobody shared","nobody talked","nobody spoke","nobody said","nobody passed","nobody communicated","no one told","no one informed","no one shared","no one talked","no one spoke","no one said","no one passed","no one communicated"],"el":["παραδοσ","ενημερωσ","επικοινων","δεν ενημερωθηκ"]},"hint":{"en":"What single gap kept each department from seeing the whole picture?","el":"Ποιο κενό εμπόδιζε κάθε τμήμα να δει τη συνολική εικόνα;"}},
-                    {"accept":{"en":["elena","warning","dismissed","operations manager","email","under-resourc","warned","coordinator","ignored","not enough people","not enough staff"],"el":["ελενα","προειδοποιησ","απορριφθηκ","αγνοηθηκ","email"]},"hint":{"en":"Someone warned management in writing before the event — who, and what happened to the warning?","el":"Κάποιος προειδοποίησε γραπτώς τη διοίκηση πριν την εκδήλωση — ποιος, και τι απέγινε η προειδοποίηση;"}},
+                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","chairs","setup","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","καρεκλ","προετοιμασ","δικτυο επισκεπτ"],"also":["hot","temperature","ac","a/c","air-conditioning","room was not ready"]},"hint":{"en":"Failure 1, in time order — start with what was already wrong before 09:00.","el":"Αστοχία 1, με χρονική σειρά — ξεκινήστε με ό,τι ήταν ήδη λάθος πριν τις 09:00."}},
+                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","09:15","9:15","10:45","10.45","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","09:15","9:15","δικτυο επισκεπτ"],"also":["hot","temperature","ac","a/c","air-conditioning","room was not ready"]},"hint":{"en":"Failure 2 — what broke down next, and at what time?","el":"Αστοχία 2 — τι απέτυχε στη συνέχεια, και ποια ώρα;"}},
+                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","backup","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","εφεδρικ","δικτυο επισκεπτ"],"also":["hot","temperature","ac","a/c","air-conditioning","room was not ready"]},"hint":{"en":"Failure 3 — check the records the other roles hold.","el":"Αστοχία 3 — δείτε τα αρχεία που κρατούν οι άλλοι ρόλοι."}},
+                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","staff","briefing","ssid","guest network","mbps","shrimp","general feedback"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","προσωπικ","ενημερωσ","δικτυο επισκεπτ","γαριδ","γενικα σχολια"],"also":["hot","temperature","ac","a/c","air-conditioning","room was not ready"]},"hint":{"en":"Failure 4 — four different departments each failed once.","el":"Αστοχία 4 — τέσσερα διαφορετικά τμήματα απέτυχαν από μία φορά."}},
+                    {"accept":{"en":["budget","30","staff","cut","cuts","under-resourc","resources","-30","thirty percent","thirty per cent"],"el":["προυπολογισμ","περικοπ","30","τριάντα τοις εκατό","προσωπικ","πορους"],"also":["less money","understaffing","understaffed","employees","cost cutting"]},"hint":{"en":"A management decision six weeks earlier sits behind most failures — check the confidential documents.","el":"Μια διοικητική απόφαση έξι εβδομάδες νωρίτερα κρύβεται πίσω από τις περισσότερες αστοχίες — δείτε τα εμπιστευτικά έγγραφα."}},
+                    {"accept":{"en":["handover","briefing","email","dismissed","mailbox","no answer","told no one"],"el":["παραδοσ","ενημερωσ","email","αγνοηθηκ","απορριφθηκ","γραμματοκιβωτ","θυριδ"],"also":["ignored","e-mail","inbox","wrong address","not informed","not told","not talk","poor communication","bad communication","weak communication","lack of communication","no communication","little communication","communication problem","communication gap","communication failure","communication failed","communication breakdown","communication was poor","communication was bad","miscommunication","not communicate","never communicated","nobody told","nobody informed","nobody answered","nobody replied","nobody read","nobody talked","nobody spoke","nobody knew","nobody was told","nobody was informed","nobody shared","nobody listened","no one told","no one informed","no one answered","no one replied","no one read","no one talked","no one spoke","no one knew","no one was told","no one was informed","no one shared","no one listened","message was lost","messages were lost","lost message","missed message","wrong message","message was not","messages were not","message did not","messages did not","message never","messages never"]},"hint":{"en":"How did messages between departments actually fail? One paper ended up in the wrong place.","el":"Πώς ακριβώς απέτυχαν τα μηνύματα μεταξύ τμημάτων; Ένα χαρτί κατέληξε σε λάθος θέση."}},
+                    {"accept":{"en":["setup order","order","escalation","procedure","log","process","system"],"el":["παραγγελ","κλιμακωσ","διαδικασ","καταγραφ","συστημα","στησιμ"],"also":["logged","record","checklist"]},"hint":{"en":"Which step delayed the setup order for the banquet team?","el":"Ποιο βήμα καθυστέρησε την εντολή στησίματος για το τμήμα δεξιώσεων;"}},
+                    {"accept":{"en":["budget","30","-30","thirty percent","thirty per cent","briefing","briefed","staff","handover"],"el":["περικοπ","30","ενημερωσ","προσωπικ","παραδοσ","δεν ενημερωθηκ","τριάντα τοις εκατό"],"also":["understaffed","employees","untrained","no training","not trained","never trained","without training","lack of training","little training","not informed","never informed","nobody informed","no one informed","did not know","knew nothing","not told","unbriefed","understaff"]},"hint":{"en":"The front desk knew nothing about the conference — why? And how was the events team resourced?","el":"Η ρεσεψιόν δεν γνώριζε τίποτα για το συνέδριο — γιατί; Και με τι πόρους δούλευε το τμήμα εκδηλώσεων;"}},
+                    {"accept":{"en":["handover","briefing","communication","silo","not informed","never briefed"],"el":["παραδοσ","ενημερωσ","επικοινων","δεν ενημερωθηκ"],"also":["miscommunication","not told","not talk","not share","worked alone","not communicate","never communicated","no information","lack of information","missing information","information was not","information were not","information did not","information not","no shared","never informed","no meeting","never met","without a meeting","without meeting","not meet","missing meeting","lack of meeting","nobody told","nobody informed","nobody shared","nobody talked","nobody spoke","nobody said","nobody passed","nobody communicated","no one told","no one informed","no one shared","no one talked","no one spoke","no one said","no one passed","no one communicated"]},"hint":{"en":"What single gap kept each department from seeing the whole picture?","el":"Ποιο κενό εμπόδιζε κάθε τμήμα να δει τη συνολική εικόνα;"}},
+                    {"accept":{"en":["elena","warning","dismissed","operations manager","email","under-resourc"],"el":["ελενα","προειδοποιησ","απορριφθηκ","αγνοηθηκ","email"],"also":["warned","coordinator","ignored","not enough people","not enough staff"]},"hint":{"en":"Someone warned management in writing before the event — who, and what happened to the warning?","el":"Κάποιος προειδοποίησε γραπτώς τη διοίκηση πριν την εκδήλωση — ποιος, και τι απέγινε η προειδοποίηση;"}},
                     null,
                     null,
                     null,
@@ -16659,19 +16612,19 @@ const SCENARIOS_DATA = {
                     null,
                     null,
                     {"accept":{"en":["baxter","318"],"el":["baxter","318","μπαξτερ"]},"hint":{"en":"The incident report names the guest and the room.","el":"Η αναφορά συμβάντος κατονομάζει την πελάτισσα και το δωμάτιο."}},
-                    {"accept":{"en":["necklace","earrings","2,000","2.000","2000","cash","pearl","jewel","money"],"el":["κολιε","σκουλαρικ","2.000","2,000","2000","μετρητα","μαργαριταρ","κοσμημ"]},"hint":{"en":"List the items from the guest's statement to the front desk.","el":"Απαριθμήστε τα αντικείμενα από τη δήλωση της πελάτισσας στη ρεσεψιόν."}},
-                    {"accept":{"en":["13:45","14:00","pool","returned","came back","come back","return"],"el":["13:45","14:00","πισιν","επεστρεψε"]},"hint":{"en":"When did the guest return, and when was the loss reported?","el":"Πότε επέστρεψε η πελάτισσα και πότε αναφέρθηκε η απώλεια;"}},
+                    {"accept":{"en":["necklace","earrings","2,000","2.000","2000","cash","pearl","jewel"],"el":["κολιε","σκουλαρικ","2.000","2,000","2000","μετρητα","μαργαριταρ","κοσμημ"],"also":["money"]},"hint":{"en":"List the items from the guest's statement to the front desk.","el":"Απαριθμήστε τα αντικείμενα από τη δήλωση της πελάτισσας στη ρεσεψιόν."}},
+                    {"accept":{"en":["13:45","14:00","pool","returned"],"el":["13:45","14:00","πισιν","επεστρεψε"],"also":["came back","come back","return"]},"hint":{"en":"When did the guest return, and when was the loss reported?","el":"Πότε επέστρεψε η πελάτισσα και πότε αναφέρθηκε η απώλεια;"}},
                     {"accept":{"en":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"],"el":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"]},"hint":{"en":"Anchor the timeline with an exact logged time — start from the earliest.","el":"Στηρίξτε το χρονολόγιο σε μια ακριβή καταγεγραμμένη ώρα — ξεκινήστε από την πρώτη."}},
                     {"accept":{"en":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"],"el":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"]},"hint":{"en":"The access log and the housekeeping card each give a confirmed time.","el":"Το αρχείο πρόσβασης και η κάρτα του τμήματος ορόφων δίνουν από μία επιβεβαιωμένη ώρα."}},
                     {"accept":{"en":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"],"el":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"]},"hint":{"en":"Keep the facts in strict time order — what is the next logged event?","el":"Κρατήστε τα γεγονότα σε αυστηρή χρονική σειρά — ποιο είναι το επόμενο καταγεγραμμένο συμβάν;"}},
                     {"accept":{"en":["08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"],"el":["08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"]},"hint":{"en":"Close the timeline with the latest confirmed fact.","el":"Κλείστε το χρονολόγιο με το τελευταίο επιβεβαιωμένο γεγονός."}},
-                    {"accept":{"en":["nightstand","09:30","9:30","pool","left","Only housekeeping","bedside","night table","night stand","housekeeping stole","housekeeping took","housekeeping entered","housekeeping went","housekeeping came","housekeeping had","housekeeping was","housekeeping is","housekeeping staff","blames housekeeping","accuses housekeeping","by housekeeping","it was housekeeping","were stolen","someone stole","someone took","somebody stole","somebody took","maid stole","maid took","cleaner stole","cleaner took","attendant stole","attendant took","staff stole","staff took","housekeeper stole","housekeeper took","employee stole","employee took"],"el":["κομοδιν","09:30","9:30","πισιν","αφησε","Μόνο το προσωπικό ορόφων"]},"hint":{"en":"Where does the guest say she left the items, and where did she go?","el":"Πού λέει η πελάτισσα ότι άφησε τα αντικείμενα, και πού πήγε;"}},
-                    {"accept":{"en":["moved","desk","writing desk","cleaned","not take","did not steal","never took","saw them"],"el":["μετακιν","γραφειο","μετεφερ","καθαρισ"]},"hint":{"en":"What does the room attendant say she did with the items during cleaning?","el":"Τι λέει η καμαριέρα ότι έκανε με τα αντικείμενα κατά τον καθαρισμό;"}},
-                    {"accept":{"en":["11:15","11.15","keycard","key card","access log","guest card","log","318-B","door record","door lock","electronic lock","lock record","lock system","lock data","lock entry","lock entries","lock history","lock report","lock shows"],"el":["11:15","11.15","καρτ","καρτα πελατη","αρχειο","αρχειο προσβασης"]},"hint":{"en":"One key card entry does not fit the guest's statement — which record shows it?","el":"Μία είσοδος με κάρτα δεν ταιριάζει με τη δήλωση της πελάτισσας — ποιο αρχείο τη δείχνει;"}},
+                    {"accept":{"en":["nightstand","09:30","9:30","pool","left","Only housekeeping"],"el":["κομοδιν","09:30","9:30","πισιν","αφησε","Μόνο το προσωπικό ορόφων"],"also":["bedside","night table","night stand","housekeeping stole","housekeeping took","housekeeping entered","blames housekeeping","accuses housekeeping","it was housekeeping","were stolen","someone stole","someone took","somebody stole","somebody took","maid stole","maid took","cleaner stole","cleaner took","attendant stole","attendant took","staff stole","staff took","housekeeper stole","housekeeper took","employee stole","employee took","housekeeping had stolen","housekeeping has stolen","housekeeping had taken","housekeeping has taken","stolen by housekeeping","taken by housekeeping","housekeeping staff stole","housekeeping staff took","housekeeping staff entered"]},"hint":{"en":"Where does the guest say she left the items, and where did she go?","el":"Πού λέει η πελάτισσα ότι άφησε τα αντικείμενα, και πού πήγε;"}},
+                    {"accept":{"en":["moved","desk","writing desk","cleaned"],"el":["μετακιν","γραφειο","μετεφερ","καθαρισ"],"also":["not take","never took","saw them"]},"hint":{"en":"What does the room attendant say she did with the items during cleaning?","el":"Τι λέει η καμαριέρα ότι έκανε με τα αντικείμενα κατά τον καθαρισμό;"}},
+                    {"accept":{"en":["11:15","11.15","keycard","key card","access log","guest card","log","318-B"],"el":["11:15","11.15","καρτ","καρτα πελατη","αρχειο","αρχειο προσβασης"],"also":["door record","door lock","electronic lock","lock record","lock system","lock data","lock entry","lock entries","lock history","lock report","lock shows"]},"hint":{"en":"One key card entry does not fit the guest's statement — which record shows it?","el":"Μία είσοδος με κάρτα δεν ταιριάζει με τη δήλωση της πελάτισσας — ποιο αρχείο τη δείχνει;"}},
                     null,
-                    {"accept":{"en":["incident report","report","statement","cctv","keycard","key card","documented","interview","spoke","talked","room secured","was secured","is secured","were secured","secured the","secured room","secured evidence","room locked","was locked","is locked","locked the","locked room"],"el":["αναφορ","καταθεσ","cctv","καρτ","τεκμηριω"]},"hint":{"en":"Which formal steps has the team already completed?","el":"Ποια επίσημα βήματα έχει ήδη ολοκληρώσει η ομάδα;"}},
-                    {"accept":{"en":["cctv","camera","footage","phone","call log","safe","call record","video","telephone","calls"],"el":["cctv","καμερ","βιντεο","τηλεφων","κλησ","χρηματοκιβωτ"]},"hint":{"en":"Which recorded source should the team examine next?","el":"Ποια καταγεγραμμένη πηγή πρέπει να εξετάσει η ομάδα στη συνέχεια;"}},
-                    {"accept":{"en":["attendant","housekeep","husband","staff","baxter","supervisor","guest","James","maid","cleaner","cleaning","reception"],"el":["καμαριερ","καθαρ","συζυγ","προσωπικ","μπαξτερ","προϊσταμεν","πελατ"]},"hint":{"en":"Whose account is still missing from the statements collected?","el":"Ποιανού η κατάθεση λείπει ακόμη από όσες συγκεντρώθηκαν;"}}
+                    {"accept":{"en":["incident report","report","statement","cctv","keycard","key card","documented"],"el":["αναφορ","καταθεσ","cctv","καρτ","τεκμηριω"],"also":["interview","spoke","talked","room secured","secured room","secured evidence","room locked","locked room","room was secured","room is secured","scene was secured","scene is secured","area was secured","area is secured","evidence was secured","evidence is secured","secured scene","secured area","room was locked","room is locked","door was locked","door is locked"]},"hint":{"en":"Which formal steps has the team already completed?","el":"Ποια επίσημα βήματα έχει ήδη ολοκληρώσει η ομάδα;"}},
+                    {"accept":{"en":["cctv","camera","footage","phone","call log","safe","call record"],"el":["cctv","καμερ","βιντεο","τηλεφων","κλησ","χρηματοκιβωτ"],"also":["video","telephone","calls"]},"hint":{"en":"Which recorded source should the team examine next?","el":"Ποια καταγεγραμμένη πηγή πρέπει να εξετάσει η ομάδα στη συνέχεια;"}},
+                    {"accept":{"en":["attendant","housekeep","husband","staff","baxter","supervisor","guest","James"],"el":["καμαριερ","καθαρ","συζυγ","προσωπικ","μπαξτερ","προϊσταμεν","πελατ"],"also":["maid","cleaner","cleaning","reception"]},"hint":{"en":"Whose account is still missing from the statements collected?","el":"Ποιανού η κατάθεση λείπει ακόμη από όσες συγκεντρώθηκαν;"}}
                   ],
                   "hints": [
                     {"en": "Stick to facts and times — do not accuse anyone", "el": "Μείνετε στα γεγονότα και τις ώρες — μην κατηγορήσετε κανέναν"},
@@ -17131,15 +17084,15 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","camera","lift","11:12","cam-09","firmware","technical dep","video","phone","telephone","message","card log","key-card","sailing","excursion","boat"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","καμερ","ασανσερ","11:12","cam-09","firmware"]},"hint":{"en":"Key evidence 1 — each role uncovered one piece; start with the handwritten find.","el":"Βασικό στοιχείο 1 — κάθε ρόλος αποκάλυψε ένα εύρημα· ξεκινήστε από το χειρόγραφο."}},
-                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","camera","lift","11:12","cam-09","firmware","technical dep","video","phone","telephone","message","card log","key-card","sailing","excursion","boat"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","καμερ","ασανσερ","11:12","cam-09","firmware"]},"hint":{"en":"Key evidence 2 — check the PMS entry logged under the wrong category.","el":"Βασικό στοιχείο 2 — δείτε την καταχώρηση PMS που καταγράφηκε σε λάθος κατηγορία."}},
-                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","excursion","sailing","camera","lift","11:12","cam-09","firmware","technical dep","11:08","11:30","video","phone","telephone","message","card log","key-card","boat"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","εκδρομ","ιστιοπλο","καμερ","ασανσερ","11:12","cam-09","firmware"]},"hint":{"en":"Key evidence 3 — what did the wider camera review show about movements?","el":"Βασικό στοιχείο 3 — τι έδειξε ο ευρύτερος έλεγχος καμερών για τις κινήσεις;"}},
-                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","excursion","sailing","combination","camera","lift","11:12","cam-09","firmware","technical dep","video","phone","telephone","message","card log","key-card","boat"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","εκδρομ","συνδυασμ","καμερ","ασανσερ","11:12","cam-09","firmware"]},"hint":{"en":"Key evidence 4 — what finally opened, and what was inside?","el":"Βασικό στοιχείο 4 — τι άνοιξε τελικά, και τι υπήρχε μέσα;"}},
+                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","camera","lift","11:12","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","καμερ","ασανσερ","11:12","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","sailing","excursion","boat"]},"hint":{"en":"Key evidence 1 — each role uncovered one piece; start with the handwritten find.","el":"Βασικό στοιχείο 1 — κάθε ρόλος αποκάλυψε ένα εύρημα· ξεκινήστε από το χειρόγραφο."}},
+                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","camera","lift","11:12","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","καμερ","ασανσερ","11:12","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","sailing","excursion","boat"]},"hint":{"en":"Key evidence 2 — check the PMS entry logged under the wrong category.","el":"Βασικό στοιχείο 2 — δείτε την καταχώρηση PMS που καταγράφηκε σε λάθος κατηγορία."}},
+                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","excursion","sailing","camera","lift","11:12","cam-09","firmware","technical dep","11:08","11:30"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","εκδρομ","ιστιοπλο","καμερ","ασανσερ","11:12","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","boat"]},"hint":{"en":"Key evidence 3 — what did the wider camera review show about movements?","el":"Βασικό στοιχείο 3 — τι έδειξε ο ευρύτερος έλεγχος καμερών για τις κινήσεις;"}},
+                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","excursion","sailing","combination","camera","lift","11:12","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","εκδρομ","συνδυασμ","καμερ","ασανσερ","11:12","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","boat"]},"hint":{"en":"Key evidence 4 — what finally opened, and what was inside?","el":"Βασικό στοιχείο 4 — τι άνοιξε τελικά, και τι υπήρχε μέσα;"}},
                     null,
                     {"accept":{"en":["baxter","husband","safe","mr","James"],"el":["baxter","συζυγος","χρηματοκιβωτ","ο κυριος"]},"hint":{"en":"Follow the new safe combination — who set it, and why did that person move the items?","el":"Ακολουθήστε τον νέο συνδυασμό του χρηματοκιβωτίου — ποιος τον όρισε, και γιατί μετακίνησε τα αντικείμενα;"}},
-                    {"accept":{"en":["note","signal","phone","message","excursion","receptionist","told nobody","call","schedule","wife","husband","not tell","not told","not inform","did not say","had not said","nobody told","nobody informed","nobody said","nobody knew","nobody was told","nobody explained","nobody mentioned","no one told","no one informed","no one said","no one knew","no one was told","no one explained","no one mentioned","told no one","telling nobody","telling no one","telling anyone"],"el":["σημειωμα","σημα","τηλεφων","μηνυμα","εκδρομ","υποδοχ","ρεσεψιον","σε κανεναν","προγραμμα"]},"hint":{"en":"Two messages never reached the wife — one written, one by phone. What blocked each?","el":"Δύο μηνύματα δεν έφτασαν ποτέ στη σύζυγο — ένα γραπτό, ένα τηλεφωνικό. Τι εμπόδισε το καθένα;"}},
-                    {"accept":{"en":["no theft","not at fault","no fault","no","innocent","not responsible","partly","partial","not guilty","not to blame","nothing wrong","not at all","did not steal","not stolen"],"el":["οχι","δεν ευθυνεται","καμια κλοπη","δεν εφταιγε","αθω","εν μερει","μερικως"]},"hint":{"en":"The final security review reaches a clear answer — support it with the evidence.","el":"Ο τελικός έλεγχος ασφαλείας καταλήγει σε σαφή απάντηση — στηρίξτε τη με τα στοιχεία."}},
-                    {"accept":{"en":["safe","husband","misunderstanding","no theft","note","not stolen","nobody stole","no one stole","nothing was stolen","truth","what happened","really happened","mr baxter","were found","was found","are found","is found","have been found","has been found","items found","jewellery found","jewelry found","were moved","was moved","had moved","he moved","baxter moved","james moved","have been moved","has been moved"],"el":["χρηματοκιβωτ","συζυγ","παρεξηγησ","καμια κλοπη","δεν εγινε κλοπη","δεν υπηρξε κλοπη","σημειωμα"]},"hint":{"en":"What was the guest told about where the items had been all along?","el":"Τι ειπώθηκε στην πελάτισσα για το πού βρίσκονταν τα αντικείμενα όλη την ώρα;"}},
+                    {"accept":{"en":["note","signal","phone","message","excursion","receptionist","told nobody","call","schedule"],"el":["σημειωμα","σημα","τηλεφων","μηνυμα","εκδρομ","υποδοχ","ρεσεψιον","σε κανεναν","προγραμμα"],"also":["not tell","not told","not inform","did not say","had not said","nobody told","nobody informed","nobody said","nobody knew","nobody was told","nobody explained","nobody mentioned","no one told","no one informed","no one said","no one knew","no one was told","no one explained","no one mentioned","told no one","telling nobody","telling no one","telling anyone","between husband and wife","between Mr Baxter and his wife","between the couple"]},"hint":{"en":"Two messages never reached the wife — one written, one by phone. What blocked each?","el":"Δύο μηνύματα δεν έφτασαν ποτέ στη σύζυγο — ένα γραπτό, ένα τηλεφωνικό. Τι εμπόδισε το καθένα;"}},
+                    {"accept":{"en":["no theft","not at fault","no fault","no","innocent","not responsible","partly","partial"],"el":["οχι","δεν ευθυνεται","καμια κλοπη","δεν εφταιγε","αθω","εν μερει","μερικως"],"also":["not guilty","not to blame","nothing wrong","not at all","did not steal","not stolen"]},"hint":{"en":"The final security review reaches a clear answer — support it with the evidence.","el":"Ο τελικός έλεγχος ασφαλείας καταλήγει σε σαφή απάντηση — στηρίξτε τη με τα στοιχεία."}},
+                    {"accept":{"en":["safe","husband","misunderstanding","no theft","note"],"el":["χρηματοκιβωτ","συζυγ","παρεξηγησ","καμια κλοπη","δεν εγινε κλοπη","δεν υπηρξε κλοπη","σημειωμα"],"also":["not stolen","nobody stole","no one stole","nothing was stolen","mr baxter","items found","jewellery found","jewelry found","were moved","was moved","had moved","he moved","baxter moved","james moved","have been moved","has been moved","items were found","items are found","items have been found","valuables were found","valuables are found","valuables have been found","things were found","things are found","things have been found","valuables found","jewellery was found","jewelry was found"]},"hint":{"en":"What was the guest told about where the items had been all along?","el":"Τι ειπώθηκε στην πελάτισσα για το πού βρίσκονταν τα αντικείμενα όλη την ώρα;"}},
                     null,
                     null,
                     null,
@@ -18103,14 +18056,14 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["active","dropping","volume","slowing","good order","summer session","still on summer","not rolled","summer system","drop","fewer bookings","low bookings","going down","decreasing","falling","not ready","summer mode","good condition","condition is good","condition was good","department is good"],"el":["ενεργ","μειων","μειωθ","πεφτ","καλη","καλοκαιρ","καλοκ.","θεριν"]},"hint":{"en":"The department panel summarises the system state and the booking volume trend.","el":"Ο πίνακας τμήματος συνοψίζει την κατάσταση του συστήματος και την τάση των κρατήσεων."}},
-                    {"accept":{"en":["loyalty","vip","training","arrivals","guest records","guest preferences","guest list"],"el":["πιστοτητ","vip","loyalty","εκπαιδευσ","αφιξε"]},"hint":{"en":"Which guest records are flagged as ready to hand to the winter crew?","el":"Ποια αρχεία πελατών επισημαίνονται ως έτοιμα για παράδοση στη χειμερινή ομάδα;"}},
-                    {"accept":{"en":["wedding","18 october","october 18","retreat","loyalty","45","14","corp","free suite upgrade","suite","upgrade"],"el":["γαμ","18 οκτωβριου","retreat","εταιρικ","45","14","εταιρ","δωρεάν αναβάθμιση σε σουίτα"]},"hint":{"en":"Two group bookings and a set of unresolved member issues sit in the system — name one.","el":"Δύο ομαδικές κρατήσεις και μια σειρά ανεπίλυτων θεμάτων μελών βρίσκονται στο σύστημα — αναφέρετε ένα."}},
-                    {"accept":{"en":["contract","training","complaint","uniform","staff","three","3 of","auditor","nikos","sign","crew","employees"],"el":["συμβολαι","εκπαιδευσ","παραπον","στολ","προσωπικ","τρεις","νυχτεριν","συμβασ","νικο","υπογρα"]},"hint":{"en":"What staffing gaps does the handover documentation show — contracts, training, returns?","el":"Ποια κενά προσωπικού δείχνει η τεκμηρίωση παράδοσης — συμβάσεις, εκπαίδευση, επιστροφές;"}},
-                    {"accept":{"en":["4,700","4.700","4700","invoice","transfer","airport"],"el":["4.700","4,700","4700","τιμολογι","μεταφορ"]},"hint":{"en":"Which invoice is disputed, and for how much?","el":"Ποιο τιμολόγιο αμφισβητείται και για πόσα;"}},
-                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10","30 Sept","31 october","31/10","late october","last day of october","15/11","15 to 17"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"Pick a hard date from the records — wedding or retreat.","el":"Διαλέξτε μια δεσμευτική ημερομηνία από τα αρχεία — γάμος ή εταιρικό ταξίδι."}},
-                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10","30 Sept","31 october","31/10","late october","last day of october","15/11","15 to 17"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"A second dated obligation the winter team must not miss.","el":"Μια δεύτερη χρονολογημένη υποχρέωση που δεν πρέπει να χάσει η χειμερινή ομάδα."}},
-                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","mid-october","october","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10","30 Sept","31/10","15/11","15 to 17"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","οκτωβρι","νοεμβρι","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"A third dated obligation — check every role's records.","el":"Μια τρίτη χρονολογημένη υποχρέωση — δείτε τα αρχεία όλων των ρόλων."}},
+                    {"accept":{"en":["active","dropping","volume","slowing","good order","summer session","still on summer","not rolled","summer system","drop"],"el":["ενεργ","μειων","μειωθ","πεφτ","καλη","καλοκαιρ","καλοκ.","θεριν"],"also":["fewer bookings","low bookings","going down","decreasing","falling","not ready","summer mode","good condition","condition is good","condition was good","department is good"]},"hint":{"en":"The department panel summarises the system state and the booking volume trend.","el":"Ο πίνακας τμήματος συνοψίζει την κατάσταση του συστήματος και την τάση των κρατήσεων."}},
+                    {"accept":{"en":["loyalty","vip","training","arrivals"],"el":["πιστοτητ","vip","loyalty","εκπαιδευσ","αφιξε"],"also":["guest records","guest preferences","guest list"]},"hint":{"en":"Which guest records are flagged as ready to hand to the winter crew?","el":"Ποια αρχεία πελατών επισημαίνονται ως έτοιμα για παράδοση στη χειμερινή ομάδα;"}},
+                    {"accept":{"en":["wedding","18 october","october 18","retreat","loyalty","45","14","corp","free suite upgrade"],"el":["γαμ","18 οκτωβριου","retreat","εταιρικ","45","14","εταιρ","δωρεάν αναβάθμιση σε σουίτα"],"also":["suite","upgrade"]},"hint":{"en":"Two group bookings and a set of unresolved member issues sit in the system — name one.","el":"Δύο ομαδικές κρατήσεις και μια σειρά ανεπίλυτων θεμάτων μελών βρίσκονται στο σύστημα — αναφέρετε ένα."}},
+                    {"accept":{"en":["contract","training","complaint","uniform","staff","three","3 of","auditor","nikos","sign"],"el":["συμβολαι","εκπαιδευσ","παραπον","στολ","προσωπικ","τρεις","νυχτεριν","συμβασ","νικο","υπογρα"],"also":["crew","employees"]},"hint":{"en":"What staffing gaps does the handover documentation show — contracts, training, returns?","el":"Ποια κενά προσωπικού δείχνει η τεκμηρίωση παράδοσης — συμβάσεις, εκπαίδευση, επιστροφές;"}},
+                    {"accept":{"en":["4,700","4.700","4700","invoice","transfer"],"el":["4.700","4,700","4700","τιμολογι","μεταφορ"],"also":["airport"]},"hint":{"en":"Which invoice is disputed, and for how much?","el":"Ποιο τιμολόγιο αμφισβητείται και για πόσα;"}},
+                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10","30 Sept"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"],"also":["31 october","31/10","late october","last day of october","15/11","15 to 17"]},"hint":{"en":"Pick a hard date from the records — wedding or retreat.","el":"Διαλέξτε μια δεσμευτική ημερομηνία από τα αρχεία — γάμος ή εταιρικό ταξίδι."}},
+                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10","30 Sept"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"],"also":["31 october","31/10","late october","last day of october","15/11","15 to 17"]},"hint":{"en":"A second dated obligation the winter team must not miss.","el":"Μια δεύτερη χρονολογημένη υποχρέωση που δεν πρέπει να χάσει η χειμερινή ομάδα."}},
+                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","mid-october","october","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10","30 Sept"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","οκτωβρι","νοεμβρι","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"],"also":["31/10","15/11","15 to 17"]},"hint":{"en":"A third dated obligation — check every role's records.","el":"Μια τρίτη χρονολογημένη υποχρέωση — δείτε τα αρχεία όλων των ρόλων."}},
                     null,
                     null,
                     null,
@@ -18499,13 +18452,13 @@ const SCENARIOS_DATA = {
                     null,
                     null,
                     {"accept":{"en":["85","18","120","flagged"],"el":["85","18","120","επισημασμ"]},"hint":{"en":"The end-of-season panel gives the room counts — cleaned, flagged, total.","el":"Ο πίνακας τέλους σεζόν δίνει τους αριθμούς δωματίων — καθαρισμένα, επισημασμένα, σύνολο."}},
-                    {"accept":{"en":["menu","approv","sign-off","285","wine","inventory","draft","incomplete","not complete","not ready","pending","not signed","unsigned","not renewed","not yet renewed","not yet signed","contracts are not","contracts not","contracts have not","contracts need","contracts must","contracts to renew","contracts to be renewed","contract renewals","3 renewals","three renewals","renegotiat"],"el":["μενου","εγκρι","285","κρασ","απογραφ","προχειρ"]},"hint":{"en":"What state are the F&B records in — is the winter menu signed off?","el":"Σε τι κατάσταση είναι τα αρχεία εστίασης — έχει εγκριθεί το χειμερινό μενού;"}},
-                    {"accept":{"en":["water damage","leak","ceiling","pipe","412","electric"],"el":["διαρρο","νερ","οροφη","ταβανι","σωλην","412"]},"hint":{"en":"One room has a ceiling problem that rain will make worse — which, and why?","el":"Ένα δωμάτιο έχει πρόβλημα οροφής που η βροχή θα επιδεινώσει — ποιο, και γιατί;"}},
-                    {"accept":{"en":["fire","15 november","november 15","15/11","safetyfirst","operating licence","operating license"],"el":["πυρ","15 νοεμβριου","15/11"]},"hint":{"en":"A certified inspection is booked for a specific November date — which inspection?","el":"Μια πιστοποιημένη επιθεώρηση είναι κλεισμένη για συγκεκριμένη ημερομηνία του Νοεμβρίου — ποια;"}},
-                    {"accept":{"en":["passport","34","lost and found","lost & found","laptop","watch","lost","tanaka"],"el":["διαβατηρι","34","απολεσθεντ","laptop","ρολο"]},"hint":{"en":"The lost-and-found storage holds guest property — how many items, and which stand out?","el":"Ο χώρος απολεσθέντων φυλάσσει αντικείμενα πελατών — πόσα αντικείμενα, και ποια ξεχωρίζουν;"}},
-                    {"accept":{"en":["uniform","id badge","badge","id","statement","witness","testimony"],"el":["στολ","ταυτοτητ","καρτ","κονκαρδ","καταθεσ","μαρτυρ"]},"hint":{"en":"What must seasonal staff hand in before they leave the island?","el":"Τι πρέπει να παραδώσει το εποχικό προσωπικό πριν φύγει από το νησί;"}},
-                    {"accept":{"en":["inventory","contacted","returned","scheduled","wine","22","pest","20 september","85 rooms cleaned","85 cleaned","18 flagged","rooms are clean","cleaning","were cleaned","was cleaned","are cleaned","have been cleaned","rooms cleaned","cleaned rooms","cleaned 85","cleaned the","and cleaned","were flagged","was flagged","are flagged","is flagged","have been flagged","has been flagged","were booked","was booked","are booked","is booked","have been booked","has been booked","were listed","was listed","are listed","is listed","have been listed","has been listed","were logged","was logged","are logged","is logged","have been logged","has been logged","flagged the","booked the","listed the","logged the","flagged rooms","rooms flagged","inspection booked","items logged","items listed","jobs logged"],"el":["απογραφ","επικοινων","επιστραφ","προγραμματισ","κρασ","22","20 σεπτεμβριου","85 δωμάτια καθαρίστηκαν","85 καθαρά","18 με σήμανση"]},"hint":{"en":"Name one task the summer team already finished — an inventory, a booking, a contact round.","el":"Αναφέρετε μία εργασία που ολοκλήρωσε ήδη η θερινή ομάδα — απογραφή, κράτηση ή ενημέρωση."}},
-                    {"accept":{"en":["inventory","contacted","returned","scheduled","wine","22","pest","20 september","donat","85 rooms cleaned","85 cleaned","18 flagged","rooms are clean","cleaning","were cleaned","was cleaned","are cleaned","have been cleaned","rooms cleaned","cleaned rooms","cleaned 85","cleaned the","and cleaned","were flagged","was flagged","are flagged","is flagged","have been flagged","has been flagged","were booked","was booked","are booked","is booked","have been booked","has been booked","were listed","was listed","are listed","is listed","have been listed","has been listed","were logged","was logged","are logged","is logged","have been logged","has been logged","flagged the","booked the","listed the","logged the","flagged rooms","rooms flagged","inspection booked","items logged","items listed","jobs logged"],"el":["απογραφ","επικοινων","επιστραφ","προγραμματισ","κρασ","22","20 σεπτεμβριου","δωρε","85 δωμάτια καθαρίστηκαν","85 καθαρά","18 με σήμανση"]},"hint":{"en":"A second completed action — check the other roles' records.","el":"Μια δεύτερη ολοκληρωμένη ενέργεια — δείτε τα αρχεία των άλλων ρόλων."}},
+                    {"accept":{"en":["menu","approv","sign-off","285","wine","inventory","draft"],"el":["μενου","εγκρι","285","κρασ","απογραφ","προχειρ"],"also":["incomplete","not complete","not ready","pending","not signed","unsigned","not renewed","not yet renewed","not yet signed","contracts are not","contracts not","contracts have not","contracts need","contracts must","contracts to renew","contracts to be renewed","contract renewals","3 renewals","three renewals","renegotiat"]},"hint":{"en":"What state are the F&B records in — is the winter menu signed off?","el":"Σε τι κατάσταση είναι τα αρχεία εστίασης — έχει εγκριθεί το χειμερινό μενού;"}},
+                    {"accept":{"en":["water damage","leak","ceiling","pipe","412"],"el":["διαρρο","νερ","οροφη","ταβανι","σωλην","412"],"also":["electric"]},"hint":{"en":"One room has a ceiling problem that rain will make worse — which, and why?","el":"Ένα δωμάτιο έχει πρόβλημα οροφής που η βροχή θα επιδεινώσει — ποιο, και γιατί;"}},
+                    {"accept":{"en":["fire","15 november","november 15","15/11","safetyfirst"],"el":["πυρ","15 νοεμβριου","15/11"],"also":["operating licence","operating license"]},"hint":{"en":"A certified inspection is booked for a specific November date — which inspection?","el":"Μια πιστοποιημένη επιθεώρηση είναι κλεισμένη για συγκεκριμένη ημερομηνία του Νοεμβρίου — ποια;"}},
+                    {"accept":{"en":["passport","34","lost and found","lost & found","laptop","watch"],"el":["διαβατηρι","34","απολεσθεντ","laptop","ρολο"],"also":["lost","tanaka"]},"hint":{"en":"The lost-and-found storage holds guest property — how many items, and which stand out?","el":"Ο χώρος απολεσθέντων φυλάσσει αντικείμενα πελατών — πόσα αντικείμενα, και ποια ξεχωρίζουν;"}},
+                    {"accept":{"en":["uniform","id badge","badge","id","statement","witness"],"el":["στολ","ταυτοτητ","καρτ","κονκαρδ","καταθεσ","μαρτυρ"],"also":["testimony"]},"hint":{"en":"What must seasonal staff hand in before they leave the island?","el":"Τι πρέπει να παραδώσει το εποχικό προσωπικό πριν φύγει από το νησί;"}},
+                    {"accept":{"en":["inventory","contacted","returned","scheduled","wine","22","pest","20 september","85 rooms cleaned","85 cleaned","18 flagged"],"el":["απογραφ","επικοινων","επιστραφ","προγραμματισ","κρασ","22","20 σεπτεμβριου","85 δωμάτια καθαρίστηκαν","85 καθαρά","18 με σήμανση"],"also":["rooms were cleaned","rooms are cleaned","rooms have been cleaned","rooms cleaned","rooms are clean","rooms were flagged","rooms are flagged","rooms have been flagged","rooms flagged","cleaned rooms","cleaned all rooms","cleaned 85","cleaning","flagged rooms","inspection booked","inspection was booked","inspection is booked","inspection has been booked","booked inspection","items logged","items listed","items were logged","items were listed","items are logged","items are listed","items have been logged","items have been listed","jobs logged","jobs listed","jobs were logged","jobs were listed","jobs are logged","jobs are listed","jobs have been logged","jobs have been listed","logged items","listed items","logged jobs","listed jobs"]},"hint":{"en":"Name one task the summer team already finished — an inventory, a booking, a contact round.","el":"Αναφέρετε μία εργασία που ολοκλήρωσε ήδη η θερινή ομάδα — απογραφή, κράτηση ή ενημέρωση."}},
+                    {"accept":{"en":["inventory","contacted","returned","scheduled","wine","22","pest","20 september","donat","85 rooms cleaned","85 cleaned","18 flagged"],"el":["απογραφ","επικοινων","επιστραφ","προγραμματισ","κρασ","22","20 σεπτεμβριου","δωρε","85 δωμάτια καθαρίστηκαν","85 καθαρά","18 με σήμανση"],"also":["rooms were cleaned","rooms are cleaned","rooms have been cleaned","rooms cleaned","rooms are clean","rooms were flagged","rooms are flagged","rooms have been flagged","rooms flagged","cleaned rooms","cleaned all rooms","cleaned 85","cleaning","flagged rooms","inspection booked","inspection was booked","inspection is booked","inspection has been booked","booked inspection","items logged","items listed","items were logged","items were listed","items are logged","items are listed","items have been logged","items have been listed","jobs logged","jobs listed","jobs were logged","jobs were listed","jobs are logged","jobs are listed","jobs have been logged","jobs have been listed","logged items","listed items","logged jobs","listed jobs"]},"hint":{"en":"A second completed action — check the other roles' records.","el":"Μια δεύτερη ολοκληρωμένη ενέργεια — δείτε τα αρχεία των άλλων ρόλων."}},
                     null,
                     null,
                     null,
@@ -19521,16 +19474,16 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["double","3","three","6","six","overbooked","overbooking","twice","two times","same room","system error","error in the system"],"el":["διπλ","3","τρια","τρεις","6","εξι"]},"hint":{"en":"The PMS alert states how many rooms and how many guest parties are affected.","el":"Η ειδοποίηση PMS αναφέρει πόσα δωμάτια και πόσες ομάδες πελατών επηρεάζονται."}},
-                    {"accept":{"en":["honeymoon","andreou","journalist","maris","katsaros","anniversary","beach","sea-view","sea view","platinum","repeat","vip","newlyweds","newly married","honey moon","elena","dimitris"],"el":["μηνα μελιτος","μελιτος","δημοσιογραφ","maris","katsaros","επετει","παραλι","θεα","platinum","μαρις","κατσαρ","ανδρεου"]},"hint":{"en":"Party 1 — who are they, and what did their booking promise them?","el":"Ομάδα 1 — ποιοι είναι, και τι τους υποσχόταν η κράτησή τους;"}},
-                    {"accept":{"en":["honeymoon","andreou","journalist","maris","katsaros","anniversary","beach","review","assignment","platinum","repeat","vip","reporter","writer","elena"],"el":["μηνα μελιτος","μελιτος","δημοσιογραφ","maris","katsaros","επετει","παραλι","αξιολογησ","αποστολ","platinum","μαρις","κατσαρ","ανδρεου"]},"hint":{"en":"Party 2 — a professional reason brings this guest here. Who holds that detail?","el":"Ομάδα 2 — ένας επαγγελματικός λόγος φέρνει αυτή την πελάτισσα εδώ. Ποιος ρόλος το γνωρίζει;"}},
-                    {"accept":{"en":["honeymoon","andreou","journalist","maris","katsaros","anniversary","loyal","nine times","returning","platinum","repeat","vip","40 years","40th","regular guest","every year","mobility","walking stick","dimitris"],"el":["μηνα μελιτος","δημοσιογραφ","maris","katsaros","επετει","πιστ","εννεα","επαναλαμβαν","platinum","μαρις","κατσαρ","ανδρεου"]},"hint":{"en":"Party 3 — a returning guest with a personal celebration. What is it?","el":"Ομάδα 3 — επαναλαμβανόμενος πελάτης με προσωπική γιορτή. Ποια είναι;"}},
-                    {"accept":{"en":["partner","poseidon","suite","villa","upgrade","another hotel","other hotel","better room"],"el":["συνεργαζομεν","poseidon","σουιτ","βιλα","αναβαθμισ"]},"hint":{"en":"Three kinds of alternatives exist — a partner property, better rooms in-house, a rental.","el":"Υπάρχουν τρία είδη εναλλακτικών — συνεργαζόμενο ξενοδοχείο, καλύτερα δωμάτια μέσα στο ξενοδοχείο, ενοικίαση."}},
-                    {"accept":{"en":["poseidon","partner","villa","another hotel","other hotel"],"el":["poseidon","συνεργαζομεν","βιλα"]},"hint":{"en":"Which outside businesses can the hotel call on tonight?","el":"Σε ποιες εξωτερικές επιχειρήσεις μπορεί να απευθυνθεί το ξενοδοχείο απόψε;"}},
-                    {"accept":{"en":["2251","consumer","booking.com","insurance","law","tourism authority","12 hours","12-hour","12 hour","12h","twelve hour","14-hour","14 hour","notice","notify","5,000","a fine","fines","fined","big fine","heavy fine","fine of","legal risk","legal requirement","legal duty","legal obligation","legal deadline","legal rule","illegal"],"el":["2251","καταναλωτ","booking","ασφαλ","νομο","τουρισμ","12 ώρες"]},"hint":{"en":"What notice does the Critic’s record say the hotel must give?","el":"Πότε πρέπει να ειδοποιηθούν οι πελάτες σύμφωνα με το αρχείο του Κριτικού;"}},
-                    {"accept":{"en":["journalist","120,000","120.000","78","review","rating","article","publicity","press","magazine","social media","bad comments","negative comments","elena","maris"],"el":["δημοσιογραφ","120.000","120,000","78","αξιολογησ","κριτικ"]},"hint":{"en":"One guest's words will reach a very wide audience — quantify the risk.","el":"Τα λόγια μίας πελάτισσας θα φτάσουν σε πολύ ευρύ κοινό — ποσοτικοποιήστε τον κίνδυνο."}},
-                    {"accept":{"en":["katsaros","mobility","anniversary","loyal","honeymoon","proposed","walking","stairs","stick","disabled","disability","not walk"],"el":["katsaros","κινητικ","επετει","πιστ","μελιτος","προταση","κατσαρ"]},"hint":{"en":"One guest's circumstances make a standard relocation unacceptable — whose?","el":"Οι συνθήκες ενός πελάτη κάνουν την τυπική μετεγκατάσταση απαράδεκτη — ποιανού;"}},
-                    {"accept":{"en":["future","1,080","1.080","free stays","voucher","peak season","lifetime","22,000","contract","corporate","free stay","free night","next season","next year"],"el":["μελλοντικ","1.080","δωρεαν διαμον","κουπον","αιχμης","22.000"]},"hint":{"en":"Look past tonight's bill — which cost appears only next season?","el":"Δείτε πέρα από τον αποψινό λογαριασμό — ποιο κόστος εμφανίζεται μόνο την επόμενη σεζόν;"}},
+                    {"accept":{"en":["double","3","three","6","six"],"el":["διπλ","3","τρια","τρεις","6","εξι"],"also":["overbooked","overbooking","twice","two times","same room","system error","error in the system"]},"hint":{"en":"The PMS alert states how many rooms and how many guest parties are affected.","el":"Η ειδοποίηση PMS αναφέρει πόσα δωμάτια και πόσες ομάδες πελατών επηρεάζονται."}},
+                    {"accept":{"en":["honeymoon","andreou","journalist","maris","katsaros","anniversary","beach","sea-view","sea view","platinum","repeat","vip"],"el":["μηνα μελιτος","μελιτος","δημοσιογραφ","maris","katsaros","επετει","παραλι","θεα","platinum","μαρις","κατσαρ","ανδρεου"],"also":["newlyweds","newly married","honey moon","elena","dimitris"]},"hint":{"en":"Party 1 — who are they, and what did their booking promise them?","el":"Ομάδα 1 — ποιοι είναι, και τι τους υποσχόταν η κράτησή τους;"}},
+                    {"accept":{"en":["honeymoon","andreou","journalist","maris","katsaros","anniversary","beach","review","assignment","platinum","repeat","vip"],"el":["μηνα μελιτος","μελιτος","δημοσιογραφ","maris","katsaros","επετει","παραλι","αξιολογησ","αποστολ","platinum","μαρις","κατσαρ","ανδρεου"],"also":["reporter","writer","elena"]},"hint":{"en":"Party 2 — a professional reason brings this guest here. Who holds that detail?","el":"Ομάδα 2 — ένας επαγγελματικός λόγος φέρνει αυτή την πελάτισσα εδώ. Ποιος ρόλος το γνωρίζει;"}},
+                    {"accept":{"en":["honeymoon","andreou","journalist","maris","katsaros","anniversary","loyal","nine times","returning","platinum","repeat","vip"],"el":["μηνα μελιτος","δημοσιογραφ","maris","katsaros","επετει","πιστ","εννεα","επαναλαμβαν","platinum","μαρις","κατσαρ","ανδρεου"],"also":["40 years","40th","regular guest","every year","mobility","walking stick","dimitris"]},"hint":{"en":"Party 3 — a returning guest with a personal celebration. What is it?","el":"Ομάδα 3 — επαναλαμβανόμενος πελάτης με προσωπική γιορτή. Ποια είναι;"}},
+                    {"accept":{"en":["partner","poseidon","suite","villa","upgrade"],"el":["συνεργαζομεν","poseidon","σουιτ","βιλα","αναβαθμισ"],"also":["another hotel","other hotel","better room"]},"hint":{"en":"Three kinds of alternatives exist — a partner property, better rooms in-house, a rental.","el":"Υπάρχουν τρία είδη εναλλακτικών — συνεργαζόμενο ξενοδοχείο, καλύτερα δωμάτια μέσα στο ξενοδοχείο, ενοικίαση."}},
+                    {"accept":{"en":["poseidon","partner","villa"],"el":["poseidon","συνεργαζομεν","βιλα"],"also":["another hotel","other hotel"]},"hint":{"en":"Which outside businesses can the hotel call on tonight?","el":"Σε ποιες εξωτερικές επιχειρήσεις μπορεί να απευθυνθεί το ξενοδοχείο απόψε;"}},
+                    {"accept":{"en":["2251","consumer","booking.com","insurance","law","tourism authority","12 hours"],"el":["2251","καταναλωτ","booking","ασφαλ","νομο","τουρισμ","12 ώρες"],"also":["12-hour","12 hour","12h","twelve hour","14-hour","14 hour","notice","notify","5,000","a fine","fines","fined","big fine","heavy fine","fine of","legal risk","legal requirement","legal duty","legal obligation","legal deadline","legal rule","illegal"]},"hint":{"en":"What notice does the Critic’s record say the hotel must give?","el":"Πότε πρέπει να ειδοποιηθούν οι πελάτες σύμφωνα με το αρχείο του Κριτικού;"}},
+                    {"accept":{"en":["journalist","120,000","120.000","78","review","rating"],"el":["δημοσιογραφ","120.000","120,000","78","αξιολογησ","κριτικ"],"also":["article","publicity","magazine","social media","bad comments","negative comments","elena","maris","in the press","bad press","negative press","press coverage","press article","the press will","the press can","the press could","the press may","the press might"]},"hint":{"en":"One guest's words will reach a very wide audience — quantify the risk.","el":"Τα λόγια μίας πελάτισσας θα φτάσουν σε πολύ ευρύ κοινό — ποσοτικοποιήστε τον κίνδυνο."}},
+                    {"accept":{"en":["katsaros","mobility","anniversary","loyal","honeymoon","proposed"],"el":["katsaros","κινητικ","επετει","πιστ","μελιτος","προταση","κατσαρ"],"also":["walking","stairs","stick","disabled","disability","not walk"]},"hint":{"en":"One guest's circumstances make a standard relocation unacceptable — whose?","el":"Οι συνθήκες ενός πελάτη κάνουν την τυπική μετεγκατάσταση απαράδεκτη — ποιανού;"}},
+                    {"accept":{"en":["future","1,080","1.080","free stays","voucher","peak season","lifetime","22,000"],"el":["μελλοντικ","1.080","δωρεαν διαμον","κουπον","αιχμης","22.000"],"also":["contract","corporate","free stay","free night","next season","next year"]},"hint":{"en":"Look past tonight's bill — which cost appears only next season?","el":"Δείτε πέρα από τον αποψινό λογαριασμό — ποιο κόστος εμφανίζεται μόνο την επόμενη σεζόν;"}},
                     null,
                     null
                   ],
@@ -19937,12 +19890,12 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["partner","walk","2 rooms","two rooms","negative review","only 2","poseidon","2 of 3","short by","lift","elevator","bad reviews","relocate","relocation","move the guests","another hotel","negative article","bad article"],"el":["συνεργαζομεν","μεταφορ","2 δωματια","δυο δωματια","αρνητικ","poseidon","2 απο 3","ελλειμμα","ασανσερ"]},"hint":{"en":"Option A changed this evening — how many rooms can the partner hotel offer?","el":"Η Επιλογή Α άλλαξε απόψε — πόσα δωμάτια μπορεί να διαθέσει το συνεργαζόμενο ξενοδοχείο;"}},
-                    {"accept":{"en":["upgrade","suite","displaced","corporate","22,000","22.000","3,400","3.400","contract","lose client","losing client","lose customer","losing customer","lose the client","losing the client","lose important client","lose two client","lose 2 client","two clients","2 clients","important clients","clients leave","clients would leave","customers leave","upset clients","upset customers","angry clients","angry customers"],"el":["αναβαθμισ","σουιτ","μετακιν","μεταφερ","μεταφορ","εταιρικ","22.000","3.400"]},"hint":{"en":"Option B offers suites — at whose expense, and what contract is at risk?","el":"Η επιλογή Β δίνει σουίτες. Ποιοι ζημιώνονται και ποιο συμβόλαιο κινδυνεύει;"}},
-                    {"accept":{"en":["villa","refund","30 min","30 λεπτ","12","booking","insurance","4,600","4.600","not insured","not covered","is far","are far","too far","far away","is expensive","are expensive","very expensive","too expensive","more expensive","most expensive","highest cost","costs more","costs a lot","cost a lot","costs too much","high cost","extra cost"],"el":["βιλα","επιστροφ","30","12","booking","ασφαλ","4.600"]},"hint":{"en":"Option C's villa has a distance problem and a platform-policy problem — name one.","el":"Η βίλα της Επιλογής Γ έχει πρόβλημα απόστασης και πρόβλημα πολιτικής πλατφόρμας — αναφέρετε ένα."}},
-                    {"accept":{"en":["mobility","proposed","proposal","booking.com","instagram","15,000","15.000","anniversary","stairs","252","walking","stick","lift","elevator","step-free","not walk","marry","promo code","discount"],"el":["κινητικ","προταση","booking","instagram","15.000","επετει","σκαλ","252"]},"hint":{"en":"A newly revealed personal fact changes the plan — check the guest-impact update.","el":"Ένα νέο προσωπικό στοιχείο αλλάζει το σχέδιο — δείτε την ενημέρωση επιπτώσεων πελατών."}},
-                    {"accept":{"en":["insurance","only option a","option a","notification","1 kilometre","1 km","written","1km","4 stars","12 hour","12-hour","twelve hour","one kilometre","one kilometer","1 kilometer","1000 m","4 star","4-star","four star","four-star","insured","not covered","notice","notify"],"el":["ασφαλ","επιλογη α","ειδοποιησ","1 χιλιομετρ","1 χλμ","γραπτ","4 αστέρων"]},"hint":{"en":"What do the insurer and the regulations each require? The Critic holds both.","el":"Τι απαιτούν ο ασφαλιστής και οι κανονισμοί; Ο Κριτικός γνωρίζει και τα δύο."}},
-                    {"accept":{"en":["viral","50,000","50.000","azure","journalist","competitor","news","35%","article","rival","another hotel","35 %","35 percent","50 thousand","overbooking video"],"el":["viral","50.000","50,000","azure","δημοσιογραφ","ανταγωνιστ","ειδησε"]},"hint":{"en":"A competitor's recent incident changes the media stakes — what happened there?","el":"Ένα πρόσφατο περιστατικό ανταγωνιστή αλλάζει το διακύβευμα δημοσιότητας — τι συνέβη εκεί;"}},
+                    {"accept":{"en":["partner","walk","2 rooms","two rooms","negative review","only 2","poseidon","2 of 3","short by","lift","elevator","bad reviews"],"el":["συνεργαζομεν","μεταφορ","2 δωματια","δυο δωματια","αρνητικ","poseidon","2 απο 3","ελλειμμα","ασανσερ"],"also":["relocate","relocation","move the guests","another hotel","negative article","bad article"]},"hint":{"en":"Option A changed this evening — how many rooms can the partner hotel offer?","el":"Η Επιλογή Α άλλαξε απόψε — πόσα δωμάτια μπορεί να διαθέσει το συνεργαζόμενο ξενοδοχείο;"}},
+                    {"accept":{"en":["upgrade","suite","displaced","corporate","22,000","22.000","3,400","3.400"],"el":["αναβαθμισ","σουιτ","μετακιν","μεταφερ","μεταφορ","εταιρικ","22.000","3.400"],"also":["contract","lose client","losing client","lose customer","losing customer","lose the client","losing the client","lose important client","lose two client","lose 2 client","two clients","2 clients","important clients","clients leave","clients would leave","customers leave","upset clients","upset customers","angry clients","angry customers"]},"hint":{"en":"Option B offers suites — at whose expense, and what contract is at risk?","el":"Η επιλογή Β δίνει σουίτες. Ποιοι ζημιώνονται και ποιο συμβόλαιο κινδυνεύει;"}},
+                    {"accept":{"en":["villa","refund","30 min","30 λεπτ","12","booking","insurance","4,600","4.600"],"el":["βιλα","επιστροφ","30","12","booking","ασφαλ","4.600"],"also":["not insured","not covered","is far","are far","too far","far away","is expensive","are expensive","very expensive","too expensive","more expensive","most expensive","highest cost","costs more","costs a lot","cost a lot","costs too much","high cost","extra cost"]},"hint":{"en":"Option C's villa has a distance problem and a platform-policy problem — name one.","el":"Η βίλα της Επιλογής Γ έχει πρόβλημα απόστασης και πρόβλημα πολιτικής πλατφόρμας — αναφέρετε ένα."}},
+                    {"accept":{"en":["mobility","proposed","proposal","booking.com","instagram","15,000","15.000","anniversary","stairs","252"],"el":["κινητικ","προταση","booking","instagram","15.000","επετει","σκαλ","252"],"also":["walking","stick","lift","elevator","step-free","not walk","marry","promo code","discount"]},"hint":{"en":"A newly revealed personal fact changes the plan — check the guest-impact update.","el":"Ένα νέο προσωπικό στοιχείο αλλάζει το σχέδιο — δείτε την ενημέρωση επιπτώσεων πελατών."}},
+                    {"accept":{"en":["insurance","only option a","option a","notification","1 kilometre","1 km","written","1km","4 stars"],"el":["ασφαλ","επιλογη α","ειδοποιησ","1 χιλιομετρ","1 χλμ","γραπτ","4 αστέρων"],"also":["12 hour","12-hour","twelve hour","one kilometre","one kilometer","1 kilometer","1000 m","4 star","4-star","four star","four-star","insured","not covered","notice","notify"]},"hint":{"en":"What do the insurer and the regulations each require? The Critic holds both.","el":"Τι απαιτούν ο ασφαλιστής και οι κανονισμοί; Ο Κριτικός γνωρίζει και τα δύο."}},
+                    {"accept":{"en":["viral","50,000","50.000","azure","journalist","competitor","news","35%"],"el":["viral","50.000","50,000","azure","δημοσιογραφ","ανταγωνιστ","ειδησε"],"also":["article","rival","35 %","35 percent","50 thousand","overbooking video","another hotel's video","video of another hotel","video from another hotel","video about another hotel","happened at another hotel","happened to another hotel","happened in another hotel"]},"hint":{"en":"A competitor's recent incident changes the media stakes — what happened there?","el":"Ένα πρόσφατο περιστατικό ανταγωνιστή αλλάζει το διακύβευμα δημοσιότητας — τι συνέβη εκεί;"}},
                     null,
                     null,
                     null,
@@ -20959,16 +20912,16 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["fontaine","outdoor","rooftop","gala","200","live music","12","cooking stations","10 chefs","ten chefs","twelve chefs","reception","roof","wine tasting","cooking station"],"el":["fontaine","υπαιθρι","rooftop","ταρατσ","γκαλα","200","ζωντανη μουσικη","12","σταθμούς μαγειρικής"]},"hint":{"en":"What does Ms. Fontaine's brief ask for — stations, reception, music, dinner?","el":"Τι ζητά η ενημέρωση της κας Fontaine — σταθμούς, δεξίωση, μουσική, δείπνο;"}},
-                    {"accept":{"en":["4","four","6","six","temporary","allergen","staff","capacity","cooks","workers","employees","help in the kitchen"],"el":["4","τεσσερ","6","εξι","προσωριν","αλλεργιογον","προσωπικ","δυναμικοτητ"]},"hint":{"en":"Chef Stavros set hard kitchen numbers — how many stations, how many extra staff?","el":"Ο σεφ Σταύρος έθεσε αυστηρά όρια κουζίνας — πόσοι σταθμοί, πόσο επιπλέον προσωπικό;"}},
-                    {"accept":{"en":["halal","vegetarian","shellfish","separate","michelin","dietary","allergy","allergies","diet","branding","advertising","logo","private"],"el":["χαλαλ","halal","χορτοφαγ","οστρακοειδ","ξεχωριστ","michelin","διατροφ"]},"hint":{"en":"The visiting chefs bring dietary and cultural requirements — list them.","el":"Οι φιλοξενούμενοι σεφ έχουν διατροφικές και πολιτισμικές απαιτήσεις — απαριθμήστε τις."}},
-                    {"accept":{"en":["permit","11 pm","23:00","noise","sound","municipality","extension","11:00","licence","license","permission","music","15 october"],"el":["αδεια","23:00","11","θορυβ","ηχ","δημ","παρατασ"]},"hint":{"en":"What do the municipal rules say about music, and what paper is needed?","el":"Τι ορίζουν οι δημοτικοί κανόνες για τη μουσική, και ποιο έγγραφο απαιτείται;"}},
-                    {"accept":{"en":["sponsor","olio","voyatzi","banner","logo","pouring","naxos","10 chefs","ten chefs","seated gala for 200","25,000","10 or more chefs","ten or more chefs","at least 10","at least ten"],"el":["χορηγ","olio","voyatzi","βογιατζ","πανο","λογοτυπ","κερασμ","naxos","10 σεφ","δέκα σεφ","επίσημο δείπνο για 200"]},"hint":{"en":"What minimum does the Navigator’s record give for keeping the funding?","el":"Ποιο ελάχιστο όριο δίνει το αρχείο του Πλοηγού για να διατηρηθεί η χορηγία;"}},
-                    {"accept":{"en":["6","six","temporary","full capacity","staff","only 4","only four"],"el":["6","εξι","προσωριν","πληρη","προσωπικ"]},"hint":{"en":"How many temporary staff does the kitchen need to run the festival safely?","el":"Πόσο έκτακτο προσωπικό χρειάζεται η κουζίνα για να τρέξει το φεστιβάλ με ασφάλεια;"}},
-                    {"accept":{"en":["tomorrow","2 weeks","two weeks","permit","10 days","deadline","15 oct","5 working days","23:00","five working days","5 days","five days","15/10"],"el":["αυριο","2 εβδομαδ","δυο εβδομαδ","αδεια","10 ημερ","προθεσμ","15 οκτ","5 εργάσιμες ημέρες"]},"hint":{"en":"One application has a deadline of tomorrow — which permit, and why so soon?","el":"Μία αίτηση έχει προθεσμία αύριο — ποια άδεια, και γιατί τόσο σύντομα;"}},
-                    {"accept":{"en":["12","4","8","japanese","lebanese","alcohol","fire safety","noise","kitchen","stations","fontaine","stavros","dupont","sponsor","olio","branding","logo","banner","music","permit","arak"],"el":["12","4","8","ιαπων","λιβαν","αλκοολ","πυρασφαλ","θορυβ","κουζιν","σταθμ"]},"hint":{"en":"Conflict 1 — two parties want incompatible things. Name who clashes with whom.","el":"Σύγκρουση 1 — δύο πλευρές θέλουν ασύμβατα πράγματα. Πείτε ποιος συγκρούεται με ποιον."}},
-                    {"accept":{"en":["12","4","8","japanese","lebanese","alcohol","toast","fire safety","noise","guests","fontaine","stavros","dupont","sponsor","olio","branding","logo","banner","music","permit","arak"],"el":["12","4","8","ιαπων","λιβαν","αλκοολ","προποσ","πυρασφαλ","θορυβ","επισκεπτ"]},"hint":{"en":"Conflict 2 — a cultural protocol clash sits inside the welcome ceremony.","el":"Σύγκρουση 2 — μια πολιτισμική σύγκρουση κρύβεται στην τελετή υποδοχής."}},
-                    {"accept":{"en":["12","4","8","alcohol","toast","japanese","lebanese","stations","capacity","demo","meal","branding","logo","music","23:00","arak"],"el":["12","4","8","αλκοολ","προποσ","ιαπων","λιβαν","σταθμ","δυναμικοτητ","επιδειξ","γευμα"]},"hint":{"en":"Which two numbers or protocols clash head-on with no obvious middle ground?","el":"Ποιοι δύο αριθμοί ή πρωτόκολλα συγκρούονται μετωπικά χωρίς προφανή μέση λύση;"}},
+                    {"accept":{"en":["fontaine","outdoor","rooftop","gala","200","live music","12","cooking stations"],"el":["fontaine","υπαιθρι","rooftop","ταρατσ","γκαλα","200","ζωντανη μουσικη","12","σταθμούς μαγειρικής"],"also":["10 chefs","ten chefs","twelve chefs","reception","roof","wine tasting","cooking station"]},"hint":{"en":"What does Ms. Fontaine's brief ask for — stations, reception, music, dinner?","el":"Τι ζητά η ενημέρωση της κας Fontaine — σταθμούς, δεξίωση, μουσική, δείπνο;"}},
+                    {"accept":{"en":["4","four","6","six","temporary","allergen","staff","capacity"],"el":["4","τεσσερ","6","εξι","προσωριν","αλλεργιογον","προσωπικ","δυναμικοτητ"],"also":["cooks","workers","employees","help in the kitchen"]},"hint":{"en":"Chef Stavros set hard kitchen numbers — how many stations, how many extra staff?","el":"Ο σεφ Σταύρος έθεσε αυστηρά όρια κουζίνας — πόσοι σταθμοί, πόσο επιπλέον προσωπικό;"}},
+                    {"accept":{"en":["halal","vegetarian","shellfish","separate","michelin","dietary"],"el":["χαλαλ","halal","χορτοφαγ","οστρακοειδ","ξεχωριστ","michelin","διατροφ"],"also":["allergy","allergies","diet","branding","advertising","logo","private"]},"hint":{"en":"The visiting chefs bring dietary and cultural requirements — list them.","el":"Οι φιλοξενούμενοι σεφ έχουν διατροφικές και πολιτισμικές απαιτήσεις — απαριθμήστε τις."}},
+                    {"accept":{"en":["permit","11 pm","23:00","noise","sound","municipality","extension","11:00"],"el":["αδεια","23:00","11","θορυβ","ηχ","δημ","παρατασ"],"also":["licence","license","permission","15 october","music must stop","music must end","music has to stop","music has to end","music until","music only until","stop the music","no music after","no loud music"]},"hint":{"en":"What do the municipal rules say about music, and what paper is needed?","el":"Τι ορίζουν οι δημοτικοί κανόνες για τη μουσική, και ποιο έγγραφο απαιτείται;"}},
+                    {"accept":{"en":["sponsor","olio","voyatzi","banner","logo","pouring","naxos","10 chefs","ten chefs","seated gala for 200"],"el":["χορηγ","olio","voyatzi","βογιατζ","πανο","λογοτυπ","κερασμ","naxos","10 σεφ","δέκα σεφ","επίσημο δείπνο για 200"],"also":["25,000","10 or more chefs","ten or more chefs","at least 10","at least ten"]},"hint":{"en":"What minimum does the Navigator’s record give for keeping the funding?","el":"Ποιο ελάχιστο όριο δίνει το αρχείο του Πλοηγού για να διατηρηθεί η χορηγία;"}},
+                    {"accept":{"en":["6","six","temporary","full capacity","staff"],"el":["6","εξι","προσωριν","πληρη","προσωπικ"],"also":["budget covers only 4","budget covers only four","budget only covers 4","budget only covers four"]},"hint":{"en":"How many temporary staff does the kitchen need to run the festival safely?","el":"Πόσο έκτακτο προσωπικό χρειάζεται η κουζίνα για να τρέξει το φεστιβάλ με ασφάλεια;"}},
+                    {"accept":{"en":["tomorrow","2 weeks","two weeks","permit","10 days","deadline","15 oct","5 working days"],"el":["αυριο","2 εβδομαδ","δυο εβδομαδ","αδεια","10 ημερ","προθεσμ","15 οκτ","5 εργάσιμες ημέρες"],"also":["23:00","five working days","5 days","five days","15/10"]},"hint":{"en":"One application has a deadline of tomorrow — which permit, and why so soon?","el":"Μία αίτηση έχει προθεσμία αύριο — ποια άδεια, και γιατί τόσο σύντομα;"}},
+                    {"accept":{"en":["12","4","8","japanese","lebanese","alcohol","fire safety","noise","kitchen","stations"],"el":["12","4","8","ιαπων","λιβαν","αλκοολ","πυρασφαλ","θορυβ","κουζιν","σταθμ"],"also":["fontaine","stavros","dupont","sponsor","olio","branding","logo","banner","music","permit","arak"]},"hint":{"en":"Conflict 1 — two parties want incompatible things. Name who clashes with whom.","el":"Σύγκρουση 1 — δύο πλευρές θέλουν ασύμβατα πράγματα. Πείτε ποιος συγκρούεται με ποιον."}},
+                    {"accept":{"en":["12","4","8","japanese","lebanese","alcohol","toast","fire safety","noise","guests"],"el":["12","4","8","ιαπων","λιβαν","αλκοολ","προποσ","πυρασφαλ","θορυβ","επισκεπτ"],"also":["fontaine","stavros","dupont","sponsor","olio","branding","logo","banner","music","permit","arak"]},"hint":{"en":"Conflict 2 — a cultural protocol clash sits inside the welcome ceremony.","el":"Σύγκρουση 2 — μια πολιτισμική σύγκρουση κρύβεται στην τελετή υποδοχής."}},
+                    {"accept":{"en":["12","4","8","alcohol","toast","japanese","lebanese","stations","capacity","demo","meal"],"el":["12","4","8","αλκοολ","προποσ","ιαπων","λιβαν","σταθμ","δυναμικοτητ","επιδειξ","γευμα"],"also":["branding","logo","music","23:00","arak"]},"hint":{"en":"Which two numbers or protocols clash head-on with no obvious middle ground?","el":"Ποιοι δύο αριθμοί ή πρωτόκολλα συγκρούονται μετωπικά χωρίς προφανή μέση λύση;"}},
                     null,
                     null
                   ],
@@ -21375,16 +21328,16 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","vip","ninety minutes","one and a half","1.5 hours","eight chefs","fewer chefs","restaurant","permit","15 metres","fifteen metres","away from the pool","banner","logo","terrace","film"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","vip"]},"hint":{"en":"Problem 1 and its agreed fix — start with the rooftop filming compromise.","el":"Πρόβλημα 1 και η συμφωνημένη λύση — ξεκινήστε από τον συμβιβασμό για τα γυρίσματα στην ταράτσα."}},
-                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","local","dining room","ninety minutes","one and a half","1.5 hours","eight chefs","fewer chefs","restaurant","permit","15 metres","fifteen metres","away from the pool","banner","logo","terrace"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","τοπικ","τραπεζαρι"]},"hint":{"en":"Problem 2 and its fix — how was the kitchen-capacity gap closed?","el":"Πρόβλημα 2 και η λύση του — πώς καλύφθηκε το κενό δυναμικότητας της κουζίνας;"}},
-                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","voucher","ninety minutes","one and a half","1.5 hours","eight chefs","fewer chefs","restaurant","permit","15 metres","fifteen metres","away from the pool","banner","logo","terrace"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","κουπον"]},"hint":{"en":"Problem 3 and its fix — power, permits or placement.","el":"Πρόβλημα 3 και η λύση του — ρεύμα, άδειες ή τοποθέτηση σημάτων."}},
-                    {"accept":{"en":["dupont","90","8","fontaine","olio","sponsor","meet-and-greet","vip","entrance","naxos","eight chefs","fewer chefs","meet and greet","3 hours","three hours","organiser","french chef"],"el":["dupont","90","8","fontaine","olio","χορηγ","vip","εισοδο","naxos"]},"hint":{"en":"Name a concession: who accepted less, and what did they receive in exchange?","el":"Κατονομάστε έναν συμβιβασμό: ποιος δέχτηκε λιγότερα, και τι έλαβε ως αντάλλαγμα;"}},
-                    {"accept":{"en":["dupont","90","8","fontaine","olio","sponsor","gala","entrance","staging","influencer","day pass","naxos","eight chefs","fewer chefs","marketing","banner","logo","branding","yamamoto"],"el":["dupont","90","8","fontaine","olio","χορηγ","γκαλα","εισοδο","influencer","naxos"]},"hint":{"en":"A second trade-off — check the marketing team's compromise.","el":"Ένας δεύτερος συμβιβασμός — δείτε την πρόταση της ομάδας μάρκετινγκ."}},
-                    {"accept":{"en":["2,000","2.000","2000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","bus","buses","renew","rider","insurance","tourism director"],"el":["2.000","2,000","2000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον"]},"hint":{"en":"Task 1 with owner and deadline — one deposit is due tomorrow.","el":"Εργασία 1 με υπεύθυνο και προθεσμία — αύριο οφείλεται προκαταβολή."}},
-                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs","bus","buses","renew","rider","insurance","tourism director"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει"]},"hint":{"en":"Task 2 — the sound permit route runs through a specific person.","el":"Εργασία 2 — η διαδρομή της άδειας ήχου περνά από συγκεκριμένο πρόσωπο."}},
-                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs","insurance","rider","bus","buses","renew","tourism director"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει","ασφαλ","προσθετη καλυψ"]},"hint":{"en":"Task 3 — what must Operations secure before the outdoor stations can run?","el":"Εργασία 3 — τι πρέπει να εξασφαλίσει το τμήμα λειτουργιών πριν λειτουργήσουν οι υπαίθριοι σταθμοί;"}},
-                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs","insurance","rider","spa","bus","buses","renew","tourism director"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει","ασφαλ","προσθετη καλυψ","σπα"]},"hint":{"en":"Task 4 — how are the disturbed hotel guests being looked after?","el":"Εργασία 4 — πώς αποζημιώνονται οι ενοχλημένοι πελάτες του ξενοδοχείου;"}},
-                    {"accept":{"en":["180","fire","capacity","6","open flame","distance","terrace","235","55","15 m","5 stations","fifteen metres","pool","move the stations","move the cooking stations"],"el":["180","πυρ","χωρητικοτητ","6","φλογ","αποστασ","βεραντ","15 μέτρα","5 σταθμούς"]},"hint":{"en":"A safety rule forces a layout change — the ballroom limit or the open-flame count.","el":"Ένας κανόνας ασφαλείας επιβάλλει αλλαγή διάταξης — το όριο της αίθουσας ή ο αριθμός εστιών φλόγας."}},
+                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","vip"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","vip"],"also":["ninety minutes","one and a half","1.5 hours","eight chefs","fewer chefs","restaurant","permit","15 metres","fifteen metres","away from the pool","banner","logo","terrace","film"]},"hint":{"en":"Problem 1 and its agreed fix — start with the rooftop filming compromise.","el":"Πρόβλημα 1 και η συμφωνημένη λύση — ξεκινήστε από τον συμβιβασμό για τα γυρίσματα στην ταράτσα."}},
+                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","local","dining room"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","τοπικ","τραπεζαρι"],"also":["ninety minutes","one and a half","1.5 hours","eight chefs","fewer chefs","restaurant","permit","15 metres","fifteen metres","away from the pool","banner","logo","terrace"]},"hint":{"en":"Problem 2 and its fix — how was the kitchen-capacity gap closed?","el":"Πρόβλημα 2 και η λύση του — πώς καλύφθηκε το κενό δυναμικότητας της κουζίνας;"}},
+                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","voucher"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","κουπον"],"also":["ninety minutes","one and a half","1.5 hours","eight chefs","fewer chefs","restaurant","permit","15 metres","fifteen metres","away from the pool","banner","logo","terrace"]},"hint":{"en":"Problem 3 and its fix — power, permits or placement.","el":"Πρόβλημα 3 και η λύση του — ρεύμα, άδειες ή τοποθέτηση σημάτων."}},
+                    {"accept":{"en":["dupont","90","8","fontaine","olio","sponsor","meet-and-greet","vip","entrance","naxos"],"el":["dupont","90","8","fontaine","olio","χορηγ","vip","εισοδο","naxos"],"also":["eight chefs","fewer chefs","meet and greet","3 hours","three hours","organiser","french chef"]},"hint":{"en":"Name a concession: who accepted less, and what did they receive in exchange?","el":"Κατονομάστε έναν συμβιβασμό: ποιος δέχτηκε λιγότερα, και τι έλαβε ως αντάλλαγμα;"}},
+                    {"accept":{"en":["dupont","90","8","fontaine","olio","sponsor","gala","entrance","staging","influencer","day pass","naxos"],"el":["dupont","90","8","fontaine","olio","χορηγ","γκαλα","εισοδο","influencer","naxos"],"also":["eight chefs","fewer chefs","marketing","banner","logo","branding","yamamoto"]},"hint":{"en":"A second trade-off — check the marketing team's compromise.","el":"Ένας δεύτερος συμβιβασμός — δείτε την πρόταση της ομάδας μάρκετινγκ."}},
+                    {"accept":{"en":["2,000","2.000","2000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher"],"el":["2.000","2,000","2000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον"],"also":["bus","buses","renew","rider","insurance","tourism director"]},"hint":{"en":"Task 1 with owner and deadline — one deposit is due tomorrow.","el":"Εργασία 1 με υπεύθυνο και προθεσμία — αύριο οφείλεται προκαταβολή."}},
+                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει"],"also":["bus","buses","renew","rider","insurance","tourism director"]},"hint":{"en":"Task 2 — the sound permit route runs through a specific person.","el":"Εργασία 2 — η διαδρομή της άδειας ήχου περνά από συγκεκριμένο πρόσωπο."}},
+                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs","insurance","rider"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει","ασφαλ","προσθετη καλυψ"],"also":["bus","buses","renew","tourism director"]},"hint":{"en":"Task 3 — what must Operations secure before the outdoor stations can run?","el":"Εργασία 3 — τι πρέπει να εξασφαλίσει το τμήμα λειτουργιών πριν λειτουργήσουν οι υπαίθριοι σταθμοί;"}},
+                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs","insurance","rider","spa"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει","ασφαλ","προσθετη καλυψ","σπα"],"also":["bus","buses","renew","tourism director"]},"hint":{"en":"Task 4 — how are the disturbed hotel guests being looked after?","el":"Εργασία 4 — πώς αποζημιώνονται οι ενοχλημένοι πελάτες του ξενοδοχείου;"}},
+                    {"accept":{"en":["180","fire","capacity","6","open flame","distance","terrace","235","55","15 m","5 stations"],"el":["180","πυρ","χωρητικοτητ","6","φλογ","αποστασ","βεραντ","15 μέτρα","5 σταθμούς"],"also":["fifteen metres","move the stations","move the cooking stations","away from the pool","far from the pool","metres from the pool","m from the pool"]},"hint":{"en":"A safety rule forces a layout change — the ballroom limit or the open-flame count.","el":"Ένας κανόνας ασφαλείας επιβάλλει αλλαγή διάταξης — το όριο της αίθουσας ή ο αριθμός εστιών φλόγας."}},
                     {"accept":{"en":["insurance","2,800","2.800","rider","open flame","liability","4,500"],"el":["ασφαλ","2.800","2,800","προσθετη καλυψ","φλογ","ευθυν","4.500"]},"hint":{"en":"Which policy is about to expire, and what does emergency renewal cost?","el":"Ποιο ασφαλιστήριο λήγει σύντομα και πόσο κοστίζει η επείγουσα ανανέωσή του;"}},
                     null,
                     null,
@@ -22487,15 +22440,14 @@ const SCENARIOS_DATA = {
                         "en": [
                           "19",
                           "72",
-                          "19/5",
-                          "3 days",
-                          "three days"
+                          "19/5"
                         ],
                         "el": [
                           "19",
                           "72",
                           "19/5"
-                        ]
+                        ],
+                        "also":["3 days","three days"]
                       },
                       "hint": {
                         "en": "The reply rules give 72 hours from the review of 16 May at 10:12.",
@@ -22544,116 +22496,7 @@ const SCENARIOS_DATA = {
                       }
                     },
                     {
-                      "accept": {
-                        "en": [
-                          "was not done",
-                          "miss",
-                          "skip",
-                          "inspect",
-                          "incomplete",
-                          "signature",
-                          "without the supervisor",
-                          "no supervisor",
-                          "not done",
-                          "not made",
-                          "not carried out",
-                          "not conducted",
-                          "not properly",
-                          "not fully",
-                          "not recorded",
-                          "not documented",
-                          "not confirmed",
-                          "not approved",
-                          "not ticked",
-                          "not filled in",
-                          "not complete",
-                          "not finished",
-                          "not happen",
-                          "not take place",
-                          "not performed",
-                          "not sign",
-                          "not check",
-                          "not do it",
-                          "not do the",
-                          "never done",
-                          "never made",
-                          "never happened",
-                          "never carried out",
-                          "never completed",
-                          "never signed",
-                          "never checked",
-                          "never took place",
-                          "was forgotten",
-                          "been forgotten",
-                          "we forgot",
-                          "they forgot",
-                          "forgot to sign",
-                          "forgot to check",
-                          "forgot to do",
-                          "forgot to make",
-                          "failed",
-                          "uninspected",
-                          "no final check",
-                          "no check",
-                          "not been done",
-                          "not been made",
-                          "not been completed",
-                          "not been signed",
-                          "not been checked",
-                          "not been carried out",
-                          "was left out",
-                          "left blank",
-                          "was blank",
-                          "is blank",
-                          "nobody checked",
-                          "nobody signed",
-                          "nobody did",
-                          "nobody made",
-                          "nobody looked",
-                          "nobody came",
-                          "nobody had checked",
-                          "nobody had signed",
-                          "no one checked",
-                          "no one signed",
-                          "no one did",
-                          "no one made",
-                          "no one looked",
-                          "no one came",
-                          "no one had checked",
-                          "no one had signed"
-                        ],
-                        "el": [
-                          "παραλ",
-                          "επιθεωρ",
-                          "ελεγχ",
-                          "υπογραφ",
-                          "χωρις υπογραφ",
-                          "δεν εγιν",
-                          "δεν γιν",
-                          "δεν εχει γιν",
-                          "δεν ειχε γιν",
-                          "δεν ολοκληρ",
-                          "δεν πραγματοπ",
-                          "δεν διενεργ",
-                          "δεν διεξ",
-                          "δεν καταγραφ",
-                          "δεν τηρηθ",
-                          "δεν τελει",
-                          "δεν σημειωθ",
-                          "δεν ελεγ",
-                          "δεν υπογρ",
-                          "δεν υπεγραψ",
-                          "δεν εχει υπογρ",
-                          "δεν ειχε υπογρ",
-                          "δεν εκαν",
-                          "δεν υπηρ",
-                          "δεν συμπληρ",
-                          "ξεχασ",
-                          "κενο",
-                          "ανυπογραφ",
-                          "ανεπιθεωρ"
-                        ]
-                      },
+                      "accept": {"en":["was not done","not","miss","skip","inspect","incomplete","signature","without the supervisor"],"el":["δεν","παραλ","επιθεωρ","ελεγχ","υπογραφ","χωρις υπογραφ"],"also":["no supervisor","never done","never made","never happened","never carried out","never completed","never signed","never checked","never took place","was forgotten","been forgotten","we forgot","they forgot","forgot to sign","forgot to check","forgot to do","forgot to make","failed","uninspected","no final check","no check","was left out","left blank","was blank","is blank","nobody checked","nobody signed","nobody did","nobody made","nobody looked","nobody came","nobody had checked","nobody had signed","no one checked","no one signed","no one did","no one made","no one looked","no one came","no one had checked","no one had signed","ξεχασ","κενο","ανυπογραφ","ανεπιθεωρ"]},
                       "hint": {
                         "en": "The inspection sheet shows the supervisor's box for the room left blank.",
                         "el": "Το φύλλο επιθεώρησης δείχνει κενό το πεδίο της επόπτριας για το δωμάτιο."
@@ -22668,43 +22511,7 @@ const SCENARIOS_DATA = {
                           "restock",
                           "empty",
                           "ran out",
-                          "run out",
-                          "no food",
-                          "nothing left",
-                          "little food",
-                          "not replenished",
-                          "not topped up",
-                          "not renewed",
-                          "not updated",
-                          "not full",
-                          "not enough",
-                          "did not have",
-                          "had not",
-                          "not kept",
-                          "not available",
-                          "not served",
-                          "not properly",
-                          "not well",
-                          "not up to",
-                          "not good",
-                          "not looked after",
-                          "not attended",
-                          "not monitored",
-                          "not maintained",
-                          "not managed",
-                          "not checked",
-                          "not fill",
-                          "not been filled",
-                          "not supplied",
-                          "not stocked",
-                          "not complete",
-                          "not ready",
-                          "was finished",
-                          "were finished",
-                          "had finished",
-                          "food finished",
-                          "finished early",
-                          "finished at"
+                          "not"
                         ],
                         "el": [
                           "09:05",
@@ -22712,30 +22519,10 @@ const SCENARIOS_DATA = {
                           "αναπληρ",
                           "αδει",
                           "τελειω",
-                          "αναπλ",
-                          "δεν ανανεω",
-                          "δεν ανεφοδ",
-                          "δεν ξαναγεμ",
-                          "δεν γεμ",
-                          "δεν ειχε",
-                          "δεν υπηρχ",
-                          "δεν εφτα",
-                          "δεν επαρκ",
-                          "δεν συμπληρ",
-                          "δεν ηταν γεματ",
-                          "δεν ηταν διαθεσιμ",
-                          "δεν ηταν καλ",
-                          "δεν ηταν σωστ",
-                          "δεν διατηρ",
-                          "δεν προσφερ",
-                          "δεν σερβιρ",
-                          "δεν παρακολουθ",
-                          "δεν φροντ",
-                          "δεν ηταν αρκετ",
-                          "δεν ηταν πληρ",
-                          "δεν εμειν",
-                          "δεν τροφοδοτ"
-                        ]
+                          "δεν",
+                          "αναπλ"
+                        ],
+                        "also":["run out","no food","nothing left","little food","was finished","were finished","had finished","food finished","finished early","finished at"]
                       },
                       "hint": {
                         "en": "The refill log stops at 09:05, with breakfast open until 10:30.",
@@ -22750,17 +22537,7 @@ const SCENARIOS_DATA = {
                           "mistake",
                           "error",
                           "wrong",
-                          "transpos",
-                          "incorrect",
-                          "not correct",
-                          "not yours",
-                          "another room",
-                          "another guest",
-                          "cancelled",
-                          "canceled",
-                          "removed",
-                          "returned",
-                          "given back"
+                          "transpos"
                         ],
                         "el": [
                           "46",
@@ -22768,7 +22545,8 @@ const SCENARIOS_DATA = {
                           "λαθ",
                           "λανθασμ",
                           "αντιμετατεθ"
-                        ]
+                        ],
+                        "also":["incorrect","not correct","not yours","another room","another guest","cancelled","canceled","removed","returned","given back"]
                       },
                       "hint": {
                         "en": "Compare the room number on the docket with the room on the folio.",
@@ -23296,15 +23074,15 @@ const SCENARIOS_DATA = {
                         "en": [
                           "brennan",
                           "laura",
-                          "4/10",
-                          "four out of ten"
+                          "4/10"
                         ],
                         "el": [
                           "brennan",
                           "laura",
                           "4/10",
                           "μπρέναν"
-                        ]
+                        ],
+                        "also":["four out of ten"]
                       },
                       "hint": {
                         "en": "Name the guest and the score she gave.",
@@ -23343,31 +23121,7 @@ const SCENARIOS_DATA = {
                           "4 attendants",
                           "work of six",
                           "4 of 6",
-                          "agency contract had run out",
-                          "not enough",
-                          "few attendants",
-                          "ill",
-                          "absent",
-                          "not checked",
-                          "not sign",
-                          "no signature",
-                          "no final check",
-                          "check was not",
-                          "check was missed",
-                          "4 out of 6",
-                          "four people",
-                          "missing staff",
-                          "missing attendant",
-                          "missing worker",
-                          "missing maid",
-                          "missing employee",
-                          "missing people",
-                          "missing signature",
-                          "were missing",
-                          "attendants missing",
-                          "people missing",
-                          "two missing",
-                          "2 missing"
+                          "agency contract had run out"
                         ],
                         "el": [
                           "επιθεωρ",
@@ -23379,7 +23133,8 @@ const SCENARIOS_DATA = {
                           "τεσσερις καμαριερ",
                           "4 από τις 6",
                           "4 από 6"
-                        ]
+                        ],
+                        "also":["few attendants","ill","absent","not checked","not sign","no signature","no final check","check was not","check was missed","4 out of 6","four people","missing staff","missing attendant","missing worker","missing maid","missing employee","missing people","missing signature","attendants missing","people missing","two missing","2 missing","not enough staff","not enough attendants","not enough room attendants","not enough people","not enough workers","not enough employees","not enough cleaners","not enough maids","not enough housekeepers","not enough personnel","attendants were missing","people were missing","staff were missing","workers were missing","two were missing","2 were missing"]
                       },
                       "hint": {
                         "en": "Six rooms, Room 305 among them, were released without the final inspection.",
@@ -23395,26 +23150,7 @@ const SCENARIOS_DATA = {
                           "9:10",
                           "refill",
                           "coffee break",
-                          "moved",
-                          "ran out",
-                          "run out",
-                          "no food",
-                          "not filled",
-                          "no attendant",
-                          "attendant left",
-                          "was empty",
-                          "were empty",
-                          "is empty",
-                          "almost empty",
-                          "nearly empty",
-                          "half empty",
-                          "empty buffet",
-                          "buffet empty",
-                          "empty dishes",
-                          "was finished",
-                          "were finished",
-                          "food finished",
-                          "had finished"
+                          "moved"
                         ],
                         "el": [
                           "09:05",
@@ -23423,7 +23159,8 @@ const SCENARIOS_DATA = {
                           "αναπληρ",
                           "διαλειμμα",
                           "μετακιν"
-                        ]
+                        ],
+                        "also":["no food","not filled","no attendant","attendant left","was empty","were empty","is empty","almost empty","nearly empty","half empty","empty buffet","buffet empty","empty dishes","was finished","were finished","food finished","had finished","food ran out","buffet ran out","food had run out","buffet had run out","food has run out","buffet has run out","ran out of food","run out of food"]
                       },
                       "hint": {
                         "en": "At 09:10 the breakfast attendant was moved to a group coffee break.",
@@ -23441,42 +23178,7 @@ const SCENARIOS_DATA = {
                           "unsigned",
                           "no signature",
                           "Wrong charge",
-                          "transposed",
-                          "another room",
-                          "another guest",
-                          "swapped",
-                          "mixed up",
-                          "wrong bill",
-                          "wrong account",
-                          "wrong guest",
-                          "wrong person",
-                          "wrong folio",
-                          "wrong customer",
-                          "wrong dinner",
-                          "was wrong",
-                          "is wrong",
-                          "wrongly",
-                          "by mistake",
-                          "a mistake",
-                          "mistakes",
-                          "by error",
-                          "an error",
-                          "in error",
-                          "errors",
-                          "error in the",
-                          "mistake in the",
-                          "posting error",
-                          "billing error",
-                          "charging error",
-                          "billing mistake",
-                          "number mistake",
-                          "number error",
-                          "room mistake",
-                          "incorrect charge",
-                          "incorrect bill",
-                          "incorrectly",
-                          "was incorrect",
-                          "is incorrect"
+                          "transposed"
                         ],
                         "el": [
                           "350",
@@ -23487,7 +23189,8 @@ const SCENARIOS_DATA = {
                           "χωρις υπογραφ",
                           "Λάθος χρέωση",
                           "αντιμετατέθηκαν"
-                        ]
+                        ],
+                        "also":["another room","another guest","swapped","mixed up","wrong bill","wrong account","wrong guest","wrong person","wrong folio","wrong customer","wrong dinner","was wrong","is wrong","wrongly","by mistake","a mistake","mistakes","by error","an error","in error","errors","error in the","mistake in the","posting error","billing error","charging error","billing mistake","number mistake","number error","room mistake","incorrect charge","incorrect bill","incorrectly","was incorrect","is incorrect"]
                       },
                       "hint": {
                         "en": "Docket #4471 belongs to another room.",
@@ -23501,64 +23204,15 @@ const SCENARIOS_DATA = {
                           "manager",
                           "20:40",
                           "follow",
-                          "recorded",
-                          "logged",
-                          "written",
-                          "wrote",
-                          "ignored",
-                          "not reported",
-                          "never reported",
-                          "unreported",
-                          "not registered",
-                          "never registered",
-                          "not passed",
-                          "never passed",
-                          "not told",
-                          "never told",
-                          "not called back",
-                          "never called back",
-                          "not call her",
-                          "not call back",
-                          "never called her",
-                          "nobody told",
-                          "nobody informed",
-                          "nobody called",
-                          "nobody opened",
-                          "nobody answered",
-                          "nobody reacted",
-                          "nobody acted",
-                          "nobody helped",
-                          "nobody cared",
-                          "nobody filled",
-                          "nobody passed",
-                          "nobody reported",
-                          "nobody was told",
-                          "nobody was informed",
-                          "nobody took",
-                          "nobody did",
-                          "no one told",
-                          "no one informed",
-                          "no one called",
-                          "no one opened",
-                          "no one answered",
-                          "no one reacted",
-                          "no one acted",
-                          "no one helped",
-                          "no one cared",
-                          "no one filled",
-                          "no one passed",
-                          "no one reported",
-                          "no one was told",
-                          "no one was informed",
-                          "no one took",
-                          "no one did"
+                          "recorded"
                         ],
                         "el": [
                           "εντυπ",
                           "διευθυντ",
                           "20:40",
                           "καταγραφ"
-                        ]
+                        ],
+                        "also":["logged","written","wrote","ignored","not reported","never reported","unreported","not registered","never registered","not passed","never passed","not told","never told","not called back","never called back","not call her","not call back","never called her","nobody told","nobody informed","nobody called","nobody opened","nobody answered","nobody reacted","nobody acted","nobody helped","nobody cared","nobody filled","nobody passed","nobody reported","nobody was told","nobody was informed","nobody took","nobody did","no one told","no one informed","no one called","no one opened","no one answered","no one reacted","no one acted","no one helped","no one cared","no one filled","no one passed","no one reported","no one was told","no one was informed","no one took","no one did"]
                       },
                       "hint": {
                         "en": "The duty log has one line at 20:40, but no complaint form and no manager told.",
@@ -23572,33 +23226,15 @@ const SCENARIOS_DATA = {
                           "cover",
                           "shortage",
                           "short",
-                          "understaffed",
-                          "understaffing",
-                          "not enough",
-                          "absent",
-                          "sick",
-                          "replacement",
-                          "were missing",
-                          "people missing",
-                          "missing people",
-                          "missing attendant",
-                          "missing worker",
-                          "missing employee",
-                          "not replaced",
-                          "nobody replaced",
-                          "no one replaced",
-                          "lack of personnel",
-                          "less personnel",
-                          "fewer personnel",
-                          "few personnel",
-                          "no personnel"
+                          "understaffed"
                         ],
                         "el": [
                           "προσωπικ",
                           "καλυψ",
                           "ελλειψ",
                           "υποστελεχ"
-                        ]
+                        ],
+                        "also":["understaffing","not enough","absent","sick","replacement","were missing","people missing","missing people","missing attendant","missing worker","missing employee","not replaced","nobody replaced","no one replaced","lack of personnel","less personnel","fewer personnel","few personnel","no personnel"]
                       },
                       "hint": {
                         "en": "Name what housekeeping and breakfast had in common, not one person.",
@@ -23622,15 +23258,14 @@ const SCENARIOS_DATA = {
                           "free night",
                           "complimentary",
                           "165",
-                          "night",
-                          "free stay",
-                          "free overnight"
+                          "night"
                         ],
                         "el": [
                           "δωρεαν",
                           "165",
                           "διανυκτερευσ"
-                        ]
+                        ],
+                        "also":["free stay","free overnight"]
                       },
                       "hint": {
                         "en": "The draft voucher shows the gesture and its value.",
@@ -23642,16 +23277,15 @@ const SCENARIOS_DATA = {
                         "en": [
                           "general manager",
                           "gm",
-                          "kostakis",
-                          "hotel manager",
-                          "g.m."
+                          "kostakis"
                         ],
                         "el": [
                           "γενικ",
                           "kostakis",
                           "κωστακ",
                           "ΓΔ"
-                        ]
+                        ],
+                        "also":["hotel manager","g.m."]
                       },
                       "hint": {
                         "en": "Check the policy card: who signs a gesture above €100?",
@@ -23664,24 +23298,14 @@ const SCENARIOS_DATA = {
                           "inspect",
                           "housekeeper",
                           "signature",
-                          "sign",
-                          "supervisor",
-                          "final check",
-                          "checks the room",
-                          "check the room",
-                          "is checked",
-                          "are checked",
-                          "be checked",
-                          "has been checked",
-                          "have been checked",
-                          "room checked",
-                          "rooms checked"
+                          "sign"
                         ],
                         "el": [
                           "επιθεωρ",
                           "προισταμεν",
                           "υπογραφ"
-                        ]
+                        ],
+                        "also":["supervisor","final check","checks the room","check the room","is checked","are checked","be checked","has been checked","have been checked","room checked","rooms checked"]
                       },
                       "hint": {
                         "en": "No room released without an inspection: who owns it, and by when?",
@@ -23694,47 +23318,15 @@ const SCENARIOS_DATA = {
                           "20",
                           "refill",
                           "check",
-                          "manager",
-                          "twenty",
-                          "must fill",
-                          "will fill",
-                          "should fill",
-                          "to fill",
-                          "be filled",
-                          "filled every",
-                          "fill every",
-                          "fill it",
-                          "fill the",
-                          "keep filling",
-                          "an attendant",
-                          "one attendant",
-                          "another attendant",
-                          "second attendant",
-                          "new attendant",
-                          "restaurant supervisor",
-                          "attendant stays",
-                          "attendant until",
-                          "move the attendant",
-                          "keep the attendant",
-                          "supervisor must",
-                          "supervisor will",
-                          "supervisor should",
-                          "supervisor to",
-                          "attendant must",
-                          "attendant will",
-                          "attendant should",
-                          "attendant to",
-                          "attendant every",
-                          "attendants must",
-                          "attendants will",
-                          "attendants should"
+                          "manager"
                         ],
                         "el": [
                           "20",
                           "αναπληρ",
                           "ελεγχ",
                           "διευθυντ"
-                        ]
+                        ],
+                        "also":["twenty","filled every","fill every","keep filling","an attendant","one attendant","another attendant","second attendant","new attendant","restaurant supervisor","attendant stays","attendant until","move the attendant","keep the attendant","fill the buffet","fill up the buffet","fill the food","fill the dishes","buffet must be filled","buffet should be filled","buffet will be filled","breakfast attendant"]
                       },
                       "hint": {
                         "en": "A refill check every 20 minutes: owner and date are on the whiteboard.",
@@ -23749,21 +23341,7 @@ const SCENARIOS_DATA = {
                           "two hours",
                           "call",
                           "manager",
-                          "Front Office Mgr",
-                          "record",
-                          "log",
-                          "phone",
-                          "write down",
-                          "write every",
-                          "write each",
-                          "write all",
-                          "write the",
-                          "write it",
-                          "written down",
-                          "be written",
-                          "in writing",
-                          "written complaint",
-                          "written report"
+                          "Front Office Mgr"
                         ],
                         "el": [
                           "εντυπ",
@@ -23771,7 +23349,8 @@ const SCENARIOS_DATA = {
                           "δυο ωρ",
                           "τηλεφων",
                           "διευθυντ"
-                        ]
+                        ],
+                        "also":["record","log","phone","write down","write every","write each","write all","write the","write it","written down","be written","in writing","written complaint","written report"]
                       },
                       "hint": {
                         "en": "A complaint form for every desk complaint and a manager's call within 2 hours.",

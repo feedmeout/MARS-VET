@@ -383,7 +383,7 @@ test('the training mission takes the plain wording of its answer', () => {
 test('a refrigeration result does not count through its opposite or an empty remark', () => {
     check('hvac-refrigeration-03', 1, 12, ['the unit is working', 'it works', 'the installation was successful'], ['not working', 'it is not working', 'no success']);
     check('hvac-refrigeration-03', 1, 8, ['it worked well', 'fine'], ['it never worked properly', 'not good']);
-    check('hvac-refrigeration-03', 1, 13, ['the work was completed', 'she was satisfied'], ['not completed', 'she was not satisfied']);
+    check('hvac-refrigeration-03', 1, 13, ['the work was completed'], ['not completed', 'nothing was done', 'she completed the checklist', 'she was satisfied']);
     check('hvac-refrigeration-03', 2, 5, ['it would be fine', 'normal use would not be a problem'], ['it is fine', 'no problem']);
     check('hvac-refrigeration-03', 2, 12, ['he told her about the limits', 'he informed her'], ['everyone was informed', 'he never told her']);
     check('hvac-refrigeration-03', 2, 13, ['she did not know about the limits', 'he told her nothing', 'nobody explained it', 'she knew nothing'], ['I do not know', "I don't know", 'not known', 'nothing', 'I did not understand']);
@@ -408,7 +408,11 @@ test('an answer that says "I do not know" counts in no blank of any story', () =
     const nonAnswers = [
         'I do not know', "I don't know", 'I don’t know', 'we do not know', "we don't know", 'I do not know the answer',
         'I am not sure', "I'm not sure", 'not sure', 'no idea', 'I have no idea', 'we have no idea',
-        'δεν ξέρω', 'δεν ξέρουμε', 'δεν γνωρίζω', 'δεν γνωρίζουμε', 'δεν είμαι σίγουρος', 'δεν είμαι σίγουρη', 'δεν έχω ιδέα'
+        'δεν ξέρω', 'δεν ξέρουμε', 'δεν γνωρίζω', 'δεν γνωρίζουμε', 'δεν είμαι σίγουρος', 'δεν είμαι σίγουρη', 'δεν έχω ιδέα',
+        // What follows goes with it, even where it names what the blank asks for.
+        'I do not know what happened', 'I do not know if it works', "I don't know if it was signed", 'we do not know who took it',
+        'I have no clue', 'I really do not know', "I can't remember what he said", 'not sure if the drain works',
+        'δεν ξέρω τι έγινε', 'δεν ξέρω αν λειτουργεί', 'δεν το γνωρίζω', 'δεν θυμάμαι τι είπε'
     ];
     const blanks = new Set(), counted = [];
     for (const story of Object.values(SCENARIOS_DATA).flatMap(s => s.scenarios)) {
@@ -432,11 +436,11 @@ test('the blanks that took a bare "not" or "no" keep the right answers', () => {
     check('tourism-x1', 1, 5,
         ['was not done', "wasn't signed", 'did not take place', 'was not carried out', 'has not been signed', 'was never done',
             'δεν έγινε', 'δεν υπογράφηκε', 'δεν ολοκληρώθηκε', 'δεν πραγματοποιήθηκε', 'δεν είχε υπογραφεί'],
-        ['was good', 'I cannot read it', 'δεν το βρήκα']);
+        ['was good', 'I cannot read it', "I can't find it"]);
     check('tourism-x1', 1, 6,
         ['was not refilled', "wasn't restocked", 'did not have food', 'was not full', 'was not kept full',
             'δεν ανανεώθηκε', 'δεν γέμισε ξανά', 'δεν είχε φαγητό', 'δεν ήταν γεμάτος'],
-        ['was full', 'I cannot read it', 'δεν το βρήκα']);
+        ['was full', 'I cannot read it', "I can't find it"]);
     check('tourism-02', 1, 14, ['η υποδοχή δεν γνώριζε', 'δεν γνώριζαν τίποτα', 'δεν γνωρίζει'], ['δεν ξέρω']);
     check('tourism-03', 2, 10, ['no', 'No, the staff had no idea', 'no, they did not steal', 'όχι'], ['yes', 'no idea']);
 });
@@ -468,4 +472,78 @@ test('a hyphen beside a digit is still a range, a minus sign or a code', () => {
     checkKey({ accept: { en: ['-18'] } }, ['-18'], ['18']);
     checkKey({ accept: { en: ['ma-45'] } }, ['MA-45', 'ma-45'], ['MA 45', 'MA45', '45']);
     checkKey({ accept: { en: ['4-star'] } }, ['4-star'], ['4 star', '4star']);
+});
+
+// Found when a second reader went through the plain wordings above. Fails
+// against the first list of them: 6 of 7.
+test('no right answer lost its mark when a blank gained plain wordings', () => {
+    check('tourism-x1', 1, 5, ['has not taken place', 'had not been performed', 'we did not carry out the check', 'was not yet done',
+        'δεν έχει ολοκληρωθεί', 'δεν είχε πραγματοποιηθεί', 'δεν ήταν υπογεγραμμένος'], ['took place']);
+    check('tourism-x1', 1, 6, ['was not replaced', 'was not refreshed', 'did not get more food', 'δεν έγινε ανανέωση', 'δεν έχει ανανεωθεί'], ['was replaced']);
+    check('hvac-refrigeration-03', 1, 1, ['δεκαπέντε Μαρτίου'], ['δεκαέξι Μαρτίου', '29 Μαρτίου']);
+});
+
+test('what somebody in the story did not know is an answer', () => {
+    checkKey({ accept: { en: ['did not know', 'the door'] } },
+        ['the staff did not know', 'she did not know about it', 'I do not know, but the door was open'],
+        ['I do not know the door', 'I am not sure about the door', 'I have no idea who opened the door']);
+    checkKey({ accept: { el: ['δεν ηξερ', 'πορτα'] } }, ['το προσωπικό δεν ήξερε', 'δεν ξέρω, αλλά η πόρτα ήταν ανοιχτή'], ['δεν ξέρω για την πόρτα']);
+});
+
+test('the opposite of a finding does not count through a plain wording', () => {
+    check('hvac-refrigeration-03', 2, 12, ['he told her about the limits'], ['he told her nothing', 'he told her the unit was perfect', 'clearly']);
+    for (const blank of [9, 10, 11, 12]) check('tourism-02', 1, blank, ['no technician on site'], ['the technician was there all three days']);
+    check('hvac-refrigeration-x1', 2, 4, [], ['it runs without vibration']);
+    check('hvac-refrigeration-03', 2, 5, [], ['it was fine', 'the customer was fine']);
+    check('tourism-02', 2, 11, [], ['the messages were clear']);
+});
+
+test('the answer of the next blank does not count through a plain wording', () => {
+    check('hvac-refrigeration-02', 2, 7, ['the overload protection tripped'], ['overload']);
+    check('tourism-01', 2, 12, [], ['a free dinner']);
+    check('tourism-01', 2, 15, [], ['601', '507', 'upgrade']);
+    for (const blank of [3, 4, 5, 6]) check('tourism-02', 2, blank, ['the coffee was late'], ['the 30% budget cut', 'technical problem', 'the handover']);
+    check('tourism-03', 2, 9, [], ['the husband moved them to the safe']);
+    check('tourism-03', 1, 10, [], ['housekeeping was cleaning the room']);
+    check('tourism-06', 1, 6, [], ['she wants live music']);
+    check('tourism-06', 1, 8, [], ['only 4 stations']);
+    check('tourism-x1', 2, 6, [], ['agency contract had run out']);
+    check('tourism-x1', 2, 14, [], ['staff must fill the complaint form']);
+    check('hvac-refrigeration-04', 2, 8, [], ['waiting for fittings']);
+    check('hvac-refrigeration-04', 2, 14, ['empty the tray'], ['fix the drain', 'check room 105']);
+});
+
+test('a wrong answer does not count because it shares a word with a plain wording', () => {
+    const wrong = [
+        ['hvac-refrigeration-02', 1, 19, 'the door is broken', 'the alarm is not working'],
+        ['hvac-refrigeration-03', 1, 10, 'shut down the AC'],
+        ['hvac-refrigeration-03', 2, 8, 'she was working'],
+        ['hvac-refrigeration-04', 1, 4, 'tomorrow evening', 'eighteen o\'clock'],
+        ['hvac-refrigeration-04', 1, 5, 'mount the outdoor unit', 'power off the unit'],
+        ['hvac-refrigeration-04', 1, 9, 'tighten the bolts'],
+        ['hvac-refrigeration-04', 1, 15, '3/8 pipe', '18 m of 3/8 pipe'],
+        ['hvac-refrigeration-04', 2, 17, 'tomorrow evening', 'seventeen'],
+        ['hvac-refrigeration-x1', 1, 8, 'the clips are loose'],
+        ['tourism-01', 2, 6, 'a superior room'],
+        ['tourism-02', 1, 3, 'the hotel director'],
+        ['tourism-02', 1, 16, 'a technical problem'],
+        ['tourism-03', 1, 14, 'the safe was locked'],
+        ['tourism-04', 2, 9, 'the pool was cleaned', 'the leak repair was booked'],
+        ['tourism-04', 2, 10, 'the pool was cleaned', 'the leak repair was booked'],
+        ['tourism-05', 1, 10, 'the staff are under pressure'],
+        ['tourism-05', 2, 8, 'move the guests to another hotel'],
+        ['tourism-06', 2, 12, 'move the gala to the pool'],
+        ['tourism-x1', 2, 5, 'not enough towels']
+    ];
+    for (const [story, station, blank, ...values] of wrong) check(story, station, blank, [], values);
+});
+
+// The clock of a stay, of a span and of a quantity. Fails against the first
+// reading of twelve-hour times: 1 of 1.
+test('"at night", a span of hours and "at 3 people" are not read as one afternoon hour', () => {
+    checkKey({ accept: { en: ['15:00'] } }, ['at 3', 'at 3 in the afternoon', 'at 3, before check-in', 'three p.m.'],
+        ['at 3 at night', '3 at night', 'at 3 people', 'at 3 metres', 'from 2 to 3 p.m.', 'between 2 and 3 pm', '2-3 pm']);
+    checkKey({ accept: { en: ['23:00'] } }, ['11 at night', 'at 11 at night'], ['11 in the morning']);
+    checkKey({ accept: { en: ['00:30'] } }, ['12:30 at night'], ['12:30 in the afternoon']);
+    checkKey({ accept: { en: ['15 march'] } }, ['15-March', 'March, 15', 'Mar. 15'], ['March, 25']);
 });

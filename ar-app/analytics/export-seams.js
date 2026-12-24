@@ -3204,14 +3204,19 @@
         id: 'REPORT-DATES-TIMES-WORDS',
         metric: 'structured report factualCorrect and score',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
-        summary: 'A date, a clock time or a short form counts however a student writes it. For 15 March: 15th March, ' +
-            'the 15th of March, March the 15th, Mar 15. For 15:00: 3 pm, 3 p.m., 3:00, three o\'clock; for 23:15 ' +
-            'also quarter past eleven. An hour up to 11 without a.m. or p.m. can name the afternoon; 3 am is ' +
-            'still wrong for 15:00. For "was not": wasn\'t, also with the apostrophe that a phone types. Minus 17 ' +
+        summary: 'The check reads a date, a clock time and a short form in the usual ways of writing it. For 15 March: ' +
+            '15th March, the 15th of March, March the 15th, March 15, 15-March, Mar 15. For 15:00: 3 pm, three p.m., ' +
+            '3:00, three o\'clock, at 3, 3 in the afternoon; for 23:15 also quarter past eleven. An hour up to 11 ' +
+            'without a.m. or p.m. can name the afternoon; 3 am and 3 at night are still wrong for 15:00, and so is a ' +
+            'span such as 2 to 3 pm. For "was not": wasn\'t, also with the apostrophe that a phone types. Minus 17 ' +
             'is −17, and a count in words can be followed by ago, late or left (fourteen months ago). A hyphen ' +
             'between two letters reads as a space, in the key and in the answer (wake-up call, wake up call), and a ' +
             'key with the hyphen also takes the words joined (wakeup). A hyphen beside a digit stays a range, a ' +
-            'minus sign or part of a code. An answer that counted before still counts.',
+            'minus sign or part of a code. A clause that says "I do not know", "I am not sure" or "no idea", in ' +
+            'either language, is left out with the rest of its sentence, up to a "but". It had counted in tourism-x1 ' +
+            'st. 1 blanks 5 and 6, whose keys take the bare "not" and "δεν", in tourism-02 st. 1 blank 14 ("δεν ' +
+            'γνωρίζω"), in tourism-03 st. 2 blank 10 ("no idea") and in hvac-refrigeration-03 st. 2 blank 14 ("δεν ' +
+            'ξέρω αν λειτουργεί"). With the same key, every other answer that counted before still counts.',
         fixCommittedUtc: '2026-12-24',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
@@ -3227,17 +3232,14 @@
         id: 'REPORT-KEYS-EVERYDAY-ENGLISH',
         metric: 'structured report factualCorrect and score of the built-in scenarios',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
-        summary: 'The 273 keyed blanks were run through the check with answers written for it in a learner\'s everyday ' +
-            'English: 3,905 that the station supports and 791 wrong ones. 213 blanks now also accept plain ' +
-            'wordings of the right answer that their key lacked: Sofia said that she "was not told", at breakfast ' +
-            'there was "no food", the hidden cost is "the contract". Apart from the two below, no blank asks for ' +
-            'another fact than before: hvac-refrigeration-04 st. 1 blank 15 also takes the 3/8" unions, which the ' +
-            'station\'s own finding says are low; 03 st. 1 blank 1 no longer takes the month alone in Greek, ' +
-            'which let 29 March stand for the day of the installation. An answer that says the learner does not know ' +
-            'counts in no blank any more. "I do not know" and "not sure" had counted in tourism-x1 st. 1 blanks 5 and ' +
-            '6, which took the bare "not" and "δεν" and now ask for what was not done, such as "not signed" and "not ' +
-            'refilled". "Δεν γνωρίζω" had counted in tourism-02 st. 1 blank 14 and "no idea" in tourism-03 st. 2 ' +
-            'blank 10.',
+        summary: '212 of the 273 keyed blanks also take plain wordings of the right answer that their key lacked, as a ' +
+            'learner writes them: Sofia said that she "was not told", at breakfast there was "no food", the hidden ' +
+            'cost is "the contract". They stand in a list of their own (accept.also), which the teacher\'s key, the ' +
+            'printed key and the editor of the hub leave out. A wording that also fits another fact of the station ' +
+            'stands only with the words that tell them apart. Two keys ask for something else than before: ' +
+            'hvac-refrigeration-04 st. 1 blank 15 also takes the unions, which the station\'s own finding says are ' +
+            'low; 03 st. 1 blank 1 no longer takes the month alone in Greek, which let 29 March stand for the day of ' +
+            'the installation. No other answer that counted before lost its mark through a key.',
         fixCommittedUtc: '2026-12-24',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new catalogue. The grading pane checks earlier reports again. A ' +
@@ -3257,8 +3259,8 @@
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
         summary: 'At hvac-refrigeration-04 st. 1 the finding card on low materials asks about the stock of 3/8" unions ' +
             'and has the student write that the unions must be replenished. Before, it said 3/8" pipe, of which ' +
-            'the station has 18 m: the clue, the writing tip and the outgoing lead all name the unions. The ' +
-            'calls, their order and the right choice are the same.',
+            'the station has 18 m: the clue and the writing tip name the unions. The calls, their order and ' +
+            'the right choice are the same.',
         fixCommittedUtc: '2026-12-24',
         boundaryIsApproximate: true,
         boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +
@@ -3281,6 +3283,27 @@
         boundaryIsApproximate: true,
         boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +
             'boundary is the teacher\'s print date.',
+        detection: 'No event of its own: date the rows by the deploy date.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied.'
+    }, {
+        id: 'STORY-WORDS-FEEDBACK',
+        metric: 'what a student reads in one outcome of a decision and in two guide lines of the built-in scenarios',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'hvac-refrigeration-03: the outcome of blaming the technician alone says that the next customer gets a ' +
+            'unit that is too small, as in the rest of the story; before, it said oversized. tourism-x1 st. 2: the ' +
+            'Critic\'s guide line asks what the hotel must do about the €46, and the Recorder\'s what was booked, how ' +
+            'early and what nobody planned; before, they asked for reasons and a name that the two cards do not hold. ' +
+            'The options, their order and the right choice are the same.',
+        fixCommittedUtc: '2026-12-24',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +
+            'boundary is the teacher\'s print date. A teacher\'s own copy of a scenario saved before the change keeps ' +
+            'its texts.',
         detection: 'No event of its own: date the rows by the deploy date.',
         columns: {
             raw: null,

@@ -1195,7 +1195,8 @@ export function findAnswer(ctx, spec, text) {
     if (!text) return null;
     const v = ctx.match.normalizeAnswerText(text);
     if (spec.accept) {
-        for (const alt of ctx.match.acceptAlternatives(spec)) {
+        // The words of the story, not the everyday wordings (`also`) that the check takes too.
+        for (const alt of ctx.match.acceptAlternatives({ accept: { ...spec.accept, also: [] } })) {
             const a = ctx.match.normalizeAnswerText(alt);
             if (a && ctx.match.alternativeMatches(a, v)) return alt;
         }

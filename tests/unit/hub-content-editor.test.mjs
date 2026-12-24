@@ -1029,6 +1029,30 @@ test('an accepted time or word can be changed without replacing the other answer
     assert.equal(ed.prompts.length, 0);
 });
 
+// The check takes everyday wordings that the editor does not list.
+test('a corrected answer stands alone, without the everyday wordings of the old one', async () => {
+    const ready = scenario();
+    ready.locations[0].content.roleExclusiveInfo.navigator = pair('Check the guest in the lobby at 09:00.');
+    const high = ready.locations[0].writingTask.scaffolding.high;
+    high.template = 'Time: ___\nPlace: ___\nGuests: ___\nSigned: ___';
+    high.answers = [
+        { accept: { en: ['09:00'], el: ['09:00'], also: ['nine in the morning'] } },
+        { accept: { en: ['lobby'], el: ['λόμπι'], also: ['entrance hall'] } }, null, null
+    ];
+    const ed = await editor(ready, undefined, [ready]);
+    const { change, set, panel } = roleCheck(ed);
+    change('navigator', 'in the lobby at 09:00', 'in the office at 11:30');
+    assert.match(panel.innerHTML, /lobby/);
+    assert.doesNotMatch(panel.innerHTML, /entrance hall|nine in the morning/);
+    set(1, 'en', 'office');
+    set(1, 'el', 'γραφείο');
+    ed.ctx.mvConfirm = async () => true;
+    const answers = (await ed.save()).locations[0].writingTask.scaffolding.high.answers;
+    assert.deepEqual(answers[1].accept, { en: ['office'], el: ['γραφείο'] });
+    assert.equal(ed.ctx.AnswerKey.gradeBlank(answers[1], 'in the entrance hall'), 'wrong');
+    assert.deepEqual(answers[0].accept, high.answers[0].accept, 'the answer that the teacher keeps stays whole');
+});
+
 test('older copies already carrying a changed reading get the same warning, and a new template retires that check', async () => {
     const ready = cooler();
     const old = structuredClone(ready);

@@ -21,7 +21,7 @@
  * Both copies previously accepted an alternative if it appeared ANYWHERE in
  * the student's text:  a.length >= 2 && value.indexOf(a) !== -1
  *
- * The authored catalogue contains 4532 accept alternatives; 455 of the
+ * The authored catalogue contains 4648 accept alternatives; 450 of the
  * non-numeric ones are two to four characters long after normalisation
  * ("non-numeric" meaning not PURELY numeric — the /^\d+([.,:/]\d+)*$/ test
  * below — because only those keep their own digit-boundary rule; a mixed
@@ -228,10 +228,14 @@
         return first && first.length ? first : null;
     }
 
-    /** Every accept alternative, EN + EL — students may mix languages. */
+    /**
+     * Every accept alternative, EN + EL — students may mix languages — and
+     * `also`, the everyday wordings of the same fact that the teacher's key and
+     * the hub's editor leave out.
+     */
     function acceptAlternatives(spec) {
         const acc = (spec && spec.accept) || {};
-        return [].concat(acc.en || [], acc.el || []);
+        return [].concat(acc.en || [], acc.el || [], acc.also || []);
     }
 
     function escapeRe(s) {
@@ -356,42 +360,69 @@
         'νοεμβριου δεκεμβριου').split(' ');
     const MONTH = '(' + MONTHS.concat('jan feb mar apr jun jul aug sept sep oct nov dec'.split(' ')).join('|') + ')';
     // No lookbehind: iPads before iOS 16.4 cannot read it. The first group holds what stands before.
-    const DAY_MONTH = new RegExp('(^|[^\\d.,:/])(\\d{1,2})(?:st|nd|rd|th|ησ?)?(?: of)? ' + MONTH + '(?!\\p{L})\\.?', 'gu');
-    const MONTH_DAY = new RegExp('(^|\\P{L})' + MONTH + '\\.? (?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?![\\d.,:/]*\\d)', 'gu');
+    const DAY_MONTH = new RegExp('(^|[^\\d.,:/])(\\d{1,2})(?:st|nd|rd|th|ησ?)?(?: of |[ -])' + MONTH + '(?!\\p{L})\\.?', 'gu');
+    const MONTH_DAY = new RegExp('(^|\\P{L})' + MONTH + '[.,]?[ -](?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?![\\d.,:/]*\\d)', 'gu');
     const HOURS = 'one two three four five six seven eight nine ten eleven twelve'.split(' ');
     const HOUR = '(\\d{1,2}|' + HOURS.join('|') + ')';
     const HALF = '([ap]\\.? ?m|[πμ]\\.? ?μ)(?!\\p{L})';
     const PAST_TO = new RegExp('\\b(half|quarter) (past|to) ' + HOUR + '\\b', 'g');
     const OCLOCK = new RegExp('\\b' + HOUR + " ?o'?clock\\b", 'g');
-    const AT_HOUR = new RegExp('\\bat ' + HOUR + '(?![\\p{L}\\d:.,/%°-]| ?' + HALF + '| (?:c|bar|degrees)\\b)', 'gu');
+    // "At 3" is an hour before a stop or a word that no quantity takes. "At 3 metres" is not.
+    const AT_HOUR = new RegExp('\\bat ' + HOUR + '(?=$|[.,;!?)](?!\\d)| (?:in the|at night|on|and|or|but|because|when|while|after|before|' +
+        'until|as|so|then|sharp|exactly|today|tonight|tomorrow|yesterday|every|he|she|it|we|they|the)\\b)', 'g');
     const BARE_TIME = new RegExp('(^|[^\\d.,:/€$£-])([1-9]|1[01]):([0-5]\\d)(?![\\d:]| ?' + HALF + ')', 'gu');
-    const HALF_DAY_TIME = new RegExp('(^|[^\\d.,:/€$£-])(\\d{1,2})(?:[:.]([0-5]\\d))? ?' + HALF + '\\.?', 'gu');
+    const HALF_DAY_TIME = new RegExp('(^|[^\\p{L}\\d.,:/€$£-])' + HOUR + '(?:[:.]([0-5]\\d))? ?' + HALF + '\\.?', 'gu');
+    // From one time to another. No single time answers for it.
+    const TIME_SPAN = new RegExp('\\d\\d:\\d\\d ?(?:to|till|until|[-–—]) ?\\d\\d:\\d\\d|' +
+        '\\b(?:from|between) ' + HOUR + '(?::\\d\\d)?(?: \\d\\d:\\d\\d)? ?(?:to|till|until|and|[-–—]) ?\\d\\d:\\d\\d');
 
     /**
      * The same answer with its dates, clock times and short forms written as the
      * keys write them: "the 15th of March" is 15 march, "3.50 p.m." and "3:50" are
      * 15:50, "wasn't" is was not. Only an answer that failed as typed is read so.
+     * "Between 2 and 3 p.m." stays as typed.
      */
     function plainForm(value) {
         const month = name => MONTHS.find(m => m.startsWith(name));
         const hour = h => HOURS.indexOf(h) + 1 || Number(h);
         const clock = (h, minute) => String(h).padStart(2, '0') + ':' + (minute || '00');
-        return replaceWordHyphens(value, ' ').replace(/[’‘´`]/g, "'")
-            .replace(/\bcan(?:'?t|not)\b/g, 'can not').replace(/\bwon'?t\b/g, 'will not')
+        const words = replaceWordHyphens(value, ' ').replace(/[’‘´`]/g, "'")
+            .replace(/\bcan(?:'?t| not)\b/g, 'cannot').replace(/\bwon'?t\b/g, 'will not')
             .replace(/\b(did|does|do|was|were|is|are|has|have|had|could|would|should)n'?t\b/g, '$1 not')
             .replace(/(?:minus|μειον) (?=\d)/g, '-').replace(/^[-−–] (?=\d)/, '-')
             .replace(DAY_MONTH, (_, before, day, name) => before + Number(day) + ' ' + month(name))
-            .replace(MONTH_DAY, (_, before, name, day) => before + Number(day) + ' ' + month(name))
+            .replace(MONTH_DAY, (_, before, name, day) => before + Number(day) + ' ' + month(name));
+        const timed = words
             .replace(PAST_TO, (_, part, side, h) => side === 'past' ? hour(h) + (part === 'half' ? ':30' : ':15')
                 : (hour(h) + 10) % 12 + 1 + ':45')
             .replace(OCLOCK, (_, h) => hour(h) + ':00')
             .replace(AT_HOUR, (_, h) => 'at ' + hour(h) + ':00')
-            .replace(/(\d) (?:in the (morning|afternoon|evening)|at night)\b/g,
-                (_, n, part) => n + (part === 'morning' ? ' am' : ' pm'))
+            // Six to eleven at night is before midnight, the other hours after it.
+            .replace(/\b(\d{1,2})((?:[:.][0-5]\d)?) (?:in the (morning|afternoon|evening)|at night)\b/g, (_, h, minute, part) =>
+                h + minute + (part === 'morning' || (!part && (Number(h) < 6 || h === '12')) ? ' am' : ' pm'))
             // Without a.m. or p.m. an hour up to 11 can name the afternoon too.
             .replace(BARE_TIME, (_, before, h, minute) => before + clock(h, minute) + ' ' + clock(Number(h) + 12, minute))
             .replace(HALF_DAY_TIME, (full, before, h, minute, half) => Number(h) > 12 ? full
-                : before + clock(Number(h) % 12 + (/[pμ]/.test(half[0]) ? 12 : 0), minute));
+                : before + clock(hour(h) % 12 + (/[pμ]/.test(half[0]) ? 12 : 0), minute));
+        return TIME_SPAN.test(timed) ? words : timed;
+    }
+
+    // "I do not know if it works" gives no answer, whatever stands after it. The
+    // rest of the sentence goes with it, up to a "but". What a guest or the staff
+    // did not know is an answer and stays.
+    const OPEN_CLAUSE = new RegExp('(^|[^\\p{L}\\p{N}\'’])(?:' + [
+        '(?:i|we)(?: \\p{L}+ly| still| just)? (?:(?:do|can) ?not|(?:don|can)[\'’‘´`]?t)(?: \\p{L}+ly| even)? (?:know|remember|recall)',
+        '(?:i am|we are|i[\'’‘´`]?m|we[\'’‘´`]re) not(?: \\p{L}+ly| very| so)? (?:sure|certain)',
+        '(?:i|we) (?:have|had|got) no (?:idea|clue)',
+        '(?:δεν|δε) (?:το |τα |τον |την )?(?:ξερω|ξερουμε|γνωριζω|γνωριζουμε|θυμαμαι|θυμομαστε)',
+        '(?:δεν|δε) (?:ειμαι|ειμαστε) (?:και )?(?:τοσο |πολυ )?(?:σιγουρ|βεβαι)\\p{L}+',
+        '(?:δεν|δε) (?:εχω|εχουμε) ιδεα'
+    ].join('|') + ')(?!\\p{L})(?:(?! but | αλλα )[^.,;:!?()])*', 'gu');
+    // The same without its subject, at the start of the answer.
+    const OPEN_START = /^(?:(?:do ?not|don['’‘´`]?t) know|not(?: really| very)? sure|no[ -](?:idea|clue))(?!\p{L})(?:(?! but )[^.,;:!?()])*/u;
+
+    function withoutOpenClauses(v) {
+        return v.replace(OPEN_CLAUSE, '$1').replace(OPEN_START, '').trim();
     }
 
     /**
@@ -424,12 +455,13 @@
         if (spec && spec.accept) {
             const alternatives = acceptAlternatives(spec);
             const matches = text => alternatives.some((alt) => {
-                const a = normalizeAnswerText(alt);
+                const a = normalizeAnswerText(alt).replace(/\bcan not\b/g, 'cannot');
                 // A key with a negative reading may also allow an unsigned shorthand.
                 if (alternatives.includes('-' + a) && (/\+\s*\d/.test(text) || text.includes('above zero'))) return false;
-                // "No idea" leaves the question open. It is not the answer "no".
-                return alternativeMatches(a, a === 'no' ? text.replace(/\bno[ -]idea\b/g, '') : text);
+                // "The staff had no idea" is not the answer "no".
+                return alternativeMatches(a, a === 'no' ? text.replace(/\bno[ -](?:idea|clue)\b/g, '') : text);
             });
+            v = withoutOpenClauses(v);
             if (matches(v)) return 'correct';
             const plain = plainForm(v);
             if (plain !== v && matches(plain)) return 'correct';

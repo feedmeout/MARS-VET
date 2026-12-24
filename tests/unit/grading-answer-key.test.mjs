@@ -215,7 +215,7 @@ test('gradeBlank agrees with cases-framework on the whole authored corpus', () =
             // The authored answer itself, near-misses of it, and junk.
             const probes = [''];
             if (spec.accept) {
-                for (const alt of [].concat(spec.accept.en || [], spec.accept.el || [])) {
+                for (const alt of [].concat(spec.accept.en || [], spec.accept.el || [], spec.accept.also || [])) {
                     probes.push(alt, String(alt).toUpperCase(),
                         'the ' + alt, String(alt).slice(0, 2), alt + ' 45');
                 }
@@ -235,6 +235,22 @@ test('gradeBlank agrees with cases-framework on the whole authored corpus', () =
         });
     }
     assert.ok(compared > 1000, `only ${compared} comparisons — the corpus walk broke`);
+});
+
+test('an everyday wording counts, and no key that a person reads shows it', () => {
+    const spec = { accept: { en: ['was not informed'], el: ['δεν ενημερώθηκε'], also: ['not told', 'nobody told'] } };
+    for (const answer of ['She was not told', 'nobody told her', 'was not informed']) assert.equal(AK.gradeBlank(spec, answer), 'correct', answer);
+    for (const lang of ['en', 'el']) assert.equal(AK.expectedText(spec, lang), 'was not informed');
+    assert.equal(AK.firstAnswer(spec), 'was not informed');
+    let carried = 0;
+    for (const k of KEYED) for (const real of k.high.answers) {
+        if (!real?.accept?.also) continue;
+        carried++;
+        const bare = { ...real, accept: { en: real.accept.en, el: real.accept.el } };
+        assert.equal(AK.expectedText(real, 'en', k.loc), AK.expectedText(bare, 'en', k.loc));
+        assert.equal(AK.firstAnswer(real, k.loc), AK.firstAnswer(bare, k.loc));
+    }
+    assert.ok(carried > 200, `only ${carried} keys carry everyday wordings`);
 });
 
 test('an open blank is reported as open, not as wrong', () => {

@@ -725,6 +725,10 @@ test('answerability: a currency stands on either side of its number ("€46", "4
     const bar = { num: { value: 22, tol: 1 }, unit: 'bar' };
     assert.ok(findAnswer(ctx, bar, 'It reads 22 bar.'));
     assert.equal(findAnswer(ctx, bar, 'The bar 22 sign.'), null);
+    // The words of the story give an answer away. The everyday wordings that the check takes too do not.
+    const told = { accept: { en: ['was not informed'], el: [], also: ['the contract'] } };
+    assert.ok(findAnswer(ctx, told, 'She was not informed.'));
+    assert.equal(findAnswer(ctx, told, 'Read the contract.'), null);
 });
 
 // ── catalogue mode ─────────────────────────────────────────────────────────

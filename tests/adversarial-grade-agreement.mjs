@@ -56,7 +56,7 @@ for (const sd of Object.values(DATA))
 /** Values engineered to sit in the cracks between two normalisers. */
 function probes(spec) {
     const out = ['', '   ', 'N/A', 'δεν ξέρω', '0', '-1', '1e3', 'NaN', 'null'];
-    const acc = spec.accept ? [].concat(spec.accept.en || [], spec.accept.el || []) : [];
+    const acc = spec.accept ? [].concat(spec.accept.en || [], spec.accept.el || [], spec.accept.also || []) : [];
     for (const a of acc) {
         const s = String(a);
         out.push(s, s.toUpperCase(), s.toLowerCase(),

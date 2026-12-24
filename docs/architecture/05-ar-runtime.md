@@ -1481,7 +1481,8 @@ which the AR page still loads (`initVocabForScene`).
 **Answer keys** are on the writing task, not the AR data:
 `location.writingTask.scaffolding.{high,low}` where `high.answers[]` is one
 entry per `___` blank in template order, each either `null` or
-`{num:{value,tol}, unit, hint{en,el}}` / `{accept:{en:[...],el:[...]}, hint}`.
+`{num:{value,tol}, unit, hint{en,el}}` / `{accept:{en:[...],el:[...],also:[...]}, hint}`
+(`also`: everyday wordings that only the check takes, see 10-i18n-content.md).
 `ar-app/js/answer-key.js` derives the teacher-facing key from the template +
 the submitted report — no new data is collected, and it works retroactively.
 `docs/OPERATIONS.md` records the accepted trade-off that answer keys ship to the

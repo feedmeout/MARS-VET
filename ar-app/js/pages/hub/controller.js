@@ -15544,10 +15544,13 @@
                     : spec.range ? { range: { ...spec.range, min: number(fields.min), max: number(fields.max) } }
                     : { accept: { ...spec.accept, en: lines(fields.en), el: lines(fields.el) } };
                 const candidates = answer.num ? [answer.num.value] : answer.range ? [answer.range.min, answer.range.max]
-                    : window.MARSVET_AnswerMatch.acceptAlternatives(answer);
+                    : [...answer.accept.en, ...answer.accept.el];
                 const compare = draft ? changedRoleTexts(loc, station, draft.roles) : changes;
                 const stale = candidates.filter(v => compare.some(([old, text]) => roleHasValue(old, v) && !roleHasValue(text, v)));
                 if (!stale.length && !draft) return;
+                // The everyday wordings of the answer (also) are not listed here.
+                // They go with the answer that the teacher corrects.
+                if (answer.accept && (fields.en !== parts.en || fields.el !== parts.el)) delete answer.accept.also;
                 const title = hubT('hub.ee.check.blank', 'Station {s}, blank {n} · {label}')
                     .replace('{s}', station + 1).replace('{n}', index + 1).replace('{label}', labels[index]);
                 const old = spec.accept ? [...new Set(stale)].join(' / ') : AnswerKey.expectedText({ ...spec, ...answer });

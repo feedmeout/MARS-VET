@@ -963,11 +963,37 @@ means an open blank (no single right answer). A non-null entry carries
 ```jsonc
 { "accept": { "en": ["4","four"], "el": ["4","τεσσερ"] },
   "hint":   { "en": "Count the signature boxes…", "el": "Μετρήστε…" } }
+{ "accept": { "en": ["was not informed"], "el": ["δεν ενημερώθηκε"],
+              "also": ["not told","nobody told"] }, "hint": {en,el} }
 { "num":   { "value": 22, "tol": 1 }, "unit": "bar", "hint": {en,el} }
 { "range": { "min": 2, "max": 4 },    "unit": "°C",  "hint": {en,el} }
 ```
 
-`tests/unit/scenario-grading-data.test.mjs` asserts all of that across the
+`accept.en` and `accept.el` are the answer as people read it: the teacher's
+key, the printed key, the student's result, the hub's editor and the demo take
+it from there. `accept.also` (optional) holds everyday wordings of the same
+answer that only the check takes. A wording that also fits another fact of the
+station carries the words that tell the two apart ("not told", not "told").
+When a teacher corrects an answer in the hub, its `also` list goes, so the
+corrected answer stands alone.
+
+The matcher (`ar-app/js/answer-match.js`) also reads the following as the keys
+write them, so a key needs one form of each:
+
+- a date: `15 march` takes 15th March, the 15th of March, March 15, March the
+  15th, 15-March and Mar 15;
+- a clock time: `15:00` takes 3 pm, three p.m., 3:00, three o'clock, at 3 and
+  3 in the afternoon. "At night" is before midnight for 6 to 11 and after it for
+  12 to 5. A span ("from 2 to 3 pm") is no single time;
+- short forms ("wasn't", "can't"), a hyphen between two letters, "minus 17", and
+  a count in words with ago, late or left after it.
+
+A clause that says "I do not know", "I am not sure" or "no idea" (δεν ξέρω, δεν
+γνωρίζω, δεν είμαι σίγουρος, δεν έχω ιδέα) is left out before the check, with the
+rest of its sentence up to a "but" or "αλλά". What a person of the story did not
+know stays an answer.
+
+`tests/unit/scenario-grading-data.test.mjs` asserts the shape across the
 whole catalogue (blanks counted as `/_{3,}/g`), plus that the split sector
 files carry `answers` arrays `JSON.stringify`-identical to the canonical
 file's, plus tripwires: exactly 24 high templates, ≥300 blanks, ≥200 answered
