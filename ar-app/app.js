@@ -14374,7 +14374,8 @@ class MARSVETApp {
             const values = Array.isArray(stats.fieldValues) ? stats.fieldValues : [];
             const labels = Array.isArray(stats.fieldLabels) ? stats.fieldLabels : [];
             const key = window.AnswerKey;
-            const expected = (spec) => (key && typeof key.firstAnswer === 'function' ? key.firstAnswer(spec) : '');
+            const station = this.currentScenario?.locations?.[this.currentLocationIndex];
+            const expected = (spec) => (key && typeof key.firstAnswer === 'function' ? key.firstAnswer(spec, station) : '');
             const out = [];
             stats.answers.forEach((spec, i) => {
                 if (spec === null || spec === undefined) return;

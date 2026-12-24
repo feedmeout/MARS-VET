@@ -196,3 +196,26 @@ test('every new text has its Greek in the student table', () => {
         assert.match(entry, /el: '[^']*[Ͱ-Ͽ][^']*'/, k + ' Greek');
     }
 });
+
+// Fails against the unmodified tree: 2 of 2.
+test('the matching answer reads as the station writes it', () => {
+    assert.equal(AK.firstAnswer({ range: { min: 10, max: 15 }, unit: '%' }), '10–15%');
+    assert.equal(AK.firstAnswer({ num: { value: 6, tol: 0 }, unit: '/8' }), '6/8');
+    const station = { clue: { en: 'Joint J7 is oxidised. Mr Harrington signed for floor 3.' }, answers: ['harrington'] };
+    assert.equal(AK.firstAnswer({ accept: { en: ['harrington'] } }, station), 'Harrington');
+    assert.equal(AK.firstAnswer({ accept: { en: ['oxidis'] } }, station), 'oxidised');
+    assert.equal(AK.firstAnswer({ accept: { en: ['copper'] } }, station), 'copper', 'a word the station lacks stays');
+});
+
+test('the result list writes it with the words of the open station', () => {
+    const src = read('ar-app/app.js');
+    const at = src.indexOf('    _checkedBlanks(stats, result) {');
+    const body = src.slice(at, src.indexOf('\n    }\n', at) + 6);
+    const app = new Function('window', `return new (class { ${body} })();`)({
+        AnswerKey: AK, CASES: { gradeAnswerBlank: () => 'wrong' } });
+    app.currentScenario = { locations: [{}, { clue: { en: 'Booked by Mr Harrington.' } }] };
+    app.currentLocationIndex = 1;
+    const [blank] = app._checkedBlanks({ answers: [{ accept: { en: ['harrington'] } }], fieldValues: ['Smith'], fieldLabels: ['Guest'] },
+        { graded: 'answers' });
+    assert.equal(blank.expected, 'Harrington');
+});
