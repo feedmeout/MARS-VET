@@ -6115,7 +6115,7 @@
             if (!host || !sbState) return;
             const esc = mcV2Escape;
             if (!sbState.hotspots.length) {
-                host.innerHTML = `<p style="color: var(--text-light); font-size: 0.9rem; margin: 4px 0;">${esc(sbT('hub.sb.noHotspots', 'No hotspots — click the image above to place the first one.'))}</p>`;
+                host.innerHTML = `<p style="color: var(--text-light); font-size: 0.9rem; margin: 4px 0;">${esc(sbT('hub.sb.noHotspots', 'No hotspots — choose “Hotspots” above, then click the image to place the first one.'))}</p>`;
                 return;
             }
             const roleNames = hubRoleNames();

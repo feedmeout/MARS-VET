@@ -142,3 +142,22 @@ test('the previous photo is hidden while reading a station and a failed read off
     assert.equal(h.field('sb-retry').hidden, true);
     assert.equal(h.state().image, 'restored');
 });
+
+/**
+ * The builder stays on "Objects" when the next station opens, and there a click
+ * on the picture places nothing, so a scene without hotspots has to say which
+ * of the two buttons places them.
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('a scene without hotspots says that "Hotspots" is chosen before the click', async () => {
+    const { HubI18n } = loadUmd([MV_CORE, 'ar-app/js/hub-i18n.js'], {
+        document: { readyState: 'loading', addEventListener: noop }
+    });
+    for (const lang of ['en', 'el']) {
+        const h = builder();
+        h.ctx.i18nT = (key, fallback) => HubI18n.map[key]?.[lang] || fallback;
+        await h.open('one');
+        h.ctx.sbRenderHotspotList();
+        assert.ok(h.field('sb-hotspot-list').innerHTML.includes(HubI18n.map['hub.sb.mode.hotspots'][lang] + (lang === 'en' ? '”' : '»')), lang);
+    }
+});
