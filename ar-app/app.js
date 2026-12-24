@@ -5554,11 +5554,31 @@ class MARSVETApp {
         }
     }
 
+    /**
+     * The address that the AR view hands back stays in the bar, and a reload
+     * trusts it before the saved pointer. At the next station it still named
+     * the last one, with its report form, so it moves on with the student.
+     * @private
+     */
+    _addressFollowsStation() {
+        try {
+            const q = new URLSearchParams(window.location.search);
+            const id = this.currentScenario?.id;
+            const at = this.currentLocationIndex || 0;
+            if (!id || q.get('resume') !== 'ar' || (q.get('scenario') === id && (parseInt(q.get('location')) || 0) === at)) return;
+            q.set('scenario', id);
+            q.set('location', String(at));
+            q.delete('writing');
+            window.history.replaceState(null, '', window.location.pathname + '?' + q.toString());
+        } catch (e) { /* the address stays as it was */ }
+    }
+
     // ── In-progress scene persistence (resume on return) ───────────────
     // Mirror the student's current scenario + location to localStorage so a
     // reopened tab can resume the scene (see maybeResumeARScene) instead of
     // dropping back to team-setup. Written on every location render.
     _persistActiveScenario() {
+        this._addressFollowsStation?.();
         try {
             if (!this.currentScenario || !this.currentScenario.id) return;
             localStorage.setItem('marsvet-active-scenario', JSON.stringify({

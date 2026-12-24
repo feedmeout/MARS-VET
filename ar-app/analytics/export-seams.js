@@ -3330,6 +3330,24 @@
             flag: null
         },
         notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'RELOAD-KEEPS-STATION',
+        metric: 'location_visit and location_duration after a page reload',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A reload opens the station the student is at. Before, on a phone that had come back from the AR ' +
+            'view, it opened the station of that return again: one visit more to the earlier station, and its ' +
+            'time and events on the wrong station until the student moved on.',
+        fixCommittedUtc: '2026-12-24',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'In one session, a visit to an earlier station right after a page load, without a navigation event to ' +
+            'it, was written before the change or by a student who went back.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
     }],
     };
     }

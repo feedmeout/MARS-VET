@@ -689,7 +689,9 @@ window is live) re-enters via `loadScenarioById`, re-arms the `classSessions`
 follow (`_rearmLiveFollowAfterNavigation`, app.js — otherwise a Lock or
 End would never reach a page that booted from the AR round-trip), refuses ended
 sessions and completed scenarios, and with `writing=1` opens `showWritingTask()`
-immediately. Findings logged in AR appear read-only above the report form
+immediately. The address stays in the bar and moves on with the student
+(`_addressFollowsStation`), so a reload opens the station they are at.
+Findings logged in AR appear read-only above the report form
 (`renderSceneObservations`, app.js).
 
 ## Decisions
