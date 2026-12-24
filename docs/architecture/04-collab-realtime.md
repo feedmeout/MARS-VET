@@ -530,7 +530,11 @@ is a transaction: it fails with a toast if the role is held by someone else,
 releases any prior claim of the student in the same write, and on transport
 failure keeps the pick provisionally so the Start button's `_finalizeRoleClaim`
 can retry. Retro-claims are refused into past-week documents, mid-run, and across
-week changes. A successful claim is mirrored onto `team.members[].role` via a
+week changes. A lesson does not open on a role claimed in another week: the
+student is asked for one (`showRoleRequiredPrompt`), also when the class's week
+arrives after the lesson opened. A lesson keeps the week it was entered in
+(`marsvet-live-cache.week`, `_roleWeek`), so a class moved on before the bell
+changes no role until the lesson ends. A successful claim is mirrored onto `team.members[].role` via a
 transaction on the team document (`_syncMemberRole`).
 
 Rules (`firestore.rules`, `match /roleRotationHistory`): read and create for any signed-in caller; student

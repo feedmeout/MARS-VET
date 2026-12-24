@@ -364,7 +364,7 @@ Start runs `enterAfterTeamSetup()` (app.js):
 1. **Admission** — the newest session still on its clock (with a stale grace
    for clock skew) and `state==='active'` wins. `_cacheActiveSession()`
    (app.js) writes **`marsvet-live-cache`** `{classId, sessionId,
-   classCode, liveStartTimeMs, durationMs, endMs}` and clears the ended
+   classCode, liveStartTimeMs, durationMs, endMs, week}` and clears the ended
    marker. `SessionJoin.linkFromLiveSession()` (`js/session-join.js`)
    writes **`marsvet-active-class-session`** `{sessionId, classCode,
    scenarioId, className, teacherUid, joinedAt}` and arrayUnions the owning

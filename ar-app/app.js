@@ -1581,6 +1581,7 @@ class MARSVETApp {
     _cacheActiveSession(live) {
         try {
             if (!live || !live.liveStartTimeMs || !live.durationMs) return;
+            const enteredIn = this._lessonWeek(live.sessionId);
             localStorage.setItem('marsvet-live-cache', JSON.stringify({
                 classId: this._liveClassId || live.classId || null,
                 sessionId: live.sessionId || null,
@@ -1599,7 +1600,9 @@ class MARSVETApp {
                 // The teacher's pauses the device has seen (Lock counts them):
                 // a team answer confirmed after a pause the device missed is
                 // not sent (decision-system.js).
-                pausedCount: Number(live.pausedCount) || 0
+                pausedCount: Number(live.pausedCount) || 0,
+                // The class week the device entered the lesson in (_roleWeek).
+                week: enteredIn || (this._classWeekConfirmed === true ? this.getCurrentWeek() : null)
             }));
             // A lesson is running on the device again — a Start, or an Unlock
             // of the very one that ended. Whatever the marker still said about
@@ -1972,6 +1975,13 @@ class MARSVETApp {
                 }
                 this._liveSession = liveNow;
                 this._inLiveScenario = true;
+                // Last week's role is dropped before the lesson opens, not
+                // after: the student is asked for the week's own.
+                if (this._classWeekConfirmed === true) {
+                    const lessonWeek = this._roleWeek();
+                    if (!this._pendingRoleClaim && Number(this._roleClaimWeek) !== lessonWeek) { this.currentRole = ''; this._roleClaimWeek = null; }
+                    if (this._roleCoordRef && this._roleCoordWeek !== lessonWeek) this._initRoleCoordination();
+                }
                 this._dropIntoLiveScenario(liveNow);
             }
             return;
@@ -3775,7 +3785,7 @@ class MARSVETApp {
         this._teardownRoleCoord();
         if (!this._roleWeekSettled()) { this._waitForRoleWeek(); return; }
         this._roleCoordWaiting = false;
-        const week = this.getCurrentWeek();
+        const week = this._roleWeek();
         // The doc id may only carry a week the device can VOUCH for.
         // See _roleCoordDocId. When it cannot, the week field is written null
         // so the claims never masquerade as a particular week's rotation
@@ -3864,12 +3874,21 @@ class MARSVETApp {
         // 0 trial role no longer carries into week 1 — both correct.
         // _restoreOwnRoleClaim still resumes a genuine same-week claim from the
         // snapshot, so a mid-week reload is unaffected.
+        const heldBefore = this.currentRole;
         if (confirmed && !this._pendingRoleClaim && Number(this._roleClaimWeek) !== week) {
             this.currentRole = '';
             this._roleClaimWeek = null;
             const _sel0 = document.getElementById('role-select');
             if (_sel0) _sel0.value = '';
             this.updateStartButton();
+            // A lesson that opened on last week's role, before the class's
+            // week was known, closes for the week's own to be chosen. It ran
+            // on with nobody in the seat: the whole team could write and send
+            // the report, and no role was recorded.
+            if (heldBefore && this._inLiveScenario === true && this.currentScenario && this._lessonOnScreen()) {
+                this._leaveLesson();
+                this.showRoleRequiredPrompt();
+            }
         }
         const pickedBefore = !!this._pendingRoleClaim;
         const want = this._pendingRoleClaim || this.currentRole;
@@ -3902,6 +3921,26 @@ class MARSVETApp {
         // blob, a reload, another tab) may only confirm the claim the record
         // holds, never move it (Codex QA on 81b3c3d: two tabs, two roles).
         if (want && !rolledBack && !midRun) { await this._claimRole(want, false, { keepHeld: !pickedBefore }); }
+    }
+
+    /**
+     * The week whose roles the device holds: the class's, or in a lesson the
+     * one it was entered in. A teacher who moves the class on before the bell
+     * must not take the roles from a lesson that still runs, and every return
+     * from the AR view opens this page anew.
+     * @private
+     */
+    _roleWeek() {
+        return this._lessonWeek() || this.getCurrentWeek();
+    }
+
+    /** The class week the device entered its running lesson in (or the lesson `sessionId`), or null. @private */
+    _lessonWeek(sessionId) {
+        try {
+            const c = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
+            if (!c || !Number.isInteger(c.week)) return null;
+            return (sessionId ? c.sessionId === sessionId : c.endMs > Date.now()) ? c.week : null;
+        } catch (e) { return null; }
     }
 
     /**
@@ -4318,27 +4357,15 @@ class MARSVETApp {
         try {
             const role = this.currentRole;
             if (!role || !this.studentId || !this.currentScenario) return;
-            const inLesson = ['ar-screen', 'writing-screen'].some((id) => {
-                const el = document.getElementById(id);
-                return !!(el && el.classList && el.classList.contains('active'));
-            });
-            if (!inLesson) return;
+            if (!this._lessonOnScreen()) return;
             const claims = this._roleClaims || {};
             const held = this._heldClaimRole();
             const movedHere = !!held && held !== role;
             const takenHere = !!claims[role] && claims[role] !== this.studentId;
             if (!movedHere && !takenHere) return;
-            this._cancelSubmitReview?.();
-            try { this._flushDraftAutosave(); } catch (e) { /* the copy stays as last saved */ }
-            this._endPhaseLog('role changed');
-            try { window.LA?.endSession?.(); } catch (e) { /* still leave the lesson */ }
-            try { if (window.SessionTimer && typeof window.SessionTimer.stop === 'function') window.SessionTimer.stop(); } catch (e) {}
-            try { this._teardownLiveSession(); } catch (e) {}
-            this._inLiveScenario = false;
-            this.showScreen('landing-screen');
-            this.currentScenario = null;
+            this._leaveLesson();
             this.currentRole = held || '';
-            this._roleClaimWeek = held ? this.getCurrentWeek() : null;
+            this._roleClaimWeek = held ? this._roleCoordWeek ?? this.getCurrentWeek() : null;
             const sel = document.getElementById('role-select');
             if (sel) sel.value = this.currentRole;
             this.updateStartButton();
@@ -4348,6 +4375,27 @@ class MARSVETApp {
                     { title: window.i18nT('team.roleMovedElsewhereTitle', 'Role changed') });
             }
         } catch (e) { /* the claim record stays authoritative */ }
+    }
+
+    /** A station or its report is the open page. @private */
+    _lessonOnScreen() {
+        return ['ar-screen', 'writing-screen'].some((id) => {
+            const el = document.getElementById(id);
+            return !!(el && el.classList && el.classList.contains('active'));
+        });
+    }
+
+    /** Out of the lesson, to Team Setup: the role changed. Start opens it again. @private */
+    _leaveLesson() {
+        this._cancelSubmitReview?.();
+        try { this._flushDraftAutosave(); } catch (e) { /* the copy stays as last saved */ }
+        this._endPhaseLog('role changed');
+        try { window.LA?.endSession?.(); } catch (e) { /* still leave the lesson */ }
+        try { if (window.SessionTimer && typeof window.SessionTimer.stop === 'function') window.SessionTimer.stop(); } catch (e) {}
+        try { this._teardownLiveSession(); } catch (e) {}
+        this._inLiveScenario = false;
+        this.showScreen('landing-screen');
+        this.currentScenario = null;
     }
 
     /**
@@ -4376,7 +4424,7 @@ class MARSVETApp {
     /** A refused pick: the device holds, shows and would enter the role the record still holds, or none. @private */
     _backToHeldRole(held, sel) {
         this.currentRole = held || '';
-        this._roleClaimWeek = held ? this.getCurrentWeek() : null;
+        this._roleClaimWeek = held ? this._roleCoordWeek ?? this.getCurrentWeek() : null;
         if (sel) sel.value = this.currentRole;
         this.updateStartButton();
     }
@@ -4443,7 +4491,7 @@ class MARSVETApp {
             // _initRoleCoordination retro-claims it the moment the team
             // resolves; with no Firebase the choice stays the legacy free pick.
             this._pendingRoleClaim = role;
-            this.currentRole = role; this._roleClaimWeek = this.getCurrentWeek(); this.updateStartButton();
+            this.currentRole = role; this._roleClaimWeek = this._roleCoordWeek ?? this.getCurrentWeek(); this.updateStartButton();
             // The week not verified yet (_waitForRoleWeek): nothing is
             // written, and the student is told the pick waits.
             if (this._roleCoordWaiting) {
@@ -4499,7 +4547,7 @@ class MARSVETApp {
             // what this device holds and shows.
             if (seq !== undefined && seq !== this._claimSeq) return false;
             this._pendingRoleClaim = null;
-            this.currentRole = role; this._roleClaimWeek = this.getCurrentWeek(); this.updateStartButton();
+            this.currentRole = role; this._roleClaimWeek = this._roleCoordWeek ?? this.getCurrentWeek(); this.updateStartButton();
             // The claims doc is the coordination truth, but downstream
             // surfaces (completion identity card, submit-review "role seats
             // filled" checklist, teacher roster) read team.members[].role —
@@ -4555,7 +4603,7 @@ class MARSVETApp {
             // blocking the student on infrastructure would be worse.
             this._pendingRoleClaim = role;
             this._claimRefused = !!(err && err.code === 'permission-denied');
-            this.currentRole = role; this._roleClaimWeek = this.getCurrentWeek(); this.updateStartButton();
+            this.currentRole = role; this._roleClaimWeek = this._roleCoordWeek ?? this.getCurrentWeek(); this.updateStartButton();
             return true;
         }
     }

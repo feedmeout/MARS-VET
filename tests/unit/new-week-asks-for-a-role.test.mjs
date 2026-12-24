@@ -1,0 +1,116 @@
+/**
+ * A lesson of a new week opens on a role of that week, and a lesson that runs
+ * keeps its roles when the teacher moves the class to the next week.
+ *
+ * Roles change every week. A phone still signed in from the week before and
+ * opened with the lesson already running was let in on last week's role, and
+ * the role was taken away a moment later, with the station open: everyone was
+ * in the lesson with no role, so the whole team could write and send the
+ * report, and no role was recorded for the week.
+ *
+ * And a teacher who moved the class on before the bell took the role from every
+ * student who came back from the AR view, or loaded the page again, in the
+ * lesson that still ran.
+ *
+ * Fails against the unmodified tree: 3 of 4.
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { appSource, loadMethod } from './source.mjs';
+
+const APP = appSource();
+const wait = () => new Promise((r) => setTimeout(r, 5));
+
+/** A phone whose student was last week's Recorder, in a class now in `week`. */
+function phone({ week = 2, confirmed = true, claimed = 1, store = new Map() } = {}) {
+    const calls = [];
+    let screen = 'waiting-room-screen';
+    const sel = { value: 'recorder' };
+    const localStorage = {
+        getItem: (k) => (store.has(k) ? store.get(k) : null),
+        setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k),
+    };
+    const document = {
+        getElementById: (id) => (id === 'role-select' ? sel
+            : { classList: { contains: () => screen === id } }),
+    };
+    const window = {};
+    const db = { collection: () => ({
+        doc: (id) => ({ id, onSnapshot: () => () => {} }),
+        where: () => ({ get: async () => [] }),
+    }) };
+    const app = {
+        teamId: 'T001', studentId: 'S001', currentRole: 'recorder', _roleClaimWeek: claimed,
+        _classWeekConfirmed: confirmed, currentScenario: null,
+        getCurrentWeek: () => week, _getDb: () => db, _roleWeekSettled: () => true,
+        _weekHighwaterKey: () => 'hw', _claimRole: async () => { calls.push('claim'); },
+        showScreen: (id) => { screen = id; },
+        showRoleRequiredPrompt: () => calls.push('asked'),
+        // What the lesson opens on: the station, or the question for a role.
+        _dropIntoLiveScenario(live) {
+            if (!this.currentRole) { this.showRoleRequiredPrompt(); return; }
+            this.currentScenario = { id: live.scenarioId };
+            screen = 'ar-screen';
+        },
+    };
+    for (const name of ['refreshClassWeek', '_ensureAuth']) app[name] = async () => {};
+    for (const name of ['_teardownRoleCoord', '_applyRoleAvailability', 'updateStartButton', '_flushDraftAutosave',
+        '_endPhaseLog', '_teardownLiveSession', '_clearLiveSessionEnded', '_endHandedIn', '_clearStationClock']) app[name] = () => {};
+    for (const name of ['_onLiveSessionSnapshot', '_cacheActiveSession', '_initRoleCoordination', '_roleWeek', '_lessonWeek',
+        '_liveCacheStillActive', '_roleCoordDocId', '_lessonOnScreen', '_leaveLesson']) {
+        try { app[name] = loadMethod(APP, name, { window, document, localStorage }); } catch (e) { /* not in the unmodified tree */ }
+    }
+    const lesson = (sessionId) => app._onLiveSessionSnapshot([{ data: () => ({
+        sessionId, state: 'active', scenarioId: 'hvac-refrigeration-02', liveStartTimeMs: Date.now() - 60000, durationMs: 2700000,
+    }) }]);
+    return { app, calls, store, lesson, screen: () => screen, setWeek: (w) => { week = w; } };
+}
+
+test('last week\'s role does not open this week\'s lesson: the student is asked for one', () => {
+    const p = phone();
+    p.lesson('s2');
+    assert.deepEqual(p.calls, ['asked']);
+    assert.equal(p.app.currentRole, '');
+    assert.notEqual(p.screen(), 'ar-screen');
+});
+
+test('a lesson that opened before the class\'s week was known closes for the role to be chosen', async () => {
+    const p = phone({ confirmed: false });
+    p.lesson('s2');
+    assert.equal(p.screen(), 'ar-screen');
+    p.app._classWeekConfirmed = true;      // the class record is here
+    await p.app._initRoleCoordination();
+    assert.equal(p.screen(), 'landing-screen');
+    assert.deepEqual(p.calls, ['asked']);
+    assert.equal(p.app._inLiveScenario, false, 'so that Start opens the lesson again');
+});
+
+test('a role of this week opens the lesson as before', async () => {
+    const p = phone({ claimed: 2 });
+    p.lesson('s2');
+    await p.app._initRoleCoordination();
+    assert.equal(p.screen(), 'ar-screen');
+    assert.equal(p.app.currentRole, 'recorder');
+    assert.deepEqual(p.calls, []);
+});
+
+test('the class moved on before the bell: a page opened again in the lesson keeps the role, and drops it for the next', async () => {
+    const before = phone({ week: 1 });
+    before.lesson('s1');
+    before.setWeek(2);
+    before.lesson('s1');                   // the lesson's record changes: a pause, say
+    const p = phone({ week: 2, store: before.store });
+    await p.app._initRoleCoordination();
+    await wait();
+    assert.equal(p.app.currentRole, 'recorder');
+    assert.equal(p.app._roleCoordRef.id, 'T001_w1', 'it follows the record its teammates hold');
+    p.lesson('s1');
+    assert.equal(p.screen(), 'ar-screen');
+    p.lesson('s2');
+    await wait();
+    assert.deepEqual(p.calls, ['asked']);
+    assert.equal(p.app._roleCoordRef.id, 'T001_w2');
+});

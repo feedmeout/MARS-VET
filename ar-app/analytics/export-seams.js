@@ -3311,6 +3311,25 @@
             flag: null
         },
         notFolded: 'No correction is applied.'
+    }, {
+        id: 'NEW-WEEK-ROLE',
+        metric: 'the role on sessions and events, and the week\'s roleRotationHistory record, in the first lesson of a new week',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A phone opened in a running lesson with the role of an earlier week is asked for the week\'s own role before ' +
+            'the lesson opens. Before, it entered on the old role and lost it a moment later: the student worked with no ' +
+            'role, any teammate could send the report, and the week had no role record. A class moved to the next week ' +
+            'before the bell also took the role from a student who came back from the AR view.',
+        fixCommittedUtc: '2026-12-24',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A session of a team with no roleRotationHistory record for its week, or events of one session that carry a ' +
+            'role at first and none after, were written before the change.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
     }],
     };
     }
