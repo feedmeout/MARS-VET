@@ -276,16 +276,21 @@ test.describe('a teacher\'s scene in 3D', () => {
         });
         await open(page, baseURL);
         await expect(page.locator('#scene-3d')).toBeVisible({ timeout: 15000 });
+        // The sensors report from the start, as a phone's do. The browser of the
+        // test has a mouse too: on a slow machine, with no reading yet when the
+        // hint is due, it would be the mouse's hint.
+        await page.evaluate(() => {
+            window.__g = 0;
+            window.__still = setInterval(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 90, gamma: window.__g })), 50);
+        });
         await seeIn3D(page);
         // An upright phone whose right edge goes away: gamma rises 16 degrees,
         // then held there (the same reading again and again).
         await page.evaluate(() => {
-            window.__g = 0;
             for (let left = Math.round(16 / 0.75); left > 0; left--) {
                 window.__g += 0.75;
                 window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 90, gamma: window.__g }));
             }
-            window.__still = setInterval(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 90, gamma: window.__g })), 50);
         });
         await page.waitForFunction(() => { const s = window.Scene3D.state(); return s.source === 'gyro' && s.eye.x < -300 - 100; }, null, { timeout: 20000 });
         // The hint: one line at the top of the findings panel, after the guide's slot.
