@@ -401,3 +401,42 @@ test('a hotel finding does not count through its opposite or an empty remark', (
     check('tourism-03', 2, 9, ['he told nobody', 'nobody was told'], ['nobody knows', 'it does not say']);
     check('tourism-x1', 2, 7, ['the wrong bill', 'a billing error', 'it was charged by mistake'], ['nothing wrong', 'no mistake']);
 });
+
+// A learner who writes that they do not know has given no answer. Fails
+// against the unmodified tree: 2 of 2.
+test('an answer that says "I do not know" counts in no blank of any story', () => {
+    const nonAnswers = [
+        'I do not know', "I don't know", 'I don’t know', 'we do not know', "we don't know", 'I do not know the answer',
+        'I am not sure', "I'm not sure", 'not sure', 'no idea', 'I have no idea', 'we have no idea',
+        'δεν ξέρω', 'δεν ξέρουμε', 'δεν γνωρίζω', 'δεν γνωρίζουμε', 'δεν είμαι σίγουρος', 'δεν είμαι σίγουρη', 'δεν έχω ιδέα'
+    ];
+    const blanks = new Set(), counted = [];
+    for (const story of Object.values(SCENARIOS_DATA).flatMap(s => s.scenarios)) {
+        story.locations.forEach((location, station) => {
+            (location.writingTask?.scaffolding?.high?.answers || []).forEach((key, blank) => {
+                if (!key) return;
+                const name = `${story.id} st. ${station + 1} blank ${blank + 1}`;
+                blanks.add(name);
+                for (const value of nonAnswers) {
+                    if (matcher.gradeAgainstSpec(key, value) === 'correct') counted.push(`${name}: ${value}`);
+                    if (AnswerKey.gradeBlank(key, value) === 'correct') counted.push(`${name}, classroom: ${value}`);
+                }
+            });
+        });
+    }
+    assert.equal(blanks.size, 273, 'the walk found a different number of keyed blanks');
+    assert.deepEqual(counted, []);
+});
+
+test('the blanks that took a bare "not" or "no" keep the right answers', () => {
+    check('tourism-x1', 1, 5,
+        ['was not done', "wasn't signed", 'did not take place', 'was not carried out', 'has not been signed', 'was never done',
+            'δεν έγινε', 'δεν υπογράφηκε', 'δεν ολοκληρώθηκε', 'δεν πραγματοποιήθηκε', 'δεν είχε υπογραφεί'],
+        ['was good', 'I cannot read it', 'δεν το βρήκα']);
+    check('tourism-x1', 1, 6,
+        ['was not refilled', "wasn't restocked", 'did not have food', 'was not full', 'was not kept full',
+            'δεν ανανεώθηκε', 'δεν γέμισε ξανά', 'δεν είχε φαγητό', 'δεν ήταν γεμάτος'],
+        ['was full', 'I cannot read it', 'δεν το βρήκα']);
+    check('tourism-02', 1, 14, ['η υποδοχή δεν γνώριζε', 'δεν γνώριζαν τίποτα', 'δεν γνωρίζει'], ['δεν ξέρω']);
+    check('tourism-03', 2, 10, ['no', 'No, the staff had no idea', 'no, they did not steal', 'όχι'], ['yes', 'no idea']);
+});

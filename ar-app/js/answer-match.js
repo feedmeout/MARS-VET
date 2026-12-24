@@ -21,7 +21,7 @@
  * Both copies previously accepted an alternative if it appeared ANYWHERE in
  * the student's text:  a.length >= 2 && value.indexOf(a) !== -1
  *
- * The authored catalogue contains 4529 accept alternatives; 455 of the
+ * The authored catalogue contains 4532 accept alternatives; 455 of the
  * non-numeric ones are two to four characters long after normalisation
  * ("non-numeric" meaning not PURELY numeric — the /^\d+([.,:/]\d+)*$/ test
  * below — because only those keep their own digit-boundary rule; a mixed
@@ -413,7 +413,8 @@
                 const a = normalizeAnswerText(alt);
                 // A key with a negative reading may also allow an unsigned shorthand.
                 if (alternatives.includes('-' + a) && (/\+\s*\d/.test(text) || text.includes('above zero'))) return false;
-                return alternativeMatches(a, text);
+                // "No idea" leaves the question open. It is not the answer "no".
+                return alternativeMatches(a, a === 'no' ? text.replace(/\bno idea\b/g, '') : text);
             });
             if (matches(v)) return 'correct';
             const plain = plainForm(v);

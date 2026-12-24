@@ -3231,7 +3231,11 @@
             'there was "no food", the hidden cost is "the contract". Apart from the two below, no blank asks for ' +
             'another fact than before: hvac-refrigeration-04 st. 1 blank 15 also takes the 3/8" unions, which the ' +
             'station\'s own finding says are low; 03 st. 1 blank 1 no longer takes the month alone in Greek, ' +
-            'which let 29 March stand for the day of the installation.',
+            'which let 29 March stand for the day of the installation. An answer that says the learner does not know ' +
+            'counts in no blank any more. "I do not know" and "not sure" had counted in tourism-x1 st. 1 blanks 5 and ' +
+            '6, which took the bare "not" and "δεν" and now ask for what was not done, such as "not signed" and "not ' +
+            'refilled". "Δεν γνωρίζω" had counted in tourism-02 st. 1 blank 14 and "no idea" in tourism-03 st. 2 ' +
+            'blank 10.',
         fixCommittedUtc: '2026-12-24',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new catalogue. The grading pane checks earlier reports again. A ' +
