@@ -1001,6 +1001,10 @@ whitespace. The matching rule an author must author against:
   both scripts. Greek inflects heavily and stems are a deliberate authoring
   tool: `ζεστ` catches ζεστός/ζεστή/ζεστό, `νερ` catches νερό, `comm`
   catches commissioning.
+- An answer that fails as typed is read once more with its **dates, clock
+  times and short forms** written as the keys write them: "the 15th of March"
+  is 15 march, "3 p.m." and "3:00" are 15:00, "wasn't" is was not. Author a
+  date as `15 march`, a time as `15:00` and a denial with `not`.
 - Word boundaries use `\p{L}\p{N}`, never `\w` — `\w` is ASCII-only and
   would treat every Greek letter as a boundary.
 - **Known residual, deliberately not fixed:** negation. `"not hot"` still

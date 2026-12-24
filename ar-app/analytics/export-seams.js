@@ -3200,6 +3200,27 @@
             flag: null
         },
         notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'REPORT-DATES-TIMES-WORDS',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A date, a clock time or a short form counts however a student writes it. For 15 March: 15th March, ' +
+            'the 15th of March, March the 15th, Mar 15. For 15:00: 3 pm, 3 p.m., 3:00, three o\'clock; for 23:15 ' +
+            'also quarter past eleven. An hour up to 11 without a.m. or p.m. can name the afternoon; 3 am is ' +
+            'still wrong for 15:00. For "was not": wasn\'t, also with the apostrophe that a phone types. Minus 17 ' +
+            'is −17, and a count in words can be followed by ago, late or left (fourteen months ago). An answer ' +
+            'that counted before still counts.',
+        fixCommittedUtc: '2026-12-24',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion of 24 or higher ' +
+            'identifies the new check.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
     }],
     };
     }

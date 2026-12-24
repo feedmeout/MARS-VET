@@ -128,9 +128,10 @@
             .replace(/^(?:forty[- ]six|σαραντα εξι)(?= |$)/, '46')
             .replace(/\p{L}+/gu, word =>
                 Object.prototype.hasOwnProperty.call(COUNTS, word) ? String(COUNTS[word]) : word);
-        const match = /^(?:every |καθε )?\d+(?:\s*(?:to|εωσ|με|[-–])\s*\d+)?\s*(.*)$/.exec(digits);
+        const match = /^(?:(?:every|about|over|only|just|καθε|περιπου) )?\d+(?:\s*(?:to|εωσ|με|[-–])\s*\d+)?\s*(.*)$/.exec(digits);
         if (!match) return v;
-        const rest = match[1].replace(/[.!]$/, '');
+        const rest = match[1].replace(/[.!]$/, '')
+            .replace(/^(\S+) (?:ago|late|overdue|left|remaining|πριν)$/, '$1');
         return !rest || /^(?:rooms?|complete|δωματια)$/.test(rest) ||
             UNITS.some(pair => pair[1].exec(rest)?.[0] === rest) ? digits : v;
     }
@@ -336,6 +337,49 @@
             .replace(/[‐‑]/g, '-').replace(/₂/g, '2'));
     }
 
+    const MONTHS = ('january february march april may june july august september october november december ' +
+        'ιανουαριου φεβρουαριου μαρτιου απριλιου μαιου ιουνιου ιουλιου αυγουστου σεπτεμβριου οκτωβριου ' +
+        'νοεμβριου δεκεμβριου').split(' ');
+    const MONTH = '(' + MONTHS.concat('jan feb mar apr jun jul aug sept sep oct nov dec'.split(' ')).join('|') + ')';
+    // No lookbehind: iPads before iOS 16.4 cannot read it. The first group holds what stands before.
+    const DAY_MONTH = new RegExp('(^|[^\\d.,:/])(\\d{1,2})(?:st|nd|rd|th|ησ?)?(?: of)? ' + MONTH + '(?!\\p{L})\\.?', 'gu');
+    const MONTH_DAY = new RegExp('(^|\\P{L})' + MONTH + '\\.? (?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?![\\d.,:/]*\\d)', 'gu');
+    const HOURS = 'one two three four five six seven eight nine ten eleven twelve'.split(' ');
+    const HOUR = '(\\d{1,2}|' + HOURS.join('|') + ')';
+    const HALF = '([ap]\\.? ?m|[πμ]\\.? ?μ)(?!\\p{L})';
+    const PAST_TO = new RegExp('\\b(half|quarter) (past|to) ' + HOUR + '\\b', 'g');
+    const OCLOCK = new RegExp('\\b' + HOUR + " ?o'?clock\\b", 'g');
+    const AT_HOUR = new RegExp('\\bat ' + HOUR + '(?![\\p{L}\\d:.,/%°-]| ?' + HALF + '| (?:c|bar|degrees)\\b)', 'gu');
+    const BARE_TIME = new RegExp('(^|[^\\d.,:/€$£-])([1-9]|1[01]):([0-5]\\d)(?![\\d:]| ?' + HALF + ')', 'gu');
+    const HALF_DAY_TIME = new RegExp('(^|[^\\d.,:/€$£-])(\\d{1,2})(?:[:.]([0-5]\\d))? ?' + HALF + '\\.?', 'gu');
+
+    /**
+     * The same answer with its dates, clock times and short forms written as the
+     * keys write them: "the 15th of March" is 15 march, "3.50 p.m." and "3:50" are
+     * 15:50, "wasn't" is was not. Only an answer that failed as typed is read so.
+     */
+    function plainForm(value) {
+        const month = name => MONTHS.find(m => m.startsWith(name));
+        const hour = h => HOURS.indexOf(h) + 1 || Number(h);
+        const clock = (h, minute) => String(h).padStart(2, '0') + ':' + (minute || '00');
+        return value.replace(/[’‘´`]/g, "'")
+            .replace(/\bcan(?:'?t|not)\b/g, 'can not').replace(/\bwon'?t\b/g, 'will not')
+            .replace(/\b(did|does|do|was|were|is|are|has|have|had|could|would|should)n'?t\b/g, '$1 not')
+            .replace(/(?:minus|μειον) (?=\d)/g, '-').replace(/^[-−–] (?=\d)/, '-')
+            .replace(DAY_MONTH, (_, before, day, name) => before + Number(day) + ' ' + month(name))
+            .replace(MONTH_DAY, (_, before, name, day) => before + Number(day) + ' ' + month(name))
+            .replace(PAST_TO, (_, part, side, h) => side === 'past' ? hour(h) + (part === 'half' ? ':30' : ':15')
+                : (hour(h) + 10) % 12 + 1 + ':45')
+            .replace(OCLOCK, (_, h) => hour(h) + ':00')
+            .replace(AT_HOUR, (_, h) => 'at ' + hour(h) + ':00')
+            .replace(/(\d) (?:in the (morning|afternoon|evening)|at night)\b/g,
+                (_, n, part) => n + (part === 'morning' ? ' am' : ' pm'))
+            // Without a.m. or p.m. an hour up to 11 can name the afternoon too.
+            .replace(BARE_TIME, (_, before, h, minute) => before + clock(h, minute) + ' ' + clock(Number(h) + 12, minute))
+            .replace(HALF_DAY_TIME, (full, before, h, minute, half) => Number(h) > 12 ? full
+                : before + clock(Number(h) % 12 + (/[pμ]/.test(half[0]) ? 12 : 0), minute));
+    }
+
     /**
      * Grade a blank whose spec is present.
      * Returns 'empty' | 'correct' | 'wrong', or null when the spec carries
@@ -365,13 +409,15 @@
         }
         if (spec && spec.accept) {
             const alternatives = acceptAlternatives(spec);
-            const found = alternatives.some((alt) => {
+            const matches = text => alternatives.some((alt) => {
                 const a = normalizeAnswerText(alt);
                 // A key with a negative reading may also allow an unsigned shorthand.
-                if (alternatives.includes('-' + a) && (/\+\s*\d/.test(v) || v.includes('above zero'))) return false;
-                return alternativeMatches(a, v);
+                if (alternatives.includes('-' + a) && (/\+\s*\d/.test(text) || text.includes('above zero'))) return false;
+                return alternativeMatches(a, text);
             });
-            if (found) return 'correct';
+            if (matches(v)) return 'correct';
+            const plain = plainForm(v);
+            if (plain !== v && matches(plain)) return 'correct';
             // Answers of the key side by side, as in rooms 301/302.
             const row = /(?:^|[^\d.,:\/])(\d+(?:\/\d+)+)(?![\d.,:\/])(.*)$/.exec(v);
             if (row && !OTHER_TEMPERATURE.test(row[2].trimStart()) &&
@@ -400,7 +446,7 @@
     }
 
     global.MARSVET_AnswerMatch = {
-        version: 23,
+        version: 24,
         normalizeAnswerText,
         firstNumber,
         acceptAlternatives,

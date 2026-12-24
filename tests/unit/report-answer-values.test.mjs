@@ -321,3 +321,37 @@ test('the coffee delay is a duration, distinct from a clock with the same minute
             ['Served at 00:45', '09:45 am', 'forty minutes late', 'Delay: 00:35']);
     }
 });
+
+// Dates, clock times and short forms as a learner types them. Fails against the
+// unmodified tree: 4 of 4.
+test('a date counts with its ordinal, its article and the month cut short', () => {
+    check('hvac-refrigeration-03', 1, 1,
+        ['15th March', '15th of March', 'the 15th of March 2024', 'March the 15th', 'March 15th', '15 Mar', 'Mar. 15', '15η Μαρτίου'],
+        ['5th March', '16th of March', 'March 5th', '15th May', '25 Mar']);
+    check('tourism-04', 1, 8, ['5th October', 'by the 5th of October', 'Oct 5', '30th September', '15th of November'],
+        ['25th October', '5th December', 'Oct 15']);
+    check('tourism-04', 2, 6, ['15th November', '15 Nov'], ['5th November', '15th October']);
+});
+
+test('a clock time counts in twelve-hour notation and in words', () => {
+    check('tourism-x1', 1, 4, ['3 p.m.', '3:00 PM', '3:00', '3 o\'clock', 'three o’clock', 'at 3', '3 in the afternoon'],
+        ['2 pm', '3:50', '03:00', '3:00 am', '12:00']);
+    check('tourism-x1', 2, 4, ['3:50 pm', '3.50 p.m.', '3:50'], ['3:50 am', '4:50 pm', '3:15']);
+    check('tourism-01', 1, 4, ['quarter past eleven', '11:15 at night'], ['quarter to eleven', 'half past eleven']);
+    check('tourism-01', 2, 14, ['9 a.m.', 'at 9', 'nine o\'clock', '9 in the morning'], ['9 p.m.', '21:00', '9 in the evening', 'at 10']);
+    check('tourism-03', 1, 5, ['1:45 pm', '2 p.m.', 'quarter to two'], ['1:45 am', '2 a.m.', 'half past four']);
+});
+
+test('a short form counts as its two words, with either apostrophe', () => {
+    checkKey({ accept: { en: ['was not done', 'did not listen', 'can not enter'], el: [] } },
+        ['It wasn\'t done', 'it wasn’t done', 'He didn’t listen', 'didnt listen', 'we can\'t enter', 'we cannot enter'],
+        ['It was done', 'He listened', 'we can enter']);
+    check('hvac-refrigeration-02', 1, 11, ['minus 17', '- 17 °C'], ['minus 7', '17 °C above zero']);
+});
+
+test('a count in words can be followed by ago, late or left', () => {
+    check('hvac-refrigeration-02', 2, 8, ['Fourteen months ago', 'about fourteen months ago', 'over fourteen months'],
+        ['fourteen days ago', 'eight months ago']);
+    check('hvac-refrigeration-02', 2, 9, ['eight months late', 'eight months overdue'], ['eight weeks late']);
+    check('hvac-refrigeration-04', 1, 13, ['just two rolls', 'only two rolls left'], ['two metres left']);
+});
