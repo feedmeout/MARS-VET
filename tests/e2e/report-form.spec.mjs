@@ -258,6 +258,37 @@ test('a language switch on the page keeps the ticks and turns the button, the ba
     await expect(page.locator('#team-response')).toHaveJSProperty('readOnly', true);
 });
 
+// The check of a sent report, its Undo strip and the save note were written once,
+// in the language of that moment: a student who sent in English and switched to
+// Greek to understand the check went on reading English.
+test('a language switch after sending turns the check, its Continue, the Undo strip and the save note', async ({ page }) => {
+    await openWriting(page);
+    const fields = page.locator('#structured-response input.template-field');
+    await fields.nth(0).fill('Pixel loaded the report');
+    const note = page.locator('#writing-autosave-indicator');
+    await expect(note).toHaveText('✓ Saved', { timeout: 10_000 });
+    const el = page.locator('#writing-screen .mv-lang-opt[data-lang="el"]');
+    await el.click();
+    await fields.nth(1).fill('Alexandros');
+    await expect(note).toHaveText('✓ Αποθηκεύτηκε', { timeout: 10_000 });
+    await expect(note).toHaveText('✓ Αποθηκεύεται μόνο του όσο γράφεις');
+    await page.locator('#writing-screen .mv-lang-opt[data-lang="en"]').click();
+    await page.locator('#submit-btn').click();
+    await page.locator('.ms-submit-review').getByRole('button', { name: 'Send anyway' }).click();
+    const check = page.locator('#feedback-section');
+    await expect(check.locator('.integration-headline')).toContainText(/Report check: \d of \d checked answers match/);
+    await expect(page.locator('.ms-review-undo')).toContainText('Response sent');
+    await el.click();
+    await expect(check.locator('.integration-headline')).toContainText(/Έλεγχος αναφοράς: \d από \d ελεγμένες απαντήσεις ταιριάζουν/);
+    await expect(check).not.toContainText('does not match the scene');
+    await expect(check.getByRole('button')).toHaveText('Συνέχεια →');
+    await expect(page.locator('.ms-review-undo')).toHaveCount(1);
+    await expect(page.locator('.ms-review-undo')).toContainText('Αναίρεση');
+    // And the button still goes on.
+    await check.getByRole('button').click();
+    await expect(page.locator('#writing-screen')).not.toHaveClass(/active/);
+});
+
 test('a teammate scrolls through a long answer and is told in their language who writes', async ({ page }) => {
     await openWriting(page);
     await page.evaluate(() => {

@@ -9640,6 +9640,15 @@ class MARSVETApp {
                 this._retranslateWritingGate();
             } catch (e) { /* a failed re-render must never break the toggle */ }
         }
+        // So do the check of a sent report and its Undo strip.
+        try {
+            this._feedbackInWords?.();
+            this._pendingSubmissions?.forEach((pending) => {
+                if (!pending.strip || pending.strip.isDisposed()) return;
+                pending.strip.dismiss();
+                pending.strip = pending.renderStrip();
+            });
+        } catch (e) { /* a failed re-render must never break the toggle */ }
 
         // Update the toggle button UI
         updateLanguageToggleUI(lang);
@@ -15798,11 +15807,6 @@ class MARSVETApp {
     _flashAutosaveIndicator(mode) {
         const el = document.getElementById('writing-autosave-indicator');
         if (!el) return;
-        if (!this._autosaveDefaultText) {
-            // Capture once; subsequent flashes restore to the default rather
-            // than the previous flash's text.
-            this._autosaveDefaultText = el.textContent || ('✓ ' + window.i18nT('writing.autosaving', 'Auto-saving as you type'));
-        }
         if (this._autosaveFlashTimer) clearTimeout(this._autosaveFlashTimer);
 
         if (mode === 'error') {
@@ -15818,7 +15822,9 @@ class MARSVETApp {
         el.style.color = '';
         this._autosaveFlashTimer = setTimeout(() => {
             const live = document.getElementById('writing-autosave-indicator');
-            if (live) live.textContent = this._autosaveDefaultText;
+            // Read now, not kept from the first save: the student may have
+            // switched the language since.
+            if (live) live.textContent = '✓ ' + window.i18nT('writing.autosaving', 'Auto-saving as you type');
         }, 900);
     }
 
@@ -16686,14 +16692,18 @@ class MARSVETApp {
                     // empty: the list under "Report check: 3 of 5 …".
                     const blanks = (typeof this._checkedBlanks === 'function')
                         ? this._checkedBlanks(writingStats, integrationResult) : [];
-                    const integrationFeedback = window.CollabUI.createIntegrationFeedback(integrationResult, { blanks, mode: writingStats.mode, noAnswerKey: writingStats.noAnswerKey === true });
+                    const draw = () => window.CollabUI.createIntegrationFeedback(integrationResult, { blanks, mode: writingStats.mode, noAnswerKey: writingStats.noAnswerKey === true });
+                    let integrationFeedback = draw();
 
                     // Clear and show feedback
                     feedbackSection.innerHTML = '';
                     feedbackSection.appendChild(integrationFeedback);
                     feedbackSection.style.display = 'block';
                     const result = document.getElementById('writing-result');
-                    if (result) result.textContent = integrationFeedback.querySelector('.integration-headline')?.textContent.trim() || '';
+                    const announce = () => {
+                        if (result) result.textContent = integrationFeedback.querySelector('.integration-headline')?.textContent.trim() || '';
+                    };
+                    announce();
 
                     // Add continue button
                     const continueBtn = document.createElement('button');
@@ -16702,6 +16712,16 @@ class MARSVETApp {
                     continueBtn.textContent = window.i18nT('writing.continueBtn', 'Continue →');
                     continueBtn.onclick = () => this.proceedAfterWriting();
                     feedbackSection.appendChild(continueBtn);
+                    // The check follows the EN/EL toggle for as long as it is
+                    // on the page (setLanguage).
+                    this._feedbackInWords = () => {
+                        if (!integrationFeedback.isConnected) return;
+                        const next = draw();
+                        integrationFeedback.replaceWith(next);
+                        integrationFeedback = next;
+                        announce();
+                        continueBtn.textContent = window.i18nT('writing.continueBtn', 'Continue →');
+                    };
                     // The feedback and its Continue appear below the Submit
                     // button, off-screen, and nothing brought them into view.
                     // The page shows what follows the bar from the bar
