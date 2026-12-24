@@ -211,6 +211,21 @@ test('a team that has sent every report is complete, whoever ended the lesson', 
 });
 
 // Fails against the unmodified tree: the test below.
+test('vocabulary variety has a decimal comma on the Greek page, and two decimals in both languages', () => {
+    const data = [session('T001', 'B2', [report(0, 40, { typeTokenRatio: 0.8 })])];
+    const shown = (TD_LANG) => {
+        const d = dashboard(data);
+        Object.assign(d, { TD_LANG, Date });
+        d.window.MarsI18n = { locale: () => 'en', formatNumber: (n, extra) => Number(n).toLocaleString('el-GR', extra) };
+        vm.runInContext(['tdLocale', 'tdNumber'].map(n => fn(src, n)).join('\n'), d);
+        d.updateLanguageLearningMetrics(data);
+        return d.get('stat-type-token-ratio').textContent;
+    };
+    assert.equal(shown('el'), '0,80');
+    assert.equal(shown('en'), '0.80');
+});
+
+// Fails against the unmodified tree: the test below.
 test('the Support column gives the level the team had at the station', async () => {
     const chose = (level, locationIndex, timestamp) => ({ eventType: 'scaffolding_selection', timestamp, data: { level, locationIndex } });
     const rows = [

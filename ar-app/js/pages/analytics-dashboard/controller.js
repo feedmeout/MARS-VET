@@ -526,11 +526,11 @@
             }
             return new Date(v).toLocaleString(tdLocale());
         }
-        function tdNumber(n) {
+        function tdNumber(n, extra) {
             if (TD_LANG === 'el' && window.MarsI18n && typeof window.MarsI18n.formatNumber === 'function') {
-                return window.MarsI18n.formatNumber(n);
+                return window.MarsI18n.formatNumber(n, extra);
             }
-            return Number(n).toLocaleString(tdLocale());
+            return Number(n).toLocaleString(tdLocale(), extra);
         }
         // A role as the session stores it (navigator, narrator, recorder,
         // critic; 'Unknown Role' when none was given). English shows the
@@ -2124,7 +2124,7 @@
             const avgTTR = typeTokenRatioCount > 0
                 ? (typeTokenRatioSum / typeTokenRatioCount).toFixed(2)
                 : '0.00';
-            document.getElementById('stat-type-token-ratio').textContent = typeTokenRatioCount ? avgTTR : '—';
+            document.getElementById('stat-type-token-ratio').textContent = typeTokenRatioCount ? tdNumber(avgTTR, { minimumFractionDigits: 2 }) : '—';
 
             document.getElementById('stat-unique-prof-terms').textContent = allProfTerms.size;
 
