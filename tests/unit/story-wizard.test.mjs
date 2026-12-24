@@ -32,8 +32,10 @@ function wizard(storage = new Map(), uid = 'teacher') {
     const chars = field('characters-list');
     const decisions = field('decision-points-list');
     const vocab = field('vocab-list');
+    const heard = {};
     const document = {
-        body, readyState: 'loading', documentElement: {}, addEventListener() {}, removeEventListener() {},
+        body, readyState: 'loading', documentElement: {}, removeEventListener() {},
+        addEventListener(event, handler) { (heard[event] ||= []).push(handler); },
         createElement: control,
         getElementById: id => id === 'template-info-banner' || id === 'story-preview-modal' || id === 'story-preview-close'
             ? [...field('story-wizard').children, ...body.children].find(el => el.id === id) : field(id),
@@ -77,7 +79,7 @@ function wizard(storage = new Map(), uid = 'teacher') {
     field('story-specialization').value = 'subject';
     field('scaffold-high').value = 'Note ___';
     scenes[0].querySelector('.scene-location').value = 'First';
-    return { hub, field, scenes, chars, decisions, media, vocab, docs, prompts, alerts, storage };
+    return { hub, field, scenes, chars, decisions, media, vocab, docs, prompts, alerts, storage, heard };
 }
 
 test('two drafts with colliding titles publish separately and a repeated publish keeps the draft id', async () => {
@@ -773,4 +775,23 @@ test('a question without options, or options without a question, is named before
     const [story] = docs.values();
     assert.deepEqual(story.decisionPoints.map(dp => [dp.question.en, dp.options.map(o => o.text.en)]),
         [['Who calls the owner?', ['The team', 'Maria']]]);
+});
+
+/**
+ * The language changed while "Edit Existing" or the templates stood in front of
+ * the form: a template opens the form as it was, and its button stayed in the
+ * language before.
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('the form\'s Next button follows a language changed while the form was hidden', async () => {
+    const { hub, field, heard } = wizard();
+    let lang = 'en';
+    hub.i18nT = (key, fallback) => hub.HubI18n.map[key]?.[lang] || fallback;
+    hub.goToStep(1);
+    assert.equal(field('btn-next').textContent, 'Next: Characters →');
+    await hub.showStoryMode('templates');
+    lang = 'el';
+    heard['marsvet-language-changed'].forEach((follow) => { try { follow(); } catch (_) { /* other panels are not drawn here */ } });
+    await hub.selectTemplate('confluence');
+    assert.equal(field('btn-next').textContent, 'Επόμενο: Χαρακτήρες →');
 });

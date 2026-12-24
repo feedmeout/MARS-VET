@@ -17127,11 +17127,11 @@
 
         // Re-render the JS-driven wizard nav label when the language flips,
         // so the "Next: …" button doesn't stay in the previous language until
-        // the next navigation. (hub-i18n.js handles the static data-i18n nodes.)
+        // the next navigation; also while the form is hidden, which opens again
+        // without one. (hub-i18n.js handles the static data-i18n nodes.)
         document.addEventListener('marsvet-language-changed', () => {
             if (typeof updateNavButtons === 'function' &&
-                document.getElementById('btn-next') &&
-                document.getElementById('story-wizard')?.style.display !== 'none') {
+                document.getElementById('btn-next')) {
                 try { updateNavButtons(); } catch (_) {}
             }
             // The My Classes panels are JS-generated and resolve their copy
