@@ -376,3 +376,28 @@ test('the training mission takes the plain wording of its answer', () => {
     check('week0-ministry-01', 1, 5, ['us', 'our team'], ['the Minister', 'nobody']);
     check('week0-ministry-01', 2, 2, ['MA 45', 'MA-45'], ['MA-54', '45']);
 });
+
+// A short wording such as "working" or "fine" also stands in the opposite of a
+// result and in an empty remark. Fails against the first list of plain
+// wordings: 2 of 2.
+test('a refrigeration result does not count through its opposite or an empty remark', () => {
+    check('hvac-refrigeration-03', 1, 12, ['the unit is working', 'it works', 'the installation was successful'], ['not working', 'it is not working', 'no success']);
+    check('hvac-refrigeration-03', 1, 8, ['it worked well', 'fine'], ['it never worked properly', 'not good']);
+    check('hvac-refrigeration-03', 1, 13, ['the work was completed', 'she was satisfied'], ['not completed', 'she was not satisfied']);
+    check('hvac-refrigeration-03', 2, 5, ['it would be fine', 'normal use would not be a problem'], ['it is fine', 'no problem']);
+    check('hvac-refrigeration-03', 2, 12, ['he told her about the limits', 'he informed her'], ['everyone was informed', 'he never told her']);
+    check('hvac-refrigeration-03', 2, 13, ['she did not know about the limits', 'he told her nothing', 'nobody explained it', 'she knew nothing'], ['I do not know', "I don't know", 'not known', 'nothing', 'I did not understand']);
+    check('hvac-refrigeration-04', 2, 8, ['not yet started', 'not finished'], ['not yet', 'I do not know yet']);
+    check('hvac-refrigeration-x1', 2, 5, ['the pipe is sealed', 'the pressure is stable'], ['not sealed', 'not stable']);
+});
+
+test('a hotel finding does not count through its opposite or an empty remark', () => {
+    check('tourism-05', 1, 9, ['a fine', 'the hotel can be fined', 'a legal risk'], ['it is fine', 'everything is fine', 'legal']);
+    check('tourism-02', 1, 14, ['the front desk did not know', 'they knew nothing'], ['I do not know', "we don't know", 'not known']);
+    check('tourism-02', 2, 10, ['the front desk was not informed', 'they had no training', 'they knew nothing'], ['I do not know', 'everyone was informed', 'the training was good']);
+    check('tourism-02', 2, 11, ['they were not informed', 'nobody told the others', 'they had no meeting'], ['everyone was informed', 'nobody knows', 'there was a meeting']);
+    check('tourism-03', 1, 10, ['a cleaner took them', 'her jewels were stolen'], ['nothing was stolen', 'she never took them']);
+    check('tourism-03', 1, 12, ['the door lock record', 'lock log'], ['the door was locked']);
+    check('tourism-03', 2, 9, ['he told nobody', 'nobody was told'], ['nobody knows', 'it does not say']);
+    check('tourism-x1', 2, 7, ['the wrong bill', 'a billing error', 'it was charged by mistake'], ['nothing wrong', 'no mistake']);
+});
