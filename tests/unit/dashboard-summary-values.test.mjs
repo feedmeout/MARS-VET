@@ -346,6 +346,25 @@ test('a demo-only dashboard keeps sample rows out of both the bundle and the stu
     assert.equal(bundle({ from: '2026-04-01', to: '2026-04-02' }).session_log.length, 0);
 });
 
+// Fails against the unmodified tree: the test below.
+test('Demo lists the sample reports with the level of each, and the gradebook leaves them out', async () => {
+    const d = dashboard([]);
+    d.LA_DEMO_IDS_KEY = 'la_demo_session_ids';
+    d.localStorage = { getItem: () => '["demo_1"]' };
+    d.readLocalSessionData = () => [session('T001', 'B2',
+        [{ eventType: 'scaffolding_selection', timestamp: now, data: { level: 'high', locationIndex: 0 } }, report(0)], { sessionId: 'demo_1' })];
+    d.renderSubmissions = data => { d.submissions = data; };
+    for (const name of ['stripDemoSessions', 'mergeEventArrays', 'gatherAllSessionData', 'loadSubmissions']) vm.runInContext(fn(src, name), d);
+    for (const remote of [undefined, { getAllSessionsWithEvents: async () => [session('T002', 'B9', [report(1)], { sessionId: 'real' })] }]) {
+        d.window.FirebaseService = remote;
+        await d.loadSubmissions();
+        assert.equal(d.submissions.length, remote ? 2 : 1);
+        assert.equal(d.submissions.find(s => s.sessionId === 'demo_1').scaffoldingLevel, 'high');
+        await d.exportGrades();
+        assert.equal(d.csv.trim().split('\n').length, remote ? 2 : 1, 'no sample team among the grades');
+    }
+});
+
 test('sharing once leaves the two roles that opened their own evidence at one view apiece', () => {
     const d = dashboard([]);
     const read = role => ({ eventId: role, eventType: 'cases_exclusive_info_viewed', data: { role, locationIndex: 0 } });

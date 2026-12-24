@@ -2439,10 +2439,11 @@
         // include student-originated sessions the teacher's browser has
         // never seen. Falls back to local-only when FirebaseService is
         // unavailable.
-        async function gatherAllSessionData(submissionIds) {
+        async function gatherAllSessionData(submissionIds, onScreen) {
             // stripDemoSessions: the raw dump and the gradebook must not
-            // carry the Demo button's fabricated sessions (see above).
-            const local = stripDemoSessions(readLocalSessionData());
+            // carry the Demo button's fabricated sessions (see above). The
+            // list of reports on the page shows them, like its other panels.
+            const local = onScreen ? readLocalSessionData() : stripDemoSessions(readLocalSessionData());
             if (!window.FirebaseService ||
                 typeof window.FirebaseService.getAllSessionsWithEvents !== 'function') {
                 return local;
@@ -2682,6 +2683,7 @@
             } else {
                 enableLADemoMode();
             }
+            reloadSubmissions();
         }
 
         function enableLADemoMode() {
@@ -3236,7 +3238,7 @@
             // the actual text to e.data.responseText. The panel could never
             // find anything.
             const submissionIds = new Map();
-            const allData = await gatherAllSessionData(submissionIds);
+            const allData = await gatherAllSessionData(submissionIds, true);
             const submissions = [];
 
             // The support a report was written with is in no field of the
