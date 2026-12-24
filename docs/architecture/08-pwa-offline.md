@@ -291,6 +291,10 @@ comment is explicit that `waiting` is always null today and the reload is what
 actually delivers the update; the postMessage is kept only in case a browser
 ever defers the skip. Pinned by `tests/unit/sw-update-prompt.test.mjs`.
 
+The notice is a box in the page's lower corner. On the AR page it stands at the top
+of the findings panel, in the page's flow, so that it never lies over More, Decide
+or an open clue.
+
 **A second, independent update signal** exists for the pages that carry a build
 stamp. `ar-app/hub.html` (`checkForUpdate()`) polls `version.json?_=<timestamp>` with
 `{cache:'no-store'}` every 2 minutes, compares `data.v` with the page's own

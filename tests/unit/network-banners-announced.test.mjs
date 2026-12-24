@@ -38,13 +38,13 @@ function fakeElement(tag) {
 }
 
 /** The three real methods on one holder, against a one-node fake DOM. */
-function manager(app) {
+function manager(app, page = {}) {
     const body = fakeElement('body');
     const head = fakeElement('head');
     const document = {
         body, head, firstChild: null,
         createElement: fakeElement,
-        getElementById: () => null,
+        getElementById: (id) => page[id] || null,
         querySelector: () => null,
     };
     const src = [
@@ -103,4 +103,17 @@ test('the copy and the single-banner guard are untouched', () => {
     assert.match(method(OM, 'showUpdateAvailable'),
         /document\.querySelector\('\.update-notification'\);\s*if \(existing\) return;/,
         'O7: one banner, dismissible');
+});
+
+// It lay over More, Decide and, on a small phone, the open clue's answers.
+// Fails against the unmodified tree: 1 of 1. The page itself:
+// tests/e2e/offline-controls.spec.mjs.
+test('on the AR page the update banner stands in the findings panel, not over the scene\'s buttons', () => {
+    const findings = fakeElement('section');
+    const { m, body } = manager(null, { 'inspection-findings': findings });
+    m.showUpdateAvailable();
+    const banner = findings.children.find((c) => c.className === 'update-notification');
+    assert.ok(banner, 'in the panel');
+    assert.equal(body.children.length, 0);
+    assert.doesNotMatch(banner.style.cssText, /position: *(fixed|absolute|sticky)/);
 });
