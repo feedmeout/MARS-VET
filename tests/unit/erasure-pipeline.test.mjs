@@ -280,6 +280,22 @@ test('a report recorded on a teammate’s device forgets who sent it, and keeps 
     assert.equal(docs.erasureAudit.req.purgeCounts.reportEventsRedacted, 2);
 });
 
+// The app writes a member's e-mail as the account spells it and the roster in
+// lower case, so a capital letter kept the address (fails without the fix).
+test('an e-mail with capital letters leaves the team’s roster too, and the backups', async () => {
+    const team = () => ({
+        roster: ['maria@school.gr', 'nikos@school.gr'],
+        members: [{ id: 'S001', email: 'Maria@School.gr' }, { id: 'S002', email: 'nikos@school.gr' }],
+    });
+    const after = { roster: ['nikos@school.gr'], members: [{ id: 'S002', email: 'nikos@school.gr' }] };
+    const docs = { teams: { a: team() } };
+    const h = processor({ pseudonym: 'S001', authUid: 'u' }, docs);
+    await h.mark();
+    await h.purge();
+    assert.deepEqual(docs.teams.a, after);
+    assert.deepEqual(eraseRecord({ p: 'teams/a', d: team() }, [{ requestId: 'req', pseudonym: 'S001' }]).d, after);
+});
+
 test('the backups forget who sent a report the same way', () => {
     const erasures = [{ requestId: 'req', pseudonym: 'S001', authUid: 'u' }];
     const left = Object.entries(reportEvents())

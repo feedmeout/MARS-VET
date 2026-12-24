@@ -319,9 +319,10 @@ export function eraseRecord(rec, erasures) {
         const leaving = d.members.filter((m) => m && pseudos.has(m.id));
         if (leaving.length) {
             copy();
-            const emails = leaving.map((m) => m.email).filter(Boolean);
+            const plain = (e) => String(e || '').trim().toLowerCase();
+            const emails = leaving.map((m) => plain(m.email)).filter(Boolean);
             d.members = d.members.filter((m) => !(m && pseudos.has(m.id)));
-            if (Array.isArray(d.roster)) d.roster = d.roster.filter((e) => !emails.includes(e));
+            if (Array.isArray(d.roster)) d.roster = d.roster.filter((e) => !emails.includes(plain(e)));
         }
     }
     // The purge hands the captaincy on. A backup keeps the members apart from

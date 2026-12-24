@@ -590,10 +590,12 @@ async function redactTeamMembership(pseudonym) {
             if (!leaving.length && !captain) continue;   // roster alone is not addressable
 
             const keptMembers = members.filter((m) => !(m && m.id === pseudonym));
-            // Their own entries carry the address the roster was keyed by.
-            const emails = leaving.map((m) => m && m.email).filter(Boolean);
+            // Their own entries carry the address the roster was keyed by,
+            // but as the account spells it: the roster is in lower case.
+            const plain = (e) => String(e || '').trim().toLowerCase();
+            const emails = leaving.map((m) => plain(m && m.email)).filter(Boolean);
             const keptRoster = roster
-                ? roster.filter((e) => !emails.includes(e))
+                ? roster.filter((e) => !emails.includes(plain(e)))
                 : null;
 
             const update = {};
