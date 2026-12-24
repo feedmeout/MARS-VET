@@ -3225,8 +3225,8 @@
         id: 'REPORT-KEYS-EVERYDAY-ENGLISH',
         metric: 'structured report factualCorrect and score of the built-in scenarios',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
-        summary: 'The 274 keyed blanks were run through the check with answers written for it in a learner\'s everyday ' +
-            'English: 3,910 that the station supports and 791 wrong ones. 213 blanks now also accept plain ' +
+        summary: 'The 273 keyed blanks were run through the check with answers written for it in a learner\'s everyday ' +
+            'English: 3,905 that the station supports and 791 wrong ones. 213 blanks now also accept plain ' +
             'wordings of the right answer that their key lacked: Sofia said that she "was not told", at breakfast ' +
             'there was "no food", the hidden cost is "the contract". Apart from the two below, no blank asks for ' +
             'another fact than before: hvac-refrigeration-04 st. 1 blank 15 also takes the 3/8" unions, which the ' +
