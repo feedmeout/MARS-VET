@@ -310,3 +310,27 @@ test('firestore.rules imposes no key set on events, so the new field writes', ()
     assert.ok(!/hasOnly/.test(fn), 'isValidEvent must not enumerate the event keys');
     assert.match(fn, /d\.keys\(\)\.size\(\) <= 24/);
 });
+
+// The cards count each role's share in these events. Drawn before they came,
+// a card read "Recorder 100%" until the next heartbeat, up to 30 seconds.
+test('the first delivery has the dashboard draw its cards again; later events reach them by its own feed', () => {
+    const from = AQ.indexOf('.onSnapshot(function (snap) {', AQ.indexOf('var evtQuery'));
+    const body = AQ.slice(AQ.indexOf('{', from) + 1, AQ.indexOf('}, function (err) {', from));
+    assert.match(body, /caches\.recentEvents = \[\];/, 'the events listener');
+    let drawn = 0;
+    const listeners = [];
+    const state = { unsubFns: listeners, eventsLoaded: false };
+    // eslint-disable-next-line no-new-func
+    const run = new Function('snap', 'listeners', 'state', 'caches', 'keepVisible', 'session', 'refresh', 'drawCards', body);
+    const deliver = () => run({ docs: [] }, listeners, state, {}, (s) => s.docs, {}, () => {}, () => { drawn += 1; });
+    deliver();
+    assert.equal(drawn, 1);
+    deliver();
+    assert.equal(drawn, 1);
+
+    const sent = [];
+    const win = { CustomEvent: class { constructor(type) { this.type = type; } }, dispatchEvent: (e) => sent.push(e.type) };
+    // eslint-disable-next-line no-new-func
+    new Function('window', 'CustomEvent', `${fnOf(AQ, 'drawCards')}; drawCards();`)(win, win.CustomEvent);
+    assert.deepEqual(sent, ['mv:team-drafts'], 'the signal that dashboard.js draws its cards on');
+});

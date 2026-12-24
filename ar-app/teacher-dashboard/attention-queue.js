@@ -1921,6 +1921,12 @@
     // ─── Firestore listeners (live caches) ────────────────────────────────
 
     function subscribeAll() {
+        /** Have the live dashboard draw its cards again from this file's feeds. */
+        function drawCards() {
+            try {
+                if (typeof window.CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mv:team-drafts'));
+            } catch (_) { /* the cards read them at the next heartbeat */ }
+        }
         // Each set of listeners has its own list, including while sign-in finishes.
         var listeners = state.unsubFns;
         var db = getDb();
@@ -2087,9 +2093,7 @@
             caches.teamDrafts = rows.filter(sameStory);
             state.draftsLoaded = true;
             // The live dashboard's cards read the drafts (getTeamDrafts).
-            try {
-                if (typeof window.CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mv:team-drafts'));
-            } catch (_) { /* the cards read them at the next heartbeat */ }
+            drawCards();
         });
 
         // events — last hour, used by team-stuck. The events collection is
@@ -2111,6 +2115,7 @@
                     .where('timestamp', '>=', sinceIso)
                     .onSnapshot(function (snap) {
                         if (listeners !== state.unsubFns) return;
+                        var first = !state.eventsLoaded;
                         state.eventsLoaded = true;
                         caches.recentEvents = [];
                         var sessionTeams = {};
@@ -2166,6 +2171,10 @@
                         });
                         caches.sessionTeams = sessionTeams;
                         refresh();
+                        // The cards count the shares per role in the events
+                        // (getTeamEvents). Later ones reach them by the
+                        // page's own feed.
+                        if (first) drawCards();
                     }, function (err) {
                         console.warn('[AttentionQueue] events listener:', err);
                     });
