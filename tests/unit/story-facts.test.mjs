@@ -454,3 +454,13 @@ test('the feedback on the apartment case calls the unit too small, as the techni
     assert.deepEqual(texts.filter((t) => /oversized|υπερμεγέθ/i.test(t)), []);
     assert.equal(texts.filter((t) => /sell the next customer a unit that is too small|επόμενο πελάτη μια μονάδα πολύ μικρή/.test(t)).length, 2);
 });
+
+// The suction line has three brazed joints and the picture shows one of them
+// dark. Fails against the unmodified tree: 1 of 1.
+test('the brazing log names the one joint that the picture shows dark', () => {
+    const x1 = story('hvac-refrigeration-x1'), clue = scene('hvac-refrigeration-x1', 0).visuals.x1_oxidised_joint_j7;
+    assert.match(clue.note.post.en, /unlike the clean joints beside it/);
+    const log = words(x1).filter((t) => /J9/.test(t));
+    assert.equal(log.length, 4);
+    for (const text of log) assert.match(text, /J7 brazed without nitrogen, J9 with it|J7 χωρίς άζωτο, J9 με άζωτο/);
+});

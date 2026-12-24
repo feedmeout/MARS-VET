@@ -3268,6 +3268,24 @@
             flag: null
         },
         notFolded: 'No correction is applied.'
+    }, {
+        id: 'CARD-BRAZING-LOG',
+        metric: 'what the Critic reads and shares at one station, and the joint that the report then names',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'At hvac-refrigeration-x1 st. 1 the Critic\'s record has joint J7 brazed without nitrogen and J9 with ' +
+            'it. Before, it had J7 to J9 without nitrogen, while the picture, the clue and the report give J7 as ' +
+            'the only dark joint and the ones beside it as clean. The terms that show a shared card are still J7 and J9.',
+        fixCommittedUtc: '2026-12-24',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +
+            'boundary is the teacher\'s print date.',
+        detection: 'No event of its own: date the rows by the deploy date.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied.'
     }],
     };
     }

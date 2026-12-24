@@ -10372,8 +10372,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει το σχέδιο M-03: στήριγμα ανά 1,5 m.\nΔεν δείχνει πώς έγιναν οι συγκολλήσεις."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows J7 to J9 brazed without nitrogen.\nIt does not show the clip spacing.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τις συγκολλήσεις J7 έως J9 χωρίς άζωτο.\nΔεν δείχνει την απόσταση των στηριγμάτων."
+                  "en": "CRITIC ONLY: My record shows J7 brazed without nitrogen, J9 with it.\nIt does not show the clip spacing.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει συγκόλληση J7 χωρίς άζωτο, J9 με άζωτο.\nΔεν δείχνει την απόσταση των στηριγμάτων."
                 }
               },
               "narrativePerspectives": {
@@ -10493,8 +10493,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Ελένη Μάρκου, επικεφαλής συνεργείου."
                   },
                   "scene": {
-                    "en": "My record shows J7 to J9 brazed without nitrogen.",
-                    "el": "Το αρχείο μου δείχνει τις συγκολλήσεις J7 έως J9 χωρίς άζωτο."
+                    "en": "My record shows J7 brazed without nitrogen, J9 with it.",
+                    "el": "Το αρχείο μου δείχνει συγκόλληση J7 χωρίς άζωτο, J9 με άζωτο."
                   },
                   "keyDetail": {
                     "en": "Oxide scale inside can block the expansion valve.",
