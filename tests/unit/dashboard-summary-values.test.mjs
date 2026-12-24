@@ -199,6 +199,17 @@ test('the submission still shows the hub grade after a replay changes the first 
     }
 });
 
+// Fails against the unmodified tree: the test below.
+test('a team that has sent every report is complete, whoever ended the lesson', () => {
+    // End, or the clock, records no scenario_completion; the reports can come from two phones.
+    const ended = [session('T001', 'B2', [report(0)], { role: 'recorder' }), session('T001', 'B2', [report(1)], { role: 'critic' })];
+    const rate = (data) => { const d = dashboard(data); d.updateStats(data); return d.get('stat-completion').textContent; };
+    assert.equal(rate(ended), '100%');
+    assert.equal(rate([...ended, paired[1]]), '50%', 'one report of two is not all of them');
+    const twice = [session('T001', 'B2', [report(0), report(0)]), session('T001', 'B2', [report(1)], { scenarioId: 'hvac-02' })];
+    assert.equal(rate(twice), '0%', 'neither one station twice nor one station of each story');
+});
+
 test('unread activity is not a failing grade on screen or in a fresh CSV', async () => {
     const unloaded = { ...session('T001', 'B2', [], { sessionId: 'old', scenarioId: 'hvac-02' }), eventsComplete: false };
     const rows = [unloaded, { ...paired[1], session: { ...paired[1].session, sessionId: 'other' } }];

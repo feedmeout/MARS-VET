@@ -1400,7 +1400,9 @@ only a name needs a single team of that name in the export.
   total sessions, words written, avg time and completion rate all read
   `realSessions(allData)` — one exclusion set for the whole row. Completion rate
   is per **team**: `round(teamsCompleted/teamsSeen·100)` where completed means a
-  `scenario_completion` event exists. Average time uses one measured duration
+  `scenario_completion` event exists, or one of its stories has a report from
+  every station: a lesson that the teacher or the clock ends logs no
+  `scenario_completion`. Average time uses one measured duration
   per session and station, in minutes. Time on a return visit counts, with
   overlapping `location_duration` intervals counted once. The station table
   uses the same elapsed time and the timestamp of the last recorded exit.

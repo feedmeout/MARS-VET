@@ -1563,13 +1563,23 @@
             document.getElementById('stat-avg-time').textContent = locationCount ? tdT('td.kpi.avgTimeFmt').replace('{n}', avgTime) : '—';
 
             // Completion rate — per TEAM, not per raw session: reconnects
-            // create many sessions per team and would drag the rate down.
+            // create many sessions per team and would drag the rate down. A
+            // team is done with a story gone through to its last page, or
+            // with a report sent at every station: a lesson that the teacher
+            // or the clock ends logs no scenario_completion.
             const teamsSeen = new Set();
             const teamsCompleted = new Set();
+            const sent = new Map();
             scoredReal.forEach(d => {
                 const key = dashboardTeamKey(d.session);
                 teamsSeen.add(key);
-                if (d.events.some(e => e.eventType === 'scenario_completion')) teamsCompleted.add(key);
+                const story = JSON.stringify([key, d.session.scenarioId]);
+                if (!sent.has(story)) sent.set(story, new Set());
+                d.events.forEach(e => {
+                    if (e.eventType === 'writing_submission') sent.get(story).add(e.data.locationIndex);
+                    if (e.eventType === 'scenario_completion') teamsCompleted.add(key);
+                });
+                if (sent.get(story).size >= stationsPerScenario()) teamsCompleted.add(key);
             });
             const completionRate = teamsSeen.size > 0
                 ? Math.round((teamsCompleted.size / teamsSeen.size) * 100)
