@@ -826,7 +826,9 @@ ended and a demo that starts again set `window.hubLeaving` first.
     Collaboration → Challenges → Media & Vocab). Its tabs carry names and no
     numbers, so its texts name a tab, and Next and Previous open a tab at its
     top (`openStoryStep`). `publishStory()` validates title, scenes, a
-    registered subject, a `___` blank where full writing help applies, and
+    registered subject, that each question has its text and options (the phones
+    leave out a question without options; `checkEditAnswers` asks the same of an
+    edited story), a `___` blank where full writing help applies, and
     every media address: `unseenMedia` finds one the students' Station Info
     panel would not show (it draws images and diagrams over https, and links
     videos and documents). It then converts via `storyToScenario()` and writes
