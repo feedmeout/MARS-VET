@@ -49,10 +49,10 @@ suites import them.
 
 Some are held below their latest release; check these before bumping them:
 
-- `@playwright/test` stays on 1.62.x. Its Chromium (151) has no
-  `DeviceOrientationEvent.requestPermission`; Chromium 152 and later have it,
-  so `js/ar-depth.js` treats the browser like an iPhone and waits for a tap
-  before it reads the tilt, and two `e2e/camera-depth.spec.mjs` tests fail.
+- `@playwright/test` stays on 1.62.x (Chromium 151). Chromium 152 and later
+  have `DeviceOrientationEvent.requestPermission`, as Safari does; the
+  `e2e/camera-depth*.spec.mjs` tests pass on both, so run them on both
+  (`PW_CHROMIUM_PATH`) when you bump it.
 - `@axe-core/playwright` stays on 4.13.x. axe 4.14 turns on
   `label-content-name-mismatch`, which flags the language buttons (visible
   "ΕΛ", accessible name "Ελληνικά") and fails the `a11y/` specs.

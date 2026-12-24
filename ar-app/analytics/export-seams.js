@@ -3366,6 +3366,24 @@
             flag: null
         },
         notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'TILT-CHROME-152',
+        metric: 'the seconds the motion sensors turned the 3D room (tilt_s of ar_camera_time) on Android phones with Chrome 152 or later',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Chrome 152 brought the question for motion access that only iPhones had. The camera view took such a phone ' +
+            'for an iPhone: its 3D room stood still, with no hint to tilt the phone, until the student tapped "Tap to see in ' +
+            '3D". The room now turns from the start wherever the sensors are allowed, as on earlier versions of Chrome.',
+        fixCommittedUtc: '2026-12-24',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment. The start is each phone\'s own ' +
+            'update to Chrome 152.',
+        detection: 'Before the change, a visit on such a phone with tapped_3d false has room time and no tilt time.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
     }],
     };
     }

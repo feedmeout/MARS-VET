@@ -35,6 +35,9 @@ test('an iPhone is asked for motion once per page, not at every station', async 
     await page.addInitScript(() => {
         window.__asked = 0;
         window.DeviceOrientationEvent.requestPermission = () => { window.__asked++; return Promise.resolve('granted'); };
+        // Chrome's own answer (sensors allowed, nothing to ask) is not an iPhone's: Safari does not know the name.
+        const query = navigator.permissions.query.bind(navigator.permissions);
+        navigator.permissions.query = (d) => (d && d.name === 'accelerometer' ? Promise.reject(new TypeError('not a permission name')) : query(d));
         window.MARSVET_DEPTH_TEST_FAST = true;
     });
     await page.goto((baseURL || '') + '/offline.html');

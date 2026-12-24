@@ -1325,7 +1325,21 @@
         if (DME && typeof DME.requestPermission === 'function') return DME;
         return null;
     }
-    function needsPermission() { return !!permissionAsker(); }
+    // Chrome 152 and later have the question too, but answer it from the
+    // site's sensor setting (allowed, unless somebody changed it) and send the
+    // readings without it. The setting can be read without a tap, and only
+    // 'prompt' leaves something to ask. An iPhone does not know the name, so
+    // there the question stands.
+    var sensorsSettled = false;
+    (function () {
+        try {
+            if (!permissionAsker()) return;
+            global.navigator.permissions.query({ name: 'accelerometer' }).then(function (p) {
+                sensorsSettled = p.state === 'granted' || p.state === 'denied';
+            }, function () { /* not known here: ask */ });
+        } catch (e) { /* no permissions to read: ask */ }
+    })();
+    function needsPermission() { return !sensorsSettled && !!permissionAsker(); }
     // The same question from the screen view's "See in 3D" (js/scene-3d.js),
     // straight from its tap: one answer holds for the page, the camera view's
     // room included. Resolves true where the readings come (granted, or no
@@ -1561,6 +1575,8 @@
                 if (!info.show || slow) { setOn(false); return; }
                 build();
                 if (!planned) return;
+                // The sensor setting may be read only after the room is made.
+                if (!reduced && !motionOn && (!needsPermission() || motionGranted)) listen();
                 // The hint waits for the button, for the manifest's answer on
                 // whether the station has models (the button's other reason),
                 // and for the motion sensors: without them a tilt turns nothing.
