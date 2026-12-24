@@ -8,6 +8,12 @@
  * on the demo sees the suggestion. Its numbers are written down in the sample; the
  * test runs the app's own check on the sample's text and compares.
  *
+ * Two clocks clear old events from the demo's store, and the sample report is a day
+ * old: the one that moves the tourism class (js/demo-walkthrough.js prune) dropped
+ * the check within a minute of opening the demo, and the one that moves the HVAC
+ * class (js/demo-mode.js installHvacClassSim) dropped the whole report as soon as a
+ * lesson of that class started. Both must leave it in place.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -70,4 +76,37 @@ test('the sample report carries the result the app’s own check gives for its t
     assert.ok(checked, 'the check is stored beside the report');
     assert.deepEqual([[checked.eventType, checked.data]], check(report.data.responseText));
     assert.equal(checked.participantId, report.participantId);
+});
+
+/** The sample report's own records in a store: the report, the agreement, the check. */
+const reportRecords = (store) => Object.keys(store.events).filter((id) => id.startsWith('evt_open_hvac_')).sort();
+const RECORDS = ['evt_open_hvac_t002_loc0', 'evt_open_hvac_t002_loc0_check', 'evt_open_hvac_t002_loc0_consensus'];
+
+test('the clean-up of old events leaves the sample report and its check', () => {
+    const ctx = vm.createContext({ console, Date, Math, JSON, Object, Array, String, Number, RegExp, Error });
+    ctx.window = ctx;
+    vm.runInContext(repoSource('ar-app/js/demo-walkthrough.js'), ctx);
+    const store = sampleStore();
+    assert.deepEqual(reportRecords(store), RECORDS);
+    store.events.evt_old = { eventId: 'evt_old', eventType: 'hotspot_tap', timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString() };
+    ctx.MarsvetWalkthrough.prune(store, Date.now());
+    assert.equal(store.events.evt_old, undefined, 'an old event leaves');
+    assert.deepEqual(reportRecords(store), RECORDS);
+});
+
+test('a lesson of the HVAC class leaves the sample report where it is', () => {
+    const at = DEMO.indexOf('    function installHvacClassSim() {');
+    const sim = DEMO.slice(at, DEMO.indexOf('\n    }\n', at) + 6);
+    const consts = (DEMO.slice(DEMO.lastIndexOf('\n(function ()')).match(/^ {4}var DEMO_[A-Z_]+ = '[^']*';/gm) || []).join('\n');
+    const store = sampleStore(), now = Date.now(), old = `evt_${now - 3 * 60 * 60 * 1000}_hv1`;
+    store.events[old] = { eventId: old, eventType: 'location_visit', timestamp: new Date(now - 3 * 60 * 60 * 1000).toISOString() };
+    const lesson = { sessionId: 'session_1', state: 'active', classId: 'C00', classCode: 'X', scenarioId: 'hvac-refrigeration-01', startTime: new Date(now).toISOString(), liveStartTimeMs: now };
+    store.classSessions = { session_1: lesson };
+    const cells = {};
+    const localStorage = { getItem: (k) => cells[k] ?? null, setItem: (k, v) => { cells[k] = String(v); } };
+    const window = { location: { pathname: '/hub.html' }, addEventListener() {}, MARSVET_DEMO_DB: { read: () => store, mutate: (fn) => fn(store) } };
+    new Function('window', 'localStorage', 'document', 'setInterval', consts + '\n' + sim + '\ninstallHvacClassSim();')(window, localStorage, { addEventListener() {} }, () => 0);
+    assert.ok(Object.keys(store.events).some((id) => /_hv\d+$/.test(id) && id !== old), 'the class is at work');
+    assert.equal(store.events[old], undefined, 'its own old event leaves');
+    assert.deepEqual(reportRecords(store), RECORDS);
 });

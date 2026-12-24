@@ -1957,7 +1957,9 @@
             });
             Object.keys(events).forEach(function (id) {
                 var e = events[id];
-                if (id.indexOf('_hv') === -1 || !e) return;
+                // This class's simulated events only (evt_<time>_hv<n>, below):
+                // the sample report's ids hold "_hvac" and stay.
+                if (!/_hv\d+$/.test(id) || !e) return;
                 var t = Date.parse(e.timestamp);
                 if (Number.isFinite(t) && nowMs - t > KEEP_MS) delete events[id];
             });
