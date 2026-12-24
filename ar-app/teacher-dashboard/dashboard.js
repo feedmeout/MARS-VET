@@ -964,6 +964,51 @@ const Dashboard = {
         window.addEventListener('storage', (e) => {
             if (e.key === 'marsvet-active-session') this._adoptLocalSessionRecord();
         });
+        this._watchForNextLesson();
+    },
+
+    /**
+     * With no lesson on the page, follow the teacher's newest open lesson, so
+     * one started on another device appears by itself. The storage event above
+     * covers only a hub tab in the same browser: a live page left open on a
+     * tablet said "Teams appear here when the next session starts" and stayed
+     * empty until it was reloaded.
+     *
+     * Only a lesson that starts while the page waits is taken: one already
+     * open at the first answer was the startup query's to judge, and may be
+     * a past week's that was never ended.
+     */
+    _watchForNextLesson() {
+        const uid = this.teacherScope && this.teacherScope.uid;
+        if (!this.db || !uid || this._nextLessonUnsub) return;
+        let newest = null;
+        this._nextLessonUnsub = this.db.collection('classSessions')
+            .where('teacherId', '==', uid)
+            .where('state', 'in', ['active', 'locked'])
+            .orderBy('startTime', 'desc')
+            .limit(1)
+            .onSnapshot({ includeMetadataChanges: true }, snapshot => {
+                if (snapshot.metadata?.fromCache) return;
+                const doc = snapshot.docs[0];
+                const lesson = doc ? { ...doc.data(), sessionId: doc.id } : null;
+                const startMs = (lesson && this._activityMs(lesson.startTime)) || 0;
+                if (newest !== null && startMs > newest) this._nextLesson = lesson;
+                else if (startMs !== newest) this._nextLesson = null;
+                newest = Math.max(newest || 0, startMs);
+                this._takeNextLesson();
+            }, error => {
+                console.warn('[Dashboard] Next lesson listener error:', error);
+            });
+        this.unsubscribers.push(this._nextLessonUnsub);
+    },
+
+    /** Show the lesson _watchForNextLesson found, once none is on the page. */
+    _takeNextLesson() {
+        const lesson = this._nextLesson;
+        if (!lesson || this.classSession) return;
+        this._nextLesson = null;
+        try { localStorage.setItem('marsvet-active-session', JSON.stringify(lesson)); } catch (_) { return; }
+        this._adoptLocalSessionRecord();
     },
 
     /**
@@ -1092,6 +1137,11 @@ const Dashboard = {
                     const summary = this._endSummaryFor(this.classSession, data?.endTime);
                     this._clearClassSession();
                     this._showEndSummary(summary);
+                    // The start of the next lesson ends the one before it.
+                    if (this._nextLesson && this._nextLesson.sessionId !== watchedId) {
+                        this._takeNextLesson();
+                        return;
+                    }
                 } else {
                     this.classSession = data;
                     this._persistLocalSessionRecord();

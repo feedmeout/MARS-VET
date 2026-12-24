@@ -143,6 +143,9 @@ const SITES = [
     { file: 'ar-app/teacher-dashboard/dashboard.js', site: 'async _initClassSession() {',
         calls: { orderBy: 1 },
         shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },
+    { file: 'ar-app/teacher-dashboard/dashboard.js', site: '_watchForNextLesson() {',
+        calls: { orderBy: 1 },
+        shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },
     // The class's newest ended lesson (state == 'ended'), on the same index.
     { file: 'ar-app/teacher-dashboard/dashboard.js', site: 'async _restoreEndedView() {',
         calls: { orderBy: 1 },

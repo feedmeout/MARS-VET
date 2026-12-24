@@ -1179,7 +1179,9 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   previously an unscoped whole-deployment subscription — re-armed whenever the
   class changes (`_refreshTeamsListenerScope`).
 - **`classSessions/{sessionId}`** doc listener (`_watchClassSessionDoc`) plus
-  cross-tab `storage` adoption (`_adoptLocalSessionRecord`).
+  cross-tab `storage` adoption (`_adoptLocalSessionRecord`). A page with no lesson
+  on it follows the teacher's newest open lesson (`_watchForNextLesson`), so one
+  started on another device appears without a reload.
 - All listeners drop docs mid-erasure via `MarsErasure.isErasing`.
 
 ### Panels
