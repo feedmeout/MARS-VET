@@ -450,3 +450,12 @@ test('a Greek browser opens the demo in Greek; a real class keeps English until 
     vm.runInContext(LOGIN, ctx);
     assert.equal(ctx.window.LoginI18n.getLanguage(), 'en');
 });
+
+// "Need help?" said «ο δάσκαλος» in its answers, a man of a primary school, where every
+// other page says «ο/η εκπαιδευτικός».
+// Fails against the unmodified tree: 1 of 1.
+test('the answers of "Need help?" name the teacher as the rest of the app does', () => {
+    const help = read('ar-app/js/pages/index/help-request.js');
+    assert.doesNotMatch(help, /δάσκαλ/i);
+    assert.equal((help.match(/ο\/η εκπαιδευτικός σου/gi) || []).length, 3);
+});

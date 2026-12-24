@@ -195,11 +195,11 @@
                     // claiming a notification that never fires.
                     if (ctx.classCode) {
                         mvToast(lang === 'el'
-                            ? 'Ο δάσκαλος ειδοποιήθηκε'
+                            ? 'Ο/Η εκπαιδευτικός σου ειδοποιήθηκε'
                             : 'Teacher notified');
                     } else {
                         mvAlert(lang === 'el'
-                            ? 'Η σημείωση αποθηκεύτηκε, αλλά ο δάσκαλος ειδοποιείται μόνο κατά τη διάρκεια ζωντανού μαθήματος. Αν χρειάζεσαι βοήθεια τώρα, ζήτησέ τη από κοντά.'
+                            ? 'Η σημείωση αποθηκεύτηκε, αλλά ο/η εκπαιδευτικός σου ειδοποιείται μόνο κατά τη διάρκεια ζωντανού μαθήματος. Αν χρειάζεσαι βοήθεια τώρα, ζήτησέ τη από κοντά.'
                             : 'Your note was saved, but your teacher is only alerted during a live class session. If you need help now, ask them in person.');
                     }
                 }).catch(function (err) {
@@ -213,7 +213,7 @@
                     // part, not a reassurance.
                     if (err && err.__helpQueued) {
                         mvAlert(lang === 'el'
-                            ? 'Η σημείωσή σου αποθηκεύτηκε και θα σταλεί μόλις επανέλθει η σύνδεση. Ο δάσκαλος δεν έχει ειδοποιηθεί ακόμη — αν χρειάζεσαι βοήθεια τώρα, ζήτησέ τη από κοντά.'
+                            ? 'Η σημείωσή σου αποθηκεύτηκε και θα σταλεί μόλις επανέλθει η σύνδεση. Ο/Η εκπαιδευτικός σου δεν έχει ειδοποιηθεί ακόμη — αν χρειάζεσαι βοήθεια τώρα, ζήτησέ τη από κοντά.'
                             : 'Your note is saved and will be sent when the connection comes back. Your teacher has not been alerted yet — if you need help now, ask them in person.');
                         return;
                     }
