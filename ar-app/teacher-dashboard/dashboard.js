@@ -1243,6 +1243,8 @@ const Dashboard = {
      */
     updateGroup(sessionData, isLiveChange = false) {
         const groupId = sessionData.teamName || sessionData.id;
+        const isNewSession = !this.groups[groupId]
+            || (!!sessionData.id && this._sessionTeam[sessionData.id] !== groupId);
 
         if (!this.groups[groupId]) {
             this.groups[groupId] = {
@@ -1313,6 +1315,8 @@ const Dashboard = {
         if (Number.isFinite(startMs)) group.lastSignalMs = Math.max(group.lastSignalMs || 0, startMs);
         const endMs = sessionData.endTime ? new Date(sessionData.endTime).getTime() : NaN;
         if (Number.isFinite(endMs)) group.lastSignalMs = Math.max(group.lastSignalMs || 0, endMs);
+        // Events read before their session belong to this team as well.
+        if (isNewSession) this._claimTeamEvents(groupId);
         if (isLiveChange) group.lastSignalMs = Date.now();
         // `|| 0` and `|| Math.round(...)` turned "the client never
         // reported its position" into "the team is at station 1, 50% done".
@@ -5291,6 +5295,8 @@ const Dashboard = {
                 || (this._teamTotals[gidForTotals] = { wordsSubmitted: 0, hintsUsed: 0 });
             if (record.eventType === 'writing_submission') t.wordsSubmitted += record.wordCount || 0;
             else if (record.eventType === 'hint_usage') t.hintsUsed += 1;
+        } else {
+            record.uncounted = true;   // its session is not here yet: _claimTeamEvents
         }
 
         this._teamEvents.push(record);
@@ -5309,8 +5315,31 @@ const Dashboard = {
     },
 
     /**
-     * Aggregate the buffered events for one group.
+     * Give a team the buffered events that arrived before its session did.
+     *
+     * An event carries its session's id, and only the session document says
+     * which team that is. The two listeners answer in either order, so on a
+     * page opened in the middle of a lesson the last 100 events were often
+     * recorded for no team: the card read "idle", Active Teams read 0 and the
+     * team's submitted words and hints were never counted.
      */
+    _claimTeamEvents(groupId) {
+        const group = this.groups[groupId];
+        for (const record of this._teamEvents) {
+            if (this._eventGroupId(record) !== groupId) continue;
+            if (group && record.tsMs) {
+                group.lastSignalMs = Math.max(group.lastSignalMs || 0, record.tsMs);
+            }
+            if (!record.uncounted) continue;
+            delete record.uncounted;
+            if (!this._teamTotals) this._teamTotals = {};
+            const t = this._teamTotals[groupId]
+                || (this._teamTotals[groupId] = { wordsSubmitted: 0, hintsUsed: 0 });
+            if (record.eventType === 'writing_submission') t.wordsSubmitted += record.wordCount || 0;
+            else if (record.eventType === 'hint_usage') t.hintsUsed += 1;
+        }
+    },
+
     /**
      * Turns actually taken, per role, for one group.
      *

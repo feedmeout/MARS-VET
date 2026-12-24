@@ -562,6 +562,41 @@ test('the new live feeds replay members already in the second lesson and ignore 
     assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 19);
 });
 
+// A page opened in the middle of a lesson: the events listener may answer before
+// the sessions listener. The card then read "idle", Active Teams read 0 and the
+// words and hints of those events were never counted (fails against the
+// unmodified tree, with the events first).
+for (const order of ['events first', 'sessions first']) {
+    test(`opened half an hour into a lesson, a team at work is active and its words are counted (${order})`, () => {
+        const { D, field, send, student } = liveCards();
+        D.classSession.startTime = new Date(Date.now() - 30 * MIN).toISOString();
+        const mate = { ...student, startTime: D.classSession.startTime };
+        const events = () => {
+            for (const [id, eventType, data] of [['e1', 'writing_submission', { wordCount: 34, role: 'recorder' }],
+                ['e2', 'hint_usage', { hintType: 'scaffold' }]]) {
+                send('events', id, { eventId: id, sessionId: 'here', teamId: 'T001', classSessionId: 'live',
+                    timestamp: new Date(Date.now() - 20000).toISOString(), eventType, data });
+            }
+        };
+        const sessions = () => send('sessions', 'here', mate);
+        if (order === 'events first') { events(); sessions(); } else { sessions(); events(); }
+        send('sessions', 'here', mate, 'added');   // the same document again counts nothing twice
+        assert.equal(D._isGroupActive(D.groups[student.teamName]), true);
+        assert.equal(field('kpi-active-groups').textContent, 1);
+        assert.deepEqual({ ...D._teamEventStats(student.teamName) }, { wordsSubmitted: 34, hintsUsed: 1 });
+    });
+}
+
+test('a team silent for half an hour stays idle, whichever listener answers first', () => {
+    const { D, field, send, student } = liveCards();
+    D.classSession.startTime = new Date(Date.now() - 40 * MIN).toISOString();
+    send('events', 'old', { eventId: 'old', sessionId: 'here', classSessionId: 'live', eventType: 'location_visit',
+        timestamp: new Date(Date.now() - 30 * MIN).toISOString(), data: {} });
+    send('sessions', 'here', { ...student, startTime: D.classSession.startTime });
+    assert.equal(D._isGroupActive(D.groups[student.teamName]), false);
+    assert.equal(field('kpi-active-groups').textContent, 0);
+});
+
 test('sending the only report in a one-station story gives 100% as soon as the story arrives', () => {
     const { D, win, field, seen, send, student } = liveCards();
     const id = 'custom-plant-room';
