@@ -935,8 +935,9 @@ and `body.cam-active` is set only while the camera stage is up.
 **Fallback to the screen view.** With a short notice and a "Try camera again"
 button, for four reasons: `unavailable` (no `getUserMedia`), `denied` (the
 permission is refused: `NotAllowedError`, `SecurityError`), `error` (the camera
-or MindAR fails to start, no WebGL, the target does not load, or the camera
-stops), and `no_lock` (the card not found within 10 s of the camera going
+or MindAR fails to start within 20 s, no WebGL, the target does not load, or
+the camera stops; while the browser's own question is on the screen the 20 s
+wait for its answer, for two minutes at most), and `no_lock` (the card not found within 10 s of the camera going
 live, which here means tracking running on the camera image; only before the
 first lock at a station). Every new station entry starts with the camera again.
 Each fallback logs `ar_camera_fallback` {scenario, location, role, reason}.

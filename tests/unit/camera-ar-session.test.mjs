@@ -342,6 +342,64 @@ test('MV-C-41: a tracker that never starts falls back once after 20 seconds', as
     assert.equal(p.fallbackEvents().length, 1);
 });
 
+// The 20 seconds ran while the browser's question was still on the screen: a
+// student who read it before tapping Allow got the picture and "The camera
+// could not start", and the camera they had allowed was let go.
+// Fails against the unmodified tree: 1 of 1.
+test('the browser\'s camera question can be read: the 20 seconds start with its answer', async () => {
+    const p = page();
+    let opened;
+    p.win.CameraAR._deps.permissionMayPrompt = () => Promise.resolve('prompt');
+    p.win.CameraAR._deps.openCamera = () => new Promise(resolve => { opened = resolve; });
+    await p.enter('hvac-refrigeration-01', 0);
+    await p.advance(45000);
+    assert.equal(p.win.CameraAR.state().session, 'starting', 'still asking');
+    assert.equal(p.fallbackEvents().length, 0);
+    opened(p.cam.stream);
+    await p.flush();
+    assert.equal(p.win.CameraAR.state().session, 'searching', 'allowed late: the camera runs');
+
+    // Allowed, but the tracker never starts: 20 seconds, as without a question.
+    const q = page();
+    q.win.CameraAR._deps.permissionMayPrompt = () => Promise.resolve('prompt');
+    q.win.CameraAR._deps.openCamera = () => new Promise(resolve => { opened = resolve; });
+    q.win.CameraAR._deps.startTracking = () => new Promise(() => {});
+    await q.enter('hvac-refrigeration-01', 0);
+    await q.advance(45000);
+    opened(q.cam.stream);
+    await q.flush();
+    await q.advance(19999);
+    assert.equal(q.win.CameraAR.state().session, 'starting');
+    await q.advance(1);
+    onScreen(q);
+
+    // Never answered: the scene is shown in the end.
+    const r = page();
+    r.win.CameraAR._deps.permissionMayPrompt = () => Promise.resolve('prompt');
+    r.win.CameraAR._deps.openCamera = () => new Promise(() => {});
+    await r.enter('hvac-refrigeration-01', 0);
+    await r.advance(119999);
+    assert.equal(r.win.CameraAR.state().session, 'starting');
+    await r.advance(1);
+    onScreen(r);
+    assert.equal(r.notice().dataset.reason, 'error');
+});
+
+test('whether the browser asks for the camera: it says so, it will not, or it cannot say', async () => {
+    const ask = (navigator) => {
+        const p = page();
+        p.win.navigator = navigator;
+        const src = read('ar-app/js/camera-mode.js');
+        vm.runInContext(src, p.win);
+        return p.win.CameraAR._deps.permissionMayPrompt();
+    };
+    const says = (state) => ({ permissions: { query: () => Promise.resolve({ state }) } });
+    assert.equal(await ask(says('prompt')), 'prompt');
+    assert.equal(await ask(says('granted')), false);
+    assert.equal(await ask({ permissions: { query: () => Promise.reject(new TypeError('camera')) } }), true);
+    assert.equal(await ask({}), true);
+});
+
 test('fallback "error" also covers MindAR failing to start, and the camera stopping', async () => {
     const p = page();
     p.cam.trackFails = true;
