@@ -177,6 +177,11 @@ class ResearchAnalyticsExport {
         return this._study;
     }
 
+    /** A stored creation time: ISO text for a Firestore Timestamp (the registration writes one), other values as stored. @private */
+    _instant(t) {
+        return typeof t?.toDate === 'function' ? t.toDate().toISOString() : (t ?? null);
+    }
+
     /** The rows whose `field` falls in the chosen study's days; every row for all dates. @private */
     _cutToStudy(rows, field) {
         return this._study ? this._windows.cut(rows, this._study, field) : rows;
@@ -2477,7 +2482,7 @@ class ResearchAnalyticsExport {
                     role: d.role ?? null,
                     activated: d.activated ?? null,
                     isAdmin: d.isAdmin ?? null,
-                    createdAt: d.createdAt ?? null,
+                    createdAt: this._instant(d.createdAt),
                     // The teacher level's join key: the TCH# analysis_main's
                     // teacher_id carries. Appended (column order is a contract).
                     teacher_id: (typeof d.pseudonymousTeacherId === 'string' &&
@@ -2733,7 +2738,7 @@ class ResearchAnalyticsExport {
             isConfigured: d.isConfigured ?? null,
             isFull: d.isFull ?? null,
             isActive: d.isActive ?? null,
-            createdAt: d.createdAt ?? null,
+            createdAt: this._instant(d.createdAt),
         };
     }
 
