@@ -134,8 +134,11 @@
         document.head.appendChild(style);
     }
 
+    let _shown = null;   // what the banner says, for the EN/EL toggle
+
     function renderBanner(state) {
         ensureStyles();
+        _shown = state;
         let banner = document.getElementById(BANNER_ID);
         if (!banner) {
             banner = document.createElement('div');
@@ -203,6 +206,7 @@
     }
 
     function hideBanner() {
+        _shown = null;
         const el = document.getElementById(BANNER_ID);
         if (el) el.remove();
     }
@@ -314,6 +318,8 @@
         renderBanner({ ...next, status: 'active' });
         watchSession(next);
     }
+
+    document.addEventListener('marsvet-language-changed', () => { if (_shown) renderBanner(_shown); });
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
