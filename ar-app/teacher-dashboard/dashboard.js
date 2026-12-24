@@ -1194,24 +1194,34 @@ const Dashboard = {
     },
 
     /**
-     * A session whose local record vanished: if its doc says it ended, the
+     * A session whose local record vanished: once its doc says it ended, the
      * page shows the end summary and lets the teams go, as when End is
-     * pressed here. A read only; anything else leaves the page as it was.
+     * pressed here. Anything else leaves the page as it was.
+     *
+     * Followed, not read once: the hub drops the record on the local echo of
+     * its End, before the server has it, so a single read here still said
+     * "active" and the page kept its teams "active" after the lesson.
      * @private
      */
-    async _checkEndedElsewhere(prev) {
+    _checkEndedElsewhere(prev) {
         if (!this.db || !prev || !prev.sessionId) return;
-        let doc = null;
-        try {
-            const ref = this.db.collection('classSessions').doc(prev.sessionId);
-            doc = await this._withTimeout(ref.get(), this.WRITE_TIMEOUT_MS);
-        } catch (_) { return; }
-        const data = (doc && doc.exists && typeof doc.data === 'function') ? (doc.data() || {}) : null;
-        if (!data || data.state !== 'ended') return;
-        if (this.classSession) return;   // a new session was adopted meanwhile
-        const summary = this._endSummaryFor(prev, data.endTime);
-        this._clearClassSession();
-        this._showEndSummary(summary);
+        let unsub = null, done = false;
+        const stop = () => { done = true; if (unsub) unsub(); };
+        unsub = this.db.collection('classSessions').doc(prev.sessionId)
+            .onSnapshot({ includeMetadataChanges: true }, doc => {
+                if (done) return;
+                if (this.classSession) return stop();   // a new session was adopted meanwhile
+                if (doc.metadata?.hasPendingWrites || doc.metadata?.fromCache) return;
+                const data = doc.exists ? (doc.data() || {}) : null;
+                if (data && data.state !== 'ended') return;
+                stop();
+                if (!data) return;
+                const summary = this._endSummaryFor(prev, data.endTime);
+                this._clearClassSession();
+                this._showEndSummary(summary);
+            }, stop);
+        if (done) unsub();
+        this.unsubscribers.push(stop);
     },
 
     /**
