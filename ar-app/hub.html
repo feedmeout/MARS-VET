@@ -2765,7 +2765,9 @@
         .mc-grade-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 12px; }
         .mc-grade-row label { flex: 1 1 16rem; min-width: 0; text-align: justify; white-space: pre-line; }
         .mc-grade-row label:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
-        .mc-grade-row input, .mc-grade-row textarea { display: block; width: 100%; padding: 8px; font: inherit; }
+        /* The feedback has a line of its own, not the place that the buttons leave. */
+        .mc-grade-row label + label { flex-basis: 100%; }
+        .mc-grade-row input, .mc-grade-row textarea { display: block; width: 100%; padding: 8px; border: 1px solid #767676; border-radius: 6px; font: inherit; resize: vertical; }
 
         /* Running text is justified, at the owner's request ("Text
            should be fully justified where possible"), the rule the student
