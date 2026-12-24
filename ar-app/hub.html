@@ -1057,6 +1057,10 @@
             #cards-section label { display: flex !important; flex-wrap: wrap; white-space: normal !important; max-width: 100%; }
             #cards-section select { min-width: 0; max-width: 100%; }
         }
+        /* A media row and a word's row stay inside the page on a tablet too:
+           left to itself a text field keeps its own width, and between 600 and
+           780 px the × ended past the edge. */
+        .ce-media-row > input, .ce-vocab-grid > input { min-width: 0; }
         /* The Story & Content Editor at 390 px: its three mode buttons and six
            steps kept one row each and the page scrolled sideways (445 px; 759
            px at Media & Vocab, whose media rows and vocabulary grid kept four

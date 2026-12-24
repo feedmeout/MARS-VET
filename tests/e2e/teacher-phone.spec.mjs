@@ -236,6 +236,28 @@ test('phone, in Greek: every control of the Content Library stays on the page', 
     expect((await box(la.locator('#submissions-list .story-cell').first())).width, 'room for a story\'s name').toBeGreaterThanOrEqual(180);
 });
 
+/**
+ * A new story's media and words on a tablet held upright. The text fields of a
+ * row kept their own width, so at 601 to 779 px the × beside a word stood past
+ * the edge and the page scrolled sideways.
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('tablet: a new story\'s media and words stay on the page', async ({ page }) => {
+    await enterAsTeacher(page);
+    await openTab(page, 'content-library');
+    await page.locator('.cl-subtabs [data-cl-tab="content-editor"]').click();
+    await page.locator('.wizard-step[data-step="6"]').click();
+    for (const width of [620, 700, 768]) {
+        await page.setViewportSize({ width, height: 1024 });
+        await settled(page);
+        for (const remove of await page.locator('.ce-media-row > button:visible, .ce-vocab-grid > button:visible').all()) {
+            const { x, width: w } = await box(remove);
+            expect(x + w, `the × at ${width} px`).toBeLessThanOrEqual(width);
+        }
+        await noSidewaysScroll(page);
+    }
+});
+
 test('phone: the live dashboard\'s header in four short rows, the stuck team said once', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await enterAsTeacher(page);
