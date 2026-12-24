@@ -102,9 +102,14 @@ const LeaderboardUI = {
                 // but no performance data was recorded (guest mode collects
                 // nothing), say that — "complete sessions" would be misleading
                 // advice to a student who already completed one.
+                // Reports sent, standings not published yet: say that first.
+                const sent = typeof LeaderboardSystem.hasSentReports === 'function' &&
+                    LeaderboardSystem.hasSentReports();
                 const untracked = typeof LeaderboardSystem.hasUntrackedCompletions === 'function' &&
                     LeaderboardSystem.hasUntrackedCompletions();
-                container.innerHTML = this._renderEmpty(untracked
+                container.innerHTML = this._renderEmpty(sent
+                    ? this._t('leaderboard.notYetCounted', 'Your newest work is not in the standings yet — your teacher publishes them after the lesson.')
+                    : untracked
                     ? this._t('progress.empty.leaderboard.untracked', 'Your completed scenarios have no recorded performance data — sessions played as a guest are not tracked. Complete a new session with data collection enabled to see your standing.')
                     : this._t('progress.empty.leaderboard', "Complete sessions to see your team's performance!"));
                 return;

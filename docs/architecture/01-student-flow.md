@@ -982,7 +982,8 @@ the writing verdict. Teamwork measures and decision counts remain separate.
 Journey, Standings, Feedback, Research (`?tab=` deep-linkable;
 `?focus=leaderboard` opens Standings; `?scenario=` opens Journey):
 
-- **Grades and feedback** read Firestore `gradingDecisions`
+- **Grades and feedback** (each under its story's title and its station) read
+  Firestore `gradingDecisions`
   `where('teamId','==', <marsvet-team blob teamId>)`, skip any doc without
   `graded === true`, and map `grade` (a number out of 100, rendered as the
   display string), `feedback` and `gradedAt` (student-progress.html).
@@ -995,7 +996,10 @@ Journey, Standings, Feedback, Research (`?tab=` deep-linkable;
 - **Standings** — `LeaderboardSystem` / `LeaderboardUI` render a weekly-snapshot
   view (`weeklySnapshot: true`, student-progress.html) so rankings do not
   shuffle mid-grading. A student sees their own team and the two teams adjacent
-  to it (±1, `getAdjacentTeams`), the others pseudonymised; paper-arm students
+  to it (±1, `getAdjacentTeams`), the others pseudonymised. A team that has sent
+  reports and stands on no published board yet (the lesson ended before its
+  completion screen) reads that the teacher publishes the standings after the
+  lesson (`hasSentReports`); paper-arm students
   get the same ±1 window from the class standings resolved by class name and
   owning `teacherUid` from `marsvet-active-class-session`.
 - **Research** — links the T1/T2/T3 questionnaire waves

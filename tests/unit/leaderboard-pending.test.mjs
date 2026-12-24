@@ -49,7 +49,9 @@ function load() {
     vm.runInContext(read('ar-app/js/leaderboard-system.js'), ctx);
     ctx.LeaderboardSystem = win.LeaderboardSystem;
     vm.runInContext(read('ar-app/js/leaderboard-ui.js'), ctx);
-    return { LS: win.LeaderboardSystem, UI: win.LeaderboardUI || ctx.LeaderboardUI };
+    const UI = win.LeaderboardUI || ctx.LeaderboardUI;
+    UI._doc = ctx.document;
+    return { LS: win.LeaderboardSystem, UI };
 }
 
 const scoredTeam = {
@@ -109,6 +111,23 @@ test('the CSV leaves a pending team\'s score cells empty', async () => {
     const lines = csv.split('\n');
     assert.match(lines[1], /^1,Falcons,72,/);
     assert.equal(lines[2], ',Owls,,,,,,,,,0,,,,,,');
+});
+
+test('a team whose lesson ended with its reports sent is told that the teacher publishes the standings', async () => {
+    const { LS, UI } = load();
+    const box = { innerHTML: '' };
+    UI._t = (k) => k;
+    const shown = async (truth) => {
+        LS._teamTruth = new Map(truth);
+        LS.getWeeklySnapshot = async () => ({ leaderboardData: { currentTeam: null }, achievements: [], snapshotAt: null });
+        UI.renderStudentDashboard('board', { teamId: 'Owls', weeklySnapshot: true });
+        await new Promise((done) => setImmediate(done));
+        return box.innerHTML.match(/(?:leaderboard|progress)\.[\w.]+/)[0];
+    };
+    UI._doc.getElementById = () => box;
+    assert.equal(await shown([['hvac-refrigeration-01', { locationsSubmitted: 2 }]]), 'leaderboard.notYetCounted');
+    assert.equal(await shown([]), 'progress.empty.leaderboard', 'nothing sent: the way on is to finish a story');
+    assert.equal(await shown([['week0-training', { locationsSubmitted: 1 }]]), 'progress.empty.leaderboard', 'the Training counts nowhere');
 });
 
 test('Pending is in both languages wherever the board is shown', () => {

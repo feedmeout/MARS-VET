@@ -1922,6 +1922,18 @@ const LeaderboardSystem = {
     },
 
     /**
+     * True when the team has sent a report of a story that counts. A lesson
+     * that the teacher (or the clock) ends before the completion screen leaves
+     * no completed session on the device, and still the reports are in: the
+     * empty standings then say that the teacher publishes them, not "complete
+     * sessions". Reads what primeTeamSubmissionTruth has fetched.
+     */
+    hasSentReports() {
+        return Array.from(this._teamTruth || []).some(([scenarioId, sent]) =>
+            sent.locationsSubmitted > 0 && !this.isPracticeScenario(scenarioId));
+    },
+
+    /**
      * Merge locally recorded completed sessions into a team list (either the
      * Firestore aggregate or the localStorage store). Sessions are keyed by
      * startTime||sessionId on both sides, so a session that synced to the
