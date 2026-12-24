@@ -1001,6 +1001,10 @@ whitespace. The matching rule an author must author against:
   both scripts. Greek inflects heavily and stems are a deliberate authoring
   tool: `ζεστ` catches ζεστός/ζεστή/ζεστό, `νερ` catches νερό, `comm`
   catches commissioning.
+- A **hyphen between two letters** reads as a space, in the key and in the
+  answer: `wake-up` and `wake up` are one key. A key written with the hyphen
+  also takes the words joined ("wakeup"). A hyphen beside a digit stays a
+  range, a minus sign or part of a code (`2-4`, `-18`, `ma-45`).
 - An answer that fails as typed is read once more with its **dates, clock
   times and short forms** written as the keys write them: "the 15th of March"
   is 15 march, "3 p.m." and "3:00" are 15:00, "wasn't" is was not. Author a

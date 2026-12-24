@@ -55,6 +55,9 @@
  *     none is a stem, because English does not need one that short.
  *   - Anything else -> must match at a WORD START. Prefix matching survives,
  *     in both scripts, which is what the stems rely on.
+ *   - A hyphen between two letters reads as a space, in the key and in the
+ *     answer: "wake-up" is "wake up". A hyphenated key also takes its words
+ *     joined ("wakeup").
  *   - Purely numeric alternatives match a complete number, so
  *     "4" still does not match "45".
  *
@@ -287,6 +290,12 @@
         return false;
     }
 
+    // A hyphen inside words. Ranges, minus signs and codes such as MA-45 have a
+    // digit beside it and stay as they are.
+    function replaceWordHyphens(text, by) {
+        return String(text == null ? '' : text).replace(/(\p{L})[-‐‑](?=\p{L})/gu, '$1' + by);
+    }
+
     // "ή" (or) loses its accent and would look like the article "η".
     const ARTICLES = new Set(('the a an its their his her our your ' +
         'ο οι το τον την τη του τησ των τα τουσ τισ').split(' '));
@@ -301,6 +310,9 @@
      * gives the phrase "reject heat".
      */
     function alternativeMatches(a, v) {
+        const authored = a;
+        a = replaceWordHyphens(a, ' ');
+        v = replaceWordHyphens(v, ' ');
         if (!a || a.length < 1) return false;
         if (v === a) return true;
         if (/^\d+([.,:/]\d+)*$/.test(a)) {
@@ -326,7 +338,9 @@
             return v.indexOf(a) !== -1;
         }
         const phrase = withoutArticles(a), answer = withoutArticles(v);
-        return phrase.includes(' ') && (phrase !== a || answer !== v) && alternativeMatches(phrase, answer);
+        if (phrase.includes(' ') && (phrase !== a || answer !== v) && alternativeMatches(phrase, answer)) return true;
+        const joined = replaceWordHyphens(authored, '');
+        return joined !== authored && alternativeMatches(joined, v);
     }
 
     // A Greek keyboard can leave identical-looking capitals in an English answer.
@@ -362,7 +376,7 @@
         const month = name => MONTHS.find(m => m.startsWith(name));
         const hour = h => HOURS.indexOf(h) + 1 || Number(h);
         const clock = (h, minute) => String(h).padStart(2, '0') + ':' + (minute || '00');
-        return value.replace(/[’‘´`]/g, "'")
+        return replaceWordHyphens(value, ' ').replace(/[’‘´`]/g, "'")
             .replace(/\bcan(?:'?t|not)\b/g, 'can not').replace(/\bwon'?t\b/g, 'will not')
             .replace(/\b(did|does|do|was|were|is|are|has|have|had|could|would|should)n'?t\b/g, '$1 not')
             .replace(/(?:minus|μειον) (?=\d)/g, '-').replace(/^[-−–] (?=\d)/, '-')
@@ -414,7 +428,7 @@
                 // A key with a negative reading may also allow an unsigned shorthand.
                 if (alternatives.includes('-' + a) && (/\+\s*\d/.test(text) || text.includes('above zero'))) return false;
                 // "No idea" leaves the question open. It is not the answer "no".
-                return alternativeMatches(a, a === 'no' ? text.replace(/\bno idea\b/g, '') : text);
+                return alternativeMatches(a, a === 'no' ? text.replace(/\bno[ -]idea\b/g, '') : text);
             });
             if (matches(v)) return 'correct';
             const plain = plainForm(v);

@@ -3208,8 +3208,10 @@
             'the 15th of March, March the 15th, Mar 15. For 15:00: 3 pm, 3 p.m., 3:00, three o\'clock; for 23:15 ' +
             'also quarter past eleven. An hour up to 11 without a.m. or p.m. can name the afternoon; 3 am is ' +
             'still wrong for 15:00. For "was not": wasn\'t, also with the apostrophe that a phone types. Minus 17 ' +
-            'is −17, and a count in words can be followed by ago, late or left (fourteen months ago). An answer ' +
-            'that counted before still counts.',
+            'is −17, and a count in words can be followed by ago, late or left (fourteen months ago). A hyphen ' +
+            'between two letters reads as a space, in the key and in the answer (wake-up call, wake up call), and a ' +
+            'key with the hyphen also takes the words joined (wakeup). A hyphen beside a digit stays a range, a ' +
+            'minus sign or part of a code. An answer that counted before still counts.',
         fixCommittedUtc: '2026-12-24',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',

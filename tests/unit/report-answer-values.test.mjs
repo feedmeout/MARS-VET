@@ -440,3 +440,32 @@ test('the blanks that took a bare "not" or "no" keep the right answers', () => {
     check('tourism-02', 1, 14, ['η υποδοχή δεν γνώριζε', 'δεν γνώριζαν τίποτα', 'δεν γνωρίζει'], ['δεν ξέρω']);
     check('tourism-03', 2, 10, ['no', 'No, the staff had no idea', 'no, they did not steal', 'όχι'], ['yes', 'no idea']);
 });
+
+// A hyphen between two letters reads as a space, in the key and in the answer.
+// Fails against the unmodified tree: 2 of 3. The third holds what must not move.
+test('a word with its hyphen, with a space or in one piece is the same answer', () => {
+    check('tourism-01', 2, 15, ['wake-up call', 'a wake up call', 'a wake‑up call', 'Wakeup call'], ['wake him', 'a phone call at the desk']);
+    check('tourism-01', 2, 12, ['all-inclusive', 'all inclusive', 'the All Inclusive package'], ['all', 'inclusive']);
+    check('tourism-03', 1, 12, ['key card', 'key-card', 'keycard'], ['key']);
+    check('hvac-refrigeration-02', 1, 7, ['ice free', 'ice-free', 'frost free'], ['ice']);
+    for (const accept of [{ en: ['check-in'] }, { en: ['check in'] }, { el: ['τσεκ-ιν'] }, { el: ['τσεκ ιν'] }]) {
+        const words = accept.en ? 'check in' : 'τσεκ ιν';
+        checkKey({ accept }, [words, words.replace(' ', '-'), words.replace(' ', '\u2011'), words.replace(' ', '\u2010')], [words.split(' ')[0]]);
+    }
+    // Only a key with a hyphen takes its words joined.
+    checkKey({ accept: { en: ['check-in'] } }, ['checkin'], []);
+    checkKey({ accept: { en: ['not able'] } }, ['not able', 'not-able'], ['notable']);
+});
+
+test('a hyphen in a word leaves dates, times and short forms readable', () => {
+    checkKey({ accept: { en: ['14:30'] } }, ['half past two', 'half-past two'], ['half-past three']);
+    check('tourism-03', 2, 10, ['no'], ['no-idea']);
+});
+
+test('a hyphen beside a digit is still a range, a minus sign or a code', () => {
+    checkKey({ num: { value: -18, tol: 1 }, unit: '°C' }, ['-18', '-18 °C', '−18'], ['18', '2-18']);
+    checkKey({ range: { min: 2, max: 4 }, unit: 'months' }, ['2-4', '2-4 months', 'two-four months', '3'], ['2-5', '1-4']);
+    checkKey({ accept: { en: ['-18'] } }, ['-18'], ['18']);
+    checkKey({ accept: { en: ['ma-45'] } }, ['MA-45', 'ma-45'], ['MA 45', 'MA45', '45']);
+    checkKey({ accept: { en: ['4-star'] } }, ['4-star'], ['4 star', '4star']);
+});
