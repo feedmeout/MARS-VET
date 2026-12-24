@@ -1281,7 +1281,9 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   arrived takes its arrival time; a team's "joined the session" row carries its session's start
   time (`_normalizeActivityEvent`, `renderActivityFeed`, `updateGroup`). `session_end` and
   `session_resume` are left out: the student app logs both on every page change, so they do not
-  say that anybody finished.
+  say that anybody finished. So is every event without words of its own in
+  `_normalizeActivityEvent` (timers, guide lines and other marks of the research log); the
+  dashboard's export keeps them all.
 - **Alert engine** (`checkGroupAlerts`): **stuck** (`stuck_group`), the
   rail's own team-stuck rule read through `AttentionQueue.stuckTeams()` (nothing
   from the team for 5 minutes: no event, no change to its open draft, no help

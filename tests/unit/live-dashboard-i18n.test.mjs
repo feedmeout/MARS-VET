@@ -152,6 +152,8 @@ test('with the layer in Greek the page writes Greek; without it, the English it 
     assert.equal(say(el, 'cases_info_sharing', { role: 'critic' }), 'Κριτικός: μοιράστηκε το κομμάτι του με την ομάδα');
     assert.equal(say(en, 'phase_enter', { phaseId: 'discovery' }), 'Entered phase discovery');
     assert.equal(say(el, 'phase_enter', { phaseId: 'discovery' }), 'Νέα φάση: ατομική εξερεύνηση');
+    assert.equal(say(en, 'decision_vote', { role: 'critic' }), 'Critic voted on the team decision');
+    assert.equal(say(el, 'decision_vote', { role: 'critic' }), 'Κριτικός: ψήφισε για την απόφαση της ομάδας');
     assert.equal(say(el, 'some_new_event'), 'Άλλη δραστηριότητα');
     assert.equal(say(en, 'some_new_event'), 'some new event');
 });

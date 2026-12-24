@@ -4826,6 +4826,9 @@ const Dashboard = {
             // neither says that anybody finished or came back. Finishing has
             // its own row (scenario_completion).
             if (e && (e.eventType === 'session_end' || e.eventType === 'session_resume')) return;
+            // Two events in three are the research log's own (a timer's
+            // warning, a guide's line). They have no words for a teacher.
+            if (n.unnamed) return;
             if (lesson && e && e.eventType) {
                 if (lessonId && e.classSessionId && e.classSessionId !== lessonId) return;
                 if (!n.groupId) return;
@@ -4979,6 +4982,7 @@ const Dashboard = {
         // help), worded in the page’s language.
         const word = (group, id) => (id == null || id === '') ? id : T(group + id, String(id));
         let term = null;
+        let unnamed = false;
 
         // eventType → humanised label.
         const phrase = (() => {
@@ -5067,6 +5071,11 @@ const Dashboard = {
                     }
                     return T('dash.feed.wordAny', 'Looked up a word');
                 case 'decision_made':        return T('dash.feed.decision', 'Made a team decision');
+                case 'decision_vote':
+                    return T('dash.feed.vote', `${roleName(data.role) || 'team member'} voted on the team decision`,
+                        { role: roleName(data.role) || T('dash.role.member', 'team member') });
+                case 'finding_attempt':      return T('dash.feed.finding', 'Answered a question about a clue');
+                case 'writing_submission_undone': return T('dash.feed.reportUndone', 'Took the report back to change it');
                 case 'content_interaction': {
                     const what = CONTENT[data.contentType] || 'a panel';
                     const whatHere = CONTENT[data.contentType]
@@ -5084,6 +5093,7 @@ const Dashboard = {
                         : T('dash.feed.perspectiveAny', 'A perspective added to the Story Timeline');
                 }
                 default:
+                    unnamed = true;
                     return T('dash.feed.other', et.replace(/_/g, ' '), { type: et.replace(/_/g, ' ') });
             }
         })();
@@ -5113,6 +5123,8 @@ const Dashboard = {
             // A word a student looked up: English content, marked so on a
             // Greek page (_activityItemHtml).
             term: term,
+            // No words of its own: left out of the feed (renderActivityFeed).
+            unnamed: unnamed,
             timestamp: event.timestamp || Date.now(),
             // "Condition: AR_ASYMMETRIC" names the study arm: shown in
             // research mode only, like the other research controls

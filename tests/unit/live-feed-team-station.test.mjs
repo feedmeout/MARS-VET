@@ -119,6 +119,28 @@ test('a change of page is not reported as a student who ended a session', () => 
     assert.deepEqual(rowsOf(feed.innerHTML).map((r) => r[0]), ['Finished the scenario', 'Tapped a clue in the AR view']);
 });
 
+// In a played lesson two rows in three read "phase warning ×2", "role action",
+// "cases info integration validation", or «Άλλη δραστηριότητα» on a Greek page.
+test('the marks of the research log are left out of the feed; votes, answers and an Undo have words', () => {
+    const { D, feed } = dashboard();
+    const t = Date.now() - 60000;
+    const log = [['phase_warning'], ['role_action', { role: 'recorder' }], ['guide_line'], ['cases_info_integration_validation'],
+        ['time_to_first_input'], ['decision_vote', { role: 'critic' }], ['finding_attempt', { correct: true }], ['ar_overlay_hotspot_tap'],
+        ['writing_submission_undone', { locationIndex: 1 }], ['location_phase_summary']];
+    D.activityLog = log.map(([eventType, data], i) => ({ eventType, teamId: 'T007', data: data || {}, timestamp: t + i * 1000 }));
+    D.renderActivityFeed();
+    assert.deepEqual(rowsOf(feed.innerHTML), [
+        ['Took the report back to change it', ['Team Odyssey', 'Housekeeping and Maintenance']],
+        ['Answered a question about a clue', ['Team Odyssey']],
+        ['Critic voted on the team decision', ['Team Odyssey']],
+    ]);
+    assert.equal(D.activityLog.length, 10, 'the export keeps them all');
+
+    D.activityLog = [{ eventType: 'phase_warning', teamId: 'T007', data: {}, timestamp: t }];
+    D.renderActivityFeed();
+    assert.match(feed.innerHTML, /No matching events yet/);
+});
+
 test('an event stamped ahead of its arrival is placed at its arrival time', () => {
     const { D, feed } = dashboard();
     const now = Date.now();
