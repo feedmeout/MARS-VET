@@ -6413,7 +6413,6 @@ class MARSVETApp {
                 }
             }
         });
-        if (here) this._showPendingSubmission(pending);
         // Only the station on screen gets the strip and lock. Every report gets a timer.
         // Schedule the commit transaction on the local device for when the
         // pendingUntilMs deadline passes. All four devices schedule the
@@ -6450,11 +6449,18 @@ class MARSVETApp {
             this._pendingSubmissions.delete(docId);
         };
         this._pendingSubmissions.set(docId, pending);
+        if (here) this._showPendingSubmission(pending);
+    }
+
+    /** The line over a teammate's form again: the report was sent, or taken back. @private */
+    _redrawWatcherLine() {
+        if (document.getElementById('writing-role-gate')) this._applyWritingRoleGate();
     }
 
     _showPendingSubmission(pending) {
         if (pending.local) return;
         this._cancelSubmitReview?.();
+        this._redrawWatcherLine?.();
         pending.strip = pending.renderStrip();
         const ta = document.getElementById('team-response');
         if (ta) ta.dataset.prePendingValue = ta.value;
@@ -6515,7 +6521,7 @@ class MARSVETApp {
         const sameLocation = this._pendingDocIsForCurrentLocation(data);
         // The button reset must not hardcode "Submit Response", which is the
         // WRITER's label: a watcher cannot type in the form.
-        if (sameLocation) this._restoreSubmitButtonAffordance();
+        if (sameLocation) { this._redrawWatcherLine?.(); this._restoreSubmitButtonAffordance(); }
         // Unlock only the device that is allowed to write. An unconditional
         // readOnly=false here would leave every WATCHER's (always-visible,
         // mirrored) form keyboard-editable after any Undo.
@@ -12919,16 +12925,17 @@ class MARSVETApp {
             // the app hands the seat on by itself.
             const seat = this._seatHolder();
             const who = this._roleLabel(seat && seat !== 'recorder' ? seat : 'recorder');
-            const lead = closed
+            const sent = closed || !!this._pendingSubmissions?.has(this._teamDraftId());
+            const lead = sent
                 ? window.i18nT('writing.reportSent', 'Your team has sent the report.')
                 : el
                     ? 'Ο ' + who + ' γράφει. Πες του τι βρήκες.'
                     : 'The ' + who + ' is writing. Tell them what you found.';
             banner.appendChild(this._penLine(lead, 'display:flex; align-items:center; gap:8px; font-size:0.95rem; line-height:1.45; font-weight:600;',
-                closed ? 'circle-check' : 'square-pen'));
+                sent ? 'circle-check' : 'square-pen'));
             // Not in the research: why this student watches, on their own
             // device only.
-            if (!closed && this.teamId && this._collectionWithdrawn()) {
+            if (!sent && this.teamId && this._collectionWithdrawn()) {
                 const why = document.createElement('p');
                 why.style.cssText = 'margin:6px 0 0; font-size:0.9rem; line-height:1.45;';
                 why.textContent = window.i18nT('writing.notInResearchWatcher',
