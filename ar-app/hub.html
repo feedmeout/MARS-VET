@@ -1057,6 +1057,10 @@
             #cards-section label { display: flex !important; flex-wrap: wrap; white-space: normal !important; max-width: 100%; }
             #cards-section select { min-width: 0; max-width: 100%; }
         }
+        /* The paper class's list keeps its columns readable and scrolls inside
+           its card on a phone: the grade and the note stood past the edge. */
+        #pp-grid { overflow-x: auto; }
+        #pp-grid .pp-note { min-width: 180px; }
         /* A media row and a word's row stay inside the page on a tablet too:
            left to itself a text field keeps its own width, and between 600 and
            780 px the × ended past the edge. */

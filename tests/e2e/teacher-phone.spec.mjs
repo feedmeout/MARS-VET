@@ -237,6 +237,33 @@ test('phone, in Greek: every control of the Content Library stays on the page', 
 });
 
 /**
+ * The attendance and grades of a paper class. The list was wider than a
+ * phone: the whole page scrolled sideways, and the note was a few letters wide.
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('phone, in Greek: the list of a paper class scrolls inside its card', async ({ page }) => {
+    await enterAsTeacher(page);
+    await page.locator('.mv-lang-opt[data-lang="el"]:visible').click();
+    await page.evaluate(() => {
+        const pins = getConditionAssignments();
+        getClasses().forEach((c) => { pins[c.name] = { condition: 'PAPER_ASYMMETRIC' }; });
+        localStorage.setItem('marsvet-condition-assignments', JSON.stringify(pins));
+    });
+    await page.locator('.mc-class-btn', { hasText: 'Tourism' }).click();
+    await page.locator('.mc-class-tab', { hasText: 'Βαθμολόγηση' }).click();
+    const row = page.locator('#pp-grid tr[data-pp-id]').first();
+    await expect(row).toBeVisible();
+    await page.setViewportSize(PHONE);
+    await settled(page);
+    await noSidewaysScroll(page);
+    const note = row.locator('.pp-note');
+    await note.scrollIntoViewIfNeeded();
+    const { x, width } = await box(note);
+    expect(width, 'room for a note').toBeGreaterThan(150);
+    expect(x + width, 'it can be reached').toBeLessThanOrEqual(PHONE.width);
+});
+
+/**
  * A new story's media and words on a tablet held upright. The text fields of a
  * row kept their own width, so at 601 to 779 px the × beside a word stood past
  * the edge and the page scrolled sideways.
