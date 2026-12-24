@@ -209,7 +209,11 @@ test('Greek instructions and verdicts surround English report text', async ({ pa
     await expect(page.locator('.blank-label').first()).toBeVisible();
     expect(await language(page.locator('.blank-label span').first())).toBe('en');
     expect(await language(page.locator('.blank-status').first())).toBe('el');
-    await expect(page.locator('.blank-expected [lang="en"]').first()).toHaveText('teamwork-required');
+    const answer = page.locator('.blank-expected [lang="en"]').first();
+    await expect(answer).toHaveText('teamwork-required');
+    // The Greek around it breaks at syllables; an English word stays whole.
+    await expect(page.locator('.blank-text').first()).toHaveCSS('hyphens', 'auto');
+    await expect(answer).toHaveCSS('hyphens', 'manual');
 });
 
 test('a language switch on the page keeps the ticks and turns the button, the banner and the sent mark', async ({ page }) => {

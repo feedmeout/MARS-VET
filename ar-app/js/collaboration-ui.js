@@ -207,6 +207,7 @@ class CollaborationUI {
                syllables where the browser can, English never. */
             .integration-details > div, .integration-blanks .blank-text { text-align: justify; }
             .integration-details > div:lang(el), .integration-blanks .blank-text:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
+            .integration-blanks [lang="en"] { -webkit-hyphens: manual; hyphens: manual; }
             /* The headline ("Report check: 1 of 3 checked answers match") is
                a heading, set left: justified in the narrow column beside the
                score it opened gaps wider than its words. */
