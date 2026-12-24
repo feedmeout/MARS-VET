@@ -106,3 +106,13 @@ test('case 8: the grade mapping comment does not describe a /16 branch', () => {
     assert.ok(!above.includes("total + '/16'"),
         'the comment must not describe a branch the code does not have');
 });
+
+test('two marks of one story say which station each is for', () => {
+    const html = renderFeedback([
+        { scenario: 'tourism-01', locationIndex: 0, letterGrade: '70/100', feedback: '', timestamp: 1 },
+        { scenario: 'tourism-01', locationIndex: 1, letterGrade: '46/100', feedback: '', timestamp: 2 },
+    ]);
+    assert.match(html, /Station 2<\/span>[\s\S]*46\/100[\s\S]*Station 1<\/span>[\s\S]*70\/100/);
+    const whole = renderFeedback([{ scenario: 'tourism-01', letterGrade: 'A', feedback: 'ok', timestamp: 1 }]);
+    assert.ok(!whole.includes('Station'), 'a mark for no station names none');
+});

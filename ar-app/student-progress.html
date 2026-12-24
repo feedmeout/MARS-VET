@@ -442,6 +442,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             margin-bottom: 10px;
         }
 
@@ -449,7 +450,17 @@
             font-weight: 600;
         }
 
+        /* Two reports of one story stand under the same title: the station
+           says which one a mark is for. */
+        .feedback-station {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: var(--text-light);
+        }
+
         .feedback-grade {
+            overflow-wrap: normal;
             background: var(--secondary);
             color: white;
             padding: 4px 12px;

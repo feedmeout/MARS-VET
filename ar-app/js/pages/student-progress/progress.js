@@ -972,7 +972,8 @@
             container.innerHTML = feedbackGrades.slice(0, 3).map(g => `
                 <div class="feedback-card">
                     <div class="feedback-header">
-                        <span class="feedback-scenario">${g.scenario ? escHtml(scenarioTitleForId(g.scenario)) : 'Scenario'}</span>
+                        <span class="feedback-scenario">${g.scenario ? escHtml(scenarioTitleForId(g.scenario)) : 'Scenario'}${Number.isInteger(g.locationIndex)
+                            ? `<span class="feedback-station">${tProg('progress.chapter.station', 'Station')} ${g.locationIndex + 1}</span>` : ''}</span>
                         ${g.letterGrade ? `<span class="feedback-grade">${escHtml(g.letterGrade)}</span>` : ''}
                     </div>
                     ${g.feedback ? `<div class="feedback-text">"${escHtml(g.feedback)}"</div>` : ''}
