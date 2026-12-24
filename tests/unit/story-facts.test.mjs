@@ -435,3 +435,14 @@ test('a picture shows what its card says', () => {
     // The plan of the last cooling story fits four days, and nobody gives it ten.
     assert.deepEqual(words(story('hvac-refrigeration-06')).filter((s) => /10-day|10 ημερών/.test(s)), []);
 });
+
+// Fails against the unmodified tree: 1 of 1.
+test('the low 3/8" stock on the rooftop is unions on the card, as in the clue and the writing tip', () => {
+    const { judge, note } = scene('hvac-refrigeration-04', 0).visuals.hvac04_materials_low;
+    const clue = story('hvac-refrigeration-04').locations[0].content.hotspots.find((h) => h.id === 'hvac04_materials_low');
+    for (const [lang, right, wrong] of [['en', /unions/, /pipe/], ['el', /ρακόρ/, /σωλήνα/]]) {
+        const card = [judge.q, note.pre, ...judge.opts.map((o) => o.why).filter(Boolean)].map((t) => t[lang]);
+        for (const text of [...card, clue.expectedDiagnosis[lang]]) assert.match(text, right);
+        for (const text of card) assert.doesNotMatch(text, wrong);
+    }
+});

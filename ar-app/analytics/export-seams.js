@@ -3245,6 +3245,25 @@
         },
         notFolded: 'Stored validation scores and teacher grades stay as recorded. The raw answers are in the report text, so ' +
             'both periods can be graded again with one key.'
+    }, {
+        id: 'CARD-UNIONS',
+        metric: 'what a student reads and builds on one finding card, and the material the report then names',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'At hvac-refrigeration-04 st. 1 the finding card on low materials asks about the stock of 3/8" unions ' +
+            'and has the student write that the unions must be replenished. Before, it said 3/8" pipe, of which ' +
+            'the station has 18 m: the clue, the writing tip and the outgoing lead all name the unions. The ' +
+            'calls, their order and the right choice are the same.',
+        fixCommittedUtc: '2026-12-24',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +
+            'boundary is the teacher\'s print date.',
+        detection: 'No event of its own: date the rows by the deploy date.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied.'
     }],
     };
     }
