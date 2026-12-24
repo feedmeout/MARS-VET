@@ -1271,7 +1271,9 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   session id or team id mapped to the team's name) and the station by its scenario title; newest
   first by the events' own times, except that an event stamped more than a minute after it
   arrived takes its arrival time; a team's "joined the session" row carries its session's start
-  time (`_normalizeActivityEvent`, `renderActivityFeed`, `updateGroup`).
+  time (`_normalizeActivityEvent`, `renderActivityFeed`, `updateGroup`). `session_end` and
+  `session_resume` are left out: the student app logs both on every page change, so they do not
+  say that anybody finished.
 - **Alert engine** (`checkGroupAlerts`): **stuck** (`stuck_group`), the
   rail's own team-stuck rule read through `AttentionQueue.stuckTeams()` (nothing
   from the team for 5 minutes: no event, no change to its open draft, no help

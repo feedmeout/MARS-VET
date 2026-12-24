@@ -1812,6 +1812,10 @@
             allData.forEach(d => {
                 d.events.forEach(e => {
                     if (!ACTIVITY_FEED_ALLOWED_EVENTS.has(e.eventType)) return;
+                    // Every page change logs a session_end as well: only the
+                    // end that stayed is an end (sessionLeft).
+                    if (e.eventType === 'session_end' && !(sessionLeft(d)
+                        && Date.parse(e.timestamp) >= Date.parse(d.session.endTime))) return;
                     allEvents.push({
                         ...e,
                         teamName: d.session.teamName

@@ -107,15 +107,27 @@ test('plain names for the five raw event types', () => {
     }
 });
 
+// The student app logs session_end and session_resume each time it changes page,
+// so a visit to the AR view and back read "Student ended a session ×2" with
+// nobody finished (fails against the unmodified tree).
+test('a change of page is not reported as a student who ended a session', () => {
+    const { D, feed } = dashboard();
+    const t = Date.now();
+    D.activityLog = ['session_end', 'session_resume', 'hotspot_tap', 'session_end', 'session_resume', 'scenario_completion', 'session_end']
+        .map((eventType, i) => ({ eventType, sessionId: 'sess1', teamId: 'T007', data: {}, timestamp: t - 60000 + i * 1000 }));
+    D.renderActivityFeed();
+    assert.deepEqual(rowsOf(feed.innerHTML).map((r) => r[0]), ['Finished the scenario', 'Tapped a clue in the AR view']);
+});
+
 test('an event stamped ahead of its arrival is placed at its arrival time', () => {
     const { D, feed } = dashboard();
     const now = Date.now();
     const fast = { eventType: 'decision_made', teamId: 'T007', data: {}, timestamp: new Date(now + 10 * 60000).toISOString() };
-    const fresh = { eventType: 'session_end', sessionId: 'sess1', data: {}, timestamp: new Date(now - 30000).toISOString() };
+    const fresh = { eventType: 'scenario_completion', sessionId: 'sess1', data: {}, timestamp: new Date(now - 30000).toISOString() };
     D._activityArrivals = new WeakMap([[fast, now - 5 * 60000], [fresh, now - 30000]]);
     D.activityLog = [fast, fresh];
     D.renderActivityFeed();
-    assert.deepEqual(rowsOf(feed.innerHTML).map((r) => r[0]), ['Student ended a session', 'Made a team decision'],
+    assert.deepEqual(rowsOf(feed.innerHTML).map((r) => r[0]), ['Finished the scenario', 'Made a team decision'],
         'a device clock ten minutes fast no longer pins its row on top');
 });
 
@@ -123,11 +135,11 @@ test('unchanged: an event at most a minute ahead keeps its own time', () => {
     const { D, feed } = dashboard();
     const now = Date.now();
     const a = { eventType: 'decision_made', teamId: 'T007', data: {}, timestamp: now + 50000 };
-    const b = { eventType: 'session_end', sessionId: 'sess1', data: {}, timestamp: now };
+    const b = { eventType: 'scenario_completion', sessionId: 'sess1', data: {}, timestamp: now };
     D._activityArrivals = new WeakMap([[a, now], [b, now]]);
     D.activityLog = [b, a];
     D.renderActivityFeed();
-    assert.deepEqual(rowsOf(feed.innerHTML).map((r) => r[0]), ['Made a team decision', 'Student ended a session']);
+    assert.deepEqual(rowsOf(feed.innerHTML).map((r) => r[0]), ['Made a team decision', 'Finished the scenario']);
 });
 
 test('a team\'s "joined the session" row carries its session start time', () => {

@@ -4745,6 +4745,11 @@ const Dashboard = {
             let n;
             try { n = Dashboard._normalizeActivityEvent(e); } catch (err) { return; }
             if (!Dashboard._activityMatchesFilter(n)) return;
+            // The student app closes its session record on every page change
+            // (the AR view, the report) and the next page picks it up again:
+            // neither says that anybody finished or came back. Finishing has
+            // its own row (scenario_completion).
+            if (e && (e.eventType === 'session_end' || e.eventType === 'session_resume')) return;
             if (lesson && e && e.eventType) {
                 if (lessonId && e.classSessionId && e.classSessionId !== lessonId) return;
                 if (!n.groupId) return;

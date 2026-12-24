@@ -226,7 +226,7 @@ test('the live feed dates an event from an earlier day', () => {
         TD_LANG: 'en', document: { getElementById: () => feed }, tdT: (k) => k, escapeHtml: (s) => String(s),
         ACTIVITY_FEED_ALLOWED_EVENTS: new Set(['session_end', 'location_visit']) };
     vm.createContext(ctx);
-    for (const fn of ['tdLocale', 'tdTime', 'tdDateTime', 'updateActivityFeed']) {
+    for (const fn of ['tdLocale', 'tdTime', 'tdDateTime', 'sessionLeft', 'updateActivityFeed']) {
         vm.runInContext(extractFunction(SRC, fn), ctx);
     }
     // Both times are fixed to the local calendar, not to "now minus some
@@ -238,12 +238,37 @@ test('the live feed dates an event from an earlier day', () => {
     const yesterday = startOfToday.getTime() - 3600000;
     ctx.updateActivityFeed([
         { session: { teamName: 'Rovers' }, events: [{ eventType: 'location_visit', timestamp: new Date(today).toISOString(), data: {} }] },
-        { session: { teamName: 'Falcons' }, events: [{ eventType: 'session_end', timestamp: new Date(yesterday).toISOString(), data: {} }] },
+        { session: { teamName: 'Falcons', endTime: new Date(yesterday).toISOString() }, events: [{ eventType: 'session_end', timestamp: new Date(yesterday).toISOString(), data: {} }] },
     ]);
     const rows = feed.innerHTML.split('activity-item').slice(1);
     const meta = (team) => rows.find((r) => r.includes(team)).match(/activity-meta">([^<]*)</)[1];
     assert.ok(meta('Falcons').includes(new Date(yesterday).toLocaleDateString()), `no date on the older event: ${meta('Falcons')}`);
     assert.ok(!meta('Rovers').includes(new Date(today).toLocaleDateString()), `today's event needs no date: ${meta('Rovers')}`);
+});
+
+test('the live feed names an end only for a student who left, not for each change of page', () => {
+    // la-module.js logs a session_end on every page change: one visit to the
+    // AR view and one to the report read "Session ended" twice for a student
+    // who was still at work (fails against the unmodified tree).
+    const feed = { innerHTML: '' };
+    const ctx = { console, Date, Math, JSON, Array, Object, String, Number, Set, Map, window: {},
+        TD_LANG: 'en', document: { getElementById: () => feed }, tdT: (k) => k, escapeHtml: (s) => String(s),
+        ACTIVITY_FEED_ALLOWED_EVENTS: new Set(['session_end', 'location_visit']) };
+    vm.createContext(ctx);
+    for (const fn of ['tdLocale', 'tdTime', 'tdDateTime', 'sessionLeft', 'updateActivityFeed']) {
+        vm.runInContext(extractFunction(SRC, fn), ctx);
+    }
+    const run = (teamName, endTime) => ({ session: { teamName, endTime }, events: [
+        { eventType: 'location_visit', timestamp: ago(9), data: {} },
+        { eventType: 'session_end', timestamp: ago(6), data: {} },
+        { eventType: 'location_visit', timestamp: ago(5), data: {} },
+        { eventType: 'session_end', timestamp: ago(2), data: {} }] });
+    const ends = (d) => {
+        ctx.updateActivityFeed([d]);
+        return (feed.innerHTML.match(/td\.activity\.sessionEnded/g) || []).length;
+    };
+    assert.equal(ends(run('At work', null)), 0, 'the next page picked the session up again');
+    assert.equal(ends(run('Left', ago(2))), 1, 'the end that stayed, and only that one');
 });
 
 test('the newest session supplies the row metadata', () => {
