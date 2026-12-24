@@ -849,7 +849,7 @@
         'ar.nav.arView':                { en: 'AR View', el: 'Προβολή AR' },
         'ar.nav.writingTask':           { en: 'Writing Task', el: 'Εργασία γραφής' },
         'ar.nav.finishScenario':      { en: 'Finish scenario →',                                          el: 'Ολοκλήρωση σεναρίου →' },
-        'a11y.finishScenario':        { en: 'Finish the scenario and see your summary',                  el: 'Ολοκλήρωση σεναρίου και προβολή της σύνοψης' },
+        'a11y.finishScenario':        { en: 'Finish scenario and see your summary',                      el: 'Ολοκλήρωση σεναρίου και προβολή της σύνοψης' },
         'ar.nav.next':                  { en: 'Next →', el: 'Επόμενο →' },
         'ar.nav.finishWritingFirst':    { en: 'Finish the current location’s writing task to move on.', el: 'Τελείωσε την εργασία γραφής αυτού του σταθμού για να συνεχίσεις.' },
         'ar.locationBadge':             { en: 'Station {n}/{total}', el: 'Σταθμός {n}/{total}' },

@@ -3285,7 +3285,7 @@ class MARSVETApp {
             el ? 'Ολοκλήρωση σεναρίου →' : 'Finish scenario →');
         btn.setAttribute('aria-label', window.i18nT('a11y.finishScenario',
             el ? 'Ολοκλήρωση σεναρίου και προβολή της σύνοψης'
-               : 'Finish the scenario and see your summary'));
+               : 'Finish scenario and see your summary'));
         btn.style.display = 'block';
     }
 
