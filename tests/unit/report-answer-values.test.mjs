@@ -355,3 +355,24 @@ test('a count in words can be followed by ago, late or left', () => {
     check('hvac-refrigeration-02', 2, 9, ['eight months late', 'eight months overdue'], ['eight weeks late']);
     check('hvac-refrigeration-04', 1, 13, ['just two rolls', 'only two rolls left'], ['two metres left']);
 });
+
+// Plain wordings of a right answer that the key of the blank lacked. Fails
+// against the unmodified tree: 3 of 3.
+test('a refrigeration blank takes the plain wording of its answer', () => {
+    check('hvac-refrigeration-01', 1, 6, ['loose', 'brittle'], ['new', 'clean']);
+    check('hvac-refrigeration-03', 2, 13, ['she was not told', 'nobody told her', 'they did not inform her'], ['she was happy', 'she knew the limits']);
+    check('hvac-refrigeration-04', 1, 15, ['3/8" unions', 'more unions'], ['tape', 'gloves']);
+    check('hvac-refrigeration-03', 1, 1, ['15 Μαρτίου', '15η Μαρτίου'], ['29 Μαρτίου', '5η Μαρτίου']);
+});
+
+test('a hotel blank takes the plain wording of its answer', () => {
+    check('tourism-x1', 1, 6, ['had no food', 'had run out', 'had nothing left'], ['was full', 'was delicious']);
+    check('tourism-05', 1, 12, ['the contract', 'losing the corporate contract'], ['the weather', 'the towels']);
+    check('tourism-02', 2, 8, ['the staff were not informed', 'emails went to the wrong address'], ['the coffee was cold', 'the hall was big']);
+    check('tourism-04', 2, 4, ['the contracts are not signed', 'the supplier is pending'], ['the pool is blue']);
+});
+
+test('the training mission takes the plain wording of its answer', () => {
+    check('week0-ministry-01', 1, 5, ['us', 'our team'], ['the Minister', 'nobody']);
+    check('week0-ministry-01', 2, 2, ['MA 45', 'MA-45'], ['MA-54', '45']);
+});

@@ -3221,6 +3221,30 @@
             flag: 'cases_info_integration_validation.data.answerMatchVersion'
         },
         notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-KEYS-EVERYDAY-ENGLISH',
+        metric: 'structured report factualCorrect and score of the built-in scenarios',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The 274 keyed blanks were run through the check with answers written for it in a learner\'s everyday ' +
+            'English: 3,910 that the station supports and 791 wrong ones. 213 blanks now also accept plain ' +
+            'wordings of the right answer that their key lacked: Sofia said that she "was not told", at breakfast ' +
+            'there was "no food", the hidden cost is "the contract". Apart from the two below, no blank asks for ' +
+            'another fact than before: hvac-refrigeration-04 st. 1 blank 15 also takes the 3/8" unions, which the ' +
+            'station\'s own finding says are low; 03 st. 1 blank 1 no longer takes the month alone in Greek, ' +
+            'which let 29 March stand for the day of the installation.',
+        fixCommittedUtc: '2026-12-24',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new catalogue. The grading pane checks earlier reports again. A ' +
+            'teacher\'s own copy of a scenario saved before the change keeps the key it was saved with.',
+        detection: 'data.answerMatchVersion of 24 or higher in cases_info_integration_validation: the keys and that version ' +
+            'of the check went live together (REPORT-DATES-TIMES-WORDS).',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded. The raw answers are in the report text, so ' +
+            'both periods can be graded again with one key.'
     }],
     };
     }
