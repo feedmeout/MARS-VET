@@ -210,7 +210,7 @@ test('Greek instructions and verdicts surround English report text', async ({ pa
     expect(await language(page.locator('.blank-label span').first())).toBe('en');
     expect(await language(page.locator('.blank-status').first())).toBe('el');
     const answer = page.locator('.blank-expected [lang="en"]').first();
-    await expect(answer).toHaveText('teamwork-required');
+    await expect(answer).toHaveText('TEAMWORK-REQUIRED');
     // The Greek around it breaks at syllables; an English word stays whole.
     await expect(page.locator('.blank-text').first()).toHaveCSS('hyphens', 'auto');
     await expect(answer).toHaveCSS('hyphens', 'manual');
@@ -424,7 +424,7 @@ test('empty blanks are asked about, the review names no role, and the result say
     await expect(result.locator('.blank-empty')).toContainText('left empty');
     // A matching answer beside the wrong and the empty blank, in English,
     // none beside the right one; and one line on how the percentage is made.
-    await expect(result.locator('.blank-wrong .blank-expected')).toHaveText('A matching answer: “teamwork-required”');
+    await expect(result.locator('.blank-wrong .blank-expected')).toHaveText('A matching answer: “TEAMWORK-REQUIRED”');
     await expect(result.locator('.blank-empty .blank-expected')).toHaveCount(1);
     await expect(result.locator('.blank-right .blank-expected')).toHaveCount(0);
     await expect(result.locator('.integration-score-how')).toContainText('mixes the checked answers (most of it)');
