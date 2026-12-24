@@ -399,7 +399,8 @@ not under `vendor/`) fails to load while the page is starting: Codex QA of
 18 Dec 2026 saw "MVActions is not defined" on one start in eleven, a page whose
 `js/event-actions.js` had not run and whose controls answered nothing. A
 session flag (`mv-boot-script-retry`), cleared once a load completes, allows
-one reload, so a file that is really missing never loops.
+one reload, so a file that is really missing never loops. The load event of the
+page being left does not count: Safari fires it after the reload is asked for.
 
 Mechanism:
 

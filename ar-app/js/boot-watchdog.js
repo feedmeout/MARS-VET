@@ -281,6 +281,7 @@
     'use strict';
 
     var KEY = 'mv-boot-script-retry';
+    var reloading = false;
 
     function ownScript(el) {
         try {
@@ -298,9 +299,13 @@
                 if (window.sessionStorage.getItem(KEY)) return;
                 window.sessionStorage.setItem(KEY, '1');
             } catch (err) { return; }   // no flag to stop a loop: no reload
+            reloading = true;
             try { window.location.reload(); } catch (err) { /* a frame that may not reload */ }
         }, true);
         window.addEventListener('load', function () {
+            // Safari finishes the page it is leaving: its load would clear the
+            // flag, and a missing file would reload the page again and again.
+            if (reloading) return;
             try { window.sessionStorage.removeItem(KEY); } catch (e) { /* nothing to clear */ }
         });
     } catch (e) { /* no listeners: the page starts as before */ }
