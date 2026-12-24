@@ -446,3 +446,11 @@ test('the low 3/8" stock on the rooftop is unions on the card, as in the clue an
         for (const text of card) assert.doesNotMatch(text, wrong);
     }
 });
+
+// Fails against the unmodified tree: 1 of 1.
+test('the feedback on the apartment case calls the unit too small, as the technician\'s record does', () => {
+    const texts = words(story('hvac-refrigeration-03'));
+    assert.ok(texts.some((t) => t.includes('I advised 18,000 BTU; Sofia chose 12,000')));
+    assert.deepEqual(texts.filter((t) => /oversized|υπερμεγέθ/i.test(t)), []);
+    assert.equal(texts.filter((t) => /sell the next customer a unit that is too small|επόμενο πελάτη μια μονάδα πολύ μικρή/.test(t)).length, 2);
+});

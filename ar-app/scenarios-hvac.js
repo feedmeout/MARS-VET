@@ -5563,8 +5563,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "votingEnabled": true,
             "feedbackByOptionId": {
               "technician_fault": {
-                "en": "Mediator Eirini raises her pen. 'Careful — pinning it on Andreas alone means ignoring the salesperson's written promise of a 'perfect' fit. If your report only names the technician, you will retrain him and still sell the next customer the same oversized dream.'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη σηκώνει το στυλό της. 'Προσοχή — να το φορτώσεις μόνο στον Ανδρέα σημαίνει να αγνοήσεις τη γραπτή υπόσχεση του πωλητή για 'τέλειο' ταίριασμα. Αν η αναφορά σου κατονομάζει μόνο τον τεχνικό, θα τον επανεκπαιδεύσεις και θα πουλήσεις πάλι στον επόμενο πελάτη το ίδιο υπερμέγεθες όνειρο.'"
+                "en": "Mediator Eirini raises her pen. 'Careful — pinning it on Andreas alone means ignoring the salesperson's written promise of a 'perfect' fit. If your report only names the technician, you will retrain him and still sell the next customer a unit that is too small.'",
+                "el": "Η διαμεσολαβήτρια Ειρήνη σηκώνει το στυλό της. 'Προσοχή — να το φορτώσεις μόνο στον Ανδρέα σημαίνει να αγνοήσεις τη γραπτή υπόσχεση του πωλητή για 'τέλειο' ταίριασμα. Αν η αναφορά σου κατονομάζει μόνο τον τεχνικό, θα τον επανεκπαιδεύσεις και θα πουλήσεις πάλι στον επόμενο πελάτη μια μονάδα πολύ μικρή για το σπίτι του.'"
               },
               "sales_fault": {
                 "en": "Mediator Eirini makes a note. 'The salesperson's 'perfect' email is damning, yes — but the technician walked into that apartment, took the measurements, and left the limitations checklist blank. One-sided blame here invites a formal complaint from the sales side. Your evidence shows more than one failure.'",
