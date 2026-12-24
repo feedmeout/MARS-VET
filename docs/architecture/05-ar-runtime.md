@@ -661,11 +661,15 @@ the same settled frame is rendered directly.
 ### Layout passes
 
 `fit()` scales the overlay root to `min(w/SCENE.width, h/SCENE.height)`,
-top-aligns it (matching the image's `object-position: top`), then runs four
+top-aligns it (matching the image's `object-position: top`), then runs five
 passes in order: `placeCTA()`, `placeNudge()`, `deconflictTags()`,
-`deconflictRings()`. They score candidate positions against `faultExtents(f)`
-(per-primitive content boxes) and the scene's authored `keepClear` rectangles —
-background art (device panels, memos, signage) the passes cannot otherwise see.
+`deconflictRings()`, `clearTagsOfRings()`. They score candidate positions
+against `faultExtents(f)` (per-primitive content boxes) and the scene's authored
+`keepClear` rectangles — background art (device panels, memos, signage) the
+passes cannot otherwise see. The last pass moves a label that a ring still
+covers to the nearest free place; on a phone, with all of a station's clues
+shown, the ring pass alone cannot always keep the two apart. `setLang()` runs
+the passes again, since the labels change width.
 
 `scene-viewer.html`'s `setCalloutDock()` publishes the bottom bar's real height
 as `--arov-dock-bottom` on `:root`, refreshed on `resize`/`orientationchange`,

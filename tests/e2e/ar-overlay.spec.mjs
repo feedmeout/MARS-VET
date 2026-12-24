@@ -1185,6 +1185,39 @@ test('mark reticle hugs rectangular art: the alarm-timeline placard (w/h extents
     expect(box.h).toBeCloseTo(168, 0);  // art 160 + 2×4
 });
 
+// The label a clue brings with it ("COVER: NONE") names what the student has to
+// read. On a phone, with all of a station's clues shown (a class without
+// separate information), the numbered rings came back onto it after the pass
+// that moves them off, and a language switch left the wider Greek label where
+// the English one had been. Fails without clearTagsOfRings() and without the
+// layout in setLang(), passes with both (js/ar-overlay.js).
+for (const [width, height] of [[390, 844], [360, 740], [1280, 800]]) {
+    test(`no ring covers a clue's label at ${width} px, before and after a language switch`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        const covered = () => page.evaluate(() => {
+            const S = window.AROverlay._state;
+            const root = S.root.getBoundingClientRect();
+            const rings = S.faults.map((f) => f.dom.hotspot.getBoundingClientRect())
+                .map((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
+            return [...S.root.querySelectorAll('.arov-tag')].filter((t) => {
+                const b = t.getBoundingClientRect();
+                return b.left < root.left - 1 || b.right > root.right + 1 || rings.some((r) =>
+                    Math.min(r.x + 20, b.right) - Math.max(r.x - 20, b.left) > 2 &&
+                    Math.min(r.y + 20, b.bottom) - Math.max(r.y - 20, b.top) > 2);
+            }).map((t) => t.textContent);
+        });
+        for (const location of [0, 1]) {
+            await page.goto(`/scene-viewer.html?scenario=tourism-x1&location=${location}&role=recorder&condition=AR_SYMMETRIC&lang=en`);
+            await waitActive(page);
+            await expect(page.locator('.arov-hotspot')).toHaveCount(5);
+            expect(await page.evaluate(() => window.AROverlay._state.root.querySelectorAll('.arov-tag').length)).toBeGreaterThan(2);
+            expect(await covered(), `station ${location + 1}, English`).toEqual([]);
+            await page.evaluate(() => window.AROverlay.setLang('el'));
+            expect(await covered(), `station ${location + 1}, Greek`).toEqual([]);
+        }
+    });
+}
+
 test('pinning keeps a looping augmentation animating — and survives repeated taps', async ({ page }) => {
     // Field regression (2026-06): tapping a ring froze the augmentation on one
     // frame. For oscillating primitives (the electrical bolts here) that frame
