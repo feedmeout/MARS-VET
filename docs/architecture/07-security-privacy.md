@@ -777,6 +777,7 @@ documents are **never marked**, only redacted at purge, and the document is kept
 | `redactTeamShares` | `teamShares` | `shares.<role>` entries whose `by` is the pseudonym |
 | `redactReportField` | `teamDrafts` | only `writerUid` matching the account. The team keeps the text. |
 | `redactReportField` | `events`, `sessions` | After the participant's rows are deleted, purge removes their `userId` from any remaining rows they uploaded for a classmate on a shared device. |
+| `redactReportEvents` | `events` | In reports recorded, or taken back, on a teammate's device, the value of `data.recorderStudentId` becomes `erased`. The event stays the teammate's; the Grading card then names nobody as the sender. |
 | `redactReportField` and `redactFinalizedBy` | `pendingSubmissions` | only `recorderStudentId` and `finalizedBy` values matching the pseudonym or uid. The team keeps the text and any other teammate's attribution. Purge and cancel also clear tags left by earlier processor versions. |
 | `scrubDeletedStudentTombstone` | `deletedStudents` | `name` and `email`. The doc itself must survive — it is what blocks a re-registration. |
 

@@ -10,6 +10,15 @@ const body = source.slice(source.indexOf('const CASCADE ='), source.indexOf('asy
 const removed = Symbol('delete');
 const FieldValue = { delete: () => removed, serverTimestamp: () => 'now', increment: () => 1 };
 
+// A dotted field reaches into a map, as in Firestore.
+const walk = (row, path, step) => {
+    const keys = path.split('.');
+    const last = keys.pop();
+    const map = keys.reduce((m, k) => m?.[k], row);
+    return map ? step(map, last) : undefined;
+};
+const field = (row, path) => walk(row, path, (m, k) => m[k]);
+
 function processor(request, docs, dryRun = false, beforeWrite = () => {}) {
     const logs = [];
     const deleted = [];
@@ -22,14 +31,13 @@ function processor(request, docs, dryRun = false, beforeWrite = () => {}) {
             function doc(id) {
                 const ref = {
                     get: async () => ({
-                        id, ref, exists: !!rows[id], data: () => ({ ...rows[id] }), get: (k) => rows[id]?.[k],
+                        id, ref, exists: !!rows[id], data: () => ({ ...rows[id] }), get: (k) => field(rows[id], k),
                     }),
                     update(data) {
                         beforeWrite(name, id, data);
                         assert.ok(rows[id]);
                         for (const [k, v] of Object.entries(data)) {
-                            if (v === removed) delete rows[id][k];
-                            else rows[id][k] = v;
+                            walk(rows[id], k, (m, at) => { if (v === removed) delete m[at]; else m[at] = v; });
                         }
                     },
                     set(data, opts) {
@@ -46,7 +54,7 @@ function processor(request, docs, dryRun = false, beforeWrite = () => {}) {
                 doc,
                 where(k, op, v) {
                     assert.ok(['==', '<='].includes(op));
-                    filters.push((id) => op === '==' ? rows[id][k] === v : rows[id][k] <= v);
+                    filters.push((id) => op === '==' ? field(rows[id], k) === v : field(rows[id], k) <= v);
                     return this;
                 },
                 orderBy() { return this; },
@@ -244,6 +252,39 @@ test('shared reports stay visible through mark and lose only matching authors at
         b: { recorderStudentId: 'S002', status: 'final' }, c: { submittedByRole: 'recorder' },
         d: { responseText: 'fallback' },
     });
+});
+
+// The teammate whose device records a report, or takes it back, logs an event
+// of their own that names the student who sent it. Those events outlive the
+// student's erasure, and kept their code (2 of 2 fail without the fix).
+const reportEvents = () => ({
+    sent: { eventType: 'writing_submission', participantId: 'S002', data: { recorderStudentId: 'S001', userText: 'ours' } },
+    undone: { eventType: 'writing_submission_undone_by_team', participantId: 'S003', data: { recorderStudentId: 'S001' } },
+    own: { eventType: 'writing_submission', participantId: 'S001', data: { recorderStudentId: 'S001' } },
+    other: { eventType: 'writing_submission', participantId: 'S002', data: { recorderStudentId: 'S003' } },
+    none: { eventType: 'writing_submission', participantId: 'S002', data: { recorderStudentId: null } },
+});
+const reportEventsAfter = () => {
+    const { own, ...left } = reportEvents();
+    left.sent.data.recorderStudentId = left.undone.data.recorderStudentId = 'erased';
+    return left;
+};
+
+test('a report recorded on a teammate’s device forgets who sent it, and keeps the rest', async () => {
+    const docs = { events: reportEvents() };
+    const h = processor({ pseudonym: 'S001', authUid: 'u' }, docs);
+    await h.mark();
+    assert.equal(docs.events.sent.data.recorderStudentId, 'S001', 'the week in which it can be cancelled');
+    await h.purge();
+    assert.deepEqual(docs.events, reportEventsAfter());
+    assert.equal(docs.erasureAudit.req.purgeCounts.reportEventsRedacted, 2);
+});
+
+test('the backups forget who sent a report the same way', () => {
+    const erasures = [{ requestId: 'req', pseudonym: 'S001', authUid: 'u' }];
+    const left = Object.entries(reportEvents())
+        .map(([id, d]) => eraseRecord({ p: 'events/' + id, d }, erasures)).filter(Boolean);
+    assert.deepEqual(Object.fromEntries(left.map((r) => [r.p.split('/')[1], r.d])), reportEventsAfter());
 });
 
 const tagged = { _erasurePending: true, _erasureRequestId: 'req', _erasureMarkedAt: 'then' };

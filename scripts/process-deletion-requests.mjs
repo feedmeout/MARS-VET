@@ -415,6 +415,8 @@ async function purgeExpired() {
             // A shared device can upload another participant's queued work.
             counts.eventUploadersRedacted = await redactReportField('events', 'userId', reqDoc.get('authUid'));
             counts.sessionUploadersRedacted = await redactReportField('sessions', 'userId', reqDoc.get('authUid'));
+            // After the purge, so only the events of others are left to read.
+            counts.reportEventsRedacted = await redactReportEvents(reqDoc.get('pseudonym'));
             Object.assign(counts, teams, paper, rotation, finalized, shares, tombstone, { recorderStudentIdRedacted, writerUidRedacted });
             // Last, the learner's sign-in account, which keeps an e-mail address
             // and a display name. An error here is thrown before the request is
@@ -782,7 +784,19 @@ async function redactReportField(collection, field, ...values) {
     return total;
 }
 
-async function redactMatchingField(collection, field, value) {
+/**
+ * A team report is recorded, and an undo logged, as an event in the session
+ * of whichever teammate's device did it, naming the student who sent the
+ * report in data.recorderStudentId. That event is the teammate's and stays;
+ * the name in it goes. A marker replaces it rather than nothing: without one
+ * the Grading card and the exports would read the teammate as the sender.
+ */
+async function redactReportEvents(pseudonym) {
+    if (!pseudonym) return 0;
+    return redactMatchingField('events', 'data.recorderStudentId', pseudonym, 'erased');
+}
+
+async function redactMatchingField(collection, field, value, to = FieldValue.delete()) {
     let total = 0;
     let cursor = null;
     for (;;) {
@@ -793,7 +807,7 @@ async function redactMatchingField(collection, field, value) {
         const snap = await q.get();
         if (snap.empty) break;
         for (const doc of snap.docs) {
-            if (!dryRun) await doc.ref.update({ [field]: FieldValue.delete() }, { lastUpdateTime: doc.updateTime });
+            if (!dryRun) await doc.ref.update({ [field]: to }, { lastUpdateTime: doc.updateTime });
             total++;
         }
         cursor = snap.docs[snap.docs.length - 1];

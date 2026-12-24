@@ -1404,7 +1404,7 @@
         detection: 'A writing_submission whose data.recorderStudentId differs from its participantId was committed ' +
             'by a teammate\'s device, and the export places it in the Recorder\'s session. One whose Recorder has no ' +
             'such session in the read (out of the export\'s days, or marked for erasure) stays in the session that ' +
-            'committed it.',
+            'committed it. The value erased means the student who sent the report had their data erased.',
         columns: {
             raw: null,
             corrected: null,

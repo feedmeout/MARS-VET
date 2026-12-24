@@ -11524,8 +11524,9 @@
                         id: e.id,
                         who: e.participantId || hubT('hub.mc.grading.unknown', 'Unknown'),
                         // Any teammate's phone may record the report; the
-                        // card names the student who sent it.
-                        sentBy: (e.data && e.data.recorderStudentId) || e.participantId || hubT('hub.mc.grading.unknown', 'Unknown'),
+                        // card names the student who sent it, and nobody once
+                        // that student's data was erased (the erasure's marker).
+                        sentBy: (e.data?.recorderStudentId !== 'erased' && (e.data?.recorderStudentId || e.participantId)) || hubT('hub.mc.grading.unknown', 'Unknown'),
                         // Team identity for TEAM-LEVEL grading. The event only
                         // carries the submitter's pseudonym; the team lives on
                         // the session doc (la-module startSession). A missing or

@@ -87,7 +87,9 @@ marks, including when it repeats the scan. Mixed values return the request to
 `pending` for admin review. A missing teacher counts as a separate value.
 
 Shared documents are **redacted in place at purge time**. `redactReportField`
-removes the leaver's identifiers from `teamDrafts` and `pendingSubmissions`.
+removes the leaver's identifiers from `teamDrafts` and `pendingSubmissions`,
+and `redactReportEvents` replaces their code with `erased` in the
+`data.recorderStudentId` of `events` logged on a teammate's device.
 Other redactors include `redactTeamMembership` (`teams`), `redactPaperProgress`
 (`paperProgress`), `redactRoleRotation` (`roleRotationHistory`),
 `redactTeamShares` (`teamShares`) and `scrubDeletedStudentTombstone` for the
@@ -1437,7 +1439,7 @@ The GDPR right-to-erasure queue.
   processedBy}`. Purge phase merges `{phase:'purged', purgeCounts (including the
   redaction counters `teamsRedacted`, `captainsCleared`, `teamIdsRetired`,
   `paperProgressRedacted`, `roleRotationRedacted`, `finalizedByRedacted`,
-  `teamSharesRedacted`, `tombstonesScrubbed`), purgedAt}`. `KEEP_PAIR_DAYS` after
+  `teamSharesRedacted`, `reportEventsRedacted`, `tombstonesScrubbed`), purgedAt}`. `KEEP_PAIR_DAYS` after
   `purgedAt` (default 35) the purge run deletes `pseudonym` and `authUid` and adds
   `{namedAccount, pairRemovedAt}` (`unlinkFinishedErasures`); until then the backups
   re-apply the erasure by them.
