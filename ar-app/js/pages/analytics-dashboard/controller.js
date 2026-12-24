@@ -1576,7 +1576,7 @@
                 const story = JSON.stringify([key, d.session.scenarioId]);
                 if (!sent.has(story)) sent.set(story, new Set());
                 d.events.forEach(e => {
-                    if (e.eventType === 'writing_submission') sent.get(story).add(e.data.locationIndex);
+                    if (e.eventType === 'writing_submission' && Number.isInteger(e.data?.locationIndex)) sent.get(story).add(e.data.locationIndex);
                     if (e.eventType === 'scenario_completion') teamsCompleted.add(key);
                 });
                 if (sent.get(story).size >= stationsPerScenario()) teamsCompleted.add(key);
