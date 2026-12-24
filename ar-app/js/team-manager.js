@@ -1272,7 +1272,11 @@ const TeamManager = {
 
     setStoredData(data) {
         try {
-            if (!(window.currentTeacher && window.currentTeacher.uid)) {
+            // A student's device keeps no classmate's address. The teacher's
+            // copy stays whole on the hub (currentTeacher) and on the live
+            // lesson page (MARSVET_TEACHER_SCOPE), which share this storage.
+            const teacher = window.currentTeacher || window.MARSVET_TEACHER_SCOPE;
+            if (!(teacher && teacher.uid)) {
                 data = { ...data, teams: data.teams.map(team => {
                     if (!team) return team;
                     const { roster, ...copy } = team;
@@ -1568,6 +1572,9 @@ const TeamManager = {
                 roster: JSON.parse(JSON.stringify(team.roster || [])),
                 updatedAt: new Date().toISOString()
             };
+            // A copy stored without its roster (setStoredData) does not know
+            // who is on the team: [] would take every student out of it.
+            if (!Array.isArray(team.roster)) delete payload.roster;
             // Only send the fields the edit actually owns. `condition` is
             // undefined on a pure roster edit and Firestore rejects undefined,
             // so it is added conditionally rather than nulled — a null would
