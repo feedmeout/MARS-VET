@@ -3348,6 +3348,24 @@
             flag: null
         },
         notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'STORY-TOTAL-TIME',
+        metric: 'totalTimeSeconds of the scenario_completion event',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The time counts from the opening of the story in the lesson to its end, across the pages the phone ' +
+            'loads on the way. Before, every return from the AR view and every reload started it again, so it ' +
+            'held only the time since the last one.',
+        fixCommittedUtc: '2026-12-24',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A totalTimeSeconds below the sum of the location_duration events of the same session and story was ' +
+            'written before the change. No export column reads the field; the event keeps it.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
     }],
     };
     }

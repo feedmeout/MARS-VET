@@ -521,6 +521,9 @@ const MV_END_OWED_KEY = 'marsvet-end-owed';
  */
 const MV_STATION_CLOCK_KEY = 'marsvet-station-clock';
 
+/** When the student opened the story they are in, kept for the same reason (_openStoryClock). */
+const MV_STORY_CLOCK_KEY = 'marsvet-story-clock';
+
 /**
  * The longest a station clock may be believed. A lesson is one class period;
  * anything older is a clock somebody left open, not a student who has been
@@ -1915,6 +1918,7 @@ class MARSVETApp {
                 this._endPhaseLog('new lesson');
                 this.locationStartTime = this.sessionStartTime = null;
                 this._clearStationClock();
+                this._clearStoryClock?.();
             }
             // Close under the old class link, even when the story repeats.
             try {
@@ -9814,7 +9818,7 @@ class MARSVETApp {
             this.responses[scenario.id] = {};
         }
         this.locationStartTime = Date.now();
-        this.sessionStartTime = Date.now();
+        this._openStoryClock?.(scenario.id, priorId !== scenario.id && savedPointer?.scenarioId !== scenario.id);
 
         // Track session start with LA (including specialization and condition)
         if (window.LA) {
@@ -10421,9 +10425,7 @@ class MARSVETApp {
 
         // Totals — minutes from session, vocabulary word count from the
         // location vocabulary lists summed across the scenario.
-        const totalTimeSec = this.sessionStartTime
-            ? Math.round((Date.now() - this.sessionStartTime) / 1000)
-            : 0;
+        const totalTimeSec = this._storyElapsedSec?.() || 0;
         const minutes = Math.max(1, Math.round(totalTimeSec / 60));
         let vocabCount = 0;
         try {
@@ -13838,6 +13840,42 @@ class MARSVETApp {
         } catch (e) { return null; }
     }
 
+    /**
+     * The story's own clock, from its opening in the lesson to its end: the
+     * minutes on the end page and scenario_completion's totalTimeSeconds.
+     * Kept in storage beside the station's: every return from the AR view is
+     * a new page, and a start held in memory began again there.
+     * @private
+     */
+    _openStoryClock(scenarioId, anew = false) {
+        const goesOn = !anew && this._timedStoryId === scenarioId && !this._storyEndedAt && this.sessionStartTime;
+        this.sessionStartTime = (!anew && this._readStoryClock(scenarioId)) || goesOn || Date.now();
+        this._timedStoryId = scenarioId;
+        this._storyEndedAt = null;
+        try {
+            localStorage.setItem(MV_STORY_CLOCK_KEY, JSON.stringify({ startedAt: this.sessionStartTime, scenarioId }));
+        } catch (e) { /* storage full or blocked: the clock just won't survive a new page */ }
+    }
+
+    /** @private */
+    _readStoryClock(scenarioId) {
+        try {
+            const c = JSON.parse(localStorage.getItem(MV_STORY_CLOCK_KEY) || 'null');
+            const age = Date.now() - c.startedAt;
+            return c.scenarioId === scenarioId && age >= 0 && age < MV_STATION_CLOCK_MAX_AGE_MS ? c.startedAt : null;
+        } catch (e) { return null; }
+    }
+
+    /** @private */
+    _clearStoryClock() {
+        try { localStorage.removeItem(MV_STORY_CLOCK_KEY); } catch (e) { /* nothing to do */ }
+    }
+
+    /** @private */
+    _storyElapsedSec() {
+        return this.sessionStartTime ? Math.round(((this._storyEndedAt || Date.now()) - this.sessionStartTime) / 1000) : 0;
+    }
+
     /** @private */
     _clearStationClock() {
         try { localStorage.removeItem(MV_STATION_CLOCK_KEY); } catch (e) { /* nothing to do */ }
@@ -17111,14 +17149,15 @@ class MARSVETApp {
         // happens.
         this._endPhaseLog('scenario complete');
 
-        // Track scenario completion
+        // Track scenario completion. The story's time stops here: the page
+        // paints the minutes again with the team's reports and on a language
+        // switch, and a later paint must not count the reading of it.
+        this._storyEndedAt = this._storyEndedAt || Date.now();
+        this._clearStoryClock?.();
         if (window.LA) {
-            const totalTime = this.sessionStartTime
-                ? Math.round((Date.now() - this.sessionStartTime) / 1000)
-                : 0;
             window.LA.trackScenarioCompletion(
                 this.currentScenario.id,
-                totalTime,
+                this._storyElapsedSec?.() || 0,
                 this.currentScenario.locations.length
             );
         }
@@ -18373,7 +18412,7 @@ class MARSVETApp {
                 }
                 // Completion stats (minutes, per-location durations) need a
                 // session anchor; the resume path never stamped one.
-                if (!this.sessionStartTime) this.sessionStartTime = Date.now();
+                this._openStoryClock?.(scenarioId);
                 // Clamp the requested location into range. A resume pointer
                 // (marsvet-active-scenario) can outlive an edit that removes
                 // locations from the scenario; an out-of-range index would

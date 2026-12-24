@@ -350,7 +350,7 @@ emitted.
 | `content_interaction` | `contentType, action, …details` | `app.js` |
 | `vocabulary_interaction` | `term, action` (+ `locationIndex` when `app.currentLocationIndex` resolves). Until 8 December 2026 the AR view's Vocabulary panel also opened words, without `locationIndex` (seam `AR-VOCAB-GONE`) | 3 call sites |
 | `navigation` | `from, to, action` | 1 call site |
-| `scenario_completion` | `scenarioId, totalTimeSeconds, locationsCompleted` | 1 call site |
+| `scenario_completion` | `scenarioId, totalTimeSeconds` (from the opening of the story to its end, seam `STORY-TOTAL-TIME`), `locationsCompleted` | 1 call site |
 | `audio_event`, `collaborative_action`, `professional_vocabulary` | — | **declared only** (zero external callers) |
 
 **Writing**
@@ -1280,6 +1280,7 @@ every page that loads an export module must load it first. It publishes
 | `STORY-WORDS-FEEDBACK` (discontinuity) | hvac-refrigeration-03: the outcome of blaming the technician alone says that the next customer gets a unit that is too small, as in the rest of the story; before, it said oversized. tourism-x1 st. 2: the Critic's guide line asks what the hotel must do about the €46, and the Recorder's what was booked, how early and what nobody planned; before, they asked for reasons and a name that the two cards do not hold. The options, their order and the right choice are the same. In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the boundary is the teacher's print date. A teacher's own copy of a scenario saved before the change keeps its texts. |
 | `NEW-WEEK-ROLE` (discontinuity) | A phone opened in a running lesson with the role of an earlier week is asked for the week's own role before the lesson opens. Before, it entered on the old role and lost it a moment later: the student worked with no role, any teammate could send the report, and the week had no role record. A class moved to the next week before the bell also took the role from a student who came back from the AR view. Each device changes when it loads the new bundle after deployment. |
 | `RELOAD-KEEPS-STATION` (discontinuity) | A reload opens the station the student is at. Before, on a phone that had come back from the AR view, it opened the station of that return again: one visit more to the earlier station, and its time and events on the wrong station until the student moved on. Each device changes when it loads the new bundle after deployment. |
+| `STORY-TOTAL-TIME` (discontinuity) | `totalTimeSeconds` of `scenario_completion`. No export column reads the field; the event keeps it. The time counts from the opening of the story in the lesson to its end, across the pages the phone loads on the way. Before, every return from the AR view and every reload started it again, so it held only the time since the last one. Each device changes when it loads the new bundle after deployment. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker

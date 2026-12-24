@@ -968,7 +968,9 @@ before completing — sends the team back to any skipped report
 ## Completion and student-progress.html
 
 `showCompletion()` (app.js) flushes duration and phase logs, calls
-`trackScenarioCompletion`, ends LivingStory, appends the id to `localStorage
+`trackScenarioCompletion` with the story's time (from its opening to now, kept
+across page loads in `marsvet-story-clock`; the minutes on the stamp are the
+same figure and stop here), ends LivingStory, appends the id to `localStorage
 marsvet-completed-scenarios`, clears the resume pointer, renders the completion
 stamp and a team-truth summary fetched from the shared docs (so non-recorders
 see the real submitted work, not their empty local copy), and offers "View the
@@ -1200,7 +1202,7 @@ to localStorage.
 |---|---|
 | Identity & consent | `marsvet_research_consent`, `marsvet_guest_mode`, `marsvet-student-id`, `marsvet-participant-id`, `marsvet_pseudonymised_ids`, `marsvet-owner-uid`, `mars-vet:tour-seen-v1` |
 | Team & class | `marsvet-team`, `marsvet-team-name`, `marsvet-active-class-session`, `marsvet-condition`, `marsvet-condition-assignments`, `marsvet-current-week`, `marsvet-deliberation-seconds`, `marsvet-class-info-mode` (the specialization lives inside the `marsvet-team` blob; nothing writes a `marsvet-specialization` key) |
-| Session clocks & locks | `marsvet-live-cache`, `marsvet-live-session-ended`, `marsvet-end-owed`, `marsvet-local-session-window`, `marsvet-session-timer`, `marsvet-station-clock`, `marsvet-tab-<id>`, `marsvet-tabs-asked` |
+| Session clocks & locks | `marsvet-live-cache`, `marsvet-live-session-ended`, `marsvet-end-owed`, `marsvet-local-session-window`, `marsvet-session-timer`, `marsvet-station-clock`, `marsvet-story-clock`, `marsvet-tab-<id>`, `marsvet-tabs-asked` |
 | Progress & work | `marsvet-active-scenario`, `marsvet-completed-scenarios`, `marsvet-responses`, `marsvet-response-times`, `marsvet-submitted-<draft id>`, `marsvet-end-capture-<draft id>`, `marsvet-reopened-<draft id>`, `marsvet-finalizing`, `marsvet-seats`, `marsvet:findings:<key>`, `mvet:tapped:<locationKey>`, `la_session_*`, `marsvet_questionnaire_done` |
 | Prefs & ops | `marsvet_language`, `marsvet-font-scale`, `marsvet-disable-gate`, `marsvet-debug` |
 | Offline queues | `marsvet-erasure-queue`, `marsvet-fb-offline-queue`, `marsvet_questionnaire_queue`, `marsvet-paper-micro-surveys` |
