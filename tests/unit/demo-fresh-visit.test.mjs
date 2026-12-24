@@ -16,6 +16,12 @@
  *     demo's own storage: a removed student and a deleted team stay gone on
  *     the next load, and a fresh namespace gets the whole sample.
  *  3. A tab on the shared storage (no namespace) seeds as before.
+ *  4. "Exit" takes the lesson's own records out of the tab: the phase clock, the
+ *     analytics session, the Guide's lines already said, the view chosen. Without
+ *     that, a second visit in the same tab had none of the Guide's lines, and a
+ *     real lesson that opened the same station there went on from the demo's
+ *     clock. The chosen language stays, and nothing outside the app's own keys
+ *     is touched. (Fails without the sweep in exitDemo, passes with it.)
  *
  * The browser walk is tests/e2e/demo-fresh-visit.spec.mjs.
  *
@@ -133,4 +139,30 @@ test('3. on the shared storage (no namespace) the seed adds what is missing, as 
     const again = seed(removeSome(first.cells), false);
     assert.ok(again.store.students['demo-student-l']);
     assert.ok(again.store.teams.T003);
+});
+
+/** js/demo-mode.js exitDemo on a fake tab; returns what the tab keeps. */
+function exit(session) {
+    const at = DEMO.indexOf('function exitDemo() {');
+    assert.notEqual(at, -1, 'demo-mode.js carries the exit');
+    let depth = 0, i = DEMO.indexOf('{', at);
+    for (; i < DEMO.length; i++) { if (DEMO[i] === '{') depth++; else if (DEMO[i] === '}') { depth--; if (depth === 0) break; } }
+    let wiped = 0;
+    const window = { location: { href: '' }, MARSVET_DEMO_STORAGE: { wipe: () => { wiped++; } } };
+    new Function('window', 'sessionStorage', 'isolated', DEMO.slice(at, i + 1) + '\nexitDemo();')(window, session, true);
+    assert.equal(wiped, 1, 'the demo’s own storage is emptied');
+    assert.equal(window.location.href, '/demo.html');
+    return session.dump();
+}
+
+test('4. Exit leaves nothing of the demo’s lesson in the tab; the chosen language stays', () => {
+    assert.deepEqual(exit(storage({
+        'marsvet-demo-mode': '1', 'marsvet-demo-walkthrough': 'teacher-evaluation',
+        'marsvet-entered': '1', 'marsvet-teacher-entered': '1',
+        'marsvet-phase-timer': '{"scenarioId":"tourism-x1","locationIndex":0}',
+        'marsvet-la-session': '{"sessionId":"sess_1"}',
+        'marsvet-guide-shown': '["T001:recorder|tourism-x1|hotspot:review_on_screen"]',
+        'marsvet-writing-deadline': '{}', 'marsvet-seat-entry': '{}', 'marsvet-camera-choice': 'on',
+        'marsvet-demo-lang': 'el', 'camera-demo-lang': 'el', 'another-site-key': 'x',
+    })), { 'marsvet-demo-lang': 'el', 'camera-demo-lang': 'el', 'another-site-key': 'x' });
 });

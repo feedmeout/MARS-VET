@@ -907,6 +907,15 @@
                 sessionStorage.removeItem('marsvet-demo-walkthrough');
                 sessionStorage.removeItem('marsvet-teacher-entered');
                 sessionStorage.removeItem('marsvet-entered');
+                // The lesson's own records in the tab go too: the station's
+                // phase clock, the analytics session, the Guide's lines already
+                // said, the view chosen. They are not in the demo's namespace,
+                // so a real lesson, or a second visit, in the same tab would
+                // carry on from them. The chosen language stays.
+                for (var i = sessionStorage.length - 1; i >= 0; i--) {
+                    var key = sessionStorage.key(i);
+                    if (key && key.indexOf('marsvet-') === 0 && key !== 'marsvet-demo-lang') sessionStorage.removeItem(key);
+                }
                 // With its own namespace (js/demo-storage.js) the demo wrote
                 // nothing anywhere else, so emptying the namespace is the
                 // whole clean-up. Without it, sweep the shared keys.

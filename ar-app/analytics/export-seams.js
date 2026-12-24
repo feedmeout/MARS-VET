@@ -3384,6 +3384,23 @@
             flag: null
         },
         notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'DEMO-EXIT-TAB',
+        metric: 'the phase times of a station (phase_complete, location_phase_summary) opened in a tab that had shown the demo',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Exit now takes the demo\'s own records out of the tab. Before, when Exit was pressed in the AR view, the tab ' +
+            'kept the demo\'s phase clock and session record. A real lesson that opened the same station of the same story in that tab ' +
+            'soon after went on from the demo\'s clock.',
+        fixCommittedUtc: '2026-12-24',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A station whose first phase starts before its session does.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
     }],
     };
     }
