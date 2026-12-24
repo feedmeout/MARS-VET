@@ -9266,10 +9266,10 @@
                         ${help ? `<div class="mc-set-help" style="font-size: 0.8rem; color: var(--text-light); margin-top: 2px; line-height: 1.4;">${help}</div>` : ''}
                         ${statusId ? `<div id="${statusId}" style="font-size: 0.8rem; color: var(--text-light); margin-top: 4px; min-height: 1em;"></div>` : ''}
                     </div>
-                    <div class="mc-set-ctl" style="flex: 0 0 210px; width: 210px; max-width: 100%;">${control}</div>
+                    <div class="mc-set-ctl" style="flex: 0 0 260px; width: 260px; max-width: 100%;">${control}</div>
                 </div>`;
             const divider = `<div style="height: 1px; background: #EEF1F4;"></div>`;
-            // Fixed-width control column (210px above) so the condition / week /
+            // Fixed-width control column (260px above, the longest Greek choice) so the condition / week /
             // class-name boxes all share the same right edge.
             const selectStyle = 'width: 100%; padding: 8px 12px; border: 1px solid #D0D7DE; border-radius: 8px; font-size: 0.9rem; background: #fff;';
 

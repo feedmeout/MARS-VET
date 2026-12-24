@@ -812,7 +812,8 @@
         /* Session workflow steps */
         .tp-workflow {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            /* Wide enough for the whole of «45 λεπτά (προεπιλογή)». */
+            grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
             gap: 12px;
             margin-bottom: 16px;
         }

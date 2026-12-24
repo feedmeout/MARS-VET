@@ -158,3 +158,33 @@ test('on a phone: "Delete all teams" waits in a menu, and each × is a 44 px tar
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+/**
+ * The lists of the Session and Settings tabs were narrower than their Greek
+ * words: «45 λεπτά (προεπιλογ», «B1 (μέτρια γνώση, προεπ».
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('in Greek, the lists of a lesson and of a class\'s settings show the whole of what is chosen', async ({ page }) => {
+    await enterAsTeacher(page);
+    await page.locator('.mv-lang-opt[data-lang="el"]:visible').click();
+    await openClass(page, HVAC);
+    for (const width of [768, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const [tab, lists] of [['Μάθημα', ['#mc-session-autolock']], ['Ρυθμίσεις', ['#mc-settings-cefr', '#mc-settings-deliberation']]]) {
+            await page.locator('#mc-class-tabs [role="tab"]', { hasText: tab }).click();
+            for (const list of lists) {
+                await expect(page.locator(list)).toBeVisible();
+                const { has, needs } = await page.locator(list).evaluate((el) => {
+                    const free = el.cloneNode(true);
+                    free.removeAttribute('id');
+                    free.style.cssText += '; position: absolute; width: auto; visibility: hidden;';
+                    el.after(free);
+                    const needs = free.offsetWidth;
+                    free.remove();
+                    return { has: el.offsetWidth, needs };
+                });
+                expect(has, `${list} at ${width} px`).toBeGreaterThanOrEqual(needs);
+            }
+        }
+    }
+});
