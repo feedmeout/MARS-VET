@@ -742,3 +742,35 @@ test('a story published once is no older version to replace, though the answer w
     assert.equal([...docs.values()][0].name.en, 'Cold room, second edition');
     assert.equal(prompts.length, 1, 'the new title is asked about once');
 });
+
+/**
+ * A question typed without its options. The phones leave such a question out
+ * and the printed set prints it, so it was published as "done" and no student
+ * with a phone ever met it.
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('a question without options, or options without a question, is named before the story is published', async () => {
+    const { hub, decisions, docs, alerts } = wizard();
+    const ask = (question, options) => {
+        hub.addDecisionPoint();
+        decisions.lastElementChild.querySelector('.decision-question').value = question;
+        decisions.lastElementChild.querySelector('.decision-options').value = options;
+        decisions.lastElementChild.querySelector('.decision-location').value = '1';
+        return decisions.lastElementChild;
+    };
+    ask('', '');   // a row left blank is no question
+    const row = ask('Who calls the owner?', ' , ');
+    await hub.publishStory();
+    assert.equal(docs.size, 0);
+    assert.deepEqual(alerts.splice(0), ['Question 2 is not finished. Write the question and its options, or remove it.']);
+    row.querySelector('.decision-question').value = '';
+    row.querySelector('.decision-options').value = 'The team, Maria';
+    await hub.publishStory();
+    assert.equal(docs.size, 0);
+    assert.match(alerts.splice(0)[0], /^Question 2 is not finished/);
+    row.querySelector('.decision-question').value = 'Who calls the owner?';
+    await hub.publishStory();
+    const [story] = docs.values();
+    assert.deepEqual(story.decisionPoints.map(dp => [dp.question.en, dp.options.map(o => o.text.en)]),
+        [['Who calls the owner?', ['The team', 'Maria']]]);
+});

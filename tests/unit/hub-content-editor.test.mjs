@@ -347,6 +347,28 @@ test('MV-X-09 add assigns a fresh id and only removing the correct option clears
     assert.match(alerts[0], /correct answer/i);
 });
 
+/**
+ * "+ Add Decision Point" and a question, saved before its options: "Saved! Your
+ * classes will see your changes", while the phones leave the question out.
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('a question added without options is not saved as finished', async () => {
+    const { ctx, alerts, save } = await editor();
+    const at = (await save()).decisionPoints.length;
+    ctx.saved = undefined;
+    ctx.addEditDecisionPoint();
+    ctx.updateEditDecisionPoint(at, 'question', 'Who calls the owner?');
+    await ctx.saveScenarioToFirebase();
+    assert.equal(ctx.saved, undefined);
+    assert.deepEqual(alerts.splice(0), [`Question ${at + 1} is not finished. Write the question and its options, or remove it.`]);
+    ctx.addEditDecisionOption(at);
+    ctx.updateEditDecisionPoint(at, 'options', 'The team', 0);
+    const dp = (await save()).decisionPoints[at];
+    assert.equal(dp.question.en, 'Who calls the owner?');
+    assert.equal(dp.options[0].text.en, 'The team');
+    assert.deepEqual(alerts, []);
+});
+
 test('MV-X-28 lines round-trip as hints and unchanged translations follow their lines', async () => {
     const original = scenario();
     original.locations[0].writingTask.scaffolding.low.template = '[object Object]';

@@ -2387,6 +2387,7 @@
         'hub.ee.dp.discussion':    { en: 'Discussion without a score', el: 'Συζήτηση χωρίς βαθμολογία' },
         'hub.ee.dp.feedbackEn':    { en: 'Comment in English', el: 'Σχόλιο στα αγγλικά' },
         'hub.ee.dp.feedbackEl':    { en: 'Comment in Greek', el: 'Σχόλιο στα ελληνικά' },
+        'hub.ee.dp.unfinished':    { en: 'Question {q} is not finished. Write the question and its options, or remove it.', el: 'Η ερώτηση {q} δεν είναι έτοιμη. Γράψτε την ερώτηση και τις επιλογές της ή αφαιρέστε την.' },
         'hub.ee.dp.needEn':        { en: 'Question {q}, answer {a}. Enter a comment in English before saving.', el: 'Ερώτηση {q}, απάντηση {a}. Γράψτε ένα σχόλιο στα αγγλικά πριν αποθηκεύσετε.' },
         'hub.ee.dp.needEl':        { en: 'Question {q}, answer {a}. Enter a comment in Greek before saving.', el: 'Ερώτηση {q}, απάντηση {a}. Γράψτε ένα σχόλιο στα ελληνικά πριν αποθηκεύσετε.' },
         'hub.ee.dp.needAnswer':    { en: 'Choose one correct answer for question {q}.', el: 'Επιλέξτε μία σωστή απάντηση για την ερώτηση {q}.' },

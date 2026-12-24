@@ -15837,6 +15837,13 @@
 
         async function checkEditAnswers() {
             for (const [index, dp] of (currentEditScenario.decisionPoints || []).entries()) {
+                // A question reaches the phones only with its options.
+                if (!dp.options?.length || !getText(MARSVET_DecisionText.build(dp)).trim()) {
+                    goToEditTab(4);
+                    await mvAlert(hubT('hub.ee.dp.unfinished', 'Question {q} is not finished. Write the question and its options, or remove it.')
+                        .replace('{q}', index + 1));
+                    return false;
+                }
                 const base = readyDecision(dp);
                 if (!base) continue;
                 const right = MARSVET_DecisionText.rightId(dp);
@@ -17856,6 +17863,15 @@
                 mvAlert(hubT('hub.ce.pub.needSubject',
                     'Pick a subject from the list (or use "+ Create new subject…" to register yours) before publishing.'));
                 goToStep(1);
+                return;
+            }
+            // A question reaches the phones only with its options.
+            const unfinished = story.collaboration.decisionPoints
+                .findIndex(dp => !dp.question.trim() !== !dp.options.some(Boolean));
+            if (unfinished !== -1) {
+                mvAlert(hubT('hub.ee.dp.unfinished', 'Question {q} is not finished. Write the question and its options, or remove it.')
+                    .replace('{q}', unfinished + 1));
+                goToStep(4);
                 return;
             }
             const fullHelp = window.ResearchConfig?.getScaffoldingLevel
