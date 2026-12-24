@@ -1218,6 +1218,21 @@ for (const [width, height] of [[390, 844], [360, 740], [1280, 800]]) {
     });
 }
 
+test('the header keeps its height when the last finding is logged (Greek, 390 px)', async ({ page }) => {
+    // "Σταθμός 2/2 · ✓ Ευρήματα 5/5" was 2 px too long for the phone, so the
+    // tick sent the count to a second line and the scene moved down under the
+    // student's finger. Fails with the 6 px gaps, passes with the phone's 3 px.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/scene-viewer.html?scenario=tourism-x1&location=1&role=recorder&condition=AR_SYMMETRIC&lang=el');
+    await waitActive(page);
+    await expect(page.locator('.ar-meta')).toContainText('Ευρήματα 0/5');
+    const height = () => page.evaluate(() => document.querySelector('.ar-header').getBoundingClientRect().height);
+    const before = await height();
+    await observeAll(page);
+    await expect(page.locator('.obs-count')).toHaveClass(/complete/);
+    expect(await height()).toBe(before);
+});
+
 test('pinning keeps a looping augmentation animating — and survives repeated taps', async ({ page }) => {
     // Field regression (2026-06): tapping a ring froze the augmentation on one
     // frame. For oscillating primitives (the electrical bolts here) that frame
