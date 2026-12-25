@@ -1125,7 +1125,10 @@ const PseudonymisedIds = {
      * writing "Β2 - Τουρισμός" one wave and "Β2 — Τουρισμός" the next is not
      * naming two classes, and a kiosk identity is re-typed at every wave.
      *
-     * The NAME is normalised only for case and whitespace. Stripping its
+     * Accents go from both: Greek capitals carry none, so "ΜΑΡΙΑ" and "Μαρία"
+     * are one student only without them, and a phone keyboard drops them too.
+     *
+     * The NAME is otherwise normalised only for case and whitespace. Stripping its
      * punctuation too would risk merging two real students (O'Brien and
      * OBrien), and the name is the field actually doing the discriminating —
      * splitting one participant is the bug here, but merging two is worse.
@@ -1134,14 +1137,17 @@ const PseudonymisedIds = {
      *
      * @param {string} className - Free text from the class field (may be blank)
      * @param {string} name - Free text from the name/number field
+     * @param {boolean} [keepAccents] - The key as it was made before 25 Dec 2026
      * @returns {string} A canonical raw identity, or '' when there is no name
      */
-    freeTextIdentityKey(className, name) {
-        const person = String(name == null ? '' : name)
-            .trim().toLowerCase().replace(/\s+/g, ' ');
+    freeTextIdentityKey(className, name, keepAccents) {
+        const text = (v) => {
+            const s = String(v == null ? '' : v).trim();
+            return (keepAccents ? s : s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')).toLowerCase();
+        };
+        const person = text(name).replace(/\s+/g, ' ');
         if (!person) return '';
-        const klass = String(className == null ? '' : className)
-            .trim().toLowerCase()
+        const klass = text(className)
             .replace(/[^\p{L}\p{N}]+/gu, '_')
             .replace(/^_+|_+$/g, '')
             .slice(0, 40);
@@ -1165,12 +1171,13 @@ const PseudonymisedIds = {
         if (!canonical) return null;
         const rawName = String(name == null ? '' : name).trim();
         const rawClass = String(className == null ? '' : className).trim();
-        // Exactly the two derivations that shipped, so nobody already in the
+        // Exactly the derivations that shipped, so nobody already in the
         // study is re-keyed. Kept literal rather than generated: if a third
         // page ever appears, its form belongs on the list explicitly.
         const legacy = [
             rawName,                                                     // paper-survey.html
             (rawClass ? rawClass + '::' : '') + rawName.toLowerCase(),   // research-questionnaire.html
+            this.freeTextIdentityKey(className, name, true),             // both pages, accents kept
         ];
         // `#33b` — every caller of the resolver is a paper-arm kiosk
         // (paper-survey.html and research-questionnaire.html; verified by

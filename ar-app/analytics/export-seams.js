@@ -3607,6 +3607,24 @@
             flag: null
         },
         notFolded: 'Stored shares and events stay as recorded. The shares of such a team before the change are one or two roles short.'
+    }, {
+        id: 'KIOSK-NAME-ACCENTS',
+        metric: 'paper_micro_surveys.student_id and the P_ code of kiosk questionnaires (paperStudentId of signed-in paper students too)',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The kiosk code is made from the class and the name a student types. It ignored capitals and spaces but not ' +
+            'accents, and Greek capitals carry none: a student who typed the name in capitals at one station and in small ' +
+            'letters at the next stood in the data as two participants. Accents are ignored too now, in the name and in the class.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment. A device keeps a code it has given.',
+        detection: 'Before the change, two P_ codes of one class that answer different stations of the same week and never the same one.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored codes stay as recorded. A name typed with an accent gives another code than before the change on a ' +
+            'device that had not met it.'
     }],
     };
     }

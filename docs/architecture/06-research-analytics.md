@@ -1302,6 +1302,7 @@ every page that loads an export module must load it first. It publishes
 | `CRITIC-KEEPS-ROLE` (discontinuity) | The Critic of a team of three keeps the role when the teacher takes a teammate off the team in the middle of a lesson. Before, the Critic at a station had no role until the page was opened again: the next station showed no role card and logged no `station_content_delivered`, and the form of the team's report was open for the Critic beside the Recorder's. Each device changes when it loads the new bundle; stored records are not corrected. |
 | `ANSWER-OUTSIDE-LESSON` (discontinuity) | A signed-in student's questionnaire answered outside a live lesson names no teacher: every student on paper, and a pre-test before the first lesson. It now joins the one teacher whose answers, sessions, teams or paper log hold the `S###`, and a blank class takes the one class that lists it, so the admin's `analysis_main` has one row for the student. Before, the scores stood in a second row with no teacher and `never_joined_class` `TRUE`. The change applies to new exports, including answers from earlier weeks. |
 | `SEATS-FOLLOW-LIST` (discontinuity) | In a team that has lost a student for good, the holder of a pair of roles sees both pieces of the story and the clues of both, and "Mark shared" shares both. Before, the card, the clues and the shares counted the size the team was formed with: one piece was out of the team's reach and its share was missing, while the role history credited both roles. Each device changes when it loads the new bundle; stored shares are not corrected. |
+| `KIOSK-NAME-ACCENTS` (discontinuity) | Both paper arms. The `P_` code a kiosk makes from the typed class and name ignores accents, as it ignores capitals and spaces. Before, a Greek student who typed the name in capitals (which carry no accent) at one station and in small letters at the next got two codes and stood in the data as two participants. A device keeps a code it has given. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker
@@ -1689,9 +1690,10 @@ record the link centrally. The link reaches an analyst through
 **Paper arm.** `freeTextIdentityKey(className, name)` builds the one canonical
 raw identity: name trimmed, lowercased, whitespace collapsed; class trimmed,
 lowercased, every run of non-letter/non-digit collapsed to `_`, trimmed of
-underscores, truncated to 40 chars; joined `class::name`. The class is normalised
+underscores, truncated to 40 chars; joined `class::name`, both without accents
+(Greek capitals carry none; seam `KIOSK-NAME-ACCENTS`). The class is normalised
 hard (a teacher writing `Β2 - Τουρισμός` one wave and `Β2 — Τουρισμός` the next
-is not naming two classes); the **name** is normalised only for case and
+is not naming two classes); the **name** is normalised only for case, accents and
 whitespace, because splitting one participant is bad but merging two is worse.
 
 `opaqueLocalKey(raw)` folds that to `k_<hex8>`: FNV-1a 32-bit over
@@ -1700,7 +1702,8 @@ whitespace, because splitting one participant is bad but merging two is worse.
 yields the same code on every kiosk and in every wave.
 `resolveFreeTextStudentId(className, name)` is the only entry point both kiosk
 pages use, and it adopts whichever code either page had already assigned via the
-two historical derivations (`name` alone; `class + '::' + name.toLowerCase()`).
+historical derivations (`name` alone; `class + '::' + name.toLowerCase()`; the
+canonical identity with its accents).
 
 The salt matters and its properties are stated in the file: it defeats the
 realistic disclosure path (an exported dataset shared without the source), it
