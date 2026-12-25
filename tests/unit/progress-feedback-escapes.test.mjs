@@ -21,8 +21,8 @@
  * saved feedback without a mark must not hand the student a badge reading "undefined/16".
  * The comment beside the grade mapping describes the badge the code prints.
  *
- * Unchanged: which grades are fetched (own team only, graded === true), the "last three,
- * newest first" ordering, the empty-state copy, and the escHtml helper itself. escHtml
+ * Unchanged: which grades are fetched (own team only, graded === true), the newest first
+ * ordering, the empty-state copy, and the escHtml helper itself. escHtml
  * contains regex literals with quotes, so it is not lifted here; the test supplies an
  * equivalent one.
  *

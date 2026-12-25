@@ -532,7 +532,7 @@
                         });
                     });
                     // Newest last, matching the local-evidence ordering the
-                    // renderers assume (renderFeedback takes the last three).
+                    // renderers assume (renderFeedback shows the newest first).
                     grades.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
                 }
             } catch (e) {
@@ -972,7 +972,7 @@
                 'needs_work': tProg('progress.feedbackImpact.needs_work', 'Limited impact — keep developing your skills.')
             };
 
-            container.innerHTML = feedbackGrades.slice(0, 3).map(g => `
+            container.innerHTML = feedbackGrades.map(g => `
                 <div class="feedback-card">
                     <div class="feedback-header">
                         <span class="feedback-scenario">${g.scenario ? escHtml(scenarioTitleForId(g.scenario)) : 'Scenario'}${Number.isInteger(g.locationIndex)

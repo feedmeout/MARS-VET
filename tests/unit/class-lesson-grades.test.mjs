@@ -304,7 +304,7 @@ async function feedback(data) {
     return list.textContent || list.innerHTML;
 }
 
-test('MV-X-19 keep grade-only marks and count each scenario and station once before taking three', async () => {
+test('MV-X-19 keep grade-only marks and count each scenario and station once', async () => {
     const report = { locationIndex: 0, grade: '90/100', feedback: 'latest', gradedAt: { toMillis: () => 10 } };
     const html = await feedback([report, { locationIndex: 0, feedback: 'old' }, { locationIndex: 1, grade: '75/100' },
         { locationIndex: 0, scenarioId: 'another', grade: '70/100' }, report, report]);
