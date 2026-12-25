@@ -5737,6 +5737,7 @@ class MARSVETApp {
             let data;
             try {
                 data = JSON.parse(saved);
+                if (!data || typeof data !== 'object') throw new Error('not a record');
             } catch (e) {
                 console.warn('[MARS-VET] corrupt marsvet-team record dropped:', e && e.message);
                 try { localStorage.removeItem('marsvet-team'); } catch (_) {}
