@@ -5064,8 +5064,13 @@ const Dashboard = {
         if (idx !== null) {
             let title = null;
             try {
+                // With no lesson on screen the feed lists every lesson's events
+                // (_eventInLesson), so the chosen class's story says nothing of
+                // an event that names none: "Station N" then, not a station of
+                // another story.
                 const scenarioId = event.scenarioId || data.scenarioId
-                    || (typeof Dashboard._activeScenarioId === 'function' ? Dashboard._activeScenarioId() : null);
+                    || (Dashboard.classSession !== null && typeof Dashboard._activeScenarioId === 'function'
+                        ? Dashboard._activeScenarioId() : null);
                 const sc = typeof Dashboard._findScenario === 'function' ? Dashboard._findScenario(scenarioId) : null;
                 const locs = sc && Array.isArray(sc.locations)
                     ? sc.locations.slice().sort((a, b) => ((a && a.order) || 0) - ((b && b.order) || 0)) : null;

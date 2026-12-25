@@ -100,6 +100,21 @@ test('the English page names the station in English for a student whose phone is
     assert.equal(say({ locationIndex: 7, locationName: 'Αποθήκη' }), 'Entered Αποθήκη', 'a station the scenario does not know keeps its name');
 });
 
+// After a lesson, on a browser that did not run it, the page has no lesson and
+// the feed lists every lesson's events: a report of the Tourism story read
+// "Walk-in Cooler Interior", a station of the chosen HVAC class. Fails without
+// the change.
+test('with no lesson on screen an event that names no story gets no station of the chosen class', () => {
+    const { D } = dashboard();
+    const say = (data, extra) => D._normalizeActivityEvent({ eventType: 'location_visit', data, ...extra }).message;
+    D.classSession = null;
+    assert.equal(say({ locationIndex: 1 }), 'Entered Station 2');
+    assert.equal(say({ locationIndex: 1, locationName: 'The Ballroom' }), 'Entered The Ballroom');
+    assert.equal(say({ locationIndex: 1, scenarioId: 'tourism-01' }), 'Entered Housekeeping and Maintenance');
+    D.classSession = { sessionId: 's1' };
+    assert.equal(say({ locationIndex: 1 }), 'Entered Housekeeping and Maintenance');
+});
+
 test('plain names for the five raw event types', () => {
     const { D } = dashboard();
     const say = (eventType, data = {}) => D._normalizeActivityEvent({ eventType, data }).message;
