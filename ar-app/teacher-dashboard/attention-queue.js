@@ -90,6 +90,7 @@
         subscribedUid: null,              // The account they were asked for with
         pollHandle: null,
         langListener: null,
+        shownListener: null,
         // See hydrateTeamsIfStale. The rail's idea of who has JOINED a
         // team comes from the local team cache, which nothing refreshes
         // during a lesson.
@@ -1415,9 +1416,13 @@
      * far inside the 8-minute join grace, and the hydration is a per-tick read against
      * every team doc in the class. Fire-and-forget — the tick in progress uses
      * whatever is cached and the repaint happens when the data lands.
+     *
+     * Not in a tab behind another one, where nobody reads the rail: the tab
+     * brought to the front asks at once (mount).
      */
     function hydrateTeamsIfStale() {
         if (state.teamHydrateInFlight) return;
+        if (document.hidden) return;
         var session = getCurrentSession();
         if (!session) return;
         if (!window.TeamManager
@@ -2336,6 +2341,8 @@
             document.addEventListener('marsvet-language-changed', state.langListener);
             // And when the connection goes or comes back.
             document.addEventListener('marsvet-connection', state.langListener);
+            state.shownListener = function () { if (!document.hidden) refresh(); };
+            document.addEventListener('visibilitychange', state.shownListener);
 
             // And when the teacher opens another class in My Classes, so each
             // card's class line (classLineHtml) says at once whether it is
@@ -2369,6 +2376,7 @@
             if (state.langListener) {
                 document.removeEventListener('marsvet-language-changed', state.langListener);
                 document.removeEventListener('marsvet-connection', state.langListener);
+                document.removeEventListener('visibilitychange', state.shownListener);
                 state.langListener = null;
             }
         },
