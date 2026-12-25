@@ -9389,7 +9389,7 @@ class MARSVETApp {
                 ? window.i18nT('scenarios.library', 'Library')
                 : scenarioWeek === 0
                 ? window.i18nT('scenarios.week0', 'Training')
-                : `${window.i18nT('scenarios.week', 'Week')} ${scenarioWeek}`;
+                : `${window.i18nT('scenarios.week', 'Week')} ${this.escapeHTML(scenarioWeek)}`;
             const isCompleted = completed.includes(scenario.id);
             // During a lesson the class works on the lesson's scenario. The
             // study runs one scenario per weekly session, and other weeks
@@ -9453,7 +9453,7 @@ class MARSVETApp {
                 <h3>${this.escapeHTML(this.getText(scenario.name))}</h3>
                 <p>${this.escapeHTML(this.getText(scenario.description))}</p>
                 <div class="scenario-meta">
-                    <span><span class="micon micon-clock" aria-hidden="true"></span> ${scenario.estimatedDuration || 45} ${window.i18nT('scenarios.minutes', 'min')}</span>
+                    <span><span class="micon micon-clock" aria-hidden="true"></span> ${this.escapeHTML(`${scenario.estimatedDuration || 45}`)} ${window.i18nT('scenarios.minutes', 'min')}</span>
                     <span><span class="micon micon-users" aria-hidden="true"></span> ${this._teamSizeRange()} ${window.i18nT('scenarios.students', 'students')}</span>
                 </div>
             `;
@@ -16538,7 +16538,7 @@ class MARSVETApp {
             const label = getText(item.label);
             const prompt = getText(item.observationPrompt);
             const orderBadge = item.markOrder ? `<span class="order-badge">#${item.markOrder}</span>` : '';
-            const toggleAttr = isAR ? '' : `data-hotspot-toggle="${item.id}"`;
+            const toggleAttr = isAR ? '' : `data-hotspot-toggle="${this.escapeHTML(item.id)}"`;
             const tag = isAR ? 'div' : 'button';
             return `
                 <${tag} class="hotspot-item hotspot-${marked} hotspot-${required}" ${toggleAttr}>

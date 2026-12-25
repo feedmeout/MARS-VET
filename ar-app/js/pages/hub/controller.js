@@ -17460,7 +17460,7 @@
                 const fallbackName = hubT('hub.ce.row.locFmt', 'Location {n}').replace('{n}', index + 1);
                 const nameInput = card.querySelector('.scene-name');
                 const name = nameInput ? nameInput.value : fallbackName;
-                options += `<option value="location_${index + 1}">${name || fallbackName}</option>`;
+                options += `<option value="location_${index + 1}">${mcV2Escape(name || fallbackName)}</option>`;
             });
             return options;
         }
