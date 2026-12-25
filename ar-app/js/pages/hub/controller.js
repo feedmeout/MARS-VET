@@ -4908,7 +4908,7 @@
                 const msgs = {
                     nameEn: subjT('hub.subj.err.nameEn', 'English name is required.'),
                     nameEl: subjT('hub.subj.err.nameEl', 'Greek name is required — students see both languages.'),
-                    shortCode: subjT('hub.subj.err.shortCode', 'Short code needs 2–6 letters/numbers.'),
+                    shortCode: subjT('hub.subj.err.shortCode', 'Short code needs 2–6 Latin letters (A–Z) or numbers.'),
                     trackColor: subjT('hub.subj.err.trackColor', 'Pick a subject colour.')
                 };
                 if (errEl) {

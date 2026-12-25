@@ -685,7 +685,7 @@
         'hub.subj.tag.hidden':     { en: 'Hidden from students',                                                   el: 'Κρυφή από τους μαθητές' },
         'hub.subj.err.nameEn':     { en: 'English name is required.',                                              el: 'Το αγγλικό όνομα είναι υποχρεωτικό.' },
         'hub.subj.err.nameEl':     { en: 'Greek name is required — students see both languages.',                  el: 'Το ελληνικό όνομα είναι υποχρεωτικό — οι μαθητές βλέπουν και τις δύο γλώσσες.' },
-        'hub.subj.err.shortCode':  { en: 'Short code needs 2–6 letters/numbers.',                                  el: 'Ο σύντομος κωδικός χρειάζεται 2–6 γράμματα/ψηφία.' },
+        'hub.subj.err.shortCode':  { en: 'Short code needs 2–6 Latin letters (A–Z) or numbers.',                   el: 'Ο σύντομος κωδικός χρειάζεται 2–6 λατινικά γράμματα (A–Z) ή αριθμούς.' },
         'hub.subj.err.trackColor': { en: 'Pick a subject colour.',                                                    el: 'Διαλέξτε χρώμα ειδικότητας.' },
         // The English name field builds the subject id, and slugifyId is
         // Latin-only. A Greek name there yields no id, which is not a clash

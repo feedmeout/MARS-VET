@@ -28,6 +28,9 @@
  * The message is ENGLISH-ONLY, and correctly: HubI18n.getLanguage() returns 'en' by decision, and teachers do not need a Greek view.
  * The Greek string is still added to the map, matching every sibling key in that file, so a future re-enable needs no second pass.
  *
+ * The short code is the same: only A–Z and digits count, so the Greek "ΗΛ" was refused with "2–6 letters/numbers", which it has. The
+ * message says Latin letters in both languages (the last test, which fails with the message as it was).
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -156,4 +159,15 @@ test('the form still demands BOTH names, which is why English-only is fair', () 
         name: { en: 'Tourism', el: '' }, shortCode: 'TOUR',
         trackColor: R.TRACK_PALETTE[0].hex,
     }).includes('nameEl'), true);
+});
+
+test('the short code message says that only Latin letters count', () => {
+    const REG = registry();
+    const draft = { name: { en: 'Electricians', el: 'Ηλεκτρολόγοι' }, trackColor: '#0B5CC2' };
+    assert.ok(REG.validateDraft({ ...draft, shortCode: REG.normalizeShortCode('ΗΛ') }).includes('shortCode'), 'the Greek letters are refused');
+    assert.ok(!REG.validateDraft({ ...draft, shortCode: REG.normalizeShortCode('el2') }).includes('shortCode'));
+    const line = I18N.split('\n').find((l) => l.includes("'hub.subj.err.shortCode'"));
+    assert.match(line, /en: '[^']*Latin letters/);
+    assert.match(line, /el: '[^']*λατινικά γράμματα/);
+    assert.match(HUB, /'hub\.subj\.err\.shortCode', 'Short code needs 2–6 Latin letters/);
 });
