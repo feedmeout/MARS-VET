@@ -3266,8 +3266,11 @@ class MARSVETApp {
         // forward until the current location's report is submitted.
         const loc = scenario.locations[this.currentLocationIndex] || {};
         const responses = this.responses[scenario.id] || {};
-        const needsReport = !!loc.writingTask &&
+        const unwritten = !!loc.writingTask &&
             !this._resolveLocationResponse(responses, this.currentLocationIndex, null, true);
+        // In review nothing is handed in, so a report the team never wrote
+        // holds nobody at its station. There is no story to finish either.
+        const needsReport = unwritten && !this._unrecorded?.();
         const isLast = this.currentLocationIndex === scenario.locations.length - 1;
         nextBtn.disabled = isLast || needsReport;
         // A teacher's own story has its report at the last station, so the
@@ -3314,7 +3317,7 @@ class MARSVETApp {
         // truth and walks the student back to any location still owed — so
         // offering the button early is recoverable, while withholding it is
         // not.
-        this._renderFinishScenarioCta(isLast && !needsReport);
+        this._renderFinishScenarioCta(isLast && !unwritten);
     }
 
     /**

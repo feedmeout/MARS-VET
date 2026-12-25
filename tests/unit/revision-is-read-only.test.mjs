@@ -335,3 +335,20 @@ test('in review the Recorder’s place passes to nobody', () => {
     assert.deepEqual(seat(true), ['leave']);
     assert.deepEqual(seat(false), ['enter']);
 });
+
+// Found 25 Dec 2026: in review nothing can be handed in, and Next waited for the report. A story the team had
+// not finished could not be read past its first station. Fails without the change.
+test('in review a report the team never wrote holds nobody at its station', () => {
+    const nav = (revision, index, written = false) => {
+        const els = Object.fromEntries(['prev-location-btn', 'next-location-btn', 'writing-task-btn', 'next-blocked-hint'].map((id) => [id, { style: {} }]));
+        let finish = null;
+        const app = { currentScenario: { id: 's', locations: [{ writingTask: {} }, { writingTask: {} }] }, currentLocationIndex: index, responses: {},
+            _resolveLocationResponse: () => (written ? {} : null), _unrecorded: () => revision, _renderFinishScenarioCta(show) { finish = show; } };
+        loadMethod(APP, '_refreshLocationNav', { document: { getElementById: (id) => els[id] || null }, window: { i18nT: (k) => k } }).call(app);
+        return { next: !els['next-location-btn'].disabled, hint: els['next-blocked-hint'].textContent, finish };
+    };
+    assert.deepEqual(nav(true, 0), { next: true, hint: '', finish: false });
+    assert.deepEqual(nav(true, 1), { next: false, hint: '', finish: false }, 'no story to finish at the last station');
+    assert.deepEqual(nav(false, 0), { next: false, hint: 'ar.nav.finishWritingFirst', finish: false }, 'a lesson still waits for it');
+    assert.deepEqual(nav(false, 1, true), { next: false, hint: '', finish: true });
+});
