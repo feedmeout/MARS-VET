@@ -796,6 +796,40 @@ test('the comma of a decimal number does not cut an option or a hint in two', as
 });
 
 /**
+ * The rule for the decimal comma took every comma before a digit for one:
+ * "5 bar,10 bar,15 bar", typed without spaces, went out as a question with a
+ * single option.
+ * Fails against the unmodified tree: 2 of 2.
+ */
+test('options typed without spaces are a list, whatever they begin with', async () => {
+    for (const [typed, options] of [
+        ['5 bar,10 bar,15 bar', ['5 bar', '10 bar', '15 bar']],
+        ['1,2,3', ['1', '2', '3']],
+        ['2,5 bar,3 bar', ['2,5 bar', '3 bar']],
+    ]) {
+        const { hub, decisions, docs } = wizard();
+        hub.addDecisionPoint();
+        decisions.lastElementChild.querySelector('.decision-question').value = 'What should the gauge read?';
+        decisions.lastElementChild.querySelector('.decision-options').value = typed;
+        decisions.lastElementChild.querySelector('.decision-location').value = '1';
+        await hub.publishStory();
+        const [story] = docs.values();
+        assert.deepEqual(story.decisionPoints[0].options.map(o => o.text.en), options, typed);
+    }
+});
+
+test('a question with a single option is named before the story is published', async () => {
+    const { hub, decisions, docs, alerts } = wizard();
+    hub.addDecisionPoint();
+    decisions.lastElementChild.querySelector('.decision-question').value = 'What should the gauge read?';
+    decisions.lastElementChild.querySelector('.decision-options').value = '10,20';
+    decisions.lastElementChild.querySelector('.decision-location').value = '1';
+    await hub.publishStory();
+    assert.equal(docs.size, 0);
+    assert.match(alerts[0], /^Question 1 is not finished/);
+});
+
+/**
  * The language changed while "Edit Existing" or the templates stood in front of
  * the form: a template opens the form as it was, and its button stayed in the
  * language before.

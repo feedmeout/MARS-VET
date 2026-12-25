@@ -17588,6 +17588,13 @@
         }
 
         // Collect all story data
+        // The entries of a comma-separated field. The comma of a decimal stays:
+        // "2,5 bar" is one entry, and "5 bar,10 bar" and "1,2,3" are lists.
+        function splitAtCommas(raw) {
+            return String(raw || '').replace(/\d+(?:,\d+)+/g, run => run.replace(/^(\d+),(\d+)$/, '$1\u0001$2'))
+                .split(',').map(part => part.replace(/\u0001/g, ',').trim());
+        }
+
         function collectStoryData(forDraft = false) {
             if (!storyDraftId) storyDraftId = 'custom-' + window.MARSVET_uuid();
             const story = {
@@ -17650,8 +17657,7 @@
             document.querySelectorAll('.decision-point').forEach(dp => {
                 story.collaboration.decisionPoints.push({
                     question: dp.querySelector('.decision-question')?.value || '',
-                    // Not at the comma of a decimal: "2,5 bar" is one option.
-                    options: (dp.querySelector('.decision-options')?.value || '').split(/,(?!\d)/).map(o => o.trim()),
+                    options: splitAtCommas(dp.querySelector('.decision-options')?.value),
                     location: parseInt(dp.querySelector('.decision-location')?.value || '1', 10)
                 });
             });
@@ -17964,7 +17970,7 @@
                 if (text) roleExclusiveInfo[role] = { en: text, el: '' };
             });
 
-            const splitHints = (raw) => String(raw || '').split(/,(?!\d)/).map(h => h.trim()).filter(Boolean);
+            const splitHints = (raw) => splitAtCommas(raw).filter(Boolean);
 
             // Questions, media and saved pictures use the card number, even
             // when the second card is the only one with a station.
@@ -18111,9 +18117,12 @@
                 goToStep(1);
                 return;
             }
-            // A question reaches the phones only with its options.
-            const unfinished = story.collaboration.decisionPoints
-                .findIndex(dp => !dp.question.trim() !== !dp.options.some(Boolean));
+            // A question reaches the phones only with its options, and one
+            // option alone is no choice.
+            const unfinished = story.collaboration.decisionPoints.findIndex(dp => {
+                const options = dp.options.filter(Boolean).length;
+                return dp.question.trim() ? options < 2 : options > 0;
+            });
             if (unfinished !== -1) {
                 mvAlert(hubT('hub.ee.dp.unfinished', 'Question {q} is not finished. Write the question and its options, or remove it.')
                     .replace('{q}', unfinished + 1));
