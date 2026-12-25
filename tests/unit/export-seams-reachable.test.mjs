@@ -327,6 +327,16 @@ test('every entry says which columns it touches and what is not corrected', () =
     }
 });
 
+// Fails without the condition that each of the three lacked: without it, the
+// rule also caught a class given its arm in the middle of a lesson, an arm that
+// arrived before the first station, and a Recorder who had just left.
+test('three rules to find affected rows leave the ordinary rows out', () => {
+    const rule = (id) => loadForReal().MARSVET_exportSeams().knownDiscontinuities.find((s) => s.id === id).detection;
+    assert.match(rule('ARM-ON-REOPEN'), /after an earlier one of the same session that carries an arm/);
+    assert.match(rule('ARM-CHANGE-REDRAWS'), /after a location_visit, to AR_SYMMETRIC or from it to AR_ASYMMETRIC/);
+    assert.match(rule('SEAT-TEAM-OFFLINE'), /more than 30 seconds after they began/);
+});
+
 test('demo consent placement has an approximate boundary without changing logged values', () => {
     const change = loadForReal().MARSVET_exportSeams().knownDiscontinuities.find(s => s.id === 'DEMO-CONSENT-INLINE');
     assert.ok(change);

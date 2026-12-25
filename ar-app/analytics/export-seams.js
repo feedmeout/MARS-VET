@@ -3458,7 +3458,8 @@
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
-        detection: 'station_content_delivered with condition not_assigned in a session whose record has an arm. In an ' +
+        detection: 'station_content_delivered with condition not_assigned after an earlier one of the same session that carries an ' +
+            'arm. (With no such earlier row, the class got its arm in the middle of the lesson.) In an ' +
             'AR_SYMMETRIC session such a row with content_type role-specific is a divided page the student was shown. ' +
             'For the end of such a session take its last event.',
         columns: {
@@ -3548,7 +3549,8 @@
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
         detection: 'A recorder_seat_handover in a team whose Recorder has events with a timestamp inside ' +
-            'the quiet_seconds before it: the Recorder was at work and out of touch.',
+            'the quiet_seconds before it, more than 30 seconds after they began: the Recorder was at work and out of touch. ' +
+            'Check-ins are 30 seconds apart, so events in the first 30 seconds are also there when the Recorder has just left.',
         columns: {
             raw: null,
             corrected: null,
@@ -3587,8 +3589,9 @@
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
-        detection: 'A condition_changed event with no station_content_delivered of the new arm before the next location_visit of the ' +
-            'session.',
+        detection: 'A condition_changed event after a location_visit, to AR_SYMMETRIC or from it to AR_ASYMMETRIC, with no ' +
+            'station_content_delivered of the new arm before the next location_visit of the session. A change before the first ' +
+            'station, or from no arm to AR_ASYMMETRIC, leaves the page as it is, before and after.',
         columns: {
             raw: null,
             corrected: null,
