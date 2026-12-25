@@ -4839,7 +4839,7 @@
                     nameEn: subjT('hub.subj.err.nameEn', 'English name is required.'),
                     nameEl: subjT('hub.subj.err.nameEl', 'Greek name is required — students see both languages.'),
                     shortCode: subjT('hub.subj.err.shortCode', 'Short code needs 2–6 letters/numbers.'),
-                    trackColor: subjT('hub.subj.err.trackColor', 'Pick a track color.')
+                    trackColor: subjT('hub.subj.err.trackColor', 'Pick a subject colour.')
                 };
                 if (errEl) {
                     errEl.textContent = errors.map(e => msgs[e]).filter(Boolean).join(' ');
@@ -9231,13 +9231,13 @@
                 ? studyNote(hubT('hub.mc.settings.infoHelpLocked', 'Set by the research condition above. Clear the research condition to change it here.'))
                 : hubT('hub.mc.settings.infoHelp', 'Role-divided: each role sees its own briefing and scene hotspots. Shared: every student sees the whole scenario.')
                     + (teamsArmed
-                        ? armedNote(hubT('hub.mc.settings.infoTeamsArmed', 'Some teams in the class already carry a research arm, and it decides what their students see.'))
+                        ? armedNote(hubT('hub.mc.settings.infoTeamsArmed', 'Some teams in the class already carry a research condition, and it decides what their students see.'))
                         : '');
             const delibHelp = delibLocked
                 ? studyNote(hubT('hub.mc.settings.delibHelpLocked', "Set by the research condition above: while it is assigned, students use the study's 30 seconds, because the discussion window is part of the study design. Clear the research condition to change it here."))
                 : hubT('hub.mc.settings.delibHelp', 'How long a team discusses before it can submit a group decision. It ends early once every teammate has suggested an answer.')
                     + (teamsArmed
-                        ? armedNote(hubT('hub.mc.settings.delibTeamsArmed', "Some teams in the class already carry a research arm, so their students keep the study's 30 seconds."))
+                        ? armedNote(hubT('hub.mc.settings.delibTeamsArmed', "Some teams in the class already carry a research condition, so their students keep the study's 30 seconds."))
                         : '');
             // Unlocked, the help lists each preset's weights, one per line.
             const weightsHelp = weightsLocked
@@ -9246,7 +9246,7 @@
                     + mcLeaderboardPresets().map(p => `<span style="display: block;">${p.detail}</span>`).join('')
                     + hubT('hub.mc.settings.weightsHelpBonus', 'Every option adds the same +15 for consensus. Students see the weights on their Performance Breakdown.')
                     + (teamsArmed
-                        ? armedNote(hubT('hub.mc.settings.weightsTeamsArmed', 'Some teams in the class already carry a research arm, so they are scored with the standard weights.'))
+                        ? armedNote(hubT('hub.mc.settings.weightsTeamsArmed', 'Some teams in the class already carry a research condition, so they are scored with the standard weights.'))
                         : '');
 
             // Compact condition picker (was five stacked radio rows). A class
@@ -9678,8 +9678,8 @@
                             'A session is LIVE on the class right now.');
                     }
                     const ok = await mvConfirm(_msg, {
-                        title: hubT('hub.mc.settings.condChangeTitle', 'Change the class’s research arm?'),
-                        okText: hubT('hub.mc.settings.condChangeOk', 'Change the arm'),
+                        title: hubT('hub.mc.settings.condChangeTitle', 'Change the class’s research condition?'),
+                        okText: hubT('hub.mc.settings.condChangeOk', 'Change the condition'),
                         cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
                     if (!ok) {
                         // Reset the select to the saved value so the UI does
@@ -10864,7 +10864,7 @@
                     return;
                 }
                 if (result.removed.length) {
-                    status.textContent = hubT('hub.pp.removed', 'Saved the entries for the remaining students. Students removed from the register were left out.');
+                    status.textContent = hubT('hub.pp.removed', 'Saved the entries for the remaining students. Students removed from the roster were left out.');
                     return;
                 }
                 const saved = hubT('hub.pp.saved', 'Saved.');
@@ -12813,7 +12813,7 @@
                 // No scenario matches — fall back to the legacy flow so the
                 // teacher can pick one manually instead of getting stuck.
                 mcV2SetLiveStatus(
-                    hubT('hub.mc.live.noScenario', 'No scenario is registered for the selected track/week. Opening the manual scenario picker…'),
+                    hubT('hub.mc.live.noScenario', 'No scenario is registered for the selected subject and week. Opening the manual scenario picker…'),
                     'error'
                 );
                 mcV2DeepLinkToSubtab('session');

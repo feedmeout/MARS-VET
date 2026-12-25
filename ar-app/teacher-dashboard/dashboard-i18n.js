@@ -193,7 +193,7 @@
         // ── The chosen team's figures ───────────────────────────────────
         'dash.analytics.title':     { en: 'Collaboration Analytics',              el: 'Πώς συνεργάζεται η ομάδα' },
         'dash.analytics.chart':     { en: 'Contributions by role',                el: 'Συνεισφορές ανά ρόλο' },
-        'dash.analytics.turns':     { en: 'Turn Balance',                         el: 'Ισότιμη συμμετοχή' },
+        'dash.analytics.turns':     { en: 'Turn Balance',                         el: 'Ισορροπία συμμετοχής' },
         'dash.analytics.integration': { en: 'Info Integration',                   el: 'Συνδυασμός πληροφοριών' },
         'dash.analytics.words':     { en: 'Words Submitted',                      el: 'Λέξεις που στάλθηκαν' },
         'dash.analytics.hints':     { en: 'Hints Used',                           el: 'Υποδείξεις' },

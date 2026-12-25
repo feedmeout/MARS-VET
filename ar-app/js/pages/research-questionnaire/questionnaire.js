@@ -945,7 +945,7 @@
         if (consentWithdrawn()) {
             status.className = 'status err';
             status.textContent = lang === 'el'
-                ? 'Αυτή η συσκευή έχει καταγεγραμμένη απόσυρση από την έρευνα. Μίλησε με τον καθηγητή σου.'
+                ? 'Αυτή η συσκευή έχει καταγεγραμμένη απόσυρση από την έρευνα. Μίλησε με τον εκπαιδευτικό σου.'
                 : 'A withdrawal from the study is recorded on the device. Please speak to your teacher.';
             return;
         }
@@ -955,7 +955,7 @@
             if (typeof showOwner === 'function') showOwner();
             status.className = 'status err';
             status.textContent = lang === 'el'
-                ? 'Δεν έχει συνδεθεί εκπαιδευτικός σε αυτή τη συσκευή. Συνδεθείτε πρώτα στη σελίδα εκπαιδευτικού (Teacher Hub) και πατήστε ξανά «Υποβολή απαντήσεων»· οι απαντήσεις παραμένουν στη φόρμα.'
+                ? 'Δεν έχει συνδεθεί εκπαιδευτικός σε αυτή τη συσκευή. Συνδεθείτε πρώτα στον χώρο εκπαιδευτικού (Teacher Hub) και πατήστε ξανά «Υποβολή απαντήσεων»· οι απαντήσεις παραμένουν στη φόρμα.'
                 : 'No teacher is signed in on this device. Sign in to the Teacher Hub first, then press Submit answers again; the answers stay in the form.';
             return;
         }

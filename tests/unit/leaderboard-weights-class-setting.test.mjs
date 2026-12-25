@@ -410,7 +410,7 @@ test('case 11: the teacher\'s board states the weights in force, and the CSV rec
         breakdown: {}, weights: preset ? { preset } : undefined, ...(fromPublished ? { fromPublished: true } : {}) });
     const COLLAB = 'Scoring: Collaboration first (word count 25 · turn balance 30 · info sharing 30 · consensus +15)';
     const STD = 'Scoring: Standard (word count 35 · turn balance 25 · info sharing 25 · consensus +15)';
-    const ARMED = " Teams with a research arm always score with Standard; Export CSV lists each team&#39;s weights.";
+    const ARMED = " Teams with a research condition always score with Standard; Export CSV lists each team&#39;s weights.";
     const was = (p, next) => ` Standings last published with ${p}; the next publish uses ${next}.`;
     const pub = (preset) => team(preset, true);
     assert.equal(line(UI._buildTeacherView([], [], false)), COLLAB);
@@ -692,7 +692,7 @@ test('case 14: the row offers three plainly named presets, lists their weights, 
     assert.equal(cls.leaderboardWeights, 'collaboration', 'rendering changes nothing stored');
     r = renderWeightsRow({ cls: { name: 'Open', week: 2 }, teams: [{ id: 'a', condition: 'AR_ASYMMETRIC' }] });
     assert.equal(r.disabled, false);
-    assert.match(r.help, /Some teams in the class already carry a research arm, so they are scored with the standard weights\.$/);
+    assert.match(r.help, /Some teams in the class already carry a research condition, so they are scored with the standard weights\.$/);
 
     // The help states the engine's weights: the documented defaults stay true.
     const LB = engine();

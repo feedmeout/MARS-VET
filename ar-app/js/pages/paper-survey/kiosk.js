@@ -144,7 +144,7 @@
             if (!showOwner()) {
                 statusEl.style.color = '#B3261E';
                 updateStatus(document.documentElement.lang === 'el'
-                    ? 'Δεν έχει συνδεθεί εκπαιδευτικός σε αυτή τη συσκευή. Συνδεθείτε πρώτα στη σελίδα εκπαιδευτικού (Teacher Hub).'
+                    ? 'Δεν έχει συνδεθεί εκπαιδευτικός σε αυτή τη συσκευή. Συνδεθείτε πρώτα στον χώρο εκπαιδευτικού (Teacher Hub).'
                     : 'No teacher is signed in on this device. Sign in to the Teacher Hub first.');
                 return;
             }

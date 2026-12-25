@@ -983,8 +983,8 @@ class MARSVETFramework {
                     role: null,
                     element: null,
                     message: el
-                        ? `Η απάντηση καταγράφηκε (${wordCount} λέξεις). Η ενσωμάτωση ρόλων δεν ήταν δυνατό να επικυρωθεί για αυτή την τοποθεσία.`
-                        : `Response recorded (${wordCount} words). Role-integration could not be validated for the current location.`
+                        ? `Η απάντηση καταγράφηκε (${wordCount} λέξεις). Δεν ήταν δυνατό να ελεγχθεί αν χρησιμοποιεί τις πληροφορίες κάθε ρόλου σε αυτόν τον σταθμό.`
+                        : `Response recorded (${wordCount} words). We could not check whether it uses what each role knew at the station.`
                 }],
                 missingElements: []
             };
@@ -1072,8 +1072,8 @@ class MARSVETFramework {
                     role: null,
                     element: null,
                     message: el
-                        ? `Η απάντηση καταγράφηκε (${wordCount} λέξεις). Η ενσωμάτωση ρόλων δεν ήταν δυνατό να επικυρωθεί για αυτή την τοποθεσία.`
-                        : `Response recorded (${wordCount} words). Role integration could not be validated for the current location.`
+                        ? `Η απάντηση καταγράφηκε (${wordCount} λέξεις). Δεν ήταν δυνατό να ελεγχθεί αν χρησιμοποιεί τις πληροφορίες κάθε ρόλου σε αυτόν τον σταθμό.`
+                        : `Response recorded (${wordCount} words). We could not check whether it uses what each role knew at the station.`
                 }],
                 missingElements: []
             };

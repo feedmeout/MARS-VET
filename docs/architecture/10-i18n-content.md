@@ -377,6 +377,7 @@ example texts that show what a student reads.
 | station (location) | σταθμός |
 | scenario | σενάριο |
 | teacher | εκπαιδευτικός |
+| Teacher Hub | χώρος εκπαιδευτικού |
 | session, lesson (the live class) | μάθημα («Έναρξη μαθήματος», tab «Μάθημα») |
 | a student's app session (analytics, research) | συνεδρία |
 | subject (HVAC, Tourism) | ειδικότητα |
@@ -393,6 +394,7 @@ example texts that show what a student reads.
 | Training (week 0) | Εκπαίδευση (as the student app) |
 | Needs attention | Χρειάζονται προσοχή |
 | leaderboard | πίνακας κατάταξης |
+| turn balance | ισορροπία συμμετοχής |
 | Print Materials | Υλικό εκτύπωσης |
 | research mode, research condition | λειτουργία έρευνας, ερευνητική συνθήκη |
 | sandbox class | δοκιμαστική τάξη |

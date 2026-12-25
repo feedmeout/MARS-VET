@@ -3101,7 +3101,7 @@ class MARSVETApp {
         const sub = el('waiting-room-sub');
         const team = el('waiting-room-team');
         if (title) title.textContent = ended
-            ? (lang === 'el' ? 'Η συνεδρία έληξε' : 'Session ended')
+            ? (lang === 'el' ? 'Το μάθημα έληξε' : 'Session ended')
             : (lang === 'el' ? 'Περιμένουμε τον/την εκπαιδευτικό σου…' : 'Waiting for your teacher…');
         if (sub) sub.textContent = ended
             ? ((lang === 'el' ? 'Ο χρόνος τελείωσε. Περίμενε οδηγίες από τον/την εκπαιδευτικό σου.' : "Time's up. Please wait for your teacher's instructions.")
@@ -3211,7 +3211,7 @@ class MARSVETApp {
         nextBtn.disabled = isLast || needsReport;
         // A teacher's own story has its report at the last station, so the
         // ones before it have nothing to write: their Writing Task button led
-        // only to "No writing task for the current location".
+        // only to "No writing task for the current station".
         const writeBtn = document.getElementById('writing-task-btn');
         if (writeBtn) writeBtn.style.display = loc.writingTask ? '' : 'none';
 
@@ -3227,7 +3227,7 @@ class MARSVETApp {
             const show = needsReport && !isLast;
             hint.textContent = show
                 ? window.i18nT('ar.nav.finishWritingFirst',
-                    'Finish the current location’s writing task to move on.')
+                    'Finish the current station’s writing task to move on.')
                 : '';
             hint.style.display = show ? 'block' : 'none';
         }
@@ -13988,7 +13988,7 @@ class MARSVETApp {
         const quiet = this._openingForCapture === true;
 
         if (!task) {
-            mvAlert(window.i18nT('app.noWritingTask', 'No writing task for the current location'));
+            mvAlert(window.i18nT('app.noWritingTask', 'No writing task for the current station'));
             return;
         }
 
@@ -17101,7 +17101,7 @@ class MARSVETApp {
                 const body = writes
                     ? (left === 1
                         ? window.i18nT('app.reportStillMissing',
-                            'One location still needs its report. You have been taken back to it — finish it and the scenario will complete.')
+                            'One station still needs its report. You have been taken back to it — finish it and the scenario will complete.')
                         : n(window.i18nT('app.reportsStillMissing',
                             '{n} stations still need their reports. You are back at the first one: write and send it, then the next.')))
                     : (left === 1
@@ -17466,7 +17466,7 @@ class MARSVETApp {
                 (loc, idx) => loc.writingTask && !this._resolveLocationResponse(scenarioResponses, idx, teamTruth))) {
             summaryHtml += `<p style="font-size: 0.85rem; color: #3E4A57; background:#EDF1F5; border-left:4px solid #11657D; border-radius:8px; padding:10px 12px; margin-bottom: 14px;">${
                 window.i18nT('comp.watcherEmptyNote',
-                    "Your Recorder writes and submits your team's response. Any location they had not submitted yet shows as not completed here — it is not a mark against you.")}</p>`;
+                    "Your Recorder writes and submits your team's response. Any station they had not submitted yet shows as not completed here — it is not a mark against you.")}</p>`;
         }
         if (teamTruth && teamTruth.degraded) {
             summaryHtml += `<p style="font-size: 0.85rem; color: #B3261E; margin-bottom: 12px;">${window.i18nT('comp.teamSyncFailed', "Some of your team's submitted work couldn't be loaded — check your connection.")}</p>`;
@@ -18983,7 +18983,7 @@ function populateARVocabulary(vocabulary) {
     vocabList.innerHTML = '';
 
     if (!vocabulary || vocabulary.length === 0) {
-        vocabList.innerHTML = `<p style="color: #3E4A57; padding: 10px;">${window.i18nT('app.noVocabForLocation', 'No vocabulary for the current location.')}</p>`;
+        vocabList.innerHTML = `<p style="color: #3E4A57; padding: 10px;">${window.i18nT('app.noVocabForLocation', 'No vocabulary for the current station.')}</p>`;
         return;
     }
 

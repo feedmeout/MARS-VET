@@ -434,7 +434,7 @@ const LeaderboardUI = {
         }
         if (armed) {
             out += ' ' + this._esc(this._t('leaderboard.scoring.mixed',
-                "Teams with a research arm always score with Standard; Export CSV lists each team's weights."));
+                "Teams with a research condition always score with Standard; Export CSV lists each team's weights."));
         }
         return out;
     },

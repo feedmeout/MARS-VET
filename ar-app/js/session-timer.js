@@ -732,18 +732,18 @@ const SessionTimer = {
         } else if (recoverable) {
             modal.innerHTML = `
                 <div class="session-locked-content">
-                    <h2 id="session-screen-heading">⏰ ${this._t('Session ended', 'Η συνεδρία έληξε')}</h2>
+                    <h2 id="session-screen-heading">⏰ ${this._t('Session ended', 'Το μάθημα έληξε')}</h2>
                     <p>${this._t('Your previous session has already ended.', 'Το προηγούμενο μάθημά σου έχει ήδη τελειώσει.')}</p>
                     <p>${this._t('Any saved work is kept.', 'Ό,τι έχει αποθηκευτεί διατηρείται.')}</p>
                     <button class="primary-btn" style="margin-top: 20px;" data-on-click="window.SessionTimer.startNewSession()">
-                        ${this._t('Start a new session', 'Έναρξη νέας συνεδρίας')}
+                        ${this._t('Start a new session', 'Έναρξη νέου μαθήματος')}
                     </button>
                 </div>
             `;
         } else {
             modal.innerHTML = `
                 <div class="session-locked-content">
-                    <h2 id="session-screen-heading">⏰ ${this._t('Session Complete', 'Η συνεδρία ολοκληρώθηκε')}</h2>
+                    <h2 id="session-screen-heading">⏰ ${this._t('Session Complete', 'Το μάθημα ολοκληρώθηκε')}</h2>
                     <p>${this._t('Your session has ended.', 'Το μάθημά σου τελείωσε.')}</p>
                     <p>${this._t('Choose “See my work” to check which reports were saved. If a report is missing, tell your teacher.', 'Πάτησε «Δες την εργασία μου» για να ελέγξεις ποιες αναφορές αποθηκεύτηκαν. Αν λείπει κάποια, ενημέρωσε τον εκπαιδευτικό σου.')}</p>
                     <p style="margin-top: 20px; font-weight: 500;">${this._t("Please wait for your teacher's instructions.", 'Περίμενε τις οδηγίες του/της εκπαιδευτικού σου.')}</p>

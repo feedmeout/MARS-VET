@@ -115,7 +115,7 @@ test('the clock test is what keeps the ordinary wait intact', () => {
 test('the ended branch it now reaches is fully built and bilingual', () => {
     // It was dead, so nothing had ever exercised it. Pin what it drives.
     const body = APP;
-    assert.match(body, /Η συνεδρία έληξε/);
+    assert.match(body, /Το μάθημα έληξε/);
     assert.match(body, /Ο χρόνος τελείωσε/);
     const at = code(APP).indexOf('_renderWaitingRoom(state) {');
     const fn = code(APP).slice(at, at + 3000);
