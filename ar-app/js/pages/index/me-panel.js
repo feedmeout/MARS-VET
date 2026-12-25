@@ -49,7 +49,7 @@
                     return window.mvConfirm(
                         t('Your latest work has not been sent yet. If you log out now, it is lost. Check your connection first.',
                             'Η τελευταία δουλειά σου δεν έχει σταλεί ακόμα. Αν αποσυνδεθείς τώρα, θα χαθεί. Έλεγξε πρώτα τη σύνδεσή σου.'),
-                        { title: t('Log out now?', 'Αποσύνδεση τώρα;'), okText: t('Log out anyway', 'Αποσύνδεση έτσι κι αλλιώς'),
+                        { title: t('Log out now?', 'Αποσύνδεση τώρα;'), okText: t('Log out anyway', 'Αποσύνδεση παρ’ όλα αυτά'),
                           cancelText: t('Cancel', 'Ακύρωση'), danger: true })
                         .then(function (yes) { return yes && 'unsent'; });
                 }).then(function (leave) {

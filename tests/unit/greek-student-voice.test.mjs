@@ -141,7 +141,7 @@ const KEEPS_PLURAL = new Set([
     // Team creation and session loading address the teacher. The teamwork
     // highlight addresses the whole team.
     'team.createdPartial', 'leaderboard.loading.runs', 'leaderboard.hl.teamwork',
-    'grading.sub-allmatch', 'grading.sub-unvalidated', 'leaderboard.empty.teacher', 'leaderboard.enc.up',
+    'leaderboard.empty.teacher', 'leaderboard.enc.up',
     'leaderboard.enc.down', 'leaderboard.enc.flat', 'leaderboard.rec.rotation', 'leaderboard.rec.sharing',
     'leaderboard.rec.consensus', 'leaderboard.rec.plateau', 'leaderboard.rec.monitor', 'leaderboard.hl.tipRoles',
     'leaderboard.hl.tipShare', 'leaderboard.hl.default',

@@ -615,13 +615,13 @@ class CollaborationUI {
                     ? t('grading.header-unvalidated', 'Report sent: not checked automatically', 'Η αναφορά στάλθηκε: δεν ελέγχθηκε αυτόματα')
                     : t('grading.header-low', 'Report check: few answers match', 'Έλεγχος αναφοράς: λίγες απαντήσεις ταιριάζουν');
         const tierSubline = roleMixDeduction
-            ? t('grading.sub-allmatch', "Every checked answer matches the scene evidence — the report just uses little of your teammates' information.", 'Κάθε ελεγμένη απάντηση ταιριάζει με τα στοιχεία της σκηνής — η αναφορά όμως αξιοποιεί λίγες από τις πληροφορίες των συμπαικτών σας.')
+            ? t('grading.sub-allmatch', "Every checked answer matches the scene evidence — the report just uses little of your teammates' information.", 'Κάθε ελεγμένη απάντηση ταιριάζει με τα στοιχεία της σκηνής — η αναφορά όμως αξιοποιεί λίγες από τις πληροφορίες των συμπαικτών σου.')
             : tier === 'strong'
             ? t('grading.sub-strong', "Most checked answers match the scene evidence, and the report uses the team's shared information.", 'Οι περισσότερες ελεγμένες απαντήσεις ταιριάζουν με τα στοιχεία της σκηνής και η αναφορά αξιοποιεί τις κοινές πληροφορίες της ομάδας.')
             : tier === 'mixed'
                 ? t('grading.sub-mixed', 'Some answers match the scene evidence; several others could not be confirmed.', 'Ορισμένες απαντήσεις ταιριάζουν με τα στοιχεία της σκηνής· αρκετές άλλες δεν επιβεβαιώθηκαν.')
                 : tier === 'unvalidated'
-                    ? t('grading.sub-unvalidated', 'The response could not be checked automatically. Your teacher will review it.', 'Αυτή η απάντηση δεν ήταν δυνατό να ελεγχθεί αυτόματα. Ο εκπαιδευτικός σας θα την αξιολογήσει.')
+                    ? t('grading.sub-unvalidated', 'The response could not be checked automatically. Your teacher will review it.', 'Αυτή η απάντηση δεν ήταν δυνατό να ελεγχθεί αυτόματα. Ο εκπαιδευτικός σου θα την αξιολογήσει.')
                     : t('grading.sub-low', 'Few answers could be confirmed against the scene evidence.', 'Λίγες απαντήσεις επιβεβαιώθηκαν από τα στοιχεία της σκηνής.');
 
         // A report graded against its answer key says how many checked

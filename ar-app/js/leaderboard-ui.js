@@ -951,7 +951,7 @@ const LeaderboardUI = {
             highlights.push(`<div class="lb-highlight tip">${this._t('leaderboard.hl.tipRoles', 'Tip: Try rotating roles next time for more balanced participation.')}</div>`);
         if (metrics.breakdown.infoSharing < 60)
             highlights.push(`<div class="lb-highlight tip">${this._t('leaderboard.hl.tipShare', 'Tip: Tell your teammates what you found!')}</div>`);
-        return highlights.join('') || `<div class="lb-highlight good">${this._t('leaderboard.hl.default', 'Good session! Keep practicing together.')}</div>`;
+        return highlights.join('') || `<div class="lb-highlight good">${this._t('leaderboard.hl.default', 'Good session! Keep practising together.')}</div>`;
     },
 
     closeModal(element) {

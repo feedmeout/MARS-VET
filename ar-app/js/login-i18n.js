@@ -290,7 +290,7 @@
         'grading.header-allmatch':    { en: 'Report check: all checked answers match',
                                         el: 'Έλεγχος αναφοράς: όλες οι ελεγμένες απαντήσεις ταιριάζουν' },
         'grading.sub-allmatch':       { en: "Every checked answer matches the scene evidence — the report just uses little of your teammates' information.",
-                                        el: 'Κάθε ελεγμένη απάντηση ταιριάζει με τα στοιχεία της σκηνής — η αναφορά όμως αξιοποιεί λίγες από τις πληροφορίες των συμπαικτών σας.' },
+                                        el: 'Κάθε ελεγμένη απάντηση ταιριάζει με τα στοιχεία της σκηνής — η αναφορά όμως αξιοποιεί λίγες από τις πληροφορίες των συμπαικτών σου.' },
         'grading.header-low':         { en: 'Report check: few answers match',
                                         el: 'Έλεγχος αναφοράς: λίγες απαντήσεις ταιριάζουν' },
         'grading.sub-low':            { en: 'Few answers could be confirmed against the scene evidence.',
@@ -298,7 +298,7 @@
         'grading.header-unvalidated': { en: 'Report sent: not checked automatically',
                                         el: 'Η αναφορά στάλθηκε: δεν ελέγχθηκε αυτόματα' },
         'grading.sub-unvalidated':    { en: 'The response could not be checked automatically. Your teacher will review it.',
-                                        el: 'Αυτή η απάντηση δεν ήταν δυνατό να ελεγχθεί αυτόματα. Ο εκπαιδευτικός σας θα την αξιολογήσει.' },
+                                        el: 'Αυτή η απάντηση δεν ήταν δυνατό να ελεγχθεί αυτόματα. Ο εκπαιδευτικός σου θα την αξιολογήσει.' },
         // A report graded against its answer key: the count in so many words,
         // the blanks with no fixed answer that go to the teacher, and each
         // checked blank, matching, not matching or empty; beside a wrong or
@@ -828,14 +828,14 @@
         'leaderboard.summary.yes':      { en: 'Yes', el: 'Ναι' },
         'leaderboard.summary.no':       { en: 'No', el: 'Όχι' },
         'leaderboard.summary.newAchievements':{ en: 'New Achievements!', el: 'Νέα επιτεύγματα!' },
-        'leaderboard.summary.highlights':{ en: 'Team Highlights', el: 'Σημεία ομάδας' },
+        'leaderboard.summary.highlights':{ en: 'Team Highlights', el: 'Τι ξεχώρισε στην ομάδα' },
         'leaderboard.summary.continue': { en: 'Continue', el: 'Συνέχεια' },
         'leaderboard.hl.teamwork':      { en: 'Great teamwork! You shared the work well.', el: 'Μπράβο! Μοιραστήκατε καλά τη δουλειά.' },
         'leaderboard.hl.sharing':       { en: 'Great information sharing between team members!', el: 'Εξαιρετικό μοίρασμα πληροφοριών μεταξύ των μελών!' },
         'leaderboard.hl.decision':      { en: 'Strong decision-making as a team!', el: 'Δυνατή λήψη αποφάσεων ως ομάδα!' },
         'leaderboard.hl.tipRoles':      { en: 'Tip: Try rotating roles next time for more balanced participation.', el: 'Συμβουλή: Δοκιμάστε να εναλλάσσετε ρόλους την επόμενη φορά για πιο ισορροπημένη συμμετοχή.' },
         'leaderboard.hl.tipShare':      { en: 'Tip: Tell your teammates what you found!', el: 'Συμβουλή: Πείτε στην ομάδα τι βρήκατε!' },
-        'leaderboard.hl.default':       { en: 'Good session! Keep practicing together.', el: 'Καλή συνεδρία! Συνεχίστε να εξασκείστε μαζί.' },
+        'leaderboard.hl.default':       { en: 'Good session! Keep practising together.', el: 'Καλή συνεδρία! Συνεχίστε να εξασκείστε μαζί.' },
         // AR experience screen (index.html) — panel headers, nav, week label,
         // camera controls. The labels were static English until now; wiring them via
         // data-i18n / i18nT makes the in-scenario UI follow the language switch.
@@ -957,7 +957,7 @@
         'progress.impact.good':       { en: '"Good work! The situation was handled well and trust was maintained."',
                                         el: '«Μπράβο! Η κατάσταση αντιμετωπίστηκε σωστά και διατηρήθηκε η εμπιστοσύνη.»' },
         'progress.impact.adequate':   { en: '"Task completed. Some areas noted for follow-up."',
-                                        el: '«Η εργασία ολοκληρώθηκε. Σημειώθηκαν σημεία για επόμενο βήμα.»' },
+                                        el: '«Η εργασία ολοκληρώθηκε. Κάποια σημεία θέλουν ακόμη δουλειά.»' },
         'progress.impact.needs_work': { en: '"Your mentor provided guidance: Every challenge is a learning opportunity."',
                                         el: '«Ο μέντοράς σου σου έδωσε καθοδήγηση: κάθε πρόκληση είναι ευκαιρία μάθησης.»' },
         // Team-code verify flow (app.js verifyTeamCode). Errors render
@@ -1178,7 +1178,7 @@
         'phaseTimer.warning':         { en: 'About {n} seconds left in {phase}. Next: {next}. Move on when your team is ready.',
                                           el: 'Απομένουν περίπου {n} δευτερόλεπτα για τη φάση «{phase}». Ακολουθεί: «{next}». Προχώρα όταν είναι έτοιμη η ομάδα σου.' },
         'phaseTimer.enter':           { en: 'Now: {phase}, about {n} min. The timing is a guide, not a lock.',
-                                          el: 'Τώρα: «{phase}», περίπου {n} λεπ. Ο χρόνος είναι οδηγός, όχι κλείδωμα.' },
+                                          el: 'Τώρα: «{phase}», περίπου {n} λεπ. Ο χρόνος είναι ενδεικτικός, τίποτα δεν κλειδώνει.' },
         'phaseTimer.dismiss':         { en: 'Dismiss the timing notice',                                  el: 'Απόκρυψη της ειδοποίησης χρόνου' },
         // Teacher-lock modal (submissions blocked after the session ends).
         'sessionLock.title':          { en: 'Submissions unavailable',                                              el: 'Δεν γίνονται δεκτές υποβολές' },

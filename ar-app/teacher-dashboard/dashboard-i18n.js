@@ -45,7 +45,7 @@
         'dash.status.locked':       { en: 'Locked',                               el: 'Κλειδωμένο' },
         'dash.status.timeUp':       { en: 'Time is up',                           el: 'Ο χρόνος τελείωσε' },
         'dash.status.unknown':      { en: 'Session unknown — reload',             el: 'Άγνωστη κατάσταση — ανανεώστε τη σελίδα' },
-        'dash.status.unknownTitle': { en: 'Could not reach Firestore to check for a live class session. Any session started elsewhere will not show here until the check succeeds.',
+        'dash.status.unknownTitle': { en: 'Could not reach the database to check for a live class session. Any session started elsewhere will not show here until the check succeeds.',
                                       el: 'Δεν ήταν δυνατό να ελεγχθεί αν υπάρχει μάθημα σε εξέλιξη (καμία σύνδεση με τη βάση δεδομένων). Ένα μάθημα που ξεκίνησε αλλού δεν θα φαίνεται εδώ μέχρι να πετύχει ο έλεγχος.' },
         'dash.time.label':          { en: 'Session Time',                         el: 'Διάρκεια' },
         'dash.btn.start':           { en: 'Start session',                        el: 'Έναρξη μαθήματος' },

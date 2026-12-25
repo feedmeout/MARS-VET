@@ -4292,7 +4292,7 @@ const Dashboard = {
             codeDisplay.title = '';
             statusBadge.textContent = T('dash.status.unknown', 'Session unknown — reload');
             statusBadge.className = 'session-status locked';
-            statusBadge.title = T('dash.status.unknownTitle', 'Could not reach Firestore to check for a live class session. ' +
+            statusBadge.title = T('dash.status.unknownTitle', 'Could not reach the database to check for a live class session. ' +
                 'Any session started elsewhere will not show here until the check succeeds.');
             startBtn.style.display = 'none';
             lockBtn.style.display = 'none';
