@@ -1429,6 +1429,7 @@
         'hub.students.remove':         { en: 'Remove', el: 'Αφαίρεση' },
         'hub.students.unlinkConfirm': { en: 'Remove the student from your list? They can still sign in and work with their other teachers.', el: 'Να αφαιρεθεί ο μαθητής από τη λίστα σας; Θα μπορεί ακόμη να συνδεθεί και να εργαστεί με τους άλλους εκπαιδευτικούς του.' },
         'hub.students.removeConfirm':  { en: 'Remove the student? Removal blocks the account from signing in, deletes their record, and unassigns them from any team. You can restore the account from the "Removed" tab.', el: 'Αφαίρεση του μαθητή; Ο λογαριασμός δεν θα μπορεί να συνδεθεί, η εγγραφή του διαγράφεται και βγαίνει από κάθε ομάδα. Μπορείτε να τον επαναφέρετε από την καρτέλα «Αφαιρεμένοι».' },
+        'hub.students.removing':       { en: 'Still removing the student. Keep the page open until they leave the list.', el: 'Η αφαίρεση δεν έχει ολοκληρωθεί ακόμη. Αφήστε τη σελίδα ανοιχτή μέχρι να φύγει ο μαθητής από τη λίστα.' },
         'hub.students.removeFail':     { en: 'Could not remove the student record: ', el: 'Δεν ήταν δυνατή η αφαίρεση της εγγραφής: ' },
         'hub.students.removed.hint':   { en: 'Removed accounts are blocked from signing in. Restore an account to let the student back in.', el: 'Οι λογαριασμοί που αφαιρέθηκαν δεν μπορούν να συνδεθούν. Πατήστε «Επαναφορά» για να μπορεί ο μαθητής να συνδεθεί ξανά.' },
         'hub.students.badge.removed':  { en: 'Sign-in blocked', el: 'Χωρίς πρόσβαση' },

@@ -890,7 +890,7 @@
                 let unlinked = false;
                 try {
                     const ref = db.collection('students').doc(docId);
-                    unlinked = await hubWithTimeout(db.runTransaction(async batch => {
+                    const write = db.runTransaction(async batch => {
                         const student = (await batch.get(ref)).data() || {};
                         if (shared(student) || shared(rec)) {
                             if (uid && (student.teacherUids || []).includes(uid)) {
@@ -907,7 +907,15 @@
                         }, { merge: true });
                         batch.delete(ref);
                         return false;
-                    }), HUB_SAVE_TIMEOUT_MS);
+                    });
+                    // On a slow line the removal can still land after the wait:
+                    // it said "could not remove", and the student left the list
+                    // with their team seat still taken. Go on with it instead.
+                    unlinked = await hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS).catch(err => {
+                        if (err.message !== 'timeout') throw err;
+                        mvToast(hubT('hub.students.removing', 'Still removing the student. Keep the page open until they leave the list.'));
+                        return write;
+                    });
                     // No manual list surgery here: the live listeners repaint
                     // both sub-tabs from the post-commit snapshots.
                 } catch (err) {
