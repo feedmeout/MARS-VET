@@ -4187,7 +4187,11 @@ class ResearchAnalyticsExport {
 
     downloadFile(content, filename) {
         const mimeType = filename.endsWith('.json') ? 'application/json' : 'text/csv';
-        const blob = new Blob([content], { type: mimeType });
+        // The stations table holds the reports as the students wrote them, and
+        // Excel shows Greek as mojibake without the mark every other CSV of
+        // the page starts with (DataExport.downloadFile). JSON stays without.
+        const body = (mimeType === 'text/csv' && !String(content).startsWith('\uFEFF')) ? '\uFEFF' + content : content;
+        const blob = new Blob([body], { type: mimeType });
         const url = URL.createObjectURL(blob);
 
         const link = document.createElement('a');
