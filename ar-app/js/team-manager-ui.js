@@ -619,6 +619,10 @@ const TeamManagerUI = {
     // (MCStudentRoster.assign → TeamManager.addToRoster).
 
     async removeRoster(code, email) {
+        // The next student moves up under the finger: the second tap of a
+        // double tap on × took them off too.
+        if (Date.now() - (this._rosterTapAt || 0) < 500) return;
+        this._rosterTapAt = Date.now();
         const res = TeamManager.removeFromRoster(code, email);
         this._rerenderLast();
         if (!res || !res.success) return;

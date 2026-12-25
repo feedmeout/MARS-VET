@@ -1580,6 +1580,10 @@
         }
 
         if (target.hasAttribute('data-attn-dismiss')) {
+            // The next card moves up under the finger: the second tap of a
+            // double tap on × hid it too, for good and unread.
+            if (Date.now() - (state.dismissTapAt || 0) < 500) return;
+            state.dismissTapAt = Date.now();
             var id = target.getAttribute('data-attn-dismiss');
             api.dismiss(id);
             return;
