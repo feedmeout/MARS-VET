@@ -273,6 +273,36 @@ test('the stylesheet: 44 px blanks, a row each on a phone, 44 px checkbox lines,
     assert.doesNotMatch(APP, /_trackWritingBar|mv-writing-up/);
 });
 
+// The box of "[ ] Other: ___" (walk-in cooler, IMMEDIATE ACTIONS) stood alone on a phone, a row
+// above its words: they are the blank's label, and both labels took a full row.
+test('on a phone the box of "[ ] Other: ___" stands on the row of its words', () => {
+    const start = CSS.indexOf('/* One field per row');
+    const phone = CSS.slice(start, CSS.indexOf('\n}\n', start));
+    const rule = (sel) => {
+        const at = phone.indexOf('#writing-screen .writing-area ' + sel + ' {');
+        assert.notEqual(at, -1, sel + ' has a phone rule');
+        return { at, body: phone.slice(at, phone.indexOf('}', at)) };
+    };
+    const box = rule('label.tpl-check:has(+ label.tpl-field)');
+    assert.match(box.body, /display: inline-flex;\s*width: auto;/);
+    assert.match(rule('label.tpl-check + label.tpl-field').body, /display: inline;/);
+    // Every other box keeps its full row, and the blank its full width.
+    assert.match(rule('label.tpl-check').body, /display: flex;\s*width: 100%;/);
+    assert.match(phone, /\.tpl-field input\.template-field \{\s*display: block;\s*width: 100%;/);
+
+    // The rule reaches the authored forms' boxes that have no words of their own, and only those.
+    const render = renderer();
+    let alone = 0;
+    for (const t of TEMPLATES) {
+        const html = render(t.high.template);
+        const bare = (html.match(/<label class="tpl-check"><input[^>]*><\/label>/g) || []).length;
+        const joined = (html.match(/<label class="tpl-check"><input[^>]*><\/label><label class="tpl-field"><span class="tpl-words">/g) || []).length;
+        assert.equal(bare, joined, t.id + ': no box without words');
+        alone += joined;
+    }
+    assert.ok(alone > 0, 'the walk-in cooler form has one');
+});
+
 test('the page: the form first, then the Submit bar with its count, then "Help me write"', () => {
     const scr = INDEX.slice(INDEX.indexOf('<div id="writing-screen"'), INDEX.indexOf('<!-- Completion Screen -->'));
     const at = (s) => { const i = scr.indexOf(s); assert.notEqual(i, -1, s); return i; };
