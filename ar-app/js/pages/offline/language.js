@@ -10,7 +10,15 @@
         // browser, and a fallback page that throws is no fallback at all.
         (function () {
             var lang = 'en';
-            try { if (localStorage.getItem('marsvet_language') === 'el') lang = 'el'; } catch (e) {}
+            try {
+                // A demo tab keeps its language under the demo's own prefix,
+                // chosen as js/demo-storage.js chooses it.
+                var demo = sessionStorage.getItem('marsvet-demo-mode') !== '1' ? null
+                    : sessionStorage.getItem('marsvet-demo-walkthrough') ? 'demo-walk:'
+                    : sessionStorage.getItem('marsvet-camera-demo') === '1' ? 'demo-cam:' : 'demo-open:';
+                var kept = demo ? localStorage.getItem(demo + 'marsvet_language') : localStorage.getItem('marsvet_language');
+                if (kept === 'el') lang = 'el';
+            } catch (e) {}
             if (lang !== 'en') return;   // the markup already ships Greek
             document.documentElement.lang = 'en';
             var EN = {

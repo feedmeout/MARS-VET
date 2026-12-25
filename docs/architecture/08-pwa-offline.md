@@ -378,8 +378,8 @@ Language handling is inverted relative to the rest of the app and deliberately
 so: the markup ships **Greek**, and the page's script (`/js/pages/offline/language.js`) swaps to English unless
 `localStorage.getItem('marsvet_language') === 'el'`. That mirrors `app.js` /
 `scene-viewer.html`, which read `… || 'en'`, so the fallback never speaks a
-different language from the page the student was trying to reach. The storage
-read is wrapped in `try`/`catch` — "a fallback page that throws is no fallback at
+different language from the page the student was trying to reach. In a demo tab
+it reads the demo's own copy of the key (`js/demo-storage.js`). The storage read is wrapped in `try`/`catch` — "a fallback page that throws is no fallback at
 all".
 
 ---
