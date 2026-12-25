@@ -38,7 +38,10 @@
  *   7. a student who joined the team before the S### was reserved (consent
  *      given later in the lesson) counts as joined. The team keeps the
  *      provisional id, so the row read never_joined_class TRUE. Fails
- *      without the read of the reservations.
+ *      without the read of the reservations;
+ *   8. a student with lessons in two arms is a mismatch: the row carries the
+ *      newest arm, which matched the changed pin, and averages both. Fails
+ *      when only the newest arm is compared; case 9 passes either way.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -326,4 +329,38 @@ test('case 7: a member the team still holds under a provisional id has joined th
     const blind = await checks(exporter(ADMIN, { data: early(), idsFail: true }));
     assert.equal(blind.S040[1], null);
     assert.equal(blind.S001[1], null);
+});
+
+// ─── 8-9. Lessons in two arms ──────────────────────────────────────────────
+
+test('case 8: lessons in two arms are a mismatch, whatever the pin, and no row is dropped', async () => {
+    const data = DATA();
+    const before = (id, teacherUid, over) => session(id, teacherUid, { sessionId: 'sess_before_' + id,
+        startTime: '2026-09-28T09:00:00.000Z', weekNumber: 0, ...over });
+    data.sessions.push(
+        before('S001', 'teacherA', { condition: 'AR_SYMMETRIC' }),                     // the class moved; the pin is the new arm
+        before('S003', 'teacherA', { classId: 'C03', condition: 'PAPER_SYMMETRIC' }),  // a class with no pin
+    );
+    const one = JSON.parse(await exporter(ADMIN).exportAnalysisMain({ format: 'json' }));
+    for (const who of [ADMIN, TEACHER_A]) {
+        const got = await checks(exporter(who, { data }));
+        assert.equal(got.S001[0], 'mismatch');
+        assert.equal(got.S003[0], 'mismatch');
+        assert.equal(got.S005[0], 'match', 'a classmate with lessons in the new arm alone');
+        assert.equal(got.S002[0], 'mismatch', 'as before');
+    }
+    const both = JSON.parse(await exporter(ADMIN, { data }).exportAnalysisMain({ format: 'json' }));
+    assert.deepEqual(both.map((r) => r.student_id).sort(), one.map((r) => r.student_id).sort(), 'no row dropped');
+    assert.equal(both.find((r) => r.student_id === 'S001').condition, 'AR_ASYM', 'the newest arm, as before');
+});
+
+test('case 9: a session with no arm, or outside a lesson, is no second arm', async () => {
+    const data = DATA();
+    data.sessions.push(
+        session('S001', 'teacherA', { sessionId: 'sess_none', condition: 'not_assigned', startTime: '2026-09-28T09:00:00.000Z' }),
+        session('S001', null, { sessionId: 'sess_training', condition: 'AR_SYMMETRIC', scenarioId: 'week0-ministry-01', weekNumber: 0 }),
+    );
+    const rows = JSON.parse(await exporter(ADMIN, { data }).exportAnalysisMain({ format: 'json' }));
+    const own = rows.filter((r) => r.student_id === 'S001');
+    assert.deepEqual(own.map((r) => r.arm_check), ['match']);
 });

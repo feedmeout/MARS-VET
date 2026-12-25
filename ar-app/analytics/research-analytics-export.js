@@ -1907,6 +1907,9 @@ class ResearchAnalyticsExport {
      * (a session's class id or class name, a questionnaire's class) on the
      * owning teacher's class list, newest session first, else the class of
      * the one team or paper log that lists the student.
+     * A student whose lessons were played in more than one of the four arms
+     * is a 'mismatch', pinned class or not: the row carries the newest arm
+     * and averages the lessons of both. Seam ARM-CHECK-TWO-ARMS.
      *
      * neverJoined: false when a class record lists the student, true when
      * none does, null when that cannot be told: the teams could not all be
@@ -1940,8 +1943,11 @@ class ResearchAnalyticsExport {
             if (listed.size === 1) found = listed.values().next().value;
         }
         const pinned = found ? found.t.arms.get(found.name) : null;
-        const known = this.deriveFactors(condition).medium !== 'UNKNOWN';
-        const arm = (pinned && known) ? (pinned === condition ? 'match' : 'mismatch') : 'unknown';
+        const isArm = (c) => this.deriveFactors(c).medium !== 'UNKNOWN';
+        const played = new Set(sessions.filter((s) => s && !s.outsideLesson)
+            .map((s) => this.mapCondition(s.condition)).filter(isArm));
+        const arm = played.size > 1 ? 'mismatch'
+            : (pinned && isArm(condition)) ? (pinned === condition ? 'match' : 'mismatch') : 'unknown';
 
         let neverJoined = null;
         if (records.members) {
@@ -4136,7 +4142,7 @@ class ResearchAnalyticsExport {
             duplicate_waves_pre: 'Responses filed at T1 (1 = clean; >1 collapsed to earliest)',
             duplicate_waves_post: 'Responses filed at T2 (1 = clean; >1 collapsed to earliest)',
             duplicate_waves_delayed: 'Responses filed at T3 (1 = clean; >1 collapsed to earliest)',
-            arm_check: 'Condition against the arm the teacher pinned on the class: match, mismatch or unknown',
+            arm_check: 'Condition against the arm the teacher pinned on the class: match, mismatch or unknown (mismatch also for lessons in more than one arm)',
             never_joined_class: 'Flag: no team or paper progress log lists the student (empty = could not be checked)',
         };
         const LONGITUDINAL = {

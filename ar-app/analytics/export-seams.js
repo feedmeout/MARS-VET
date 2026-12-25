@@ -3662,6 +3662,26 @@
         notFolded: 'The session keeps its own rows in the session, station and longitudinal tables, and only an admin can read it. ' +
             'Re-export earlier periods for comparisons.'
     }, {
+        id: 'ARM-CHECK-TWO-ARMS',
+        metric: 'arm_check in analysis_main',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A student whose lessons were played in more than one of the four arms, as when the teacher changes the arm of the ' +
+            'class between two lessons, reads mismatch. Before, only the newest arm was compared with the arm pinned on the ' +
+            'class, so such a row read match (or unknown in a class with no pin), though its averages take in the lessons of ' +
+            'both arms. Sessions outside a lesson and sessions with no arm do not count.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including earlier weeks.',
+        detection: 'In analysis_longitudinal, a student_id of one teacher with two different arms in condition. In an earlier ' +
+            'analysis_main the row of that student can read match.',
+        columns: {
+            raw: 'analysis_longitudinal.condition',
+            corrected: 'analysis_main.arm_check',
+            flag: null
+        },
+        notFolded: 'The row stays, with the newest arm in condition and averages over all the lessons. For such a student use ' +
+            'analysis_longitudinal, which has a row per session with its own condition.'
+    }, {
         id: 'EARLY-SEAT-JOINED',
         metric: 'never_joined_class in analysis_main',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],

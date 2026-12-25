@@ -951,7 +951,8 @@ The transactional 30 s team-undo window.
   via `teams/{id}.condition`. The research export's classes table reads the
   `assignments` map for each class's `condition` (every teacher's doc for an admin,
   the teacher's own otherwise) and nothing else, and `analysis_main`'s `arm_check`
-  compares each student's `condition` with the same pin; `assignedBy` and `updatedBy`
+  compares each student's `condition` with the same pin (a student with lessons in more
+  than one arm reads `mismatch` whatever the pin); `assignedBy` and `updatedBy`
   never reach a column.
 - **Rules**: `read` and `write` both owner-teacher or admin. Teacher-only read is
   deliberate: the pins are the allocation schedule and carry the teacher's email.
