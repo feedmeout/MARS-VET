@@ -607,8 +607,9 @@ AROverlay.maybeActivate({
    observations show as done without re-firing marks, and — in `deferMark` mode
    — subscribes to `ARHotspots` so a ring greens on the logged **verdict**, not
    on the tap.
-10. `fit()`, a `ResizeObserver` on the wrapper, a window `resize` listener, then
-    `logEvent('ar_overlay_activated', {scenario, location, role, faults, hasRoot,
+10. `fit()`, a `ResizeObserver` on the wrapper, a window `resize` listener, a
+    `loadingdone` listener on `document.fonts` (the web font often arrives after
+    the first layout), then `logEvent('ar_overlay_activated', {scenario, location, role, faults, hasRoot,
     direction, reduced})`.
 
 `deactivate()` removes the root, the body-parented callout, the wrapper class

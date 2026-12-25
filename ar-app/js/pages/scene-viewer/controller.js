@@ -1235,7 +1235,9 @@
                     // A camera notice, the collaboration nudge or the 3D
                     // view's hint coming or going in the flow under the slot.
                     if (typeof MutationObserver === 'function') new MutationObserver(refit).observe(els.band, { childList: true });
-                    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+                    // Not document.fonts.ready: the font stylesheet arrives after
+                    // this, so that promise is settled before any font is asked for.
+                    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
                 } catch (e) { /* the panel scrolls as before */ }
                 // Re-render the report gate (and a focused card) on every
                 // ARHotspots change — a logged verdict marks the clue, which

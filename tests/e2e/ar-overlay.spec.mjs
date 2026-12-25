@@ -1218,6 +1218,33 @@ for (const [width, height] of [[390, 844], [360, 740], [1280, 800]]) {
     });
 }
 
+// The web font comes with a stylesheet that never holds up the page, so on a
+// first visit it arrives when the scene is already laid out, and its wider
+// letters pushed "NO REFILL · 85 MIN" over the edge of the picture. Fails
+// without the 'loadingdone' listener in activate(), passes with it.
+test('a web font that arrives late lays the labels out again', async ({ page }) => {
+    let send;
+    const late = new Promise((ok) => { send = ok; });
+    await page.route(/fonts\.googleapis\.com/, async (route) => {
+        await late;
+        await route.fulfill({ contentType: 'text/css', body: '@font-face{font-family:"JetBrains Mono";font-weight:100 900;size-adjust:140%;' +
+            'src:local("Liberation Mono"),local("DejaVu Sans Mono"),local("Courier New"),local("Menlo")}' });
+    });
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/scene-viewer.html?scenario=tourism-x1&location=0&role=recorder&condition=AR_SYMMETRIC&lang=en', { waitUntil: 'domcontentloaded' });
+    await waitActive(page);
+    const label = () => page.evaluate(() => {
+        const S = window.AROverlay._state, root = S.root.getBoundingClientRect();
+        const b = [...S.root.querySelectorAll('.arov-tag')].find((t) => /85 MIN/.test(t.textContent)).getBoundingClientRect();
+        return { width: Math.round(b.width), inside: b.left >= root.left && b.right <= root.right };
+    });
+    const before = await label();
+    expect(before.inside).toBe(true);
+    send();
+    await expect.poll(async () => (await label()).width).toBeGreaterThan(before.width + 20);
+    await expect.poll(async () => (await label()).inside).toBe(true);
+});
+
 test('the header keeps its height when the last finding is logged (Greek, 390 px)', async ({ page }) => {
     // "Σταθμός 2/2 · ✓ Ευρήματα 5/5" was 2 px too long for the phone, so the
     // tick sent the count to a second line and the scene moved down under the

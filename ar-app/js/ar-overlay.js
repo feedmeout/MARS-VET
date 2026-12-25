@@ -1361,6 +1361,9 @@
         fit();
         try { S._ro = new ResizeObserver(fit); S._ro.observe(ctx.wrapperEl); } catch (e) { }
         global.addEventListener('resize', fit);
+        // The labels' web font can arrive after this layout and change their
+        // width, so the frame is laid out again then.
+        if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fit);
         // view: which view the station opened in. 'camera' is the camera AR
         // mode (its fallback to the screen view logs ar_camera_fallback and a
         // second activation with 'screen'); rows without it predate the field
@@ -2275,6 +2278,7 @@
         if (S.lively) { S.lively.destroy(); S.lively = null; }
         try { if (S._ro) S._ro.disconnect(); } catch (e) { } S._ro = null;
         global.removeEventListener('resize', fit);
+        if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', fit);
         if (S.root && S.root.parentNode) S.root.parentNode.removeChild(S.root);
         // The callout is parented to <body> (not root), so remove it explicitly.
         if (S.dom && S.dom.callout && S.dom.callout.parentNode) S.dom.callout.parentNode.removeChild(S.dom.callout);
