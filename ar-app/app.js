@@ -4298,8 +4298,9 @@ class MARSVETApp {
         const mine = Object.keys(claims).find((r) => claims[r] === this.studentId);
         if (!mine) return;
         this.currentRole = mine;
-        // The restored claim came from the CURRENT week's claims doc, so it is fresh.
-        this._roleClaimWeek = this.getCurrentWeek();
+        // The restored claim is of the record's week: in a lesson that still
+        // runs when the class has moved on, not the class's.
+        this._roleClaimWeek = this._roleCoordWeek ?? this.getCurrentWeek();
         const sel = document.getElementById('role-select');
         if (sel) sel.value = mine;
         this.updateStartButton();

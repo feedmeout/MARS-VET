@@ -114,7 +114,8 @@ test('a same-week claim resumed from the snapshot is treated as fresh', () => {
     const at = body.indexOf('_restoreOwnRoleClaim() {');
     assert.ok(at > 0);
     const fn = body.slice(at, at + 500);
-    assert.match(fn, /this\._roleClaimWeek = this\.getCurrentWeek\(\);/);
+    // The week of the record it came from; the class's where the record names none.
+    assert.match(fn, /this\._roleClaimWeek = this\._roleCoordWeek \?\? this\.getCurrentWeek\(\);/);
 });
 
 test('the cycle-reset that made this reachable is still there', () => {

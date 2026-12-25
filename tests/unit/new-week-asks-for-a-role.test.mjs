@@ -176,3 +176,24 @@ test('a role the student picked while the class was out of reach stays, and is c
     assert.equal(p.app._pendingRoleClaim, 'recorder', 'the pick still waits for its claim');
     assert.equal(p.app._deferredRoleRekey, true);
 });
+
+test('a role put back from the running lesson\'s record is a role of that week, not of the next', async () => {
+    const before = phone({ week: 1 });
+    before.lesson('s1');
+    // The class is on Week 2 already, and the page comes back with no role: the
+    // picker had emptied it (a team down to two), and the record still holds it.
+    const p = phone({ week: 2, store: before.store });
+    Object.assign(p.app, { currentRole: '', _roleClaimWeek: null, _syncMemberRole() {} });
+    p.lesson('s1');
+    await p.app._initRoleCoordination();
+    assert.equal(p.app._roleCoordRef.id, 'T001_w1');
+    p.app._roleClaims = { recorder: 'S001' };
+    loadMethod(APP, '_restoreOwnRoleClaim', { document: { getElementById: () => null } }).call(p.app);
+    assert.equal(p.app.currentRole, 'recorder');
+    p.store.delete('marsvet-live-cache');  // the bell
+    p.app._inLiveScenario = false;
+    p.calls.length = 0;
+    p.lesson('s2');
+    assert.deepEqual(p.calls, ['asked']);
+    assert.equal(p.app.currentRole, '');
+});
