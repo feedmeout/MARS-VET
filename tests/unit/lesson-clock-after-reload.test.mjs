@@ -17,7 +17,7 @@ import { appSource, loadMethod, repoSource } from './source.mjs';
 
 const noop = () => {};
 
-test('the class clock that starts before DOMContentLoaded is shown on the station page', () => {
+test('the class clock that starts before DOMContentLoaded is shown on the station page', async () => {
     const els = new Map();
     const element = (id) => ({ id, style: { display: 'none' }, classList: { add: noop, remove: noop, toggle: noop }, parentElement: null,
         setAttribute: noop, querySelector: () => null, appendChild(c) { c.parentElement = this; } });
@@ -34,10 +34,22 @@ test('the class clock that starts before DOMContentLoaded is shown on the statio
     vm.runInContext(repoSource('ar-app/js/session-timer.js'), vm.createContext({ window, document, localStorage,
         console: { log: noop, warn: noop, error: noop }, setInterval: () => 1, clearInterval: noop, setTimeout: noop }));
 
-    // The app: the class clock starts and the station page takes it in.
-    window.SessionTimer.startShared(Date.now() - 60000, 45 * 60000);
-    loadMethod(appSource(), '_relocateChromeIntoScreen', { window, document })
-        .call({}, { querySelector: (q) => (q === '.session-timer-slot' ? slot : null), lastElementChild: null });
+    // The app opens the saved scene: the class clock starts and the station
+    // page takes it in.
+    await new Promise((resolve) => {
+        const app = new Proxy({
+            _isPaperStudent: () => false,
+            _resolveConditionAuthoritative: async () => {},
+            maybeResumeARScene() {
+                window.SessionTimer.startShared(Date.now() - 60000, 45 * 60000);
+                loadMethod(appSource(), '_relocateChromeIntoScreen', { window, document })
+                    .call({}, { querySelector: (q) => (q === '.session-timer-slot' ? slot : null), lastElementChild: null });
+                resolve();
+            }
+        }, { get: (o, k) => (k in o ? o[k] : noop) });
+        loadMethod(appSource(), 'init', { window, localStorage, document, console: { log: noop, warn: noop, error: noop },
+            MV_BOOT_STALE_LOCAL_TIMER: false, updateLanguageToggleUI: noop, setTimeout: noop, setInterval: noop }).call(app);
+    });
     ready.forEach((f) => f());
 
     const clock = els.get('session-timer-container');

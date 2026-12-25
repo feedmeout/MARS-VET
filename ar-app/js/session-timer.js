@@ -870,11 +870,7 @@ const SessionTimer = {
     }
 };
 
-// The clock's element is made as the script loads, at the end of <body>: the
-// app opens a saved scene and starts the class clock before DOMContentLoaded
-// (app.js bootWhenParsed), and an element made after that stayed hidden, so
-// the lesson went on without a clock.
-SessionTimer.createTimerUI();
+// Initialize on load
 document.addEventListener('DOMContentLoaded', () => {
     SessionTimer.init();
 });

@@ -941,6 +941,10 @@ class MARSVETApp {
         // (bootWhenParsed): without an arm a shared-information team saw the
         // role-divided page, and the session was recorded as not_assigned.
         window.ConditionSystem?.init?.();
+        // And the element of the lesson clock, which SessionTimer makes only
+        // at DOMContentLoaded: the saved scene starts the clock before that,
+        // and an element made afterwards stayed hidden.
+        window.SessionTimer?.createTimerUI?.();
         this.loadSavedData();
         // Session-window bookkeeping, before anything can start a clock.
         //
