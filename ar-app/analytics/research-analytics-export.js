@@ -3098,7 +3098,6 @@ class ResearchAnalyticsExport {
             const t = d.get('savedAt');
             return t && typeof t.toMillis === 'function' ? t.toMillis() : (typeof t === 'number' ? t : NaN);
         };
-        const fromServer = (snap) => !(snap.metadata && snap.metadata.fromCache);
 
         // The sessions before the events, so the list is never the newer of the
         // two. Every table reads them as well, so they cost nothing (_memoRead).
@@ -3176,8 +3175,8 @@ class ResearchAnalyticsExport {
             head = { ...head, sessions };
         } else {
             // Events saved from here on may sort before the page being read.
-            const newest = await events.orderBy('savedAt', 'desc').limit(1).get();
-            const at = newest.empty || !fromServer(newest) ? NaN : savedAt(newest.docs[0]);
+            const newest = await events.orderBy('savedAt', 'desc').limit(1).get({ source: 'server' });
+            const at = newest.empty ? NaN : savedAt(newest.docs[0]);
             if (!Number.isFinite(at)) return null;
             head = { pages: 0, cursor: null, whole: false, since: at - OVERLAP_MS, sessions };
         }
@@ -3188,7 +3187,6 @@ class ResearchAnalyticsExport {
             page: async (snap) => {
                 const docs = snap.docs;
                 docs.forEach((d) => held.set(d.id, d));
-                if (!fromServer(snap)) keeping = false;
                 head = { ...head, pages: head.pages + 1, cursor: docs[docs.length - 1].id };
                 await keep(docs, head);
             },
@@ -3198,9 +3196,8 @@ class ResearchAnalyticsExport {
                 for (let cursor = null; resumed;) {
                     let q = events.where('savedAt', '>=', new Date(head.since)).orderBy('savedAt', 'desc').limit(PAGE);
                     if (cursor) q = q.startAfter(cursor);
-                    const snap = await q.get();
+                    const snap = await q.get({ source: 'server' });
                     const docs = snap.docs;
-                    if (!fromServer(snap)) keeping = false;
                     if (docs.length) since = Math.max(since, savedAt(docs[0]) - OVERLAP_MS);
                     fresh.push(...docs.filter((d) => !held.has(d.id)));
                     if (docs.length < PAGE) break;

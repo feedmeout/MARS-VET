@@ -17,9 +17,12 @@
  *      saved meanwhile is not lost;
  *   3. a learner's erasure (tagged, tag taken back, deleted) drops the copy, and
  *      nothing of an erased learner stays on the device;
- *   4. another account never gets the copy, and a page that came from the
- *      Firestore cache (no connection) is not kept;
- *   5. two tabs exporting in turn do not mix their pages.
+ *   4. another account never gets the copy;
+ *   5. two tabs exporting in turn do not mix their pages;
+ *   6. with the line cut, half way or before, no file is given out and the copy
+ *      is neither closed early nor dropped. A plain get() answers from the
+ *      Firestore cache then, with nothing, and the empty page was taken for the
+ *      end: the file lacked the rest, and so did every later one.
  *
  * Without the copy, cases 1 and 2 fail on the number of reads, and case 3
  * because there is no copy to look into.
@@ -113,7 +116,11 @@ function firestore(data, bill) {
         orderBy: (f, d = 'asc') => query(name, { ...st, order: [f, d] }),
         limit: (n) => query(name, { ...st, limit: n }),
         startAfter: (after) => query(name, { ...st, after: typeof after === 'string' ? after : after.id }),
-        async get() {
+        async get({ source } = {}) {
+            if (bill.offline || bill.cutAfter === 0) {
+                if (source === 'server') throw Object.assign(new Error('Failed to get documents from server.'), { code: 'unavailable' });
+                return { docs: [], size: 0, empty: true, metadata: { fromCache: true }, forEach() {} };
+            }
             const value = (row, f) => (f === '__name__' ? row[0] : row[1][f]);
             const [field, dir] = st.order || ['__name__', 'asc'];
             const sign = dir === 'desc' ? -1 : 1;
@@ -129,9 +136,10 @@ function firestore(data, bill) {
                     throw Object.assign(new Error('Quota exceeded.'), { code: 'resource-exhausted' });
                 }
                 bill.events += rows.length;
+                if (bill.cutAfter && rows.length > 1) bill.cutAfter--;
             }
             const docs = rows.map(([id, d]) => { const own = structuredClone(d); return { id, data: () => ({ ...own }), get: (f) => own[f] }; });
-            return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: bill.offline === true }, forEach: (f) => docs.forEach(f) };
+            return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false }, forEach: (f) => docs.forEach(f) };
         },
         doc: () => ({ get: async () => ({ exists: false, data: () => undefined }) }),
     });
@@ -248,7 +256,7 @@ test('3. an erasure drops the copy at every step, and leaves nothing of the lear
     assert.doesNotMatch(kept(idb), /"_erasurePending":false/);
 });
 
-test('4. the copy is one account\'s, and holds nothing read without a connection', async () => {
+test('4. the copy is one account\'s', async () => {
     const data = term();
     const idb = fakeIndexedDB();
     await page(data, idb).tables();
@@ -256,11 +264,6 @@ test('4. the copy is one account\'s, and holds nothing read without a connection
         const other = await page(data, idb, who).tables();
         assert.equal(other.text, await whole(data, who));
     }
-    const device = fakeIndexedDB();
-    const offline = page(data, device);
-    offline.bill.offline = true;
-    await offline.tables();
-    assert.equal(device.meta().size, 0);
 });
 
 test('5. two tabs that export in turn keep whole copies', async () => {
@@ -275,4 +278,22 @@ test('5. two tabs that export in turn keep whole copies', async () => {
         both.forEach((t) => assert.equal(t.text, expected));
     }
     assert.equal((await page(data, idb).tables()).text, await whole(data));
+});
+
+test('6. with the line cut no file is given out, and the copy is as good as before', async () => {
+    const data = term(1200);                       // three pages
+    const idb = fakeIndexedDB();
+    const first = page(data, idb);
+    first.bill.cutAfter = 2;
+    await assert.rejects(first.tables(), /Export read failed: .*events/, 'cut after two pages');
+    const back = await page(data, idb).tables();
+    assert.equal(back.text, await whole(data), 'the line back, the third page is read');
+    assert.ok(back.reads < 2400, `and only that one, not ${back.reads} events`);
+
+    const later = page(data, idb);
+    later.bill.offline = true;
+    await assert.rejects(later.tables(), /Export read failed: .*events/);
+    const again = await page(data, idb).tables();
+    assert.equal(again.text, back.text);
+    assert.ok(again.reads < 400, `the copy is still there: ${again.reads} events`);
 });
