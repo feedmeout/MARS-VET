@@ -1,0 +1,113 @@
+/**
+ * A second computer whose clock is hours ahead does not close a running lesson.
+ *
+ * Every open teacher page locks the lesson at its end, by its own clock. The
+ * record's times are those of the computer that started the lesson. A computer
+ * whose time was set by hand in the wrong time zone (the classroom's PC with
+ * the live page on the wall) is two or ten hours ahead: as its hub or live page
+ * opened, the running lesson was locked as over, every phone handed its report
+ * in half written, and each Unlock on the teacher's own computer was undone at
+ * once. Such a page now asks the site for the time first
+ * (AppState.timeLeftByTheSite) and waits for the lesson's own end.
+ *
+ * The computer that started the lesson keeps its own clock, and where the site
+ * does not answer the lock goes up as before.
+ *
+ * Fails against the tree without timeLeftByTheSite: 5 of 5.
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import vm from 'node:vm';
+import { fn, hubSource, loadMethod, repoSource } from './source.mjs';
+
+const MIN = 60 * 1000;
+const NOW = Date.parse('2027-02-03T08:20:00Z');
+
+/** The real AppState on a computer `ahead` minutes ahead of the site; `site` false: no answer. */
+function computer(ahead, site = true) {
+    const ctx = {
+        Date: class extends Date { static now() { return NOW + ahead * MIN; } },
+        AbortSignal: { timeout: () => null }, console: { warn() {}, error() {} },
+        localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+        fetch: async () => {
+            if (!site) throw new Error('offline');
+            return { headers: { get: (n) => (n === 'date' ? new Date(NOW).toUTCString() : null) } };
+        },
+        timers: [],
+    };
+    ctx.setTimeout = (run, ms) => ctx.timers.push({ run, ms });
+    ctx.clearTimeout = () => {};
+    ctx.window = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(repoSource('ar-app/js/app-state.js'), ctx);
+    return ctx;
+}
+const lesson = (startedAgo) => ({ sessionId: 'one', state: 'active', liveStartTimeMs: NOW - startedAgo * MIN, durationMs: 45 * MIN });
+
+const left = (ahead, startedAgo, site) => computer(ahead, site).AppState.timeLeftByTheSite(lesson(startedAgo));
+
+test('the site says how long the lesson still runs, when this computer is ahead', async () => {
+    assert.equal(await left(120, 10), 35 * MIN);
+    assert.equal(await left(600, 44), 1 * MIN);
+    assert.equal(await left(20, 26), 19 * MIN);
+});
+
+test('it is over by both, the clocks agree, or nothing answers: no time is left', async () => {
+    assert.equal(await left(120, 46), 0);
+    assert.equal(await left(0, 50), 0);
+    assert.equal(await left(3, 43), 0, 'a small difference is not a wrong clock');
+    assert.equal(await left(-120, 10), 0);
+    assert.equal(await left(120, 10, false), 0);
+    assert.equal(await left(120, -110), 0, 'started by a computer as far ahead: its own time counts');
+});
+
+/** The hub's silent lock on such a computer; the fields it writes, and the timer it arms. */
+async function hubLock(ahead, startedAgo, opts = {}) {
+    const ctx = computer(ahead);
+    const wrote = [];
+    Object.assign(ctx, {
+        currentSession: lesson(startedAgo), sessionAutoLockTimer: null, db: {},
+        SESSION_STATES: { ACTIVE: 'active', LOCKED: 'locked', ENDED: 'ended' },
+        firebase: { firestore: { FieldValue: { increment: (n) => n } } },
+        _sessionWrite: async (run) => { await run(); return true; },
+        hubT: (k, f) => f, mcUpdateSessionUI() {}, mcShowSessionMessage() {},
+    });
+    ctx.AppState.changeLesson = async (db, session, fields) => { wrote.push(fields); };
+    vm.runInContext([fn(hubSource(), '_lockLater'), fn(hubSource(), 'lockClassSession')].join('\n'), ctx);
+    await ctx.lockClassSession({ silent: true, ...opts });
+    return { wrote: wrote.map((f) => f.lockedReason), waits: ctx.timers.map((t) => t.ms), state: ctx.currentSession.state };
+}
+
+test('the hub waits for the lesson\'s own end, and locks at it', async () => {
+    assert.deepEqual(await hubLock(120, 10), { wrote: [], waits: [35 * MIN], state: 'active' });
+    assert.deepEqual(await hubLock(120, 46), { wrote: ['time-expired'], waits: [], state: 'locked' });
+    assert.deepEqual(await hubLock(0, 45), { wrote: ['time-expired'], waits: [], state: 'locked' });
+});
+
+test('the computer that started the lesson locks by its own clock', async () => {
+    const at = hubSource().indexOf('// Auto-lock when the shared clock runs out');
+    assert.match(hubSource().slice(at, at + 900), /lockClassSession\(\{ silent: true, startedHere: true \}\);/);
+    assert.deepEqual(await hubLock(20, 25, { startedHere: true }), { wrote: ['time-expired'], waits: [], state: 'locked' });
+});
+
+test('the live page does the same', async () => {
+    const run = async (ahead, startedAgo, startedHere) => {
+        const ctx = computer(ahead);
+        const wrote = [];
+        ctx.AppState.changeLesson = async (db, session, fields) => { wrote.push(fields.lockedReason); };
+        const page = {
+            classSession: lesson(startedAgo), db: {}, _startedHere: startedHere, _sessionAutoLockTimer: null,
+            _sessionWrite: async (write) => { await write(); return true; },
+            _persistLocalSessionRecord() {}, updateSessionLockUI() {}, addActivityItem() {},
+        };
+        const DASH = repoSource('ar-app/teacher-dashboard/dashboard.js');
+        for (const name of ['_clearSessionAutoLock', '_autoLockExpiredSession']) page[name] = loadMethod(DASH, name, ctx);
+        await page._autoLockExpiredSession();
+        return { wrote, waits: ctx.timers.map((t) => t.ms) };
+    };
+    assert.deepEqual(await run(120, 10), { wrote: [], waits: [35 * MIN] });
+    assert.deepEqual(await run(120, 46), { wrote: ['time-expired'], waits: [] });
+    assert.deepEqual(await run(20, 25, 'one'), { wrote: ['time-expired'], waits: [] }, 'started on this page');
+});

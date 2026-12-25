@@ -1104,8 +1104,22 @@ const Dashboard = {
     async _autoLockExpiredSession() {
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
         this._sessionAutoLockTimer = null;
-        const session = this.classSession;
+        let session = this.classSession;
         if (!session || !session.sessionId || session.state !== 'active') return;
+
+        // The end by this computer's clock may not be the lesson's
+        // (js/app-state.js). The computer that started it keeps its own.
+        if (this._startedHere !== session.sessionId) {
+            const left = await window.AppState?.timeLeftByTheSite?.(session);
+            const id = session.sessionId;
+            session = this.classSession;
+            if (!session || session.sessionId !== id || session.state !== 'active') return;
+            if (left > 0) {
+                this._clearSessionAutoLock();
+                this._sessionAutoLockTimer = setTimeout(() => this._autoLockExpiredSession(), left);
+                return;
+            }
+        }
 
         // The clock stops submissions even if the record still says active.
         const lockedAt = new Date().toISOString();
@@ -3911,6 +3925,7 @@ const Dashboard = {
         }
 
         this.classSession = session;
+        this._startedHere = session.sessionId;
         this._persistLocalSessionRecord();
         if (this._lessonFeeds) this.setupRealtimeListeners();
         this._refreshClassSessionCutoff();

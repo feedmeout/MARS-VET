@@ -13412,7 +13412,7 @@
             clearTimeout(sessionAutoLockTimer);
             if (session.durationMs) {
                 sessionAutoLockTimer = setTimeout(() => {
-                    lockClassSession({ silent: true });
+                    lockClassSession({ silent: true, startedHere: true });
                 }, Math.max(0, session.liveStartTimeMs + session.durationMs - Date.now()));
             }
 
@@ -13731,6 +13731,11 @@
             mcUpdateSessionUI();
         }
 
+        function _lockLater(ms) {
+            clearTimeout(sessionAutoLockTimer);
+            sessionAutoLockTimer = setTimeout(() => lockClassSession({ silent: true }), ms);
+        }
+
         // Lock the current session
         async function lockClassSession(opts) {
             if (!currentSession) return;
@@ -13754,6 +13759,13 @@
 
             // Only a confirmed pause stops submissions before the deadline.
             if (currentSession?.sessionId !== sessionId) return;
+            // The end by this computer's clock may not be the end of a lesson
+            // that another computer started (js/app-state.js).
+            if (silent && !opts.startedHere) {
+                const left = await AppState.timeLeftByTheSite?.(session);
+                if (currentSession?.sessionId !== sessionId) return;
+                if (left > 0) { _lockLater(left); return; }
+            }
             const lockedAt = new Date().toISOString();
             const ok = await _sessionWrite(() =>
                 window.AppState.changeLesson(db, session, {

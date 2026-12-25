@@ -301,7 +301,9 @@ Key behaviours, all in `ar-app/hub.html`:
   through `_sessionWrite()` (10 s bound); on failure the teacher is told
   the session was not published rather than given a false success. Success arms
   the auto-lock for `durationMs`; each student device also self-locks off the
-  shared `liveStartTimeMs`.
+  shared `liveStartTimeMs`. A hub or live page that did not start the lesson and
+  whose clock is ahead of the site's by five minutes or more waits for the
+  lesson's end by the site's clock (`AppState.timeLeftByTheSite`).
 - **Lock / Unlock / End** (`lockClassSession`,
   `unlockClassSession`, `endClassSession`). All confirm the
   server write before adopting local state, and each failure message states the

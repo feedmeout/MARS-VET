@@ -44,6 +44,29 @@
             return start > 0 && length > 0 && (now || Date.now()) >= start + length;
         },
 
+        /**
+         * The time a lesson still has by the site's clock, in ms, when this
+         * computer's own clock says that it is over; 0 when it is over, when
+         * the two clocks agree to five minutes, or when nothing answers.
+         *
+         * A lesson is timed by the computer that started it. Another one
+         * whose clock is hours ahead (the time set by hand, in the wrong time
+         * zone) closed the running lesson for the whole class as its hub or
+         * live page opened, and closed it again after every Unlock.
+         */
+        timeLeftByTheSite: async function (session) {
+            try {
+                var asked = Date.now();
+                var answer = await fetch('/version.json?_=' + asked, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+                var right = Date.parse(answer.headers.get('date')) + (Number(answer.headers.get('age')) || 0) * 1000;
+                if (!(asked - right >= 5 * 60 * 1000) || AppState.lessonTimeIsUp(session, right)) return 0;
+                var start = Number(session.liveStartTimeMs) || new Date(session.startTime).getTime();
+                var length = Number(session.durationMs) || Number(session.autoLockAfterMinutes) * 60 * 1000;
+                // A start still to come was stamped by a computer as far ahead as this one.
+                return start <= right + 60 * 1000 ? Math.max(0, start + length - right) || 0 : 0;
+            } catch (e) { return 0; }
+        },
+
         // A research pin or a team still in an arm keeps the delivered story.
         // The testing class's ready team is in an arm only to have one to try:
         // there a teacher tries a story of their own.
