@@ -280,7 +280,12 @@
                             let hasOwners = false;
                             try {
                                 const existing = await db.collection('students').doc(user.uid).get();
-                                hasOwners = !!(existing.exists && Array.isArray(existing.data().teacherUids));
+                                // Without a connection the answer is the device's own
+                                // copy, and that can be the write below, kept from an
+                                // earlier visit to the page: no list in it says nothing
+                                // about the server's.
+                                hasOwners = !!((existing.metadata && existing.metadata.fromCache) ||
+                                    (existing.exists && Array.isArray(existing.data().teacherUids)));
                             } catch (readErr) {
                                 // Unknown state → assume there IS something to
                                 // lose. A missing seed costs one unclaimed
