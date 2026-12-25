@@ -3413,6 +3413,22 @@
         },
         notFolded: 'No correction is applied to stored records.'
     }, {
+        id: 'ARM-AFTER-END',
+        metric: 'sessions.condition (and conditionSetAt) of a lesson that has ended',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A finished session keeps the arm it was played in. Before, a change of the class\'s arm between two lessons ' +
+            'also put the new arm on the last session of every phone whose page was still open.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A session whose conditionSetAt is later than its endTime. Its events carry the arm it was played in.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored sessions stay as recorded.'
+    }, {
         id: 'ARM-ON-REOPEN',
         metric: 'the briefing a student sees after the AR view or a reload (content_type, condition and visibility of ' +
             'station_content_delivered), and the end, last activity and progress on the session record',
