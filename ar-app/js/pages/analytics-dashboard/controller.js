@@ -1325,8 +1325,17 @@
          * (STATIONS_PER_SESSION || 2); the LA dashboard just had a stray wrong
          * constant. Reading the shared value means the two surfaces cannot
          * disagree, and a scenario redesign changes one number.
+         *
+         * A story that a teacher wrote has one report, at its last station, so
+         * a figure about a story asks with the story's code. The hub around the
+         * frame answers (as for tdStoryName); the shared value stands for a
+         * story it does not hold, and on this page opened on its own.
          */
-        function stationsPerScenario() {
+        function stationsPerScenario(story) {
+            try {
+                const reports = story && window.parent.hubStoryReports(story);
+                if (reports > 0) return reports;
+            } catch (_) { /* no hub around the page */ }
             var n = window.ResearchConfig && window.ResearchConfig.STATIONS_PER_SESSION;
             return (typeof n === 'number' && n > 0) ? n : 2;
         }
@@ -1597,7 +1606,7 @@
                     if (e.eventType === 'writing_submission' && Number.isInteger(e.data?.locationIndex)) sent.get(story).add(e.data.locationIndex);
                     if (e.eventType === 'scenario_completion') teamsCompleted.add(key);
                 });
-                if (sent.get(story).size >= stationsPerScenario()) teamsCompleted.add(key);
+                if (sent.get(story).size >= stationsPerScenario(d.session.scenarioId)) teamsCompleted.add(key);
             });
             const completionRate = teamsSeen.size > 0
                 ? Math.round((teamsCompleted.size / teamsSeen.size) * 100)
@@ -1651,7 +1660,7 @@
                 });
                 const uniqueCompletedLocations = reports.size;
                 const stories = Math.max(1, d.scenarios.size);
-                const stations = stories * stationsPerScenario();
+                const stations = [...d.scenarios].reduce((n, id) => n + stationsPerScenario(id), 0) || stationsPerScenario();
                 const progress = Math.min(100, Math.round((uniqueCompletedLocations / stations) * 100));
                 const isCompleted = completed.size === stories;
                 const isActive = isSessionLive(d, Date.now());
@@ -2331,12 +2340,12 @@
                 if (data.sessions.some(d => d.eventsComplete === false)) {
                     return { ...team, grade: null };
                 }
-                // 3 writing locations per scenario the team has attempted.
+                // The writing locations of each scenario the team has attempted.
                 // Was `* 3`. The denominator feeds completionPct, which
                 // carries 40% of calculateGreekGrade, so the wrong constant
                 // capped every team's grade. computeTeamGradeMetrics now serves the
                 // exported gradebook too, so one fix reaches both.
-                const expectedLocations = Math.max(1, data.scenarios.size) * stationsPerScenario();
+                const expectedLocations = [...data.scenarios].reduce((n, id) => n + stationsPerScenario(id), 0) || stationsPerScenario();
 
                 // Completion based on actual submitted work
                 const completionPct = Math.min(100,

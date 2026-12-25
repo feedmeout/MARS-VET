@@ -808,4 +808,10 @@ test('sending the only report in a one-station story gives 100% as soon as the s
     seen.customScenarios.emit({ exists: true, data: () => ({ id, locations: [{ id: 'a' }, { id: 'b' }] }) });
     assert.equal(field('kpi-avg-progress').textContent, '50%');
     assert.match(card, /Station 1\/2/);
+    // A story from the hub's wizard: two stations, and one report at the last.
+    // The team that had sent it stayed at 50% (fails without the change, 25 Dec 2026).
+    seen.customScenarios.emit({ exists: true, data: () => ({ id, locations: [{ id: 'a' }, { id: 'b', writingTask: {} }] }) });
+    assert.equal(field('kpi-avg-progress').textContent, '100%');
+    assert.match(card, /Station 1\/2/);
+    assert.match(card, /100%/);
 });

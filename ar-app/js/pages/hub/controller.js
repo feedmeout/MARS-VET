@@ -34,6 +34,13 @@
             }
             return '';
         }
+        // How many reports a run of the story has: its stations with a writing
+        // task (a story from the wizard has one, at its last station); 0 for a
+        // code the hub does not hold. The frame asks for it too (stationsPerScenario).
+        function hubStoryReports(id) {
+            const story = sbFindScenario(id);
+            return ((story && story.locations) || []).filter((l) => l && l.writingTask).length;
+        }
         // A sector of the catalogue (SCENARIOS_DATA key) by its subject's name
         // in Greek; in English the catalogue's own name, as before.
         function hubSectorLabel(specId, specData) {
@@ -1559,6 +1566,8 @@
             // Reports drawn meanwhile named the story by its id, and were read
             // against the ready story's form.
             if (mcActiveSubtab === 'grading' && document.getElementById('mc-pending-submissions')) mcLoadPendingSubmissions();
+            // So had Analytics, with a report too many for a story of the teacher's.
+            try { document.getElementById('dashboard-frame').contentWindow.renderFromCache(); } catch (_) { /* not opened yet */ }
         }
 
         // What a script drew once stays in the old language after a switch:

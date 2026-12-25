@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { repoSource, fn, loadMV, loadUmd } from './source.mjs';
+import { repoSource, hubSource, fn, loadFn, loadMV, loadUmd } from './source.mjs';
 
 const src = repoSource('ar-app/analytics/teacher-dashboard.html');
 
@@ -418,4 +418,54 @@ test('the lesson the window cuts part way is in no grade, and the merges keep it
     vm.runInContext(['mergeEventArrays', 'gatherAllSessionData', 'mergeLocalAndRemote'].map((n) => fn(src, n)).join('\n'), ctx);
     assert.equal((await ctx.gatherAllSessionData())[0].cut, true, 'the gradebook file');
     assert.equal(ctx.mergeLocalAndRemote([], [{ session: { sessionId: 'a' }, events: [], cut: true }])[0].cut, true, 'the page');
+});
+
+// A story from the hub's wizard has two stations and one report, at the last.
+// Analytics expected two, so a team that had sent everything stood at 50% and
+// lost 4 of the 20 points of its calculated grade. With the page's old code the
+// first test fails and the second passes (25 Dec 2026).
+const { SCENARIOS_DATA } = loadUmd(['ar-app/scenarios-shared.js', 'ar-app/scenarios-hvac.js', 'ar-app/scenarios-tourism.js']);
+const hub = (own = []) => {
+    const scope = { SCENARIOS_DATA: { ...SCENARIOS_DATA, 'subj-lab': { scenarios: own } } };
+    scope.sbFindScenario = loadFn(hubSource(), 'sbFindScenario', scope);
+    return { hubStoryReports: loadFn(hubSource(), 'hubStoryReports', scope) };
+};
+async function figures(data, parent) {
+    const d = dashboard(data);
+    d.window.parent = parent;
+    d.updateStats(data);
+    d.updateTeamTable(data);
+    d.updateGradesTable(data);
+    await d.exportGrades();
+    return { done: d.get('stat-completion').textContent, table: d.get('team-table-body').innerHTML,
+        grades: d.get('grades-table-body').innerHTML, csv: d.csv, marks: Array.from(d.computeTeamGradeMetrics(data), m => [m.completionPct, m.grade]) };
+}
+
+test('a team that sent the one report of its teacher’s story has finished, on the page and in the gradebook', async () => {
+    const lab = { id: 'custom-lab', locations: [{ id: 'a' }, { id: 'b', writingTask: {} }] };
+    const played = (scenarioId, ...stations) => session('T001', 'B2', stations.map(n => report(n)), { scenarioId });
+    const own = await figures([played('custom-lab', 1)], hub([lab]));
+    assert.equal(own.done, '100%');
+    assert.match(own.table, /100% \(1\/1 /);
+    assert.deepEqual(own.marks, [[100, 15]]);
+    assert.match(own.csv, /,1,100,100,0,15,/);
+    const both = await figures([played('custom-lab', 1), played('hvac-refrigeration-01', 0)], hub([lab]));
+    assert.match(both.table, /67% \(2\/3 /, 'one report of the lab and two of the ready story');
+    assert.deepEqual(both.marks, [[67, 13]]);
+    const deleted = await figures([played('custom-lab', 1)], hub());
+    assert.deepEqual([deleted.done, deleted.marks], ['0%', [[50, 11]]], 'a story the hub no longer holds counts as before');
+});
+
+test('no figure of a ready story depends on who answers', async () => {
+    const ids = [...new Set(Object.values(SCENARIOS_DATA).flatMap(b => b.scenarios.map(s => s.id)))];
+    assert.equal(ids.length, 15);
+    const rows = ids.flatMap((scenarioId, i) => [[], [0], [1], [0, 1]].map((sent, k) =>
+        session('T' + i + k, 'B2', sent.map(n => report(n, 40 + 30 * n)), { scenarioId, teamName: 'Team ' + i + k })));
+    const oneTeam = ids.map((scenarioId, i) => session('T001', 'B2', [report(0), ...(i % 2 ? [report(1)] : [])], { scenarioId }));
+    for (const data of [...rows.map(r => [r]), rows, oneTeam]) {
+        const before = await figures(data, undefined);
+        assert.deepEqual(await figures(data, hub()), before, data[0].session.scenarioId);
+        assert.ok(before.marks.length);
+    }
+    assert.deepEqual((await figures(rows.slice(0, 4), hub())).marks.map(m => m[0]).sort(), [0, 100, 50, 50]);
 });

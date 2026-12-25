@@ -138,6 +138,14 @@ const Dashboard = {
         return story?.locations?.length || window.ResearchConfig?.STATIONS_PER_SESSION || 2;
     },
 
+    // The reports the lesson's story asks for: one, at the last station, in a
+    // story from the hub's wizard. 0 for a story the page does not hold.
+    get REPORTS_PER_SESSION() {
+        const id = this.classSession?.scenarioId;
+        const story = id && this._findScenario(id);
+        return (story?.locations || []).filter((l) => l?.writingTask).length;
+    },
+
     // Deadline for every Firestore write that gates a control. An offline
     // write never settles, so an un-raced await leaves the control dead.
     // Same budget as hub.html's HUB_SAVE_TIMEOUT_MS.
@@ -1988,7 +1996,7 @@ const Dashboard = {
 
     /**
      * The progress a team's card, its details and the class average show:
-     * the share of the lesson's stations whose report the team has sent,
+     * the share of the lesson's reports that the team has sent,
      * from the drafts feed the card's "Writing" line reads. The station
      * figure (group.progress, from sessions.progressPercentage, which the
      * research export keeps) reached 100% on arriving at the last station,
@@ -2000,7 +2008,7 @@ const Dashboard = {
         if (!group || !group.hasProgress) return null;
         const all = this._teamLessonDrafts(group);
         if (!all) return group.progress;
-        const total = this.STATIONS_PER_SESSION;
+        const total = this.REPORTS_PER_SESSION || this.STATIONS_PER_SESSION;
         const sent = new Set(all.filter((d) => d && d.submitted).map((d) => Number(d.locationIndex)));
         return Math.min(100, Math.round((sent.size / total) * 100));
     },
@@ -4647,9 +4655,10 @@ const Dashboard = {
         const receive = doc => {
             if (this._storyRead !== read || doc.metadata?.hasPendingWrites || doc.metadata?.fromCache) return;
             read.pending = false;
-            const count = this.STATIONS_PER_SESSION;
+            const counts = () => this.STATIONS_PER_SESSION + '/' + this.REPORTS_PER_SESSION;
+            const before = counts();
             this._ownStory = doc.exists ? doc.data() : null;
-            if (sessionId && count !== this.STATIONS_PER_SESSION) {
+            if (sessionId && before !== counts()) {
                 Object.keys(this.groups).forEach(id => this.renderGroupCard(id));
                 this.updateKPIs();
             }

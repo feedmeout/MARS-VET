@@ -3944,6 +3944,26 @@
             flag: null
         },
         notFolded: 'Stored sessions and events, saved teacher marks and the research tables are unchanged.'
+    }, {
+        id: 'OWN-STORY-REPORTS',
+        metric: 'Completion, Team Progress and the calculated grade on the dashboard and in the gradebook CSV, for a story ' +
+            'that a teacher wrote',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A story counts the reports that it asks for. A story from the hub\'s wizard has one, at its last station; ' +
+            'before, two were expected, so a team that had sent everything stood at 50% and lost 4 of the 20 points of ' +
+            'the calculated grade. The ready stories ask for two and read as before.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the hub reloads and the teacher exports again.',
+        detection: 'A session whose scenarioId begins with custom-. In an earlier gradebook its team has at most 50 in ' +
+            'Completion % when it played no other story.',
+        columns: {
+            raw: 'Completion %, Final Grade (1-20)',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'A story that the teacher has deleted, and the dashboard opened outside the hub, still count two reports ' +
+            'a story. Saved events, teacher marks and research outcome tables stay as recorded.'
     }],
     };
     }
