@@ -8481,7 +8481,7 @@ class MARSVETApp {
             // coordination to re-key: it starts it, whose retro-claim keeps
             // to a running lesson's rules (midRun). A lesson that opened on
             // an earlier week's role is not one to wait for: it closes there.
-            const oldRole = !this._atTheEnd && Number(this._roleClaimWeek) !== this._roleWeek();
+            const oldRole = !this._atTheEnd && !this._pendingRoleClaim && Number(this._roleClaimWeek) !== this._roleWeek();
             if ((this._inLiveScenario === true || this._atTheEnd) && !oldRole) this._deferredRoleRekey = true;
             else this._initRoleCoordination();
         } else if (this._roleCoordRef && this._roleCoordWeek !== matched.week &&

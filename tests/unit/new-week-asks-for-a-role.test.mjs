@@ -136,9 +136,8 @@ test('the training lesson keeps its roles too when the class moves to Week 1 bef
     assert.deepEqual(p.calls, []);
 });
 
-test('the class record that reaches a phone in the lesson, back from a time offline, closes it too', async () => {
-    // Opened without a connection: Week 1 in the device's copy, Start pressed
-    // on Week 1's role, and the lesson's record comes before the class's.
+/** Opened without a connection: Week 1 in the device's copy, and the lesson's record comes before the class's. */
+async function offlinePhone() {
     const p = phone({ confirmed: false });
     let week = 1;
     const store = new Map(p.store);
@@ -148,15 +147,32 @@ test('the class record that reaches a phone in the lesson, back from a time offl
             setItem: (k, v) => { store.set(k, v); if (k === 'marsvet-current-week') week = Number(v); } } };
     for (const n of ['_applyClassWeek', '_roleWeekSettled', '_waitForRoleWeek']) p.app[n] = loadMethod(APP, n, scope);
     Object.assign(p.app, { getCurrentWeek: () => week, _applyClassTrack() {}, _applyClassSettings() {} });
-    const record = (w, fromCache) => p.app._applyClassWeek([{ specId: 'C01', name: 'A', week: w }], { fromCache });
-    p.app.refreshClassWeek = async () => { if (!p.app._classWeekConfirmed) record(1, true); };
+    p.record = (w, fromCache) => p.app._applyClassWeek([{ specId: 'C01', name: 'A', week: w }], { fromCache });
+    p.app.refreshClassWeek = async () => { if (!p.app._classWeekConfirmed) p.record(1, true); };
     await p.app._initRoleCoordination();
     assert.equal(p.app._roleCoordWaiting, true);
+    return p;
+}
+
+test('the class record that reaches a phone in the lesson, back from a time offline, closes it too', async () => {
+    const p = await offlinePhone();
     p.lesson('s2');
     assert.equal(p.screen(), 'ar-screen');
-    record(2, false);
+    p.record(2, false);
     await wait();
     assert.equal(p.screen(), 'landing-screen');
     assert.deepEqual(p.calls, ['asked']);
     assert.equal(p.app.currentRole, '');
+});
+
+test('a role the student picked while the class was out of reach stays, and is claimed after the lesson', async () => {
+    const p = await offlinePhone();
+    p.app._pendingRoleClaim = 'recorder';
+    p.lesson('s2');
+    p.record(2, false);
+    await wait();
+    assert.equal(p.screen(), 'ar-screen');
+    assert.equal(p.app.currentRole, 'recorder');
+    assert.equal(p.app._pendingRoleClaim, 'recorder', 'the pick still waits for its claim');
+    assert.equal(p.app._deferredRoleRekey, true);
 });
