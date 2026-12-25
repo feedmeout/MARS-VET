@@ -1740,9 +1740,28 @@ const PseudonymisedIds = {
         const key = this.schoolKey(schoolName);
         if (!key) return null;
         const mapped = this._getStoredMappings().schools[key];
-        if (mapped && this.SCHOOL_ID_REGEX.test(mapped)) return mapped;
+        if (mapped && this.SCHOOL_ID_REGEX.test(mapped)
+            && await this._isStillReserved('school_' + mapped, key)) return mapped;
         const reserved = await this._reserveSchoolNumber(key);
         return reserved ? this.assignSchoolId(key, reserved) : null;
+    },
+
+    /**
+     * Does the shared registry hold the number the device remembers? It holds
+     * none after the live data was cleared (scripts/wipe-firebase.mjs), while
+     * the browser and a kept account go on: the remembered number was used
+     * again, unreserved, and the next teacher or school was given the same one.
+     * A registry that cannot be read (offline) leaves the device's word.
+     * @returns {Promise<boolean>}
+     */
+    async _isStillReserved(docId, internalId) {
+        try {
+            const snap = await this._getDb().collection('pseudonymised_ids').doc(docId).get();
+            if (snap.metadata && snap.metadata.fromCache) return true;
+            return snap.exists && (snap.data() || {}).internalId === internalId;
+        } catch (e) {
+            return true;
+        }
     },
 
     /**
@@ -1804,7 +1823,8 @@ const PseudonymisedIds = {
      *   1. the number stamped on the teacher's own `teachers/{uid}` doc
      *      (`pseudonymousTeacherId`) wins — it is the one the teacher already
      *      holds, on whichever device it was reserved;
-     *   2. else the local mapping, if it has one (the hub stamps it);
+     *   2. else the local mapping, if it has one and the registry still
+     *      holds the number (the hub stamps it);
      *   3. else a number is RESERVED centrally: the first `TCH#` whose
      *      `pseudonymised_ids/teacher_TCH#` doc does not exist, created in a
      *      transaction, so two teachers reserving at once cannot both win it.
@@ -1827,7 +1847,8 @@ const PseudonymisedIds = {
             return this.assignTeacherId(internalTeacherId, stampedId);
         }
         const mapped = this._getStoredMappings().teachers[internalTeacherId];
-        if (mapped && this.TEACHER_ID_REGEX.test(mapped)) return mapped;
+        if (mapped && this.TEACHER_ID_REGEX.test(mapped)
+            && await this._isStillReserved('teacher_' + mapped, mapped)) return mapped;
         const reserved = await this._reserveTeacherNumber();
         return reserved ? this.assignTeacherId(internalTeacherId, reserved) : null;
     },

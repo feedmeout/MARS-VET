@@ -220,7 +220,7 @@ The privilege anchor of the whole rules file.
 | `role` | `'teacher'` | label |
 | `isAdmin` | bool | admin flag; self-grant blocked by rules |
 | `createdAt` | server timestamp | registration |
-| `pseudonymousTeacherId` | `TCH#` string | the teacher's research pseudonym, reserved at the first hub start (`PseudonymisedIds.ensureTeacherId`) and stamped here so every device of the teacher, and an admin export of the teacher's rows, reads the same id; `analysis_main.teacher_id` and the teachers export's `teacher_id` |
+| `pseudonymousTeacherId` | `TCH#` string | the teacher's research pseudonym, reserved at the first hub start (`PseudonymisedIds.ensureTeacherId`; again when the registry no longer holds the number a browser remembers, as after a wipe) and stamped here so every device of the teacher, and an admin export of the teacher's rows, reads the same id; `analysis_main.teacher_id` and the teachers export's `teacher_id` |
 | `school` | string ≤ 120 | the school as the teacher typed it on her hub profile. Readable only by the teacher and admins; never exported |
 | `pseudonymousSchoolId` | `SCH#` string | the school's research pseudonym (`PseudonymisedIds.ensureSchoolId`: the same number for the same school name, folded for case, accents and punctuation, on every device); `analysis_main.school_id`, the teachers export's `school_id` and the schools export |
 
