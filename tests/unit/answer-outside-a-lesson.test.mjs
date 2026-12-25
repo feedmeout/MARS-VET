@@ -4,7 +4,8 @@
  * research-questionnaire.html knows a signed-in student's teacher from the
  * live lesson the device joined. A student on paper never joins one, and a
  * pre-test comes before the first lesson, so those answers carry no
- * teacherUid; a student on paper leaves the class blank as well. analysis_main
+ * teacherUid; a student on paper leaves the class blank as well, or types its
+ * name, which the identity hint asks for (case 5). analysis_main
  * joins per teacher and gave each of them a second row: the scores alone, no
  * teacher, no attendance, never_joined_class TRUE. _withOwner now gives such an
  * answer to the one teacher whose answers, sessions, teams or paper log hold the
@@ -12,7 +13,9 @@
  *
  * Without the fix (`return this._withOwner(...)` in _readWave) cases 1, 2 and 4
  * fail; case 3, where nobody or more than one teacher holds the code, passes
- * either way and keeps the join from guessing.
+ * either way and keeps the join from guessing. Case 5 fails when only a blank
+ * class takes the class that lists the student: class_id was then empty for
+ * every student on paper who had typed the class.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -134,4 +137,16 @@ test('case 4: an answer in a lesson and one outside it count as one student\'s t
     assert.equal(own.length, 1);
     assert.equal(own[0].duplicate_wave_count, 2);
     assert.equal(own[0].sflcas_1, 3, 'the first answer is the one kept');
+});
+
+test('case 5: a class typed in words takes the C## of the class that lists the student', async () => {
+    const data = DATA();
+    data.questionnaires.find((q) => q.studentId === 'S010').classId = 'class p';
+    data.questionnaires.find((q) => q.studentId === 'S001').classId = 'C07';
+    const ex = exporter(data);
+    const [row] = await rowsOf(ex, 'S010');
+    assert.equal(row.class_id, 'C02');
+    assert.equal(row.arm_check, 'match');
+    const waves = await ex.getPretestSurveys();
+    assert.equal(waves.find((r) => r.studentId === 'S001').classId, 'C07', 'a real class id is left as written');
 });

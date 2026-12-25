@@ -3351,8 +3351,9 @@ class ResearchAnalyticsExport {
      * student had never joined a class.
      *
      * An S### is one student wherever it stands, so the answer goes to the one
-     * teacher whose answers, sessions, teams or paper log hold it, and a blank
-     * class to the one class that lists it. With no such teacher, or two, the
+     * teacher whose answers, sessions, teams or paper log hold it, and a class
+     * left blank or typed in words ("Paper A", as the page asks a student on
+     * paper) to the one class that lists it. With no such teacher, or two, the
      * row stays as it was written; so does a kiosk's P_ code, which can repeat
      * across teachers. Seam ANSWER-OUTSIDE-LESSON.
      * @private
@@ -3385,7 +3386,8 @@ class ResearchAnalyticsExport {
             const by = lost(r) ? holders.get(r.studentId) : null;
             if (!by || by.size !== 1) return r;
             const [[teacherUid, classes]] = by;
-            return { ...r, teacherUid, classId: r.classId || (classes.size === 1 ? [...classes][0] : r.classId) };
+            const typed = !/^C\d{2,}$/.test(String(r.classId || ''));
+            return { ...r, teacherUid, classId: typed && classes.size === 1 ? [...classes][0] : r.classId };
         });
     }
 

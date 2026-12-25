@@ -3573,8 +3573,8 @@
         summary: 'A signed-in student who answers a questionnaire outside a live lesson leaves an answer that names no teacher: ' +
             'every student on paper, and a pre-test given before the first lesson. The admin\'s analysis_main gave such a ' +
             'student a second row that held the scores alone and read never_joined_class TRUE. The answer now joins the one ' +
-            'teacher whose answers, sessions, teams or paper log hold the student code, and a blank class_id takes the one class that ' +
-            'lists it.',
+            'teacher whose answers, sessions, teams or paper log hold the student code, and a class_id left blank or typed in ' +
+            'words takes the one class that lists it.',
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,
         boundaryNote: 'The change applies to new exports, including answers from earlier weeks.',
