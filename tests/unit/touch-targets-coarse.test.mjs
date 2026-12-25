@@ -74,6 +74,14 @@ test('the student app and the progress page, control by control', () => {
     assert.match(v3, /\.bv3-tile-btn \{[^}]*min-height: 64px;/);
 });
 
+// In Greek at 360 px "Show tutorial again" wraps under "Withdraw Consent", and
+// the two touched. Fails against the unmodified tree: 1 of 1.
+test('Team Setup: the tutorial button keeps clear of Withdraw Consent when it wraps', () => {
+    const btn = read('index.html').match(/<button id="replay-tour-btn"[\s\S]*?>/)[0];
+    const top = /style="margin: (\d+)px /.exec(btn);
+    assert.ok(top && Number(top[1]) >= 8, btn);
+});
+
 test('the scene viewer: zoom, Back, a panel\'s close, and the bar and More\'s rows everywhere', () => {
     const sv = read('scene-viewer.html');
     const c = flat(coarse(sv));
