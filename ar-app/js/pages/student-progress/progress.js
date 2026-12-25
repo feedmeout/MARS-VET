@@ -808,7 +808,7 @@
                 // shape, but month/day word formats like "May 28, 2026"
                 // would otherwise stay English).
                 const dateLocale = (window.LoginI18n && window.LoginI18n.getLanguage() === 'el')
-                    ? 'el-GR' : undefined;
+                    ? 'el-GR' : 'en-GB';
                 // A chapter whose date is genuinely unknown shows the status
                 // alone. Printing today's date instead is not a neutral
                 // fallback — it tells the student their week-1 scenario was

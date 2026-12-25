@@ -136,7 +136,7 @@ const SessionLock = {
                 <h2 id="session-screen-heading"><span class="micon micon-lock" aria-hidden="true"></span> ${_t('sessionLock.title', 'Submissions unavailable')}</h2>
                 <p>${_t('sessionLock.lockedBy', 'Your teacher has locked the session or the session has ended.')}</p>
                 <p>${_t('sessionLock.noSubmissions', 'You cannot send a report right now.')}</p>
-                ${this.lockTime ? `<p style="font-size: 0.85em; color: #3E4A57;">${_t('sessionLock.lockedAt', 'Locked at:')} ${new Date(this.lockTime).toLocaleTimeString()}</p>` : ''}
+                ${this.lockTime ? `<p style="font-size: 0.85em; color: #3E4A57;">${_t('sessionLock.lockedAt', 'Locked at:')} ${new Date(this.lockTime).toLocaleTimeString(window.LoginI18n?.getLanguage?.() === 'el' ? 'el-GR' : 'en-GB', { hourCycle: 'h23' })}</p>` : ''}
                 <p style="margin-top: 20px;"><strong>${_t('sessionLock.contactTeacher', 'If you need to submit, please contact your teacher.')}</strong></p>
                 <button class="primary-btn" style="margin-top: 20px;" type="button">
                     ${_t('sessionLock.understood', 'Understood')}

@@ -13,10 +13,13 @@
  * Measured by running the real modules together, LoginI18n's language coming from the storage key the app writes:
  *
  *          42s        90s          120s      snapshot date
- *   en     42s        1m 30s       2m        Aug 19
+ *   en     42s        1m 30s       2m        19 Aug
  *   el     42δ.       1λ. 30δ.     2λ.       19 Αυγ
  *
  * Cosmetic: the values are correct either way and no exported column is affected.
+ *
+ * The Journey's dates and the lock screen's "Locked at" follow the same rule: day first and 24 hours in both languages.
+ * Fails against the tree that left English to the device: 2 (the date, and the last test).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -102,11 +105,12 @@ test('the "unknown" dash is untouched — 0 is not "instant"', () => {
 // ── the snapshot date ────────────────────────────────────────────────────────
 
 test('the date follows the page, not the device', () => {
-    assert.equal(ui('en')._dateLocale(), undefined, 'English keeps the browser default');
+    // The browser's default on a Greek phone is Greek: the English page read "last updated 19 Αυγ".
+    assert.equal(ui('en')._dateLocale(), 'en-GB', 'English is written as in the UK, whatever the device');
     assert.equal(ui('el')._dateLocale(), 'el-GR');
     const d = new Date('2026-08-19T10:00:00Z');
     assert.equal(d.toLocaleDateString(ui('en')._dateLocale(), { month: 'short', day: 'numeric' }),
-        'Aug 19');
+        '19 Aug');
     assert.equal(d.toLocaleDateString(ui('el')._dateLocale(), { month: 'short', day: 'numeric' }),
         '19 Αυγ');
 });
@@ -149,4 +153,19 @@ test('the seconds abbreviation matches the one already on this page', () => {
     assert.match(timer.slice(0, 200), /\{n\}\\u00a0δ\./);
     const secs = I18N_SRC.slice(I18N_SRC.indexOf("'duration.secondsSuffix'"));
     assert.match(secs.slice(0, 120), /el: '\\u00a0δ\.'/);
+});
+
+test('the Journey and the lock screen write English dates and times as in the UK', () => {
+    const journey = read('ar-app/js/pages/student-progress/progress.js');
+    assert.match(journey, /const dateLocale = \(window\.LoginI18n && window\.LoginI18n\.getLanguage\(\) === 'el'\)\s*\? 'el-GR' : 'en-GB';/);
+
+    const lock = read('ar-app/js/session-lock.js');
+    const call = lock.match(/new Date\(this\.lockTime\)(\.toLocaleTimeString\(.*?\{ hourCycle: 'h23' \}\))\}/);
+    assert.ok(call, 'the lock screen names the time it was locked at');
+    for (const language of ['en', 'el']) {
+        // eslint-disable-next-line no-new-func
+        const shown = new Function('window', 'at', `return new Date(at)${call[1]};`)(
+            { LoginI18n: { getLanguage: () => language } }, '2027-02-03T15:05:09Z');
+        assert.match(shown, /^\d\d:05:09$/, `${language}: ${shown}`);
+    }
 });

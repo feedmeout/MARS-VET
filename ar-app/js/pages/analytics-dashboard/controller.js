@@ -503,7 +503,7 @@
 
         // Dates, times and numbers in the page's language. Greek through the
         // layer (el-GR, on a 24-hour clock); English as the page always wrote
-        // them, in the browser's own English format (MarsI18n.locale(): 'en'
+        // them, in the browser's own English format (MarsI18n.locale(): 'en-GB'
         // when the browser itself is not English, so an English page never
         // shows a Greek «μ.μ.»).
         function tdLocale() {

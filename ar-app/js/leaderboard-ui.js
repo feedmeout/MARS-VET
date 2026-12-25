@@ -489,15 +489,16 @@ const LeaderboardUI = {
     /**
      * The locale to hand toLocaleDateString / toLocaleTimeString, from
      * the app's language rather than the device's. `undefined` means "the
-     * browser's default", which is not the same question.
+     * browser's default", which is not the same question: on a Greek phone
+     * the English page read "last updated 19 Αυγ".
      */
     _dateLocale() {
         // A teacher page answers through the teacher layer (js/i18n-core.js).
         if (window.MarsI18n && typeof window.MarsI18n.lang === 'function') {
-            return window.MarsI18n.lang() === 'el' ? 'el-GR' : undefined;
+            return window.MarsI18n.lang() === 'el' ? 'el-GR' : 'en-GB';
         }
         return (window.LoginI18n && typeof window.LoginI18n.getLanguage === 'function'
-            && window.LoginI18n.getLanguage() === 'el') ? 'el-GR' : undefined;
+            && window.LoginI18n.getLanguage() === 'el') ? 'el-GR' : 'en-GB';
     },
 
     /**
