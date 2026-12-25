@@ -2580,6 +2580,9 @@ class MARSVETApp {
         const saved = this._readActiveScenario();
         const resumeAt = (saved && saved.scenarioId === live.scenarioId &&
             Number.isInteger(saved.locationIndex)) ? saved.locationIndex : 0;
+        // The story of the lesson before, not finished: Team Setup, where the
+        // student chooses the week's role, went on offering to continue it.
+        if (saved && saved.scenarioId !== live.scenarioId) this._clearActiveScenario();
         // A scenario the LOCAL DEVICE already completed must not be re-entered as
         // in-progress. The URL/banner resume path has exactly the same guard
         // (maybeResumeARScene), but the live drop-in was missed: a student who
