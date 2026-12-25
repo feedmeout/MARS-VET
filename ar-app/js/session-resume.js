@@ -36,6 +36,9 @@
     // Which session doc the banner is currently bound to, so adopt()
     // below can tell "already watching the doc" from "still on the old one".
     let _watchedSessionId = null;
+    // The class's next lesson, looked for once the linked one has ended.
+    let _unsubNext = null;
+    let _nextIsLive = false;
 
     function getActive() {
         try {
@@ -216,8 +219,35 @@
         return MV.html.escape(s, { nullText: true });
     }
 
+    // From the second week on a phone comes to the lesson with last week's
+    // link, and the Role screen said "Your class session has ended." over a
+    // lesson that was running, until Start admitted the student and re-pointed
+    // the link. An ended lesson's banner goes once the same teacher's class
+    // has a new one on its clock; adoptSession puts up the new lesson's.
+    function watchForNext(db, data) {
+        if (_unsubNext || !data.classId || !data.teacherId) return;
+        try {
+            _unsubNext = db.collection('classSessions').where('classId', '==', data.classId)
+                .where('teacherId', '==', data.teacherId).where('state', '==', 'active')
+                .onSnapshot((snap) => {
+                    snap.forEach((d) => {
+                        const s = d.data() || {};
+                        if (Number(s.liveStartTimeMs) + Number(s.durationMs) > Date.now()) _nextIsLive = true;
+                    });
+                    if (_nextIsLive) hideBanner();
+                }, (err) => { console.warn('[SessionResume] next lesson:', err); });
+        } catch (err) { console.warn('[SessionResume] next lesson:', err); }
+    }
+
+    function stopLookingForNext() {
+        if (typeof _unsubNext === 'function') { try { _unsubNext(); } catch { /* ignore */ } }
+        _unsubNext = null;
+        _nextIsLive = false;
+    }
+
     function handleAction() {
         clearActive();
+        stopLookingForNext();
         if (typeof _unsubSnapshot === 'function') {
             try { _unsubSnapshot(); } catch { /* ignore */ }
             _unsubSnapshot = null;
@@ -264,11 +294,15 @@
                 const status = (data.state || 'active').toLowerCase();
                 const ends = Number(data.liveStartTimeMs) + Number(data.durationMs);
                 const endedAt = Date.parse(data.endTime || data.lockedAt || '');
+                const open = isFinite(ends) && ends > Date.now();
+                if (status === 'ended' || (status === 'locked' && !open)) watchForNext(db, data);
+                else stopLookingForNext();      // an Unlock: the linked lesson itself runs again
+                if (_nextIsLive) return;
                 renderBanner({
                     ...state,
                     className: data.className || state.className,
                     status: status === 'active' ? 'active' : status,
-                    lessonClockOpen: isFinite(ends) && ends > Date.now(),
+                    lessonClockOpen: open,
                     endedRecently: isFinite(endedAt) && (Date.now() - endedAt) < 6 * 60 * 60 * 1000,
                 });
             }, (err) => {
@@ -315,6 +349,7 @@
             _unsubSnapshot = null;
         }
         _watchedSessionId = null;
+        stopLookingForNext();
         renderBanner({ ...next, status: 'active' });
         watchSession(next);
     }

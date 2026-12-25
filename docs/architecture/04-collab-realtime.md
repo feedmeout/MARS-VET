@@ -364,7 +364,10 @@ is already held. Teardown is `_teardownLiveSession`.
   it (`marsvet-live-session-ended`) or after the record's own `endTime` /
   `lockedAt` (the banner's snapshot can arrive before the marker), when the
   Session Complete page holds the next step; later "Continue independently"
-  is offered as before; `_watchedSessionId` is released on action so a same-id
+  is offered as before; once the linked lesson has ended, a second listener looks
+  for an active lesson of the same teacher's class and the banner goes when there is
+  one (a phone brings last week's link to the Role screen, until Start admits it);
+  `_watchedSessionId` is released on action so a same-id
   re-admission can re-arm.
 - **`ar-app/js/ar-session-guard.js`** — the scene-viewer's guard, since that page
   loads no `app.js`. It polls `liveWindowSpent()` / `localWindowSpent()` /
@@ -1358,6 +1361,7 @@ only among the owning teacher's documents, never cross-teacher by class name.
 | Recorder's seat | `teamSeats/{team}__{scen}__{sessionId}` doc | `recorder-seat.js enter` with `listen`, from `app.js _enterSeat` (`showWritingTask`; the station page checks in without following) | `enter` without `listen`; `leave` (a new lesson or scenario, the scenario's screens left, page unload) |
 | Submit backstop | `classSessions/{adopted sessionId}` doc | `session-lock.js setupSessionListener`; re-pointed by `adoptSession` | replaced on re-subscribe |
 | Resume banner | `classSessions/{sessionId}` doc | `session-resume.js` init / `adoptSession` | Leave/Continue action; doc deleted |
+| The class's next lesson | `classSessions` where `classId` + `teacherId` + `state == 'active'` | `session-resume.js`, once the linked lesson has ended | `adoptSession`; Leave/Continue action |
 
 ### AR page (`ar-app/scene-viewer.html`)
 
