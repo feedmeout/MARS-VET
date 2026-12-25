@@ -29,6 +29,9 @@ try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage
             if (kept === 'el' || kept === 'en') localStorage.setItem('marsvet_language', kept);
             return;
         }
+        // A demo tab still open starts again with it (js/demo-mode.js,
+        // RESTART_KEY); the key goes with the others.
+        localStorage.setItem(PREFIX + 'marsvet-demo-restart', String(Date.now()));
         var keep = localStorage.getItem(PREFIX + 'marsvet_language');
         var gone = [];
         for (var i = 0; i < localStorage.length; i++) {

@@ -919,6 +919,10 @@
                 // With its own namespace (js/demo-storage.js) the demo wrote
                 // nothing anywhere else, so emptying the namespace is the
                 // whole clean-up. Without it, sweep the shared keys.
+                // Another open-demo tab starts again with it (RESTART_KEY,
+                // below): its team went with the namespace, and the student
+                // app there said the teacher had changed the team.
+                if (isolated) { try { localStorage.setItem(RESTART_KEY, String(Date.now())); } catch (err) { /* the other tab stays as it is */ } }
                 if (isolated) window.MARSVET_DEMO_STORAGE.wipe();
                 else if (window.MARSVET_clearDemoResidue) window.MARSVET_clearDemoResidue();
             } catch (e) {}
@@ -990,7 +994,8 @@
             localStorage.setItem(RESTART_KEY, String(Date.now()));
         });
     }
-    // Another open-demo tab restarted the demo: start again here too.
+    // Another open-demo tab restarted the demo, left it, or a new visit began
+    // (demo.html): start again here too.
     if (isolated && !walkthrough && window.MARSVET_DEMO_STORAGE && window.MARSVET_DEMO_STORAGE.prefix === 'demo-open:'
         && typeof window.addEventListener === 'function') {
         window.addEventListener('storage', function (e) {

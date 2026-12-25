@@ -31,6 +31,10 @@
  *     opened the camera demo first, then went back and entered as a student,
  *     stood in the lesson an earlier visitor had left, in that visitor's role.
  *     (Fails without 'camera-demo-only', passes with it.)
+ *  7. When the open demo's storage is emptied by "Exit" or by a new visit, a demo
+ *     tab still open starts again with it. Its team was gone, so the student app
+ *     told the visitor that the teacher had changed the team, and to wait.
+ *     (Fails without the RESTART_KEY signal of the two, passes with it.)
  *
  * The browser walk is tests/e2e/demo-fresh-visit.spec.mjs.
  *
@@ -170,14 +174,15 @@ test('3. on the shared storage (no namespace) the seed adds what is missing, as 
 });
 
 /** js/demo-mode.js exitDemo on a fake tab; returns what the tab keeps. */
-function exit(session) {
+function exit(session, local = storage()) {
     const at = DEMO.indexOf('function exitDemo() {');
     assert.notEqual(at, -1, 'demo-mode.js carries the exit');
     let depth = 0, i = DEMO.indexOf('{', at);
     for (; i < DEMO.length; i++) { if (DEMO[i] === '{') depth++; else if (DEMO[i] === '}') { depth--; if (depth === 0) break; } }
     let wiped = 0;
-    const window = { location: { href: '' }, MARSVET_DEMO_STORAGE: { wipe: () => { wiped++; } } };
-    new Function('window', 'sessionStorage', 'isolated', DEMO.slice(at, i + 1) + '\nexitDemo();')(window, session, true);
+    const window = { location: { href: '' }, MARSVET_DEMO_STORAGE: { wipe: () => { wiped++; for (const k of Object.keys(local.dump())) local.removeItem(k); } } };
+    new Function('window', 'sessionStorage', 'isolated', 'localStorage', 'RESTART_KEY', DEMO.slice(at, i + 1) + '\nexitDemo();')(
+        window, session, true, local, (/var RESTART_KEY = '([^']+)';/.exec(DEMO) || [])[1]);
     assert.equal(wiped, 1, 'the demo’s own storage is emptied');
     assert.equal(window.location.href, '/demo.html');
     return session.dump();
@@ -193,6 +198,31 @@ test('4. Exit leaves nothing of the demo’s lesson in the tab; the chosen langu
         'marsvet-writing-deadline': '{}', 'marsvet-seat-entry': '{}', 'marsvet-camera-choice': 'on',
         'marsvet-demo-lang': 'el', 'camera-demo-lang': 'el', 'another-site-key': 'x',
     })), { 'marsvet-demo-lang': 'el', 'camera-demo-lang': 'el', 'another-site-key': 'x' });
+});
+
+test('7. a demo tab still open is told when the open demo is emptied', () => {
+    /** A storage that keeps what was written, in order, as other tabs hear it. */
+    const heard = (init) => {
+        const s = storage(init), log = [], { setItem, removeItem } = s;
+        s.setItem = (k, v) => { log.push(k); setItem(k, v); };
+        s.removeItem = (k) => { log.push('-' + k); removeItem(k); };
+        return { log, s };
+    };
+    const left = heard({ __fakefs: '{}' });
+    exit(storage({ 'marsvet-demo-mode': '1' }), left.s);
+    assert.equal(left.log[0], 'marsvet-demo-restart', 'Exit says so before it empties the demo');
+    assert.deepEqual(left.s.dump(), {}, 'and leaves nothing behind');
+
+    const visit = heard({ 'demo-open:__fakefs': '{}', 'demo-open:marsvet_language': 'el', 'marsvet-classes': '[real]' });
+    enter({ local: visit.s, session: storage() });
+    assert.equal(visit.log[0], 'demo-open:marsvet-demo-restart', 'a new visit too');
+    assert.deepEqual(visit.s.dump(), { 'demo-open:marsvet_language': 'el', 'marsvet-classes': '[real]' });
+    const same = heard({ 'demo-open:__fakefs': '{}' });
+    enter({ local: same.s, session: storage({ 'marsvet-demo-mode': '1' }) });
+    assert.deepEqual(same.log, [], 'the visit under way goes on in both tabs');
+
+    // js/demo-mode.js reloads every other open-demo tab on that key.
+    assert.match(DEMO, /if \(e\.key !== RESTART_KEY \|\| !e\.newValue\) return;/);
 });
 
 /** js/pages/demo/entries.js's new-tab block, run on a fake page at the given query. */
