@@ -9,6 +9,13 @@
             return (typeof window.i18nT === 'function') ? window.i18nT(key, fallback) : fallback;
         }
 
+        // A name as the searches compare it: without accents, in small letters,
+        // the final sigma as any other. A Greek teacher looks for Δήμητρα with
+        // "δημητρα" or "ΔΗΜΗΤΡΑ".
+        function hubSearchText(text) {
+            return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ');
+        }
+
         // A scenario's name in the teacher's language (the scenario data
         // carries both); English when the Greek is missing.
         function hubScenarioName(scenario) {
@@ -795,8 +802,8 @@
             // Filtered row list, shared by the full pane paint and the
             // keystroke-time filter() repaint above.
             _rowsHtml() {
-                const f = this._filter.trim().toLowerCase();
-                const visible = this._students.filter(s => !f || ((s.name || '') + ' ' + (s.email || '')).toLowerCase().includes(f));
+                const f = hubSearchText(this._filter.trim());
+                const visible = this._students.filter(s => !f || hubSearchText((s.name || '') + ' ' + (s.email || '')).includes(f));
                 const noMatch = '<div style="padding:12px;color:#57626E;">' + this._esc(hubT('hub.students.noMatch', 'No match.')) + '</div>';
                 return visible.map(s => this._row(s)).join('') || noMatch;
             },
@@ -7360,7 +7367,7 @@
             _row(s, teams, st, rowOpts) {
                 const name = s.name ? this._esc(s.name)
                     : `<span style="color:#57626E;font-style:italic;">${this._esc(hubT('hub.roster.noName', '(no name)'))}</span>`;
-                const search = this._esc(((s.name || '') + ' ' + s.email).toLowerCase());
+                const search = this._esc(hubSearchText((s.name || '') + ' ' + s.email));
                 let control;
                 // A JOINED member is movable from here too: picking another
                 // team confirms, strips the old team in the cloud (seat,
@@ -7414,11 +7421,16 @@
             },
 
             filter(q) {
-                const lines = (q || '').toLowerCase().split(/[\r\n]+/).map(s => s.trim()).filter(Boolean);
-                const needle = lines[0] || '';
+                const address = s => /^[^\s@,;]+@[^\s@,;]+$/.test(s);
+                // Addresses copied from an e-mail stand on one line, with commas or semicolons.
+                const lines = (q || '').toLowerCase().split(/[\r\n]+/).flatMap(s => {
+                    const parts = s.split(/[\s,;]+/).filter(Boolean);
+                    return parts.every(address) ? parts : [s.trim()];
+                });
+                const needle = hubSearchText(lines[0]);
                 // A column filters the list already on screen. Only whole addresses match.
                 const column = lines.length > 1 ? lines : null;
-                const invalid = column && column.some(s => !/^[^\s@,;]+@[^\s@,;]+$/.test(s));
+                const invalid = column && !column.every(address);
                 const emails = column && new Set(invalid ? [] : column);
                 this._filter = invalid ? '' : (q || '');
                 let found = 0;
@@ -7434,12 +7446,15 @@
                         return;
                     }
                     const hay = r.getAttribute('data-search') || '';
-                    r.classList.toggle('mcsr-off', !!needle && hay.indexOf(needle) === -1);
+                    const off = !!needle && hay.indexOf(needle) === -1;
+                    r.classList.toggle('mcsr-off', off);
+                    if (!off) found++;
                 });
                 const status = document.getElementById('mcsr-matches');
                 if (status) status.textContent = invalid ? hubT('hub.roster.emailsOnly', 'Paste only email addresses, one per line.')
                     : emails ? hubT('hub.roster.matches', 'Found {n} of {total} email addresses in the class list.')
-                        .replace('{n}', found).replace('{total}', emails.size) : '';
+                        .replace('{n}', found).replace('{total}', emails.size)
+                    : needle && !found ? hubT('hub.students.noMatch', 'No match.') : '';
                 // A group opens while a search finds someone in it: the new
                 // sign-ins (a search can tick them, selectAllShown, and the
                 // ticks must be in sight) and the other classes (a student
@@ -7689,7 +7704,7 @@
             _rowElsewhere(s, team) {
                 const name = s.name ? this._esc(s.name)
                     : `<span style="color:#57626E;font-style:italic;">${this._esc(hubT('hub.roster.noName', '(no name)'))}</span>`;
-                const search = this._esc(((s.name || '') + ' ' + s.email).toLowerCase());
+                const search = this._esc(hubSearchText((s.name || '') + ' ' + s.email));
                 const teamName = team.name || team.code || '';
                 const own = this._ownClassIds();
                 const cls = own.get(team.classId) || null;
