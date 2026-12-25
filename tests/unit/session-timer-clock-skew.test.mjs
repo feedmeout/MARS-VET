@@ -16,6 +16,10 @@
  * The countdown is not lockstep across devices. That needs a trusted clock the app does not have (a server-timestamp
  * round-trip per device, or a Cloud Function), which is a cost decision, and the module header does not claim it.
  *
+ * A phone that was hours behind and gets the right time in the middle of the lesson goes on with the class: the correction it
+ * no longer needs is measured anew, instead of reading as hours of lesson that send the report and close the lesson.
+ * Fails against the tree without _noticeClockSet: 2 of the last 3 behavioural tests (the third is the bound).
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -239,6 +243,57 @@ test('a restored local timer clears any correction', () => {
     const at = body.indexOf('loadSavedState() {');
     const fn = body.slice(at, body.indexOf('\n    },', at));
     assert.match(fn, /this\.clockSkewMs = 0;/);
+});
+
+// ---------------------------------------------------------------------------
+// The clock is put right in the middle of the lesson.
+// ---------------------------------------------------------------------------
+
+/** `minutes` of lesson, one tick a second. */
+const live = (d, minutes) => {
+    for (let s = 0; s < minutes * 60; s++) { d.advance(1000); d.T.tick(); }
+};
+
+test('a phone hours behind that gets the right time goes on with the class', () => {
+    for (const joinedAt of [0, 10]) {
+        const d = device({ skewMs: (joinedAt - 180) * MIN });
+        d.T.startShared(TEACHER_EPOCH, DURATION);
+        live(d, 5);
+        assert.equal(d.T.getElapsed(), 5 * MIN);
+        d.advance(180 * MIN);      // the network, or the student in Settings
+        live(d, 10);
+        assert.equal(d.expirations.length, 0, 'the lesson is not over and the report is not sent');
+        assert.equal(d.T.getElapsed(), (joinedAt + 15) * MIN, 'and it counts with the class from here on');
+        live(d, 30 - joinedAt);
+        assert.equal(d.expirations.length, 1, 'to the class\'s own end');
+    }
+});
+
+test('a clock set by hand, half a minute short, counts as right', () => {
+    const d = device({ skewMs: -180 * MIN });
+    d.T.startShared(TEACHER_EPOCH, DURATION);
+    live(d, 5);
+    d.advance(180 * MIN - 30000);
+    live(d, 1);
+    assert.equal(d.expirations.length, 0);
+    assert.equal(d.T.getElapsed(), 5.5 * MIN);
+});
+
+test('a phone behind that sleeps through the end is still at the end', () => {
+    // Asleep for less than its error: nothing to measure anew.
+    const d = device({ skewMs: -180 * MIN });
+    d.T.startShared(TEACHER_EPOCH, DURATION);
+    live(d, 5);
+    d.advance(50 * MIN);
+    d.T.tick();
+    assert.equal(d.expirations.length, 1);
+    // And one whose clock was put right while it slept through the end.
+    const e = device({ skewMs: -180 * MIN });
+    e.T.startShared(TEACHER_EPOCH, DURATION);
+    live(e, 5);
+    e.advance(230 * MIN);
+    e.T.tick();
+    assert.equal(e.expirations.length, 1);
 });
 
 // ---------------------------------------------------------------------------

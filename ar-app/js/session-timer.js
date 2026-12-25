@@ -247,7 +247,8 @@ const SessionTimer = {
      *
      * Measured ONCE, when the shared clock is adopted, so the countdown stays
      * monotonic afterwards — re-measuring each tick would let a device that
-     * drifts mid-session jump backwards.
+     * drifts mid-session jump backwards. The one exception is a clock that is
+     * put right in the middle of the lesson (_noticeClockSet).
      *
      * Two corrections, for the two ways a wrong clock breaks the session:
      *
@@ -310,6 +311,7 @@ const SessionTimer = {
     tick() {
         if (!this.isRunning || !this.startTime) return;
 
+        this._noticeClockSet();
         const elapsed = this.getElapsed();
         const remaining = Math.max(0, this.config.totalDuration - elapsed);
 
@@ -319,6 +321,26 @@ const SessionTimer = {
         // Auto-submit at 45 minutes
         if (elapsed >= this.config.autoSubmitAt && !this.warnings.expiredShown) {
             this.handleExpiration();
+        }
+    },
+
+    /**
+     * A phone that was behind at the start (clockSkewMs below 0) can get the
+     * right time in the middle of the lesson, from the network or from its
+     * student. The correction on top of the right time read as hours of
+     * lesson: the report went out half written and the lesson closed on that
+     * phone while the class went on. A jump between two ticks as long as the
+     * correction itself says the clock is right now, and it is measured anew.
+     * (A phone asleep for that long looks the same; it then ends later by its
+     * own error at most, or with the teacher's lock.)
+     * @private
+     */
+    _noticeClockSet() {
+        const now = Date.now();
+        const jump = now - this._lastTickAt;    // NaN on the first tick
+        this._lastTickAt = now;
+        if (this.clockSkewMs < 0 && jump > 60000 && jump >= -this.clockSkewMs - 60000) {
+            this.clockSkewMs = this._detectClockSkew(this.startTime);
         }
     },
 
