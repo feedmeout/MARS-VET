@@ -4331,7 +4331,9 @@ class MARSVETApp {
             this._pendingRoleClaim = null;
             this._backToHeldRole(this._heldClaimRole(), sel);
         }
-        if (noCritic && this.currentRole === 'critic') {
+        // Never inside a lesson: a teammate taken off a team of three left the
+        // Critic at a station with no role, and with it the team's form open.
+        if (noCritic && this.currentRole === 'critic' && !this._lessonOnScreen()) {
             this.currentRole = ''; this._roleClaimWeek = null; sel.value = ''; this.updateStartButton();
         }
     }
