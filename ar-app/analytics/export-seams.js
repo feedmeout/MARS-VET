@@ -3453,8 +3453,9 @@
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
-        detection: 'A station whose first phase starts before its session does, or a duration longer than the time since the ' +
-            'participant\'s first event of the lesson.',
+        detection: 'A station whose first phase starts more than a second before its session does, or a duration more than a second ' +
+            'longer than the time since the participant\'s first event of the lesson. Times are in whole seconds, so an ordinary ' +
+            'first station can stand up to a second before.',
         columns: {
             raw: null,
             corrected: null,
