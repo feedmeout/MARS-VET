@@ -1118,6 +1118,7 @@ const Dashboard = {
             if (left > 0) {
                 this._clearSessionAutoLock();
                 this._sessionAutoLockTimer = setTimeout(() => this._autoLockExpiredSession(), left);
+                this.updateSessionLockUI();
                 return;
             }
         }

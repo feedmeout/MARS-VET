@@ -13,7 +13,11 @@
  * The computer that started the lesson keeps its own clock, and where the site
  * does not answer the lock goes up as before.
  *
- * Fails against the tree without timeLeftByTheSite: 5 of 5.
+ * Until then the page shows the lesson as running. It read "TIME IS UP … Press End
+ * Session" ten minutes into the lesson, and End hands in every open report.
+ *
+ * Fails against the tree without timeLeftByTheSite: 5 of the first 5; the sixth and
+ * the eighth fail where its answer is not kept for the page.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -110,4 +114,58 @@ test('the live page does the same', async () => {
     assert.deepEqual(await run(120, 10), { wrote: [], waits: [35 * MIN] });
     assert.deepEqual(await run(120, 46), { wrote: ['time-expired'], waits: [] });
     assert.deepEqual(await run(20, 25, 'one'), { wrote: ['time-expired'], waits: [] }, 'started on this page');
+});
+
+/** The hub and the live page as they stand on such a computer, over the real functions. */
+async function screens(ahead, startedAgo) {
+    const ctx = computer(ahead);
+    const elements = {};
+    const wrote = [];
+    ctx.document = { activeElement: null, getElementById: (id) => (elements[id] ||= {
+        style: {}, classList: { add() {}, remove() {} }, contains: () => false, focus() {} }) };
+    Object.assign(ctx, {
+        currentSession: { ...lesson(startedAgo), className: 'A' }, sessionAutoLockTimer: null, db: {},
+        SESSION_STATES: { ACTIVE: 'active', LOCKED: 'locked', ENDED: 'ended' },
+        firebase: { firestore: { FieldValue: { increment: (n) => n } } },
+        _sessionWrite: async (run) => { await run(); return true; },
+        hubT: (k, f) => f, mcShowSessionMessage() {}, mcSyncAttnRail() {}, mcRefreshAttnRail() {}, mcAttnRailWanted: () => true,
+        mcTabChosen: true, mcV2Escape: String, mcShownClassName: String, mcScenarioDisplayName: () => 'Story', _mcLastAnnouncedState: null,
+    });
+    ctx.AppState.getSelectedClassName = () => 'A';
+    ctx.AppState.changeLesson = async (db, session, fields) => { wrote.push(fields.state); };
+    vm.runInContext(['_lockLater', 'lockClassSession', 'mcUpdateSessionUI'].map((n) => fn(hubSource(), n)).join('\n'), ctx);
+    await ctx.lockClassSession({ silent: true });
+    ctx.mcUpdateSessionUI();   // as every half minute
+    const DASH = repoSource('ar-app/teacher-dashboard/dashboard.js');
+    const page = { classSession: lesson(startedAgo), db: {}, _sessionAutoLockTimer: null, _renderHeaderContext() {},
+        _sessionWrite: async (write) => { await write(); return true; }, _persistLocalSessionRecord() {}, addActivityItem() {} };
+    for (const name of ['_clearSessionAutoLock', '_autoLockExpiredSession', '_lessonTimeIsUp', 'updateSessionLockUI']) page[name] = loadMethod(DASH, name, ctx);
+    await page._autoLockExpiredSession();
+    page.updateSessionLockUI();
+    return { ctx, wrote, hub: elements['mc-session-status-content'].innerHTML, badge: elements['session-status-badge'].textContent };
+}
+
+test('while the lesson goes on, both pages show it as running, and the hub names the clock', async () => {
+    const { wrote, hub, badge } = await screens(120, 10);
+    assert.deepEqual(wrote, []);
+    assert.match(hub, /ACTIVE/);
+    assert.match(hub, /Check your computer's clock/);
+    assert.doesNotMatch(hub, /TIME IS UP|Press End Session/);
+    assert.equal(badge, 'Active');
+});
+
+test('at the lesson\'s own end both say that the time is up', async () => {
+    const { wrote, hub, badge } = await screens(120, 46);
+    assert.deepEqual(wrote, ['locked', 'locked']);
+    assert.match(hub, /TIME IS UP/);
+    assert.equal(badge, 'Time is up');
+});
+
+test('a pause ended on such a page is written, and one request with no answer locks nothing', async () => {
+    const { ctx } = await screens(120, 10);
+    const { AppState } = ctx;
+    assert.equal(AppState.lessonTimeIsUp(lesson(10)), false, 'Unlock asks this of the record (changeLesson)');
+    assert.equal(AppState.lessonTimeIsUp({ ...lesson(10), sessionId: 'another' }), true, 'the answer is about one lesson');
+    ctx.fetch = async () => { throw new Error('offline'); };
+    assert.equal(await AppState.timeLeftByTheSite(lesson(10)), 35 * MIN);
 });

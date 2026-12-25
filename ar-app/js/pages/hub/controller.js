@@ -8861,6 +8861,9 @@
                 const lockAt = new Date(startTime.getTime() + (Number(currentSession.durationMs) || currentSession.autoLockAfterMinutes * 60000));
                 if (lockAt.getTime() > Date.now()) {
                     clockLine += ' · ' + hubT('hub.mc.session.locksAt', 'locks automatically at {time}').replace('{time}', hhmm(lockAt));
+                } else if (lockAt.getTime() <= Date.now()) {
+                    // The lesson goes on: this computer's clock is ahead (js/app-state.js).
+                    clockLine = hubT('hub.mc.session.clockTitle', "Check your computer's clock");
                 }
             }
 
@@ -13770,7 +13773,7 @@
             if (silent && !opts.startedHere) {
                 const left = await AppState.timeLeftByTheSite?.(session);
                 if (currentSession?.sessionId !== sessionId) return;
-                if (left > 0) { _lockLater(left); return; }
+                if (left > 0) { _lockLater(left); mcUpdateSessionUI(); return; }
             }
             const lockedAt = new Date().toISOString();
             const ok = await _sessionWrite(() =>

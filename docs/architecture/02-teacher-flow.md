@@ -297,7 +297,8 @@ Key behaviours, all in `ar-app/hub.html`:
   the auto-lock for `durationMs`; each student device also self-locks off the
   shared `liveStartTimeMs`. A hub or live page that did not start the lesson and
   whose clock is ahead of the site's by five minutes or more waits for the
-  lesson's end by the site's clock (`AppState.timeLeftByTheSite`).
+  lesson's end by the site's clock (`AppState.timeLeftByTheSite`). Until then it
+  shows the lesson as running, and the hub says "Check your computer's clock".
 - **Lock / Unlock / End** (`lockClassSession`,
   `unlockClassSession`, `endClassSession`). All confirm the
   server write before adopting local state, and each failure message states the
