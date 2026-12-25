@@ -370,6 +370,19 @@ test('paper_progress and the attendance join read the same fetch', () => {
     assert.equal(fetches.length, 1, 'exactly one paperProgress query in the module');
 });
 
+test('paper_progress carries the writing grade, as the hub export does, and never the note', async () => {
+    const { ex } = exporter({ paperProgress: [ppDoc({ W1: {
+        S050: { att: true, s1: true, s2: false, grade: '17/20', note: 'Private note' },
+        S051: { att: false, s1: false, s2: false, grade: '', note: '' },
+    } })] });
+    const table = JSON.parse(await ex.exportPaperProgress({ format: 'json' }));
+    assert.deepEqual(table.map((r) => r.writing_grade), ['17/20', null]);
+    const csv = await ex.exportPaperProgress();
+    assert.match(csv.split('\n')[0], /,station2_done,writing_grade$/);
+    assert.match(csv.split('\n')[1], /,17\/20$/);
+    assert.doesNotMatch(csv, /Private/);
+});
+
 test('station metrics join, because both sides run through anonymizeId', () => {
     // buildStationRecord stores student_id = anonymizeId(session.participantId);
     // the row key is anonymizeId(participantId). Same function, same input.

@@ -967,7 +967,7 @@ it each module logs an error and leaves the reports where they were logged.
 | `posttest_surveys` (T2) | | items + totals + `icl_1..2, ecl_1..3, gcl_1..2, icl_mean, ecl_mean, gcl_mean, manip_*` |
 | `delayed_posttest_surveys` (T3) | | items + totals + `manip_*` |
 | `paper_micro_surveys` | one row per response | `micro_survey_id, station_id, student_id, timestamp, self_shared_info, speaking_amount, team_discussed` |
-| `paper_progress` | student × week | `class_id, week, student_id, attended, station1_done, station2_done` |
+| `paper_progress` | student × week | `class_id, week, student_id, attended, station1_done, station2_done, writing_grade` |
 | `analysis_main` | **one row per student** | see below |
 | `analysis_longitudinal` | one row per student × session, plus paper-only rows | see below |
 | `manipulation_check` | **one row per team × week** (AR sessions) | see below |

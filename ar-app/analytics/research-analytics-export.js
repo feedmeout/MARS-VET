@@ -895,7 +895,10 @@ class ResearchAnalyticsExport {
                         student_id: this.anonymizeId(name),
                         attended: !!r.att,
                         station1_done: !!r.s1,
-                        station2_done: !!r.s2
+                        station2_done: !!r.s2,
+                        // The paper arm's only per-student outcome, as typed;
+                        // the hub's Admin export carries it too.
+                        writing_grade: r.grade || null
                     });
                 });
             });
