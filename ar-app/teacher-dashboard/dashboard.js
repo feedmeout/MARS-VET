@@ -5494,13 +5494,17 @@ const Dashboard = {
 
     /**
      * Resolve an event to a group id: explicit teamName (top-level or in
-     * data), else via the sessionId → team map built from session docs.
+     * data), else via the sessionId → team map built from session docs, else
+     * by the team's id: the page never sees a session that was closed before
+     * it opened, and a Recorder who had sent the report and put the phone
+     * away left the team at 0 words.
      */
     _eventGroupId(ev) {
         if (!ev) return null;
         return ev.teamName ||
             (ev.data && ev.data.teamName) ||
             (ev.sessionId && this._sessionTeam[ev.sessionId]) ||
+            (ev.teamId && this._teamIdName && this._teamIdName[ev.teamId]) ||
             null;
     },
 
@@ -5518,6 +5522,7 @@ const Dashboard = {
             eventId: (event && event.eventId) || null,
             sessionId: (event && event.sessionId) || null,
             teamName: (event && event.teamName) || data.teamName || null,
+            teamId: (event && event.teamId) || data.teamId || null,
             eventType: (event && event.eventType) || null,
             // WHO took the turn. Without it the collaboration doughnut
             // had nothing role-shaped to count and fell back to counting

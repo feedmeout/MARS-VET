@@ -651,6 +651,20 @@ for (const order of ['events first', 'sessions first']) {
     });
 }
 
+// The page is told of open sessions only. A Recorder who had sent the report
+// and closed the app before the page was opened, or reloaded, left the team at
+// 0 words; the event names its team as well (fails against the unmodified tree).
+test('the report of a student who has closed the app counts for the team on a page opened after that', () => {
+    const { D, send, student } = liveCards();
+    const report = (id, teamId, wordCount) => send('events', id, { eventId: id, sessionId: 'closed-' + id, teamId, classSessionId: 'live',
+        timestamp: new Date().toISOString(), eventType: 'writing_submission', data: { wordCount, role: 'recorder' } });
+    report('before', 'T001', 60);
+    send('sessions', 'here', student);
+    report('after', 'T001', 40);
+    report('elsewhere', 'T002', 999);
+    assert.deepEqual({ ...D._teamEventStats(student.teamName) }, { wordsSubmitted: 100, hintsUsed: 0 });
+});
+
 test('a team silent for half an hour stays idle, whichever listener answers first', () => {
     const { D, field, send, student } = liveCards();
     D.classSession.startTime = new Date(Date.now() - 40 * MIN).toISOString();
