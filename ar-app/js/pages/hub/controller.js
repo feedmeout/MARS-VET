@@ -9815,7 +9815,12 @@
                             ? AppState.getClassSpecId(selected) : null;
                         if (_condSpecId && typeof TeamManager.refreshClassTeamsFromCloud === 'function') {
                             TeamManager.refreshClassTeamsFromCloud(_condSpecId).then(() => {
-                                const res2 = TeamManager.setClassCondition(selected, conditionValue);
+                                // The class setting as it stands now: a later change
+                                // can be made while the teams are read, and the
+                                // value picked here would put them back.
+                                const _pinNow = mcClassPinnedCondition(selected);
+                                if (!_pinNow) return;
+                                const res2 = TeamManager.setClassCondition(selected, _pinNow);
                                 _warnCondSync(res2);
                                 if (res2.changed > 0 && typeof mcActiveSubtab !== 'undefined' && mcActiveSubtab === 'teams'
                                     && typeof mcRenderActiveSubtab === 'function') {
