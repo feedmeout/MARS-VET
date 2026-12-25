@@ -287,7 +287,8 @@ Key behaviours, all in `ar-app/hub.html`:
 - **Start** (`startClassSession`). Warns if the class has zero teams
   (warn, not block — teams can be made mid-session), and if the computer's
   clock is five minutes or more away from the time in the site's own answer
-  (`/version.json`), because phones count the lesson from it. The UI tracks one live
+  (`/version.json`), because phones count the lesson from it. From the press on, the
+  Session tab says "Starting session…" until the result. The UI tracks one live
   session (`currentSession` + `localStorage['marsvet-active-session']`), so
   starting for a different class first asks permission to end the prior class's
   session (`startClassSession`). `classId` resolves from `cls.specId`; the Default Class
@@ -647,7 +648,8 @@ opens `teacher-dashboard/index.html` in the hub's own tab) beside **End Session*
 The dashboard's **← Back to <class>** link comes back to the class's Session tab
 through `hub.html#class-session`, which `mcInit` reads (`#class-grading` opens
 Grading). Status
-and errors go to an aria-live `#mc-session-message`.
+and errors go to an aria-live `#mc-session-message`, for five seconds; an error
+stays for twenty, or until the lesson's state on the page changes.
 
 `mcUpdateSessionUI` scopes the single-slot session to the *selected* class
 (another class's live session is never shown or endable here) and calls out a
