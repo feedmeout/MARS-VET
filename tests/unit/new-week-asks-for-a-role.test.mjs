@@ -291,9 +291,14 @@ function inLesson({ says = 1, store } = {}) {
     const scope = { window, document, localStorage, MV_LIVE_ENDED_KEY: 'marsvet-live-session-ended', setInterval: () => 0, clearInterval() {} };
     for (const n of ['_onLiveSessionSnapshot', '_lockOutLiveSession', '_isPausedLock', '_recordLiveSessionEnded', '_endedByItsClock',
         '_captureAtLessonEnd', '_runDeferredRoleRekey', '_applyClassWeek', '_cacheActiveSession', '_initRoleCoordination', '_lessonWeek',
-        '_liveCacheStillActive', '_clearLiveSessionEnded']) app[n] = loadMethod(APP, n, scope);
-    Object.assign(app, { getCurrentWeek: () => week, _isDemoMode: () => false, _courseComplete: () => false, _lessonEndMissed: () => null,
-        _readActiveScenario: () => null, _applyClassTrack() {}, _applyClassSettings() {}, _renderWaitingRoom() {} });
+        '_liveCacheStillActive', '_clearLiveSessionEnded', '_cachedLessonOver', '_restoredLockIsPause', '_liveSessionEnded', '_liveWindowSpent',
+        '_localSessionEnded', '_readActiveScenario', '_rearmLiveFollowAfterNavigation']) {
+        app[n] = loadMethod(APP, n, { ...scope, MV_LIVE_ENDED_MAX_AGE_MS: 6 * 60 * 60 * 1000 });
+    }
+    Object.assign(app, { getCurrentWeek: () => week, _liveClassId: 'C01', _isDemoMode: () => false, _courseComplete: () => false, _lessonEndMissed: () => null,
+        _isSessionActive: () => false, _whenScenarioHere: (id, go) => go(), _subscribeLiveSession() { this._liveSessionUnsub = () => {}; },
+        _applyClassTrack() {}, _applyClassSettings() {}, _renderWaitingRoom() {} });
+    p.atStation = () => p.store.set('marsvet-active-scenario', JSON.stringify({ scenarioId: 'hvac-refrigeration-02', locationIndex: 1 }));
     p.record = (state, more) => app._onLiveSessionSnapshot([{ data: () => ({ sessionId: 's1', ...(says === null ? {} : { week: says }), state,
         scenarioId: 'hvac-refrigeration-02', liveStartTimeMs: began, durationMs: 2700000, ...more }) }]);
     p.pause = () => p.record('locked', { lockedAt: new Date().toISOString() });
@@ -340,6 +345,9 @@ test('a page loaded again in that pause keeps the role too, but not for another 
     const p = inLesson({ store: before.store });
     await p.app._initRoleCoordination();
     assert.deepEqual([p.app.currentRole, p.app._roleCoordRef.id], ['recorder', 'T001_w1']);
+    p.record('active');                    // Unlock
+    await wait();
+    assert.deepEqual([p.app.currentRole, p.app._roleCoordRef.id, p.screen()], ['recorder', 'T001_w1', 'ar-screen']);
     p.record('active', { sessionId: 's2', week: 2 });
     await wait();
     assert.deepEqual([p.app.currentRole, p.app._roleCoordRef.id], ['', 'T001_w2']);
@@ -353,13 +361,66 @@ test('an End in the pause that comes by the lesson\'s own record first still han
     p.record('active');
     p.pause();
     await p.classMovesOn();
-    p.app._restoredLockIsPause = () => !!JSON.parse(p.store.get('marsvet-live-session-ended') || 'null')?.midLesson;
+    p.atStation();                         // which is what puts the paused screen over a page loaded again (_restoreSessionEndedLock)
     p.app._lessonOnScreen = () => false;   // the page was loaded again in the pause: Team Setup, under the paused screen
     p.app._onLinkedLessonEnded('s1');
     await wait();
     assert.equal(p.app.currentRole, 'recorder');
     p.record('ended', { endTime: new Date().toISOString() });
     assert.deepEqual(p.handedInAs, ['recorder']);
+    await wait();
+    assert.deepEqual([p.app.currentRole, p.app._roleCoordRef.id], ['', 'T001_w2']);
+});
+
+test('a phone back from the AR view at the End hands in as the Recorder, whichever listener hears of it first', async () => {
+    // The class was moved on before the bell. The AR page sends the student back to the app at the End, and the app
+    // follows the class again only once the team's record has answered: the lesson's own record is often here before.
+    for (const ownRecordFirst of [true, false]) {
+        const before = inLesson();
+        before.atStation();
+        await before.app._initRoleCoordination();
+        before.record('active');
+        await before.classMovesOn();
+        const p = inLesson({ store: before.store });
+        const own = () => p.app._onLinkedLessonEnded('s1');
+        if (ownRecordFirst) own();
+        await p.app._initRoleCoordination();
+        assert.equal(p.app.currentRole, 'recorder');
+        p.app._rearmLiveFollowAfterNavigation();
+        p.record('ended', { endTime: new Date().toISOString() });
+        if (!ownRecordFirst) own();
+        assert.deepEqual(p.handedInAs, ['recorder']);
+        await wait();
+        assert.deepEqual([p.app.currentRole, p.app._roleCoordRef.id], ['', 'T001_w2']);
+    }
+});
+
+test('a page loaded again in the pause with no station open goes on with the new week at the End', async () => {
+    const before = inLesson();
+    await before.app._initRoleCoordination();
+    before.record('active');
+    before.pause();
+    const p = inLesson({ store: before.store });
+    await p.app._initRoleCoordination();
+    assert.equal(p.app._roleCoordRef.id, 'T001_w1', 'the pause may still end in an Unlock');
+    p.app._onLinkedLessonEnded('s1');      // the only word of the End: nothing on such a page follows the class
+    await wait();
+    assert.deepEqual([p.app.currentRole, p.app._roleCoordRef.id], ['', 'T001_w2']);
+});
+
+test('the word of the End that comes while the old week\'s record is still being read is not lost', async () => {
+    const before = phone({ week: 1 });
+    before.lesson('s1');
+    const p = phone({ week: 2, store: before.store });
+    const db = p.app._getDb();
+    let answer;
+    const slow = new Promise((go) => { answer = go; });
+    p.app._getDb = () => ({ collection: () => ({ ...db.collection(), where: () => ({ get: () => slow }) }) });
+    p.app._initRoleCoordination();
+    await wait();
+    assert.equal(p.app._roleCoordRef.id, 'T001_w1');
+    p.app._onLinkedLessonEnded('s1');
+    answer([]);
     await wait();
     assert.deepEqual([p.app.currentRole, p.app._roleCoordRef.id], ['', 'T001_w2']);
 });

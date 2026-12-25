@@ -4095,12 +4095,18 @@ class MARSVETApp {
      * student had played in the record of that week. A device in the lesson,
      * paused in it or still handing in leaves by its own way
      * (_onLiveSessionSnapshot): the report goes out in the role that wrote it.
+     * So does a page with a station left open, back from the AR view for one:
+     * it follows the class again a moment later (maybeResumeARScene).
      * @private
      */
     _onLinkedLessonEnded(sessionId) {
-        if (this._inLiveScenario === true || this._atTheEnd || this._lessonOnScreen() || this._restoredLockIsPause?.()) return;
+        if (this._inLiveScenario === true || this._atTheEnd || this._lessonOnScreen() || this._readActiveScenario?.()
+            || (this._liveSessionUnsub && this._restoredLockIsPause?.())) return;
         this._endedLesson = sessionId;
-        if (this._roleCoordRef && this._roleCoordWeek !== this._roleWeek()) this._runDeferredRoleRekey();
+        if (this._roleCoordRef && this._roleCoordWeek !== this._roleWeek()) {
+            this._deferredRoleRekey = true;   // the page may still be reading the old week's record
+            this._runDeferredRoleRekey();
+        }
     }
 
     /**
