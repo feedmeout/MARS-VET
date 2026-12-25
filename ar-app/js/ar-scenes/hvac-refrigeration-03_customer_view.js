@@ -122,7 +122,7 @@
                 note: {
                     term: { en: 'documents', el: 'καταγράφει' },
                     gloss: { en: 'records in writing as evidence', el: 'καταγράφει γραπτά ως αποδεικτικό' },
-                    pre: { en: "The customer's temperature diary ", el: 'Το ημερολόγιο θερμοκρασίας του πελάτη ' },
+                    pre: { en: "The customer's temperature diary ", el: 'Το ημερολόγιο θερμοκρασίας της πελάτισσας ' },
                     post: { en: ' daily highs above the comfort range.', el: ' καθημερινά μέγιστα πάνω από το όριο άνεσης.' },
                     hint: { en: 'The diary records the highs in writing as evidence — it ___ them.', el: 'Το ημερολόγιο καταγράφει τα μέγιστα γραπτά ως απόδειξη — τα ___.' },
                     options: [
@@ -149,7 +149,7 @@
                 },
                 note: {
                     term: { en: 'guarantees', el: 'εγγυάται' },
-                    gloss: { en: 'promises firmly, as a binding commitment', el: 'υπόσχεται σταθερά, ως δεσμευτική δέσμευση' },
+                    gloss: { en: 'promises firmly, as a binding commitment', el: 'υπόσχεται επίσημα και δεσμεύεται' },
                     pre: { en: "The salesperson's email ", el: 'Το email του πωλητή ' },
                     post: { en: ' in writing to fully cool the apartment.', el: ' γραπτώς πλήρη ψύξη του διαμερίσματος.' },
                     hint: { en: 'A firm, binding written promise — the email ___ it.', el: 'Μια σταθερή, δεσμευτική γραπτή υπόσχεση — το email ___.' },

@@ -379,7 +379,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   ],
                   "expectedDiagnosis": {
                     "en": "The display reads error code TEAMWORK-REQUIRED. The machine restarts only when the progress board shows 4/4 perspectives shared.",
-                    "el": "Η οθόνη δείχνει κωδικό σφάλματος ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ. Η μηχανή επανεκκινεί μόνο όταν ο πίνακας προόδου δείξει 4/4 κοινοποιημένες οπτικές."
+                    "el": "Η οθόνη δείχνει κωδικό σφάλματος ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ. Η μηχανή επανεκκινεί μόνο όταν ο πίνακας προόδου δείξει 4/4 οπτικές."
                   },
                   "reportFieldKey": "error_code",
                   "required": true,
@@ -782,7 +782,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "content": {
                     "en": "NOW SERVING: Teams where all four voices have been heard\nAll others: please return to calibration",
-                    "el": "ΕΞΥΠΗΡΕΤΟΥΝΤΑΙ: Ομάδες με 4/4 κοινοποιημένες οπτικές\nΟι υπόλοιποι: παρακαλώ επιστρέψτε στη βαθμονόμηση"
+                    "el": "ΕΞΥΠΗΡΕΤΟΥΝΤΑΙ: Ομάδες όπου ακούστηκαν και οι τέσσερις φωνές\nΟι υπόλοιποι: παρακαλώ επιστρέψτε στη βαθμονόμηση"
                   },
                   "position": {
                     "x": 0.4,
@@ -2844,7 +2844,7 @@ window.SCENARIOS_DATA["tourism"] = {
             },
             "keyInfo": {
               "en": "Provides the exact timeline from Day 1: she noticed the banquet team had not started preparations at 07:00, called the kitchen at 07:15 with no answer, sent an urgent email to the GM at 09:20 after the projector failure, and borrowed a projector from the business centre as an emergency measure.",
-              "el": "Παρέχει το ακριβές χρονοδιάγραμμα της Ημέρας 1: παρατήρησε ότι το τμήμα banquet δεν είχε ξεκινήσει τις προετοιμασίες στις 07:00, κάλεσε την κουζίνα στις 07:15 χωρίς απάντηση, έστειλε επείγον email στη γενική διευθύντρια στις 09:20, μετά τη βλάβη του προβολέα, και δανείστηκε έναν προβολέα από το business centre ως έκτακτο μέτρο."
+              "el": "Παρέχει το ακριβές χρονοδιάγραμμα της Ημέρας 1: παρατήρησε ότι το τμήμα δεξιώσεων δεν είχε ξεκινήσει τις προετοιμασίες στις 07:00, κάλεσε την κουζίνα στις 07:15 χωρίς απάντηση, έστειλε επείγον email στη γενική διευθύντρια στις 09:20, μετά τη βλάβη του προβολέα, και δανείστηκε έναν προβολέα από το business centre ως έκτακτο μέτρο."
             },
             "line": {
               "en": "At 07:15 I called the kitchen. No answer. At 09:20 I emailed the general manager.",
@@ -3022,7 +3022,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   "roleVisibility": ["narrator", "recorder"],
                   "expectedDiagnosis": {
                     "en": "First coffee break was delayed 45 minutes because the setup order reached the banquet team at 08:30 instead of 07:00. Shift handover paper was left in the wrong mailbox.",
-                    "el": "Το πρώτο διάλειμμα για καφέ καθυστέρησε 45 λεπτά επειδή η εντολή στησίματος έφτασε στο τμήμα banquet στις 08:30 αντί για τις 07:00. Το έντυπο παράδοσης βάρδιας είχε αφεθεί σε λάθος θυρίδα."
+                    "el": "Το πρώτο διάλειμμα για καφέ καθυστέρησε 45 λεπτά επειδή η εντολή στησίματος έφτασε στο τμήμα δεξιώσεων στις 08:30 αντί για τις 07:00. Το έντυπο παράδοσης βάρδιας είχε αφεθεί σε λάθος θυρίδα."
                   },
                   "reportFieldKey": "fb_service_delay",
                   "required": true,
@@ -3374,7 +3374,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Root-Cause Findings","el":"Ευρήματα Βασικής Αιτίας"},
-                  "content": {"en":"Documented breaches: 6 (4 major)\nCoordinator on site 07:00; banquet absent\nAthena breakout room reassigned\nWi-Fi: 5 Mbps guest, not 50 Mbps contracted\nCause: events budget cut 30%, warning filed","el":"Τεκμηριωμένες παραβάσεις: 6 (4 σοβαρές)\nΣυντονίστρια επιτόπου στις 07:00· προσωπικό banquet απόν\nΑίθουσα Athena ανατέθηκε αλλού\nWi-Fi: 5 Mbps επισκεπτών, όχι 50 Mbps συμβολαίου\nΑιτία: περικοπή 30% στον προϋπολογισμό εκδηλώσεων, είχε υποβληθεί προειδοποίηση"},
+                  "content": {"en":"Documented breaches: 6 (4 major)\nCoordinator on site 07:00; banquet absent\nAthena breakout room reassigned\nWi-Fi: 5 Mbps guest, not 50 Mbps contracted\nCause: events budget cut 30%, warning filed","el":"Τεκμηριωμένες παραβάσεις: 6 (4 σοβαρές)\nΣυντονίστρια επιτόπου στις 07:00· απόν το προσωπικό δεξιώσεων\nΑίθουσα Athena ανατέθηκε αλλού\nWi-Fi: 5 Mbps επισκεπτών, όχι 50 Mbps συμβολαίου\nΑιτία: περικοπή 30% στον προϋπολογισμό εκδηλώσεων, είχε υποβληθεί προειδοποίηση"},
                   "style": "info"
                 }
               ],
@@ -3419,7 +3419,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   "roleVisibility": ["narrator", "recorder"],
                   "expectedDiagnosis": {
                     "en": "Elena arrived at 07:00, discovered the banquet team absent, tried calling the kitchen at 07:15 with no answer, and escalated via email to the GM at 09:20 — after the projector had already failed.",
-                    "el": "Η Έλενα έφτασε στις 07:00, διαπίστωσε την απουσία του προσωπικού του banquet, προσπάθησε να καλέσει την κουζίνα στις 07:15 χωρίς απάντηση και κλιμάκωσε με email στη γενική διευθύντρια στις 09:20 — αφού ο προβολέας είχε ήδη παρουσιάσει βλάβη."
+                    "el": "Η Έλενα έφτασε στις 07:00, διαπίστωσε την απουσία του προσωπικού δεξιώσεων, προσπάθησε να καλέσει την κουζίνα στις 07:15 χωρίς απάντηση και κλιμάκωσε με email στη γενική διευθύντρια στις 09:20 — αφού ο προβολέας είχε ήδη παρουσιάσει βλάβη."
                   },
                   "reportFieldKey": "elena_actions_timeline",
                   "required": true,
@@ -3429,7 +3429,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   "id": "missing_breakout_room",
                   "label": {
                     "en": "Athena Room marked unavailable",
-                    "el": "Athena Room μη διαθέσιμο"
+                    "el": "Αίθουσα Athena μη διαθέσιμη"
                   },
                   "observationPrompt": {
                     "en": "Mark the room status board. Note which breakout room was unavailable and why.",
@@ -3884,7 +3884,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "feedbackByOptionId": {
               "opt_av_failure": {
                 "en": "GM Sofia taps the review with her pen. 'The projector on the keynote is the moment Despina K. remembers, yes — but investigate it in isolation and you will replace the projector and miss the real story. One big symptom, not the system beneath it. Keep reading the other complaints.'",
-                "el": "Η γενική διευθύντρια Σοφία χτυπά την κριτική με το στυλό. «Ο προβολέας στην κεντρική ομιλία είναι η στιγμή που θυμάται η Despina K., ναι — αλλά αν τον ερευνήσεις μεμονωμένα, θα αντικαταστήσεις τον προβολέα και θα χάσεις την πραγματική ιστορία. Ένα μεγάλο σύμπτωμα, όχι το σύστημα από κάτω. Συνέχισε να διαβάζεις τα υπόλοιπα παράπονα.»"
+                "el": "Η γενική διευθύντρια Σοφία χτυπά την κριτική με το στυλό. «Ο προβολέας στην κεντρική ομιλία είναι η στιγμή που θυμάται η Δέσποινα Κ., ναι — αλλά αν τον ερευνήσεις μεμονωμένα, θα αντικαταστήσεις τον προβολέα και θα χάσεις την πραγματική ιστορία. Ένα μεγάλο σύμπτωμα, όχι το σύστημα από κάτω. Συνέχισε να διαβάζεις τα υπόλοιπα παράπονα.»"
               },
               "opt_communication_breakdown": {
                 "en": "GM Sofia nods slowly. 'That is the pattern. Late coffee, wrong Wi-Fi, lost breakout room, unbriefed receptionist — four departments failing separately is actually one problem repeating. Take that hypothesis into the staff interviews; it will hold up.'",

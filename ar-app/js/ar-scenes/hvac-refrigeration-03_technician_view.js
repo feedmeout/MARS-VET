@@ -213,7 +213,7 @@
                 note: {
                     term: { en: 'undocumented', el: 'μη καταγεγραμμένοι' },
                     gloss: { en: 'not written down in any record', el: 'δεν έχουν καταγραφεί σε κανένα αρχείο' },
-                    pre: { en: "The customer's verbal claims are ", el: 'Οι προφορικοί ισχυρισμοί του πελάτη είναι ' },
+                    pre: { en: "The customer's verbal claims are ", el: 'Οι προφορικοί ισχυρισμοί της πελάτισσας είναι ' },
                     post: { en: ', appearing nowhere in the written file.', el: ', δεν εμφανίζονται πουθενά στο γραπτό αρχείο.' },
                     hint: { en: 'Spoken but never written into any record — the claims are ___.', el: 'Ειπώθηκαν αλλά δεν γράφτηκαν πουθενά — οι ισχυρισμοί είναι ___.' },
                     options: [

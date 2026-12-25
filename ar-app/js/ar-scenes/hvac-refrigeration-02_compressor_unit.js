@@ -207,10 +207,10 @@
                 },
                 note: {
                     term: { en: 'neglected', el: 'παραμεληθεί' },
-                    gloss: { en: 'left undone, not attended to', el: 'έμεινε αναξιοποίητη, χωρίς φροντίδα' },
+                    gloss: { en: 'left undone, not attended to', el: 'δεν έγινε, έμεινε χωρίς φροντίδα' },
                     pre: { en: 'Scheduled maintenance has been ', el: 'Η προγραμματισμένη συντήρηση έχει ' },
                     post: { en: ', last carried out 14 months ago.', el: ', με τελευταίο σέρβις πριν 14 μήνες.' },
-                    hint: { en: 'Left undone and not attended to — maintenance has been ___.', el: 'Έμεινε αναξιοποίητη, χωρίς φροντίδα — η συντήρηση έχει ___.' },
+                    hint: { en: 'Left undone and not attended to — maintenance has been ___.', el: 'Δεν έγινε, έμεινε χωρίς φροντίδα — η συντήρηση έχει ___.' },
                     options: [
                         { word: { en: 'neglected', el: 'παραμεληθεί' }, ok: true },
                         { word: { en: 'performed', el: 'εκτελεστεί' }, ok: false, why: { en: 'performed means carried out as scheduled — but maintenance was last done 14 months ago.', el: 'το «εκτελεστεί» σημαίνει έγινε όπως προγραμματίστηκε — όμως η τελευταία συντήρηση έγινε πριν από 14 μήνες.' } },

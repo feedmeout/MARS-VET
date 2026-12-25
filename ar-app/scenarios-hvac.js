@@ -379,7 +379,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   ],
                   "expectedDiagnosis": {
                     "en": "The display reads error code TEAMWORK-REQUIRED. The machine restarts only when the progress board shows 4/4 perspectives shared.",
-                    "el": "Η οθόνη δείχνει κωδικό σφάλματος ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ. Η μηχανή επανεκκινεί μόνο όταν ο πίνακας προόδου δείξει 4/4 κοινοποιημένες οπτικές."
+                    "el": "Η οθόνη δείχνει κωδικό σφάλματος ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ. Η μηχανή επανεκκινεί μόνο όταν ο πίνακας προόδου δείξει 4/4 οπτικές."
                   },
                   "reportFieldKey": "error_code",
                   "required": true,
@@ -782,7 +782,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "content": {
                     "en": "NOW SERVING: Teams where all four voices have been heard\nAll others: please return to calibration",
-                    "el": "ΕΞΥΠΗΡΕΤΟΥΝΤΑΙ: Ομάδες με 4/4 κοινοποιημένες οπτικές\nΟι υπόλοιποι: παρακαλώ επιστρέψτε στη βαθμονόμηση"
+                    "el": "ΕΞΥΠΗΡΕΤΟΥΝΤΑΙ: Ομάδες όπου ακούστηκαν και οι τέσσερις φωνές\nΟι υπόλοιποι: παρακαλώ επιστρέψτε στη βαθμονόμηση"
                   },
                   "position": {
                     "x": 0.4,
@@ -4530,7 +4530,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "content": {
                     "en": "Issues identified:\n• Unit at capacity limit\n• Outdoor unit in direct sun\n• Poor window insulation\n• Customer informed: YES\n• Written record: NO",
-                    "el": "Ζητήματα που εντοπίστηκαν:\n• Μονάδα στο όριο της ισχύος της\n• Εξωτερική μονάδα σε άμεσο ήλιο\n• Κακή μόνωση παραθύρων\n• Ενημερώθηκε πελάτης: ΝΑΙ\n• Γραπτό αρχείο: ΟΧΙ"
+                    "el": "Ζητήματα που εντοπίστηκαν:\n• Μονάδα στο όριο της ισχύος της\n• Εξωτερική μονάδα σε άμεσο ήλιο\n• Κακή μόνωση παραθύρων\n• Ενημερώθηκε η πελάτισσα: ΝΑΙ\n• Γραπτό αρχείο: ΟΧΙ"
                   },
                   "position": {
                     "x": -0.2,
@@ -6143,7 +6143,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "cefr": "B2",
                   "definition": {
                     "en": "Variable Refrigerant Flow - a multi-zone air conditioning system with one outdoor unit serving multiple indoor units",
-                    "el": "Μεταβλητής Ροής Ψυκτικού - σύστημα κλιματισμού πολλαπλών ζωνών με μία εξωτερική μονάδα που εξυπηρετεί πολλές εσωτερικές"
+                    "el": "Μεταβλητή ροή ψυκτικού: σύστημα κλιματισμού πολλαπλών ζωνών με μία εξωτερική μονάδα που εξυπηρετεί πολλές εσωτερικές"
                   },
                   "example": "The VRF system allows independent temperature control in each hotel room.",
                   "pronunciation": "/viː ɑːr ef ˈsɪstəm/"
@@ -7078,7 +7078,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               },
               "inline_mentions": {
                 "en": "Outgoing lead Giorgos hesitates. 'Scattering the warnings through the normal status lines means the incoming tech is reading about materials and stumbling onto a de-energised breaker in the same paragraph. One missed bullet at 3 AM and somebody closes a live circuit. Pull safety out and put it first.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. 'Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Ένα bullet που θα χαθεί στις 3 π.μ. και κάποιος κλείνει ζωντανό κύκλωμα. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.'"
+                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. 'Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Μία σημείωση να χαθεί στις 3 π.μ. και κάποιος δίνει ρεύμα στο κύκλωμα. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.'"
               },
               "verbal_only": {
                 "en": "Outgoing lead Giorgos stops the pen mid-air. 'No — not for breaker status. If there is no signature, there is no handover. Six months from now an insurance investigator is going to ask who was told what, and 'I said it at the meeting' is not an answer. Write it down or we do not sign off.'",
