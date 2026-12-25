@@ -216,6 +216,33 @@ test('the list beside a name goes by the teams as they are now, not as this page
     assert.deepEqual(w.log.alerts, ['Alpha would have 5 students; a team holds at most 4.']);
 });
 
+// A team deleted on the other device is still in this page's menu. Choosing it took
+// the student off the team they had, seat and role, and then found no team to put
+// them in. Found 25 Dec 2026; fails without the change.
+test('a team deleted meanwhile costs a student neither their seat nor their place', async () => {
+    const teams = () => [{ id: 'T1', code: 'ONE', name: 'Alpha', classId: 'C01', roster: ['sa@x.org', 'sb@x.org'], members: [{ email: 'sa@x.org' }] },
+        { id: 'T2', code: 'TWO', name: 'Beta', classId: 'C01', roster: [] }];
+    const deleted = (all) => { const i = all.findIndex((t) => t.code === 'TWO'); if (i !== -1) all.splice(i, 1); };
+    for (const l of ['a', 'b']) {   // joined, and only placed
+        const w = world({ teams: teams(), students: [S(l)], opts: { elsewhere: deleted } });
+        await w.roster.assign('s' + l + '@x.org', 'TWO');
+        assert.deepEqual([w.log.stripped, w.log.removed, w.log.confirms], [[], [], []], 'nothing asked, nothing taken away');
+        assert.ok(w.allTeams[0].roster.includes('s' + l + '@x.org'));
+        assert.deepEqual(w.log.alerts, ['The team no longer exists. Refresh the page and try again.']);
+        assert.deepEqual(w.log.repainted, ['Class A'], 'the menu loses the team');
+    }
+});
+
+// The menu waits a moment before it writes. A teacher who opened the next class in
+// that moment got the first class's list under the second one's name.
+test('a choice made just before another class is opened belongs to its own class', async () => {
+    const w = world({ teams: [{ id: 'T1', code: 'ONE', name: 'Alpha', classId: 'C01' }], students: [S('a')] });
+    w.selection.value = 'Class B';
+    await w.roster.assign('sa@x.org', 'ONE', 'Class A');
+    assert.deepEqual([w.log.rostered, w.log.alerts], [[['ONE', 'sa@x.org']], []]);
+    assert.deepEqual(w.log.repainted, [], 'the open class keeps its own list');
+});
+
 test('team sizes: as few teams as fit, sizes within one, never one, never above four', () => {
     const { roster } = world();
     const cases = { '1@4': [], '2@4': [2], '5@4': [3, 2], '10@4': [4, 3, 3], '13@4': [4, 3, 3, 3],

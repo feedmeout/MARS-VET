@@ -7577,10 +7577,11 @@
             // A mouse user is unaffected: one change, then 450ms.
             queueAssign(email, newCode) {
                 const k = (email || '').toLowerCase();
+                const className = this._className();   // the class of the menu, if another is opened meanwhile
                 if (this._pending[k]) clearTimeout(this._pending[k]);
                 this._pending[k] = setTimeout(() => {
                     delete this._pending[k];
-                    this.assign(email, newCode);
+                    this.assign(email, newCode, className);
                 }, 450);
             },
 
@@ -7589,11 +7590,13 @@
             // device through it (their app watches the team doc in real time),
             // so a failed write must warn the teacher instead of silently
             // painting an "assigned" state that exists only in the local browser.
-            async assign(email, newCode) {
-                const className = this._className();
+            async assign(email, newCode, className = this._className()) {
                 if (!className) return;
                 this._note = '';   // the last bulk action's line is not about this one
                 const e = (email || '').toLowerCase();
+                // The list on screen may be another class's by the time an
+                // answer comes: only the open class is drawn.
+                const repaint = () => { if (this._className() === className) this._repaintAll(className, e); };
                 // The class's teams as they are now: the list may be older than
                 // a change on the teacher's other device, and by an old one a
                 // student went into a second team, and a fifth into a full one.
@@ -7602,6 +7605,14 @@
                     await hubWithTimeout(TeamManager.refreshClassTeamsFromCloud(this._resolveFilterId(className)), 5000);
                 } catch (_) { /* offline: a write that does not arrive says so below */ }
                 const teams = this._teams(className);
+                // A team deleted on another device stays in the menu until the
+                // read above. Going on, the student was taken off the team
+                // they had, seat and role, and only then was the new one missed.
+                if (newCode && !teams.some(t => t.code === newCode)) {
+                    mvAlert(hubT('hub.roster.err.teamGone', 'The team no longer exists. Refresh the page and try again.'));
+                    repaint();
+                    return;
+                }
                 // A full team takes nobody else: the list let a fifth student
                 // in, whose own device then found no seat there. The bulk
                 // move says the same (moveSelected).
@@ -7609,7 +7620,7 @@
                 if (target && (this._statusFor(e, teams).team || {}).code !== newCode && this._teamCount(target) >= 4) {
                     mvAlert(hubT('hub.roster.err.teamFull', '{team} would have {n} students; a team holds at most 4.')
                         .replace('{team}', target.name).replace('{n}', this._teamCount(target) + 1));
-                    this._repaintAll(className, e);
+                    repaint();
                     return;
                 }
                 // A JOINED member first: moving or unassigning them means
@@ -7635,14 +7646,14 @@
                         { title: hubT('hub.roster.moveTitle', 'Change the student\'s team?'),
                           okText: newCode ? hubT('hub.roster.moveOk', 'Move') : hubT('hub.students.remove', 'Remove'),
                           cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
-                    if (!ok) { this._repaintAll(className, e); return; }   // reset the select
+                    if (!ok) { repaint(); return; }   // reset the select
                     const res = await TeamManager.stripMemberFromTeamCloud(st.team.id, e);
                     if (!res || !res.success) {
                         if (typeof mvAlert === 'function') {
                             mvAlert(hubT('team.memberRemoveUnsynced',
                                 "Couldn't update the team online — the student is still on it for their device. Check your connection and remove them again."));
                         }
-                        this._repaintAll(className, e);
+                        repaint();
                         return;
                     }
                     if (res.rolesReleased === false && typeof mvAlert === 'function') {
@@ -7685,7 +7696,7 @@
                 }
                 // Repaint immediately (optimistic — the local copy is saved),
                 // then verify the cloud writes and warn if any were lost.
-                this._repaintAll(className, e);
+                repaint();
                 if (syncs.length) {
                     const results = await Promise.all(syncs.map(p => Promise.resolve(p).catch(() => false)));
                     if (results.some(ok => !ok) && typeof mvAlert === 'function') {
