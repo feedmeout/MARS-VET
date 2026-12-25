@@ -11931,6 +11931,9 @@
                         // grade" opens with them.
                         current: (allGraded && gradedRef && gradedRef.grade) ? String(gradedRef.grade) : '',
                         currentFeedback: (allGraded && gradedRef && gradedRef.feedback) ? String(gradedRef.feedback) : '',
+                        // The first submission's decision as this list read
+                        // it: what a save compares the server's with.
+                        saved: { grade: g.subs[g.subs.length - 1].grade, feedback: g.subs[g.subs.length - 1].feedback },
                         // WHICH report the grade is for. The
                         // hub grades one team report per scenario+location, but
                         // the decision doc recorded only the team, so the
@@ -14398,7 +14401,7 @@
                 row.querySelector('[type="submit"]').textContent = opts.okText;
                 const drafts = window._mcGradeDrafts = window._mcGradeDrafts || {};
                 const keep = () => {
-                    drafts[opts.report] = { value: input.value, note: note.value,
+                    drafts[opts.report] = { value: input.value, note: note.value, seen: opts.seen,
                         changed: input.value !== opts.opened.value || note.value !== opts.opened.note };
                 };
                 keep();
@@ -14426,6 +14429,15 @@
                 button.insertAdjacentElement('afterend', row);
                 if (!at || at === button || at === document.body) input.focus();
             });
+        }
+
+        // Whether the decision on the server is one that this form does not
+        // know. `known` holds the one that the form opened with, those that the
+        // form tried to save, and those that the teacher chose to replace.
+        function mcGradeIsNews(there, known) {
+            const same = (a, b) => ['grade', 'feedback'].every(key =>
+                String((a && a[key]) || '').trim() === String((b && b[key]) || '').trim());
+            return !!there.graded && !known.some(one => same(there, one));
         }
 
         // Grade a TEAM report. A collaborative report is one shared artifact,
@@ -14464,6 +14476,9 @@
             const drafts = window._mcGradeDrafts = window._mcGradeDrafts || {};
             const draft = drafts[group.report];
             if (draft?.saving) return;
+            // Kept with the draft, so a retry does not ask about its own
+            // earlier attempt (mcGradeIsNews).
+            const seen = draft?.seen || [group.saved];
             let grade = null;
             let typed = draft ? draft.value : (current || suggested);
             let feedback = draft ? draft.note : (group.currentFeedback || '');
@@ -14472,6 +14487,7 @@
                 const answer = await mcGradeRow(msg, typed, {
                     gid,
                     report: group.report,
+                    seen,
                     title: `${hubT('hub.mc.grading.gradeTeamTitle', 'Grade team report')} — ${teamLbl}`,
                     okText: hubT('hub.mc.grading.saveGrade', 'Save grade'),
                     note: { label: hubT('hub.mc.grading.enterFeedback', 'Feedback for the team (optional):'), value: feedback },
@@ -14492,7 +14508,7 @@
             }
 
             // Keep the draft under the report id while the row is closed.
-            const pending = { value: typed, note: feedback, changed: true, saving: true };
+            const pending = { value: typed, note: feedback, changed: true, saving: true, seen };
             if (group.report) drafts[group.report] = pending;
             const button = window.document?.querySelector?.(`button[data-gid="${gid}"]`);
             if (button) button.disabled = true;
@@ -14513,11 +14529,13 @@
                 return;
             }
 
-            const saved = () => {
+            const saved = (kept) => {
                 if (button) button.disabled = false;
                 if (drafts[group.report] === pending) delete drafts[group.report];
                 if (group.report && !Object.values(window._mcGradingGroups || {}).some(g => g.report === group.report)) return;
-                mvToast(hubT('hub.mc.grading.teamGraded', 'Team report graded.'));
+                // What the card is about, until the list is read again.
+                group.saved = kept || mine;
+                if (!kept) mvToast(hubT('hub.mc.grading.teamGraded', 'Team report graded.'));
                 mcLoadPendingSubmissions({ reuseReads: true });
             };
             const failed = error => {
@@ -14525,6 +14543,48 @@
                 restore();
                 mvAlert(hubT('hub.mc.grading.saveFail', 'The grade could not be saved. Please try again.'));
             };
+            // The same report may be open on another computer, and the later
+            // save replaced the other grade without a word. One document tells:
+            // the report's first submission, which every save writes. No
+            // answer, no question: the rules refuse the read of a report that
+            // nobody has graded, and offline the save goes on as it is.
+            const mine = { grade, feedback };
+            let there = null;
+            try {
+                const snap = await hubWithTimeout(
+                    db.collection('gradingDecisions').doc(group.report).get({ source: 'server' }), HUB_TEAMS_CHECK_TIMEOUT_MS);
+                if (snap.exists && !snap.metadata?.hasPendingWrites) there = snap.data();
+            } catch (_) { /* the save goes on */ }
+            if (there && mcGradeIsNews(there, [...seen, mine])) {
+                const at = there.gradedAt && typeof there.gradedAt.toDate === 'function' ? there.gradedAt.toDate() : null;
+                const when = !at ? hubT('hub.mc.grading.unknownTime', 'Unknown time')
+                    : (window.MarsI18n && typeof MarsI18n.formatDateTime === 'function') ? MarsI18n.formatDateTime(at) : at.toLocaleString();
+                const choice = await mvConfirm([
+                    hubT('hub.mc.grading.otherGrade', 'Another grade or feedback for {team} was saved in the meantime, from another computer or tab. Saved now:')
+                        .replace('{team}', () => teamLbl),
+                    [
+                        hubT('hub.mc.grading.lblGrade', 'Grade:') + ' ' + there.grade,
+                        there.feedback
+                            ? hubT('hub.mc.grading.lblFeedback', 'Feedback:') + ' ' + there.feedback
+                            : hubT('hub.mc.grading.noFeedback', 'No feedback was recorded.'),
+                        hubT('hub.mc.grading.lblGradedAt', 'Graded:') + ' ' + when,
+                    ].join('\n'),
+                    hubT('hub.mc.grading.otherGradeAsk', 'Keep it, or replace it with your grade ({grade}) and your feedback?')
+                        .replace('{grade}', grade),
+                ].join('\n\n'), {
+                    title: hubT('hub.mc.grading.otherGradeTitle', 'The report was graded in the meantime'),
+                    okText: hubT('hub.pp.replace', 'Replace'),
+                    otherText: hubT('hub.mc.grading.otherGradeKeep', 'Keep the saved grade'),
+                    cancelText: hubT('hub.common.cancel', 'Cancel'),
+                    danger: true,
+                });
+                // Cancel goes back to the form, with what was typed in it.
+                if (choice === false) { restore(); return; }
+                if (choice === null) { saved(there); return; }
+                seen.push(there);
+            }
+            seen.push(mine);
+
             let write;
             try {
                 // One decision, fanned out across every submission in the team

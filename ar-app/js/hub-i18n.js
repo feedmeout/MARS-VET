@@ -2555,6 +2555,15 @@
                                     el: 'Αποθήκευση βαθμού' },
         'hub.mc.grading.teamGraded': { en: 'Team report graded.',
                                     el: 'Η αναφορά της ομάδας βαθμολογήθηκε.' },
+        // The same report graded on another computer after this list was read.
+        'hub.mc.grading.otherGradeTitle': { en: 'The report was graded in the meantime',
+                                            el: 'Η αναφορά βαθμολογήθηκε στο μεταξύ' },
+        'hub.mc.grading.otherGrade': { en: 'Another grade or feedback for {team} was saved in the meantime, from another computer or tab. Saved now:',
+                                       el: 'Στο μεταξύ αποθηκεύτηκε άλλος βαθμός ή άλλη ανατροφοδότηση για την ομάδα {team}, από άλλον υπολογιστή ή άλλη καρτέλα. Τώρα είναι αποθηκευμένα:' },
+        'hub.mc.grading.lblGrade': { en: 'Grade:', el: 'Βαθμός:' },
+        'hub.mc.grading.otherGradeAsk': { en: 'Keep it, or replace it with your grade ({grade}) and your feedback?',
+                                          el: 'Θέλετε να μείνουν ή να αντικατασταθούν με τον δικό σας βαθμό ({grade}) και τη δική σας ανατροφοδότηση;' },
+        'hub.mc.grading.otherGradeKeep': { en: 'Keep the saved grade', el: 'Να μείνει ο αποθηκευμένος βαθμός' },
 
         // hub.html — the paper-condition tab.
         'hub.pp.intro3': { en: 'Students come from the class roster. Tick attendance and ' +

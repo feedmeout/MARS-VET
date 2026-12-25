@@ -997,6 +997,10 @@ The transactional 30 s team-undo window.
   locationIndex, gradedAt: serverTimestamp, teacherUid,
   teamId}, {merge:true})` (`gradeTeamReport` in `ar-app/hub.html`). `teacherUid` is the
   signed-in teacher's uid, which the create rule requires.
+  Before it writes, the save reads one of these documents from the server, that of the
+  report's first submission. When its grade or feedback is not what the list had loaded and
+  not what the same form sent, the teacher chooses to keep it or to replace it. When the read
+  gives no answer (nobody has graded the report, or no connection), the save goes on.
 - **Readers**: the hub Grading tab (`mcLoadPendingSubmissions`,
   `where('teacherUid','==',uid)`, joined to the class's events by doc id),
   `analytics/teacher-dashboard.html` (`fetchManualTeamGrades` for the gradebook CSV and
