@@ -43,6 +43,11 @@
  *      asks the record on whenRead() and when it is back in touch, and then watches. For less, it is sure.
  *  9g. No seat passes once the lesson is over, or paused, on the app's pages and on the AR page.
  *  9h. company(): a role of the record that this phone does not hold is a teammate's phone.
+ *  9i. The whole team without internet for minutes: the Critic took the seat in the second the
+ *      connection came back, before the Recorder's kept check-ins. The heirs now give them the 90 s
+ *      from there. Not after a short loss, and at the database's daily limit they wait for a record.
+ *      A connection that hung brings its answer late, and nothing is taken on it.
+ *      Fails against the unmodified tree: 3 of its 4.
  *  10. The rules' 90 s and the client's window are one number.
  *  11. The pages: both load the module before decision-system.js and the service worker keeps it; the
  *      shell checks in from the station page and follows the record from the writing page, and stops
@@ -110,7 +115,21 @@ function world({ quiet = QUIET } = {}) {
     const server = {
         docs: {}, listeners: [], log: [], refuseNext: 0,
         down: new Set(),                                  // the phones without a network
+        queued: [],                                       // their check-ins, kept until it is back
+        /** These phones lose the server; their listeners hear it as Firestore says it: the record from the cache. */
+        cut(phones) {
+            for (const p of phones) this.down.add(p.name);
+            for (const l of this.listeners) if (!l.off && this.down.has(l.who)) l.cb(snapOf(this.docs[l.path] || null, { fromCache: true }));
+        },
+        /** They reach it again: a listener at once, a kept check-in when its phone next tries, `later` ms on. */
+        back(phones, later) {
+            for (const p of phones) this.down.delete(p.name);
+            for (const l of this.listeners) if (!l.off && phones.some((p) => p.name === l.who)) l.cb(snapOf(this.docs[l.path] || null));
+            for (const send of this.queued.splice(0)) sched.setTimeout(send, later);
+        },
         reads: 0,
+        hung: null,                                       // the answers of a connection that hangs, until it is back
+        limit: null,                                      // a number at the daily limit: the transactions refused
         get doc() { return this.docs[MAIN] || null; },
         paths() { return Object.keys(this.docs).sort(); },
     };
@@ -193,7 +212,7 @@ function world({ quiet = QUIET } = {}) {
         server.docs[path] = after;
         const shot = clone(after);
         for (const l of server.listeners) {
-            if (l.path === path) sched.setTimeout(() => { if (!l.off) l.cb(snapOf(shot)); }, LATENCY);
+            if (l.path === path && !server.down.has(l.who)) sched.setTimeout(() => { if (!l.off) l.cb(snapOf(shot)); }, LATENCY);
         }
     }
 
@@ -204,7 +223,7 @@ function world({ quiet = QUIET } = {}) {
             path,
             get: () => { if (server.down.has(who)) return offline(); server.reads++; return Promise.resolve(snapOf(server.docs[path] || null)); },
             set: (data, opts) => {
-                if (server.down.has(who)) return new Promise(() => {});      // it waits for the network
+                if (server.down.has(who)) return new Promise((sent) => { server.queued.push(() => { apply({ kind: 'set', data, merge: !!(opts && opts.merge) }, who, path); sent(); }); });
                 try { apply({ kind: 'set', data, merge: !!(opts && opts.merge) }, who, path); return Promise.resolve(); } catch (e) { return Promise.reject(e); }
             },
             onSnapshot: (opts, cb) => {
@@ -219,9 +238,13 @@ function world({ quiet = QUIET } = {}) {
             collection: (name) => ({ doc: (id) => refFor(name + '/' + id) }),
             runTransaction: (fn) => {
                 if (server.down.has(who)) return offline();
+                if (server.limit !== null) { server.limit++; return Promise.reject(Object.assign(new Error('Quota exceeded.'), { code: 'resource-exhausted' })); }
                 const ops = [];
                 const tx = {
-                    get: (r) => Promise.resolve(snapOf(server.docs[r.path] || null)),
+                    get: (r) => {
+                        const read = snapOf(server.docs[r.path] || null);
+                        return server.hung ? new Promise((come) => server.hung.push(() => come(read))) : Promise.resolve(read);
+                    },
                     set: (r, data, opts) => { ops.push({ kind: 'set', data, merge: !!(opts && opts.merge), path: r.path }); },
                     update: (r, data) => { ops.push({ kind: 'update', data, path: r.path }); },
                 };
@@ -856,6 +879,81 @@ test('9f. nor does a lit screen without a network hold the seat: back in touch, 
     assert.equal(rec.holder(), 'critic', 'the next check-in went out, and it asked');
     assert.equal(rec.S.unsure(), false);
     assert.equal(rec.S.unsure(1), false);
+});
+
+test('9i. the whole team without internet: the seat stays with the Recorder, who never left', async () => {
+    const w = world();
+    const team = [['recorder'], ['critic'], ['narrator'], ['navigator']].map((roles) => w.phone(roles[0], { roles, tab: {} }));
+    team.forEach((p) => p.at(0, true));
+    await w.run(s(60));
+    w.server.cut(team);                     // the router restarts, and everyone goes on working
+    await w.run(s(150));
+    w.server.back(team, s(40));             // the Recorder's check-ins leave the phone a little later
+    await w.run(s(300));
+    assert.deepEqual(w.server.log, [], 'the Critic took it as the connection came back');
+    team.forEach((p) => assert.equal(p.holder(), 'recorder', p.name));
+
+    // The Recorder's phone does not come back with the others: the seat passes, 90 s after they do.
+    w.server.cut(team);
+    await w.run(s(150));
+    team[0].dies();
+    const back = w.now();
+    w.server.queued = [];
+    w.server.back(team.slice(1), 0);
+    await w.run(s(89));
+    assert.deepEqual(w.server.log, []);
+    await w.run(s(10));
+    assert.deepEqual(w.server.log.map((e) => [e.who, e.t >= back + QUIET]), [['critic', true]]);
+});
+
+test('9i. a connection that hung brings its answer late: nothing is taken on it', async () => {
+    const w = world();
+    const recorder = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    [recorder, critic].forEach((p) => p.at(0, true));
+    await w.run(s(60));
+    // Wi-Fi without internet: no page hears of a loss, and what they ask waits on the way.
+    w.server.hung = [];
+    w.server.down.add('recorder');
+    await w.run(s(150));
+    assert.ok(w.server.hung.length, 'the Critic asked for the seat meanwhile');
+    const late = w.server.hung;
+    w.server.hung = null;
+    late.forEach((come) => come());
+    await w.run(200);
+    w.server.back([recorder], s(1));
+    await w.run(s(120));
+    assert.deepEqual(w.server.log, []);
+    assert.equal(critic.holder(), 'recorder');
+});
+
+test('9i. a short loss does not start the 90 s again', async () => {
+    const w = world();
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    critic.at(0, true);
+    await w.run(s(60));
+    w.server.cut([critic]);
+    await w.run(s(10));
+    w.server.back([critic], 0);
+    await w.run(s(25));
+    assert.equal(critic.holder(), 'critic');
+});
+
+test('9i. at the database\'s daily limit a takeover is not tried again and again: the next record starts the count', async () => {
+    const w = world();
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    const narrator = w.phone('narrator', { roles: ['narrator'], tab: {} });
+    [critic, narrator].forEach((p) => p.at(0, true));
+    await w.run(s(60));
+    w.server.limit = 0;
+    await w.run(s(600));
+    assert.equal(w.server.limit, 2, 'one try from each phone');
+    w.server.limit = null;
+    narrator.hide(); narrator.show();       // the first check-in the database takes
+    await w.run(s(80));
+    assert.deepEqual(w.server.log, []);
+    await w.run(s(20));
+    assert.equal(critic.holder(), 'critic');
 });
 
 test('9g. no seat passes once the lesson is over, or paused: every phone is put away', async () => {

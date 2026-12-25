@@ -862,6 +862,13 @@ app hands it on by itself, and nothing on the screen asks the team to.
   passes once the lesson is over or paused (`over`, asked as the seat is taken),
   and a phone takes none in its first 5 s back on screen (`WAKE_MS`): one that
   slept through a pause or an End learns of it a moment after it wakes.
+  After 30 s or more without the server (`cutAt`: the followed record comes from
+  the cache, or a takeover fails for want of a connection or is answered only
+  after 5 s) the device counts the
+  90 s from its return, because a router without internet cuts the Recorder off
+  with the rest of the team (seam `SEAT-TEAM-OFFLINE`). At the database's daily
+  limit (`resource-exhausted`) it does the same and tries no second time before
+  the next record arrives.
 - **What a page knows** (seam `SEAT-KNOWN-AT-END`). The station page does not
   follow the record: its check-in reads it, and a seat once read stays on the
   device for its next page (`marsvet-seats`), as a written seat never changes.

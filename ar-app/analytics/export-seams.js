@@ -3485,6 +3485,27 @@
         },
         notFolded: 'Stored scores and teacher grades stay as recorded. The raw answers are in the report text, so both periods ' +
             'can be checked again with one rule.'
+    }, {
+        id: 'SEAT-TEAM-OFFLINE',
+        metric: 'who writes the report and sends the team\'s answer after the whole team was without internet ' +
+            '(recorder_seat_handover, the report\'s submitting role, decision_made.submittedByRole)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'When a team lost the internet for 90 seconds or longer, or the database had reached its daily limit, ' +
+            'the first teammate back took the Recorder\'s seat at once, because the Recorder\'s check-ins were still on ' +
+            'the way. The Recorder, who had been there all the time, could only watch for the rest of the station, and ' +
+            'an answer they had confirmed meanwhile was dropped. Now a phone that was out of touch for 30 seconds or ' +
+            'longer waits 90 seconds from its return before it takes the seat.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A recorder_seat_handover in a team whose Recorder has events with a timestamp inside ' +
+            'the quiet_seconds before it: the Recorder was at work and out of touch.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the reports and answers are the team\'s own, sent by the teammate named.'
     }],
     };
     }
