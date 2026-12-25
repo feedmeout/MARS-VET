@@ -13,7 +13,7 @@
  * who is on the list and away still counts, and where the roles were given out
  * in the bigger team everybody keeps the piece they had.
  *
- * Found 25 Dec 2026. Fails against the unmodified tree: 6 of 7.
+ * Found 25 Dec 2026. Fails against the unmodified tree: 7 of 7.
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
