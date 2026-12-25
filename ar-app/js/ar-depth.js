@@ -1289,6 +1289,15 @@
         });
     }
 
+    // Whether a box on the screen reaches any clue's ring (a full ring's 20 px
+    // round its centre, also while the ring is still growing in).
+    function coversRing(box, rings) {
+        return rings.some(function (r) {
+            var x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2, reach = Math.max(20, (r.right - r.left) / 2);
+            return Math.hypot(x - clamp(x, box.left, box.right), y - clamp(y, box.top, box.bottom)) < reach;
+        });
+    }
+
     function cfgModule() { return global.CameraARConfig || null; }
     function copy(lang, key) { var c = cfgModule(); return c && c.copy ? c.copy(lang, key) : ''; }
 
@@ -1301,6 +1310,12 @@
             '.cam-depth.is-on{opacity:1}',
             '.cam-3d-btn{position:absolute;left:8px;top:8px;z-index:3;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid rgba(247,249,251,.35);border-radius:22px;background:rgba(13,93,193,.92);color:#fff;font:700 14px/1 "Commissioner",system-ui,sans-serif;cursor:pointer;pointer-events:auto;box-shadow:0 4px 14px rgba(0,0,0,.4)}',
             '.cam-3d-btn:focus-visible{outline:2px solid #5FCB99;outline-offset:2px}',
+            // In a bottom corner while a clue's ring is under the top one
+            // (placeButton); the caption keeps clear of the button in each.
+            '.cam-chrome.is-3d-low .cam-3d-btn{top:auto;bottom:8px}',
+            '.cam-chrome.is-3d-right .cam-3d-btn{left:auto;right:8px}',
+            '.cam-chrome.is-3d-low .cam-caption{bottom:60px}',
+            '.cam-stage.is-held.is-zoomed .cam-chrome.has-3d:not(.is-3d-low) .cam-caption{top:60px}',
             '.cam-3d-hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:88%;padding:7px 12px;border-radius:9px;background:rgba(11,16,24,.86);color:#F7F9FB;border:1px solid rgba(247,249,251,.16);font:600 clamp(12px,3.3vw,14px)/1.3 "Commissioner",system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .35s ease;pointer-events:none}',
             '.cam-3d-hint.is-on{opacity:1}',
             '@media (prefers-reduced-motion: reduce){.cam-depth,.cam-3d-hint{transition:none}}'
@@ -1397,7 +1412,7 @@
         var tilt = createTilt();
         var planned = null, building = null, failed = null, on = false, slow = false, dead = false;
         var lastDraw = null, lastEye = null, backing = 0, costs = [], visibleSince = null, drawn = 0;
-        var hint = null, btn = null, hintShown = false, motionOn = false, asked = false, animate = false;
+        var hint = null, btn = null, corner = 0, placedAt = -1e9, hintShown = false, motionOn = false, asked = false, animate = false;
         // The live picture: the layers cut from the camera's newest frame,
         // its sequence, when it was cut, the fade (0 drawn, 1 live), why it
         // stopped for good (false, or 'slow', 'webgl', 'lost'), the cost.
@@ -1433,7 +1448,7 @@
                 e.stopPropagation();
                 tapped3d = true;
                 var asker = wantsMotion() ? permissionAsker() : null;
-                var done = function () { if (btn && btn.parentNode) btn.parentNode.removeChild(btn); btn = null; };
+                var done = function () { if (btn && btn.parentNode) btn.parentNode.removeChild(btn); btn = null; clearCorner(); };
                 // The iPhone's question first: it must come straight from the tap.
                 if (asker) {
                     try {
@@ -1447,6 +1462,29 @@
                 if (!asker) done();
             });
             opts.chrome.appendChild(btn);
+            opts.chrome.classList.add('has-3d');
+        }
+        function clearCorner() { if (opts.chrome) opts.chrome.classList.remove('has-3d', 'is-3d-low', 'is-3d-right'); }
+        // On a narrow phone the button is over half the picture wide and lay
+        // on the rings near its corner, which could then not be tapped. With
+        // the whole card on the screen it goes to the first corner with no
+        // ring under it: the top left one, the bottom left, the bottom right
+        // ("Whole card" has the fourth).
+        function placeButton(now) {
+            if (now - placedAt < 200) return;
+            placedAt = now;
+            var chrome = opts.chrome, stage = chrome.getBoundingClientRect(), b = btn.getBoundingClientRect();
+            var left = stage.left + 8, right = stage.right - 8 - b.width, low = stage.bottom - 8 - b.height;
+            var corners = [[left, stage.top + 8], [left, low], [right, low]].map(function (c) {
+                return { left: c[0], top: c[1], right: c[0] + b.width, bottom: c[1] + b.height };
+            });
+            var rings = [].map.call(opts.host.querySelectorAll('.arov-hotspot'), function (n) { return n.getBoundingClientRect(); });
+            if (!coversRing(corners[corner], rings)) return;
+            var free = corners.map(function (c) { return coversRing(c, rings); }).indexOf(false);
+            if (free === -1) return;
+            corner = free;
+            chrome.classList.toggle('is-3d-low', corner > 0);
+            chrome.classList.toggle('is-3d-right', corner === 2);
         }
         function showHint() {
             if (hintShown || hintDone || !opts.chrome || reduced) return;
@@ -1583,6 +1621,7 @@
                 if (wantsMotion() || wantsTap()) ensureButton();
                 else if (!hintShown && !btn && tilt.sensing(now) && !(opts.models && !mParts && !mFailed) &&
                     visibleSince != null && now - visibleSince > 1600) showHint();
+                if (btn && !info.front) placeButton(now);
                 // Under reduced motion the room holds its rest view (a clue open: FRONT_K of it).
                 var eye = reduced ? viewGoal({ x: 0, y: 0 }, REST, !!info.front) : tilt.step(now, !!info.front);
                 if (api._eye) eye = { x: api._eye.x, y: api._eye.y };
@@ -1634,6 +1673,7 @@
                 if (motionOn) global.removeEventListener('deviceorientation', onOrient);
                 parallaxClues(null);
                 [el, btn, hint].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
+                clearCorner();
                 if (painter) { painter.dispose(); painter = null; }
                 release(planned);
                 releaseCam(camLayers); camLayers = null;
@@ -1740,7 +1780,7 @@
             floorFactor: floorFactor, partFactor: partFactor, factorAt: factorAt, clueFactor: clueFactor, clueFactorAt: clueFactorAt,
             orientMatrix: orientMatrix, turnBetween: turnBetween, screenTurn: screenTurn,
             poseAngles: poseAngles, eyeFor: eyeFor, calibrate: calibrate, createTilt: createTilt,
-            viewGoal: viewGoal, camRegion: camRegion, cameraSurfaces: cameraSurfaces, CAM_K: CAM_K, CAM_CUT_MS: CAM_CUT_MS,
+            viewGoal: viewGoal, coversRing: coversRing, camRegion: camRegion, cameraSurfaces: cameraSurfaces, CAM_K: CAM_K, CAM_CUT_MS: CAM_CUT_MS,
             modelKey: modelKey, modelParts: modelParts, MODELS_DIR: MODELS_DIR, MODELS_MODULE: MODELS_MODULE,
             scenePlan: scenePlan, SCENE_LIFT: SCENE_LIFT, SCENE_DEEP_MAX: SCENE_DEEP_MAX, SCENE_FLAT_Z: SCENE_FLAT_Z, SCENE_FLAT_THICK: SCENE_FLAT_THICK,
             ART: ART, EYE_D: EYE_D, REST: REST, TILT_GAIN: TILT_GAIN, TILT_MAX: TILT_MAX, EYE_MAX: EYE_MAX, FRONT_K: FRONT_K,
