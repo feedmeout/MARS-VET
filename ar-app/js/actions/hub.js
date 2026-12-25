@@ -51,6 +51,9 @@ MVActions.define({
     "mcV2CloseCreateClassModal()": function (event) {
         mcV2CloseCreateClassModal()
     },
+    "if (event.key === 'Escape') mcV2CloseCreateClassModal()": function (event) {
+        if (event.key === 'Escape') mcV2CloseCreateClassModal()
+    },
     "if (event.key === 'Enter') mcV2SubmitCreateClass()": function (event) {
         if (event.key === 'Enter') mcV2SubmitCreateClass()
     },

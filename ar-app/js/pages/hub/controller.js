@@ -12524,9 +12524,14 @@
         }
         window.mcV2SyncNewClassLocks = mcV2SyncNewClassLocks;
 
+        // A reader on the keyboard goes back to the button the form opens from,
+        // not to the top of the page.
         function mcV2CloseCreateClassModal() {
             const modal = document.getElementById('mc-v2-create-class-modal');
-            if (modal) modal.style.display = 'none';
+            if (!modal) return;
+            const inForm = modal.contains?.(document.activeElement);
+            modal.style.display = 'none';
+            if (inForm) document.getElementById('mc-v2-new-class-btn')?.focus();
         }
         window.mcV2CloseCreateClassModal = mcV2CloseCreateClassModal;
 
@@ -12706,6 +12711,9 @@
             mcRenderDetailHeader();
             mcV2ApplyMode();
             mcV2RenderClassScreen();
+            // The focus came back from the form: on to the new class, as when a
+            // class is picked from the list.
+            if (document.activeElement?.id === 'mc-v2-new-class-btn') document.getElementById('mc-detail-title')?.focus();
 
             const statusEl = document.getElementById('mc-new-class-status');
             if (saved && statusEl) {
