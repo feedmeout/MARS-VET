@@ -582,7 +582,8 @@ Hosting headers set `Cache-Control: no-cache, must-revalidate` on
 on `**/*.html` and on `/` (the root URL matches no `*.html` glob):
 `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`,
 `Referrer-Policy: strict-origin-when-cross-origin`,
-`Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`,
+`Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`
+(`camera=(self)` on `scene-viewer.html` and `test-3d-cooler.html`),
 `Strict-Transport-Security: max-age=31536000; includeSubDomains`, and an
 enforced `Content-Security-Policy` (`script-src` without `'unsafe-inline'`,
 `worker-src`, `object-src`, `base-uri`, `form-action`, `frame-ancestors`) beside the
@@ -617,7 +618,7 @@ from the REF rather than the working tree because a dirty tree was deployed once
 and a check that trusted the tree would have agreed with it.
 
 The promote and verify steps also run when the staging step *failed*
-(`!cancelled() && (success() || steps.stage.outcome == 'failure')`): the hosting action retries a
+(`!cancelled() && (success() || steps.stage.outcome == 'failure')`): the CLI retries a
 dropped connection and the retry dies with 400 "supplied version is the current
 active version" while staging is in fact on the new build. Cloning staging→live
 is safe in every branch of that race. The job still reports failure.
