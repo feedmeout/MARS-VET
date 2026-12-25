@@ -198,8 +198,8 @@ elements toggled by an `active` class.
 `#consent-screen` is the first screen a fresh device sees **after** the login
 gate passes. It requires two checkboxes (data collection, and publication of
 results without the student's name) and offers **I Agree & Continue**
-(`acceptConsent`, app.js) or **Continue as Guest** (`declineConsent`,
-app.js).
+(`acceptConsent`, app.js) or **Continue without the research**
+(`declineConsent`, app.js).
 
 - **Accept** stores `{dataCollection, anonymizedPublication, timestamp,
   version:'1.0', noticeVersion}` under `localStorage marsvet_research_consent`
@@ -212,8 +212,9 @@ app.js).
   need no external mapping file. Then it swaps to the landing screen and arms
   the first-run tour (`localStorage 'mars-vet:tour-seen-v1'`, `js/tour.js`).
 - **Decline** stores a declined record, sets `marsvet_guest_mode='true'`,
-  `LA.isActive=false` and `FirebaseService.guestMode=true`, and proceeds in
-  guest-solo mode.
+  `LA.isActive=false` and `FirebaseService.guestMode=true`, and proceeds to the
+  landing screen. A student with an account stays in the class team; only a guest
+  with no account goes on alone (`_isGuestSolo`).
 - On later loads `checkConsentOnLoad()` (app.js) skips the wall when
   either key exists. The landing screen's consent strip
   (`updateConsentManagementUI`, app.js) offers **Withdraw Consent**
@@ -1058,10 +1059,12 @@ Journey, Standings, Feedback, Research (`?tab=` deep-linkable;
 
 ## Guest and demo
 
-**Guest** — declined consent, or "Continue as Guest" on the login page.
-`marsvet_guest_mode='true'` shuts off LA and FirebaseService writes everywhere,
-and `js/guest-mode.js` is consulted on every page including
-`scene-viewer.html`. `_isGuestSolo()` (app.js) makes the flow solo: Start
+**Guest** — "Continue as Guest" on the login page.
+`marsvet_guest_mode='true'`, which a declined consent sets too, shuts off LA and
+FirebaseService writes everywhere, and `js/guest-mode.js` is consulted on every
+page including `scene-viewer.html`. A student who declined with an account works
+on with the class team (07-security-privacy.md, "Guest mode"). With no account,
+`_isGuestSolo()` (app.js) makes the flow solo: Start
 needs only subject and role; `enterAfterTeamSetup` skips the live-session gate;
 the team channel is `noteam` so the writing and decision gates degrade open;
 the landing copy switches to guest wording (`refreshGuestLandingState`). Guests
