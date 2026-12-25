@@ -324,6 +324,43 @@ test('backups preserve both report copies without the author or old tags', () =>
         { status: 'final' });
 });
 
+// A second phone of the learner, offline until the erasure was over, still sent
+// what it held under the old number, and it stayed for good (fails without the fix).
+test('rows a second phone sends after the purge go with the next daily run', async () => {
+    const mate = { participantId: 'S002' };
+    const docs = { events: { own: { participantId: 'S001' }, mate }, studentIdClaims: { u: { pseudoId: 'S001' } } };
+    const h = processor({ pseudonym: 'S001', authUid: 'u' }, docs);
+    await h.mark();
+    await h.purge();
+    assert.equal(h.req.status, 'done');
+    const late = () => {
+        docs.events.late = { participantId: 'S001', userId: 'new', data: { text: 'mine' } };
+        docs.sessions = { late: { participantId: 'S001' } };
+        docs.questionnaires = { late: { studentId: 'S001' }, mate: { studentId: 'S002' } };
+    };
+    late();
+    await h.purge();
+    assert.deepEqual([docs.events, docs.sessions, docs.questionnaires], [{ mate }, {}, { mate: { studentId: 'S002' } }]);
+    assert.doesNotMatch(h.logs.join(' '), /S001|"u"/, 'the log is public');
+
+    // A number that an account holds now belongs to that account.
+    late();
+    docs.studentIdClaims.other = { pseudoId: 'S001' };
+    await h.purge();
+    assert.ok(docs.events.late && docs.sessions.late && docs.questionnaires.late);
+});
+
+test('a paper code’s later answers are not taken by an erasure that is over', async () => {
+    const docs = { questionnaires: { a: { studentId: 'P_12ab34cd', teacherUid: 't' } } };
+    const h = processor({ pseudonym: 'P_12ab34cd' }, docs);
+    await h.mark();
+    await h.purge();
+    assert.deepEqual(docs.questionnaires, {});
+    docs.questionnaires.b = { studentId: 'P_12ab34cd', teacherUid: 't' };
+    await h.purge();
+    assert.ok(docs.questionnaires.b);
+});
+
 test('purge catches late rows past a page of marks, new uid docs and a late submission', async () => {
     const docs = { events: {}, students: {}, pendingSubmissions: {} };
     for (let i = 0; i < 500; i++) docs.events[i] = { participantId: 'S001' };

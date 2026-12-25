@@ -449,7 +449,42 @@ async function purgeExpired() {
         // Completed requests need backup cleanup even if a later request fails.
         reportPurged(done);
     }
+    await purgeLateRows();
     return done;
+}
+
+/**
+ * A second phone of the learner can hold rows from before the withdrawal and
+ * send them after the purge, when no request looks for them any more. While
+ * the audit record still names the pseudonym, every run looks again.
+ *
+ * Not for a paper code: it comes from the class and the name, so the learner's
+ * later paper answers carry it too. Nor for a number an account holds now.
+ */
+async function purgeLateRows() {
+    const audits = await db.collection('erasureAudit').where('phase', '==', 'purged').get();
+    for (const audit of audits.docs) {
+        const pseudonym = audit.get('pseudonym');
+        if (!pseudonym || /^P_/.test(pseudonym)) continue;
+        const claims = await db.collection('studentIdClaims').where('pseudoId', '==', pseudonym).limit(1).get();
+        if (!claims.empty) continue;
+        const counts = {};
+        for (const { collection, keyField } of CASCADE) {
+            for (;;) {
+                const snap = await db.collection(collection).where(keyField, '==', pseudonym).limit(500).get();
+                if (snap.empty) break;
+                counts[collection] = (counts[collection] || 0) + snap.size;
+                if (dryRun) break;
+                const batch = db.batch();
+                snap.docs.forEach((d) => batch.delete(d.ref));
+                await batch.commit();
+                if (snap.size < 500) break;
+            }
+        }
+        if (Object.keys(counts).length) {
+            console.log(`[${dryRun ? 'DRY-RUN' : 'LIVE'}] LATE ROWS ${audit.id}:`, JSON.stringify(counts));
+        }
+    }
 }
 
 // ---- UNLINK -----------------------------------------------------------

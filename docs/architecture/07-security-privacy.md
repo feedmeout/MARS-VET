@@ -742,7 +742,7 @@ Three modes, all idempotent, all needing Google credentials (keyless federation 
 | Mode | Command | Effect |
 |---|---|---|
 | MARK (default) | `node scripts/process-deletion-requests.mjs` | tag matching docs `_erasurePending` / `_erasureRequestId` / `_erasureMarkedAt`, write an `erasureAudit` record, move the request to `status:'marked'` with a `purgeAfter` deadline |
-| PURGE | `… --purge` | `purgeExpired` repeats `markRequest` for each expired request using its original id and deadline. It redacts shared documents, deletes tagged records and the learner's account, then sets `status:'done'` and drops the request's identifiers. The audit loses them after `ERASURE_KEEP_PAIR_DAYS` (35 days by default). |
+| PURGE | `… --purge` | `purgeExpired` repeats `markRequest` for each expired request using its original id and deadline. It redacts shared documents, deletes tagged records and the learner's account, then sets `status:'done'` and drops the request's identifiers. The audit loses them after `ERASURE_KEEP_PAIR_DAYS` (35 days by default). Until then `purgeLateRows` deletes, on every run, what a second phone of the learner still sends under the old pseudonym; never for a paper code, or for a number that an account holds now. |
 | CANCEL | `… --cancel <requestId>` | strip the three tags from every doc marked for that request, `status:'cancelled'` |
 
 `--dry-run` works in all three. `ERASURE_GRACE_DAYS` defaults to 7.
