@@ -651,6 +651,9 @@ sandbox Reset) section. Every control carries an
   (`TeamManager.addToRoster`, team-manager.js). That roster entry is what the
   student app's auto-placement reads — the student lands in the team on their
   next load with nothing typed.
+  The menu beside a name (`assign`) reads the class's teams again before it
+  writes. It changes nothing when the chosen team is gone or full, or when a
+  waiting student is on a team of another class by then (`_takenElsewhere`).
 
 ### Session sub-tab (`mcRenderSessionSubtab`)
 
