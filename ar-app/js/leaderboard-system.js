@@ -600,6 +600,20 @@ const LeaderboardSystem = {
     },
 
     /**
+     * The lessons of one teacher's own classes. An admin reads every teacher's
+     * lessons, and two teachers can have a class of the same name with teams
+     * of the same name (both come from short lists), so the class name alone
+     * put another teacher's teams in the admin's class. A lesson with no
+     * teacher stamp stays.
+     */
+    _ownLessons(entries, uid) {
+        return (entries || []).filter((e) => {
+            const owner = e && e.session && e.session.teacherUid;
+            return !uid || !owner || owner === uid;
+        });
+    },
+
+    /**
      * Get all teams for leaderboard
      */
     async getAllTeams() {
@@ -646,7 +660,10 @@ const LeaderboardSystem = {
                 // history shrinks over the term.
                 const sessionsWithEvents = await window.FirebaseService.getAllSessionsWithEvents(
                     500, { className: this.className || undefined });
-                const teams = this._aggregateTeamsFromSessions(sessionsWithEvents);
+                let uid = null;
+                try { uid = (firebase.auth().currentUser || {}).uid || null; } catch (e) { /* no sign-in: every lesson read */ }
+                const teams = this._aggregateTeamsFromSessions(
+                    this.className ? this._ownLessons(sessionsWithEvents, uid) : sessionsWithEvents);
                 if (teams.length > 0) {
                     return this.processTeamsForLeaderboard(
                         this._mergeLocalCompletedSessions(teams));
@@ -779,7 +796,7 @@ const LeaderboardSystem = {
             // teams get published to the world-readable classLeaderboards and
             // students would see themselves ranked against teams that don't
             // exist. The prefix is the demo contract (buildLADemoSessions).
-            const feed = sessionsWithEvents.filter(entry => {
+            const feed = this._ownLessons(sessionsWithEvents, user.uid).filter(entry => {
                 const sid = entry && entry.session && (entry.session.sessionId || entry.session.id);
                 return !(sid && String(sid).indexOf('demo_') === 0);
             });

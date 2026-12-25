@@ -1298,7 +1298,8 @@ quality per scenario; its channel key mirrors `marsvetTeamChannelKey`.
 `firestore.rules` (public read; teacher-only key-locked writes that require
 the doc id's `__`-prefix to equal the caller's uid and pin `publishedBy` to it),
 throttled by `PUBLISH_THROTTLE_MS`
-(5 min), `demo_`-prefixed sessions filtered out, and paper-arm teams
+(5 min), `demo_`-prefixed sessions and, for an admin, who reads them all, other
+teachers' sessions filtered out (`_ownLessons`), and paper-arm teams
 overlaid from the hub's `paperProgress` log (`_fetchPaperTeamEntries`;
 the `W0` training week is skipped, as `isPracticeScenario` skips the AR arm's)
 so an all-paper class still gets a snapshot. The mean uses percentage marks.
