@@ -661,7 +661,7 @@
                                         try { mcRenderDetailHeader(); } catch (_) {}
                                     }
                                 }
-                            } else {
+                            } else if (!savedMeanwhile) {
                                 // One-time migration from the legacy global doc.
                                 let migrated = localClasses;
                                 if (localEmpty) {
