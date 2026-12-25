@@ -3066,6 +3066,8 @@
 
         async function exportData() {
             const data = await exportAllData();
+            // By pseudonym, as every other export: the account id beside it
+            // would name the student.
             downloadJSON(data, 'mars-vet-analytics-export.json');
         }
 
@@ -3079,7 +3081,7 @@
         }
 
         function downloadJSON(data, filename) {
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(data, (k, v) => (k === 'userId' ? undefined : v), 2)], { type: 'application/json' });
             downloadBlob(blob, filename);
         }
 

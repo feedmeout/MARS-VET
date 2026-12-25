@@ -4428,7 +4428,9 @@ const Dashboard = {
     },
 
     /**
-     * Export session data
+     * Export session data. Students are in it by pseudonym: the account id
+     * (`userId`) and the team's e-mail addresses beside a pseudonym would name
+     * them, so they are left out.
      */
     exportSession() {
         const sessionStartMs = (this.classSession && this.classSession.startTime)
@@ -4445,7 +4447,7 @@ const Dashboard = {
             activityLog: this.activityLog.slice(-200)
         };
 
-        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify(exportData, (k, v) => (/^(userId|email|roster)$/.test(k) ? undefined : v), 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
