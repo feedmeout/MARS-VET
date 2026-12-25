@@ -491,3 +491,11 @@ test('the Greek of the cards has no half-English or broken phrase', () => {
     const flat = [...words(story('hvac-refrigeration-03').locations.map((l) => l.content.arContent)), ...words(SCENES['hvac-refrigeration-03'])];
     assert.deepEqual(flat.filter((t) => /του πελάτη|Ενημερώθηκε πελάτης/.test(t)), []);
 });
+
+// The answer cards print their text as it stands, so a word marked for italics
+// showed its asterisks: "The protocol is upgrade *and* dinner".
+// Fails against the unmodified tree: 1 of 1.
+test('no story text carries asterisks around a word', () => {
+    const texts = [...words(DATA), ...words(SCENES)];
+    assert.deepEqual(texts.filter((t) => /(^|[^*\w])\*[^\s*][^*\n]*\*([^*\w]|$)/.test(t)), []);
+});

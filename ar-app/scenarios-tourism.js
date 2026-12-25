@@ -2654,16 +2654,16 @@ window.SCENARIOS_DATA["tourism"] = {
             },
             "feedbackByOptionId": {
               "opt1_upgrade_only": {
-                "en": "The front desk supervisor shakes his head. 'An upgrade alone is the shortcut version of the Guest Recovery Protocol — and VIPs notice the shortcut. The protocol is upgrade *and* dinner, stated in the same breath. Half the gesture lands as half an apology.'",
-                "el": "Ο προϊστάμενος υποδοχής κουνάει αρνητικά το κεφάλι. «Η αναβάθμιση μόνη της είναι η συντομευμένη εκδοχή του πρωτοκόλλου αποκατάστασης — και οι VIP αντιλαμβάνονται τη συντόμευση. Το πρωτόκολλο είναι αναβάθμιση *και* δείπνο, στην ίδια πρόταση. Μισή χειρονομία περνάει ως μισή συγγνώμη.»"
+                "en": "The front desk supervisor shakes his head. 'An upgrade alone is the shortcut version of the Guest Recovery Protocol — and VIPs notice the shortcut. The protocol is upgrade and dinner, stated in the same breath. Half the gesture lands as half an apology.'",
+                "el": "Ο προϊστάμενος υποδοχής κουνάει αρνητικά το κεφάλι. «Η αναβάθμιση μόνη της είναι η συντομευμένη εκδοχή του πρωτοκόλλου αποκατάστασης — και οι VIP αντιλαμβάνονται τη συντόμευση. Το πρωτόκολλο είναι αναβάθμιση και δείπνο, στην ίδια πρόταση. Μισή χειρονομία περνάει ως μισή συγγνώμη.»"
               },
               "opt2_upgrade_and_dinner": {
                 "en": "The front desk supervisor smiles. 'Textbook. Upgrade to the Junior Suite and dinner at the hotel restaurant, announced in one sentence so he hears the full gesture at once. That turns a maintenance problem into an upgrade story he will tell on TripAdvisor.'",
                 "el": "Ο προϊστάμενος υποδοχής χαμογελά. «Υποδειγματικό. Αναβάθμιση σε Junior Suite και δείπνο στο εστιατόριο του ξενοδοχείου, ανακοινωμένα σε μία πρόταση ώστε να ακούσει τη συνολική χειρονομία μεμιάς. Αυτό μετατρέπει ένα πρόβλημα συντήρησης σε ιστορία αναβάθμισης που θα γράψει στο TripAdvisor.»"
               },
               "opt3_discount": {
-                "en": "The front desk supervisor's lips tighten. 'A ten-percent discount cheapens the whole stay — and sets a precedent for every VIP who hears Mr Harrington got money off. The Recovery Protocol exists exactly to avoid that: we give *experience*, not price cuts.'",
-                "el": "Ο προϊστάμενος υποδοχής σφίγγει τα χείλη. «Έκπτωση δέκα τοις εκατό ευτελίζει όλη τη διαμονή — και δημιουργεί προηγούμενο για κάθε VIP που θα ακούσει ότι ο κ. Harrington πήρε έκπτωση. Το Πρωτόκολλο Αποκατάστασης υπάρχει ακριβώς για να το αποφεύγουμε αυτό: δίνουμε *εμπειρία*, όχι μειώσεις τιμής.»"
+                "en": "The front desk supervisor's lips tighten. 'A ten-percent discount cheapens the whole stay — and sets a precedent for every VIP who hears Mr Harrington got money off. The Recovery Protocol exists exactly to avoid that: we give experience, not price cuts.'",
+                "el": "Ο προϊστάμενος υποδοχής σφίγγει τα χείλη. «Έκπτωση δέκα τοις εκατό ευτελίζει όλη τη διαμονή — και δημιουργεί προηγούμενο για κάθε VIP που θα ακούσει ότι ο κ. Harrington πήρε έκπτωση. Το Πρωτόκολλο Αποκατάστασης υπάρχει ακριβώς για να το αποφεύγουμε αυτό: δίνουμε εμπειρία, όχι μειώσεις τιμής.»"
               }
             }
           }
@@ -8232,8 +8232,8 @@ window.SCENARIOS_DATA["tourism"] = {
                 "el": "Ο υπεύθυνος βάρδιας γνέφει αργά. «Ναι — μία λύση για όλους δεν ταιριάζει σε αυτή την κατάσταση. Το θέμα κινητικότητας, η επιρροή της δημοσιογράφου, η ιστορία του μήνα του μέλιτος, το συμβόλαιο των €22χιλ — δεν είναι μεταβλητές στον ίδιο άξονα. Προσάρμοσε τη λύση για κάθε πελάτη· εγώ αναλαμβάνω προσωπικά τον κίνδυνο συντονισμού. Αυτή είναι η απάντηση που απαιτούν πραγματικά οι επιπλοκές.»"
               },
               "escalate_to_ownership": {
-                "en": "The duty manager checks his watch. 'Escalate and we lose three of the fourteen hours waiting for Mr. Papadimitriou to call back — and if he does not answer quickly, we are paying €15,000 in missed-notification fines that dwarf any option's cost. We are in a crisis where deferring the decision *is* the wrong decision. Act now; report afterwards.'",
-                "el": "Ο υπεύθυνος βάρδιας κοιτάζει το ρολόι. «Κλιμακώνουμε και χάνουμε τρεις από τις δεκατέσσερις ώρες περιμένοντας τον κ. Παπαδημητρίου να απαντήσει — και αν δεν απαντήσει γρήγορα, πληρώνουμε €15.000 πρόστιμα από μη έγκαιρη ειδοποίηση, που ξεπερνούν το κόστος οποιασδήποτε επιλογής. Αυτή είναι κρίση όπου η αναβολή *είναι* η λάθος απόφαση. Δράσε τώρα· ανάφερε μετά.»"
+                "en": "The duty manager checks his watch. 'Escalate and we lose three of the fourteen hours waiting for Mr. Papadimitriou to call back — and if he does not answer quickly, we are paying €15,000 in missed-notification fines that dwarf any option's cost. We are in a crisis where deferring the decision is the wrong decision. Act now; report afterwards.'",
+                "el": "Ο υπεύθυνος βάρδιας κοιτάζει το ρολόι. «Κλιμακώνουμε και χάνουμε τρεις από τις δεκατέσσερις ώρες περιμένοντας τον κ. Παπαδημητρίου να απαντήσει — και αν δεν απαντήσει γρήγορα, πληρώνουμε €15.000 πρόστιμα από μη έγκαιρη ειδοποίηση, που ξεπερνούν το κόστος οποιασδήποτε επιλογής. Αυτή είναι κρίση όπου η αναβολή είναι η λάθος απόφαση. Δράσε τώρα· ανάφερε μετά.»"
               }
             }
           },
@@ -8297,8 +8297,8 @@ window.SCENARIOS_DATA["tourism"] = {
                 "el": "Ο υπεύθυνος βάρδιας ζυγίζει. «Το να κρατάμε τη δημοσιογράφο είναι έξυπνο, και ο χωρισμός της μεταφοράς σε δύο φαίνεται υπερασπίσιμος στα χαρτιά. Αλλά σηκώνεις τους ώμους για τη σημασία της παραλίας για το ζευγάρι του μήνα του μέλιτος — ο κ. Ανδρέου έκανε πρόταση σε αυτή την άμμο — και δεν έχεις λύσει πραγματικά τον περιορισμό κινητικότητας του κ. Κατσαρού. Προστάτεψες μία σχέση και έσπασες τις άλλες δύο.»"
               },
               "cost_minimization": {
-                "en": "The duty manager stops writing. 'Walking Elena Maris *and* the honeymoon couple? The journalist writes the sequel to her Azure Bay piece with our name on the cover, the honeymoon couple posts the proposal-beach story to every friend they have, and Mr. Katsaros is offered a refund at a discounted rate like we are haggling with a loyal regular. That is not minimising cost — it is guaranteeing a much larger one next quarter.'",
-                "el": "Ο υπεύθυνος βάρδιας σταματάει να γράφει. «Να μεταφέρουμε την Έλενα Μάρις *και* το ζευγάρι του μήνα του μέλιτος; Η δημοσιογράφος γράφει τη συνέχεια του άρθρου της για το Azure Bay με το όνομά μας στο εξώφυλλο, το ζευγάρι γράφει σε κάθε φίλο του την ιστορία της παραλίας, και στον κ. Κατσαρό προτείνουμε επιστροφή με μειωμένη τιμή σαν να παζαρεύουμε με πιστό πελάτη. Αυτό δεν είναι ελαχιστοποίηση κόστους — είναι εγγύηση πολύ μεγαλύτερου κόστους το επόμενο τρίμηνο.»"
+                "en": "The duty manager stops writing. 'Walking Elena Maris and the honeymoon couple? The journalist writes the sequel to her Azure Bay piece with our name on the cover, the honeymoon couple posts the proposal-beach story to every friend they have, and Mr. Katsaros is offered a refund at a discounted rate like we are haggling with a loyal regular. That is not minimising cost — it is guaranteeing a much larger one next quarter.'",
+                "el": "Ο υπεύθυνος βάρδιας σταματάει να γράφει. «Να μεταφέρουμε την Έλενα Μάρις και το ζευγάρι του μήνα του μέλιτος; Η δημοσιογράφος γράφει τη συνέχεια του άρθρου της για το Azure Bay με το όνομά μας στο εξώφυλλο, το ζευγάρι γράφει σε κάθε φίλο του την ιστορία της παραλίας, και στον κ. Κατσαρό προτείνουμε επιστροφή με μειωμένη τιμή σαν να παζαρεύουμε με πιστό πελάτη. Αυτό δεν είναι ελαχιστοποίηση κόστους — είναι εγγύηση πολύ μεγαλύτερου κόστους το επόμενο τρίμηνο.»"
               }
             },
             "discussionQuestions": [
@@ -9670,8 +9670,8 @@ window.SCENARIOS_DATA["tourism"] = {
                 "el": "Η γενική διευθύντρια Σοφία βογγάει σιγά. «Έτσι καταλήγει η ιδιωτική τραπεζαρία διπλοκρατημένη — το τμήμα εστίασης λύνει το πρόβλημά του με τον σεφ Yamamoto χωρίς να ξέρει ότι το μάρκετινγκ την έχει ήδη υποσχεθεί στον επιθεωρητή Michelin. Αυτές οι συγκρούσεις είναι συνδεδεμένες· λύνοντάς τες μεμονωμένα εγγυόμαστε αντίφαση την ημέρα του φεστιβάλ. Μη μου φέρεις αυτό.»"
               },
               "integrated_workarounds": {
-                "en": "GM Sofia leans forward. 'Now we are thinking like one hotel. Induction cooktops pull two stations out of the fire-distance problem without cutting the chef list. The creative branding compromise keeps Dupont *and* OLIO HELLAS. Fast-track the insurance renewal and the open-flame rider, and we are covered for the 500-person event. Get me a signed quote for the €12,600 and I will take it to ownership myself.'",
-                "el": "Η γενική διευθύντρια Σοφία σκύβει μπροστά. «Τώρα σκεφτόμαστε σαν ένα ξενοδοχείο. Οι επαγωγικές εστίες βγάζουν δύο σταθμούς από το πρόβλημα απόστασης πυρός χωρίς να κόψουμε τη λίστα σεφ. Ο δημιουργικός συμβιβασμός σημάτων κρατά τον Dupont *και* την OLIO HELLAS. Επιτάχυνε την ανανέωση της ασφάλισης και την πρόσθετη κάλυψη για ανοιχτή φλόγα, και καλυπτόμαστε για την εκδήλωση 500 ατόμων. Φέρε μου υπογεγραμμένη προσφορά για τα €12.600 και την πηγαίνω στην ιδιοκτησία εγώ η ίδια.»"
+                "en": "GM Sofia leans forward. 'Now we are thinking like one hotel. Induction cooktops pull two stations out of the fire-distance problem without cutting the chef list. The creative branding compromise keeps Dupont and OLIO HELLAS. Fast-track the insurance renewal and the open-flame rider, and we are covered for the 500-person event. Get me a signed quote for the €12,600 and I will take it to ownership myself.'",
+                "el": "Η γενική διευθύντρια Σοφία σκύβει μπροστά. «Τώρα σκεφτόμαστε σαν ένα ξενοδοχείο. Οι επαγωγικές εστίες βγάζουν δύο σταθμούς από το πρόβλημα απόστασης πυρός χωρίς να κόψουμε τη λίστα σεφ. Ο δημιουργικός συμβιβασμός σημάτων κρατά τον Dupont και την OLIO HELLAS. Επιτάχυνε την ανανέωση της ασφάλισης και την πρόσθετη κάλυψη για ανοιχτή φλόγα, και καλυπτόμαστε για την εκδήλωση 500 ατόμων. Φέρε μου υπογεγραμμένη προσφορά για τα €12.600 και την πηγαίνω στην ιδιοκτησία εγώ η ίδια.»"
               },
               "postpone_festival": {
                 "en": "GM Sofia shakes her head. 'Ms. Fontaine's international tourism board contract has fixed dates. Chef Dupont flies in from Lyon on a booked flight. The media kits were sent last week. Asking for a two-week delay now does not solve the problem; it tells every partner we cannot deliver. We would never get another festival contract on this island.'",
