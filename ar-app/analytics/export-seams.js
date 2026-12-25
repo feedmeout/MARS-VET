@@ -3399,7 +3399,8 @@
         fixCommittedUtc: '2026-12-24',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
-        detection: 'A station whose first phase starts before its session does.',
+        detection: 'A station whose first phase starts more than a second before its session does. The phase log is in ' +
+            'whole seconds, so an ordinary first station can start up to a second before its session.',
         columns: {
             raw: null,
             corrected: null,
