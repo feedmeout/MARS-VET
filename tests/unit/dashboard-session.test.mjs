@@ -701,6 +701,27 @@ for (const order of ['in order', 'out of order', 'before their session']) {
     });
 }
 
+// Its last session closes and a new one opens. The feed said "joined the session"
+// again after every AR trip of a pair, and the team came back in the colour of
+// another on the map (fails against the unmodified tree).
+test('a team whose phones all go to the AR view and back is the team it was', () => {
+    const { D, send, student } = liveCards();
+    const other = { ...student, teamId: 'T002', teamName: 'Team Nova' };
+    send('sessions', 'a1', student);
+    send('sessions', 'b1', other);
+    const colour = D.groups['Team Unity'].color;
+    send('sessions', 'a1', student, 'removed');
+    assert.equal(D.groups['Team Unity'], undefined);
+    send('sessions', 'a2', student);
+    assert.equal(D.groups['Team Unity'].color, colour);
+    assert.notEqual(D.groups['Team Unity'].color, D.groups['Team Nova'].color);
+    const joined = () => D.activityLog.filter((e) => e.type === 'group_joined').map((e) => e.groupId).join(', ');
+    assert.equal(joined(), 'Team Unity, Team Nova');
+    D.setupRealtimeListeners();             // the next lesson
+    send('sessions', 'a3', student);
+    assert.equal(joined(), 'Team Unity');
+});
+
 test('a team silent for half an hour stays idle, whichever listener answers first', () => {
     const { D, field, send, student } = liveCards();
     D.classSession.startTime = new Date(Date.now() - 40 * MIN).toISOString();

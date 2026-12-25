@@ -523,6 +523,7 @@ const Dashboard = {
             this.activityLog = [];
             this._sessionTeam = {};
             this._teamIdName = {};
+            this._teamColors = {};
             this._teamEvents = [];
             this._teamTotals = {};
             this._countedEventIds = new Set();
@@ -1353,6 +1354,13 @@ const Dashboard = {
             || (!!sessionData.id && this._sessionTeam[sessionData.id] !== groupId);
 
         if (!this.groups[groupId]) {
+            // Its last session closes and a new one opens when all the
+            // team's phones change page (to the AR view and back). It comes
+            // back as the team it was: the same colour, no second "joined" row.
+            if (!this._teamColors) this._teamColors = {};
+            const teamKey = sessionData.teamId || groupId;
+            const back = this._teamColors[teamKey];
+            if (!back) this._teamColors[teamKey] = this.getGroupColor(Object.keys(this._teamColors).length);
             this.groups[groupId] = {
                 id: groupId,
                 sessions: [],
@@ -1369,7 +1377,7 @@ const Dashboard = {
                 // Stations the group has REPORTED being at, in visit order —
                 // the data behind the Spatial Overview's movement trails.
                 locationHistory: [],
-                color: this.getGroupColor(Object.keys(this.groups).length)
+                color: this._teamColors[teamKey]
             };
             // The team as the teacher formed it, when it was read first: the
             // roles the card lights follow its size (_seatSizeForGroup). By
@@ -1382,7 +1390,7 @@ const Dashboard = {
             const startedMs = this._activityMs(sessionData.startTime)
                 || this._activityMs(this.classSession && this.classSession.startTime);
             const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
-            this.addActivityItem({
+            if (!back) this.addActivityItem({
                 type: 'group_joined',
                 groupId,
                 message: T('dash.feed.joined', `${groupId} joined the session`, { team: groupId }),
