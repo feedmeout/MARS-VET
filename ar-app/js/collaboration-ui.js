@@ -1260,6 +1260,12 @@ class CollaborationUI {
             }
         });
 
+        // The readout speaks of the station on the page: at another one it waits
+        // for that station's first figure, as at the start of the story.
+        document.addEventListener('rashomon-location-changed', () => {
+            document.getElementById('living-story-health-indicator')?.remove();
+        });
+
         // Living Story nudge → show nudge notification (ONLY for AR_ASYMMETRIC)
         document.addEventListener('living-story-nudge', (e) => {
             if (!window.ConditionSystem || !window.ConditionSystem.isAsymmetric()) return;

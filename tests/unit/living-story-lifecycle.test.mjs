@@ -387,3 +387,60 @@ test('a finished, idle team is not talked at forever', () => {
     assert.equal(h.interventions().length, atCompletion,
         'the completion summary must not be interrupted at all');
 });
+
+// ── The team bar at a new station ──────────────────────────────────────
+
+/** The engine and the page's bar on one document: what the bar says after each step. */
+function barAt() {
+    let now = 1_700_000_000_000, shares = 0, bar = null;
+    const heard = {}, ticks = [];
+    const document = {
+        addEventListener: (type, fn) => (heard[type] = heard[type] || []).push(fn),
+        dispatchEvent: (e) => { (heard[e.type] || []).forEach((fn) => fn(e)); return true; },
+        createElement: () => ({ style: {}, innerHTML: '', querySelector: () => null, appendChild() {}, replaceWith(next) { bar = next; }, remove() { bar = null; } }),
+        getElementById: (id) => (id === 'living-story-health-indicator' ? bar : id === 'role-actions' ? { insertAdjacentElement: (_where, node) => { bar = node; } } : null),
+        querySelector: () => null, querySelectorAll: () => [], head: { appendChild() {} }, body: { appendChild() {} },
+    };
+    const ctx = vm.createContext({
+        console: { log() {}, warn() {}, error() {}, debug() {} }, document, setTimeout: () => 0, clearTimeout() {}, clearInterval() {},
+        setInterval: (fn) => ticks.push(fn), Date: Object.assign(function () { return new Date(now); }, { now: () => now }),
+        CustomEvent: class { constructor(type, init) { this.type = type; Object.assign(this, init); } },
+        addEventListener() {}, app: { currentLanguage: 'en' }, ConditionSystem: { isAsymmetric: () => true, shouldShowTimelineAssembly: () => false },
+        RashomonNarrative: { getStoryCompleteness: () => ({ percentage: shares * 25, isComplete: shares === 4 }) },
+    });
+    ctx.window = ctx;
+    [SRC, read('ar-app/js/collaboration-ui.js')].forEach((source) => vm.runInContext(source, ctx));
+    ctx.window.CollabUI.showNudge = () => false;    // the bar alone
+    ctx.window.CollabUI._bindRashomonEventListeners();
+    ctx.window.LivingStory.init();
+    ctx.window.LivingStory.startSession('hvac-refrigeration-01');
+    const send = (type) => document.dispatchEvent({ type, detail: {} });
+    return {
+        says: () => (bar ? bar.innerHTML.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().replace(/%.*$/, '%') : 'no bar'),
+        share() { shares++; send('perspective-shared'); },
+        wait(seconds) { for (let i = 0; i < seconds; i += 30) { now += 30_000; ticks.forEach((fn) => fn()); } },
+        station() { shares = 0; send('rashomon-location-changed'); },
+    };
+}
+
+// Found 25 Dec 2026, at the second station of a story: the bar still said "Excellent
+// Collaboration ↑ 100%" beside "0 of 4 told", and "Needs Improvement ↓ 25%" as soon as the
+// first student had shared. Both tests fail without the change.
+test('a new station starts the team bar again', () => {
+    const team = barAt();
+    [1, 2, 3, 4].forEach(() => team.share());
+    assert.equal(team.says(), '● Excellent Collaboration ↑ 100%');
+    team.station();
+    assert.equal(team.says(), 'no bar', 'the last station\'s figure does not stand at the new one');
+    team.share();
+    team.share();
+    assert.equal(team.says(), '● Good Collaboration ↑ 65%', 'and the sharing there raises it');
+});
+
+test('a share after a long read raises the team bar', () => {
+    const team = barAt();
+    team.wait(180);
+    assert.equal(team.says(), '● Needs Improvement ↓ 25%');
+    team.share();
+    assert.equal(team.says(), '● Needs Improvement ↑ 48%', 'the share ends the idle time at once');
+});

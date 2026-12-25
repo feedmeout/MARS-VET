@@ -478,6 +478,11 @@ class LivingStory {
             this._onPerspectiveShared(e);
         });
 
+        // A new station starts the score again, as a new story does. Kept, the
+        // last station's figure stood beside "0 of 4 told", and the first share
+        // of the new station lowered it.
+        document.addEventListener('rashomon-location-changed', () => this._onStationChanged());
+
         // _lastActivityTimestamp was written in exactly two places:
         // startSession, and _onPerspectiveShared. Reading the briefing,
         // viewing the AR scene, making a decision, typing the report and
@@ -525,10 +530,25 @@ class LivingStory {
 
         this._lastActivityTimestamp = Date.now();
 
-        // Immediate health boost for sharing
+        // Immediate health boost for sharing. The share also ends the idle time
+        // that the last tick measured.
         this._healthBreakdown.infoSharingProgress = this._calculateInfoSharingProgress();
+        this._healthBreakdown.timeOnTask = this._calculateTimeOnTask();
         this._recalculateOverall();
 
+    }
+
+    /**
+     * Another station is open: the score is the team's sharing at one station,
+     * so it starts from its first value again.
+     * @private
+     */
+    _onStationChanged() {
+        if (!this._active) return;
+        this._currentHealth = 50;
+        this._previousHealth = 50;
+        this._trend = 'stable';
+        this._healthBreakdown = { infoSharingProgress: 0, timeOnTask: 50 };
     }
 
     // ==========================================

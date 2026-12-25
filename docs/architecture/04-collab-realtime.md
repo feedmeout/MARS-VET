@@ -1010,6 +1010,10 @@ completion screen.
   (`decision-made`, `decision-vote-recorded`, `decision-triggered`,
   `dialogue-option-selected`, `rashomon-location-changed`,
   `rashomon-completeness-changed`) plus the public `noteActivity()`.
+  The score is the team's sharing at one station: `rashomon-location-changed`
+  sets it back to its first value and takes the bar off the page until the new
+  station has a figure of its own, and a share ends the idle time at once, so
+  it never lowers the bar.
 - Every tick logs `living_story_health` to LA — the adaptive-coaching
   record must survive the tab. A large swing dispatches `living-story-update`,
   consumed by `collaboration-ui.js`'s health bar.

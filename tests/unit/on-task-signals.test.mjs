@@ -73,7 +73,7 @@ function realm() {
     const noteEnd = LS.indexOf('\n    }', noteAt);
     const noteBody = LS.slice(LS.indexOf('{', noteAt) + 1, noteEnd);
 
-    const self = { _active: true, _lastActivityTimestamp: null, _onPerspectiveShared() {} };
+    const self = { _active: true, _lastActivityTimestamp: null, _onPerspectiveShared() {}, _onStationChanged() {} };
     // eslint-disable-next-line no-new-func
     self.noteActivity = new Function('Date', noteBody).bind(self, Date);
     // eslint-disable-next-line no-new-func

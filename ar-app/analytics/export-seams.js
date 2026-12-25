@@ -3068,7 +3068,9 @@
             'one duration, which includes the pause, as the two did together. In the role-divided arm the team\'s ' +
             'collaboration score stops at the pause and goes on afterwards from where it was, and the pause is not ' +
             'idle time; before, it started again at its first value. A lesson that closes unfinished, a change of ' +
-            'team and a new lesson end the score and the clock of the one before.',
+            'team and a new lesson end the score and the clock of the one before. From 25 December 2026 the score also ' +
+            'starts from its first value at each station, and a share ends its idle time at once: the trend of the first ' +
+            'living_story_health after a new station or a share compares with that station\'s own figure.',
         fixCommittedUtc: '2026-12-23',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
