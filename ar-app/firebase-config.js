@@ -301,7 +301,12 @@ window.MARSVET_claimDeviceFor = function (user) {
     try {
         if (!user || user.isAnonymous || !user.uid) return false;
         var prev = localStorage.getItem('marsvet-owner-uid');
-        var switched = !!prev && prev !== user.uid;
+        // A guest (login.js continueAsGuest) owns nothing, but leaves a
+        // research choice. It is not the choice of the student who signs in
+        // next: kept, it put them outside the study unasked, and
+        // js/consent-record.js saved it with their account as a refusal.
+        var switched = prev ? prev !== user.uid
+            : !!(localStorage.getItem('marsvet_research_consent') || localStorage.getItem('marsvet_guest_mode'));
         if (switched) window.MARSVET_clearStudentState();
         localStorage.setItem('marsvet-owner-uid', user.uid);
         return switched;

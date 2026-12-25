@@ -38,6 +38,7 @@ function makeStorage(seed = {}) {
 // A's device state, plus everything that must survive a sweep.
 const SEED = () => ({
     // ---- student A's identity / progress (MUST be cleared) ----
+    'marsvet-owner-uid': 'uid-a',   // stamped by every sign-in; state without it is a guest's
     'marsvet-team': JSON.stringify({ teamId: 'T001', teamName: 'Rovers', isCaptain: true }),
     'marsvet-student-id': 'S007',
     'marsvet-completed-scenarios': JSON.stringify(['week1-hvac-01']),
@@ -190,6 +191,30 @@ test('signing in as a DIFFERENT student clears the previous one\'s team and pseu
     assert.equal(localStorage.getItem('marsvet_research_consent'), null,
         'a different student must see the consent screen');
 });
+
+// Fails before the fix: the guest's refusal stayed, and was saved with the student's account.
+for (const [who, consent] of [
+    ['a guest', { dataCollection: false, declined: true }],
+    ['a guest who then agreed', { dataCollection: true }],
+]) {
+    test('a student who signs in after ' + who + ' is asked for their own consent', () => {
+        const { win, localStorage } = loadConfig();
+        localStorage.removeItem('marsvet-owner-uid');   // a guest owns no device
+        localStorage.setItem('marsvet_research_consent', JSON.stringify(consent));
+        if (consent.declined) localStorage.setItem('marsvet_guest_mode', 'true');
+        else localStorage.removeItem('marsvet_guest_mode');
+        assert.equal(win.MARSVET_claimDeviceFor({ uid: 'uid-b', isAnonymous: false }), true);
+        assert.equal(localStorage.getItem('marsvet_research_consent'), null);
+        assert.equal(localStorage.getItem('marsvet_guest_mode'), null);
+        assert.equal(localStorage.getItem('marsvet-completed-scenarios'), null, 'the guest\'s practice is not the student\'s progress');
+        assert.equal(localStorage.getItem('marsvet_language'), 'el');
+        assert.equal(localStorage.getItem('marsvet-owner-uid'), 'uid-b');
+        // The choice made next is the student's own.
+        localStorage.setItem('marsvet_research_consent', JSON.stringify({ dataCollection: true }));
+        assert.equal(win.MARSVET_claimDeviceFor({ uid: 'uid-b', isAnonymous: false }), false);
+        assert.notEqual(localStorage.getItem('marsvet_research_consent'), null);
+    });
+}
 
 test('regression: the SAME student returning keeps their team and progress', () => {
     const { win, localStorage } = loadConfig();
