@@ -575,6 +575,13 @@
                                         typeof window.AppState.setSelectedClass === 'function') {
                                         try { window.AppState.setSelectedClass(null); } catch (_) { /* no-op */ }
                                     }
+                                    // The page's first drawing can show that
+                                    // teacher's list already. A teacher without
+                                    // a class yet has no list to replace it.
+                                    if (typeof mcRenderClassList === 'function') mcRenderClassList();
+                                    if (typeof mcRenderSettingsSubtab === 'function') {
+                                        try { mcRenderSettingsSubtab(); } catch (_) {}
+                                    }
                                 }
                             } catch (_) { /* storage unavailable */ }
 
