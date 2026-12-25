@@ -3444,6 +3444,12 @@
         detection: 'station_content_delivered with condition not_assigned in a session whose record has an arm. In an ' +
             'AR_SYMMETRIC session such a row with content_type role-specific is a divided page the student was shown. ' +
             'For the end of such a session take its last event.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: 'station_content_delivered.data.condition'
+        },
+        notFolded: 'No correction is applied to stored records. The arm on the session record holds for all its stations.'
     }, {
         id: 'CONSENT-CLOCKS',
         metric: 'the times of a story, a station and its phases for a student who gave consent in the middle of a lesson',
