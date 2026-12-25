@@ -17,7 +17,8 @@
  * Session" ten minutes into the lesson, and End hands in every open report.
  *
  * Fails against the tree without timeLeftByTheSite: 5 of the first 5; the sixth and
- * the eighth fail where its answer is not kept for the page.
+ * the eighth fail where its answer is not kept for the page. The last fails where the
+ * hub reads a paused lesson by its own clock.
  *
  * The computer here is one with Chrome 90 or Safari 15, which have no
  * AbortSignal.timeout: with it the question was never sent there, and the
@@ -182,4 +183,24 @@ test('a pause ended on such a page is written, and one request with no answer lo
     assert.equal(AppState.lessonTimeIsUp({ ...lesson(10), sessionId: 'another' }), true, 'the answer is about one lesson');
     ctx.fetch = async () => { throw new Error('offline'); };
     assert.equal(await AppState.timeLeftByTheSite(lesson(10)), 35 * MIN);
+});
+
+test('a pause made on the teacher\'s own computer is a pause here too: Unlock is offered, and Start asks first', async () => {
+    const { ctx } = await screens(120, 10);
+    const seen = {};
+    ctx.document.getElementById = (id) => (seen[id] ||= { style: {}, classList: { add() {}, remove() {} }, contains: () => false, focus() {} });
+    vm.runInContext([fn(hubSource(), 'mcAttnRailWanted'), fn(hubSource(), 'lessonRuns'), fn(hubSource(), 'mcOneLiveNoteHtml'), 'function mcForgetAnnouncedState() {}'].join('\n'), ctx);
+    ctx.currentSession = { ...lesson(10), className: 'A', state: 'locked', lockedAt: new Date(NOW).toISOString() };
+    ctx.mcUpdateSessionUI();
+    assert.match(seen['mc-session-status-content'].innerHTML, /LOCKED/);   // read "The last session ended locked"
+    assert.equal(seen['mc-unlock-session-btn'].style.display, 'inline-block');
+    assert.equal(seen['mc-start-session-controls'].style.display, 'none');
+    // Start in another class goes by the same (startClassSession): it ended the paused lesson unasked.
+    assert.equal(ctx.lessonRuns(ctx.currentSession), true);
+    assert.match(ctx.mcOneLiveNoteHtml('B'), /One live lesson at a time/);
+    // Its own end is the end, half an hour later the tab is free for the next one.
+    const late = await screens(120, 80);
+    vm.runInContext([fn(hubSource(), 'mcAttnRailWanted'), fn(hubSource(), 'lessonRuns')].join('\n'), late.ctx);
+    late.ctx.currentSession = { ...lesson(80), state: 'locked', lockedAt: new Date(NOW - 35 * MIN).toISOString() };
+    assert.deepEqual([late.ctx.mcAttnRailWanted(), late.ctx.lessonRuns(late.ctx.currentSession)], [false, false]);
 });

@@ -8754,7 +8754,9 @@
                     const end = (Number(currentSession.liveStartTimeMs) || Date.parse(currentSession.startTime))
                         + (Number(currentSession.durationMs) || Number(currentSession.autoLockAfterMinutes) * 60000);
                     const t = Math.max(Date.parse(currentSession.lockedAt) || 0, end || 0);
-                    if (t && (Date.now() - t) > 30 * 60 * 1000) return false;
+                    // Paused with time left is not over, also where the clock is ahead.
+                    if (t && (Date.now() - t) > 30 * 60 * 1000
+                        && window.AppState?.lessonTimeIsUp?.(currentSession) !== false) return false;
                 }
                 return true;
             } catch (e) { return false; }
@@ -13743,7 +13745,9 @@
             if (!lesson || (lesson.state !== SESSION_STATES.ACTIVE && lesson.state !== SESSION_STATES.LOCKED)) return false;
             const start = Number(lesson.liveStartTimeMs) || Date.parse(lesson.startTime);
             const length = Number(lesson.durationMs) || Number(lesson.autoLockAfterMinutes) * 60000;
-            return start + length > Date.now();
+            if (!(start + length > 0)) return false;
+            // This computer's clock may be ahead (AppState.timeLeftByTheSite).
+            return start + length > Date.now() || window.AppState?.lessonTimeIsUp?.(lesson) === false;
         }
 
         // The hub follows the teacher's newest open lesson, as the live page

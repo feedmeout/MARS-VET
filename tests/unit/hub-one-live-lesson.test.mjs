@@ -134,8 +134,8 @@ function noteFn(currentSession) {
         'return mcOneLiveNoteHtml;',
     ].join('\n');
     // eslint-disable-next-line no-new-func
-    return new Function('currentSession', 'SESSION_STATES', 'hubT', 'MV', code)(
-        currentSession, { ACTIVE: 'active', LOCKED: 'locked', ENDED: 'ended' }, (_k, fallback) => fallback, loadMV());
+    return new Function('currentSession', 'SESSION_STATES', 'hubT', 'MV', 'window', code)(
+        currentSession, { ACTIVE: 'active', LOCKED: 'locked', ENDED: 'ended' }, (_k, fallback) => fallback, loadMV(), {});
 }
 
 test('another class’s Session tab says one lesson runs at a time, names it, and opens it', () => {
