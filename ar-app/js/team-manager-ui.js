@@ -623,6 +623,24 @@ const TeamManagerUI = {
         // double tap on × took them off too.
         if (Date.now() - (this._rosterTapAt || 0) < 500) return;
         this._rosterTapAt = Date.now();
+        // A student who has joined holds a seat and a role as well: the ×
+        // beside the e-mail does what the × beside the name does. Taking the
+        // e-mail alone sent the phone away and left the seat and the role
+        // taken: nobody could follow, and the list still said "joined".
+        const e = String(email || '').trim().toLowerCase();
+        const find = () => (TeamManager.getAllTeams() || []).find((t) => t && t.code === code);
+        const seatIn = (t) => ((t && t.members) || []).find((m) => m && String(m.email || '').trim().toLowerCase() === e);
+        let team = find();
+        if (team && !seatIn(team)) {
+            // The card may be older than the student's arrival. Without an
+            // answer it stands, as in the student list's own menu.
+            try {
+                await Promise.race([TeamManager.refreshClassTeamsFromCloud(team.classId),
+                    new Promise((done) => setTimeout(done, 5000))]);
+            } catch (_) { /* offline */ }
+            team = find();
+        }
+        if (seatIn(team)) { this.confirmRemoveMember(team.id, e, email); return; }
         const res = TeamManager.removeFromRoster(code, email);
         this._rerenderLast();
         if (!res || !res.success) return;
