@@ -259,10 +259,10 @@ test('the refusal states what IS true rather than apologising', () => {
 // Fails against the unmodified tree: 3 of 3.
 
 /** A phone's two storages, and the app object with the real methods asked for. */
-function shell(names, { revision, live = false, note = null } = {}) {
+function shell(names, { revision, live = false, note = null, done = [] } = {}) {
     const store = (o) => ({ getItem: (k) => (k in o ? o[k] : null), setItem: (k, v) => { o[k] = String(v); }, removeItem: (k) => { delete o[k]; } });
     const tab = note ? { 'marsvet-revision': note } : {};
-    const scope = { localStorage: store(live ? { 'marsvet-live-cache': JSON.stringify({ endMs: Date.now() + 60000 }) } : {}),
+    const scope = { localStorage: store({ 'marsvet-completed-scenarios': JSON.stringify(done), ...(live ? { 'marsvet-live-cache': JSON.stringify({ endMs: Date.now() + 60000 }) } : {}) }),
         sessionStorage: store(tab), document: { getElementById: () => null }, window: {}, console };
     const app = { teamId: 'T001', _revisionMode: revision };
     for (const n of names) app[n] = loadMethod(APP, n, scope);
@@ -311,7 +311,7 @@ test('nor does the AR page', () => {
 // alone the Recorder's place, and the form with it. Both fail without the change.
 test('back from the AR view the station is still in review; in a lesson it is not', () => {
     const back = (o) => {
-        const { app } = shell([...ASK, '_enterResumedScene'], o);
+        const { app } = shell([...ASK, '_goOnInReview', '_enterResumedScene'], o);
         const did = [];
         Object.assign(app, { _showRevisionBanner: () => did.push('banner'), _rearmLiveFollowAfterNavigation() {},
             loadScenarioById() { did.push(this._revisionReadOnly() ? 'opens in review' : 'opens'); } });
@@ -321,6 +321,26 @@ test('back from the AR view the station is still in review; in a lesson it is no
     assert.deepEqual(back({ note: 'T001' }), ['banner', 'opens in review'], 'before the station starts its clock');
     assert.deepEqual(back({ note: 'T001', live: true }), ['opens']);
     assert.deepEqual(back({}), ['opens']);
+});
+
+// Found 25 Dec 2026: "Pick a scenario" on the progress page opens the list on a new page. In review it had
+// forgotten the mode: no banner, no library stories, and a story with a lesson's clock and a form that sent.
+// So had the list after a story that a reload finds finished. Fails without the change.
+test('the list opened anew from the progress page is still in review; in a lesson it is not', () => {
+    const list = (o, url, done = []) => {
+        const { app } = shell([...ASK, '_goOnInReview', 'maybeResumeARScene'], { ...o, done });
+        const did = [];
+        Object.assign(app, url, { _showRevisionBanner: () => did.push('banner'), _rearmLiveFollowAfterNavigation() {}, _clearActiveScenario() {},
+            _mayRunScenario: () => true, _liveSessionEnded: () => false, showScreen(id) { did.push(id, this._revisionReadOnly()); } });
+        app.maybeResumeARScene();
+        return did;
+    };
+    const progress = { _pendingView: 'scenarios' };
+    const reload = { pendingScenario: { resume: 'ar', scenarioId: 's' } };
+    assert.deepEqual(list({ note: 'T001' }, progress), ['banner', 'scenario-screen', true]);
+    assert.deepEqual(list({ note: 'T001' }, reload, ['s']), ['banner', 'scenario-screen', true]);
+    assert.deepEqual(list({ note: 'T001', live: true }, progress), ['scenario-screen', false]);
+    assert.deepEqual(list({}, progress), ['scenario-screen', false]);
 });
 
 // Found 25 Dec 2026: a class that had finished the course played one more story. The tab's note outlived the

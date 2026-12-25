@@ -5595,6 +5595,7 @@ class MARSVETApp {
             // A guest pressing "Scenario" in the AR view matches neither the list
             // branch nor anything after it, so it must open the list here rather
             // than leave them stranded in the AR slice.
+            this._goOnInReview?.();
             if (this._mayRunScenario()) this.showScreen('scenario-screen');
             return;
         }
@@ -5675,6 +5676,7 @@ class MARSVETApp {
                 // never came, and a story tapped there opened under the lesson
                 // that had ended, its clock and its class session.
                 this._rearmLiveFollowAfterNavigation();
+                this._goOnInReview?.();
                 this.showScreen('scenario-screen');
                 return;
             }
@@ -5683,15 +5685,22 @@ class MARSVETApp {
         this._whenScenarioHere(p.scenarioId, () => this._enterResumedScene(p));
     }
 
+    /**
+     * A page the tab opens anew in review mode (back from the AR view or the
+     * progress page) has forgotten the mode. Without it a story has a lesson's
+     * clock and a form to fill in.
+     * @private
+     */
+    _goOnInReview() {
+        if (!this._unrecorded?.()) return;
+        this._revisionMode = true;
+        this._showRevisionBanner();
+    }
+
     /** The scene a student comes back to, and the report form when the AR view asked for it. */
     _enterResumedScene(p) {
         try {
-            // Back from the AR view in review mode: the page is new, and without
-            // the mode the station had a lesson's clock and a form to fill in.
-            if (this._unrecorded?.()) {
-                this._revisionMode = true;
-                this._showRevisionBanner();
-            }
+            this._goOnInReview?.();
             this.loadScenarioById(p.scenarioId, p.locationIndex || 0);
             // The resume boot never went through enterAfterTeamSetup, so
             // nothing is following classSessions. Re-arm the follow (not the
