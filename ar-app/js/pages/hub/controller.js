@@ -7585,6 +7585,23 @@
                 }, 450);
             },
 
+            // On a team of another class since the list was read (the hub open
+            // in two tabs, or on two devices): what to tell the teacher, or
+            // null. On teams of two classes, the student's phone cannot tell
+            // which to follow and opens neither, so the bulk actions leave
+            // such a student out too (_preflight).
+            async _takenElsewhere(e, className) {
+                let team = null;
+                try {
+                    const docs = await hubWithTimeout(TeamManager._ownedTeamDocs(firebase.firestore(), null, { source: 'server' }), 5000);
+                    this._allTeams = docs.map(d => Object.assign({ id: d.id }, d.data() || {}));
+                    team = this._placementAnywhere(e, this._allTeams, this._resolveFilterId(className));
+                    // The list shows this device's own copy of a team first.
+                    if (team) await hubWithTimeout(TeamManager.refreshClassTeamsFromCloud(team.classId), 5000);
+                } catch (_) { /* offline: the list stands, as in assign */ }
+                return team && this._skipLines({ [this._ownClassIds().has(team.classId) ? 'other' : 'orphan']: [e] }).join('');
+            },
+
             // Assign / move / unassign a student. newCode='' means unassign.
             // Awaits the cloud write: the roster only reaches the student's
             // device through it (their app watches the team doc in real time),
@@ -7622,6 +7639,10 @@
                         .replace('{team}', target.name).replace('{n}', this._teamCount(target) + 1));
                     repaint();
                     return;
+                }
+                if (newCode && this._statusFor(e, teams).kind === 'none') {
+                    const why = await this._takenElsewhere(e, className);
+                    if (why) { mvAlert(why); repaint(); return; }
                 }
                 // A JOINED member first: moving or unassigning them means
                 // stripping the old team in the CLOUD (seat + roster + role

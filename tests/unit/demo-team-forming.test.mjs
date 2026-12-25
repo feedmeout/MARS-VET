@@ -64,7 +64,7 @@ function liftMethod(name) {
 
 const METHODS = ['_studentByEmail', '_placementAnywhere', '_knownTeams', '_ownClassIds', '_classNameForId', '_statusFor', '_teams', '_preflight',
     '_teamCount', '_label', '_balancedSizes', '_setBusy', '_skipLines', '_finishBulk',
-    'assign', 'moveSelected', 'formTeams', 'takeOffTeam'].map(liftMethod);
+    '_takenElsewhere', 'assign', 'moveSelected', 'formTeams', 'takeOffTeam'].map(liftMethod);
 
 /**
  * The roster in a realm: the class "Class A" (C01) with the teams given,
@@ -230,6 +230,28 @@ test('a team deleted meanwhile costs a student neither their seat nor their plac
         assert.ok(w.allTeams[0].roster.includes('s' + l + '@x.org'));
         assert.deepEqual(w.log.alerts, ['The team no longer exists. Refresh the page and try again.']);
         assert.deepEqual(w.log.repainted, ['Class A'], 'the menu loses the team');
+    }
+});
+
+// Two classes open in two tabs: the second tab still lists as waiting a student whom
+// the first has just placed. On a team of each class, the phone opens neither
+// (_pickRosterTeam). Found 25 Dec 2026; fails without the change.
+test('the list beside a name never puts a student on teams of two classes', async () => {
+    const teams = () => [{ id: 'T1', code: 'ONE', name: 'Alpha', classId: 'C01' }, { id: 'T2', code: 'TWO', name: 'Beta', classId: 'C02' }];
+    const placed = (classId) => (all) => { all[1].classId = classId; all[1].roster = ['se@x.org']; };
+    for (const [classId, says] of [['C02', /^In a team of another of your classes: Student E/], ['C09', /^On a team of a class not in your list .*Student E/]]) {
+        const w = world({ teams: teams(), students: [S('e')], opts: { elsewhere: placed(classId) } });
+        await w.roster.assign('se@x.org', 'ONE');
+        assert.deepEqual(w.log.rostered, []);
+        assert.equal(w.log.alerts.length, 1);
+        assert.match(w.log.alerts[0], says);
+        assert.deepEqual(w.log.repainted, ['Class A'], 'the list shows where the student is');
+    }
+    // Without an answer the list stands, and a free student is placed as before.
+    for (const opts of [{ elsewhere: placed('C02'), ownedFails: true }, {}]) {
+        const w = world({ teams: teams(), students: [S('e')], opts });
+        await w.roster.assign('se@x.org', 'ONE');
+        assert.deepEqual([w.log.rostered, w.log.alerts], [[['ONE', 'se@x.org']], []]);
     }
 });
 
