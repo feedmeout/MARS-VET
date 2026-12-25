@@ -93,7 +93,7 @@ test('the scene viewer: zoom, Back, a panel\'s close, and the bar and More\'s ro
     // tall at every pointer.
     assert.doesNotMatch(sv, /obs-next-btn/);
     const all = flat(sv.replace(/\/\*[\s\S]*?\*\//g, ' '));
-    assert.match(all, /\.control-btn \{ flex: 1 1 0; min-width: 0; max-width: 150px; min-height: 44px;/);
+    assert.match(all, /\.control-btn \{ flex: 1 1 0; min-width: min-content; max-width: 150px; min-height: 44px;/);
     assert.match(all, /\.more-menu button \{ display: flex; align-items: center; gap: 10px; min-height: 44px;/);
 });
 
