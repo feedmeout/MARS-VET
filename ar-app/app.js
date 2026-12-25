@@ -5453,6 +5453,7 @@ class MARSVETApp {
         // resume affordances still work.
         if (this._pendingView === 'scenarios') {
             this._pendingView = null;
+            this._rearmLiveFollowAfterNavigation();   // a lesson may run: see below
             // A guest pressing "Scenario" in the AR view matches neither the list
             // branch nor anything after it, so it must open the list here rather
             // than leave them stranded in the AR slice.
@@ -5531,6 +5532,11 @@ class MARSVETApp {
             if (Array.isArray(done) && done.includes(p.scenarioId)) {
                 this.pendingScenario = null;
                 this._clearActiveScenario();
+                // Back from the leaderboard after the last station. Nothing
+                // followed the class from the list: the teacher's next Start
+                // never came, and a story tapped there opened under the lesson
+                // that had ended, its clock and its class session.
+                this._rearmLiveFollowAfterNavigation();
                 this.showScreen('scenario-screen');
                 return;
             }

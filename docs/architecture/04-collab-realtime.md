@@ -317,7 +317,9 @@ slow read is in, and ten seconds after one that failed.
 
 Re-arm paths for the one live-session listener: `enterAfterTeamSetup` (explicit
 entry, tears down any seeded follow first), `_rearmLiveFollowAfterNavigation`
-(after the AR round trip, seeds `_liveSession` from
+(after the AR round trip, and on a boot that opens the scenario list: Back from
+the leaderboard once the story is done, or the progress page's "Pick a scenario";
+seeds `_liveSession` from
 `marsvet-live-cache` so the handler takes the lock-out branch; follow only), and
 `_followClassAfterLockout` (nothing seeded, so re-entry uses the
 admission branch). The last covers the boots where the lock goes up with no
