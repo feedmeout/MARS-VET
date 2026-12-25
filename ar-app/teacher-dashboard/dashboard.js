@@ -2855,6 +2855,13 @@ const Dashboard = {
             return;
         }
 
+        // A second tap within the hold is the first one again, not a second
+        // change: like the other per-team buttons, it writes nothing.
+        const last = this._scaffoldTap;
+        if (last && last.group === this.selectedGroupId && last.level === level
+            && Math.abs(Date.now() - last.at) < this.SEND_HOLD_MS) return true;
+        const tap = this._scaffoldTap = { group: this.selectedGroupId, level, at: Date.now() };
+
         // The optimistic toggle had no way back.
         //
         // The `.active` class flipped BEFORE the write and never reverted, so
@@ -2876,6 +2883,7 @@ const Dashboard = {
 
         const applied = await this._writeScaffolding(level);
         if (!applied) {
+            if (this._scaffoldTap === tap) this._scaffoldTap = null;   // it may be tried again at once
             this._scaffoldSet[groupId] = previous;
             if (this.selectedGroupId === groupId) paint(previous);
         }
