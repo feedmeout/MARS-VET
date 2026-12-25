@@ -10,9 +10,10 @@
  * breaks the teacher typed are kept too.
  * Case 2, the team's report on the Grading tab: a long answer made the report
  * and the answer key as wide as the word, and the page scrolled sideways.
- * Case 3, the teacher's own comment under a graded report did the same.
+ * Case 3, the teacher's own comment under a graded report did the same, and case
+ * 4, a class name of one long word on the Live tab.
  *
- * Fails against the unmodified tree: 3 of 3.
+ * Fails against the unmodified tree: 4 of 4.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -65,4 +66,8 @@ test('a long address in a comment breaks inside its graded report', () => {
     const src = hubSource();
     const at = src.indexOf("hubT('hub.mc.grading.lblFeedback'");
     assert.match(src.slice(src.lastIndexOf('<div', at), at), /overflow-wrap:\s*anywhere/);
+});
+
+test('a long class name breaks beside "Session active for"', () => {
+    assert.match(repoSource('ar-app/hub.html'), /\n {8}\.mc-session-name \{ overflow-wrap: anywhere; \}/);
 });
