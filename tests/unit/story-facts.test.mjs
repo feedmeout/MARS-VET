@@ -509,3 +509,12 @@ test('the stories spell a thing one way, the British one', () => {
     const texts = [...english(DATA), ...english(SCENES)];
     assert.deepEqual(texts.filter((t) => /winteriz|jewelry|\bcenters?\b|the elevator/i.test(t)), []);
 });
+
+// The team holds a claim of €6,000 and an invoice of €4,700, and one option of
+// the deadline decision put the invoice first as "the largest amount".
+// Fails against the unmodified tree: 1 of 1.
+test('the hotel handover does not call the €4,700 invoice the largest amount', () => {
+    const texts = words(story('tourism-04'));
+    assert.ok(texts.some((t) => t.includes('€6,000 insurance claim')));
+    assert.deepEqual(texts.filter((t) => /largest amount|biggest number|μεγαλύτερο ποσό|μεγαλύτερο αριθμό/i.test(t)), []);
+});

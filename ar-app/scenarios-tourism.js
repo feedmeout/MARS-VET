@@ -6721,8 +6721,8 @@ window.SCENARIOS_DATA["tourism"] = {
               {
                 "id": "financial_priority",
                 "text": {
-                  "en": "Largest amount first: settle the disputed €4,700 airport transfer invoice right away.",
-                  "el": "Πρώτα το μεγαλύτερο ποσό: διευθέτησε άμεσα το αμφισβητούμενο τιμολόγιο μεταφορών αεροδρομίου των €4.700."
+                  "en": "Money first: settle the disputed €4,700 airport transfer invoice right away.",
+                  "el": "Πρώτα τα χρήματα: διευθέτησε άμεσα το αμφισβητούμενο τιμολόγιο μεταφορών αεροδρομίου των €4.700."
                 },
                 "consequence": {
                   "en": "While financially significant, this dispute can potentially be resolved through documentation review even after the summer manager leaves — other deadlines are more irreversible",
@@ -6751,8 +6751,8 @@ window.SCENARIOS_DATA["tourism"] = {
                 "el": "Ο απερχόμενος διευθυντής κουνάει αρνητικά το κεφάλι. «Ο έλεγχος πυρασφάλειας μετράει, αλλά γίνεται μόλις στις 15 Νοεμβρίου — και έχεις ολόκληρη ομάδα για την προετοιμασία. Στο μεταξύ η Μαρία πετάει στις 30 Σεπτεμβρίου. Η επίπτωση δεν είναι η μόνη διάσταση· μετράει και η αναστρεψιμότητα. Το θέμα με τη μεγαλύτερη επίπτωση δεν είναι πάντα το πιο επείγον.»"
               },
               "financial_priority": {
-                "en": "The outgoing manager frowns. 'Four thousand seven hundred euros can be pursued with invoices and bank statements long after I have left — the paper trail does not evaporate. Maria's memory and her presence on this island do. Do not chase the biggest number; chase the one that disappears first.'",
-                "el": "Ο απερχόμενος διευθυντής συνοφρυώνεται. «Τέσσερις χιλιάδες εφτακόσια ευρώ μπορούν να διεκδικηθούν με τιμολόγια και αντίγραφα κίνησης λογαριασμού πολύ καιρό αφού φύγω — τα έγγραφα δεν εξατμίζονται. Η μνήμη της Μαρίας και η παρουσία της στο νησί εξατμίζονται. Μην κυνηγάς τον μεγαλύτερο αριθμό· κυνήγα αυτό που εξαφανίζεται πρώτο.»"
+                "en": "The outgoing manager frowns. 'Four thousand seven hundred euros can be pursued with invoices and bank statements long after I have left — the paper trail does not evaporate. Maria's memory and her presence on this island do. Do not chase the money first; chase what disappears first.'",
+                "el": "Ο απερχόμενος διευθυντής συνοφρυώνεται. «Τέσσερις χιλιάδες εφτακόσια ευρώ μπορούν να διεκδικηθούν με τιμολόγια και αντίγραφα κίνησης λογαριασμού πολύ καιρό αφού φύγω — τα έγγραφα δεν εξατμίζονται. Η μνήμη της Μαρίας και η παρουσία της στο νησί εξατμίζονται. Μην κυνηγάς πρώτα τα χρήματα· κυνήγα αυτό που εξαφανίζεται πρώτο.»"
               }
             }
           },
