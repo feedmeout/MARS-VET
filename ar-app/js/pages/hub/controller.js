@@ -18224,7 +18224,7 @@
             if (publishingStories.has(story.id)) return;
 
             // Validate required fields
-            if (!story.meta.title) {
+            if (!(story.meta.title || '').trim()) {
                 mvAlert(hubT('hub.ce.pub.needTitle', 'Please enter a story title before publishing.'));
                 goToStep(1);
                 return;

@@ -132,6 +132,15 @@ test('changing a published title asks before overwriting and respects cancel', a
     assert.equal(docs.size, 1);
 });
 
+// Fails with the wizard as it was before the check trimmed the title.
+test('a title of spaces is no title: the story is not published with a blank name', async () => {
+    const { hub, field, docs, alerts } = wizard();
+    field('story-title').value = '   ';
+    await hub.publishStory();
+    assert.equal(docs.size, 0);
+    assert.match(alerts[0], /title/i);
+});
+
 test('confirmation applies only to the published title the teacher saw', async () => {
     const { hub, field, docs, prompts } = wizard();
     await hub.publishStory();
