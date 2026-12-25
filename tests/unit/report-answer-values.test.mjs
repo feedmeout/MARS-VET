@@ -566,6 +566,13 @@ test('an answer in the words of the station\'s own cards counts', () => {
     check('tourism-x1', 2, 9, ['the agency contract had run out'], []);
 });
 
+// The records of March show 60 cm; the 20 cm are of the wall built later, and
+// the word "clearance" alone took both. Fails against the unmodified tree: 1 of 1.
+test('the space around the unit counts as the installation records show it', () => {
+    check('hvac-refrigeration-03', 1, 11, ['60 cm of space', 'the clearance was OK'],
+        ['only 20 cm clearance', 'there was no clearance', 'the clearance was too small', 'the clearance was not OK']);
+});
+
 // The clock of a stay, of a span and of a quantity. Fails against the first
 // reading of twelve-hour times: 1 of 1.
 test('"at night", a span of hours and "at 3 people" are not read as one afternoon hour', () => {
