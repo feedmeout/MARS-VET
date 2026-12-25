@@ -792,6 +792,14 @@ the withdrawing learner stays visible in their team, because tagging the
 document would make the team disappear for the three teammates who did not
 withdraw.
 
+A second cost falls on the teammates' marks. Grading and the grade file count a
+report by the `writing_submission` event of the device that sent it, as a rule
+the Recorder's, and that event is hidden from the mark step on and deleted at the
+purge. The team keeps the text in `pendingSubmissions` and `teamDrafts`, but the
+report leaves Grading, and the automatic columns of the grade file fall for the
+whole team. A grade that the teacher entered stays in the file's Teacher Grade
+column (`fetchManualTeamGrades`).
+
 **Deliberately excluded:** `learnerProfiles` — keyed by sanitised email, which
 erasure-by-pseudonym cannot reach, and resolving pseudonym→email here would
 defeat the pseudonymisation firewall. It has no reader and no writer. If it is
