@@ -5247,7 +5247,9 @@ const Dashboard = {
                     return T('dash.feed.vote', `${roleName(data.role) || 'team member'} voted on the team decision`,
                         { role: roleName(data.role) || T('dash.role.member', 'team member') });
                 case 'finding_attempt':      return T('dash.feed.finding', 'Answered a question about a clue');
-                case 'writing_submission_undone': return T('dash.feed.reportUndone', 'Took the report back to change it');
+                // The second is the Undo any teammate presses while the line is up.
+                case 'writing_submission_undone':
+                case 'writing_submission_undone_by_team': return T('dash.feed.reportUndone', 'Took the report back to change it');
                 case 'content_interaction': {
                     const what = CONTENT[data.contentType] || 'a panel';
                     const whatHere = CONTENT[data.contentType]

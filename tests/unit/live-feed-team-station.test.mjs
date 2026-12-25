@@ -217,3 +217,14 @@ test('no feed says that a team agreed because its report was sent', () => {
     assert.equal(events.has('writing_submission'), true);
     assert.equal(events.has('location_consensus'), false);
 });
+
+// session-lock.js logs it, for every Undo while the connection is up; the feed
+// knew only the one of a phone that was offline, and left it out as a mark of
+// the research log (fails against the unmodified tree).
+test('an Undo by any teammate is a line in the feed too', () => {
+    const { D, feed } = dashboard();
+    D.activityLog = [{ eventType: 'writing_submission_undone_by_team', teamId: 'T007', timestamp: Date.now() - 60000,
+        data: { undoneByRole: 'critic', locationIndex: 1, scenarioId: null } }];
+    D.renderActivityFeed();
+    assert.deepEqual(rowsOf(feed.innerHTML), [['Took the report back to change it', ['Team Odyssey', 'Housekeeping and Maintenance']]]);
+});
