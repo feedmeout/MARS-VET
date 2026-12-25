@@ -1068,6 +1068,10 @@ class MARSVETApp {
         if (window.SubjectsRegistry) {
             this._teacherStories = window.SubjectsRegistry.load().then(() => {
                 this.populateSubjectPicker();
+                // The class may have come first, with a subject not listed yet.
+                if (this._weekWatchClasses?.length) {
+                    this._applyClassWeek(this._weekWatchClasses, { fromCache: this._weekWatchFromCache === true });
+                }
                 return this.loadCustomScenarios();
             });
         } else {
@@ -8976,7 +8980,9 @@ class MARSVETApp {
         const raw = cls && cls.track ? String(cls.track).toLowerCase() : null;
         if (!raw) return;
         const spec = (raw === 'hvac') ? 'hvac-refrigeration'
-            : (typeof SCENARIOS_DATA !== 'undefined' && SCENARIOS_DATA[raw]) ? raw : null;
+            // A subject the teacher made has no stories on the phone before the
+            // first lesson opens: the registry knows it.
+            : ((typeof SCENARIOS_DATA !== 'undefined' && SCENARIOS_DATA[raw]) || window.SubjectsRegistry?.get(raw)) ? raw : null;
         if (!spec) return;
         const sel = document.getElementById('specialization-select');
         if (!sel || !Array.from(sel.options).some(o => o.value === spec)) return;
