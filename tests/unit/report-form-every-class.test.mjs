@@ -221,11 +221,11 @@ test('the words of an option nobody ticked are not a blank the team left empty',
         const { app } = lift(['_getWritingResponseStats'], ['_isUntickedOption'], { document: { getElementById: () => form } });
         app._isTeacherStory = () => false;
         const st = app._getWritingResponseStats();
-        return [st.totalFields, st.filledFields, st.optionalEmpty];
+        return [st.totalFields, st.filledFields, st.optionalEmpty, st.optionalBlanks.join()];
     };
-    assert.deepEqual(statsOf([line(null, ['6']), line(false, [''])]), [2, 1, 1], 'not ticked, no words');
-    assert.deepEqual(statsOf([line(null, ['6']), line(true, [''])]), [2, 1, 0], 'ticked: the words are asked for');
-    assert.deepEqual(statsOf([line(null, ['']), line(false, ['a new fan'])]), [2, 1, 0], 'an empty blank of its own counts');
+    assert.deepEqual(statsOf([line(null, ['6']), line(false, [''])]), [2, 1, 1, '1'], 'not ticked, no words');
+    assert.deepEqual(statsOf([line(null, ['6']), line(true, [''])]), [2, 1, 0, ''], 'ticked: the words are asked for');
+    assert.deepEqual(statsOf([line(null, ['']), line(false, ['a new fan'])]), [2, 1, 0, ''], 'an empty blank of its own counts');
 
     const { app, ctx } = lift(['_updateFillCount']);
     const el = { textContent: '' };

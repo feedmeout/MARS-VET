@@ -597,6 +597,10 @@ class MARSVETFramework {
         const recheck = []; // { index, label, hint, status }
         answers.forEach((spec, i) => {
             if (spec === null || spec === undefined) {
+                // The words of an option nobody ticked ("[ ] Other: ___") ask
+                // for nothing: with them counted, a complete report could not
+                // reach full marks.
+                if ((stats.optionalBlanks || []).includes(i)) return;
                 openTotal++;
                 openEarned += this._gradeOpenBlank(values[i], keyTerms);
                 return;

@@ -15840,11 +15840,11 @@ class MARSVETApp {
             // right before the blank, e.g. "Coil condition").
             const fieldValues = [];
             const fieldLabels = [];
-            let optionalEmpty = 0;
-            fields.forEach((f) => {
+            const optionalBlanks = [];
+            fields.forEach((f, i) => {
                 const v = f.value || '';
                 if (v.trim().length > 0) filledFields++;
-                else if (MARSVETApp._isUntickedOption(f)) optionalEmpty++;
+                else if (MARSVETApp._isUntickedOption(f)) optionalBlanks.push(i);
                 fieldValues.push(v);
                 fieldLabels.push(f.getAttribute('aria-label') || '');
             });
@@ -15861,9 +15861,10 @@ class MARSVETApp {
                 mode: 'structured',
                 totalFields: fields.length,
                 filledFields,
-                // Empty blanks that ask for nothing (display only: the review,
-                // the count beside Submit).
-                optionalEmpty,
+                // Empty blanks that ask for nothing: left out of the review, of
+                // the count beside Submit and of the report check.
+                optionalEmpty: optionalBlanks.length,
+                optionalBlanks,
                 totalChecks: checks.length,
                 checkedChecks,
                 fieldValues,

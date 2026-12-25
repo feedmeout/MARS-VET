@@ -3234,7 +3234,7 @@
         notFolded: 'Stored validation scores and teacher grades stay as recorded.'
     }, {
         id: 'REPORT-KEYS-EVERYDAY-ENGLISH',
-        metric: 'structured report factualCorrect and score of the built-in scenarios',
+        metric: 'structured report factualCorrect, openTotal and score of the built-in scenarios',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
         summary: '211 of the 273 keyed blanks also take plain wordings of the right answer that their key lacked, as a learner ' +
             'writes them: Sofia said that she "was not told", at breakfast there was "no food", the hidden cost is "the ' +
@@ -3245,7 +3245,9 @@
             'ask for something else than before: hvac-refrigeration-04 st. 1 blank 15 also takes the unions, which the ' +
             'station\'s own finding says are low; 03 st. 1 blank 1 no longer takes the month alone in Greek, which let 29 ' +
             'March stand for the day of the installation. One more wording came on 25 December 2026: the lower corner, ' +
-            'for the place of the worn seal (hvac-refrigeration-01 st. 1 blank 7).',
+            'for the place of the worn seal (hvac-refrigeration-01 st. 1 blank 7). From the same day the last blank of that ' +
+            'form, the words of "[ ] Other", counts among the open answers (openTotal) only when its box is ticked or it is ' +
+            'filled in: a complete report there could not reach full marks.',
         fixCommittedUtc: '2026-12-24',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new catalogue. The grading pane checks earlier reports again. A ' +
