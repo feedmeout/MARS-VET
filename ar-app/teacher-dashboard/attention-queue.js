@@ -1382,7 +1382,11 @@
     // be replaced any time after mount, so refresh() needs to be cheap and
     // idempotent.
     function refresh() {
-        syncSubscriptions();
+        // Not before the panel is mounted: a reloaded hub finds its lesson and
+        // refreshes the rail first. The lesson was then noted as followed while
+        // its events, which wait for the panel, were never asked for, and no
+        // "stuck" card came up for the rest of it. mount() refreshes.
+        if (state.mountEl) syncSubscriptions();
         hydrateTeamsIfStale();
         computeSignals();
         render();
