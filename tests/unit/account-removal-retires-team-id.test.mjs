@@ -78,9 +78,9 @@ function fakeDb(teams, teacherUids) {
     return { db, updates };
 }
 
-function run(teams, retireTeamId, teacherUids = ['teacher1']) {
+function run(teams, retireTeamId, teacherUids = ['teacher1'], hubWithTimeout = p => p) {
     const { db, updates } = fakeDb(teams, teacherUids);
-    const alerts = [];
+    const alerts = [], toasts = [];
     const retired = [];
     const PseudonymisedIds = {
         retireTeamId: async (id) => { retired.push(id); if (retireTeamId) return retireTeamId(id); return true; },
@@ -97,12 +97,12 @@ function run(teams, retireTeamId, teacherUids = ['teacher1']) {
         auth: () => ({ currentUser: { uid: 'teacher1' } }),
     };
     // eslint-disable-next-line no-new-func
-    const make = new Function('window', 'PseudonymisedIds', 'firebase', 'mvConfirm', 'mvAlert', 'hubT', 'console', 'TeamManager',
-        `const hubWithTimeout = p => p, HUB_SAVE_TIMEOUT_MS = 10000; return ({ _db() { return this.db; }, _students: [], ${liftRemove()} });`);
+    const make = new Function('window', 'PseudonymisedIds', 'firebase', 'mvConfirm', 'mvAlert', 'hubT', 'console', 'TeamManager', 'hubWithTimeout', 'mvToast',
+        `const HUB_SAVE_TIMEOUT_MS = 10000, hubErrorText = (e) => e.message; return ({ _db() { return this.db; }, _students: [], ${liftRemove()} });`);
     const obj = make(window, PseudonymisedIds, firebase, async () => true, (m) => alerts.push(m), (_k, fb) => fb,
-        { warn() {}, log() {}, error() {} }, TeamManager);
+        { warn() {}, log() {}, error() {} }, TeamManager, hubWithTimeout, (m) => toasts.push(m));
     obj.db = db;
-    return { obj, retired, alerts, updates };
+    return { obj, retired, alerts, updates, toasts };
 }
 
 test('a seat the removal frees retires that team\'s id; a roster-only team stays reclaimable', async () => {
@@ -140,6 +140,26 @@ test('a student who also has another teacher leaves this teacher\'s teams, and n
     assert.ok(team.some((x) => x.u.roster && x.u.roster.arrayRemove === 'ann@example.org'), 'off the roster');
     assert.ok(team.some((x) => Array.isArray(x.u.members) && !x.u.members.length), 'and out of the seat');
     assert.deepEqual([r.retired, r.alerts], [['T004'], []]);
+});
+
+// On a slow line the wait ran out, the page said "Could not remove the student", and
+// the removal landed a moment later: off the list, with the seat still taken and
+// nothing left to press. Found 25 Dec 2026; fails without the change.
+test('a removal that outlasts the wait still frees the seat, and is not called a failure', async () => {
+    const teams = () => ({ T004: { createdBy: 'teacher1', roster: ['ann@example.org'], members: [{ id: 'uid-ann', email: 'ann@example.org' }] } });
+    const slow = async () => { throw new Error('timeout'); };
+    const r = run(teams(), null, ['teacher1'], slow);
+    await r.obj.remove('uid-ann', 'ann@example.org');
+    assert.deepEqual(r.alerts, []);
+    assert.match(r.toasts.join(), /^Still removing the student/);
+    assert.ok(r.updates.some((x) => x.id === 'T004' && Array.isArray(x.u.members) && !x.u.members.length), 'out of the seat');
+
+    // One that does fail after the wait says so, and leaves the team alone.
+    const lost = run(teams(), null, ['teacher1'], slow);
+    lost.obj.db.runTransaction = async () => { throw new Error('unavailable'); };
+    await lost.obj.remove('uid-ann', 'ann@example.org');
+    assert.match(lost.alerts.join(), /^Could not remove the student record/);
+    assert.deepEqual(lost.updates, []);
 });
 
 test('the captaincy of a removed captain goes to the next member, and an emptied team starts anew', async () => {

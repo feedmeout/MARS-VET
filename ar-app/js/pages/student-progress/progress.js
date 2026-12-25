@@ -622,16 +622,16 @@
             const doneAt = (c) => (c.timestamp ? new Date(c.timestamp).getTime() : Infinity);
             chapters.sort((a, b) => (b.completed - a.completed) || (doneAt(a) - doneAt(b)));
 
-            // Update stats. Each KPI is a bare number visually; pair it with
-            // its label text in an aria-label so a screen reader announces the
-            // value and what it counts as a single phrase ("3 Scenarios").
+            // Update stats. Each KPI is a bare number visually; name it by
+            // itself and its label, so a screen reader announces the value
+            // and what it counts as a single phrase ("3 Scenarios"). It points
+            // at the label and does not copy its words: this runs before the
+            // page is translated, and a copy stayed English on a Greek page.
             const setStat = (valueId, labelId, value) => {
                 const el = document.getElementById(valueId);
                 if (!el) return;
                 el.textContent = value;
-                const labelEl = document.getElementById(labelId);
-                const label = labelEl ? labelEl.textContent.trim() : '';
-                el.setAttribute('aria-label', label ? `${value} ${label}` : String(value));
+                el.setAttribute('aria-labelledby', `${valueId} ${labelId}`);
             };
             setStat('stat-scenarios', 'stat-scenarios-label', totalScenarios);
             setStat('stat-words', 'stat-words-label', totalWords.toLocaleString());

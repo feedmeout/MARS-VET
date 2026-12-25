@@ -561,7 +561,9 @@ The transactional 30 s team-undo window.
   submittedByRole, submittedAt, teamMetrics?` (`_syncTeamSubmission`) and keeping the
   template's `fields`/`checks`, so another device can go on with the report. An in-window Undo
   merges `{submitted:false, wordCount:0, retractedAt, updatedAt}`
-  (`_retractTeamSubmission`).
+  (`_retractTeamSubmission`), in a transaction and only while the doc still holds the
+  report that was taken back (its `submittedAt` within 10 s of the pending doc's
+  `version`): a phone that hears of the Undo late leaves a later hand-in as it stands.
 - **Readers**: teammates' read-only mirrored form via an `onSnapshot` on the same doc;
   completion truth (`_fetchTeamCompletionTruth` reads each location's doc);
   `ar-app/js/leaderboard-system.js` synthesises evidence from
@@ -997,6 +999,10 @@ The transactional 30 s team-undo window.
   locationIndex, gradedAt: serverTimestamp, teacherUid,
   teamId}, {merge:true})` (`gradeTeamReport` in `ar-app/hub.html`). `teacherUid` is the
   signed-in teacher's uid, which the create rule requires.
+  Before it writes, the save reads one of these documents from the server, that of the
+  report's first submission. When its grade or feedback is not what the list had loaded and
+  not what the same form sent, the teacher chooses to keep it or to replace it. When the read
+  gives no answer (nobody has graded the report, or no connection), the save goes on.
 - **Readers**: the hub Grading tab (`mcLoadPendingSubmissions`,
   `where('teacherUid','==',uid)`, joined to the class's events by doc id),
   `analytics/teacher-dashboard.html` (`fetchManualTeamGrades` for the gradebook CSV and

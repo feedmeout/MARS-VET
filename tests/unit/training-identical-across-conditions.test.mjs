@@ -335,5 +335,7 @@ test('LA dashboard: the scoring panels and the gradebook export read a practice-
     assert.match(stats, /const scoredReal = scoredSessions\(real\);/);
     assert.match(stats, /newestReports\(scoredReal\)\.forEach\(/, 'words');
     assert.equal((stats.match(/scoredReal\.forEach\(/g) || []).length, 2, 'time and completion');
-    assert.match(TD, /async function exportGrades\(\) \{[\s\S]{0,200}const allData = scoredSessions\(await gatherAllSessionData\(\)\);/);
+    const gradebook = fnOf(TD, 'exportGrades');
+    assert.match(gradebook, /const gathered = await gatherAllSessionData\(\);\s+const scored = scoredSessions\(gathered\);/);
+    assert.match(gradebook, /const allData = scored\.concat\(gathered\.filter\(d => d\.cut && !isPracticeSession\(d\.session\)/);
 });

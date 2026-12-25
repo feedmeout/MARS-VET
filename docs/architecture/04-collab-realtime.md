@@ -1320,7 +1320,8 @@ overlaid from the hub's `paperProgress` log (`_fetchPaperTeamEntries`;
 the `W0` training week is skipped, as `isPracticeScenario` skips the AR arm's)
 so an all-paper class still gets a snapshot. The mean uses percentage marks.
 For example, `8/10` contributes 80. A mark with no denominator is out of
-100. A missing or invalid mark stays out of the mean. The leaderboard CSV
+100, so the hub's progress log asks before it saves a bare number up to 20 and
+writes it as `17/20` (`mcPpScaleGrades`). A missing or invalid mark stays out of the mean. The leaderboard CSV
 appends `Score Basis` (Composite, Writing grade or Participation). Paper teams
 have no app-only breakdown or health verdict. Participation counts attendance
 and station boxes and stays out of the class mean and top score. Document id `{teacherUid}__{class}`
@@ -1334,7 +1335,9 @@ only among the owning teacher's documents, never cross-teacher by class name.
   (`getAdjacentTeams`, `range = 1`: the own team and the two teams adjacent to it)
   with every other team anonymised from `ANONYMOUS_NAMES`
   (`leaderboard-system.js`), plus an optional weekly-snapshot mode
-  (`getWeeklySnapshot`) that freezes rankings per ISO week. Empty states
+  (`getWeeklySnapshot`) that freezes rankings per ISO week. A story finished
+  on the device since the board was kept is not in it, and the card says so
+  (`localAhead`). Empty states
   distinguish "guest sessions aren't tracked" from "complete a session".
 - `renderClassStandings` (the paper-arm view, from the published snapshot) shows
   the same ±1 window around the viewer's own team, with the same anonymity

@@ -231,7 +231,7 @@ test('saving attendance keeps another tab’s grades and notes in the same week 
     const a = openBook(cloud), b = openBook(cloud);
     await a.load();
     await b.load();
-    a.edit('S001', 'grade', '18');
+    a.edit('S001', 'grade', '18/20');
     a.edit('S002', 'note', 'Needs more practice');
     await a.save();
     cloud.weeks.W2 = { S001: { grade: '19' } };
@@ -239,13 +239,13 @@ test('saving attendance keeps another tab’s grades and notes in the same week 
     b.edit('S001', 'note', '');
     await b.save();
     const rows = cloud.weeks.W1;
-    assert.equal(rows.S001.grade, '18');
+    assert.equal(rows.S001.grade, '18/20');
     assert.equal(cloud.weeks.W2.S001.grade, '19');
     assert.equal(rows.S001.att, true);
     assert.equal(rows.S001.note, '');
     assert.equal(rows.S002.note, 'Needs more practice');
     assert.equal(rows.S003.att, false, 'absent students count towards the attendance denominator');
-    assert.equal(b.run('_ppDoc.weeks.W1.S001.grade'), '18');
+    assert.equal(b.run('_ppDoc.weeks.W1.S001.grade'), '18/20');
 });
 
 test('if both tabs changed the same grade the teacher decides before replacing it', async () => {
@@ -253,20 +253,54 @@ test('if both tabs changed the same grade the teacher decides before replacing i
     const a = openBook(cloud), b = openBook(cloud);
     await a.load();
     await b.load();
-    a.edit('S001', 'grade', '17');
+    a.edit('S001', 'grade', '17/20');
     await a.save();
-    b.edit('S001', 'grade', '15');
+    b.edit('S001', 'grade', '15/20');
     const questions = [];
     b.ctx.mvConfirm = async msg => { questions.push(msg); return false; };
     await b.save();
-    assert.equal(cloud.weeks.W1.S001.grade, '17');
+    assert.equal(cloud.weeks.W1.S001.grade, '17/20');
     assert.match(questions[0], /S001/);
-    assert.equal(b.run('_ppDoc.weeks.W1.S001.grade'), '15');
+    assert.equal(b.run('_ppDoc.weeks.W1.S001.grade'), '15/20');
     assert.ok(b.run('_ppDirty.size'));
     b.ctx.mvConfirm = async () => true;
     await b.save();
-    assert.equal(cloud.weeks.W1.S001.grade, '15');
+    assert.equal(cloud.weeks.W1.S001.grade, '15/20');
     assert.equal(b.run('_ppDirty.size'), 0);
+});
+
+test('a grade up to 20 without its scale is saved out of 20, and only once the teacher agrees', async () => {
+    const cloud = { students: ['S001', 'S002', 'S003', 'S004'], weeks: { W1: { S004: { grade: '15' } } } };
+    const h = openBook(cloud);
+    const questions = [];
+    await h.load();
+    h.edit('S001', 'grade', '17');
+    h.edit('S002', 'grade', '8/10');
+    h.edit('S003', 'grade', '85');
+    h.edit('S004', 'att', true);
+    h.ctx.mvConfirm = async msg => { questions.push(msg); return false; };
+    await h.save();
+    assert.equal(questions.length, 1, 'a 17 must not go in as 17 out of 100 without a word');
+    assert.match(questions[0], /S001 · 17 → 17\/20/);
+    assert.doesNotMatch(questions[0], /S002|S003|S004/, 'a full grade, one out of 100 and one saved earlier are not asked about');
+    assert.equal(cloud.weeks.W1.S001, undefined, 'Cancel saves nothing');
+    assert.match(h.field('pp-status').textContent, /not saved/i);
+    assert.equal(h.run('_ppDoc.weeks.W1.S001.grade'), '17');
+    assert.equal(h.run('_ppDirty.size'), 1);
+
+    h.ctx.mvConfirm = async () => true;
+    // The form is painted again with the scale, so the next save reads it there.
+    h.ctx.mcPpPaintGrid = () => { h.rows.length = 0; };
+    await h.save();
+    assert.deepEqual(['S001', 'S002', 'S003', 'S004'].map(id => cloud.weeks.W1[id].grade), ['17/20', '8/10', '85', '15']);
+    assert.equal(cloud.weeks.W1.S004.att, true);
+    assert.equal(h.run('_ppDirty.size'), 0);
+
+    h.edit('S001', 'grade', '16,5');
+    h.ctx.mvConfirm = async msg => { questions.push(msg); return true; };
+    await h.save();
+    assert.match(questions[1], /16,5 → 16,5\/20/);
+    assert.equal(cloud.weeks.W1.S001.grade, '16,5/20');
 });
 
 test('saving another student from an old screen cannot put an erased student back in the register', async () => {

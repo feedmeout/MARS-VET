@@ -35,6 +35,23 @@
                 const auth = fb.auth;
                 const db = fb.db;
 
+                // The page stays hidden until the sign-in state and the
+                // teachers doc have both answered, and a network that holds a
+                // connection instead of refusing it (a captive portal, a
+                // proxy) can keep either waiting: the SDK gives a sign-in
+                // request 30 to 60 seconds, and on phones and Safari it first
+                // waits for a Google script with no limit at all; Firestore
+                // gives the read up after 10 (a cached copy answers then, or
+                // the read fails, below). Until then the teacher had a blank
+                // page. The limit is the one of js/boot-watchdog.js, whose
+                // panel speaks when the scripts before the gate are held.
+                const GATE_ANSWER_WAIT_MS = 9000;
+                setTimeout(() => {
+                    // Shown already, or on the way to the login page: answered.
+                    if (window.hubLeaving || document.documentElement.style.visibility !== 'hidden') return;
+                    showHubStillWaiting();
+                }, GATE_ANSWER_WAIT_MS);
+
                 // Mirrors hubWithTimeout/HUB_SAVE_TIMEOUT_MS in the TEACHER
                 // CONTROLS script below, which the gate cannot rely on being
                 // parsed by the time the auth callback runs. An offline
@@ -982,6 +999,61 @@
                 // Firebase not configured - show page anyway for local development
                 document.documentElement.style.visibility = 'visible';
                 console.warn('Firebase not configured - auth check disabled');
+            }
+
+            // The gate has had no answer yet. Words and one button over the
+            // page, which stays hidden: nothing here decides who gets in. The
+            // gate goes on waiting, and a late answer opens the page (or leads
+            // to the login page) through the same lines as a prompt one; the
+            // notice goes the moment the gate shows the page. Self-contained,
+            // like the banner below.
+            function showHubStillWaiting() {
+                try {
+                    const root = document.documentElement;
+                    const el = !!(window.MarsI18n && typeof window.MarsI18n.lang === 'function'
+                        && window.MarsI18n.lang() === 'el');
+                    const wrap = document.createElement('div');
+                    wrap.id = 'hub-still-waiting';
+                    wrap.lang = el ? 'el' : 'en';
+                    wrap.setAttribute('role', 'alert');
+                    // visibility: the root is hidden and the notice is not.
+                    wrap.style.cssText = 'visibility:visible;position:fixed;inset:0;z-index:2147483647;'
+                        + 'display:flex;align-items:center;justify-content:center;padding:24px;'
+                        + 'background:#F4F6F9;color:#121A24;line-height:1.55;'
+                        + 'font-family:system-ui,-apple-system,"Segoe UI",sans-serif;';
+                    const card = document.createElement('div');
+                    card.style.cssText = 'max-width:30rem;width:100%;text-align:center;';
+                    const title = document.createElement('h1');
+                    title.style.cssText = 'font-size:1.35rem;font-weight:700;margin:0 0 12px;';
+                    title.textContent = el ? 'Η φόρτωση καθυστερεί περισσότερο από το συνηθισμένο'
+                        : 'Loading is taking longer than usual';
+                    const text = document.createElement('p');
+                    text.style.cssText = 'margin:0 0 10px;color:#3E4A57;';
+                    text.textContent = el
+                        ? 'Η σύνδεση δεν αποκρίνεται και ο λογαριασμός σας δεν έχει ελεγχθεί ακόμη. Η σελίδα θα συνεχίσει μόνη της μόλις έρθει απάντηση.'
+                        : 'The connection is not responding, so your account has not been checked yet. The page will go on by itself as soon as an answer comes.';
+                    const hint = document.createElement('p');
+                    hint.style.cssText = 'margin:0 0 22px;color:#3E4A57;font-size:0.92rem;';
+                    hint.textContent = el
+                        ? 'Αν είστε σε σχολικό wifi, τα δεδομένα κινητής συνήθως δουλεύουν.'
+                        : 'If you are on school wifi, trying mobile data usually works.';
+                    const retry = document.createElement('button');
+                    retry.type = 'button';
+                    retry.style.cssText = 'font:inherit;font-weight:600;cursor:pointer;padding:11px 22px;'
+                        + 'border-radius:8px;border:0;background:#11657D;color:#fff;';
+                    retry.textContent = el ? 'Δοκιμάστε ξανά' : 'Try again';
+                    retry.onclick = () => window.location.reload();
+                    [title, text, hint, retry].forEach((node) => card.appendChild(node));
+                    wrap.appendChild(card);
+                    const shown = new MutationObserver(() => {
+                        if (root.style.visibility === 'hidden') return;
+                        shown.disconnect();
+                        wrap.remove();
+                    });
+                    shown.observe(root, { attributes: true, attributeFilter: ['style'] });
+                    (document.body || root).appendChild(wrap);
+                    retry.focus();
+                } catch (e) { /* the gate goes on waiting as before */ }
             }
 
             // Self-contained on purpose: the function runs before the page's scripts,

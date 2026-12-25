@@ -173,6 +173,7 @@ Requests the handler declines outright, in order (`ar-app/sw.js`):
 | `request.method !== 'GET'` | `return` — the browser handles it. |
 | `url.origin !== self.location.origin` | `return` — CDN libs, the Firebase SDK and Google Fonts are never cached or proxied. |
 | `url.pathname === '/version.json'` | `return` — a cached answer to "is there a new build?" is useless by definition. |
+| a page load of `/demo`, `/camera-demo`, `/hub`, `/teacher-login` or `/student-login`, with or without a last `/` | a redirect to the same name with `.html`, the query kept, so a typed address works off line too. On a device without the worker hosting answers it with `index.html`, whose `js/pages/index/short-address.js` does the same before the student app starts. |
 
 Everything else goes through `event.respondWith`. Two constants set the
 behaviour:
@@ -666,10 +667,12 @@ still-open session is re-synced on the next load.
   `firestore().collection('questionnaires').doc(doc.id).set(doc)` against
   `SAVE_TIMEOUT_MS = 10000` (without it `await saveDoc(doc)` hung forever
   offline, the submit button stayed disabled and the catch that queues the
-  response never ran). On timeout or failure, `queueDoc()` appends to
-  `localStorage['marsvet_questionnaire_queue']` and **returns whether the write
-  actually reached the device**, so a full or corrupt store is not reported as
-  saved. `flushQueue()` runs once on load, returns early if
+  response never ran). Before the send, `queueDoc()` appends to
+  `localStorage['marsvet_questionnaire_queue']`, so a page closed during the
+  wait loses nothing, and **returns whether the write actually reached the
+  device**, so a full or corrupt store is not reported as saved;
+  `unqueueDoc()` takes the copy away once the server has the answer.
+  `flushQueue()` runs once on load, returns early if
   `consentWithdrawn()` (a withdrawal must stop the queue, or answers given
   before it are transmitted after it; at a teacher's kiosk only the `S###`
   answers stay), stops at the first timeout rather than

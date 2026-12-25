@@ -5134,6 +5134,13 @@ Remember to:
                     For xAPI, use the JSON export and convert it with your LRS tools.
                 </p>
 
+                <!-- The sessions, events and questionnaires here are every
+                     teacher's. The rules list a paper log to its owner alone,
+                     so paper_progress is not, and the page says so. -->
+                <p style="margin: 0 0 15px; font-size: 0.85rem; color: var(--text-light);" data-i18n="hub.admin.export.paperLog">
+                    The paper progress log (paper_progress) holds only the classes of your own account. What other teachers logged for their paper classes is not in the export.
+                </p>
+
                 <!-- The "Anonymize student data" checkbox removed: no
                      export ever read it. The exports are pseudonymous BY
                      CONSTRUCTION (DataExport routes ids through

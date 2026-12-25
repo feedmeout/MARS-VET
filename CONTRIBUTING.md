@@ -54,6 +54,10 @@ so some rules are stricter than usual. Set-up steps are in
   disabled. They do not write to the live project.
 - Several merges in quick succession deploy once, because each new push
   cancels the test run of the previous one.
+  Do not merge while "Deploy main to staging + auto-promote to live" is
+  running. The deploy refuses a commit that is no longer the newest on
+  `main`, so live stays on the old version until the tests of the new merge
+  have passed (about 25 minutes).
 
 ## Test strategy
 

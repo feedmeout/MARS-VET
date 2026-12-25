@@ -119,7 +119,7 @@ function loadPage({ teams = [team('A'), team('C')], rail = 'delivered' } = {}) {
         currentLocationIndex: station, role: 'navigator',
     }, true);
     const open = (name) => [...D.alerts.filter((a) => a.type === 'stuck_group' && a.groupId === name && !a.resolved)];
-    return { AQ, D, ev, beat, open, at: (ms) => { now = ms; }, now: () => now };
+    return { AQ, D, doc, ev, beat, open, at: (ms) => { now = ms; }, now: () => now };
 }
 
 /**
@@ -340,4 +340,30 @@ test('case 11: a team silent for twelve minutes reads 12m in a class that has lo
     assert.equal(p.open('Team C').length, 1, 'precondition: the rule names the team');
     assert.equal(p.D.getTimeSinceActivity(p.D._teamLastActivityMs(p.D.groups['Team C'])), '12m');
     assert.equal(p.D.getTimeSinceActivity(p.D._teamLastActivityMs(p.D.groups['Team A'])), 'now');
+});
+
+// Fails against the unmodified tree: the panel read "active" beside a card that
+// read "needs help".
+test('case 10: the chosen team\'s panel shows the same status word as its card', () => {
+    const p = loadPage();
+    const head = { textContent: '', className: '' };
+    p.doc.getElementById = (id) => (id === 'team-panel-status' ? head : null);
+    p.D._escapeHtml = (v) => String(v);                // MV.html is not loaded here
+    const card = (name) => p.D.createGroupCardHTML(name).match(/class="group-status (\w+)"/)[1];
+    const panel = (name) => {
+        p.D.selectedGroupId = name;
+        p.D._renderTeamPanelHead();
+        return head.className.replace('group-status ', '');
+    };
+    p.ev('A', 'location_visit', T0 - 2 * MIN);
+    p.ev('C', 'location_visit', T0 - 12 * MIN);
+    p.beat('A');
+    p.beat('C');
+    p.D.checkAlerts();
+    assert.equal(p.open('Team C').length, 1, 'precondition: Team C is stuck');
+    assert.deepEqual([card('Team C'), panel('Team C')], ['stuck', 'stuck']);
+    assert.deepEqual([card('Team A'), panel('Team A')], ['active', 'active']);
+    p.ev('C', 'location_visit', T0);
+    p.D.checkAlerts();
+    assert.deepEqual([card('Team C'), panel('Team C')], ['active', 'active'], 'moved on: both say so');
 });

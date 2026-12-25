@@ -9,7 +9,11 @@
  *   2. The messages above name the very control they mean, in both languages.
  *   3. The "Needs attention" list stands on the hub and on the live dashboard, whose End buttons differ, so it names neither.
  *
- * Fails against the unmodified tree: 3 of 3.
+ *   4. A text about a lost connection does not use the word for signing in. «Μόλις συνδεθείτε» means "once you sign in" on every
+ *      screen of the hub, and a teacher who leaves the page to sign in loses the grades that the same message tells them to keep.
+ *      A student who signs out to sign in again loses the report that has not been sent yet (studentLogin.unsent).
+ *
+ * Fails against the unmodified tree: 4 of 4.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -141,4 +145,17 @@ test('the "Needs attention" list names no End button: its two pages label it dif
     assert.match(over, /then end the session\./);
     assert.match(over, /μετά κλείστε το μάθημα\./);
     assert.doesNotMatch(over, /«Τέλος»|select End/);
+});
+
+test('a text about a lost connection does not tell the reader to sign in', () => {
+    const lost = /back online|when connected|when you reconnect|connection (returns|recovers|is back)/i;
+    const signIn = /συνδεθε[ίι](τε|ς)/;
+    const told = [HUB, DASH, LOGIN].flatMap((table) => Object.entries(table)).filter(([, v]) => lost.test(v.en));
+    assert.ok(told.length > 10, 'the pattern still finds the messages about the connection');
+    assert.deepEqual(told.filter(([, v]) => signIn.test(v.el)).map(([k]) => k), []);
+    // The message that costs the grades says it in the words the other pages use.
+    assert.match(HUB['hub.pp.saveTimeout'].el, /δοκιμάστε ξανά μόλις επανέλθει η σύνδεση/);
+    // The student's card over a report written without a connection, and the page shown when the app cannot open.
+    for (const key of ['state-offline.title', 'state-offline.body']) assert.match(LOGIN[key].el, /μόλις επανέλθει η σύνδεση/);
+    assert.match(read('ar-app/offline.html'), /id="t-note">[^<]*Μόλις επανέλθει η σύνδεση, άνοιξε ξανά την εφαρμογή/);
 });

@@ -995,7 +995,8 @@ in the shared `teamDrafts` document.
 gets a bilingual receipt and an explanation of teacher assessment, without
 a percentage or automatic verdict. Structured forms keep their percentage
 and checked answers (`_checkedBlanks`), even when some fields have no answer
-key. A wrong or empty blank can show an accepted answer.
+key. A wrong or empty blank can show an accepted answer. Its label is the
+words before it, ended cleanly for the screen (`AnswerKey.shownLabels`).
 
 `proceedAfterWriting()` (app.js) advances to the next location, or —
 before completing — sends the team back to any skipped report

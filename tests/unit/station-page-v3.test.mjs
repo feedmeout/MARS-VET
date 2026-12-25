@@ -176,7 +176,7 @@ test('every authored and teacher-typed text is escaped', () => {
         V.html.teamBrief({ lang: 'en', models: [m], mine: [] }),
         V.html.strip({ lang: 'en', demo: true, button: { id: 'share-info-btn-0', done: false, label: bad, role: 'navigator' },
             tiles: [{ role: 'navigator', state: 'told', mine: false, piece: m }] }),
-        V.html.words({ lang: 'en', items: [{ term: bad, def: bad }], open: 0 }),
+        V.html.words({ lang: 'en', items: [{ term: bad, def: bad, example: bad }], open: 0 }),
         V.html.doorway({ lang: 'en', image: '"><script>x</script>', again: false })
     ].join('');
     assert.doesNotMatch(out, /<img src=x|<script>/);
@@ -229,6 +229,30 @@ test('the words: chips that keep the tap handler; one meaning open; the doorway 
     assert.match(door, /data-on-click="openARCameraView\(\)"/);
     assert.match(door, /alt=""/);
     assert.match(door, /Open AR View again/);
+});
+
+// The examples of the ready stories use words their answer keys accept ("A worn
+// door gasket ..."), so they stay off the card there and in a teacher's copy.
+test('no word card gives an example in a story whose reports are checked against a key', () => {
+    const { V, scenarios } = realm();
+    let examples = 0;
+    for (const s of scenarios) {
+        for (const scenario of [s, { ...s, ownerUid: 'teacher' }]) {
+            s.locations.forEach((loc, i) => {
+                const list = (loc.content && loc.content.vocabulary) || [];
+                examples += list.filter((v) => v.example).length;
+                const html = V.words({ currentLanguage: 'en', currentScenario: scenario, currentLocationIndex: i }, list);
+                assert.doesNotMatch(html, /data-example/, `${s.id} #${i}`);
+            });
+        }
+    }
+    assert.ok(examples > 100, 'the premise: the ready stories carry examples');
+    // The same words without a key do show theirs, so the key is what decides.
+    const list = [{ term: 'gasket', definition: 'A seal.', example: 'The gasket is worn.' }];
+    const at = (answers) => V.words({ currentLocationIndex: 0, currentScenario: { id: 'own', locations: [{},
+        { writingTask: { scaffolding: { high: { template: '___', answers } } } }] } }, list);
+    assert.match(at(undefined), /data-example="The gasket is worn\."/);
+    assert.doesNotMatch(at([null, { accept: { en: ['worn'] } }]), /data-example/, 'a key at another station of the story counts too');
 });
 
 test('the card files cases_exclusive_info_viewed once per held role, never on a language repaint', () => {

@@ -139,3 +139,27 @@ test('case 9: the docblock tells the truth about who writes the week', () => {
     assert.ok(!/have no writer anywhere in the app/.test(DE), 'stale claim');
     assert.match(DE, /la-module startSession stamps/);
 });
+
+test('a share logged without its week takes the week of its session', () => {
+    const de = realm();
+    const share = { eventId: 'e2', eventType: 'rashomon_sharing', sessionId: 's1', timestamp: T, data: {
+        team_id: null, session_number: null, location_index: 0, role_shared: 'navigator', sharing_timestamp: T,
+    } };
+    for (const [over, week] of [[{ weekNumber: 3 }, 3], [{ weekNumber: 0, scenarioId: 'tourism-x1' }, 0], [{}, null]]) {
+        const b = JSON.parse(de.exportAllTables('json', [{ session: session(over), events: [...EVENTS, share] }]));
+        assert.equal(b.rashomon_sharing[0].session_number, week);
+        assert.equal(b.learning_analytics[0].session_number, week);
+    }
+});
+
+test('the time in the id of a teacher\'s own story is not a week', () => {
+    const de = realm();
+    const share = { eventId: 'e2', eventType: 'rashomon_sharing', sessionId: 's1', timestamp: T, data: {
+        location_index: 0, role_shared: 'navigator', sharing_timestamp: T,
+    } };
+    for (const [scenarioId, week] of [['custom-1766650000000', null], ['hvac-refrigeration-53', null],
+        ['hvac-refrigeration-03', 3], ['week-52', 52]]) {
+        const b = JSON.parse(de.exportAllTables('json', [{ session: session({ scenarioId }), events: [...EVENTS, share] }]));
+        for (const t of ['rashomon_sharing', 'learning_analytics', 'session_log']) assert.equal(b[t][0].session_number, week, `${t} ${scenarioId}`);
+    }
+});

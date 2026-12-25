@@ -23,7 +23,8 @@
  *     "825 minutes" alerts the next morning. Activity from OTHER classes
  *     never counts as freshness evidence for the session.
  *   - Manual dismissals persist (per teacher × session × alert) across
- *     reloads; a dismissed card does not resurrect.
+ *     reloads; a dismissed card does not resurrect. A team that worked again
+ *     and then stopped, or a second pause, is a new event with a new card.
  *
  * Signals (see teacher-dashboard/attention-spec.json — copy, actions and
  * ordering all live there). Adding a signal: extend the spec + add an
@@ -431,6 +432,13 @@
         // event through the teacher-scoped events listener. The map is what ties
         // an anonymous client_errors doc back to the teacher's students.
         sessionTeams: {},
+        // { id, from, to }: each pause of a lesson that this page has seen.
+        // The phones stand on the paused screen meanwhile and no team can do
+        // anything, so this time is taken off a silence: at Unlock after six
+        // minutes of pause every team came up as stuck, and every Recorder as
+        // not writing. Only this time: a short pause does not clear the card
+        // of a team that was silent before it.
+        pauses: [],
     };
 
     // ─── Persistent dismissals ────────────────────────────────────────────
@@ -495,6 +503,15 @@
         if (state.dismissedLoaded) return;
         state.dismissed = loadDismissed();
         state.dismissedLoaded = true;
+    }
+
+    // Put away by the teacher? A dismissal answers what the card said then. A
+    // team that has worked since and stopped again, or a later pause that was
+    // forgotten (`sinceMs`, where a signal has one), is news: with one × early
+    // in the lesson the rail said nothing of that team until the End.
+    function isDismissed(s) {
+        var at = state.dismissed[dismissKey(s.id)];
+        return !!at && !(s.sinceMs > at);
     }
 
     // ─── Signal evaluators (one pure fn per signal) ───────────────────────
@@ -658,7 +675,11 @@
             if (!seen && missing > 0) return;
             // A team that joined and never did anything is timed from the
             // session's start, and given longer to begin.
-            var idleMin = Math.floor((now - (seen || startMs)) / 60000);
+            var since = seen || startMs;
+            var silentMs = (caches.pauses || []).reduce(function (ms, p) {
+                return p.id === session.sessionId ? ms - Math.max(0, p.to - Math.max(p.from, since)) : ms;
+            }, now - since);
+            var idleMin = Math.floor(silentMs / 60000);
             if (!isFinite(idleMin) || idleMin < (seen ? IDLE_MIN : NEVER_STARTED_MIN)) return;
             out.push({
                 id: 'team-stuck:' + team.id,
@@ -667,6 +688,7 @@
                 who: team.name || team.code,
                 tokens: { minutes: String(idleMin) },
                 agoMin: idleMin,
+                sinceMs: since,
                 meta: { teamId: team.id },
             });
         });
@@ -692,13 +714,19 @@
         caches.teamDrafts.forEach(function (d) {
             if (d.submitted) return;
             if (!d.updatedAtMs || d.updatedAtMs < startMs) return; // earlier session's draft
-            // The draft channel keys on team id, falling back to team code —
-            // match either, and skip drafts from teams outside the class.
+            // The draft channel keys on team id, falling back to 'code_' and
+            // the team code — match either, and skip drafts from teams outside
+            // the class.
             var team = teams.filter(function (t) {
-                return t.id === d.teamKey || t.code === d.teamKey;
+                return t.id === d.teamKey || t.code === d.teamKey ||
+                    (!!t.code && d.teamKey === 'code_' + String(t.code).trim().toUpperCase());
             })[0];
             if (!team) return;
-            var idleMin = Math.floor((now - d.updatedAtMs) / 60000);
+            var since = d.updatedAtMs;
+            var silentMs = (caches.pauses || []).reduce(function (ms, p) {
+                return p.id === session.sessionId ? ms - Math.max(0, p.to - Math.max(p.from, since)) : ms;
+            }, now - since);
+            var idleMin = Math.floor(silentMs / 60000);
             if (idleMin < IDLE_WRITER_THRESHOLD_MIN) return;
             // What the team typed, as its card on the live page counts it
             // ("Drafting · 6 words"): the text of a template holds some 140
@@ -827,8 +855,12 @@
         var out = [];
         caches.helpRequests.forEach(function (req) {
             var ts = req.createdAtMs || (req.createdAt && new Date(req.createdAt).getTime());
-            if (!ts || ts < sessionStart) return;
-            var agoMin = Math.max(1, Math.floor((now - ts) / 60000));
+            if (!ts) return;
+            // A time from before the lesson is a phone's slow clock, or a fast
+            // one on this computer: the listener asks by the class code, which
+            // is new in every lesson. Left out, the request was never shown,
+            // while the student read that the teacher had been told.
+            var agoMin = Math.max(1, Math.floor((now - Math.max(ts, sessionStart)) / 60000));
             var team = teams.filter(function (t) { return t.id === req.teamId; })[0];
             out.push({
                 id: 'help-requested:' + req.id,
@@ -935,6 +967,7 @@
             who: session.className,
             tokens: { scenario: session.scenarioId || '', minutes: String(minsLocked) },
             agoMin: minsLocked,
+            sinceMs: lockedAtMs,
             meta: { scenarioId: session.scenarioId || '', className: session.className, sessionId: session.sessionId, lockedAt: session.lockedAt },
         }];
     }
@@ -967,8 +1000,16 @@
         ensureDismissedLoaded();
         var session = getCurrentSession();
         var now = Date.now();
+        if (session && session.state === 'locked') {
+            var from = Math.min(session.lockedAtMs || Date.parse(session.lockedAt || '') || now, now);
+            var pause = caches.pauses[caches.pauses.length - 1];
+            if (!pause || pause.id !== session.sessionId || pause.from !== from) {
+                caches.pauses.push(pause = { id: session.sessionId, from: from, to: now });
+            }
+            pause.to = now;
+        }
         if (cannotHear()) {
-            state.signals = state.signals.filter(function (s) { return !state.dismissed[dismissKey(s.id)]; });
+            state.signals = state.signals.filter(function (s) { return !isDismissed(s); });
             // A lesson started, or a page opened, without a connection: the
             // rail has not judged it yet, and said that no lesson was running.
             if (!state.sessionCurrent) state.sessionCurrent = isSessionCurrent(session, 0, now);
@@ -1002,10 +1043,9 @@
         });
 
         // Drop manually dismissed cards. Dismissals persist for the rest of
-        // the session (and across reloads) — no cooldown resurrection.
-        var filtered = all.filter(function (s) {
-            return !state.dismissed[dismissKey(s.id)];
-        });
+        // the session (and across reloads) — no cooldown resurrection — or
+        // until the same thing happens anew (isDismissed).
+        var filtered = all.filter(function (s) { return !isDismissed(s); });
 
         // Sort by spec.ordering, then most-recent first within each tier.
         var spec = state.spec;
@@ -2385,8 +2425,9 @@
             }
         },
 
-        // Hide one card for the rest of the session. Persisted (per
-        // teacher × session × alert) so it survives reloads.
+        // Hide one card for the rest of the session, or until the same thing
+        // happens anew (isDismissed). Persisted (per teacher × session ×
+        // alert) so it survives reloads.
         dismiss: function (id) {
             ensureDismissedLoaded();
             state.dismissed[dismissKey(id)] = Date.now();

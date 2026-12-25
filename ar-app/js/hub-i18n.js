@@ -1429,6 +1429,7 @@
         'hub.students.remove':         { en: 'Remove', el: 'Αφαίρεση' },
         'hub.students.unlinkConfirm': { en: 'Remove the student from your list? They can still sign in and work with their other teachers.', el: 'Να αφαιρεθεί ο μαθητής από τη λίστα σας; Θα μπορεί ακόμη να συνδεθεί και να εργαστεί με τους άλλους εκπαιδευτικούς του.' },
         'hub.students.removeConfirm':  { en: 'Remove the student? Removal blocks the account from signing in, deletes their record, and unassigns them from any team. You can restore the account from the "Removed" tab.', el: 'Αφαίρεση του μαθητή; Ο λογαριασμός δεν θα μπορεί να συνδεθεί, η εγγραφή του διαγράφεται και βγαίνει από κάθε ομάδα. Μπορείτε να τον επαναφέρετε από την καρτέλα «Αφαιρεμένοι».' },
+        'hub.students.removing':       { en: 'Still removing the student. Keep the page open until they leave the list.', el: 'Η αφαίρεση δεν έχει ολοκληρωθεί ακόμη. Αφήστε τη σελίδα ανοιχτή μέχρι να φύγει ο μαθητής από τη λίστα.' },
         'hub.students.removeFail':     { en: 'Could not remove the student record: ', el: 'Δεν ήταν δυνατή η αφαίρεση της εγγραφής: ' },
         'hub.students.removed.hint':   { en: 'Removed accounts are blocked from signing in. Restore an account to let the student back in.', el: 'Οι λογαριασμοί που αφαιρέθηκαν δεν μπορούν να συνδεθούν. Πατήστε «Επαναφορά» για να μπορεί ο μαθητής να συνδεθεί ξανά.' },
         'hub.students.badge.removed':  { en: 'Sign-in blocked', el: 'Χωρίς πρόσβαση' },
@@ -1539,6 +1540,8 @@
         'team.btn.printCodes':     { en: 'Print Codes', el: 'Εκτύπωση κωδικών' },
         'team.btn.export':         { en: 'Export', el: 'Εξαγωγή' },
         'team.btn.deleteAll':      { en: 'Delete All', el: 'Διαγραφή όλων' },
+        // One team's own badge: the counter above speaks of the teams («Έτοιμες»).
+        'team.status.ready':       { en: 'Ready', el: 'Έτοιμη' },
         'team.status.waiting':     { en: 'Waiting', el: 'Αναμονή' },
         'team.copy':               { en: 'Copy', el: 'Αντιγραφή' },
         'team.roster.heading':     { en: 'Roster', el: 'Μέλη' },
@@ -1733,12 +1736,14 @@
         'hub.pp.saveFail':         { en: 'Save failed — check your connection.',                                  el: 'Η αποθήκευση απέτυχε — ελέγξτε τη σύνδεση.' },
         'hub.pp.saving':           { en: 'Saving…',                                                               el: 'Αποθήκευση…' },
         'hub.pp.saveTimeout':      { en: 'Save not confirmed. Keep the tab open and try again when connected. If you close the tab before saving, the grades are lost.',
-                                     el: 'Η αποθήκευση δεν επιβεβαιώθηκε. Αφήστε την καρτέλα ανοιχτή και δοκιμάστε ξανά μόλις συνδεθείτε. Αν κλείσετε την καρτέλα πριν αποθηκεύσετε, οι βαθμοί θα χαθούν.' },
+                                     el: 'Η αποθήκευση δεν επιβεβαιώθηκε. Αφήστε την καρτέλα ανοιχτή και δοκιμάστε ξανά μόλις επανέλθει η σύνδεση. Αν κλείσετε την καρτέλα πριν αποθηκεύσετε, οι βαθμοί θα χαθούν.' },
         'hub.pp.removed':          { en: 'Saved the entries for the remaining students. Students removed from the roster were left out.',
                                      el: 'Αποθηκεύτηκαν μόνο οι καταχωρίσεις για τους μαθητές που παραμένουν στη λίστα.' },
         'hub.pp.changed':          { en: 'The entries changed on another device or tab. Replace the saved values with yours?',
                                      el: 'Οι καταχωρίσεις αυτές άλλαξαν σε άλλη συσκευή ή καρτέλα. Θέλετε να αντικαταστήσετε τις αποθηκευμένες τιμές με τις δικές σας;' },
         'hub.pp.replace':          { en: 'Replace', el: 'Αντικατάσταση' },
+        'hub.pp.noScale':          { en: 'The grades below have no scale. Save them out of 20? If a grade is on another scale, press Cancel and write it in full, for example 8/10.',
+                                     el: 'Οι βαθμοί αυτοί δεν έχουν κλίμακα. Να αποθηκευτούν στα 20; Αν ένας βαθμός είναι σε άλλη κλίμακα, πατήστε «Ακύρωση» και γράψτε τον ολόκληρο, για παράδειγμα 8/10.' },
         'hub.pp.unsaved':          { en: 'Changes not saved. Your entries are still here.',
                                      el: 'Οι αλλαγές δεν αποθηκεύτηκαν. Οι καταχωρίσεις σας παραμένουν στη φόρμα.' },
         // Observer coding, in the same Grading pane (hub.html mcPpo*).
@@ -1817,6 +1822,9 @@
         // guidance survives as a note beside the working exports.
         'hub.admin.export.xapiNote':{ en: 'For xAPI, use the JSON export and convert it with your LRS tools.',
                                      el: 'Για xAPI, χρησιμοποιήστε την εξαγωγή JSON και μετατρέψτε την με τα εργαλεία του LRS σας.' },
+        // The rules list a paper log to its owner alone, administrator or not.
+        'hub.admin.export.paperLog': { en: 'The paper progress log (paper_progress) holds only the classes of your own account. What other teachers logged for their paper classes is not in the export.',
+            el: 'Η πρόοδος των τάξεων με χαρτί (paper_progress) περιλαμβάνει μόνο τις τάξεις αυτού του λογαριασμού. Όσα κατέγραψαν άλλοι εκπαιδευτικοί για τις δικές τους τάξεις με χαρτί δεν περιλαμβάνονται στην εξαγωγή.' },
         'hub.admin.export.anonymize':{ en: 'In the research export, each student is identified by a code and their name is omitted.', el: 'Στην εξαγωγή για την έρευνα κάθε μαθητής εμφανίζεται με κωδικό και το όνομά του παραλείπεται.' },
         'hub.admin.accessRequired':{ en: 'Admin access required',                                                 el: 'Απαιτείται πρόσβαση διαχειριστή' },
 
@@ -2552,6 +2560,15 @@
                                     el: 'Αποθήκευση βαθμού' },
         'hub.mc.grading.teamGraded': { en: 'Team report graded.',
                                     el: 'Η αναφορά της ομάδας βαθμολογήθηκε.' },
+        // The same report graded on another computer after this list was read.
+        'hub.mc.grading.otherGradeTitle': { en: 'The report was graded in the meantime',
+                                            el: 'Η αναφορά βαθμολογήθηκε στο μεταξύ' },
+        'hub.mc.grading.otherGrade': { en: 'Another grade or feedback for {team} was saved in the meantime, from another computer or tab. Saved now:',
+                                       el: 'Στο μεταξύ αποθηκεύτηκε άλλος βαθμός ή άλλη ανατροφοδότηση για την ομάδα {team}, από άλλον υπολογιστή ή άλλη καρτέλα. Τώρα είναι αποθηκευμένα:' },
+        'hub.mc.grading.lblGrade': { en: 'Grade:', el: 'Βαθμός:' },
+        'hub.mc.grading.otherGradeAsk': { en: 'Keep it, or replace it with your grade ({grade}) and your feedback?',
+                                          el: 'Θέλετε να μείνουν ή να αντικατασταθούν με τον δικό σας βαθμό ({grade}) και τη δική σας ανατροφοδότηση;' },
+        'hub.mc.grading.otherGradeKeep': { en: 'Keep the saved grade', el: 'Να μείνει ο αποθηκευμένος βαθμός' },
 
         // hub.html — the paper-condition tab.
         'hub.pp.intro3': { en: 'Students come from the class roster. Tick attendance and ' +
@@ -2637,6 +2654,13 @@
                                           el: 'Σταθερό, επειδή η τάξη συμμετέχει σε ερευνητική μελέτη. Η λειτουργία έρευνας δείχνει τις ρυθμίσεις της μελέτης.' },
         'hub.mc.settings.teamsInStudy': { en: 'Some teams in the class are part of a research study, which decides the setting for their students.',
                                           el: 'Κάποιες ομάδες της τάξης συμμετέχουν σε ερευνητική μελέτη, που ορίζει αυτή τη ρύθμιση για τους μαθητές τους.' },
+        // The testing class's ready team, in a class outside a study.
+        'hub.mc.settings.infoReadyTeam': { en: '“{team}”, the team that comes ready with the class, always has role-divided information.',
+                                          el: 'Η ομάδα «{team}», που υπάρχει έτοιμη στην τάξη, έχει πάντα πληροφορίες ανά ρόλο.' },
+        'hub.mc.settings.delibReadyTeam': { en: '“{team}”, the team that comes ready with the class, always has 30 seconds.',
+                                          el: 'Η ομάδα «{team}», που υπάρχει έτοιμη στην τάξη, έχει πάντα 30 δευτερόλεπτα.' },
+        'hub.mc.settings.weightsReadyTeam': { en: '“{team}”, the team that comes ready with the class, is always scored with Standard.',
+                                          el: 'Η ομάδα «{team}», που υπάρχει έτοιμη στην τάξη, βαθμολογείται πάντα με την «Τυπική».' },
         'hub.mc.settings.renameHelpPlain': { en: 'Rename the class.',                                 el: 'Αλλάξτε το όνομα της τάξης.' },
         'hub.mc.settings.deleteHelpPlain': { en: 'Remove the class from your list. The work your students have saved is not deleted.',
                                           el: 'Αφαιρεί την τάξη από τη λίστα σας. Η εργασία που έχουν αποθηκεύσει οι μαθητές σας δεν διαγράφεται.' },

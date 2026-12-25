@@ -895,7 +895,10 @@ class ResearchAnalyticsExport {
                         student_id: this.anonymizeId(name),
                         attended: !!r.att,
                         station1_done: !!r.s1,
-                        station2_done: !!r.s2
+                        station2_done: !!r.s2,
+                        // The paper arm's only per-student outcome, as typed;
+                        // the hub's Admin export carries it too.
+                        writing_grade: r.grade || null
                     });
                 });
             });
@@ -947,7 +950,7 @@ class ResearchAnalyticsExport {
             return {
                 response_id: s.id,
                 student_id: this.anonymizeId(s.studentId),
-                class_id: this.anonymizeId(s.classId),
+                class_id: this._typedClassId(s.classId),   // typed by hand on paper
                 timestamp: s.timestamp ?? null,
                 age: s.age, gender: s.gender, l1: s.l1,
                 years_english: s.years_english,
@@ -976,7 +979,7 @@ class ResearchAnalyticsExport {
             return {
                 response_id: s.id,
                 student_id: this.anonymizeId(s.studentId),
-                class_id: this.anonymizeId(s.classId),
+                class_id: this._typedClassId(s.classId),   // typed by hand on paper
                 timestamp: s.timestamp ?? null,
                 ...this._waveItemColumns(s),
                 sflcas_total: score.sflcas_total,
@@ -1010,7 +1013,7 @@ class ResearchAnalyticsExport {
             return {
                 response_id: s.id,
                 student_id: this.anonymizeId(s.studentId),
-                class_id: this.anonymizeId(s.classId),
+                class_id: this._typedClassId(s.classId),   // typed by hand on paper
                 timestamp: s.timestamp ?? null,
                 ...this._waveItemColumns(s),
                 sflcas_total: score.sflcas_total,
@@ -2126,10 +2129,14 @@ class ResearchAnalyticsExport {
             const factors = this.deriveFactors(cond);
             const speaking = this.calculateMean(
                 rows.map(r => r.speakingAmount).filter(v => typeof v === 'number'));
+            // The kiosk's station id names the class. Empty when no class fits
+            // the typed name, or the week's surveys name two.
+            const classes = new Set(rows.map(r =>
+                this._typedClassId(this._parsePaperStationId(r.stationId).classToken)));
             longitudinalRecords.push({
                 student_id: this.anonymizeId(rows[0].studentId),
                 team_id: null,
-                class_id: null,
+                class_id: classes.size === 1 ? [...classes][0] : null,
                 condition: cond,
                 medium: factors.medium,
                 mechanism: factors.mechanism,

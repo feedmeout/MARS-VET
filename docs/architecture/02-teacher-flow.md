@@ -7,9 +7,9 @@ no bundler:
 | Surface | Files | Purpose |
 |---|---|---|
 | Teacher login | `ar-app/teacher-login.html` | Sign-in, registration, PIN activation request, pending-approval waiting room |
-| Teacher hub | `ar-app/hub.html` (~22,600 lines, HTML + its own scripts in `ar-app/js/pages/hub/`) | Classes, rosters, sessions, grading, authoring, print kits, analytics, admin |
+| Teacher hub | `ar-app/hub.html` (~25,200 lines, HTML + its own scripts in `ar-app/js/pages/hub/`) | Classes, rosters, sessions, grading, authoring, print kits, analytics, admin |
 | Orchestration dashboard | `ar-app/teacher-dashboard/index.html` + `dashboard.js` (~5,500) | Live monitoring and interventions |
-| Attention queue | `ar-app/teacher-dashboard/attention-queue.js` (~2,300) + `attention-spec.json` | "Who needs help now" rail, mounted on **both** the hub and the dashboard; its team-stuck rule is also the dashboard's stuck alert (`stuckTeams`) |
+| Attention queue | `ar-app/teacher-dashboard/attention-queue.js` (~2,550) + `attention-spec.json` | "Who needs help now" rail, mounted on **both** the hub and the dashboard; its team-stuck rule is also the dashboard's stuck alert (`stuckTeams`) |
 | Collaboration rule | `ar-app/js/collab-trend.js` | "Collaboration dropping", one rule read by the dashboard's per-team alert and the rail's `collab-dropping` card |
 
 Operational setup runs through `scripts/set-teacher-pin.mjs`. Nothing in the
@@ -153,7 +153,13 @@ shows whether a PIN is set.
 ## Hub gate and bootstrap (`ar-app/js/pages/hub/boot.js`, the hub's first script of its own)
 
 The page loads with `document.documentElement.style.visibility = 'hidden'` and
-reveals only after the gate.
+reveals only after the gate. When the sign-in state or the teacher's doc has
+not answered after 9 seconds (`GATE_ANSWER_WAIT_MS`), `showHubStillWaiting` lays a
+notice over the hidden page: the connection is not responding, and one **Try
+again** button that reloads. The gate goes on waiting under it, so a late answer
+is treated like a prompt one, and the notice itself lets nobody in. Firestore
+gives a held read up after about 10 seconds: the browser's cached copy of the doc
+answers if there is one, and otherwise the read has failed (step 3).
 
 1. **SDK sanity.** If Firebase is configured but the CDN script never arrived,
    the page reveals with a fixed "Cannot reach the sign-in service… Do not start
@@ -537,6 +543,10 @@ sandbox Reset) section. Every control carries an
   the change arrives (`_redrawForArm`). Unpinned, the help adds a note when
   teams in the class already carry an arm from the Teams-tab picker, since their
   students follow the arm.
+  The sandbox's ready team is seeded in an arm (`ensureSandboxTeam`) without any
+  study: when it is the only team in an arm, the ordinary view's note on this row
+  and the two below names that team and what it always has (role-divided
+  information, 30 seconds, Standard), and says nothing about a study.
 - **Deliberation time before group decisions** (`mcSettingsUpdateDeliberation`;
   `#mc-settings-deliberation`): 10 to 60 seconds in steps of five, "30 seconds
   (default)" when the class has none. Stores `classes[i].deliberationSeconds`
@@ -641,6 +651,9 @@ sandbox Reset) section. Every control carries an
   (`TeamManager.addToRoster`, team-manager.js). That roster entry is what the
   student app's auto-placement reads — the student lands in the team on their
   next load with nothing typed.
+  The menu beside a name (`assign`) reads the class's teams again before it
+  writes. It changes nothing when the chosen team is gone or full, or when a
+  waiting student is on a team of another class by then (`_takenElsewhere`).
 
 ### Session sub-tab (`mcRenderSessionSubtab`)
 
@@ -852,9 +865,10 @@ ended and a demo that starts again set `window.hubLeaving` first.
     Collaboration → Challenges → Media & Vocab). Its tabs carry names and no
     numbers, so its texts name a tab, and Next and Previous open a tab at its
     top (`openStoryStep`). `publishStory()` validates title, scenes, a
-    registered subject, that each question has its text and options (the phones
-    leave out a question without options; `checkEditAnswers` asks the same of an
-    edited story), a `___` blank where full writing help applies, and
+    registered subject, that each question has its text and two options or more
+    (the phones leave out a question without options; `checkEditAnswers` asks the
+    same of an edited story, and words in each option, and
+    `saveScenarioToFirebase` asks for its title), a `___` blank where full writing help applies, and
     every media address: `unseenMedia` finds one the students' Station Info
     panel would not show (it draws images and diagrams over https, and links
     videos and documents). It then converts via `storyToScenario()` and writes
@@ -1152,7 +1166,9 @@ live-sync), and the role responsibility table.
   research tables (learning_analytics, rashomon_sharing, session_log), and adds
   `questionnaires`, `paper_micro_surveys`, owner-scoped `paperProgress`
   (`fetchOwnedPaperProgress`) and the provisional→final id crosswalk from
-  `pseudonymised_ids` (`fetchIdCrosswalk`). **7 CSVs** plus
+  `pseudonymised_ids` (`fetchIdCrosswalk`). The paper log is the account's own
+  for an admin too, because the rules `list` it by owner alone; the note beside
+  the buttons and the closing message say so. **7 CSVs** plus
   `known_discontinuities_<date>.json` (the seam register a CSV cannot carry; see
   06-research-analytics.md), or one JSON bundle with the register in its metadata.
   A **Study** selector above the buttons (filled by `loadExportStudies` when the
@@ -1237,7 +1253,10 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   `WRITE_TIMEOUT_MS`, as `hub.html startClassSession` does), publishes the same doc shape
   and pops the class-code modal; `lockCurrentSession`, `unlockCurrentSession`
   `endCurrentSession` mirror the hub's semantics on the same doc);
-  **Message all** (`broadcastMessage`); **Export** (`exportSession` — a local JSON download of
+  **Message all** (`broadcastMessage`: a teacher's goes to all their teams; an
+  admin's page holds every teacher's teams, so an admin's goes to the ones the
+  Teams filter shows and, when some are not the admin's own, `sendBroadcast` asks
+  first, with the numbers and the own teams alone as the first choice); **Export** (`exportSession` — a local JSON download of
   `{classSession, groups, alerts, activityLog}`, a monitoring snapshot, not the
   research export. Students are in it by pseudonym, without account ids,
   names and e-mail addresses. After End it holds the lesson that has just ended, and a page
@@ -1277,7 +1296,8 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   only where that feed is not live for the team do they read the station
   figure `sessions.progressPercentage`, which reached 100% on arriving at the
   last station (Codex QA, 18 Dec 2026). The research export keeps that field. A card shows
-  station and progress, status (`_groupStatusClass`: "completed" once the team
+  station and progress, status (`_shownStatusClass`: "stuck" while the team has an
+  open stuck alert, else `_groupStatusClass`: "completed" once the team
   has finished the story, `_hasFinished`, which the list's Completed filter reads
   too), and four indicators — Collab Score (only once
   the team has a reading), **Elapsed**
@@ -1374,7 +1394,7 @@ team first" (`_requireTeam`).
 | Encourage | `sendEncouragement` | `hints`, canned bilingual |
 | Get Attention | `requestAttention` | `hints` with `playSound: true` |
 | Free-text group message | `sendGroupMessage`, `sendModalGroupMessage` | `hints` |
-| Broadcast to all teams | `broadcastMessage` → `sendBroadcast` | `hints` per team; results aggregated into "reached N of M" |
+| Broadcast to all teams (an admin: `_broadcastTeams`, `_isOwnTeam`) | `broadcastMessage` → `sendBroadcast` | `hints` per team; results aggregated into "reached N of M" |
 
 `kind` is `'scaffolding-bump'` for High and **`'scaffolding-reset'`** for Low:
 Low returns the team to its *assigned* level, because forcing LOW would change
@@ -1454,7 +1474,9 @@ scheduled window with 2 h of student silence is treated as abandoned
 teams or the signed-in account change: a reloaded hub mounts the rail before the
 teacher's sign-in is back, and the rules refuse what is asked for then. Manual dismissals persist per teacher × session × alert
 in `localStorage['marsvet-attn-dismissed-v1']` (75) with a 24 h TTL (76); "Clear
-all" respects the active urgency filter.
+all" respects the active urgency filter. A dismissed `team-stuck` or
+`not-unlocked` card comes back for a new event: the team has worked since and
+stopped again, or a later pause was forgotten (`isDismissed`).
 
 ### Data sources
 
@@ -1510,12 +1532,12 @@ submission-flagged`.
 
 | Signal | Priority | Fires when | Actions |
 |---|---|---|---|
-| `help-requested` | high | a `help-requests` doc created after session start; shows team, role and the note | **Mark resolved** → deletes the doc |
+| `help-requested` | high | a `help-requests` doc with the lesson's class code, whatever its time (the phone's clock may be wrong); shows team, role and the note | **Mark resolved** → deletes the doc |
 | `permission-denied` | high | a `client_errors` doc in the session window containing `NotAllowedError`; headline "browser permission blocked" | **Send fix steps** → hint "Allow the site in your browser's site settings, then reload the page." (+ `textEl`) with Chrome's site-settings support URL, to the team, or to every joined team when the error carries no team id |
 | `not-joined` | high | session **active**, at least 8 min in (`SESSION_START_GRACE_MIN`), and a team has fewer members than its roster (`maxSize` for a team without one) — so a fully-rostered team nobody could join still fires, and a team that has lost a student for good does not; with some members in, the card says that the team is not complete (`headlineSome`) and how many have joined | **Show class code** (display + clipboard; there is no push channel to someone not in the app); **Reassign role** → opens My Classes → Teams |
 | `not-unlocked` | high | session state `locked` for at least 3 min (`NOT_UNLOCKED_THRESHOLD_MIN`) and the lesson's time not over | **Unlock now** → `window.unlockClassSession()` on the hub, awaiting its boolean, or a direct `classSessions` update on the standalone dashboard |
-| `team-stuck` | med | session active; team has members and has not finished the story; nothing from the team since the start for at least 5 min: no event of any kind, no change to its open draft, no help request, no report (a team that has done nothing at all: 10 min from the start). Until 3 Dec 2026 the rule timed the team at its station (10 min without a new location and 5 without a hotspot), which flagged teams at work at one station. **PAPER-arm teams are excluded** (`isPaperArmTeam`) — they emit no AR telemetry, and flagging them permanently would bias teacher attention by study arm. The live dashboard's stuck alert reads the same rule (`stuckTeams`). Headline "may be stuck"; detail: "Nothing from the team for {minutes} minutes: no clue opened, nothing shared, no writing. They may need help." | **Send hint** → hint doc to the team: "Teacher hint: open AR View again and look closely — there may be clues you missed." (+ `textEl`, `kind: 'location'`) |
-| `idle-writer` | med | session active; a `teamDrafts` doc for the current class, not submitted, updated after session start, idle at least 5 min (`IDLE_WRITER_THRESHOLD_MIN`) | **Send nudge** → `nudges` doc "Keep going — you are on the right track." (+ `textEl`); **Add scaffolding** (spec id `add-scaffolding`) → `interventions` `{kind:'scaffolding-bump', delta: 1}`, the document the dashboard's HIGH button writes: full writing support for the current lesson, which the dashboard's LOW takes back off |
+| `team-stuck` | med | session active; team has members and has not finished the story; nothing from the team since the start for at least 5 min: no event of any kind, no change to its open draft, no help request, no report (a team that has done nothing at all: 10 min from the start). The time of a pause is not counted. Until 3 Dec 2026 the rule timed the team at its station (10 min without a new location and 5 without a hotspot), which flagged teams at work at one station. **PAPER-arm teams are excluded** (`isPaperArmTeam`) — they emit no AR telemetry, and flagging them permanently would bias teacher attention by study arm. The live dashboard's stuck alert reads the same rule (`stuckTeams`). Headline "may be stuck"; detail: "Nothing from the team for {minutes} minutes: no clue opened, nothing shared, no writing. They may need help." | **Send hint** → hint doc to the team: "Teacher hint: open AR View again and look closely — there may be clues you missed." (+ `textEl`, `kind: 'location'`) |
+| `idle-writer` | med | session active; a `teamDrafts` doc for the current class, not submitted, updated after session start, idle at least 5 min (`IDLE_WRITER_THRESHOLD_MIN`), the time of a pause not counted | **Send nudge** → `nudges` doc "Keep going — you are on the right track." (+ `textEl`); **Add scaffolding** (spec id `add-scaffolding`) → `interventions` `{kind:'scaffolding-bump', delta: 1}`, the document the dashboard's HIGH button writes: full writing support for the current lesson, which the dashboard's LOW takes back off |
 | `collab-dropping` | low | session active for at least 10 min; an **AR-arm** team (paper teams log no app telemetry) that has not finished the story, where a role that acted earlier in the session (contribution, vote, share or hotspot tap) has logged nothing in the last 10 min while its teammates logged at least 3 contributions — `evalCollabDropping` over the events cache, the same rule (`js/collab-trend.js`) as the dashboard's per-team alert. Detail names the quiet role(s) in the teacher's language | **Nudge turn-taking** (`nudge-turns`) → hint doc to the team: "Teacher note: make sure every role gets a turn — ask your quietest teammate what their role found." (+ `textEl`) |
 | `submission-flagged` | low | a `pendingSubmissions` doc with `status:'final'` finalised inside the session's window, for a team in the current class: a form with blanks left empty (the team's `teamDrafts` doc holds them; the words of an option nobody ticked are not one), or free writing below 60 words; either above 250 (`evalSubmissionFlagged`) | **Review** → opens My Classes → Grading |
 

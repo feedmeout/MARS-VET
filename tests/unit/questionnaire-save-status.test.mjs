@@ -129,6 +129,7 @@ function load({ save = 'resolve', queueOk = true, autoId = 'S042' } = {}) {
         waveLocked: () => false,
         currentWave: () => 'T1',
         queueDoc: (d) => { if (!queueOk) return false; queuedDocs.push(d); return true; },
+        unqueueDoc: (id) => { for (let i = queuedDocs.length; i--;) if (queuedDocs[i].id === id) queuedDocs.splice(i, 1); },
         Promise, Error, JSON, Array, Object, String, Number, Date, Math,
         setTimeout, clearTimeout,
     };
@@ -272,6 +273,39 @@ test('a queued response does NOT claim to have been recorded', SLOW, async () =>
     assert.equal(queuedDocs.length, 1, 'it really did take the queued path');
     assert.equal(dom.get('done-card').style.display, 'block', 'they are still told something');
     assert.equal(shownMessage(dom), 'queued');
+});
+
+test('a page closed while the answers are being sent leaves them on the device', async () => {
+    // The wait for the server is ten seconds or more, the answers were queued
+    // only after it, and the draft is the tab's: a student on dropped wifi who
+    // pressed Submit and closed the page lost the whole wave.
+    for (const [lang, said] of [['en', 'Sending your answers…'], ['el', 'Οι απαντήσεις σου στέλνονται…']]) {
+        const { ctx, dom, queuedDocs } = load({ save: 'hang' });
+        ctx.lang = lang;
+        ctx.setTimeout = () => 0;               // the page goes before the timeout does
+        ctx.submitQuestionnaire();
+        await new Promise((r) => setTimeout(r, 20));
+        assert.equal(queuedDocs.length, 1, 'the answers are nowhere but in the closed page');
+        assert.equal(queuedDocs[0].sflcas_1, 3);
+        assert.equal(dom.get('status').textContent, said, 'and the student sees why nothing moves');
+    }
+    const sent = load({ save: 'resolve' });
+    await sent.ctx.submitQuestionnaire();
+    assert.deepEqual(sent.queuedDocs, [], 'a confirmed answer does not stay in the queue');
+    assert.equal(sent.dom.get('status').textContent, '');
+});
+
+test('the copy of a confirmed answer goes, and a classmate\'s waiting answer stays', () => {
+    let held = JSON.stringify([{ id: 'q_T1_t_S001' }, { id: 'q_T1_t_S002' }]);
+    const ctx = vm.createContext({ JSON, Array,
+        localStorage: { getItem: () => held, setItem: (k, v) => { held = v; } } });
+    vm.runInContext(`const QUEUE_KEY = 'marsvet_questionnaire_queue';`, ctx);
+    vm.runInContext(fn(SRC, 'unqueueDoc'), ctx);
+    ctx.unqueueDoc('q_T1_t_S001');
+    assert.equal(held, '[{"id":"q_T1_t_S002"}]');
+    held = '{not json';
+    ctx.unqueueDoc('q_T1_t_S002');
+    assert.equal(held, '{not json', 'an unreadable queue is left to queueDoc');
 });
 
 test('and it does not wear the success mark either', SLOW, async () => {

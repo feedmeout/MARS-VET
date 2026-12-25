@@ -105,8 +105,10 @@ const TeamManager = {
         const availableNames = this.TEAM_NAMES.filter(name => !usedNames.has(name));
 
         if (availableNames.length === 0) {
-            // All names used, generate numbered name
-            const num = teams.length + 1;
+            // All names used, generate numbered name. After a team is deleted
+            // the count points at a number that another team still has.
+            let num = teams.length + 1;
+            while (usedNames.has(`Team ${num}`)) num++;
             return `Team ${num}`;
         }
 

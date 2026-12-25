@@ -890,7 +890,7 @@
                 let unlinked = false;
                 try {
                     const ref = db.collection('students').doc(docId);
-                    unlinked = await hubWithTimeout(db.runTransaction(async batch => {
+                    const write = db.runTransaction(async batch => {
                         const student = (await batch.get(ref)).data() || {};
                         if (shared(student) || shared(rec)) {
                             if (uid && (student.teacherUids || []).includes(uid)) {
@@ -907,7 +907,15 @@
                         }, { merge: true });
                         batch.delete(ref);
                         return false;
-                    }), HUB_SAVE_TIMEOUT_MS);
+                    });
+                    // On a slow line the removal can still land after the wait:
+                    // it said "could not remove", and the student left the list
+                    // with their team seat still taken. Go on with it instead.
+                    unlinked = await hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS).catch(err => {
+                        if (err.message !== 'timeout') throw err;
+                        mvToast(hubT('hub.students.removing', 'Still removing the student. Keep the page open until they leave the list.'));
+                        return write;
+                    });
                     // No manual list surgery here: the live listeners repaint
                     // both sub-tabs from the post-commit snapshots.
                 } catch (err) {
@@ -7577,11 +7585,29 @@
             // A mouse user is unaffected: one change, then 450ms.
             queueAssign(email, newCode) {
                 const k = (email || '').toLowerCase();
+                const className = this._className();   // the class of the menu, if another is opened meanwhile
                 if (this._pending[k]) clearTimeout(this._pending[k]);
                 this._pending[k] = setTimeout(() => {
                     delete this._pending[k];
-                    this.assign(email, newCode);
+                    this.assign(email, newCode, className);
                 }, 450);
+            },
+
+            // On a team of another class since the list was read (the hub open
+            // in two tabs, or on two devices): what to tell the teacher, or
+            // null. On teams of two classes, the student's phone cannot tell
+            // which to follow and opens neither, so the bulk actions leave
+            // such a student out too (_preflight).
+            async _takenElsewhere(e, className) {
+                let team = null;
+                try {
+                    const docs = await hubWithTimeout(TeamManager._ownedTeamDocs(firebase.firestore(), null, { source: 'server' }), 5000);
+                    this._allTeams = docs.map(d => Object.assign({ id: d.id }, d.data() || {}));
+                    team = this._placementAnywhere(e, this._allTeams, this._resolveFilterId(className));
+                    // The list shows this device's own copy of a team first.
+                    if (team) await hubWithTimeout(TeamManager.refreshClassTeamsFromCloud(team.classId), 5000);
+                } catch (_) { /* offline: the list stands, as in assign */ }
+                return team && this._skipLines({ [this._ownClassIds().has(team.classId) ? 'other' : 'orphan']: [e] }).join('');
             },
 
             // Assign / move / unassign a student. newCode='' means unassign.
@@ -7589,11 +7615,14 @@
             // device through it (their app watches the team doc in real time),
             // so a failed write must warn the teacher instead of silently
             // painting an "assigned" state that exists only in the local browser.
-            async assign(email, newCode) {
-                const className = this._className();
+            async assign(email, newCode, className = this._className()) {
                 if (!className) return;
                 this._note = '';   // the last bulk action's line is not about this one
                 const e = (email || '').toLowerCase();
+                // The list on screen may be another class's by the time an
+                // answer comes: only the open class is drawn.
+                const repaint = () => { if (this._className() === className) this._repaintAll(className, e); };
+                const choice = (this._choices = this._choices || {})[e] = {};   // the last one made for a student counts
                 // The class's teams as they are now: the list may be older than
                 // a change on the teacher's other device, and by an old one a
                 // student went into a second team, and a fifth into a full one.
@@ -7601,7 +7630,21 @@
                 try {
                     await hubWithTimeout(TeamManager.refreshClassTeamsFromCloud(this._resolveFilterId(className)), 5000);
                 } catch (_) { /* offline: a write that does not arrive says so below */ }
+                const why = newCode && this._statusFor(e, this._teams(className)).kind === 'none'
+                    && await this._takenElsewhere(e, className);
+                if (this._choices[e] !== choice) return;
+                if (why) { mvAlert(why); repaint(); return; }
+                // Only now, after the last read: another student may have been
+                // placed while this one waited.
                 const teams = this._teams(className);
+                // A team deleted on another device stays in the menu until the
+                // read above. Going on, the student was taken off the team
+                // they had, seat and role, and only then was the new one missed.
+                if (newCode && !teams.some(t => t.code === newCode)) {
+                    mvAlert(hubT('hub.roster.err.teamGone', 'The team no longer exists. Refresh the page and try again.'));
+                    repaint();
+                    return;
+                }
                 // A full team takes nobody else: the list let a fifth student
                 // in, whose own device then found no seat there. The bulk
                 // move says the same (moveSelected).
@@ -7609,7 +7652,7 @@
                 if (target && (this._statusFor(e, teams).team || {}).code !== newCode && this._teamCount(target) >= 4) {
                     mvAlert(hubT('hub.roster.err.teamFull', '{team} would have {n} students; a team holds at most 4.')
                         .replace('{team}', target.name).replace('{n}', this._teamCount(target) + 1));
-                    this._repaintAll(className, e);
+                    repaint();
                     return;
                 }
                 // A JOINED member first: moving or unassigning them means
@@ -7635,14 +7678,14 @@
                         { title: hubT('hub.roster.moveTitle', 'Change the student\'s team?'),
                           okText: newCode ? hubT('hub.roster.moveOk', 'Move') : hubT('hub.students.remove', 'Remove'),
                           cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
-                    if (!ok) { this._repaintAll(className, e); return; }   // reset the select
+                    if (!ok) { repaint(); return; }   // reset the select
                     const res = await TeamManager.stripMemberFromTeamCloud(st.team.id, e);
                     if (!res || !res.success) {
                         if (typeof mvAlert === 'function') {
                             mvAlert(hubT('team.memberRemoveUnsynced',
                                 "Couldn't update the team online — the student is still on it for their device. Check your connection and remove them again."));
                         }
-                        this._repaintAll(className, e);
+                        repaint();
                         return;
                     }
                     if (res.rolesReleased === false && typeof mvAlert === 'function') {
@@ -7685,7 +7728,7 @@
                 }
                 // Repaint immediately (optimistic — the local copy is saved),
                 // then verify the cloud writes and warn if any were lost.
-                this._repaintAll(className, e);
+                repaint();
                 if (syncs.length) {
                     const results = await Promise.all(syncs.map(p => Promise.resolve(p).catch(() => false)));
                     if (results.some(ok => !ok) && typeof mvAlert === 'function') {
@@ -9399,12 +9442,22 @@
             // arm): their students follow the arm, not the Information or
             // the deliberation setting.
             let teamsArmed = false;
+            // The testing class's ready team is seeded in an arm only to have
+            // one to try (TeamManager.ensureSandboxTeam), not because of a
+            // study: when it is the only one, the ordinary view names the
+            // team and what it always has, and no study.
+            let readyTeam = '';
             if (!infoLocked) {
                 try {
                     const _sid = (window.AppState && AppState.getClassSpecId)
                         ? AppState.getClassSpecId(selected) : null;
                     const _teams = (window.TeamManager && _sid) ? (TeamManager.getAllTeams(_sid) || []) : [];
-                    teamsArmed = _teams.some(t => t && t.condition);
+                    const _armed = _teams.filter(t => t && t.condition);
+                    teamsArmed = _armed.length > 0;
+                    if (isSandboxSettings && teamsArmed && _armed.every(t => t.code === TeamManager.TEST_TEAM_CODE
+                        && t.condition === TeamManager.TEST_TEAM_CONDITION)) {
+                        readyTeam = MV.html.escape(String(_armed[0].name || 'Test Team').replace(' (' + _armed[0].code + ')', ''));
+                    }
                 } catch (e) { teamsArmed = false; }
             }
             // In the ordinary view the research condition row is hidden, so a
@@ -9412,19 +9465,23 @@
             // and research mode shows the study's own note.
             const studyNote = (researchText) => '<span class="mv-ordinary-only">' + hubT('hub.mc.settings.fixedByStudy', 'Fixed because the class is part of a research study. Research mode shows the study settings.') + '</span>'
                 + '<span class="mv-research-only">' + researchText + '</span>';
-            const armedNote = (researchText) => ' <span class="mv-ordinary-only">' + hubT('hub.mc.settings.teamsInStudy', 'Some teams in the class are part of a research study, which decides the setting for their students.') + '</span>'
+            const armedNote = (researchText, readyText) => ' <span class="mv-ordinary-only">' + (readyTeam
+                ? readyText.replace('{team}', () => readyTeam)
+                : hubT('hub.mc.settings.teamsInStudy', 'Some teams in the class are part of a research study, which decides the setting for their students.')) + '</span>'
                 + '<span class="mv-research-only">' + researchText + '</span>';
             const infoHelp = infoLocked
                 ? studyNote(hubT('hub.mc.settings.infoHelpLocked', 'Set by the research condition above. Clear the research condition to change it here.'))
                 : hubT('hub.mc.settings.infoHelp', 'Role-divided: each role sees its own briefing and scene hotspots. Shared: every student sees the whole scenario.')
                     + (teamsArmed
-                        ? armedNote(hubT('hub.mc.settings.infoTeamsArmed', 'Some teams in the class already carry a research condition, and it decides what their students see.'))
+                        ? armedNote(hubT('hub.mc.settings.infoTeamsArmed', 'Some teams in the class already carry a research condition, and it decides what their students see.'),
+                            hubT('hub.mc.settings.infoReadyTeam', '“{team}”, the team that comes ready with the class, always has role-divided information.'))
                         : '');
             const delibHelp = delibLocked
                 ? studyNote(hubT('hub.mc.settings.delibHelpLocked', "Set by the research condition above: while it is assigned, students use the study's 30 seconds, because the discussion window is part of the study design. Clear the research condition to change it here."))
                 : hubT('hub.mc.settings.delibHelp', 'How long a team discusses before it can submit a group decision. It ends early once every teammate has suggested an answer.')
                     + (teamsArmed
-                        ? armedNote(hubT('hub.mc.settings.delibTeamsArmed', "Some teams in the class already carry a research condition, so their students keep the study's 30 seconds."))
+                        ? armedNote(hubT('hub.mc.settings.delibTeamsArmed', "Some teams in the class already carry a research condition, so their students keep the study's 30 seconds."),
+                            hubT('hub.mc.settings.delibReadyTeam', '“{team}”, the team that comes ready with the class, always has 30 seconds.'))
                         : '');
             // Unlocked, the help lists each preset's weights, one per line.
             const weightsHelp = weightsLocked
@@ -9433,7 +9490,8 @@
                     + mcLeaderboardPresets().map(p => `<span style="display: block;">${p.detail}</span>`).join('')
                     + hubT('hub.mc.settings.weightsHelpBonus', 'Every option adds the same +15 for consensus. Students see the weights on their Performance Breakdown.')
                     + (teamsArmed
-                        ? armedNote(hubT('hub.mc.settings.weightsTeamsArmed', 'Some teams in the class already carry a research condition, so they are scored with the standard weights.'))
+                        ? armedNote(hubT('hub.mc.settings.weightsTeamsArmed', 'Some teams in the class already carry a research condition, so they are scored with the standard weights.'),
+                            hubT('hub.mc.settings.weightsReadyTeam', '“{team}”, the team that comes ready with the class, is always scored with Standard.'))
                         : '');
 
             // Compact condition picker (was five stacked radio rows). A class
@@ -10962,10 +11020,40 @@
             }
         };
 
+        // A number up to 20 without its scale is a mark out of 20, as in the
+        // reports of an app class (gradeOnScale). The standings read a bare
+        // number out of 100 (leaderboard-system.js), so a 17 put a good team
+        // last with 17 %. The scale goes in before the save, once the teacher
+        // agrees. Grades saved earlier stay as they are. False: do not save.
+        async function mcPpScaleGrades(status) {
+            const doc = _ppDoc;
+            const bare = [..._ppDirty.keys()].flatMap(week => Object.entries((doc.weeks || {})[week] || {}).flatMap(([id, row]) => {
+                const typed = String(row.grade || '').trim();
+                const mark = /^\d+(?:[.,]\d+)?$/.test(typed) ? Number(typed.replace(',', '.')) : 0;
+                const before = ((doc.savedWeeks || {})[week] || {})[id] || {};
+                return mark > 0 && mark <= 20 && row.grade !== before.grade ? [[week, id, typed]] : [];
+            }));
+            if (!bare.length) return true;
+            const agreed = await mvConfirm(hubT('hub.pp.noScale', 'The grades below have no scale. Save them out of 20? If a grade is on another scale, press Cancel and write it in full, for example 8/10.')
+                + '\n\n' + bare.map(([week, id, typed]) => [hubT('hub.pp.week', 'Week') + ' ' + String(week).slice(1),
+                    _ppNames[id] || id, typed + ' → ' + typed + '/20'].join(' · ')).join('\n'),
+                { okText: hubT('hub.pp.save', 'Save'), cancelText: hubT('hub.common.cancel', 'Cancel') });
+            if (!agreed || _ppDoc !== doc) {
+                if (status) status.textContent = hubT('hub.pp.unsaved', 'Changes not saved. Your entries are still here.');
+                return false;
+            }
+            for (const [week, id, typed] of bare) {
+                doc.weeks[week] = { ...doc.weeks[week], [id]: { ...doc.weeks[week][id], grade: typed + '/20' } };
+            }
+            mcPpPaintGrid();
+            return true;
+        }
+
         window.mcPpSave = async function () {
             const status = document.getElementById('pp-status');
             if (!_ppDoc || !db) return;
             mcPpCollect();
+            if (!await mcPpScaleGrades(status)) return;
             try {
                 const doc = _ppDoc, dirty = _ppDirty, saving = new Map(dirty);
                 const uid = (firebase.auth().currentUser || {}).uid || null;
@@ -11916,6 +12004,9 @@
                         // grade" opens with them.
                         current: (allGraded && gradedRef && gradedRef.grade) ? String(gradedRef.grade) : '',
                         currentFeedback: (allGraded && gradedRef && gradedRef.feedback) ? String(gradedRef.feedback) : '',
+                        // The first submission's decision as this list read
+                        // it: what a save compares the server's with.
+                        saved: { grade: g.subs[g.subs.length - 1].grade, feedback: g.subs[g.subs.length - 1].feedback },
                         // WHICH report the grade is for. The
                         // hub grades one team report per scenario+location, but
                         // the decision doc recorded only the team, so the
@@ -14383,7 +14474,7 @@
                 row.querySelector('[type="submit"]').textContent = opts.okText;
                 const drafts = window._mcGradeDrafts = window._mcGradeDrafts || {};
                 const keep = () => {
-                    drafts[opts.report] = { value: input.value, note: note.value,
+                    drafts[opts.report] = { value: input.value, note: note.value, seen: opts.seen,
                         changed: input.value !== opts.opened.value || note.value !== opts.opened.note };
                 };
                 keep();
@@ -14411,6 +14502,15 @@
                 button.insertAdjacentElement('afterend', row);
                 if (!at || at === button || at === document.body) input.focus();
             });
+        }
+
+        // Whether the decision on the server is one that this form does not
+        // know. `known` holds the one that the form opened with, those that the
+        // form tried to save, and those that the teacher chose to replace.
+        function mcGradeIsNews(there, known) {
+            const same = (a, b) => ['grade', 'feedback'].every(key =>
+                String((a && a[key]) || '').trim() === String((b && b[key]) || '').trim());
+            return !!there.graded && !known.some(one => same(there, one));
         }
 
         // Grade a TEAM report. A collaborative report is one shared artifact,
@@ -14449,6 +14549,9 @@
             const drafts = window._mcGradeDrafts = window._mcGradeDrafts || {};
             const draft = drafts[group.report];
             if (draft?.saving) return;
+            // Kept with the draft, so a retry does not ask about its own
+            // earlier attempt (mcGradeIsNews).
+            const seen = draft?.seen || [group.saved];
             let grade = null;
             let typed = draft ? draft.value : (current || suggested);
             let feedback = draft ? draft.note : (group.currentFeedback || '');
@@ -14457,6 +14560,7 @@
                 const answer = await mcGradeRow(msg, typed, {
                     gid,
                     report: group.report,
+                    seen,
                     title: `${hubT('hub.mc.grading.gradeTeamTitle', 'Grade team report')} — ${teamLbl}`,
                     okText: hubT('hub.mc.grading.saveGrade', 'Save grade'),
                     note: { label: hubT('hub.mc.grading.enterFeedback', 'Feedback for the team (optional):'), value: feedback },
@@ -14477,7 +14581,7 @@
             }
 
             // Keep the draft under the report id while the row is closed.
-            const pending = { value: typed, note: feedback, changed: true, saving: true };
+            const pending = { value: typed, note: feedback, changed: true, saving: true, seen };
             if (group.report) drafts[group.report] = pending;
             const button = window.document?.querySelector?.(`button[data-gid="${gid}"]`);
             if (button) button.disabled = true;
@@ -14498,11 +14602,13 @@
                 return;
             }
 
-            const saved = () => {
+            const saved = (kept) => {
                 if (button) button.disabled = false;
                 if (drafts[group.report] === pending) delete drafts[group.report];
                 if (group.report && !Object.values(window._mcGradingGroups || {}).some(g => g.report === group.report)) return;
-                mvToast(hubT('hub.mc.grading.teamGraded', 'Team report graded.'));
+                // What the card is about, until the list is read again.
+                group.saved = kept || mine;
+                if (!kept) mvToast(hubT('hub.mc.grading.teamGraded', 'Team report graded.'));
                 mcLoadPendingSubmissions({ reuseReads: true });
             };
             const failed = error => {
@@ -14510,6 +14616,48 @@
                 restore();
                 mvAlert(hubT('hub.mc.grading.saveFail', 'The grade could not be saved. Please try again.'));
             };
+            // The same report may be open on another computer, and the later
+            // save replaced the other grade without a word. One document tells:
+            // the report's first submission, which every save writes. No
+            // answer, no question: the rules refuse the read of a report that
+            // nobody has graded, and offline the save goes on as it is.
+            const mine = { grade, feedback };
+            let there = null;
+            try {
+                const snap = await hubWithTimeout(
+                    db.collection('gradingDecisions').doc(group.report).get({ source: 'server' }), HUB_TEAMS_CHECK_TIMEOUT_MS);
+                if (snap.exists && !snap.metadata?.hasPendingWrites) there = snap.data();
+            } catch (_) { /* the save goes on */ }
+            if (there && mcGradeIsNews(there, [...seen, mine])) {
+                const at = there.gradedAt && typeof there.gradedAt.toDate === 'function' ? there.gradedAt.toDate() : null;
+                const when = !at ? hubT('hub.mc.grading.unknownTime', 'Unknown time')
+                    : (window.MarsI18n && typeof MarsI18n.formatDateTime === 'function') ? MarsI18n.formatDateTime(at) : at.toLocaleString();
+                const choice = await mvConfirm([
+                    hubT('hub.mc.grading.otherGrade', 'Another grade or feedback for {team} was saved in the meantime, from another computer or tab. Saved now:')
+                        .replace('{team}', () => teamLbl),
+                    [
+                        hubT('hub.mc.grading.lblGrade', 'Grade:') + ' ' + there.grade,
+                        there.feedback
+                            ? hubT('hub.mc.grading.lblFeedback', 'Feedback:') + ' ' + there.feedback
+                            : hubT('hub.mc.grading.noFeedback', 'No feedback was recorded.'),
+                        hubT('hub.mc.grading.lblGradedAt', 'Graded:') + ' ' + when,
+                    ].join('\n'),
+                    hubT('hub.mc.grading.otherGradeAsk', 'Keep it, or replace it with your grade ({grade}) and your feedback?')
+                        .replace('{grade}', grade),
+                ].join('\n\n'), {
+                    title: hubT('hub.mc.grading.otherGradeTitle', 'The report was graded in the meantime'),
+                    okText: hubT('hub.pp.replace', 'Replace'),
+                    otherText: hubT('hub.mc.grading.otherGradeKeep', 'Keep the saved grade'),
+                    cancelText: hubT('hub.common.cancel', 'Cancel'),
+                    danger: true,
+                });
+                // Cancel goes back to the form, with what was typed in it.
+                if (choice === false) { restore(); return; }
+                if (choice === null) { saved(there); return; }
+                seen.push(there);
+            }
+            seen.push(mine);
+
             let write;
             try {
                 // One decision, fanned out across every submission in the team
@@ -15143,7 +15291,11 @@
                         seen.add(scenario.id);
                         const option = document.createElement('option');
                         option.value = JSON.stringify({ specId, scenario });
-                        option.textContent = `${hubSectorLabel(specId, specData)} - ${scenarioLibraryLabel(scenario) || (Number(scenario.week) === 0 ? hubT('hub.mc.session.training', 'Training') : hubT('hub.mc.cls.weekN', 'Week {n}').replace('{n}', scenario.week))}: ${hubScenarioName(scenario)}`;
+                        // The training story is found in the first sector's list, but
+                        // belongs to none: it goes by its own subject, as its
+                        // fields below and the Scene Builder name it.
+                        const subject = (Number(scenario.week) === 0 && scenarioSubjectLabel(scenario)) || hubSectorLabel(specId, specData);
+                        option.textContent = `${subject} - ${scenarioLibraryLabel(scenario) || (Number(scenario.week) === 0 ? hubT('hub.mc.session.training', 'Training') : hubT('hub.mc.cls.weekN', 'Week {n}').replace('{n}', scenario.week))}: ${hubScenarioName(scenario)}`;
                         if (scenario.id === chosen) option.selected = true;
                         select.appendChild(option);
                     });
@@ -16304,8 +16456,10 @@
 
         async function checkEditAnswers() {
             for (const [index, dp] of (currentEditScenario.decisionPoints || []).entries()) {
-                // A question reaches the phones only with its options.
-                if (!dp.options?.length || !getText(MARSVET_DecisionText.build(dp)).trim()) {
+                // A question reaches the phones only with its options, one
+                // alone is no choice, and one without words is an empty button.
+                const empty = o => !(typeof o === 'string' ? o : getText(o.text || o.label)).trim();
+                if (!(dp.options?.length > 1) || dp.options.some(empty) || !getText(MARSVET_DecisionText.build(dp)).trim()) {
                     goToEditTab(4);
                     await mvAlert(hubT('hub.ee.dp.unfinished', 'Question {q} is not finished. Write the question and its options, or remove it.')
                         .replace('{q}', index + 1));
@@ -16688,6 +16842,14 @@
             }
 
             const editing = currentEditScenario;
+            // As publishStory() asks of a new story.
+            const title = document.getElementById('edit-name-en');
+            if (!title.value.trim()) {
+                goToEditTab(1);
+                await mvAlert(hubT('hub.ce.pub.needTitle', 'Please enter a story title before publishing.'));
+                title.focus();
+                return;
+            }
             if (editWrites.has(editing.id) || !await checkEditAnswers() || currentEditScenario !== editing) return;
             rememberEditWritingTask();
             if (!await checkEditRoleAnswers() || currentEditScenario !== editing || editWrites.has(editing.id)) return;
@@ -17052,6 +17214,13 @@
             }));
         }
 
+        // An administrator's export holds every teacher's sessions, events and
+        // questionnaires, but only the administrator's own paper log: the rules
+        // list a log to its owner alone. Both exports say so when they finish.
+        function paperLogScopeText() {
+            return hubT('hub.admin.export.paperLog', 'The paper progress log (paper_progress) holds only the classes of your own account. What other teachers logged for their paper classes is not in the export.');
+        }
+
         async function exportDataCSV() {
             if (!window.DataExport) {
                 mvAlert(hubT('hub.export.noModule', 'The export tool did not load. Reload the page and try again.'));
@@ -17120,7 +17289,7 @@
                     study: scope.study
                 });
 
-                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables. Sessions: {n}. Questionnaire responses: {q}. CSV files: {files}, plus the register of known dataset discontinuities.').replace('{n}', merged.length).replace('{q}', questionnaires.length).replace('{files}', tables.length));
+                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables. Sessions: {n}. Questionnaire responses: {q}. CSV files: {files}, plus the register of known dataset discontinuities.').replace('{n}', merged.length).replace('{q}', questionnaires.length).replace('{files}', tables.length) + ' ' + paperLogScopeText());
             } catch (error) {
                 console.error('Export error:', error);
                 mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));
@@ -17183,7 +17352,7 @@
                 a.click();
                 URL.revokeObjectURL(url);
 
-                mvAlert(hubT('hub.export.bundleDone', 'The research bundle has been exported. Sessions: {n}. Questionnaire responses: {q}.').replace('{n}', merged.length).replace('{q}', bundle.questionnaires.length));
+                mvAlert(hubT('hub.export.bundleDone', 'The research bundle has been exported. Sessions: {n}. Questionnaire responses: {q}.').replace('{n}', merged.length).replace('{q}', bundle.questionnaires.length) + ' ' + paperLogScopeText());
             } catch (error) {
                 console.error('Export error:', error);
                 mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));

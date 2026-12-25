@@ -610,3 +610,99 @@ test('a broadcast that reached nobody leaves the words to retry when reopened', 
         assert.equal(D.db.writes.length, 2);
     }
 });
+
+// An admin's page holds the teams of every teacher, so "Message all" wrote to
+// colleagues' students without a word. The answer is what mvConfirm resolves:
+// true the first choice, null the other one, false Cancel.
+function adminPage({ answer = true, isAdmin = true } = {}) {
+    const page = loadDashboard();
+    const { D, el, ctx } = page;
+    D.db = fakeDb('ok');
+    D.openModal = D.closeModal = () => {};
+    D.teacherScope = { uid: 'me', isAdmin };
+    withTeams(D, ['Mine 1', 'Theirs 1', 'Mine 2', 'Theirs 2', 'No class']);
+    ['me', 'colleague', 'me', 'colleague', null].forEach((uid, i) => {
+        Object.values(D.groups)[i].sessions[0].teacherUid = uid;
+    });
+    ctx.mvConfirm = async (msg, opts) => { ctx._confirms.push({ msg, opts }); return answer; };
+    el('broadcast-message').value = 'Five minutes left.';
+    page.reached = () => D.db.writes.filter((w) => w.col === 'hints').map((w) => w.data.teamId).sort();
+    return page;
+}
+
+test('an admin\'s Message all asks before it reaches the teams of other teachers', async () => {
+    for (const [answer, teams] of [[true, ['T1', 'T3']], [null, ['T1', 'T2', 'T3', 'T4', 'T5']], [false, []]]) {
+        const { D, el, ctx, reached } = adminPage({ answer });
+        await D.sendBroadcast();
+        assert.equal(ctx._confirms.length, 1, 'one question');
+        const { msg, opts } = ctx._confirms[0];
+        assert.equal(msg, '5 teams on this page, 3 of them of other teachers or without a class.');
+        assert.equal(opts.okText, 'Only my teams (2)', 'the own teams are the first choice');
+        assert.equal(opts.otherText, 'Send to all 5 teams');
+        assert.deepEqual(reached(), teams, String(answer));
+        assert.equal(el('broadcast-message').value, answer === false ? 'Five minutes left.' : '', 'Cancel keeps the words');
+    }
+});
+
+test('an admin\'s Message all goes to the teams that the filter shows', async () => {
+    const { D, el, ctx, reached } = adminPage({ answer: null });
+    D.groupFilter = 'struggling';
+    D.alerts = [{ groupId: 'Mine 1' }, { groupId: 'Theirs 1' }];
+    D.broadcastMessage();
+    assert.equal(el('broadcast-send-btn').textContent, 'Send to all 2 teams');
+    await D.sendBroadcast();
+    assert.equal(ctx._confirms[0].msg, '2 teams on this page, 1 of them of other teachers or without a class.');
+    assert.deepEqual(reached(), ['T1', 'T2']);
+
+    // Only the admin's own on screen: nothing to ask.
+    D.alerts = [{ groupId: 'Mine 2' }];
+    el('broadcast-message').value = 'Well done.';
+    await D.sendBroadcast();
+    assert.equal(ctx._confirms.length, 1);
+    assert.deepEqual(reached(), ['T1', 'T2', 'T3']);
+
+    // None on screen: nothing is sent, and the words stay.
+    D.alerts = [];
+    el('broadcast-message').value = 'Anyone?';
+    await D.sendBroadcast();
+    assert.equal(reached().length, 3);
+    assert.equal(el('broadcast-message').value, 'Anyone?');
+});
+
+test('with no team of the admin\'s own, Cancel is the first choice', async () => {
+    const { D, ctx, reached } = adminPage({ answer: false });
+    delete D.groups['Mine 1'];
+    delete D.groups['Mine 2'];
+    await D.sendBroadcast();
+    const { msg, opts } = ctx._confirms[0];
+    assert.equal(msg, '3 teams on this page, none yours: of other teachers or without a class.');
+    assert.equal(opts.danger, true);
+    assert.equal(opts.okText, 'Send to all 3 teams');
+    assert.equal(opts.otherText, undefined);
+    assert.deepEqual(reached(), []);
+});
+
+test('a team counts as the admin\'s by the team the message is written to', () => {
+    const { D } = adminPage();
+    const team = D.groups['Theirs 1'];
+    // Two teachers' teams of one name share a card, and the newest session decides.
+    team.sessions.unshift({ id: 'x', teamId: 'T-mine', teacherUid: 'me' });
+    assert.equal(D._realTeamId('Theirs 1'), 'T2');
+    assert.equal(D._isOwnTeam('Theirs 1'), false);
+    team.teamData = { id: 'T-mine', createdBy: 'me' };
+    assert.equal(D._isOwnTeam('Theirs 1'), true, 'the admin\'s own team document wins the card');
+    // A phone of the admin's lesson that did not know the teacher yet.
+    D.groups['No class'].sessions[0].classCode = 'MARS-1234';
+    assert.equal(D._isOwnTeam('No class'), false);
+    D.classSession = { classCode: 'MARS-1234', teacherId: 'me' };
+    assert.equal(D._isOwnTeam('No class'), true);
+});
+
+test('a teacher\'s Message all still goes to every team, whatever the filter, with no question', async () => {
+    const { D, ctx, reached } = adminPage({ isAdmin: false });
+    D.groupFilter = 'struggling';
+    D.alerts = [];
+    await D.sendBroadcast();
+    assert.equal(ctx._confirms.length, 0);
+    assert.equal(reached().length, 5);
+});

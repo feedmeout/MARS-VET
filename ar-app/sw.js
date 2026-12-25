@@ -216,6 +216,7 @@ const CACHE_FILES = [
     // handlers file on every page.
     '/js/shared/mv-core.js',
     '/js/actions/index.js',
+    '/js/pages/index/short-address.js',
     '/js/pages/index/camera-demo-report.js',
     '/js/pages/index/consent-decided.js',
     '/js/pages/index/me-panel.js',
@@ -506,6 +507,11 @@ const NETWORK_TIMEOUT_MS = 4000;
 // grace so the explanatory panel lands first.
 const UNCACHED_BLOCKING_TIMEOUT_MS = 10000;
 
+// A page's address typed without its ending: /demo, /camera-demo/, /hub.
+// Hosting answers it with the student app, whose head sends it on to the page
+// it names (js/pages/index/short-address.js, the same list).
+const SHORT_ADDRESS = /^\/(demo|camera-demo|hub|teacher-login|student-login)\/?$/;
+
 // Network-first. Pages, scripts and styles restart the limit on each chunk.
 // The fetch can still refresh the cache after a timeout.
 self.addEventListener('fetch', event => {
@@ -533,6 +539,15 @@ self.addEventListener('fetch', event => {
     // below would delay the update badge. Both pollers already swallow a
     // failed fetch (offline), so passing through costs nothing.
     if (url.pathname === '/version.json') {
+        return;
+    }
+
+    // Sent on from here, a short address works off line too: the page it names
+    // is then looked up in the cache like any other. The browser carries the
+    // #fragment over a redirect by itself.
+    const short = request.mode === 'navigate' && SHORT_ADDRESS.exec(url.pathname);
+    if (short) {
+        event.respondWith(Response.redirect(`${url.origin}/${short[1]}.html${url.search}`, 302));
         return;
     }
 

@@ -29,6 +29,7 @@ import { hubSource, fn as fnOf } from './source.mjs';
 const HUB = hubSource();
 
 const SAVE_FN = fnOf(HUB, 'mcPpSave');
+const SCALE_FN = fnOf(HUB, 'mcPpScaleGrades');
 const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
 const BUDGET = HUB.match(/const HUB_SAVE_TIMEOUT_MS = \d+;/)[0];
 
@@ -69,7 +70,7 @@ function realm({ commit, source = SAVE_FN }) {
     vm.createContext(ctx);
     vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n` +
         `let _ppDoc = { classId: 'C01', className: 'Α1', students: ['S001'], savedWeeks: {}, weeks: { 1: { S001: { attended: true } } } };\n` +
-        `let _ppWeek = 1; function mcPpPaintGrid() {} let _ppDocId = 'teacher-uid-1__C01';\nlet _ppDirty = new Map([[1, 1]]);\n${source}`, ctx);
+        `let _ppWeek = 1; function mcPpPaintGrid() {} let _ppDocId = 'teacher-uid-1__C01';\nlet _ppDirty = new Map([[1, 1]]);\n${SCALE_FN}\n${source}`, ctx);
     return {
         calls, timers, status,
         unsaved: () => vm.runInContext('[..._ppDirty.keys()]', ctx).join(),

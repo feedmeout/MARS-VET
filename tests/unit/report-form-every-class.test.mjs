@@ -273,6 +273,36 @@ test('the stylesheet: 44 px blanks, a row each on a phone, 44 px checkbox lines,
     assert.doesNotMatch(APP, /_trackWritingBar|mv-writing-up/);
 });
 
+// The box of "[ ] Other: ___" (walk-in cooler, IMMEDIATE ACTIONS) stood alone on a phone, a row
+// above its words: they are the blank's label, and both labels took a full row.
+test('on a phone the box of "[ ] Other: ___" stands on the row of its words', () => {
+    const start = CSS.indexOf('/* One field per row');
+    const phone = CSS.slice(start, CSS.indexOf('\n}\n', start));
+    const rule = (sel) => {
+        const at = phone.indexOf('#writing-screen .writing-area ' + sel + ' {');
+        assert.notEqual(at, -1, sel + ' has a phone rule');
+        return { at, body: phone.slice(at, phone.indexOf('}', at)) };
+    };
+    const box = rule('label.tpl-check:has(+ label.tpl-field)');
+    assert.match(box.body, /display: inline-flex;\s*width: auto;/);
+    assert.match(rule('label.tpl-check + label.tpl-field').body, /display: inline;/);
+    // Every other box keeps its full row, and the blank its full width.
+    assert.match(rule('label.tpl-check').body, /display: flex;\s*width: 100%;/);
+    assert.match(phone, /\.tpl-field input\.template-field \{\s*display: block;\s*width: 100%;/);
+
+    // The rule reaches the authored forms' boxes that have no words of their own, and only those.
+    const render = renderer();
+    let alone = 0;
+    for (const t of TEMPLATES) {
+        const html = render(t.high.template);
+        const bare = (html.match(/<label class="tpl-check"><input[^>]*><\/label>/g) || []).length;
+        const joined = (html.match(/<label class="tpl-check"><input[^>]*><\/label><label class="tpl-field"><span class="tpl-words">/g) || []).length;
+        assert.equal(bare, joined, t.id + ': no box without words');
+        alone += joined;
+    }
+    assert.ok(alone > 0, 'the walk-in cooler form has one');
+});
+
 test('the page: the form first, then the Submit bar with its count, then "Help me write"', () => {
     const scr = INDEX.slice(INDEX.indexOf('<div id="writing-screen"'), INDEX.indexOf('<!-- Completion Screen -->'));
     const at = (s) => { const i = scr.indexOf(s); assert.notEqual(i, -1, s); return i; };
@@ -503,6 +533,30 @@ test('the blank list grades each checked blank as the score did, for every autho
     }
     assert.ok(checked > 100, `${checked} checked blanks`);
     assert.deepEqual(Array.from(app._checkedBlanks({ answers: [{}] }, { graded: 'keywords' })), [], 'only a report graded against its key');
+});
+
+test('in the result list no label stops at an open bracket, and a phrase its blank cuts ends in "…"', () => {
+    const ak = new Function('window', 'module', read('ar-app/js/answer-match.js') + '\n' + read('ar-app/js/answer-key.js') + '\nreturn window.AnswerKey;')({}, { exports: {} });
+    const { app, ctx } = lift(['_checkedBlanks']);
+    ctx.CASES = { gradeAnswerBlank: () => 'empty' };
+    ctx.AnswerKey = ak;
+    const shown = {};
+    for (const { id, high, loc } of TEMPLATES.filter((t) => Array.isArray(t.high.answers))) {
+        const fieldLabels = Array.from(ak.blankLabels(high.template));
+        const before = fieldLabels.slice();
+        Object.assign(app, { currentScenario: { locations: [loc] }, currentLocationIndex: 0 });
+        shown[id] = Array.from(app._checkedBlanks({ answers: high.answers, fieldValues: [], fieldLabels }, { graded: 'answers' }), (b) => b.label);
+        assert.equal(shown[id].length, high.answers.filter(Boolean).length, id);
+        for (const label of shown[id]) {
+            assert.ok(label.trim(), id + ': a label with no words');
+            assert.doesNotMatch(label, /[([][^)\]]*$/, id + ': ' + label);
+        }
+        assert.deepEqual(fieldLabels, before, id + ': the labels the report check reads are untouched');
+    }
+    const outdoor = shown['hvac-refrigeration-01[1]'];
+    for (const label of ['Lower electricity bills…', '3. Schedule regular maintenance every…', 'The cooling coils are…', 'System pressure', 'Debris blocking airflow']) {
+        assert.ok(outdoor.includes(label), label + ' in ' + outdoor.join(' / '));
+    }
 });
 
 test('the result labels are the same words in the hub’s table', () => {

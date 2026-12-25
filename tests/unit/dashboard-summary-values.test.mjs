@@ -420,6 +420,36 @@ test('the lesson the window cuts part way is in no grade, and the merges keep it
     assert.equal(ctx.mergeLocalAndRemote([], [{ session: { sessionId: 'a' }, events: [], cut: true }])[0].cut, true, 'the page');
 });
 
+// The gradebook left out a team whose only lesson in the window is the one cut
+// part way, and with it the grade its teacher gave by hand. Fails against the
+// unmodified tree: the file has the row of T001 alone.
+test('a grade given by hand is in the gradebook of a team whose only lesson the window cuts', async () => {
+    const cut = (...args) => ({ ...session(...args), cut: true });
+    const rows = [
+        session('T001', 'B2', [report(0), report(1)]),
+        cut('T001', 'B2', [report(1, 30)], { scenarioId: 'hvac-02' }),
+        cut('T002', 'B9', [report(1, 30)]),
+        cut('T003', 'B7', [report(1, 30)]),
+        cut('T004', 'B5', [report(1, 30)], { scenarioId: 'week0-training' }),
+    ];
+    const d = dashboard(rows, [mark('T001', '18'), mark('T002', '17'), mark('T004', '16')]);
+    await d.exportGrades();
+    const lines = d.csv.trim().split('\n').slice(1);
+    assert.equal(lines.length, 2, 'no row for a team without a grade, nor for the training lesson');
+    assert.match(lines[0], /^"Team 1 · B2",1,1,2,100,100,\d+,[\d.]+,[^,]+,"18",teacher,/, 'the cut lesson adds nothing to a team with a whole one');
+    assert.match(lines[1], /^"Team 1 · B9",,,,,,,,td\.grade\.incomplete,"17",teacher,/);
+});
+
+// An older grade carries the team's name and no code. Two teams of that name
+// are still two when the window cuts the only lesson of one of them.
+test('a grade by name alone goes to neither of two teams, also where the window cuts the lesson of one', async () => {
+    const rows = [session('T001', 'B2', [report(0)]), { ...session('T002', 'B9', [report(0)]), cut: true }];
+    const d = dashboard(rows, [mark(null, '17')]);
+    await d.exportGrades();
+    assert.equal(d.csv.trim().split('\n').length, 2);
+    assert.ok(!d.csv.includes('"17"'));
+});
+
 // The badge above the table counted a team whose only lesson in the window is
 // the one cut part way, and the table had no row for it. Fails against the
 // unmodified tree: 1 of 1.

@@ -1786,8 +1786,7 @@ const Dashboard = {
         // so the badge and the "Active Groups" count can never disagree. A
         // team the stuck rule names reads "needs help": its card stayed a
         // green "active" beside the rail's card.
-        const stuckNow = this.alerts.some(a => a.groupId === groupId && a.type === 'stuck_group' && !a.resolved);
-        const statusClass = stuckNow ? 'stuck' : this._groupStatusClass(group);
+        const statusClass = this._shownStatusClass(groupId);
 
         const roleIcons = {
             navigator: '<span class="micon micon-compass" aria-hidden="true"></span>',
@@ -2192,11 +2191,20 @@ const Dashboard = {
         return null;
     },
 
-    /** The status word a team's card and panel show. */
+    /** A team's own status, before the stuck rule has its say. */
     _groupStatusClass(group) {
         return this._hasFinished(group) ? 'completed' :
             group.status === 'paused' ? 'paused' :
             this._isGroupActive(group) ? 'active' : 'idle';
+    },
+
+    /**
+     * The status word a team's card and panel show. One place for both: the
+     * panel read "active" beside a card that read "needs help".
+     */
+    _shownStatusClass(groupId) {
+        const stuckNow = (this.alerts || []).some(a => a.groupId === groupId && a.type === 'stuck_group' && !a.resolved);
+        return stuckNow ? 'stuck' : this._groupStatusClass(this.groups[groupId]);
     },
 
     /**
@@ -2279,7 +2287,7 @@ const Dashboard = {
         if (dot && dot.style) dot.style.background = group ? (group.color || '') : '';
         const status = document.getElementById('team-panel-status');
         if (status) {
-            const word = group ? this._groupStatusClass(group) : '';
+            const word = group ? this._shownStatusClass(id) : '';
             status.textContent = word ? T('dash.state.' + word, word) : word;
             status.className = 'group-status ' + word;
         }
@@ -3480,10 +3488,40 @@ const Dashboard = {
         this.openModal('broadcast-modal');
     },
 
+    /**
+     * The teams "Message all" goes to. A teacher's page holds only their own,
+     * and all of them get it. An admin's page holds every teacher's teams, so
+     * there it is the ones the Teams list shows after its filter.
+     */
+    _broadcastTeams() {
+        const ids = Object.keys(this.groups || {});
+        return this.teacherScope?.isAdmin ? ids.filter((id) => this._groupMatchesFilter(id)) : ids;
+    },
+
+    /**
+     * Would a message to this team reach the signed-in teacher's own students?
+     * Judged by the team the message is written to (_realTeamId), as two
+     * teachers' teams of one name share a card on an admin's page.
+     */
+    _isOwnTeam(groupId) {
+        const uid = this.teacherScope?.uid;
+        const group = this.groups[groupId];
+        if (!uid || !group) return false;
+        const teamId = this._realTeamId(groupId);
+        const formed = !!group.teamData && group.teamData.createdBy === uid && group.teamData.id === teamId;
+        const code = this.classSession?.classCode;
+        return (group.sessions || []).some((s) => {
+            const there = (s.teamId || null) === teamId;
+            if (s.teacherUid) return s.teacherUid === uid && (there || formed);
+            // A phone that did not know the teacher yet: by the team, or by the lesson's join code.
+            return there && (formed || (!!code && String(s.classCode) === String(code)));
+        });
+    },
+
     /** The broadcast's Send button names how many teams it goes to. */
     _paintBroadcastButton() {
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
-        const n = Object.keys(this.groups || {}).length;
+        const n = this._broadcastTeams().length;
         const btn = document.getElementById('broadcast-send-btn');
         if (btn && !btn.disabled) {
             btn.textContent = n
@@ -3507,11 +3545,42 @@ const Dashboard = {
             return;
         }
 
+        let groupIds = this._broadcastTeams();
+        if (!groupIds.length && Object.keys(this.groups).length) {
+            this._toast(T('dash.teams.noMatchTitle', 'No teams match the current filter'), 'error');
+            return;
+        }
+        // An admin who also teaches would write to a colleague's students
+        // without knowing it. The page asks first, and the own teams alone
+        // are the first choice.
+        const own = this.teacherScope?.isAdmin ? groupIds.filter((id) => this._isOwnTeam(id)) : groupIds;
+        if (own.length < groupIds.length) {
+            const n = groupIds.length;
+            const others = n - own.length;
+            const all = n === 1 ? T('dash.broadcast.sendAllOne', 'Send to 1 team')
+                : T('dash.broadcast.sendAllN', `Send to all ${n} teams`, { n });
+            const shown = n === 1 ? T('dash.n.teamsOne', '1 team') : T('dash.n.teams', `${n} teams`, { n });
+            const choice = await mvConfirm(
+                own.length
+                    ? T('dash.broadcast.othersSome', `${shown} on this page, ${others} of them of other teachers or without a class.`, { teams: shown, others })
+                    : T('dash.broadcast.othersOnly', `${shown} on this page, none yours: of other teachers or without a class.`, { teams: shown }),
+                {
+                    title: T('dash.broadcast.othersTitle', 'Send to teams of other teachers?'),
+                    okText: own.length ? T('dash.broadcast.ownOnly', `Only my teams (${own.length})`, { n: own.length }) : all,
+                    otherText: own.length ? all : undefined,
+                    cancelText: T('dash.dialog.cancel', 'Cancel'),
+                    // With no team of one's own, Cancel is the first choice.
+                    danger: !own.length
+                });
+            if (choice === false) return;
+            // Without a team that left while the question was open.
+            groupIds = (choice && own.length ? own : groupIds).filter((id) => this.groups[id]);
+        }
+
         // The button did not disable, so a teacher who tapped twice on a
         // slow connection broadcast twice. `_busy` is released in the finally
         // below, so a throw cannot strand the control disabled.
         const done = this._beginBusy('broadcast-send-btn');
-        const groupIds = Object.keys(this.groups);
         let results = [];
         try {
             results = await Promise.all(groupIds.map(groupId =>

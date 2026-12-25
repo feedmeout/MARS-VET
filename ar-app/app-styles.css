@@ -7132,6 +7132,17 @@ h1,
         width: 100%;
         padding: 2px 0;
     }
+    /* "[ ] Other: ___": the words are the blank's label, so the box has none
+       of its own. It stands on their row, not alone on the row above, and
+       the blank keeps its full width under them. */
+    #writing-screen .writing-area label.tpl-check:has(+ label.tpl-field) {
+        display: inline-flex;
+        width: auto;
+        padding-right: 6px;
+    }
+    #writing-screen .writing-area label.tpl-check + label.tpl-field {
+        display: inline;
+    }
     /* A line that ends in a blank or a checkbox already ends with its
        block: its <br> would only add an empty line. (It stays in the
        markup: the report is serialized from the DOM, not from the layout.) */

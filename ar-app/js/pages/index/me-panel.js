@@ -103,6 +103,9 @@
                 var roleMap = { navigator: t('Navigator', 'Πλοηγός'), narrator: t('Narrator', 'Αφηγητής'), recorder: t('Recorder', 'Καταγραφέας'), critic: t('Critic', 'Κριτικός') };
                 var roleLabel = roleMap[role] || (role ? role.charAt(0).toUpperCase() + role.slice(1) : t('Not set', 'Δεν ορίστηκε'));
                 var done = []; try { done = JSON.parse(localStorage.getItem('marsvet-completed-scenarios') || '[]'); } catch (_) {}
+                // The training mission counts in no other figure; with it the
+                // panel said one scenario more than the progress page it links to.
+                done = done.filter(function (id) { return !(window.ConditionSystem && window.ConditionSystem.isPracticeScenario(id)); });
                 var week = (app && typeof app.getCurrentWeek === 'function') ? app.getCurrentWeek() : null;
                 var weekStr = (week != null && week < 900) ? (t('Week ', 'Εβδομάδα ') + week) : t('Testing sandbox', 'Δοκιμαστικό περιβάλλον');
                 var progress = done.length + ' ' + (done.length === 1

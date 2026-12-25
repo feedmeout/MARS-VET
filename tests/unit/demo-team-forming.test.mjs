@@ -64,7 +64,7 @@ function liftMethod(name) {
 
 const METHODS = ['_studentByEmail', '_placementAnywhere', '_knownTeams', '_ownClassIds', '_classNameForId', '_statusFor', '_teams', '_preflight',
     '_teamCount', '_label', '_balancedSizes', '_setBusy', '_skipLines', '_finishBulk',
-    'assign', 'moveSelected', 'formTeams', 'takeOffTeam'].map(liftMethod);
+    '_takenElsewhere', 'assign', 'moveSelected', 'formTeams', 'takeOffTeam'].map(liftMethod);
 
 /**
  * The roster in a realm: the class "Class A" (C01) with the teams given,
@@ -214,6 +214,71 @@ test('the list beside a name goes by the teams as they are now, not as this page
     await w.roster.assign('se@x.org', 'ONE');
     assert.deepEqual(w.log.rostered, []);
     assert.deepEqual(w.log.alerts, ['Alpha would have 5 students; a team holds at most 4.']);
+});
+
+// A team deleted on the other device is still in this page's menu. Choosing it took
+// the student off the team they had, seat and role, and then found no team to put
+// them in. Found 25 Dec 2026; fails without the change.
+test('a team deleted meanwhile costs a student neither their seat nor their place', async () => {
+    const teams = () => [{ id: 'T1', code: 'ONE', name: 'Alpha', classId: 'C01', roster: ['sa@x.org', 'sb@x.org'], members: [{ email: 'sa@x.org' }] },
+        { id: 'T2', code: 'TWO', name: 'Beta', classId: 'C01', roster: [] }];
+    const deleted = (all) => { const i = all.findIndex((t) => t.code === 'TWO'); if (i !== -1) all.splice(i, 1); };
+    for (const l of ['a', 'b']) {   // joined, and only placed
+        const w = world({ teams: teams(), students: [S(l)], opts: { elsewhere: deleted } });
+        await w.roster.assign('s' + l + '@x.org', 'TWO');
+        assert.deepEqual([w.log.stripped, w.log.removed, w.log.confirms], [[], [], []], 'nothing asked, nothing taken away');
+        assert.ok(w.allTeams[0].roster.includes('s' + l + '@x.org'));
+        assert.deepEqual(w.log.alerts, ['The team no longer exists. Refresh the page and try again.']);
+        assert.deepEqual(w.log.repainted, ['Class A'], 'the menu loses the team');
+    }
+});
+
+// Two classes open in two tabs: the second tab still lists as waiting a student whom
+// the first has just placed. On a team of each class, the phone opens neither
+// (_pickRosterTeam). Found 25 Dec 2026; fails without the change.
+test('the list beside a name never puts a student on teams of two classes', async () => {
+    const teams = () => [{ id: 'T1', code: 'ONE', name: 'Alpha', classId: 'C01' }, { id: 'T2', code: 'TWO', name: 'Beta', classId: 'C02' }];
+    const placed = (classId) => (all) => { all[1].classId = classId; all[1].roster = ['se@x.org']; };
+    for (const [classId, says] of [['C02', /^In a team of another of your classes: Student E/], ['C09', /^On a team of a class not in your list .*Student E/]]) {
+        const w = world({ teams: teams(), students: [S('e')], opts: { elsewhere: placed(classId) } });
+        await w.roster.assign('se@x.org', 'ONE');
+        assert.deepEqual(w.log.rostered, []);
+        assert.equal(w.log.alerts.length, 1);
+        assert.match(w.log.alerts[0], says);
+        assert.deepEqual(w.log.repainted, ['Class A'], 'the list shows where the student is');
+    }
+    // Without an answer the list stands, and a free student is placed as before.
+    for (const opts of [{ elsewhere: placed('C02'), ownedFails: true }, {}]) {
+        const w = world({ teams: teams(), students: [S('e')], opts });
+        await w.roster.assign('se@x.org', 'ONE');
+        assert.deepEqual([w.log.rostered, w.log.alerts], [[['ONE', 'se@x.org']], []]);
+    }
+});
+
+// On a slow line two choices wait for their answers together. Each had counted the
+// team before the other wrote. Found 25 Dec 2026; both cases fail without the change.
+test('two choices that wait together never overfill a team, and the last one for a student counts', async () => {
+    const teams = () => [{ id: 'T1', code: 'ONE', name: 'Alpha', classId: 'C01', roster: ['sa@x.org', 'sb@x.org', 'sc@x.org'] },
+        { id: 'T2', code: 'TWO', name: 'Beta', classId: 'C01' }];
+    let w = world({ teams: teams(), students: [S('e'), S('f')] });
+    await Promise.all([w.roster.assign('se@x.org', 'ONE'), w.roster.assign('sf@x.org', 'ONE')]);
+    assert.equal(w.allTeams[0].roster.length, 4);
+    assert.deepEqual(w.log.alerts, ['Alpha would have 5 students; a team holds at most 4.']);
+
+    w = world({ teams: teams(), students: [S('e')] });
+    await Promise.all([w.roster.assign('se@x.org', 'ONE'), w.roster.assign('se@x.org', 'TWO')]);
+    assert.deepEqual(w.log.rostered, [['TWO', 'se@x.org']]);
+    assert.deepEqual(w.log.alerts, []);
+});
+
+// The menu waits a moment before it writes. A teacher who opened the next class in
+// that moment got the first class's list under the second one's name.
+test('a choice made just before another class is opened belongs to its own class', async () => {
+    const w = world({ teams: [{ id: 'T1', code: 'ONE', name: 'Alpha', classId: 'C01' }], students: [S('a')] });
+    w.selection.value = 'Class B';
+    await w.roster.assign('sa@x.org', 'ONE', 'Class A');
+    assert.deepEqual([w.log.rostered, w.log.alerts], [[['ONE', 'sa@x.org']], []]);
+    assert.deepEqual(w.log.repainted, [], 'the open class keeps its own list');
 });
 
 test('team sizes: as few teams as fit, sizes within one, never one, never above four', () => {

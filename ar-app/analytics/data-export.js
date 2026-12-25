@@ -2398,7 +2398,9 @@ class DataExportManager {
             records.push({
                 team_id: team,
                 // != null, not ||: week 0 (the training scenario) is a real week.
-                session_number: entry.session_number != null ? entry.session_number : (sessionData.sessionNumber != null ? sessionData.sessionNumber : null),
+                // A share logged without its week (every early one, and one in
+                // week 0) takes the session's, as the two other tables do.
+                session_number: entry.session_number != null ? entry.session_number : this._weekFromSession(sessionData),
                 location_index: entry.location_index != null ? entry.location_index : null,
                 role_shared: entry.role_shared || entry.role || null,
                 sharing_timestamp: entry.sharing_timestamp || null,
@@ -3032,7 +3034,9 @@ class DataExportManager {
         const id = sd.scenarioId;
         if (!id) return null;
         const m = String(id).match(/week[_-]?(\d+)/i) || String(id).match(/-0?(\d+)$/);
-        return m ? parseInt(m[1], 10) : null;
+        // The digits that end a teacher's own story (custom-<time>) are no week.
+        const week = m ? parseInt(m[1], 10) : 0;
+        return week >= 1 && week <= 52 ? week : null;
     }
 
     /**

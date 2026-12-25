@@ -238,6 +238,7 @@
                 'td.research.exportAllJson': 'Export All (JSON)',
                 'td.research.exportAllCsv': 'Export All (CSV)',
                 'td.research.truncated': 'Only the newest 500 sessions (and the newest 500 events of each) are loaded here, and the events of older sessions load a few lessons at a time on each visit, so the three tables leave out data. For the complete tables, use the export in the hub\'s Admin tab.',
+                'td.research.paperLog': 'The paper progress log holds only the classes of your own account. For other teachers\' paper classes, attendance stays empty in the analysis files.',
                 'td.research.study.label': 'Study',
                 'td.research.study.all': 'All dates',
                 'td.research.study.hint': 'A study keeps only the records dated on its days, in every table that has dates. The list shows the studies the admin has given days in the hub\'s Research programme. With two or more, the analysis files also list any learner seen in two studies.',
@@ -470,6 +471,7 @@
                 'td.research.exportAllJson': 'Εξαγωγή όλων (JSON)',
                 'td.research.exportAllCsv': 'Εξαγωγή όλων (CSV)',
                 'td.research.truncated': 'Εδώ φορτώνονται μόνο οι 500 πιο πρόσφατες συνεδρίες (και τα 500 πιο πρόσφατα συμβάντα της καθεμιάς), και τα συμβάντα των παλαιότερων συνεδριών φορτώνονται λίγα μαθήματα τη φορά σε κάθε επίσκεψη· γι’ αυτό οι τρεις πίνακες παραλείπουν δεδομένα. Για τους πλήρεις πίνακες, χρησιμοποιήστε την εξαγωγή στην καρτέλα «Διαχείριση» του χώρου εκπαιδευτικού.',
+                'td.research.paperLog': 'Η πρόοδος των τάξεων με χαρτί περιλαμβάνει μόνο τις τάξεις αυτού του λογαριασμού. Για τις τάξεις με χαρτί άλλων εκπαιδευτικών, οι παρουσίες μένουν κενές στα αρχεία ανάλυσης.',
                 'td.research.study.label': 'Μελέτη',
                 'td.research.study.all': 'Όλες οι ημερομηνίες',
                 'td.research.study.hint': 'Μια μελέτη κρατά μόνο τις εγγραφές με ημερομηνία μέσα στις ημέρες της, σε κάθε πίνακα που έχει ημερομηνίες. Η λίστα δείχνει τις μελέτες στις οποίες ο διαχειριστής έχει ορίσει ημέρες στο Ερευνητικό πρόγραμμα του χώρου εκπαιδευτικού. Όταν είναι δύο ή περισσότερες, τα αρχεία της ανάλυσης δείχνουν επίσης κάθε μαθητή που εμφανίζεται σε δύο μελέτες.',
@@ -2339,6 +2341,11 @@
                 const sessionCount = data.sessions.length;
                 const participantCount = Math.max(1, data.participants.size);
                 const team = { teamName, teamLabel, teamId: s.teamId, sessionCount, participantCount };
+                // Only the exported file asks for a team of the lesson the window
+                // cuts: the part of it in the window says nothing about the whole.
+                if (data.sessions.some(d => d.cut)) {
+                    return { ...team, sessionCount: null, participantCount: null, grade: null, cut: true };
+                }
                 if (data.sessions.some(d => d.eventsComplete === false)) {
                     return { ...team, grade: null };
                 }
@@ -2629,8 +2636,14 @@
         }
 
         async function exportGrades() {
-            // The same practice-free set the on-screen gradebook reads.
-            const allData = scoredSessions(await gatherAllSessionData());
+            // The same practice-free set the on-screen gradebook reads, and the
+            // teams whose only lesson is the one the window cuts: a grade that
+            // the teacher gave them is in the file, without calculated figures.
+            const gathered = await gatherAllSessionData();
+            const scored = scoredSessions(gathered);
+            const scoredTeams = new Set(scored.map(d => dashboardTeamKey(d.session)));
+            const allData = scored.concat(gathered.filter(d => d.cut && !isPracticeSession(d.session) &&
+                !scoredTeams.has(dashboardTeamKey(d.session))));
             const manual = await fetchManualTeamGrades();
 
             // The CSV keeps its own 1-20 column rather than overwriting it
@@ -2654,6 +2667,7 @@
             rows.forEach(m => {
                 const hand = (m.teamId && manual.get('id:' + m.teamId)) ||
                     (names.get(m.teamName) === 1 && manual.get(m.teamName));
+                if (m.cut && !hand) return;
                 // `teacher (conflicting)` means two
                 // different grades for the SAME report. A team graded at more than one
                 // location is normal teaching, not a disagreement: it
@@ -3473,7 +3487,11 @@
             if (!submission) return;
             currentViewedSubmission = submission;
             fillSubmissionModal(submission);
-            document.getElementById('grading-modal').style.display = 'flex';
+            const modal = document.getElementById('grading-modal');
+            submissionModalOpener = MV.html.opener();
+            modal.style.display = 'flex';
+            document.addEventListener('keydown', onSubmissionModalKey);
+            modal.querySelector('button').focus();
         }
 
         // The window's words, said again when the language changes.
@@ -3503,6 +3521,28 @@
         function closeSubmissionModal() {
             document.getElementById('grading-modal').style.display = 'none';
             currentViewedSubmission = null;
+            document.removeEventListener('keydown', onSubmissionModalKey);
+            const returnTo = submissionModalOpener;
+            submissionModalOpener = null;
+            if (returnTo && typeof returnTo.focus === 'function' && document.contains(returnTo)) returnTo.focus();
+        }
+
+        // The report window by keyboard, as appConfirm does it: Escape closes
+        // it, Tab goes round inside it, and closing gives the focus back.
+        let submissionModalOpener = null;
+        function onSubmissionModalKey(e) {
+            if (e.key === 'Escape') { closeSubmissionModal(); return; }
+            if (e.key !== 'Tab') return;
+            const modal = document.getElementById('grading-modal');
+            const buttons = modal.querySelectorAll('button');
+            const first = buttons[0];
+            const last = buttons[buttons.length - 1];
+            const at = document.activeElement;
+            let next = null;
+            if (!modal.contains(at)) next = first;
+            else if (e.shiftKey && at === first) next = last;
+            else if (!e.shiftKey && at === last) next = first;
+            if (next) { e.preventDefault(); next.focus(); }
         }
 
         // ==========================================
@@ -3535,6 +3575,7 @@
                         </select>
                         <p id="research-study-hint" style="font-size:0.8rem;color:#3E4A57;margin:4px 0 0;">${tdT('td.research.study.hint')}</p>
                     </div>
+                    <p style="font-size:0.8rem;color:#3E4A57;margin:0 0 20px;">${tdT('td.research.paperLog')}</p>
 
                     <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px;">
                         <div style="border:1px solid #D0D7DE;border-radius:6px;padding:16px;">

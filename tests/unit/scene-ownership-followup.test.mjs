@@ -234,6 +234,35 @@ test('a tap for a hotspot that no longer exists is DROPPED, not carried', () => 
     assert.deepEqual(ids, [`${NEW}__h1`, `${NEW}__h2`]);
 });
 
+test('the marks on a teacher\'s picture survive the built-in story the page opens with', () => {
+    // The viewer opens on the built-in story and gets the teacher's a moment
+    // later. The first restore matched none of the saved marks and emptied the
+    // bucket, so a student back at the station found every clue open again.
+    const MINE = 'cs__teacher-1__hvac-refrigeration-01__loc_1';
+    const { AR, store } = loadHotspots({
+        [KEY]: JSON.stringify([1, 2].map((n) =>
+            [`${MINE}__h${n}`, { id: `${MINE}__h${n}`, timestamp: n, order: n, role: 'navigator' }])),
+    });
+    const builtIn = [{ ...liveHotspots('x')[0], id: 'ice_on_coil' }];
+    const open = (points, opts) =>
+        AR.loadLocation('hvac-refrigeration-01', 'loc_1', points, 'navigator', 'PAPER_ASYM', opts);
+    open(builtIn, { keepUnplaced: true });
+    assert.equal(AR.getObservationState().markedTotal, 0, 'marks of other points are not counted');
+    AR.markByIdFromPaperForm('ice_on_coil');   // a mark made meanwhile writes the bucket again
+    assert.equal(JSON.parse(store[KEY]).length, 3);
+    open(liveHotspots(MINE), { keepUnplaced: false });
+    assert.equal(AR.getObservationState().markedTotal, 2);
+    assert.equal(AR.isObservationComplete(), true, 'the student had finished the station');
+    assert.deepEqual(JSON.parse(store[KEY]).map((e) => e[0]).sort(), [`${MINE}__h1`, `${MINE}__h2`]);
+});
+
+test('the viewer keeps unmatched marks until the server gave the teacher\'s stories', () => {
+    const VIEWER = read('ar-app/js/pages/scene-viewer/controller.js');
+    assert.match(VIEWER, /var teacherStoryRead = false;/);
+    assert.match(VIEWER, /keepUnplaced: !teacherStoryRead/);
+    assert.match(VIEWER, /teacherStoryRead = !\(snap\.metadata && snap\.metadata\.fromCache\);/);
+});
+
 test('a pure RENAME heals the bucket too, not just a drop', () => {
     // Caught by the live probe, not by the suite's first version: the
     // heal was gated on `STATE.tapped.size !== parsed.length`, and the common

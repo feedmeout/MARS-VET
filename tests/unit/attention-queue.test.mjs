@@ -286,6 +286,66 @@ test('locked session: progress signals are suppressed, not-unlocked owns it', ()
         'expected only not-unlocked, got: ' + ids.join(','));
 });
 
+// The phones show the paused screen, so nothing can come from a team meanwhile.
+test('Unlock after a long pause does not name every team as stuck and every Recorder as idle', () => {
+    const now = Date.now();
+    const at = (minAgo) => new Date(now - minAgo * MIN).toISOString();
+    const active = sessionFixture(now);
+    const paused = sessionFixture(now, { state: 'locked', lockedAt: at(8) });
+    const storage = { 'marsvet-active-session': JSON.stringify(paused) };
+    const teams = [teamFixture({ maxSize: 1 })];
+    const { api } = loadQueue({ storage, teams });
+    api._caches.recentEvents = [{ teamId: 'team_1', eventType: 'hotspot_view', timestamp: at(9) }];
+    api._caches.teamDrafts = [{ id: 'd1', teamKey: 'team_1', submitted: false, updatedAtMs: now - 9 * MIN, words: 5 }];
+    const cards = () => {
+        api._test.computeSignals();
+        return api._state.signals.map((s) => s.signal).join();
+    };
+    assert.equal(cards(), 'not-unlocked');
+
+    storage['marsvet-active-session'] = JSON.stringify(active);
+    assert.equal(cards(), '', 'the silence was the pause');
+    const later = now + 6 * MIN;
+    assert.equal(api._test.evalTeamStuck(active, teams, later).length, 1, 'silent for six minutes since');
+    assert.equal(api._test.evalIdleWriter(active, teams, later).length, 1);
+    // The next lesson has no part in it.
+    const next = sessionFixture(now, { sessionId: 'session_next' });
+    assert.equal(api._test.evalTeamStuck(next, teams, now).length, 1);
+});
+
+// The end of the pause restarted the count: the card of a team silent for twenty
+// minutes went for five more, and with a pause now and then a team that never
+// began was not named at all.
+test('a short pause does not clear the card of a team that was silent before it', () => {
+    const now = Date.now();
+    const at = (minAgo) => new Date(now - minAgo * MIN).toISOString();
+    const active = sessionFixture(now, { startTime: at(25) });
+    const storage = {};
+    const teams = [teamFixture({ maxSize: 1 }), teamFixture({ id: 'team_2', code: 'MARS-5678', maxSize: 1 })];
+    const { api } = loadQueue({ storage, teams });
+    // team_2 has done nothing since the start.
+    api._caches.recentEvents = [{ teamId: 'team_1', eventType: 'hotspot_view', timestamp: at(20) }];
+    api._caches.teamDrafts = [{ id: 'd1', teamKey: 'team_1', submitted: false, updatedAtMs: now - 20 * MIN, words: 5 }];
+    const cards = (session) => {
+        storage['marsvet-active-session'] = JSON.stringify(session);
+        api._test.computeSignals();
+        return api._state.signals.map((s) => s.id + ' ' + s.agoMin).sort().join();
+    };
+    cards(sessionFixture(now, { startTime: at(25), state: 'locked', lockedAt: at(0.5) }));
+    assert.equal(cards(active), 'idle-writer:d1 19,team-stuck:team_1 19,team-stuck:team_2 24');
+});
+
+// The time is the phone's, the lesson's start is the teacher's computer's.
+test('a request for help from a phone whose clock is behind is shown', () => {
+    const now = Date.now();
+    const session = sessionFixture(now, { startTime: new Date(now - 3 * MIN).toISOString() });
+    const { api } = loadQueue({ teams: [teamFixture()] });
+    api._caches.helpRequests.push({ id: 'h', teamId: 'team_1', role: 'critic', createdAtMs: now - 6 * MIN });
+    const cards = api._test.evalHelpRequested(session, [teamFixture()], now);
+    assert.equal(cards.length, 1);
+    assert.equal(cards[0].agoMin, 3, 'and never as pressed before the lesson began');
+});
+
 test('not-unlocked respects its 3-minute threshold', () => {
     const now = Date.now();
     const { api } = loadQueue({});
@@ -521,6 +581,16 @@ test('idle-writer: fires from a stalled teamDraft, not from undo-window docs', (
 
 // ── submission-flagged scoping ──────────────────────────────────────────────
 
+test('idle-writer: a Recorder whose phone knows the team only by its code is named too', () => {
+    const now = Date.now();
+    const { api } = loadQueue();
+    // The key app.js marsvetTeamChannelKey gives such a phone's draft.
+    api._caches.teamDrafts = [{ id: 'd1', teamKey: 'code_MARS-1234', submitted: false, updatedAtMs: now - 7 * MIN, words: 5 }];
+    const cards = api._test.evalIdleWriter(sessionFixture(now), [teamFixture()], now);
+    assert.equal(cards.length, 1);
+    assert.equal(cards[0].meta.teamId, 'team_1');
+});
+
 test('submission-flagged: scoped to this session window and this class', () => {
     const now = Date.now();
     const { api } = loadQueue({});
@@ -619,6 +689,47 @@ test('dismiss persists across a reload; Clear all hides everything', () => {
     // Clear all
     third.api.dismissAll();
     assert.equal(third.api._state.signals.length, 0);
+});
+
+// One × at the tenth minute kept the rail silent about the team until the End,
+// and on a phone the alert bar leaves a stuck team to the rail.
+test('a dismissed team that works again and stops again has a new card', () => {
+    const now = Date.now();
+    const session = sessionFixture(now);
+    const storage = {
+        'marsvet-active-session': JSON.stringify(session),
+        // Put away eight minutes ago.
+        'marsvet-attn-dismissed-v1': JSON.stringify({ 'local|session_test|team-stuck:team_1': now - 8 * MIN }),
+    };
+    const { api } = loadQueue({ storage, teams: [teamFixture({ maxSize: 1 })] });
+    const stuck = () => {
+        api._test.computeSignals();
+        return api._state.signals.some((s) => s.signal === 'team-stuck');
+    };
+    const event = (minAgo) => ({ teamId: 'team_1', eventType: 'hotspot_view', timestamp: new Date(now - minAgo * MIN).toISOString() });
+
+    api._caches.recentEvents = [event(15)];
+    assert.equal(stuck(), false, 'the silence the teacher has seen stays put away');
+    api._caches.recentEvents = [event(15), event(6)];
+    assert.equal(stuck(), true, 'it worked after that, and has now been silent for six minutes');
+    api.dismiss('team-stuck:team_1');
+    assert.equal(stuck(), false, 'and this one can be put away too');
+});
+
+test('a second pause that was forgotten has its card, though the first one was dismissed', () => {
+    const now = Date.now();
+    const locked = (minAgo) => sessionFixture(now, { state: 'locked', lockedAt: new Date(now - minAgo * MIN).toISOString() });
+    const storage = {
+        'marsvet-attn-dismissed-v1': JSON.stringify({ 'local|session_test|not-unlocked:Default Class:hvac-01': now - 8 * MIN }),
+    };
+    const cards = (minAgo) => {
+        storage['marsvet-active-session'] = JSON.stringify(locked(minAgo));
+        const { api } = loadQueue({ storage, teams: [] });
+        api._test.computeSignals();
+        return api._state.signals.map((s) => s.signal).join();
+    };
+    assert.equal(cards(12), '', 'the pause it was dismissed for');
+    assert.equal(cards(4), 'not-unlocked', 'a later one');
 });
 
 // ── Actions ─────────────────────────────────────────────────────────────────

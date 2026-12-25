@@ -69,3 +69,29 @@ test('a class nobody has, or one that two names fit, stays blank', () => {
     assert.equal(ids.classroomIdForTyped(' - '), null);
     assert.equal(research._paperStationId(station('Δ4')), 'paper_W1_S2');
 });
+
+test('the T1, T2 and T3 tables give a typed class the code analysis_main gives it', async () => {
+    const { research } = page();
+    const answers = ['Β2 Τουρισμός', 'β2 τουρισμος', 'p 7', 'C04', 'Δ4'].map((classId, i) => ({ id: `q${i}`, studentId: `P_0000000${i}`, classId }));
+    research.getPretestSurveys = research.getPosttestSurveys = research.getDelayedSurveys = async () => answers;
+    for (const table of ['exportPretestSurveys', 'exportPosttestSurveys', 'exportDelayedSurveys']) {
+        const rows = JSON.parse(await research[table]({ format: 'json' }));
+        assert.deepEqual(rows.map((r) => r.class_id), ['C02', 'C02', 'C03', 'C04', null], table);
+    }
+});
+
+test('a paper week in analysis_longitudinal carries the class of its stations', async () => {
+    const { research } = page();
+    const survey = (studentId, typed, s) => ({ id: `${studentId}${s}`, studentId, speakingAmount: 3, teamDiscussed: true,
+        stationId: station(typed).replace('_S2', `_S${s}`) });
+    research.getSessions = research.getStationMetrics = async () => [];
+    research.getPretestSurveys = research.getPosttestSurveys = research.getDelayedSurveys = async () => [];
+    research.getPaperMicroSurveys = async () => [
+        survey('P_00000001', 'Β2 Τουρισμός', 1), survey('P_00000001', 'β2 τουρισμος', 2),
+        survey('P_00000002', 'Δ4', 1),
+        survey('P_00000003', 'P7', 1), survey('P_00000003', 'Γ1/2', 2)
+    ];
+    const rows = JSON.parse(await research.exportAnalysisLongitudinal({ format: 'json' }));
+    assert.deepEqual(rows.map((r) => [r.student_id, r.week_number, r.class_id]),
+        [['P_00000001', 1, 'C02'], ['P_00000002', 1, null], ['P_00000003', 1, null]]);
+});

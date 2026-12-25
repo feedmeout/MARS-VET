@@ -174,7 +174,7 @@ test('a joined member gets a badge AND a move-capable select', () => {
     const body = code(HUB);
     assert.match(body, /hub\.roster\.joinedBadge/);
     assert.ok(!/hub\.roster\.joined'/.test(body), 'the dead pill key must not linger');
-    const at = body.indexOf('async assign(email, newCode) {');
+    const at = body.indexOf('async assign(email, newCode, className = this._className()) {');
     assert.notEqual(at, -1);
     const fn = body.slice(at, at + 3500);
     assert.match(fn, /st\.kind === 'member'/);

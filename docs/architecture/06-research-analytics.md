@@ -617,11 +617,19 @@ are still loading on the device (`leaderboard.loading.runs`), and
 `publishClassSnapshots` skips a class with any such run (its students keep the
 last snapshot) until they are in.
 
-A full window (500 sessions) begins part way through a lesson. `_markCut` gives
-the entries of that lesson `cut: true`, and the dashboard's scored panels, its
+A full window (500 sessions) begins part way through a lesson, or through those
+of several classes that worked at the same time. `_olderSessions` reads the
+sessions of the half day before the window (once per page, at most 200
+documents), and `_markCut` gives `cut: true` to the entries of every lesson that
+has one there: the same class and story, less than 12 hours before. A lesson
+that begins at the window's end is whole and keeps no mark. When that read
+fails, the lesson of the window's oldest session is marked. The entries of a
+marked lesson stay in the window, and the dashboard's scored panels, its
 team table and the gradebook leave them out (`scoredSessions`), so a station
-whose report is outside the window does not count as not done. The research
-tables keep them.
+whose report is outside the window does not count as not done. A team with no
+other lesson in the window is in the gradebook only when its teacher graded it
+by hand: that grade, with the calculated figures empty and the level "Incomplete
+data". The research tables keep them.
 
 The LA dashboard's three research tables (`learning_analytics`,
 `rashomon_sharing`, `session_log`) are built from that same window — the newest
@@ -813,6 +821,8 @@ sharing_order, sharing_method, story_completeness, scenario_kind
 
 Stored sessions whose `condition` is anything other than `AR_ASYMMETRIC` are
 skipped; live records are dropped when the current condition is not asymmetric.
+A share logged without its week (every early one, and one in week 0) takes its
+session's, by `_weekFromSession()`.
 
 `session_log` — one row per student × session:
 
@@ -830,7 +840,8 @@ protocol fidelity nobody observed. `scaffolding_level` derives from
 `_weekFromSession()`. Both exporters use week 0 for the training mission
 even when the class is further along. For other sessions the order is
 `weekNumber` → `sessionNumber` → regex on `scenarioId`:
-`/week[_-]?(\d+)/i`, else `/-0?(\d+)$/`. `research-analytics-export.extractWeekNumber()`
+`/week[_-]?(\d+)/i`, else `/-0?(\d+)$/`, and only a number from 1 to 52: the time
+that ends the id of a teacher's own story is no week. `research-analytics-export.extractWeekNumber()`
 does the same but with `/-0?(\d)$/` — one digit, not one-or-more.
 
 **`scenario_kind`** (`MARSVET_scenarioKind(scenarioId)`), appended to the three
@@ -959,7 +970,7 @@ it each module logs an error and leaves the reports where they were logged.
 | `posttest_surveys` (T2) | | items + totals + `icl_1..2, ecl_1..3, gcl_1..2, icl_mean, ecl_mean, gcl_mean, manip_*` |
 | `delayed_posttest_surveys` (T3) | | items + totals + `manip_*` |
 | `paper_micro_surveys` | one row per response | `micro_survey_id, station_id, student_id, timestamp, self_shared_info, speaking_amount, team_discussed` |
-| `paper_progress` | student × week | `class_id, week, student_id, attended, station1_done, station2_done` |
+| `paper_progress` | student × week | `class_id, week, student_id, attended, station1_done, station2_done, writing_grade` |
 | `analysis_main` | **one row per student** | see below |
 | `analysis_longitudinal` | one row per student × session, plus paper-only rows | see below |
 | `manipulation_check` | **one row per team × week** (AR sessions) | see below |
@@ -967,6 +978,9 @@ it each module logs an error and leaves the reports where they were logged.
 
 The three questionnaire tables and `paper_micro_surveys` keep the original
 UTC submission instant, including milliseconds, in `timestamp`.
+The questionnaire tables' `class_id` finds the class of a typed name as
+`analysis_main` does (`_typedClassId`), and is empty when no class, or more than
+one, fits it.
 
 **`stations`** (`buildStationRecord`) carries the identifiers, the arm
 (`condition, medium, mechanism`), `week_number, scaffolding_level, station_number`,
@@ -1062,7 +1076,8 @@ cannot be resolved, and to all sessions only when `teacherUid` is also missing),
 `'sessions' | 'paper_log' | 'none'`. When `medium === 'PAPER'` **or** the student
 has no session documents at all, attendance is re-read from
 `_paperAttendanceByStudent()` over `paperProgress`; with no register at all both
-numbers are `null`, never 0.
+numbers are `null`, never 0. The rules `list` that log by owner alone, so an admin's
+file has them only for the admin's own paper classes, and the panel says so.
 
 `condition` comes from the student's sessions, else the questionnaires, and the
 pupil's device stamps both. The two columns at the end of each row set it beside the
@@ -1107,7 +1122,9 @@ micro-surveys that no session row already covered — without that pass the pape
 arm had no row in the repeated-measures table at all. Paper micro-surveys join on
 (student, week) parsed from the kiosk station id
 `paper_<class>_W<week>_S<station>` via `_parsePaperStationId()`; two `null` keys
-never compare equal. A paper-only week retains the kiosk code. Its condition can
+never compare equal. A paper-only week retains the kiosk code. Its `class_id` is
+the C## of the class in the station ids, empty when no class fits the typed name or
+the week's surveys name two. Its condition can
 come from a direct questionnaire match or a unique `paperStudentId` link to a
 paper arm in T1, T2 or T3 under the same teacher. Without a match it stays
 `UNKNOWN`. `speaking_amount` and `team_discussed` are emitted only when
@@ -1337,6 +1354,7 @@ every page that loads an export module must load it first. It publishes
 | `SURVEY-REFUSAL-DEVICE` (discontinuity) | On the phone of a student who declined or withdrew in the app the paper survey starts nothing, and answers kept there offline are not sent after a withdrawal; before, it recorded both. The questionnaire kiosk of a signed-in teacher stays open when a guest or another student left a refusal on the computer; before, it was closed to the whole class. Each device changes when it loads the new bundle; stored rows are not corrected. |
 | `STATION-TIME-NEW-TEAM` (discontinuity) | When the teacher moves a student to another team in a lesson, the station's clock starts anew. Before, the first station with the new team also held the minutes with the old one, or the new team's session got a `location_duration` row for the station at which the student had left the old team. Applies when a device loads the new bundle; stored events are not corrected. |
 | `OWN-STORY-REPORTS` (discontinuity) | On the dashboard and in the gradebook CSV a story counts the reports that it asks for. A story from the hub's wizard has one, at its last station; before, two were expected, so a team that had sent everything stood at 50% and lost 4 of the 20 points of the calculated grade. The ready stories read as before. A story that the teacher has deleted, and the dashboard opened outside the hub, still count two. Applies when the hub reloads and the teacher exports again. |
+| `RESEARCH-COLUMNS-FILLED` (discontinuity) | Three columns of the research tables hold what was empty or missing: `rashomon_sharing.session_number` takes the session's week when the share was logged without one, `analysis_longitudinal.class_id` on a paper-only row is the C## of the class in the station id, and the researcher's `paper_progress` ends with `writing_grade`. A week read from a scenario id counts only from 1 to 52. Applies to new exports, earlier weeks included; stored rows stay as recorded. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker

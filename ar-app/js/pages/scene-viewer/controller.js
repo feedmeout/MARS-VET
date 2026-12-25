@@ -225,6 +225,7 @@
                 back: 'Back',
                 talk: 'Talk',
                 more: 'More',
+                docTitle: 'Scene Viewer — MARS-VET',
                 motion: 'Reduce motion',
                 characters: 'Characters',
                 info: 'Station Info',
@@ -251,6 +252,7 @@
                 scene: 'Scene',
                 scenarioNotFound: 'Scenario not found',
                 photoNotAdded: 'Photo not added',
+                photoNotLoaded: 'The photo did not load. Check your connection.',
                 // The header's count: "Findings 1/3".
                 findCount: 'Findings',
                 noCharacters: 'No characters available for the current scenario.',
@@ -312,6 +314,7 @@
                 back: 'Πίσω',
                 talk: 'Συνομιλία',
                 more: 'Περισσότερα',
+                docTitle: 'Προβολή AR — MARS-VET',
                 motion: 'Περιορισμός κίνησης',
                 characters: 'Χαρακτήρες',
                 info: 'Πληροφορίες σταθμού',
@@ -334,6 +337,7 @@
                 scene: 'Σκηνή',
                 scenarioNotFound: 'Το σενάριο δεν βρέθηκε',
                 photoNotAdded: 'Η φωτογραφία δεν έχει προστεθεί ακόμη',
+                photoNotLoaded: 'Η φωτογραφία δεν φόρτωσε. Έλεγξε τη σύνδεσή σου.',
                 findCount: 'Ευρήματα',
                 noCharacters: 'Δεν υπάρχουν διαθέσιμοι χαρακτήρες για αυτό το σενάριο.',
                 tapToTalk: 'Διάβασε τι λέει ο χαρακτήρας',
@@ -454,6 +458,8 @@
             // and t() falls back to EN for anything that is not 'el', so the
             // raw value could declare a language the page is not rendering.
             document.documentElement.lang = (currentLang === 'el') ? 'el' : 'en';
+            // The browser tab's title too, as on every other page.
+            document.title = t('docTitle');
             // The «ΕΛ | EN» switch (js/lang-switch.js): both options shown,
             // the one in use marked. It showed the current language alone, and
             // as "EL" in Latin letters, beside an "ΕΛ" on every other page.
@@ -653,6 +659,10 @@
 
         // ── Load a location ──
         var lastSceneKey = null;   // distinguishes a fresh scene entry from a language re-render
+        // Until the server has answered with the teacher's stories, a station
+        // may still get the points of the teacher's own picture: saved marks
+        // that match none of the built-in ones are kept for them (ar-hotspots.js).
+        var teacherStoryRead = false;
         function loadLocation(index) {
             if (locations.length === 0) return;
             // Was `index % locations.length`, which looks like
@@ -841,7 +851,8 @@
                     hotspots,
                     currentRole,
                     currentCondition,
-                    { resetForGuest: freshEntry, visibilityCondition: visibilityCondition, seatRoles: seatRoles }
+                    { resetForGuest: freshEntry, visibilityCondition: visibilityCondition,
+                        keepUnplaced: !teacherStoryRead, seatRoles: seatRoles }
                 );
                 console.log('[SceneViewer] Hotspot system loaded:', hotspots.length, 'hotspots');
             }
@@ -1131,10 +1142,42 @@
             ph.appendChild(nameEl);
             var hint = document.createElement('div');
             hint.style.cssText = 'font-size:0.8rem;opacity:0.6;';
-            hint.textContent = t('photoNotAdded');
+            // A photo with an address is there: it only did not arrive. The
+            // address is the one on the page, as the AR overlay puts its own
+            // drawing of the station there.
+            var src = (loc && loc.sceneImage && (imgEl.getAttribute('src') || loc.sceneImage)) || '';
+            hint.textContent = t(src ? 'photoNotLoaded' : 'photoNotAdded');
             ph.appendChild(hint);
             wrapperEl.appendChild(ph);
+            if (src && photoRetry.src !== src) {
+                clearTimeout(photoRetry.timer);
+                photoRetry = { src: src, tries: 0, timer: setTimeout(retryPhoto, 5000) };
+            }
         };
+
+        // A photo that did not load on a bad line is asked for again: once after
+        // a few seconds and each time the connection returns, four times at most.
+        // Only the picture is asked for, so the clues already found stay as they are.
+        var photoRetry = { src: '', tries: 0, timer: 0 };
+        function retryPhoto() {
+            var loc = locations[currentLocation];
+            if (!loc || !loc.sceneImage || imgEl.getAttribute('src') !== photoRetry.src) return;
+            if (photoRetry.tries >= 4 || !wrapperEl.querySelector('.placeholder')) return;
+            photoRetry.tries += 1;
+            imgEl.src = photoRetry.src;
+        }
+        function photoArrived() {
+            var loc = locations[currentLocation];
+            // A late picture of the station just left is not for one without a photo.
+            if (!loc || !loc.sceneImage) return;
+            clearTimeout(photoRetry.timer);
+            photoRetry = { src: '', tries: 0, timer: 0 };
+            var ph = wrapperEl.querySelector('.placeholder');
+            if (ph) ph.remove();
+            imgEl.style.display = 'block';
+        }
+        if (imgEl && typeof imgEl.addEventListener === 'function') imgEl.addEventListener('load', photoArrived);
+        window.addEventListener('online', retryPhoto);
 
         // ── The findings count ──
         // "Findings 1/3" over the station's name: the clues the student has
@@ -3905,6 +3948,8 @@
                 var ds = window.decisionSystem;
                 if (ds) { ds.loadingStory = true; updateDecideButtonState(); }
                 return read.then(function (snap) {
+                        // Without a connection the device answers, maybe with nothing.
+                        teacherStoryRead = !(snap.metadata && snap.metadata.fromCache);
                         snap.forEach(function (docSnap) {
                             var custom = docSnap.data();
                             if (!custom || !custom.id || !Array.isArray(custom.locations)) return;

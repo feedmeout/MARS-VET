@@ -27,6 +27,7 @@
         currentLocationKey: null,   // e.g. "hvac-refrigeration-01::walk_in_cooler"
         hotspots: [],                // definitions from scenarios-data.js
         tapped: new Map(),           // hotspotId -> {timestamp, role, order, position}
+        unplaced: [],                // saved taps kept for the teacher's story (opts.keepUnplaced)
         tapOrder: 0,
         condition: null,             // "AR_ASYM" | "PAPER_ASYM" | "AR_SYM" | "PAPER_SYM"
         // What decides the VISIBLE set when it differs from the condition:
@@ -60,6 +61,7 @@
         STATE.currentLocationKey = key;
         STATE.hotspots = Array.isArray(hotspots) ? hotspots.slice() : [];
         STATE.tapped = new Map();
+        STATE.unplaced = [];
         STATE.saveFailed = false;
         STATE.tapOrder = 0;
         STATE.role = role || 'navigator';
@@ -83,7 +85,7 @@
         // that navigating back/forward between scenes preserves the
         // student's progress instead of forcing them to re-tap
         // every ring.
-        restoreTappedFromStorage();
+        restoreTappedFromStorage(!!(opts && opts.keepUnplaced));
 
         // In paper conditions we still build the observation set, but we do
         // NOT bind click handlers or render 3D hotspots — the observation
@@ -162,12 +164,12 @@
                     order: kv[1].order,
                     role: kv[1].role,
                 }];
-            });
+            }).concat(STATE.unplaced);
             obsStore().setItem(tappedStorageKey(), JSON.stringify(payload));
             STATE.saveFailed = false;
         } catch (_) { STATE.saveFailed = true; }
     }
-    function restoreTappedFromStorage() {
+    function restoreTappedFromStorage(keepUnplaced) {
         try {
             var raw = obsStore().getItem(tappedStorageKey());
             if (!raw) return;
@@ -196,6 +198,12 @@
             // same reason: hotspot_tap.order is documented as "monotonically
             // increasing per location", and seeding it from a deleted
             // hotspot's order starts the next student's sequence mid-count.
+            //
+            // Until the teacher's stories are read (keepUnplaced), the page
+            // shows the built-in story, whose points are not those of a
+            // teacher's own picture. An entry that matches nothing then is
+            // not counted either, but stays in the bucket (STATE.unplaced)
+            // for the teacher's story, which comes a moment later.
             var liveIds = Object.create(null);
             var liveBySuffix = Object.create(null);
             (STATE.hotspots || []).forEach(function (h) {
@@ -213,6 +221,7 @@
                 if (!liveIds[id]) {
                     var sm = /__h(\d+)$/.exec(id);
                     var remapped = sm ? liveBySuffix[sm[1]] : null;
+                    if (!remapped && keepUnplaced) { STATE.unplaced.push(entry); return; }
                     reconciled = true;
                     if (!remapped) return;      // no such point any more — drop it
                     id = remapped;
@@ -604,6 +613,7 @@
         STATE.currentLocationKey = null;
         STATE.hotspots = [];
         STATE.tapped = new Map();
+        STATE.unplaced = [];
         STATE.saveFailed = false;
         STATE.tapOrder = 0;
         STATE.locationStartedAt = null;

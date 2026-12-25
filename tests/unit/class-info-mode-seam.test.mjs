@@ -260,10 +260,11 @@ test('case 10: the scene-viewer filters by the visibility value and still tags b
     // seat's roles, so a paired seat sees both roles' hotspots; the
     // visibility value is unchanged. Updated again when the page's copy of
     // the rule, the fallback for a missing module, went: the one predicate
-    // decides, tests/unit/visibility-predicate.test.mjs.)
+    // decides, tests/unit/visibility-predicate.test.mjs. And again when the
+    // options gained keepUnplaced, the marks kept for the teacher's story.)
     assert.match(SV, /window\.ARHotspots\.visibleSubset\(hotspots, seatRoles, visibilityCondition\)/);
     assert.doesNotMatch(code(SV), /var isAsymCond = /, 'no copy of the rule on the page');
-    assert.match(SV, /currentCondition,\s*\{ resetForGuest: freshEntry, visibilityCondition: visibilityCondition, seatRoles: seatRoles \}/,
+    assert.match(SV, /currentCondition,\s*\{ resetForGuest: freshEntry, visibilityCondition: visibilityCondition,\s*keepUnplaced: !teacherStoryRead, seatRoles: seatRoles \}/,
         'the arm stays the condition argument; the visibility goes in opts');
     // V3: the overlay uses its condition for visibility only.
     assert.match(SV, /condition: visibilityCondition,\s*\n\s*hotspots: locHotspots,/);

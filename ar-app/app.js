@@ -7189,34 +7189,54 @@ class MARSVETApp {
             if (typeof firebase === 'undefined' || !firebase.firestore) return;
             if (!firebase.apps || !firebase.apps.length) return;
             const db = firebase.firestore();
-            db.collection('teamDrafts').doc(this._teamDraftIdFor(scenarioId, locationIndex))
-                .set({
-                    submitted: false,
-                    // Zeroed, not left behind: primeTeamSubmissionTruth skips
-                    // on `submitted !== true`, but a later writer that merges
-                    // rather than replaces would otherwise resurrect the old
-                    // word count alongside a fresh submission.
-                    wordCount: 0,
-                    retractedAt: Date.now(),
-                    updatedAt: Date.now(),
-                    // The retracting teammate writes as themselves (see
-                    // _draftWriterUid); without it the merged doc keeps the
-                    // Recorder's uid and the rules refuse the write.
-                    ...(this._draftWriterUid() ? { writerUid: this._draftWriterUid() } : {})
-                }, { merge: true })
-                .catch((err) => {
-                    // Never silent: a failed retraction leaves the team's
-                    // standing crediting work they took back.
-                    console.warn('[Writing] Submission retraction failed:', err);
-                    try {
-                        if (window.LA && LA.logEvent) {
-                            LA.logEvent('team_submission_retract_failed', {
-                                scenarioId, locationIndex,
-                                error: (err && err.message) || String(err)
-                            });
-                        }
-                    } catch (e) { /* logging is best-effort */ }
-                });
+            const draft = db.collection('teamDrafts').doc(this._teamDraftIdFor(scenarioId, locationIndex));
+            const takenBack = {
+                submitted: false,
+                // Zeroed, not left behind: primeTeamSubmissionTruth skips
+                // on `submitted !== true`, but a later writer that merges
+                // rather than replaces would otherwise resurrect the old
+                // word count alongside a fresh submission.
+                wordCount: 0,
+                retractedAt: Date.now(),
+                updatedAt: Date.now(),
+                // The retracting teammate writes as themselves (see
+                // _draftWriterUid); without it the merged doc keeps the
+                // Recorder's uid and the rules refuse the write.
+                ...(this._draftWriterUid() ? { writerUid: this._draftWriterUid() } : {})
+            };
+            // A phone that slept through the Undo hears of it when it wakes,
+            // and the lesson's end may have handed the report in by then. That
+            // hand-in has no pending record for the rules to go by
+            // (firestore.rules, teamDrafts), so only the report that was taken
+            // back is unmarked: its `version` and its `submittedAt` were
+            // stamped in one go, on one phone. A phone whose own draft of it
+            // is still on its way takes it back right behind that one. The
+            // demo's simulated Recorder sends with `version` 1, no time.
+            const version = Number(data.version) || 0;
+            const own = sentDraft();
+            const taken = (version > 1 && !(own && !own.over) && typeof db.runTransaction === 'function')
+                ? db.runTransaction(async (tx) => {
+                    const snap = await tx.get(draft);
+                    if (!snap.exists) return;
+                    const held = snap.data() || {};
+                    const after = Number(held.submittedAt) - version;
+                    if (held.submitted === true && (after < 0 || after >= 10000)) return;
+                    tx.set(draft, takenBack, { merge: true });
+                })
+                : draft.set(takenBack, { merge: true });
+            taken.catch((err) => {
+                // Never silent: a failed retraction leaves the team's
+                // standing crediting work they took back.
+                console.warn('[Writing] Submission retraction failed:', err);
+                try {
+                    if (window.LA && LA.logEvent) {
+                        LA.logEvent('team_submission_retract_failed', {
+                            scenarioId, locationIndex,
+                            error: (err && err.message) || String(err)
+                        });
+                    }
+                } catch (e) { /* logging is best-effort */ }
+            });
         } catch (e) {
             console.warn('[Writing] Submission retraction could not run:', e);
         }
@@ -15106,9 +15126,13 @@ class MARSVETApp {
             const cases = window.CASES;
             if (!cases || typeof cases.gradeAnswerBlank !== 'function') return [];
             const values = Array.isArray(stats.fieldValues) ? stats.fieldValues : [];
-            const labels = Array.isArray(stats.fieldLabels) ? stats.fieldLabels : [];
             const key = window.AnswerKey;
             const station = this.currentScenario?.locations?.[this.currentLocationIndex];
+            // Shown only, so a label the blank cuts short ends cleanly here;
+            // stats.fieldLabels, which the report check reads, stay as they are.
+            const read = Array.isArray(stats.fieldLabels) ? stats.fieldLabels : [];
+            const labels = key && typeof key.shownLabels === 'function'
+                ? key.shownLabels(read, station?.writingTask?.scaffolding?.high?.template) : read;
             const expected = (spec) => (key && typeof key.firstAnswer === 'function' ? key.firstAnswer(spec, station) : '');
             const out = [];
             stats.answers.forEach((spec, i) => {
@@ -18168,7 +18192,8 @@ class MARSVETApp {
             // Did it land? A refused report asks (_retractTeamSubmission).
             let landed;
             this._finalDrafts = this._finalDrafts || new Map();
-            this._finalDrafts.set(this._teamDraftId(), new Promise((done) => { landed = done; }));
+            const sent = new Promise((done) => { landed = (ok) => { sent.over = true; done(ok); }; });
+            this._finalDrafts.set(this._teamDraftId(), sent);
             // The blanks stay with the sent report, for the teammates' forms
             // and for a later lesson on another device
             // (_recoverDraftFromTeam). Within the rules' cap: the report

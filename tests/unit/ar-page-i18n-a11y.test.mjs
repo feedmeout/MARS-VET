@@ -66,6 +66,15 @@ test('the AR page declares the language it is actually rendering', () => {
     assert.match(body, /document\.documentElement\.lang = \(currentLang === 'el'\) \? 'el' : 'en';/);
 });
 
+test('the browser tab\'s title follows the language too', () => {
+    // It stayed "Scene Viewer — MARS-VET" over a Greek page.
+    const src = code(VIEWER);
+    assert.match(fnBody(src, 'applyChromeLang'), /document\.title = t\('docTitle'\);/);
+    const titles = [...src.matchAll(/\bdocTitle: '([^']+)'/g)].map((m) => m[1]);
+    assert.deepEqual(titles, ['Scene Viewer — MARS-VET', 'Προβολή AR — MARS-VET']);
+    assert.ok(VIEWER.includes(`<title>${titles[0]}</title>`), 'the page ships the English one');
+});
+
 test('it is normalised, not assigned raw', () => {
     // ?lang= is unvalidated on scene-viewer.html (no allowlist at parse time)
     // and t() falls back to EN for anything that is not 'el'. Assigning the raw

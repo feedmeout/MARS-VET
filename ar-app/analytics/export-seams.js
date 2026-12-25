@@ -3930,9 +3930,10 @@
         metric: 'Completion %, Writing Score, Engagement Score and Final Grade (1-20) in student-grades-<date>.csv, and the ' +
             'same figures on the dashboard',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
-        summary: 'The dashboard reads the newest 500 sessions, which can begin part way through a lesson. That lesson is left ' +
-            'out of the calculated figures now; before, a station whose report was in an earlier session of the lesson ' +
-            'counted as not done, so the teams of one class had a lower completion and grade.',
+        summary: 'The dashboard reads the newest 500 sessions, which can begin part way through a lesson, or through those ' +
+            'of classes that worked at the same time. Such a lesson is left out of the calculated figures now; before, a station whose report was in an earlier session of the lesson ' +
+            'counted as not done, so the teams of one class had a lower completion and grade. A team with no other lesson ' +
+            'in the window is in the file only with the grade its teacher gave by hand, its calculated figures empty.',
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,
         boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',
@@ -3964,6 +3965,30 @@
         },
         notFolded: 'A story that the teacher has deleted, and the dashboard opened outside the hub, still count two reports ' +
             'a story. Saved events, teacher marks and research outcome tables stay as recorded.'
+    }, {
+        id: 'RESEARCH-COLUMNS-FILLED',
+        metric: 'rashomon_sharing.session_number, analysis_longitudinal.class_id on paper-only rows, and ' +
+            'paper_progress.writing_grade',
+        affectedConditions: ['AR_ASYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Three columns of the research tables hold what was empty or missing. A share logged without its week takes ' +
+            'the week of its session; before, session_number was empty. The row of a week that only the paper stations\' ' +
+            'short questionnaire recorded carries the C## of the class in the station id; before, class_id was empty on ' +
+            'every such row. The researcher\'s paper_progress ends with the writing grade as the teacher typed it, as the ' +
+            'hub\'s export already did; before, it had no such column. A week read from a scenario id counts only from 1 to ' +
+            '52, in learning_analytics and session_log too: the time that ends the id of a teacher\'s own story is no week.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including data from earlier weeks.',
+        detection: 'In an earlier export: a rashomon_sharing row with an empty session_number, an analysis_longitudinal row ' +
+            'of a P_ code with an empty class_id, or a paper_progress file that ends with station2_done. A session_number ' +
+            'above 52 is the time in a story\'s id.',
+        columns: {
+            raw: null,
+            corrected: 'rashomon_sharing.session_number, analysis_longitudinal.class_id, paper_progress.writing_grade',
+            flag: null
+        },
+        notFolded: 'Stored rows stay as recorded; export again for the filled columns. session_number stays empty when the ' +
+            'session names no week either, and class_id when no class fits the typed name or the week\'s surveys name two.'
     }],
     };
     }
