@@ -222,9 +222,10 @@ from S001. So:
   every browser. A page that stays open writes its lesson back for up to an hour,
   until its sign-in runs out.
 - **The free plan deletes 20,000 documents and reads 50,000 a day**, from 10:00
-  to 10:00 Athens time. Add up the counts of the dry run: a larger wipe stops
-  halfway with a message, and the accounts stay. Run it again the next day. Once
-  the reads are used up, the app has no data for anybody until 10:00.
+  to 10:00 Athens time. Add up the counts of the dry run (the rows inside the
+  research archive are not in them): a larger wipe stops halfway with a message,
+  and the accounts stay. Run it again the next day. Once the reads are used up,
+  the app has no data for anybody until 10:00.
 - **The run ends** with what Firestore holds. It is red, and names the
   collections, when an open page wrote back while it ran: close it and run it
   again. A dry run an hour later shows whether anything came back after it.
