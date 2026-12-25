@@ -5777,7 +5777,8 @@ h1,
     flex: 0 1 calc(25% - 8px);
     display: grid;
     place-items: center;
-    padding: 12px 8px 10px;
+    /* «Καταγραφέας» has to fit on one line of a quarter of the card. */
+    padding: 12px 3px 10px;
     background: var(--bg-card-raised, #FFFFFF);
     border: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
     border-radius: 6px;

@@ -5,6 +5,10 @@
  * wide, the fourth card of a full team ran off the end card, which hides
  * what sticks out, so the Critic was cut off; in English it happened at
  * 320 px. A team of two or three had its cards to the left.
+ *
+ * On a computer the four cards share one row, and the Greek Recorder's name
+ * broke in the middle of the word ("Καταγραφέ / ας"): every name is on one
+ * line. (Fails with the cards' 8 px of side padding, passes with 3 px.)
  */
 import { test, expect } from '../fixtures.mjs';
 
@@ -34,10 +38,16 @@ for (const [lang, last] of [['el', 'Κριτικός'], ['en', 'Critic']]) {
                         rows.set(y, { left: Math.min(row.left, r.left), right: Math.max(row.right, r.right) });
                     }
                     return { rows: [...rows.values()].map((r) => ({ left: r.left - edge.left, right: edge.right - r.right })),
-                        names: [...host.querySelectorAll('.role-name')].map((n) => n.textContent) };
+                        names: [...host.querySelectorAll('.role-name')].map((n) => n.textContent),
+                        broken: [...host.querySelectorAll('.role-name')].filter((n) => {
+                            const text = document.createRange();
+                            text.selectNodeContents(n);
+                            return new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+                        }).map((n) => n.textContent) };
                 }, ROLES.slice(0, size));
                 const at = `${size} role card(s) at ${width} px`;
                 expect(card.names, at).toHaveLength(size);
+                expect(card.broken, `${at}: each name on one line`).toEqual([]);
                 if (size === 4) expect(card.names[3]).toBe(last);
                 for (const row of card.rows) {
                     expect(Math.min(row.left, row.right), `${at}: inside the card`).toBeGreaterThanOrEqual(20);
