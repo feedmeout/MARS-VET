@@ -623,9 +623,16 @@
 
                             const localEmpty = localClasses.length === 0;
 
+                            // The hub is already on screen while the list is read, and
+                            // a class saved in that time is kept here as the
+                            // server confirmed it (saveClasses): an answer asked
+                            // for before the save is older than that list.
+                            const listBefore = localStorage.getItem('marsvet-classes');
                             const ownDoc = await db.collection('teacherClasses').doc(user.uid).get();
+                            const listNow = localStorage.getItem('marsvet-classes');
+                            const savedMeanwhile = !!listNow && listNow !== listBefore;
                             if (ownDoc.exists) {
-                                const remote = ownDoc.data().classes;
+                                const remote = savedMeanwhile ? null : ownDoc.data().classes;
                                 // Adopted whether or not the local browser already holds a
                                 // list. "Local non-empty state wins" made a teacher's
                                 // second signed-in browser keep the copy it cached at its
