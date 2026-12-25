@@ -11,9 +11,10 @@
  * Case 2, the team's report on the Grading tab: a long answer made the report
  * and the answer key as wide as the word, and the page scrolled sideways.
  * Case 3, the teacher's own comment under a graded report did the same, and case
- * 4, a class name of one long word on the Live tab.
+ * 4, a class name of one long word on the Live tab. Case 5, the report the
+ * analytics page opens scrolled sideways too.
  *
- * Fails against the unmodified tree: 4 of 4.
+ * Fails against the unmodified tree: 5 of 5.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -70,4 +71,11 @@ test('a long address in a comment breaks inside its graded report', () => {
 
 test('a long class name breaks beside "Session active for"', () => {
     assert.match(repoSource('ar-app/hub.html'), /\n {8}\.mc-session-name \{ overflow-wrap: anywhere; \}/);
+});
+
+test('a long word breaks inside the report the analytics page opens', () => {
+    const page = repoSource('ar-app/analytics/teacher-dashboard.html');
+    for (const id of ['grade-team-grade-note', 'grade-content']) {
+        assert.match(new RegExp(`id="${id}"[^>]*style="([^"]*)"`).exec(page)[1], /overflow-wrap:\s*anywhere/, id);
+    }
 });
