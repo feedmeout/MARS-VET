@@ -13189,8 +13189,12 @@
 
             // A week changed a moment ago is on its way to the server: the
             // lesson must not reach the phones before it, or they open it on
-            // last week's roles.
-            while (saveClasses.running) await saveClasses.running;
+            // last week's roles. On a line where it hangs the lesson starts all
+            // the same, in the week the server still has.
+            if (saveClasses.running) {
+                const settled = (async () => { while (saveClasses.running) await saveClasses.running; })();
+                await hubWithTimeout(settled, HUB_SAVE_TIMEOUT_MS).catch(() => {});
+            }
 
             // A session on a class with ZERO teams starts fine and admits
             // nobody: students are roster-placed into teams, so with no team to

@@ -9,7 +9,7 @@
  * teacher had moved the class on. Each record had its own free seats, and the
  * team two Recorders. (The phone's half: new-week-asks-for-a-role.test.mjs.)
  *
- * Fails against the unmodified tree: 4 of 5.
+ * Fails against the unmodified tree: 5 of 6.
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -53,6 +53,15 @@ test('a week that is still being saved is saved first', async () => {
     saved(true);
     await run.p;
     assert.equal(run.published[0].week, 2);
+});
+
+test('a save that hangs on a bad line does not hold the lesson back', async () => {
+    const saveClasses = () => {};
+    saveClasses.running = new Promise(() => {});
+    const run = startLesson({ saveClasses, classRecord: record(1) });
+    const late = await Promise.race([run.p.then(() => 'started'), new Promise((r) => setTimeout(() => r('still waiting'), 2000))]);
+    assert.equal(late, 'started');
+    assert.equal(run.published[0].week, 1, 'the week every phone has');
 });
 
 test('the live page\'s Start sends it as well', async () => {
