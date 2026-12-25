@@ -778,6 +778,24 @@ test('a question without options, or options without a question, is named before
 });
 
 /**
+ * A Greek teacher writes "2,5 bar". The options and the hints are separated
+ * with commas, so the students chose between "2" and "5 bar".
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('the comma of a decimal number does not cut an option or a hint in two', async () => {
+    const { hub, field, decisions, docs } = wizard();
+    hub.addDecisionPoint();
+    decisions.lastElementChild.querySelector('.decision-question').value = 'What should the gauge read?';
+    decisions.lastElementChild.querySelector('.decision-options').value = '2,5 bar, 3 bar,About 4,25 bar';
+    decisions.lastElementChild.querySelector('.decision-location').value = '1';
+    field('scaffold-high-hints').value = '2,5 bar, gauge';
+    await hub.publishStory();
+    const [story] = docs.values();
+    assert.deepEqual(story.decisionPoints[0].options.map(o => o.text.en), ['2,5 bar', '3 bar', 'About 4,25 bar']);
+    assert.match(JSON.stringify(story), /"2,5 bar","gauge"|"en":"2,5 bar"[^\]]*"en":"gauge"/);
+});
+
+/**
  * The language changed while "Edit Existing" or the templates stood in front of
  * the form: a template opens the form as it was, and its button stayed in the
  * language before.

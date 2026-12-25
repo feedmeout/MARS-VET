@@ -17486,7 +17486,8 @@
             document.querySelectorAll('.decision-point').forEach(dp => {
                 story.collaboration.decisionPoints.push({
                     question: dp.querySelector('.decision-question')?.value || '',
-                    options: (dp.querySelector('.decision-options')?.value || '').split(',').map(o => o.trim()),
+                    // Not at the comma of a decimal: "2,5 bar" is one option.
+                    options: (dp.querySelector('.decision-options')?.value || '').split(/,(?!\d)/).map(o => o.trim()),
                     location: parseInt(dp.querySelector('.decision-location')?.value || '1', 10)
                 });
             });
@@ -17799,7 +17800,7 @@
                 if (text) roleExclusiveInfo[role] = { en: text, el: '' };
             });
 
-            const splitHints = (raw) => String(raw || '').split(',').map(h => h.trim()).filter(Boolean);
+            const splitHints = (raw) => String(raw || '').split(/,(?!\d)/).map(h => h.trim()).filter(Boolean);
 
             // Questions, media and saved pictures use the card number, even
             // when the second card is the only one with a station.
