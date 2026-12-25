@@ -12175,6 +12175,10 @@ class MARSVETApp {
         }).then((data) => {
             if (!data || !sameTeam()) return false;
             if (data.scenarioId && data.scenarioId !== scenId) return false;
+            // On Team Setup the seat's record is not read yet. A teammate wrote
+            // the draft, so they may hold the seat now: the Recorder's own
+            // answers stay until the station knows who writes.
+            if (st && data.role && data.role !== 'recorder' && ownHas()) return false;
             if ((data.locationIndex ?? 0) !== loc) return false;
             const fields = Array.isArray(data.fields) ? data.fields.map((v) => String(v || '')) : null;
             const checks = Array.isArray(data.checks) ? data.checks.map(Boolean) : [];

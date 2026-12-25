@@ -551,6 +551,25 @@ test('2. on Team Setup (the station the device recorded): the Recorder\'s copy i
     assert.equal(await recovery({ station: st, teamDoc: SENT }).app._recoverDraftFromTeam({ station: st }), false, 'sent: nothing left to hand in');
 });
 
+// The seat had passed to the Critic while the Recorder was offline, and the page then listed the Recorder's
+// own answers. Loaded anew (back from the AR view, a reload), it opened with the Critic's draft in their
+// place: the list was gone, and the answers with it. Found 25 Dec 2026; fails without the change.
+test('2. on Team Setup, a draft a teammate wrote does not take the place of the Recorder\'s own answers', async () => {
+    const st = { scenarioId: 'tourism-02', locationIndex: 0, role: 'recorder' };
+    const mine = { station: st, own: 'A: mine B: 7', ownStash: STASH(['mine', '7']), ownAt: 1500 };
+    const text = (r) => r.app.responses['tourism-02']['tourism-02-loc0'];
+    const kept = recovery({ ...mine, teamDoc: { ...DOC, role: 'critic', updatedAt: 1800 } });
+    assert.equal(await kept.app._recoverDraftFromTeam({ station: st }), false);
+    assert.equal(text(kept), 'A: mine B: 7');
+    // The Recorder's own newer draft, from another device, still comes; and so does a teammate's to an empty phone.
+    const newer = recovery({ ...mine, teamDoc: { ...DOC, role: 'recorder', updatedAt: 1800 } });
+    assert.equal(await newer.app._recoverDraftFromTeam({ station: st }), true);
+    assert.equal(text(newer), DOC.text);
+    const empty = recovery({ station: st, teamDoc: { ...DOC, role: 'critic' } });
+    assert.equal(await empty.app._recoverDraftFromTeam({ station: st }), true);
+    assert.equal(text(empty), DOC.text);
+});
+
 test('2. on the writing page: the untouched form shows the team\'s copy; never over anything typed', async () => {
     const r = recovery({ onPage: true });
     assert.equal(await r.app._recoverDraftFromTeam({ intoForm: true }), true);
