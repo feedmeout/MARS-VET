@@ -2391,7 +2391,8 @@
         boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
         detection: 'Look for this entry and Europe/Athens in the study cut. Compare the source startTime or timestamp ' +
             'with local midnight. Earlier study cuts depended on the exporting device zone and the session ' +
-            'dates used UTC. Original ISO times are unchanged.',
+            'dates used UTC. Original ISO times are unchanged. station_start_time, station_end_time and ' +
+            'coded_at are UTC times without a zone mark: add two hours in winter and three in summer.',
         columns: {
             raw: 'sessions.startTime',
             corrected: 'session_date, date',

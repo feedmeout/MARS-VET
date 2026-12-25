@@ -959,8 +959,9 @@ UTC submission instant, including milliseconds, in `timestamp`.
 
 **`stations`** (`buildStationRecord`) carries the identifiers, the arm
 (`condition, medium, mechanism`), `week_number, scaffolding_level, station_number`,
-timing (`station_start_time, station_end_time, station_duration_sec`), the six
-core metrics, `professional_vocab_ratio` and `written_output_text` for **all**
+timing (`station_start_time, station_end_time, station_duration_sec`; the two
+times are UTC, two hours behind Athens in winter and three in summer, while
+`session_date` is the Athens day), the six core metrics, `professional_vocab_ratio` and `written_output_text` for **all**
 conditions, then the appended `info_sharing_events_deduped`,
 `info_sharing_double_counted`, `scenario_kind`, and the camera AR mode's
 `ar_camera_fallbacks` (how many times the station fell back to the screen
@@ -1138,7 +1139,7 @@ shared their evidence; the app logs one share per role per station), `decision_v
 asked of the teacher; the app-side column also counts vocabulary taps, which paper
 has no equivalent for), `consensus_reached`, `word_count` (words in the report,
 counted after the lesson); then the raw `turns_*`, `shared_*`, `voted_*` per role,
-`scenario_id`, `coded_at` and `scenario_kind`. A code not coded is empty, never 0, and a malformed
+`scenario_id`, `coded_at` (UTC) and `scenario_kind`. A code not coded is empty, never 0, and a malformed
 document is skipped. The rows are construct-equivalent to the app's, not the same
 instrument: keep `data_source` in any model that pools them (R16 below).
 

@@ -79,6 +79,18 @@ test('returning to an unfinished station adds that visit without the time away',
     assert.equal(quick.station_end_time, quick.station_start_time);
 });
 
+// The two times carry no zone mark. The register that ships with every export
+// says which zone they are in. Fails against the tree without that sentence.
+test('a station\'s times are UTC, and the register of the export says so', () => {
+    const { ex } = exportsFor();
+    const row = ex.buildStationRecord(session(), 1, [event('location_visit')]);
+    assert.equal(row.station_start_time, '2026-10-12 08:00:00', '11:00 in Athens');
+    const { knownDiscontinuities } = loadUmd('ar-app/analytics/export-seams.js').MARSVET_exportSeams();
+    const { detection } = knownDiscontinuities.find((d) => d.id === 'ATHENS-STUDY-DAYS');
+    for (const column of ['station_start_time', 'station_end_time', 'coded_at']) assert.ok(detection.includes(column), column);
+    assert.match(detection, /are UTC times without a zone mark/);
+});
+
 test('longitudinal totals and flags require an observed AR station', async () => {
     const row = async (condition, events) => {
         const { ex } = exportsFor([session({ condition })], events);
