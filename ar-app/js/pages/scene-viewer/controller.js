@@ -73,6 +73,9 @@
             } catch (e) { /* best effort — never block the viewer */ }
         })();
 
+        // Another account signed in on the browser takes the page with it.
+        if (typeof window.MARSVET_leaveOnAccountChange === 'function') window.MARSVET_leaveOnAccountChange();
+
         // ── URL params ──
         var params = new URLSearchParams(window.location.search);
         var scenarioId = params.get('scenario') || 'hvac-refrigeration-01';

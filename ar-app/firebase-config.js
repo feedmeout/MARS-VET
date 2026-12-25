@@ -174,6 +174,7 @@ window.MARSVET_clearStudentState = function (opts) {
         'marsvet-seat-entry', 'marsvet-hints-seen', 'marsvet-guide-shown'].forEach(function (k) {
         try { sessionStorage.removeItem(k); } catch (_) {}
     });
+    if (opts && opts.tabOnly) return [];
     try {
         var PRESERVE = {
             // Device/browser preferences — not owned by any one student.
@@ -320,6 +321,29 @@ window.MARSVET_claimDeviceFor = function (user) {
     } catch (e) {
         return false;
     }
+};
+
+// A student page belongs to the account that opened it. A sign-in in another
+// tab changes the account under an open page at once: the page went on showing
+// the first student's station with nothing saved from it any more, or, with a
+// teacher signed in, ran as the teacher. So when the account changes, is
+// signed out or is not the device's owner, the page goes to the login page,
+// which shows who is signed in. Work saved on the device stays there for its
+// owner. Called by app.js and the AR page's controller; the Me panel's own
+// Log out goes there by itself, after its sweep.
+window.MARSVET_leaveOnAccountChange = function () {
+    try {
+        if (!window.IS_FIREBASE_CONFIGURED || sessionStorage.getItem('marsvet-demo-mode') === '1') return;
+        var mine = localStorage.getItem('marsvet-owner-uid');
+        firebase.auth().onAuthStateChanged(function (user) {
+            var now = (user && !user.isAnonymous && user.uid) || '';
+            if (mine === null) { mine = now; return; }   // a guest, or a page with no owner on record
+            if (now === mine || window.MARSVET_SIGNING_OUT) return;
+            window.MARSVET_clearStudentState({ tabOnly: true });
+            try { sessionStorage.removeItem('marsvet-entered'); } catch (e) { /* the login page asks */ }
+            window.location.replace('student-login.html');
+        });
+    } catch (e) { /* no storage or no Firebase: the page's own gates hold */ }
 };
 
 try {

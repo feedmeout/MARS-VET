@@ -1029,6 +1029,7 @@ class MARSVETApp {
         // Skipping the call for a saved team left every reloaded device deaf
         // to removal, deletion and condition corrections for the page life.
         this._attemptRosterAutoPlace();
+        if (typeof window.MARSVET_leaveOnAccountChange === 'function') window.MARSVET_leaveOnAccountChange();
         // Live course/week unlock listener — works even before the student has
         // a team (the snapshot is cached and re-applied once they get one).
         this._initWeekWatch();

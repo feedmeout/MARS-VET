@@ -82,6 +82,7 @@
                         ? window.MARSVET_clearFirestoreCache() : Promise.resolve());
                     Promise.resolve(clear).catch(function () {}).then(go);
                 };
+                window.MARSVET_SIGNING_OUT = true;   // MARSVET_leaveOnAccountChange
                 try {
                     if (window.firebase && firebase.auth && firebase.auth().currentUser) {
                         firebase.auth().signOut().then(goCleared).catch(goCleared);
