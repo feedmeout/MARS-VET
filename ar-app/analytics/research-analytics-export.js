@@ -4166,7 +4166,8 @@ class ResearchAnalyticsExport {
             tableName === 'analysis_longitudinal' ? LONGITUDINAL : MAIN);
 
         const variableLabels = Object.entries(labels)
-            .map(([k, v]) => k + ' "' + v + '"')
+            // SPSS ends a label at a double quote; one inside it is written twice.
+            .map(([k, v]) => k + ' "' + v.replace(/"/g, '""') + '"')
             .join('\n    ');
 
         return [

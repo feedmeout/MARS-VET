@@ -19,6 +19,10 @@
  * a report of 10 words and one of 30 read 20. The case "the word-count labels say what the columns hold" fails without the change
  * and passes with it.
  *
+ * The label of team_discussed quotes the answer, and SPSS ends a label at a double quote: the command stopped there, and none of
+ * the longitudinal table's variables got its label. The case "every variable label is one string to SPSS" fails without the
+ * doubled quotes and passes with them.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -144,6 +148,17 @@ test('the word-count labels say what the columns hold: a mean over stations', as
     assert.deepEqual([main.avg_word_count, week.word_count], [20, 20]);
     assert.match(ex.exportSpssSyntax('analysis_main'), /avg_word_count "Mean words [^"]*per station/);
     assert.match(ex.exportSpssSyntax('analysis_longitudinal'), /\bword_count "Mean words [^"]*per station/);
+});
+
+test('every variable label is one string to SPSS: a double quote inside it is written twice', () => {
+    const ex = loadExporter();
+    for (const table of ['analysis_main', 'analysis_longitudinal']) {
+        const syntax = ex.exportSpssSyntax(table);
+        const block = syntax.slice(syntax.indexOf('VARIABLE LABELS\n') + 16, syntax.indexOf('\n\nVALUE LABELS'));
+        const lines = block.split('\n');
+        assert.ok(lines.length > 15, `${table}: the labels were found`);
+        for (const line of lines) assert.match(line, /^ +\w+ "(?:[^"]|"")+"\.?$/, `${table}: ${line.trim()}`);
+    }
 });
 
 test('reachability is stated honestly — console only, no page calls it', () => {
