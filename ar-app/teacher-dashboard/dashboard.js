@@ -4109,6 +4109,9 @@ const Dashboard = {
             className: (session && session.className) || this._dashboardClassName() || null,
             endedMs: this._activityMs(endTime) || Date.now(),
             teams: Object.keys(this.groups || {}).length,
+            // The page lets the teams go with the session, and Export stays
+            // on it: the file still holds the lesson that has just ended.
+            lesson: { classSession: session || null, groups: this.groups, alerts: this.alerts },
         };
     },
 
@@ -4182,7 +4185,7 @@ const Dashboard = {
         const prior = this._endSummary;
         if (summary && prior && prior.sessionId && prior.sessionId === summary.sessionId
             && Number.isFinite(prior.teams) && !(summary.teams >= prior.teams)) {
-            summary = Object.assign({}, summary, { teams: prior.teams });
+            summary = Object.assign({}, summary, { teams: prior.teams, lesson: prior.lesson });
         }
         this._endSummary = summary || null;
         // Kept for a reload or Back (_restoreEndedView), and the rail is
@@ -4353,6 +4356,10 @@ const Dashboard = {
         if (conn) conn.style.display = endedView ? 'none' : '';
         const broadcastBtn = document.getElementById('broadcast-btn');
         if (broadcastBtn) broadcastBtn.style.display = endedView ? 'none' : '';
+        // Opened after the lesson ended, the page never held its teams: the
+        // file would be empty.
+        const exportBtn = document.getElementById('export-btn');
+        if (exportBtn) exportBtn.style.display = endedView && !this._endSummary.lesson ? 'none' : '';
     },
 
     /**
@@ -4428,22 +4435,28 @@ const Dashboard = {
     },
 
     /**
-     * Export session data. Students are in it by pseudonym: the account id
+     * Export session data: the running lesson, or the one that has just ended
+     * on this page. Students are in it by pseudonym: the account id
      * (`userId`) and the team's e-mail addresses beside a pseudonym would name
      * them, so they are left out.
      */
     exportSession() {
-        const sessionStartMs = (this.classSession && this.classSession.startTime)
-            ? new Date(this.classSession.startTime).getTime()
-            : null;
+        const ended = (!this.classSession && this._endSummary && this._endSummary.lesson) || null;
+        const session = ended ? ended.classSession : this.classSession;
+        const untilMs = ended ? this._endSummary.endedMs : Date.now();
+        const sessionStartMs = (session && session.startTime)
+            ? new Date(session.startTime).getTime()
+            : NaN;
         const exportData = {
             exportedAt: new Date().toISOString(),
-            classSession: this.classSession || null,
+            classSession: ended && session
+                ? { ...session, state: 'ended', endTime: new Date(untilMs).toISOString() }
+                : (session || null),
             sessionDuration: Number.isFinite(sessionStartMs)
-                ? Date.now() - sessionStartMs
+                ? untilMs - sessionStartMs
                 : Date.now() - this.pageOpenedAt,
-            groups: this.groups,
-            alerts: this.alerts,
+            groups: ended ? ended.groups : this.groups,
+            alerts: ended ? ended.alerts : this.alerts,
             activityLog: this.activityLog.slice(-200)
         };
 
