@@ -3341,14 +3341,18 @@
         notFolded: 'No correction is applied.'
     }, {
         id: 'STORY-WORDS-TRADE',
-        metric: 'what the Critic and the Narrator read at two stations, and the wording of a few findings, words and lines between stations',
+        metric: 'what the Critic and the Narrator read at two stations, two outcomes of one decision, and the wording of a ' +
+            'few findings, words and lines between stations',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
         summary: 'hvac-refrigeration-04 st. 2: the Critic\'s record has rooms 201 to 204 star-wired, not chained, and the star ' +
             'wiring loses communication. Before, it had them the other way round, while the makers of these units ask for a chain. ' +
             '04 st. 1: ODU-2 cannot start up before the electrical work is complete; before, it could not be pressure-tested. ' +
             '03 st. 2: Article 534 is of the Civil Code; before, of the Consumer Protection Law. 06 st. 2: the main power feeds ' +
-            'stay overhead; before, the high-voltage feeds. The terms that showed a shared card still show it. The questions, ' +
-            'the options and the right choices are the same. The other changes are of spelling and of names in Greek.',
+            'stay overhead; before, the high-voltage feeds. tourism-05, the last decision: the right answer gives the journalist ' +
+            'the interview she asked for, and the cheapest one moves her with no interview and no care; before, any move of ' +
+            'hers was said to bring a bad article, although the right answer moves her too. At st. 2 more complaints, not one, can ' +
+            'take the rating below 4.5. The terms that showed a shared card still show it. The questions, the options and ' +
+            'the right choices are the same. The other changes are of spelling and of names in Greek.',
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,
         boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +

@@ -554,3 +554,16 @@ test('the hotel handover: the star wiring is the fault, and only the start-up wa
     assert.equal(texts.filter((t) => /the star wiring loses communication|ο αστέρας χάνει επικοινωνία/.test(t)).length, 2);
     assert.equal(texts.filter((t) => /cannot start up ODU-2 until|θέσει σε λειτουργία την ODU-2 μέχρι/.test(t)).length, 2);
 });
+
+// The right answer to the overbooking crisis sends the journalist to the partner
+// hotel, and the cheapest one was wrong because moving her "virtually guarantees
+// a negative article". What tells the two apart is the interview she asked for.
+// Fails against the unmodified tree: 1 of 1.
+test('the overbooking crisis: moving the journalist is not wrong in one answer and right in another', () => {
+    const last = story('tourism-05').decisionPoints.find((d) => d.id === 'dp_final_strategy');
+    const outcome = (id) => last.options.find((o) => o.id === id).consequence;
+    assert.match(outcome('tailored_hybrid').en, /gets the interview she asked for/);
+    assert.match(outcome('tailored_hybrid').el, /παίρνει τη συνέντευξη που ζήτησε/);
+    assert.match(outcome('cost_minimization').en, /Walking the journalist with no interview and no care virtually guarantees/);
+    assert.match(outcome('cost_minimization').el, /Η μεταφορά της δημοσιογράφου χωρίς συνέντευξη και φροντίδα εγγυάται/);
+});

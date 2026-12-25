@@ -13693,11 +13693,11 @@ const SCENARIOS_DATA = {
                   "id": "call_bell_unused",
                   "label": {
                     "en": "Night manager call bell on the desk",
-                    "el": "Κουδούνι νυχτερινού διευθυντή στο γραφείο"
+                    "el": "Κουδούνι για τον υπεύθυνο νύχτας στο γραφείο"
                   },
                   "observationPrompt": {
                     "en": "Mark the call bell — when would you escalate to the night manager?",
-                    "el": "Σημειώστε το κουδούνι — πότε θα παραπέμπατε το θέμα στον νυχτερινό διευθυντή;"
+                    "el": "Σημειώστε το κουδούνι — πότε θα παραπέμπατε το θέμα στον υπεύθυνο νύχτας;"
                   },
                   "position": { "x": 0.85, "y": 0.4, "z": 0.3 },
                   "sceneX": 78,
@@ -13706,7 +13706,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["navigator", "critic"],
                   "expectedDiagnosis": {
                     "en": "The night manager must be called if the front-desk agent cannot resolve the room-assignment conflict independently.",
-                    "el": "Ο νυχτερινός διευθυντής πρέπει να κληθεί αν ο υπάλληλος της ρεσεψιόν δεν μπορεί να επιλύσει μόνος του τη σύγκρουση στην ανάθεση δωματίου."
+                    "el": "Ο υπεύθυνος νύχτας πρέπει να κληθεί αν ο υπάλληλος της ρεσεψιόν δεν μπορεί να επιλύσει μόνος του τη σύγκρουση στην ανάθεση δωματίου."
                   },
                   "reportFieldKey": "escalation_decision",
                   "required": false,
@@ -19586,7 +19586,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Relocation Options","el":"Επιλογές Μετεγκατάστασης"},
-                  "content": {"en":"Partner hotel: only 2 rooms now (was 3)\nVilla: 30-min drive, limited transport\nMr. Katsaros: accessibility — neither fits as offered\nHybrid may be required; rating 4.7/5.0 at risk\nFalling for 30 days: one complaint could take it below 4.5","el":"Συνεργαζόμενο ξενοδοχείο: μόνο 2 δωμάτια πλέον (ήταν 3)\nΒίλα: 30 λεπτά οδικώς, περιορισμένη μεταφορά\nΚ. Κατσαρός: προσβασιμότητα — καμία δεν του ταιριάζει όπως προσφέρεται\nΕνδεχομένως υβριδική λύση· βαθμολογία 4,7/5,0 σε κίνδυνο\nΠέφτει εδώ και 30 ημέρες· ένα παράπονο μπορεί να τη ρίξει κάτω από 4,5"},
+                  "content": {"en":"Partner hotel: only 2 rooms now (was 3)\nVilla: 30-min drive, limited transport\nMr. Katsaros: accessibility — neither fits as offered\nHybrid may be required; rating 4.7/5.0 at risk\nFalling for 30 days: more complaints could take it below 4.5","el":"Συνεργαζόμενο ξενοδοχείο: μόνο 2 δωμάτια πλέον (ήταν 3)\nΒίλα: 30 λεπτά οδικώς, περιορισμένη μεταφορά\nΚ. Κατσαρός: προσβασιμότητα — καμία δεν του ταιριάζει όπως προσφέρεται\nΕνδεχομένως υβριδική λύση· βαθμολογία 4,7/5,0 σε κίνδυνο\nΠέφτει εδώ και 30 ημέρες· νέα παράπονα μπορεί να τη ρίξουν κάτω από 4,5"},
                   "style": "info"
                 }
               ],
@@ -19699,8 +19699,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "neutral",
                   "roleVisibility": ["narrator"],
                   "expectedDiagnosis": {
-                    "en": "The hotel's online rating is 4.7/5.0, but it has been falling for 30 days. One poorly handled complaint now could drop it below the 4.5 threshold that affects booking volume — a reputational ripple that outlasts the crisis itself.",
-                    "el": "Η online βαθμολογία του ξενοδοχείου είναι 4,7/5,0, αλλά πέφτει εδώ και 30 ημέρες. Ένα παράπονο με κακό χειρισμό τώρα θα μπορούσε να τη ρίξει κάτω από το όριο του 4,5, που επηρεάζει τον όγκο των κρατήσεων — μια ζημιά στη φήμη που κρατά περισσότερο από την ίδια την κρίση."
+                    "en": "The hotel's online rating is 4.7/5.0, but it has been falling for 30 days. More poorly handled complaints could drop it below the 4.5 threshold that affects booking volume — a reputational ripple that outlasts the crisis itself.",
+                    "el": "Η online βαθμολογία του ξενοδοχείου είναι 4,7/5,0, αλλά πέφτει εδώ και 30 ημέρες. Κι άλλα παράπονα με κακό χειρισμό θα μπορούσαν να τη ρίξουν κάτω από το όριο του 4,5, που επηρεάζει τον όγκο των κρατήσεων — μια ζημιά στη φήμη που κρατά περισσότερο από την ίδια την κρίση."
                   },
                   "reportFieldKey": "reputation_exposure",
                   "required": false,
@@ -19740,7 +19740,7 @@ const SCENARIOS_DATA = {
                   "cefr": "B2",
                   "definition": {
                     "en": "The degree to which a building or service can be easily used by people with disabilities.",
-                    "el": "Ο βαθμός στον οποίο ένα κτίριο ή υπηρεσία μπορεί εύκολα να χρησιμοποιηθεί από άτομα με ειδικές ανάγκες."
+                    "el": "Ο βαθμός στον οποίο ένα κτίριο ή υπηρεσία μπορεί εύκολα να χρησιμοποιηθεί από άτομα με αναπηρία."
                   },
                   "example": "Use \"accessibility\" in a professional hospitality context."
                 },
@@ -20174,7 +20174,7 @@ const SCENARIOS_DATA = {
               },
               "hybrid_approach": {
                 "en": "The duty manager nods slowly. 'Yes — one size does not fit this situation. The mobility issue, the journalist's influence, the honeymoon story, the €22k contract — those are not variables on the same axis. Tailor each guest's solution; I will personally own the coordination risk. That is the response the complications actually demand.'",
-                "el": "Ο υπεύθυνος βάρδιας γνέφει αργά. «Ναι — μία λύση για όλους δεν ταιριάζει σε αυτή την κατάσταση. Το θέμα κινητικότητας, η επιρροή της δημοσιογράφου, η ιστορία του μήνα του μέλιτος, το συμβόλαιο των €22χιλ — δεν είναι μεταβλητές στον ίδιο άξονα. Προσάρμοσε τη λύση για κάθε πελάτη· εγώ αναλαμβάνω προσωπικά τον κίνδυνο συντονισμού. Αυτή είναι η απάντηση που απαιτούν πραγματικά οι επιπλοκές.»"
+                "el": "Ο υπεύθυνος βάρδιας γνέφει αργά. «Ναι — μία λύση για όλους δεν ταιριάζει σε αυτή την κατάσταση. Το θέμα κινητικότητας, η επιρροή της δημοσιογράφου, η ιστορία του μήνα του μέλιτος, το συμβόλαιο των €22.000 — δεν είναι μεταβλητές στον ίδιο άξονα. Προσάρμοσε τη λύση για κάθε πελάτη· εγώ αναλαμβάνω προσωπικά τον κίνδυνο συντονισμού. Αυτή είναι η απάντηση που απαιτούν πραγματικά οι επιπλοκές.»"
               },
               "escalate_to_ownership": {
                 "en": "The duty manager checks his watch. 'Escalate and we lose three of the fourteen hours waiting for Mr. Papadimitriou to call back — and if he does not answer quickly, we are paying €15,000 in missed-notification fines that dwarf any option's cost. We are in a crisis where deferring the decision is the wrong decision. Act now; report afterwards.'",
@@ -20202,8 +20202,8 @@ const SCENARIOS_DATA = {
                   "el": "Σουίτα στους νεόνυμφους, βίλα με οδηγό στον κ. Κατσαρό, συνεργαζόμενο ξενοδοχείο στη δημοσιογράφο."
                 },
                 "consequence": {
-                  "en": "Addresses each guest's specific needs and constraints. The journalist stays within insurance and platform parameters. Honeymoon couple keeps their special experiences. Katsaros gets personal attention despite the villa distance. However, coordinating three solutions simultaneously is operationally complex and risks errors under time pressure.",
-                  "el": "Αντιμετωπίζει τις συγκεκριμένες ανάγκες και τους περιορισμούς κάθε πελάτη. Η δημοσιογράφος μένει εντός των όρων της ασφάλισης και της πλατφόρμας. Το ζευγάρι του μήνα του μέλιτος κρατά τις ξεχωριστές εμπειρίες του. Ο κ. Κατσαρός λαμβάνει προσωπική φροντίδα παρά την απόσταση της βίλας. Ωστόσο, ο ταυτόχρονος συντονισμός τριών λύσεων είναι λειτουργικά πολύπλοκος και, με την πίεση του χρόνου, ενέχει κίνδυνο λαθών."
+                  "en": "Addresses each guest's specific needs and constraints. The journalist stays within insurance and platform parameters and gets the interview she asked for. Honeymoon couple keeps their special experiences. Katsaros gets personal attention despite the villa distance. However, coordinating three solutions simultaneously is operationally complex and risks errors under time pressure.",
+                  "el": "Αντιμετωπίζει τις συγκεκριμένες ανάγκες και τους περιορισμούς κάθε πελάτη. Η δημοσιογράφος μένει εντός των όρων της ασφάλισης και της πλατφόρμας και παίρνει τη συνέντευξη που ζήτησε. Το ζευγάρι του μήνα του μέλιτος κρατά τις ξεχωριστές εμπειρίες του. Ο κ. Κατσαρός λαμβάνει προσωπική φροντίδα παρά την απόσταση της βίλας. Ωστόσο, ο ταυτόχρονος συντονισμός τριών λύσεων είναι λειτουργικά πολύπλοκος και, με την πίεση του χρόνου, ενέχει κίνδυνο λαθών."
                 },
                 "isOptimal": true
               },
@@ -20226,8 +20226,8 @@ const SCENARIOS_DATA = {
                   "el": "Ελάχιστο κόστος: μεταφορά νεονύμφων και δημοσιογράφου· στον κ. Κατσαρό επιστροφή στη μειωμένη τιμή και βίλα."
                 },
                 "consequence": {
-                  "en": "Cheapest approach but highest long-term risk. Walking the journalist virtually guarantees a negative article reaching 120,000 readers — especially since she is already focused on overbooking failures. The honeymoon couple's once-in-a-lifetime experience is destroyed. The discounted refund to loyal Mr. Katsaros may be seen as insulting.",
-              "el": "Φθηνότερη προσέγγιση αλλά με τον υψηλότερο μακροπρόθεσμο κίνδυνο. Η μεταφορά της δημοσιογράφου εγγυάται σχεδόν ένα αρνητικό άρθρο που θα φτάσει σε 120.000 αναγνώστες — ειδικά αφού είναι ήδη επικεντρωμένη στις αποτυχίες υπερκράτησης. Η μοναδική εμπειρία ζωής του ζευγαριού του μήνα του μέλιτος καταστρέφεται. Η εκπτωτική επιστροφή χρημάτων στον πιστό κ. Κατσαρό μπορεί να θεωρηθεί προσβλητική."
+                  "en": "Cheapest approach but highest long-term risk. Walking the journalist with no interview and no care virtually guarantees a negative article reaching 120,000 readers — especially since she is already focused on overbooking failures. The honeymoon couple's once-in-a-lifetime experience is destroyed. The discounted refund to loyal Mr. Katsaros may be seen as insulting.",
+              "el": "Φθηνότερη προσέγγιση αλλά με τον υψηλότερο μακροπρόθεσμο κίνδυνο. Η μεταφορά της δημοσιογράφου χωρίς συνέντευξη και φροντίδα εγγυάται σχεδόν ένα αρνητικό άρθρο που θα φτάσει σε 120.000 αναγνώστες — ειδικά αφού είναι ήδη επικεντρωμένη στις αποτυχίες υπερκράτησης. Η μοναδική εμπειρία ζωής του ζευγαριού του μήνα του μέλιτος καταστρέφεται. Η εκπτωτική επιστροφή χρημάτων στον πιστό κ. Κατσαρό μπορεί να θεωρηθεί προσβλητική."
                 },
                 "isOptimal": false
               }
@@ -20242,8 +20242,8 @@ const SCENARIOS_DATA = {
                 "el": "Ο υπεύθυνος βάρδιας ζυγίζει. «Το να κρατάμε τη δημοσιογράφο είναι έξυπνο, και ο χωρισμός της μεταφοράς σε δύο φαίνεται υπερασπίσιμος στα χαρτιά. Αλλά σηκώνεις τους ώμους για τη σημασία της παραλίας για το ζευγάρι του μήνα του μέλιτος — ο κ. Ανδρέου έκανε πρόταση σε αυτή την άμμο — και δεν έχεις λύσει πραγματικά τον περιορισμό κινητικότητας του κ. Κατσαρού. Προστάτεψες μία σχέση και έσπασες τις άλλες δύο.»"
               },
               "cost_minimization": {
-                "en": "The duty manager stops writing. 'Walking Elena Maris and the honeymoon couple? The journalist writes the sequel to her Azure Bay piece with our name on the cover, the honeymoon couple posts the proposal-beach story to every friend they have, and Mr. Katsaros is offered a refund at a discounted rate like we are haggling with a loyal regular. That is not minimising cost — it is guaranteeing a much larger one next quarter.'",
-                "el": "Ο υπεύθυνος βάρδιας σταματάει να γράφει. «Να μεταφέρουμε την Έλενα Μάρις και το ζευγάρι του μήνα του μέλιτος; Η δημοσιογράφος γράφει τη συνέχεια του άρθρου της για το Azure Bay με το όνομά μας στο εξώφυλλο, το ζευγάρι γράφει σε κάθε φίλο του την ιστορία της παραλίας, και στον κ. Κατσαρό προτείνουμε επιστροφή με μειωμένη τιμή σαν να παζαρεύουμε με πιστό πελάτη. Αυτό δεν είναι ελαχιστοποίηση κόστους — είναι εγγύηση πολύ μεγαλύτερου κόστους το επόμενο τρίμηνο.»"
+                "en": "The duty manager stops writing. 'Walking Elena Maris and the honeymoon couple at the lowest cost, with no personal care? The journalist writes the sequel to her Azure Bay piece with our name on the cover, the honeymoon couple posts the proposal-beach story to every friend they have, and Mr. Katsaros is offered a refund at a discounted rate like we are haggling with a loyal regular. That is not minimising cost — it is guaranteeing a much larger one next quarter.'",
+                "el": "Ο υπεύθυνος βάρδιας σταματάει να γράφει. «Να μεταφέρουμε την Έλενα Μάρις και το ζευγάρι του μήνα του μέλιτος με το ελάχιστο κόστος, χωρίς καμία φροντίδα; Η δημοσιογράφος γράφει τη συνέχεια του άρθρου της για το Azure Bay με το όνομά μας στο εξώφυλλο, το ζευγάρι γράφει σε κάθε φίλο του την ιστορία της παραλίας, και στον κ. Κατσαρό προτείνουμε επιστροφή με μειωμένη τιμή σαν να παζαρεύουμε με πιστό πελάτη. Αυτό δεν είναι ελαχιστοποίηση κόστους — είναι εγγύηση πολύ μεγαλύτερου κόστους το επόμενο τρίμηνο.»"
               }
             },
             "discussionQuestions": [

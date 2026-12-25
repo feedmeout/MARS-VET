@@ -248,7 +248,7 @@
       "ipa": "/ækˌsɛs.əˈbɪl.ɪ.ti/",
       "def": {
         "en": "The degree to which a building or service can be easily used by people with disabilities.",
-        "el": "Ο βαθμός στον οποίο ένα κτίριο ή υπηρεσία μπορεί εύκολα να χρησιμοποιηθεί από άτομα με ειδικές ανάγκες."
+        "el": "Ο βαθμός στον οποίο ένα κτίριο ή υπηρεσία μπορεί εύκολα να χρησιμοποιηθεί από άτομα με αναπηρία."
       }
     },
     "action-plan": {
@@ -1279,7 +1279,7 @@
     },
     "night-manager": {
       "en": "night manager",
-      "el": "νυχτερινός διευθυντής",
+      "el": "υπεύθυνος νύχτας",
       "ipa": "/naɪt ˈmæn.ɪ.dʒə/",
       "def": {
         "en": "A senior staff member who is responsible for hotel operations during evening and night hours.",
