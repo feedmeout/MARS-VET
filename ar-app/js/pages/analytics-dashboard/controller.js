@@ -2532,10 +2532,13 @@
                 const myUid = (firebase.auth().currentUser || {}).uid || null;
                 // The hub stores the grader's uid with a grade and no name, and
                 // the rows kept below are this teacher's own: the file names them.
-                const me = myUid && snap.docs.some(doc => (doc.data() || {}).teacherUid === myUid)
-                    ? await firebase.firestore().collection('teachers').doc(myUid).get()
-                        .then(doc => (doc.data() || {}).name || null).catch(() => null)
-                    : null;
+                let me = null;
+                try {
+                    if (myUid && snap.docs.some(doc => (doc.data() || {}).teacherUid === myUid)) {
+                        const profile = await firebase.firestore().collection('teachers').doc(myUid).get();
+                        me = (profile.data() || {}).name || null;
+                    }
+                } catch (_) { /* the grades go in the file without the name */ }
                 snap.docs.forEach(doc => {
                     const d = doc.data() || {};
                     if (d.teacherUid && myUid && d.teacherUid !== myUid) return;
