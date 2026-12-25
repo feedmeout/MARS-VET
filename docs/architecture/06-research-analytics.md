@@ -1119,7 +1119,9 @@ micro-surveys that no session row already covered — without that pass the pape
 arm had no row in the repeated-measures table at all. Paper micro-surveys join on
 (student, week) parsed from the kiosk station id
 `paper_<class>_W<week>_S<station>` via `_parsePaperStationId()`; two `null` keys
-never compare equal. A paper-only week retains the kiosk code. Its condition can
+never compare equal. A paper-only week retains the kiosk code. Its `class_id` is
+the C## of the class in the station ids, empty when no class fits the typed name or
+the week's surveys name two. Its condition can
 come from a direct questionnaire match or a unique `paperStudentId` link to a
 paper arm in T1, T2 or T3 under the same teacher. Without a match it stays
 `UNKNOWN`. `speaking_amount` and `team_discussed` are emitted only when

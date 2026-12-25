@@ -79,3 +79,19 @@ test('the T1, T2 and T3 tables give a typed class the code analysis_main gives i
         assert.deepEqual(rows.map((r) => r.class_id), ['C02', 'C02', 'C03', 'C04', null], table);
     }
 });
+
+test('a paper week in analysis_longitudinal carries the class of its stations', async () => {
+    const { research } = page();
+    const survey = (studentId, typed, s) => ({ id: `${studentId}${s}`, studentId, speakingAmount: 3, teamDiscussed: true,
+        stationId: station(typed).replace('_S2', `_S${s}`) });
+    research.getSessions = research.getStationMetrics = async () => [];
+    research.getPretestSurveys = research.getPosttestSurveys = research.getDelayedSurveys = async () => [];
+    research.getPaperMicroSurveys = async () => [
+        survey('P_00000001', 'Β2 Τουρισμός', 1), survey('P_00000001', 'β2 τουρισμος', 2),
+        survey('P_00000002', 'Δ4', 1),
+        survey('P_00000003', 'P7', 1), survey('P_00000003', 'Γ1/2', 2)
+    ];
+    const rows = JSON.parse(await research.exportAnalysisLongitudinal({ format: 'json' }));
+    assert.deepEqual(rows.map((r) => [r.student_id, r.week_number, r.class_id]),
+        [['P_00000001', 1, 'C02'], ['P_00000002', 1, null], ['P_00000003', 1, null]]);
+});

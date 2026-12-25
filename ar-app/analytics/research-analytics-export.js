@@ -2129,10 +2129,14 @@ class ResearchAnalyticsExport {
             const factors = this.deriveFactors(cond);
             const speaking = this.calculateMean(
                 rows.map(r => r.speakingAmount).filter(v => typeof v === 'number'));
+            // The kiosk's station id names the class. Empty when no class fits
+            // the typed name, or the week's surveys name two.
+            const classes = new Set(rows.map(r =>
+                this._typedClassId(this._parsePaperStationId(r.stationId).classToken)));
             longitudinalRecords.push({
                 student_id: this.anonymizeId(rows[0].studentId),
                 team_id: null,
-                class_id: null,
+                class_id: classes.size === 1 ? [...classes][0] : null,
                 condition: cond,
                 medium: factors.medium,
                 mechanism: factors.mechanism,
