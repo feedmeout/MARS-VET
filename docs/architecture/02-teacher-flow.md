@@ -1167,7 +1167,11 @@ No user or an anonymous user → `replace('../teacher-login.html')`. Then it rea
 an unapproved teacher or a signed-in student account previously got a
 fully-rendered dashboard whose every write silently failed. A *failed* read fails
 open as non-admin, matching the hub. Publishes `this.teacherScope` and
-`window.MARSVET_TEACHER_SCOPE`. Enables Firestore offline persistence with
+`window.MARSVET_TEACHER_SCOPE`. From then on the page follows the sign-in: when
+the teacher signs out in another tab, or a student signs in on the computer, it
+goes to the sign-in page. Analytics does the same (`js/pages/analytics-dashboard/gate.js`):
+the tab's `marsvet-teacher-entered` marker only shows the page at once, and the
+account is checked all the same. Enables Firestore offline persistence with
 `synchronizeTabs`. Resolves the live session (`_initClassSession`:
 localStorage mirror, then the newest active/locked `classSessions` for the
 teacher); a failed recovery is remembered and rendered as "Session unknown

@@ -3665,6 +3665,28 @@
             flag: null
         },
         notFolded: 'Stored events stay as recorded. Count the first session_timer_started of a session only.'
+    }, {
+        id: 'SHARED-DEVICE-ACCOUNT',
+        metric: 'consentRecords, sessions and events of students on a shared phone or computer; stage times in events',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A student who signs in after a guest on the same device is asked for their own consent; before, the guest\'s ' +
+            'refusal was taken for theirs and written to their account, and no rows of theirs were collected. The stage and ' +
+            'seat clocks of a tab start anew at a log out; before, the next student in the tab went on with the clock of the one ' +
+            'before, so their first stage counted time from before they signed in. A student page left open closes when another ' +
+            'account signs in in the browser; before, it went on and logged under the new account, a teacher\'s included.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Before the change: a declined consentRecords row of a student who does not remember refusing (ask them; the ' +
+            'data does not tell it from a real refusal); a stage time longer than the time since the student\'s session began; ' +
+            'sessions or events whose userId is a teacher\'s.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored rows stay as recorded. A refusal taken over from a guest stays on the account until the student ' +
+            'consents on a device.'
     }],
     };
     }

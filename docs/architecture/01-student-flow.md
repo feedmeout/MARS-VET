@@ -80,6 +80,21 @@ non-anonymous session:
   `location.replace('index.html')`; the app identifies the student from
   `firebase.auth().currentUser`, not from anything handed over here.
 
+  "Sign out" there waits up to 5 s for work the student wrote without a
+  connection, and asks when it cannot be sent, as the app's Log out does.
+
+On a shared device:
+
+- Device state without an owner that holds a consent choice or the guest flag is
+  a guest's: the student who signs in next starts clean and is asked for their
+  own consent (`MARSVET_claimDeviceFor`).
+- The sweep (`MARSVET_clearStudentState`) also clears the tab's clocks, seat
+  entry and seen messages, so the next student in the tab starts their own.
+- Tabs share one sign-in. The app and the AR view leave for the login page when
+  another account signs in, or the student signs out, in another tab
+  (`MARSVET_leaveOnAccountChange`, `firebase-config.js`), so nothing goes on
+  under the wrong account.
+
 No pseudonym or consent UI lives on the login page — both are in the app shell.
 `js/session-join.js`'s typed-code `join()` is retired here (the code box was
 removed); the module survives because the live-session admission path in
