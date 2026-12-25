@@ -3098,6 +3098,10 @@ class ResearchAnalyticsExport {
             const t = d.get('savedAt');
             return t && typeof t.toMillis === 'function' ? t.toMillis() : (typeof t === 'number' ? t : NaN);
         };
+        // An answer of the server still carries this browser's own writes on
+        // their way to it: they have no savedAt yet and may be refused, so an
+        // answer that holds one is not kept.
+        const waiting = (snap) => !!(snap.metadata && snap.metadata.hasPendingWrites);
 
         // The sessions before the events, so the list is never the newer of the
         // two. Every table reads them as well, so they cost nothing (_memoRead).
@@ -3187,6 +3191,7 @@ class ResearchAnalyticsExport {
             page: async (snap) => {
                 const docs = snap.docs;
                 docs.forEach((d) => held.set(d.id, d));
+                if (waiting(snap)) keeping = false;
                 head = { ...head, pages: head.pages + 1, cursor: docs[docs.length - 1].id };
                 await keep(docs, head);
             },
@@ -3198,7 +3203,9 @@ class ResearchAnalyticsExport {
                     if (cursor) q = q.startAfter(cursor);
                     const snap = await q.get({ source: 'server' });
                     const docs = snap.docs;
-                    if (docs.length) since = Math.max(since, savedAt(docs[0]) - OVERLAP_MS);
+                    if (waiting(snap)) keeping = false;
+                    const at = docs.length ? savedAt(docs[0]) - OVERLAP_MS : NaN;
+                    if (at > since) since = at;
                     fresh.push(...docs.filter((d) => !held.has(d.id)));
                     if (docs.length < PAGE) break;
                     cursor = docs[docs.length - 1];

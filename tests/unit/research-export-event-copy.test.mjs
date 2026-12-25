@@ -22,10 +22,13 @@
  *   6. with the line cut, half way or before, no file is given out and the copy
  *      is neither closed early nor dropped. A plain get() answers from the
  *      Firestore cache then, with nothing, and the empty page was taken for the
- *      end: the file lacked the rest, and so did every later one.
+ *      end: the file lacked the rest, and so did every later one;
+ *   7. an event of this browser still on its way to the server is not kept.
  *
  * Without the copy, cases 1 and 2 fail on the number of reads, and case 3
- * because there is no copy to look into.
+ * because there is no copy to look into. Without the check for a write on its
+ * way, case 7 fails: the kept copy had no time to go on from, and every later
+ * export stopped with an error.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -121,7 +124,10 @@ function firestore(data, bill) {
                 if (source === 'server') throw Object.assign(new Error('Failed to get documents from server.'), { code: 'unavailable' });
                 return { docs: [], size: 0, empty: true, metadata: { fromCache: true }, forEach() {} };
             }
-            const value = (row, f) => (f === '__name__' ? row[0] : row[1][f]);
+            // A write on its way has a savedAt of null; the SDK sorts it after every saved one.
+            const value = (row, f) => (f === '__name__' ? row[0] : f === 'savedAt' && row[1][f] === null ? Infinity : row[1][f]);
+            // The SDK writes the time into its request as an ISO string.
+            for (const [f, , v] of st.where) if (f === 'savedAt') new Date(v).toISOString();
             const [field, dir] = st.order || ['__name__', 'asc'];
             const sign = dir === 'desc' ? -1 : 1;
             let rows = [...(data[name] || new Map()).entries()].filter((row) => value(row, field) !== undefined &&
@@ -139,7 +145,7 @@ function firestore(data, bill) {
                 if (bill.cutAfter && rows.length > 1) bill.cutAfter--;
             }
             const docs = rows.map(([id, d]) => { const own = structuredClone(d); return { id, data: () => ({ ...own }), get: (f) => own[f] }; });
-            return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false }, forEach: (f) => docs.forEach(f) };
+            return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false, hasPendingWrites: rows.some(([, d]) => d.savedAt === null) }, forEach: (f) => docs.forEach(f) };
         },
         doc: () => ({ get: async () => ({ exists: false, data: () => undefined }) }),
     });
@@ -296,4 +302,26 @@ test('6. with the line cut no file is given out, and the copy is as good as befo
     const again = await page(data, idb).tables();
     assert.equal(again.text, back.text);
     assert.ok(again.reads < 400, `the copy is still there: ${again.reads} events`);
+});
+
+test('7. an event on its way to the server is not kept', async () => {
+    const data = term();
+    const idb = fakeIndexedDB();
+    await page(data, idb).tables();
+    event(data, 's1_mine', 's1', T0 + 90000000, 'cases_info_sharing');
+    data.events.get('s1_mine').savedAt = null;
+    assert.equal((await page(data, idb).tables()).text, await whole(data), 'it is in the tables, as in a whole read');
+    assert.doesNotMatch(kept(idb), /s1_mine/);
+    data.events.get('s1_mine').savedAt = T0 + 90000000;
+    assert.equal((await page(data, idb).tables()).text, await whole(data), 'and once it is saved');
+    assert.match(kept(idb), /s1_mine/);
+
+    // The first read of a device, and the server refuses the event.
+    const device = fakeIndexedDB();
+    event(data, 's2_mine', 's2', T0 + 90000000, 'cases_info_sharing');
+    data.events.get('s2_mine').savedAt = null;
+    await page(data, device).tables();
+    data.events.delete('s2_mine');
+    assert.equal((await page(data, device).tables()).text, await whole(data));
+    assert.doesNotMatch(kept(device), /s2_mine/);
 });
