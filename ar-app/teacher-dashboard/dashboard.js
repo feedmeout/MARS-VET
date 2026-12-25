@@ -1483,6 +1483,16 @@ const Dashboard = {
     },
 
     /**
+     * How many students the card counts. By student and not by session, the
+     * way _teamPlace counts them: a phone that died leaves its session open,
+     * and the student's next phone brings another one.
+     */
+    _memberCount(group) {
+        const sessions = (group && group.sessions) || [];
+        return new Set(sessions.map((s) => s.userId || s.id).filter(Boolean)).size || sessions.length;
+    },
+
+    /**
      * One member's session ended. Drop that session, keep the group
      * until its last one goes.
      *
@@ -1695,11 +1705,7 @@ const Dashboard = {
         group.sessions.map(s => s.role).filter(Boolean)
             .forEach(r => this._seatRoles(r, seatSize).forEach(x => activeRoles.add(x)));
 
-        // Distinct member sessions — group.sessions accumulates every doc
-        // UPDATE, so its raw length overcounts (and read "1 MEMBERS" when
-        // it happened to be right).
-        const memberCount = new Set(group.sessions.map(s => s.id).filter(Boolean)).size ||
-            group.sessions.length;
+        const memberCount = this._memberCount(group);
 
         // groupId is sessionData.teamName — student-controlled and
         // anonymous-writable, so escape it everywhere it enters markup and
