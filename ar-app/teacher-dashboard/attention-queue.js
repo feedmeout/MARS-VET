@@ -432,6 +432,12 @@
         // event through the teacher-scoped events listener. The map is what ties
         // an anonymous client_errors doc back to the teacher's students.
         sessionTeams: {},
+        // { id, at }: the lesson this page last saw paused, and when. The
+        // phones stand on the paused screen meanwhile and no team can do
+        // anything, so a silence is counted from here: at Unlock after six
+        // minutes of pause every team came up as stuck, and every Recorder as
+        // not writing.
+        pauseSeen: null,
     };
 
     // ─── Persistent dismissals ────────────────────────────────────────────
@@ -634,6 +640,8 @@
         var IDLE_MIN = 5;
         var NEVER_STARTED_MIN = 10;
         var startMs = new Date(session.startTime).getTime();
+        var pause = caches.pauseSeen;
+        var resumedMs = (pause && pause.id === session.sessionId && pause.at) || 0;
         var last = {};
         function bump(key, ts) {
             if (!key || !ts || !isFinite(ts) || ts < startMs) return;
@@ -668,7 +676,7 @@
             if (!seen && missing > 0) return;
             // A team that joined and never did anything is timed from the
             // session's start, and given longer to begin.
-            var idleMin = Math.floor((now - (seen || startMs)) / 60000);
+            var idleMin = Math.floor((now - Math.max(seen || startMs, resumedMs)) / 60000);
             if (!isFinite(idleMin) || idleMin < (seen ? IDLE_MIN : NEVER_STARTED_MIN)) return;
             out.push({
                 id: 'team-stuck:' + team.id,
@@ -699,6 +707,8 @@
         // to trip the 5-min threshold was an orphan from a crashed client,
         // so the card mislabelled a commit failure as an idle Recorder.)
         var startMs = new Date(session.startTime).getTime();
+        var pause = caches.pauseSeen;
+        var resumedMs = (pause && pause.id === session.sessionId && pause.at) || 0;
         var out = [];
         caches.teamDrafts.forEach(function (d) {
             if (d.submitted) return;
@@ -709,7 +719,7 @@
                 return t.id === d.teamKey || t.code === d.teamKey;
             })[0];
             if (!team) return;
-            var idleMin = Math.floor((now - d.updatedAtMs) / 60000);
+            var idleMin = Math.floor((now - Math.max(d.updatedAtMs, resumedMs)) / 60000);
             if (idleMin < IDLE_WRITER_THRESHOLD_MIN) return;
             // What the team typed, as its card on the live page counts it
             // ("Drafting · 6 words"): the text of a template holds some 140
@@ -979,6 +989,7 @@
         ensureDismissedLoaded();
         var session = getCurrentSession();
         var now = Date.now();
+        if (session && session.state === 'locked') caches.pauseSeen = { id: session.sessionId, at: now };
         if (cannotHear()) {
             state.signals = state.signals.filter(function (s) { return !isDismissed(s); });
             // A lesson started, or a page opened, without a connection: the

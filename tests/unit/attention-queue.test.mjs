@@ -286,6 +286,33 @@ test('locked session: progress signals are suppressed, not-unlocked owns it', ()
         'expected only not-unlocked, got: ' + ids.join(','));
 });
 
+// The phones show the paused screen, so nothing can come from a team meanwhile.
+test('Unlock after a long pause does not name every team as stuck and every Recorder as idle', () => {
+    const now = Date.now();
+    const at = (minAgo) => new Date(now - minAgo * MIN).toISOString();
+    const active = sessionFixture(now);
+    const paused = sessionFixture(now, { state: 'locked', lockedAt: at(8) });
+    const storage = { 'marsvet-active-session': JSON.stringify(paused) };
+    const teams = [teamFixture({ maxSize: 1 })];
+    const { api } = loadQueue({ storage, teams });
+    api._caches.recentEvents = [{ teamId: 'team_1', eventType: 'hotspot_view', timestamp: at(9) }];
+    api._caches.teamDrafts = [{ id: 'd1', teamKey: 'team_1', submitted: false, updatedAtMs: now - 9 * MIN, words: 5 }];
+    const cards = () => {
+        api._test.computeSignals();
+        return api._state.signals.map((s) => s.signal).join();
+    };
+    assert.equal(cards(), 'not-unlocked');
+
+    storage['marsvet-active-session'] = JSON.stringify(active);
+    assert.equal(cards(), '', 'the silence was the pause');
+    const later = now + 6 * MIN;
+    assert.equal(api._test.evalTeamStuck(active, teams, later).length, 1, 'silent for six minutes since');
+    assert.equal(api._test.evalIdleWriter(active, teams, later).length, 1);
+    // The next lesson has no part in it.
+    const next = sessionFixture(now, { sessionId: 'session_next' });
+    assert.equal(api._test.evalTeamStuck(next, teams, now).length, 1);
+});
+
 test('not-unlocked respects its 3-minute threshold', () => {
     const now = Date.now();
     const { api } = loadQueue({});
