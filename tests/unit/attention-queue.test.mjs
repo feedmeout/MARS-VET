@@ -621,6 +621,47 @@ test('dismiss persists across a reload; Clear all hides everything', () => {
     assert.equal(third.api._state.signals.length, 0);
 });
 
+// One × at the tenth minute kept the rail silent about the team until the End,
+// and on a phone the alert bar leaves a stuck team to the rail.
+test('a dismissed team that works again and stops again has a new card', () => {
+    const now = Date.now();
+    const session = sessionFixture(now);
+    const storage = {
+        'marsvet-active-session': JSON.stringify(session),
+        // Put away eight minutes ago.
+        'marsvet-attn-dismissed-v1': JSON.stringify({ 'local|session_test|team-stuck:team_1': now - 8 * MIN }),
+    };
+    const { api } = loadQueue({ storage, teams: [teamFixture({ maxSize: 1 })] });
+    const stuck = () => {
+        api._test.computeSignals();
+        return api._state.signals.some((s) => s.signal === 'team-stuck');
+    };
+    const event = (minAgo) => ({ teamId: 'team_1', eventType: 'hotspot_view', timestamp: new Date(now - minAgo * MIN).toISOString() });
+
+    api._caches.recentEvents = [event(15)];
+    assert.equal(stuck(), false, 'the silence the teacher has seen stays put away');
+    api._caches.recentEvents = [event(15), event(6)];
+    assert.equal(stuck(), true, 'it worked after that, and has now been silent for six minutes');
+    api.dismiss('team-stuck:team_1');
+    assert.equal(stuck(), false, 'and this one can be put away too');
+});
+
+test('a second pause that was forgotten has its card, though the first one was dismissed', () => {
+    const now = Date.now();
+    const locked = (minAgo) => sessionFixture(now, { state: 'locked', lockedAt: new Date(now - minAgo * MIN).toISOString() });
+    const storage = {
+        'marsvet-attn-dismissed-v1': JSON.stringify({ 'local|session_test|not-unlocked:Default Class:hvac-01': now - 8 * MIN }),
+    };
+    const cards = (minAgo) => {
+        storage['marsvet-active-session'] = JSON.stringify(locked(minAgo));
+        const { api } = loadQueue({ storage, teams: [] });
+        api._test.computeSignals();
+        return api._state.signals.map((s) => s.signal).join();
+    };
+    assert.equal(cards(12), '', 'the pause it was dismissed for');
+    assert.equal(cards(4), 'not-unlocked', 'a later one');
+});
+
 // ── Actions ─────────────────────────────────────────────────────────────────
 
 test('reassign-role drives the real hub navigation (class → tab → subtab)', () => {

@@ -23,7 +23,8 @@
  *     "825 minutes" alerts the next morning. Activity from OTHER classes
  *     never counts as freshness evidence for the session.
  *   - Manual dismissals persist (per teacher × session × alert) across
- *     reloads; a dismissed card does not resurrect.
+ *     reloads; a dismissed card does not resurrect. A team that worked again
+ *     and then stopped, or a second pause, is a new event with a new card.
  *
  * Signals (see teacher-dashboard/attention-spec.json — copy, actions and
  * ordering all live there). Adding a signal: extend the spec + add an
@@ -497,6 +498,15 @@
         state.dismissedLoaded = true;
     }
 
+    // Put away by the teacher? A dismissal answers what the card said then. A
+    // team that has worked since and stopped again, or a later pause that was
+    // forgotten (`sinceMs`, where a signal has one), is news: with one × early
+    // in the lesson the rail said nothing of that team until the End.
+    function isDismissed(s) {
+        var at = state.dismissed[dismissKey(s.id)];
+        return !!at && !(s.sinceMs > at);
+    }
+
     // ─── Signal evaluators (one pure fn per signal) ───────────────────────
     //
     // Each evaluator takes (session, teams, now) and returns 0..N signals.
@@ -667,6 +677,7 @@
                 who: team.name || team.code,
                 tokens: { minutes: String(idleMin) },
                 agoMin: idleMin,
+                sinceMs: seen || startMs,
                 meta: { teamId: team.id },
             });
         });
@@ -935,6 +946,7 @@
             who: session.className,
             tokens: { scenario: session.scenarioId || '', minutes: String(minsLocked) },
             agoMin: minsLocked,
+            sinceMs: lockedAtMs,
             meta: { scenarioId: session.scenarioId || '', className: session.className, sessionId: session.sessionId, lockedAt: session.lockedAt },
         }];
     }
@@ -968,7 +980,7 @@
         var session = getCurrentSession();
         var now = Date.now();
         if (cannotHear()) {
-            state.signals = state.signals.filter(function (s) { return !state.dismissed[dismissKey(s.id)]; });
+            state.signals = state.signals.filter(function (s) { return !isDismissed(s); });
             // A lesson started, or a page opened, without a connection: the
             // rail has not judged it yet, and said that no lesson was running.
             if (!state.sessionCurrent) state.sessionCurrent = isSessionCurrent(session, 0, now);
@@ -1002,10 +1014,9 @@
         });
 
         // Drop manually dismissed cards. Dismissals persist for the rest of
-        // the session (and across reloads) — no cooldown resurrection.
-        var filtered = all.filter(function (s) {
-            return !state.dismissed[dismissKey(s.id)];
-        });
+        // the session (and across reloads) — no cooldown resurrection — or
+        // until the same thing happens anew (isDismissed).
+        var filtered = all.filter(function (s) { return !isDismissed(s); });
 
         // Sort by spec.ordering, then most-recent first within each tier.
         var spec = state.spec;
@@ -2385,8 +2396,9 @@
             }
         },
 
-        // Hide one card for the rest of the session. Persisted (per
-        // teacher × session × alert) so it survives reloads.
+        // Hide one card for the rest of the session, or until the same thing
+        // happens anew (isDismissed). Persisted (per teacher × session ×
+        // alert) so it survives reloads.
         dismiss: function (id) {
             ensureDismissedLoaded();
             state.dismissed[dismissKey(id)] = Date.now();

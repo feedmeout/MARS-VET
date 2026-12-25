@@ -8,7 +8,7 @@
     "Signals are scoped to the teacher's CURRENT class session: never for an ended session, and never once a session is past its scheduled window and has produced no student activity for 2 hours (abandoned sessions go quiet instead of alerting the next morning).",
     "Progress signals (not-joined, team-stuck, idle-writer, collab-dropping) fire only while the session is ACTIVE — a LOCKED session cannot advance by design, and `not-unlocked` owns that condition.",
     "Each card is auto-dismissed when the underlying condition clears — e.g. the student joins, the team does something in the app again, the recorder starts typing again.",
-    "Manual dismiss (the card's × or the footer Clear all) hides the card for the rest of that session, persisted per teacher so it survives a reload.",
+    "Manual dismiss (the card's × or the footer Clear all) hides the card for the rest of that session, persisted per teacher so it survives a reload. A team that worked again and then stopped, and a later pause, bring a new team-stuck or not-unlocked card.",
     "Display order: priority high → med → low, then most-recent first."
   ],
 
