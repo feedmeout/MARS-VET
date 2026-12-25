@@ -227,6 +227,33 @@ test('the same student can change to another Team 1 without carrying over the we
     assert.equal(await snapshot(), null);
 });
 
+// Published on Monday and looked at; a second story in the same week. The profile above the board
+// said two scenarios, the kept board "1 experience completed", and nothing said why.
+test('a story finished after the weekly board was kept is named as not counted yet', async () => {
+    const { lb, storage } = board();
+    const finish = (scenarioId) => {
+        const ids = JSON.parse(storage.getItem('la_sessions') || '[]');
+        storage.setItem('la_sessions', JSON.stringify([...ids, scenarioId]));
+        storage.setItem('la_session_' + scenarioId, JSON.stringify({
+            session: { sessionId: scenarioId, teamName: 'Team 1', scenarioId },
+            events: [{ eventType: 'scenario_completion', data: {} }]
+        }));
+    };
+    lb.init({ teamId: 'Team 1' });
+    lb.fetchPublishedClassTeams = async () => ({ updatedAt: '2026-03-16T09:00:00Z', teams: [
+        { teamName: 'Team 1', teamId: 'Team 1', compositeScore: 90, sessionCount: 1 },
+        { teamName: 'Team 2', teamId: 'Team 2', compositeScore: 80, sessionCount: 1 }
+    ] });
+    const own = async () => (await lb.getWeeklySnapshot('Team 1')).leaderboardData.currentTeam;
+    finish('tourism-01');
+    assert.equal(!!(await own()).localAhead, false);
+    assert.equal(!!(await own()).localAhead, false, 'the kept board, nothing new');
+    finish('tourism-02');
+    const now = await own();
+    assert.equal(now.localAhead, true);
+    assert.deepEqual([now.rank, now.compositeScore, now.sessionCount], [1, 90, 1], 'the place and the score hold still');
+});
+
 test('Growth and the local board count only the current team when two classes reuse its name', async () => {
     const { lb, storage } = board();
     storage.setItem('marsvet-active-class-session', JSON.stringify({ teacherUid: 'owner', className: 'B' }));

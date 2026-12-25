@@ -2519,7 +2519,16 @@ const LeaderboardSystem = {
                 // only a multi-team board keeps the ranking stable (its point)
                 // without freezing the pre-publish empty comparison.
                 if (!stale && obj && obj.leaderboardData && obj.leaderboardData.currentTeam &&
-                    (obj.leaderboardData.totalTeams || 0) > 1) return obj;
+                    (obj.leaderboardData.totalTeams || 0) > 1) {
+                    // The places hold still, not the team's own work: a story
+                    // finished since the board was kept is not counted in it,
+                    // and the card must say so, as getAllTeams does.
+                    const own = obj.leaderboardData.currentTeam;
+                    const local = this._aggregateTeamsFromSessions(this.getLocalCompletedSessions())
+                        .find(t => t.teamName === own.teamName);
+                    if (local && Object.keys(local.sessions).length > (own.sessionCount || 0)) own.localAhead = true;
+                    return obj;
+                }
             }
         } catch (_) { /* corrupted cache → rebuild */ }
 

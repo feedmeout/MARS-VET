@@ -1334,7 +1334,9 @@ only among the owning teacher's documents, never cross-teacher by class name.
   (`getAdjacentTeams`, `range = 1`: the own team and the two teams adjacent to it)
   with every other team anonymised from `ANONYMOUS_NAMES`
   (`leaderboard-system.js`), plus an optional weekly-snapshot mode
-  (`getWeeklySnapshot`) that freezes rankings per ISO week. Empty states
+  (`getWeeklySnapshot`) that freezes rankings per ISO week. A story finished
+  on the device since the board was kept is not in it, and the card says so
+  (`localAhead`). Empty states
   distinguish "guest sessions aren't tracked" from "complete a session".
 - `renderClassStandings` (the paper-arm view, from the published snapshot) shows
   the same ±1 window around the viewer's own team, with the same anonymity
