@@ -549,7 +549,7 @@ test('an answer in the words of the station\'s own cards counts', () => {
     check('hvac-refrigeration-02', 2, 20, ['monthly checks were skipped'], ['a power failure']);
     check('hvac-refrigeration-03', 1, 5, ['a wall built later blocks it'], ['there is no wall', 'is not blocked']);
     check('hvac-refrigeration-03', 1, 11, ['60 cm clearance'], ['20 cm']);
-    check('hvac-refrigeration-03', 1, 12, ['the unit cooled the room', 'the unit was OK'], ['the unit was not OK']);
+    check('hvac-refrigeration-03', 1, 12, ['the unit cooled the room', 'the unit was OK'], ['the unit was not OK', 'the unit never cooled the room']);
     check('hvac-refrigeration-x1', 2, 4, ['the anti-vibration mounts are still in the van'], []);
     check('tourism-01', 1, 11, ['a "Do Not Disturb" error', 'a system error'], []);
     check('tourism-01', 2, 8, ['the Junior Suite'], ['507', 'a garden room']);
