@@ -10164,7 +10164,9 @@ class MARSVETApp {
         this._armTeamShareSync();
 
         // Check in at the station for the Recorder's seat (js/recorder-seat.js).
-        this._enterSeat(false);
+        // Not for a language tap: made on the writing page, it ended that
+        // page's watch on the seat, and a teammate's phone no longer took it.
+        if (!this._retranslating) this._enterSeat(false);
 
         // Training scenarios (Week 0) open with an explicit "how the
         // session works" strip — the whole point of the practice week is
@@ -12029,6 +12031,16 @@ class MARSVETApp {
             writes = !this._collectionWithdrawn() && this._isDesignatedWriter(loc);
             return (writes || (lessonStart && !this._reportReceipt(docId))) ? this._readTeamDraft(scenId, loc) : null;
         }).then((data) => {
+            // A teammate's draft, on a phone back from a time offline: the
+            // Recorder's seat may have passed meanwhile. It asks once more
+            // before a teammate's blank form takes the place of its answers.
+            const unsure = () => !!window.MARSVET_RecorderSeat?.unsure?.(loc);
+            if (!data || !writes || !data.role || data.role === 'recorder' || !unsure()) return data;
+            return this._whenTeamRead().then(() => {
+                writes = this._isDesignatedWriter(loc) && !unsure();
+                return data;
+            });
+        }).then((data) => {
             if (!data || !sameTeam()) return false;
             if (data.scenarioId && data.scenarioId !== scenId) return false;
             if ((data.locationIndex ?? 0) !== loc) return false;
@@ -12942,6 +12954,9 @@ class MARSVETApp {
         // gone (the form itself mirrors the draft now); remove any leftover.
         const priorPreview = document.getElementById('writing-live-preview');
         if (priorPreview) priorPreview.remove();
+        // A former Recorder's own answers (_showOwnAnswers) belong to one station's report.
+        const own = document.getElementById('writing-own-answers');
+        if (own && (canWrite || own.dataset.report !== this._teamDraftId())) own.remove();
 
         if (canWrite) {
             this._applyDemoWriterNote(false);    // an older build's note goes
@@ -13541,6 +13556,7 @@ class MARSVETApp {
                     (snap) => {
                         const data = (snap && snap.exists) ? (snap.data() || {}) : null;
                         this._applyDraftToReadOnlyForm(data);
+                        this._showOwnAnswers?.(data);
                     },
                     (err) => {
                         // A silent listener failure would leave the mirrored
@@ -13554,6 +13570,126 @@ class MARSVETApp {
     _unsubscribeTeamDraft() {
         if (typeof this._draftUnsub === 'function') { try { this._draftUnsub(); } catch (e) {} }
         this._draftUnsub = null;
+    }
+
+    /**
+     * What a former Recorder wrote and the teammate in their seat does not
+     * have, as [blank, answer] pairs. A device that was offline while the seat
+     * passed (js/recorder-seat.js) holds answers that never reached the team:
+     * the server refuses them once the teammate writes (firestore.rules,
+     * keepsDraftSeat, currentReportWriter), and the form on this page follows
+     * the teammate's. A blank with words in the teammate's first version was
+     * carried over or is theirs, and stays off the list when they empty it.
+     * One on the list goes once the teammate has written it and moved on, so
+     * it can be read out while they type. A free text goes once its last words
+     * are in theirs.
+     * @private
+     */
+    _ownAnswersLeftOut(data) {
+        const seat = this._seatHolder();
+        const scen = this.currentScenario && this.currentScenario.id;
+        const loc = this.currentLocationIndex || 0;
+        if (!scen || !data || !seat || seat === 'recorder' || data.role !== seat || this._isDesignatedWriter()) return [];
+        const docId = this._teamDraftId();
+        if (this._reportClosed() || this._pendingSubmissions?.has(docId)) return [];
+        if (this._liveSession && !this._writtenInTheLesson(loc)) return [];
+        if (!this._leftOut || this._leftOut.docId !== docId) this._leftOut = { docId, open: new Set(), taken: new Set(), last: [] };
+        const was = this._leftOut;
+        const held = (this.responses && this.responses[scen]) || {};
+        const key = scen + '-loc' + loc;
+        const flat = (v) => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        const structured = document.getElementById('structured-response');
+        if (structured && structured.style.display !== 'none') {
+            const inputs = Array.from(structured.querySelectorAll('input.template-field'));
+            const mine = (held[key + '__structured'] || {}).fields || [];
+            const theirs = Array.isArray(data.fields) ? data.fields.map(flat) : [];
+            if (mine.length !== inputs.length || theirs.length !== inputs.length) return [];
+            const newer = data.updatedAt !== was.at;
+            const left = [];
+            mine.forEach((v, i) => {
+                if (!flat(v) || was.taken.has(i)) return;
+                if (theirs[i] && (!was.open.has(i) || theirs[i] === flat(v) || (newer && theirs[i] === was.last[i]))) {
+                    was.taken.add(i);
+                    return;
+                }
+                was.open.add(i);
+                left.push([inputs[i].getAttribute('aria-label') || '', String(v).trim()]);
+            });
+            if (newer) { was.last = theirs; was.at = data.updatedAt; }
+            return left;
+        }
+        const text = String(held[key] || '').trim();
+        if (flat(data.text).includes(flat(text).slice(-40))) was.taken.add(0);
+        return was.taken.has(0) ? [] : [['', text]];
+    }
+
+    /**
+     * Those answers over the teammate's form, to read to the team, and once
+     * per report a word on what happened: the page had shown the whole report,
+     * with its check, and then an empty form.
+     * @private
+     */
+    _showOwnAnswers(data) {
+        const old = document.getElementById('writing-own-answers');
+        const banner = document.getElementById('writing-role-gate');
+        const left = banner ? this._ownAnswersLeftOut(data) : [];
+        if (!left.length) { if (old) old.remove(); return; }
+        const box = document.createElement('section');
+        box.id = 'writing-own-answers';
+        box.className = 'mv-live-preview';
+        box.dataset.report = this._teamDraftId();
+        const lead = document.createElement('h4');
+        lead.textContent = window.i18nT('writing.ownAnswers',
+            'You wrote the lines below, but the report does not have them. Read them to your team.');
+        box.appendChild(lead);
+        left.forEach(([blank, answer]) => {
+            const row = document.createElement('p');
+            row.className = 'mv-own-answer';
+            row.lang = 'en';   // the reports are written in English
+            if (blank) {
+                const name = document.createElement('strong');
+                name.textContent = blank + ' ';
+                row.appendChild(name);
+            }
+            row.appendChild(document.createTextNode(answer));
+            box.appendChild(row);
+        });
+        if (old) old.replaceWith(box); else banner.after(box);
+        this._tellSeatPassed(this.currentScenario.id, this.currentLocationIndex || 0);
+    }
+
+    /** Once per report: a teammate writes it now, as this device was offline. @private */
+    _tellSeatPassed(scenarioId, loc) {
+        const docId = this._teamDraftIdFor(scenarioId, loc);
+        if (!this._toldSeatPassed) this._toldSeatPassed = new Set();
+        if (this._toldSeatPassed.has(docId)) return;
+        this._toldSeatPassed.add(docId);
+        mvAlert(window.i18nT('writing.seatPassed',
+            "Your device was offline, so your report did not reach your team. The report's page still shows what you wrote. Read it to your team."),
+        { title: window.i18nT('writing.seatPassedTitle', 'The {role} now writes the report')
+            .replace('{role}', () => this._roleLabel(this._seatHolder(loc))) })
+            // They pressed Submit at the foot of the form; the answers stand at its head.
+            .then(() => document.getElementById('writing-own-answers')?.scrollIntoView({ block: 'center' }));
+    }
+
+    /**
+     * The server turned a sent report down (_localSubmitFallback). Where a
+     * teammate took the Recorder's seat meanwhile, the student is told, on
+     * whichever page they are by now; not once the lesson is over or the team
+     * has sent its report.
+     * @private
+     */
+    _sendTurnedDown(scenarioId, loc) {
+        const seat = window.MARSVET_RecorderSeat;
+        const team = this.teamId;
+        Promise.resolve(seat && seat.whenRead ? seat.whenRead(5000) : null).then(() => {
+            if (this.teamId !== team || !this.currentScenario || this.currentScenario.id !== scenarioId) return;
+            const holder = this._seatHolder(loc);
+            if (!holder || holder === 'recorder' || this._isDesignatedWriter(loc)) return;
+            if (this._liveSessionEnded() || this._liveWindowSpent()
+                || this._teamSentItself(this._writingSubmitKeyFor(scenarioId, loc))) return;
+            this._tellSeatPassed(scenarioId, loc);
+        }).catch(() => { /* the page names who writes */ });
     }
 
     // Mark every response surface read-only (or editable again). CSS alone
@@ -13776,6 +13912,7 @@ class MARSVETApp {
             '.mv-live-preview .mv-live-dot { width:8px; height:8px; border-radius:50%; background:#1F7A4D; flex:none; animation:mvpulse 1.6s infinite; }',
             '.mv-live-preview .mv-live-text { white-space:pre-wrap; font-size:0.98rem; line-height:1.5; color:#1F2A37; min-height:2.4em; }',
             '.mv-live-preview .mv-live-text.empty { color:#8A94A0; font-style:italic; }',
+            '.mv-own-answer { margin:6px 0 0; font-size:0.98rem; line-height:1.5; color:#1F2A37; white-space:pre-wrap; overflow-wrap:anywhere; }',
             '@keyframes mvpulse { 0%{box-shadow:0 0 0 0 rgba(31,122,77,.5)} 70%{box-shadow:0 0 0 7px rgba(31,122,77,0)} 100%{box-shadow:0 0 0 0 rgba(31,122,77,0)} }'
         ].join('\n');
         document.head.appendChild(st);
@@ -15365,7 +15502,8 @@ class MARSVETApp {
         const finalize = () => window.SessionLock.commitSubmission(docId, ctx.version);
         if (docId && ctx.pendingWrite && ctx.version != null && window.SessionLock?.commitSubmission) {
             ctx.pendingWrite.then(id => {
-                if (id !== docId || (ctx.teamId && this.teamId !== ctx.teamId)) return;
+                if (ctx.teamId && this.teamId !== ctx.teamId) return;
+                if (id !== docId) { this._sendTurnedDown?.(sid, ctx.locationIndex); return; }
                 confirmed = true;
                 if (expired) finalize();
             }, () => { /* no shared write */ });

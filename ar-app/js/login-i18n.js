@@ -1401,6 +1401,11 @@
         'writing.reportNotSent': { en: 'Your report is not sent.', el: 'Η αναφορά σου δεν στάλθηκε.' },
         // On the report's page, once the team has sent it (_applyWritingRoleGate).
         'writing.reportSent': { en: 'Your team has sent the report.', el: 'Η ομάδα σου έστειλε την αναφορά.' },
+        // A Recorder who was offline while the seat passed to a teammate (_showOwnAnswers, _tellSeatPassed).
+        'writing.ownAnswers': { en: 'You wrote the lines below, but the report does not have them. Read them to your team.', el: 'Αυτά τα έγραψες εσύ, αλλά η αναφορά δεν τα έχει. Διάβασέ τα στην ομάδα σου.' },
+        'writing.seatPassedTitle': { en: 'The {role} now writes the report', el: 'Την αναφορά τη γράφει τώρα ο {role}' },
+        'writing.seatPassed': { en: "Your device was offline, so your report did not reach your team. The report's page still shows what you wrote. Read it to your team.",
+                                          el: 'Η συσκευή σου ήταν εκτός σύνδεσης, οπότε η αναφορά σου δεν έφτασε στην ομάδα σου. Στη σελίδα της αναφοράς βλέπεις ακόμα όσα έγραψες. Διάβασέ τα στην ομάδα σου.' },
         'app.reportStillMissingTeam': { en: 'Your team still has to send the station\'s report, so you are back at the station. The {role} writes it: tell them what your role found.',
                                           el: 'Η ομάδα σου πρέπει ακόμα να στείλει την αναφορά του σταθμού, γι\' αυτό επέστρεψες στον σταθμό. Τη γράφει ο {role}: πες του τι βρήκε ο ρόλος σου.' },
         'app.reportsStillMissingTeam': { en: 'Your team still has {n} reports to send. You are back at the first station without one. The {role} writes them: tell them what your role found.',

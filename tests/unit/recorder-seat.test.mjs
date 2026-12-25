@@ -41,6 +41,7 @@
  *      nothing answers, and on leaving. Without a network it asks again every second.
  *  9f. The Recorder's phone, dark while the seat passes, or lit and offline: it is unsure from 90 s on,
  *      asks the record on whenRead() and when it is back in touch, and then watches. For less, it is sure.
+ *      The first answer after a time offline may hold its own kept check-in alone: that is not the record.
  *  9g. No seat passes once the lesson is over, or paused, on the app's pages and on the AR page.
  *  9h. company(): a role of the record that this phone does not hold is a teammate's phone.
  *  9i. The whole team without internet for minutes: the Critic took the seat in the second the
@@ -879,6 +880,33 @@ test('9f. nor does a lit screen without a network hold the seat: back in touch, 
     assert.equal(rec.holder(), 'critic', 'the next check-in went out, and it asked');
     assert.equal(rec.S.unsure(), false);
     assert.equal(rec.S.unsure(1), false);
+});
+
+test('9f. an answer that holds only the phone\'s own kept check-in is not the record: it asks again', async () => {
+    const w = world();
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    rec.at(0, false);
+    critic.at(0, true);
+    await w.run(s(45));
+    rec.hide();
+    await w.run(s(100));
+    assert.equal(critic.holder(), 'critic');
+    // Firestore, back online, for a record this phone holds no copy of.
+    const ref = rec.page.firebase.refFor(w.server.paths()[0]);
+    const { get } = ref;
+    let asked = 0;
+    ref.get = () => (++asked > 1 ? get()
+        : Promise.resolve({ exists: true, data: () => ({ beats: { recorder: null } }), metadata: { fromCache: false, hasPendingWrites: true } }));
+    const before = rec.events.length;
+    let knows = null;
+    rec.S.whenRead(s(3)).then(() => { knows = rec.holder(); });
+    await w.run(s(1) - 1);
+    assert.equal(knows, null, 'whoever waits goes on waiting');
+    assert.equal(rec.S.unsure(), true);
+    await w.run(1);
+    assert.equal(knows, 'critic');
+    assert.deepEqual(rec.events.slice(before).map((e) => e.detail.holder), ['critic'], 'no word of a Recorder in between');
 });
 
 test('9i. the whole team without internet: the seat stays with the Recorder, who never left', async () => {

@@ -3487,14 +3487,17 @@
             'can be checked again with one rule.'
     }, {
         id: 'SEAT-TEAM-OFFLINE',
-        metric: 'who writes the report and sends the team\'s answer after the whole team was without internet ' +
-            '(recorder_seat_handover, the report\'s submitting role, decision_made.submittedByRole)',
+        metric: 'who writes the report and sends the team\'s answer after the whole team was without internet, or after a ' +
+            'change of language on the report\'s page (recorder_seat_handover, the report\'s submitting role, ' +
+            'decision_made.submittedByRole)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
         summary: 'When a team lost the internet for 90 seconds or longer, or the database had reached its daily limit, ' +
             'the first teammate back took the Recorder\'s seat at once, because the Recorder\'s check-ins were still on ' +
             'the way. The Recorder, who had been there all the time, could only watch for the rest of the station, and ' +
             'an answer they had confirmed meanwhile was dropped. Now a phone that was out of touch for 30 seconds or ' +
-            'longer waits 90 seconds from its return before it takes the seat.',
+            'longer waits 90 seconds from its return before it takes the seat. A phone whose language was changed on the ' +
+            'report\'s page no longer watched the seat, so its student never took it, and the next teammate in the order ' +
+            'did, 15 seconds later. Now it goes on watching.',
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',

@@ -855,8 +855,15 @@ app hands it on by itself, and nothing on the screen asks the team to.
   form opens with the Recorder's last broadcast carried over
   (`_seedFallbackFromRecorder`) and its Decide options open, everyone else's
   banner and cue name the heir, and a Recorder whose phone comes back watches and
-  suggests there and holds the seat again at the next station. The heir's device
-  logs `recorder_seat_handover`. Nothing is decided from a snapshot served from
+  suggests there and holds the seat again at the next station. A report they sent
+  while offline is refused: they are told so once (`_tellSeatPassed`), and their
+  writing page lists what they wrote that the heir's report does not have, to be
+  read out (`_showOwnAnswers`), until the heir sends it. Their own copy stays on
+  the phone: it takes no teammate's draft over it before it knows who writes
+  (`_recoverDraftFromTeam`), and an answer that holds its own kept check-in alone,
+  with no `firstAt`, is not taken for the record (`look`). A tap on the language
+  draws the page again and leaves the watch on the record as it is. The heir's
+  device logs `recorder_seat_handover`. Nothing is decided from a snapshot served from
   the cache or carrying the device's own pending write, and a device off screen
   takes no seat, so an offline phone or one in a pocket hands nothing on. None
   passes once the lesson is over or paused (`over`, asked as the seat is taken),

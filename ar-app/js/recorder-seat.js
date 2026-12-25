@@ -450,7 +450,15 @@
             if (cur === c && c.waiting.length) setTimeout(function () { if (cur === c && c.waiting.length) look(); }, ASK_AGAIN_MS);
         };
         try {
-            c.ref.get({ source: 'server' }).then(function (snap) { if (cur === c) takeIn(snap); }).catch(failed);
+            c.ref.get({ source: 'server' }).then(function (snap) {
+                if (cur !== c) return;
+                // Back from a time offline, the first answer may be this
+                // phone's own kept check-in and nothing else: every record
+                // has `firstAt`, so the record itself is still to come.
+                var data = (snap && snap.exists) ? snap.data() : null;
+                if (data && !('firstAt' in data)) setTimeout(function () { if (cur === c) look(); }, ASK_AGAIN_MS);
+                else takeIn(snap);
+            }).catch(failed);
         } catch (e) { failed(); }
     }
 
