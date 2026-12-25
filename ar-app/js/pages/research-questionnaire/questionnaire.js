@@ -847,6 +847,16 @@
         }
     }
 
+    // The server has the answer: its copy on the device goes. One that cannot
+    // be removed is sent again, and the same answer lands on the same document.
+    function unqueueDoc(id) {
+        try {
+            const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+            if (!Array.isArray(q)) return;
+            localStorage.setItem(QUEUE_KEY, JSON.stringify(q.filter((d) => !d || d.id !== id)));
+        } catch (e) { /* see above */ }
+    }
+
     async function flushQueue() {
         if (!dbReady) return;
         // A withdrawal must stop the queue too, or answers given BEFORE
@@ -1080,10 +1090,19 @@
 
         const btn = document.getElementById('submit-btn');
         btn.disabled = true;
-        // Only a confirmed save may show the success card.
+        status.className = 'status';
+        status.textContent = lang === 'el' ? 'Οι απαντήσεις σου στέλνονται…' : 'Sending your answers…';
+        // On the device first, then to the server. With no connection the wait
+        // below is ten seconds or more, and a student who closed the page in it
+        // left the answers nowhere: the draft goes with the tab.
         let queued = false;
+        if (queueDoc(doc)) queued = true;
+        // Only a confirmed save may show the success card.
         try {
-            if (await saveDoc(doc) === 'already-submitted') {
+            const outcome = await saveDoc(doc);
+            unqueueDoc(doc.id);
+            queued = false;
+            if (outcome === 'already-submitted') {
                 if (AUTO_ID) markDone(doc.timepoint);
                 alreadySubmitted(doc.timepoint);
                 btn.disabled = false;
@@ -1092,15 +1111,13 @@
             status.className = 'status ok';
             status.textContent = '';
         } catch (e) {
-            // The write timed out or failed. Queue locally, and only
-            // claim the answers are safe if that actually worked.
-            if (queueDoc(doc)) {
-                queued = true;
-                // #offline-warn lives inside #setup-card, which is
-                // hidden two lines later, so revealing it here showed the
-                // student nothing. The caveat now goes on the done card,
-                // which is the thing they can actually see.
-            } else {
+            // The write timed out or failed. Only claim the answers are
+            // safe if the device took them above.
+            // #offline-warn lives inside #setup-card, which is
+            // hidden two lines later, so revealing it here showed the
+            // student nothing. The caveat now goes on the done card,
+            // which is the thing they can actually see.
+            if (!queued) {
                 status.className = 'status err';
                 status.textContent = lang === 'el'
                     ? 'Οι απαντήσεις ΔΕΝ αποθηκεύτηκαν — δεν υπάρχει σύνδεση και ο χώρος της συσκευής είναι γεμάτος. Ελευθέρωσε χώρο και υπέβαλε ξανά.'

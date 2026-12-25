@@ -111,6 +111,7 @@ async function submit({ autoId, ls }) {
         markMissing() {},
         saveDoc: async (doc) => { sent.push(JSON.parse(JSON.stringify(doc))); },
         queueDoc: () => true,
+        unqueueDoc: () => {},
         markDone() {},
         showDoneCard() {},
     }));

@@ -667,10 +667,12 @@ still-open session is re-synced on the next load.
   `firestore().collection('questionnaires').doc(doc.id).set(doc)` against
   `SAVE_TIMEOUT_MS = 10000` (without it `await saveDoc(doc)` hung forever
   offline, the submit button stayed disabled and the catch that queues the
-  response never ran). On timeout or failure, `queueDoc()` appends to
-  `localStorage['marsvet_questionnaire_queue']` and **returns whether the write
-  actually reached the device**, so a full or corrupt store is not reported as
-  saved. `flushQueue()` runs once on load, returns early if
+  response never ran). Before the send, `queueDoc()` appends to
+  `localStorage['marsvet_questionnaire_queue']`, so a page closed during the
+  wait loses nothing, and **returns whether the write actually reached the
+  device**, so a full or corrupt store is not reported as saved;
+  `unqueueDoc()` takes the copy away once the server has the answer.
+  `flushQueue()` runs once on load, returns early if
   `consentWithdrawn()` (a withdrawal must stop the queue, or answers given
   before it are transmitted after it; at a teacher's kiosk only the `S###`
   answers stay), stops at the first timeout rather than
