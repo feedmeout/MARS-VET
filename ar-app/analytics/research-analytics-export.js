@@ -2801,7 +2801,11 @@ class ResearchAnalyticsExport {
                     const st = await this.db.collection('students').doc(uid).get();
                     const email = st && st.exists ? (st.data() || {}).email : null;
                     if (typeof email === 'string' && email.trim()) out.add(email.trim().toLowerCase());
-                } catch (e) { /* that account's address stays unknown */ }
+                } catch (e) {
+                    // Without the connection the count would come out too low.
+                    if (e && e.code === 'unavailable') throw e;
+                    /* that account's address stays unknown */
+                }
             }));
             return out;
         } catch (e) {

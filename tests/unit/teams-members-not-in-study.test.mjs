@@ -34,7 +34,7 @@ const TEAMS = {
 const CONSENT = { u2: { status: 'declined' }, u4: { status: 'withdrawn' }, u9: { status: 'declined' } };
 const STUDENTS = { u2: { email: 'b@school.test' }, u4: { email: 'd@school.test' }, u9: { email: 'z@other.test' } };
 
-function exporter({ isAdmin, consentReadable = true }) {
+function exporter({ isAdmin, consentReadable = true, fails = {} }) {
     const ctx = {
         localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
         sessionStorage: { getItem: () => null },
@@ -65,8 +65,11 @@ function exporter({ isAdmin, consentReadable = true }) {
                 },
             }),
             doc: (id) => ({
-                get: async () => (name === 'students' && STUDENTS[id]
-                    ? { exists: true, data: () => STUDENTS[id] } : { exists: false, data: () => undefined }),
+                get: async () => {
+                    if (fails[id]) throw Object.assign(new Error('no'), { code: fails[id] });
+                    return name === 'students' && STUDENTS[id]
+                        ? { exists: true, data: () => STUDENTS[id] } : { exists: false, data: () => undefined };
+                },
             }),
         }),
     };
@@ -104,4 +107,15 @@ test('records the admin cannot read leave the column empty and are reported', as
     const teams = await ex.getTeams();
     assert.ok(teams.every((t) => t.membersNotInStudy === null));
     assert.ok(ex._readErrors.has('consentRecords'));
+});
+
+test('a connection that drops while the addresses are read is reported, in place of a lower count', async () => {
+    const { ex } = exporter({ isAdmin: true, fails: { u4: 'unavailable' } });
+    const teams = await ex.getTeams();
+    assert.ok(teams.every((t) => t.membersNotInStudy === null));
+    assert.ok(ex._readErrors.has('consentRecords'), 'which stops the export');
+    // One record that is refused leaves the rest of the count.
+    const refused = exporter({ isAdmin: true, fails: { u4: 'permission-denied' } });
+    assert.equal((await refused.ex.getTeams()).find((t) => t.id === 'T001').membersNotInStudy, 1);
+    assert.equal(refused.ex._readErrors.size, 0);
 });
