@@ -3,9 +3,9 @@
  *
  * #offline-warn on paper-survey.html is shown when Firebase failed to initialise.
  * Nothing in the tree exports the local store: the only readers of
- * `marsvet-paper-micro-surveys` are the component's own flushUnsynced, app.js's
- * erasure filter and firebase-config.js's hand-over preserve list. What happens is
- * what the sibling questionnaire's banner says: the component sends the local copy
+ * `marsvet-paper-micro-surveys` are the component's own flushUnsynced and app.js's
+ * erasure filter; firebase-config.js (a student handover) and the hub's sandbox
+ * reset name it only to leave it alone. What happens is what the sibling questionnaire's banner says: the component sends the local copy
  * itself once the page has a working connection, at the next survey start or when
  * the network returns. So both language strings describe the automatic send, and
  * must not promise an export ("can be exported later" / "μπορούν να εξαχθούν
@@ -78,5 +78,12 @@ test('case 4: and there is still no export path to describe', () => {
         'ar-app/app.js',
         'ar-app/components/paper-micro-survey.js',
         'ar-app/firebase-config.js',
+        'ar-app/hub.html',                       // the page with its controller
+        'ar-app/js/pages/hub/controller.js',
     ]);
+    // The hub names it once, in the list of what its sandbox reset keeps.
+    const hub = read('ar-app/js/pages/hub/controller.js');
+    assert.equal(hub.split(key).length, 2);
+    const kept = hub.slice(hub.lastIndexOf('new Set([', hub.indexOf(key)), hub.indexOf(key));
+    assert.ok(!kept.includes('])') && kept.includes("'marsvet-classes-owner-uid'"), 'PRESERVE of mcV2ResetDefaultClass');
 });

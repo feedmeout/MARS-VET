@@ -106,6 +106,7 @@ function latinLeft(el) {
         .replace(/https?:\/\/\S+/g, ' ')
         .replace(/[\w./-]+\.(html|js|mjs|json|csv|svg|png|yml|md)\b/g, ' ')
         .replace(/`[^`]*`/g, ' ')
+        .replace(/Google Cloud/g, ' ')   // the service's name; "cloud" alone is an English word
         // A name quoted as it is typed: «Default Class».
         .replace(/«[A-Za-z0-9 &.-]+»/g, ' ');
     const words = s.match(/[A-Za-z][A-Za-z0-9&'’_-]*/g) || [];

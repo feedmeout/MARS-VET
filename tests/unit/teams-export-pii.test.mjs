@@ -171,7 +171,7 @@ test('premise — team documents really do carry emails and member names', () =>
     assert.match(tm, /roster: \[\]/, 'createTeam still initialises a roster');
     assert.match(tm, /Roster: student emails the teacher pre-adds/,
         'and the roster is documented as email addresses');
-    assert.match(tm, /team\.members\.push\(\{\s*id: student\.id,\s*name: student\.name,\s*email: student\.email,/,
+    assert.match(tm, /const joined = \{\s*id: student\.id,\s*name: student\.name,\s*email: student\.email,[^}]*\};\s*team\.members\.push\(joined\);/,
         'joinTeam still stores name and email per member');
 });
 
