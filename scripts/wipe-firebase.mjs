@@ -135,7 +135,8 @@ export async function deleteAccounts(auth, uids) {
         const batch = uids.slice(i, i + 1000);
         const r = await auth.deleteUsers(batch);
         console.log(`  deleted ${r.successCount}, failed ${r.failureCount}`);
-        r.errors.forEach(e => console.warn('  failed uid:', batch[e.index], e.error.message));
+        // The workflow's log is public: the reason, never which account.
+        r.errors.forEach(e => console.warn('  not deleted:', e.error.code || 'no reason given'));
         failed += r.failureCount;
     }
     return failed;

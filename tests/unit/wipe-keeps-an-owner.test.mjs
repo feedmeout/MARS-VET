@@ -39,3 +39,18 @@ test('accounts the server did not delete are counted over every batch', async ()
     try { assert.equal(await deleteAccounts(auth, uids), 2); } finally { Object.assign(console, { log, warn }); }
     assert.deepEqual(calls, [1000, 1]);
 });
+
+// The "Wipe live data" workflow runs in a public repository, where anyone can read the log.
+// Fails against the unmodified tree, which printed the uid and the server's own words.
+test('an account that was not deleted is counted in the log, never named', async () => {
+    const auth = { async deleteUsers() {
+        const error = Object.assign(new Error('no permission for uid-of-a-student'), { code: 'auth/insufficient-permission' });
+        return { successCount: 0, failureCount: 1, errors: [{ index: 0, error }] };
+    } };
+    const { log, warn } = console;
+    const said = [];
+    console.log = console.warn = (...words) => said.push(words.join(' '));
+    try { await deleteAccounts(auth, ['uid-of-a-student']); } finally { Object.assign(console, { log, warn }); }
+    assert.ok(!said.join('\n').includes('uid-of-a-student'), said.join('\n'));
+    assert.ok(said.join('\n').includes('auth/insufficient-permission'), 'the reason is still told');
+});
