@@ -14977,9 +14977,9 @@ class MARSVETApp {
         const example = document.getElementById('ws-example-text');
         if (example) example.textContent = state.example;
         box.hidden = offered.length === 0;
-        // What "Help me write" holds, on its fold: "· Word bank, Hints".
+        // What "Help me write" holds, on its fold: "Word bank, Hints".
         const list = document.getElementById('writing-help-list');
-        if (list) list.textContent = offered.length ? '· ' + offered.map(k => names[k]).join(', ') : '';
+        if (list) list.textContent = offered.map(k => names[k]).join(', ');
         this._applyWritingSupportVisibility(state);
         this._bindWritingFieldFocus();
     }
