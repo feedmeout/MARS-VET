@@ -569,7 +569,7 @@ test('after a rename a class keeps one board, under its new name, with its own p
     assert.equal(fb.writes[0].data.teams[0].weights.preset, 'collaboration');
 });
 
-test('a run of another teacher, of a deleted class or without a class id keeps its own name', async () => {
+test('a run of a deleted class or without a class id keeps its own name; one of another teacher is not published', async () => {
     const feed = [
         run({ team: 'A', className: 'Other teacher', sessionId: 'a' }),
         run({ team: 'B', className: 'Deleted', sessionId: 'b' }),
@@ -582,7 +582,7 @@ test('a run of another teacher, of a deleted class or without a class id keeps i
     const LB = engine(storage(), { firebase: fb.firebase });
     LB.init({});
     assert.equal(await LB.publishClassSnapshots(feed), true);
-    assert.deepEqual(fb.writes.map((w) => w.data.className), ['Other teacher', 'Deleted', 'No id']);
+    assert.deepEqual(fb.writes.map((w) => w.data.className), ['Deleted', 'No id']);
 });
 
 // ── the hub ─────────────────────────────────────────────────────────────────
