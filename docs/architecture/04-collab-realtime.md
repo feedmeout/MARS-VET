@@ -512,7 +512,8 @@ retraction hole). Teachers may correct or clear anything.
   post-join listener on `teams/{teamId}`, and email users only — an anonymous
   read would only ever be denied. It treats `doc.exists === false` as
   team-deleted and a missing member or roster entry as removed-mid-lesson (both
-  → `_onTeamMembershipLost`); treats a `permission-denied` stream error as the
+  → `_onTeamMembershipLost`, which also takes down the "Session Complete" page
+  of a lesson just over, so new teams can start the next one); treats a `permission-denied` stream error as the
   removal signal (rules key the read on roster membership and
   Firestore cancels a denied listener); refreshes the device's team mirror so
   late-joining teammates become visible to size-dependent gates, and Team

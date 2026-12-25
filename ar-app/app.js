@@ -5159,6 +5159,7 @@ class MARSVETApp {
         try { localStorage.removeItem('marsvet-live-cache'); } catch (e) {}
         // The next team may still be in class.
         this._clearLiveSessionEnded();
+        try { window.SessionTimer?.clearExpirationModal?.(); } catch (e) {}
         this._endHandedIn();
         try {
             if (typeof mvAlert === 'function') {
