@@ -13,6 +13,12 @@
  * best effort; a team that only had the student on its roster (never joined)
  * is left reclaimable, as the strip leaves it.
  *
+ * A student who also has another teacher is only taken off this teacher's list,
+ * and leaves this teacher's teams with it: the entry used to stay, so the phone
+ * of a student who had moved to the other teacher said "on the roster for more
+ * than one class" and joined neither. That test fails without the fix (the
+ * others hold either way).
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -44,7 +50,7 @@ function liftRemove() {
 }
 
 /** A Firestore stand-in holding `teams` docs, recording updates. */
-function fakeDb(teams) {
+function fakeDb(teams, teacherUids) {
     const updates = [];
     const docRef = (col, id) => ({
         id,
@@ -52,7 +58,8 @@ function fakeDb(teams) {
     });
     const snapOf = (col, rows) => ({ docs: rows.map(([id, data]) => ({ id, data: () => data, ref: docRef(col, id) })) });
     const db = {
-        runTransaction: async f => f({ get: async () => ({ data: () => ({ teacherUids: ['teacher1'] }) }), set() {}, delete() {} }),
+        runTransaction: async f => f({ get: async () => ({ data: () => ({ teacherUids }) }), set() {}, delete() {},
+            update: (ref, u) => updates.push({ col: 'students', id: ref.id, u }) }),
         collection: (col) => ({
             doc: (id) => docRef(col, id),
             get: async () => snapOf(col, col === 'teams' ? Object.entries(teams) : []),
@@ -66,8 +73,8 @@ function fakeDb(teams) {
     return { db, updates };
 }
 
-function run(teams, retireTeamId) {
-    const { db, updates } = fakeDb(teams);
+function run(teams, retireTeamId, teacherUids = ['teacher1']) {
+    const { db, updates } = fakeDb(teams, teacherUids);
     const alerts = [];
     const retired = [];
     const PseudonymisedIds = {
@@ -114,4 +121,18 @@ test('a retire that fails neither throws nor alerts: the seat is still freed', a
     assert.deepEqual(r.retired, ['T004']);
     assert.deepEqual(r.alerts, []);
     assert.ok(r.updates.some((x) => x.id === 'T004' && Array.isArray(x.u.members)));
+});
+
+test('a student who also has another teacher leaves this teacher\'s teams, and no one else\'s', async () => {
+    const ann = { roster: ['ann@example.org'], members: [{ id: 'uid-ann', email: 'ann@example.org' }] };
+    const r = run({ T004: { createdBy: 'teacher1', ...ann }, T009: { createdBy: 'teacher', ...ann }, T010: { createdBy: 'teacher2', ...ann } },
+        null, ['teacher1', 'teacher2']);
+    await r.obj.remove('uid-ann', 'ann@example.org');
+    assert.deepEqual(r.updates.filter((x) => x.col === 'students').map((x) => x.u), [{ teacherUids: { arrayRemove: 'teacher1' } }],
+        'the account is unlinked, not removed');
+    const team = r.updates.filter((x) => x.col === 'teams');
+    assert.deepEqual([...new Set(team.map((x) => x.id))], ['T004']);
+    assert.ok(team.some((x) => x.u.roster && x.u.roster.arrayRemove === 'ann@example.org'), 'off the roster');
+    assert.ok(team.some((x) => Array.isArray(x.u.members) && !x.u.members.length), 'and out of the seat');
+    assert.deepEqual([r.retired, r.alerts], [['T004'], []]);
 });

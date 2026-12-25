@@ -878,9 +878,10 @@
                 // student (stale tab / second teacher) is an idempotent update,
                 // not a create that the batch would reject — and never fails
                 // the accompanying students delete.
+                let unlinked = false;
                 try {
                     const ref = db.collection('students').doc(docId);
-                    const unlinked = await hubWithTimeout(db.runTransaction(async batch => {
+                    unlinked = await hubWithTimeout(db.runTransaction(async batch => {
                         const student = (await batch.get(ref)).data() || {};
                         if (shared(student) || shared(rec)) {
                             if (uid && (student.teacherUids || []).includes(uid)) {
@@ -898,7 +899,6 @@
                         batch.delete(ref);
                         return false;
                     }), HUB_SAVE_TIMEOUT_MS);
-                    if (unlinked) return;
                     // No manual list surgery here: the live listeners repaint
                     // both sub-tabs from the post-commit snapshots.
                 } catch (err) {
@@ -921,6 +921,13 @@
                     // replacement student waits forever on "your teacher will
                     // free a spot". Collect the failures and SAY so.
                     let stripLost = false;
+                    // A student who stays with another teacher leaves this
+                    // teacher's teams too: still on a roster here, their phone
+                    // cannot tell which class to follow. A legacy team (owner
+                    // 'teacher') may be the other teacher's, so it is left.
+                    const ownDocs = async () => ((window.TeamManager && TeamManager._ownedTeamDocs)
+                        ? await TeamManager._ownedTeamDocs(db) : [])
+                        .filter((d) => !unlinked || (d.data() || {}).createdBy === uid);
                     const touchedTeamIds = new Set();
                     const seatFreedTeamIds = new Set();
                     const goneMemberIds = new Set([docId]);
@@ -931,8 +938,7 @@
                         // The roster is matched here rather than in the
                         // query: array-contains next to the owner filter
                         // would need a composite index that does not exist.
-                        const snap = { docs: ((window.TeamManager && TeamManager._ownedTeamDocs)
-                            ? await TeamManager._ownedTeamDocs(db) : [])
+                        const snap = { docs: (await ownDocs())
                             .filter((d) => ((d.data() || {}).roster || []).includes(e)) };
                         snap.docs.forEach(d => touchedTeamIds.add(d.id));
                         await Promise.all(snap.docs.map(d => d.ref.update({
@@ -954,8 +960,7 @@
                     // teacher-visible teams (own and legacy, as the rules
                     // allow) and filter client-side.
                     try {
-                        const all = { docs: (window.TeamManager && TeamManager._ownedTeamDocs)
-                            ? await TeamManager._ownedTeamDocs(db) : [] };
+                        const all = { docs: await ownDocs() };
                         await Promise.all(all.docs.map(d => {
                             const t = d.data() || {};
                             const members = Array.isArray(t.members) ? t.members : [];
@@ -1043,8 +1048,9 @@
                     try {
                         if (window.TeamManager) {
                             const teams = (TeamManager.getAllTeams() || []).filter(t =>
-                                (t.roster || []).some(x => (x || '').toLowerCase() === e) ||
-                                (t.members || []).some(m => m && (m.email || '').toLowerCase() === e));
+                                (!unlinked || t.createdBy === uid) &&
+                                ((t.roster || []).some(x => (x || '').toLowerCase() === e) ||
+                                (t.members || []).some(m => m && (m.email || '').toLowerCase() === e)));
                             teams.forEach(t => {
                                 try { TeamManager.removeFromRoster(t.code, e); } catch (_) {}
                                 try { TeamManager.removeMemberByEmail(t.code, e); } catch (_) {}
