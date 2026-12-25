@@ -113,7 +113,7 @@ test('an administrator is told, in both languages, that the paper log is this ac
 
     const I18N = read('ar-app/js/hub-i18n.js');
     const [, en, el] = I18N.match(/'hub\.admin\.export\.paperLog': \{ en: '((?:[^'\\]|\\.)*)',\s*el: '((?:[^'\\]|\\.)*)' \}/);
-    assert.match(en, /holds only this account\\'s classes/);
+    assert.match(en, /holds only the classes of your own account/);
     assert.match(el, /μόνο τις τάξεις αυτού του λογαριασμού/);
     const page = read('ar-app/hub.html');
     const note = page.slice(page.indexOf('data-i18n="hub.admin.export.paperLog">'));
