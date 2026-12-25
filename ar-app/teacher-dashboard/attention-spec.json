@@ -131,7 +131,7 @@
       "actions": [
         { "id": "open-submission", "kind": "primary", "label": { "en": "Review", "el": "Έλεγχος" } }
       ],
-      "trigger": "submission finalized within the current session, by a team of this class, with word-count below recommended OR length > 2× recommended"
+      "trigger": "submission finalized within the current session, by a team of this class, a form with an empty blank, free writing below 60 words, OR either above 250 words"
     },
 
     "not-unlocked": {

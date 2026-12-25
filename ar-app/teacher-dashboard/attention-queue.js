@@ -850,7 +850,8 @@
     function evalSubmissionFlagged(session, teams, now) {
         if (!session) return [];
         // Recommended bands match the writing-task-timer defaults: 60..250
-        // words sits in the "expected" range; outside that is flagged.
+        // words of free writing sit in the "expected" range; outside that is
+        // flagged.
         var MIN_WORDS = 60;
         var MAX_WORDS = 250;
         var sessionStart = new Date(session.startTime).getTime();
@@ -870,7 +871,15 @@
             var reason = null;
             // Worded at render time in the reader's language (interpolate
             // resolves a {en, el} token through L).
-            if (w < MIN_WORDS) reason = { en: 'low word count (' + w + ')', el: 'λίγες λέξεις (' + w + ')' };
+            // A form has no word target, as in the student's own review before
+            // sending (app.js): its blanks are short, and all twelve filled in
+            // read "low word count (25)". What it can lack is a blank.
+            var form = caches.teamDrafts.filter(function (d) { return d.id === sub.id && d.blanks; })[0];
+            if (form && form.filled < form.blanks) reason = {
+                en: 'blanks filled: ' + form.filled + ' of ' + form.blanks,
+                el: 'συμπληρωμένα κενά: ' + form.filled + ' από ' + form.blanks,
+            };
+            else if (!form && w < MIN_WORDS) reason = { en: 'low word count (' + w + ')', el: 'λίγες λέξεις (' + w + ')' };
             else if (w > MAX_WORDS) reason = { en: 'unusually long (' + w + ' words)', el: 'ασυνήθιστα μεγάλη (' + w + ' λέξεις)' };
             if (!reason) return;
             out.push({
@@ -2103,6 +2112,9 @@
                 typedWords: Array.isArray(d.fields)
                     ? d.fields.reduce(function (n, f) { return n + wordsIn(f); }, 0)
                     : wordsIn(text),
+                // A form's blanks, and those with something in them.
+                blanks: Array.isArray(d.fields) ? d.fields.length : 0,
+                filled: Array.isArray(d.fields) ? d.fields.filter(function (f) { return wordsIn(f); }).length : 0,
                 text: text,
                 submitted: !!d.submitted,
                 wordCount: (typeof d.wordCount === 'number') ? d.wordCount : null,

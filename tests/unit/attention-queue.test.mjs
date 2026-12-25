@@ -31,6 +31,12 @@ const appState = (() => {
 
 const MIN = 60 * 1000;
 
+/** The subscription's own reading of a teamDrafts document. */
+const draftRow = () => {
+    const at = code.indexOf('function (doc) {', code.indexOf("subscribeByTeam(db, 'teamDrafts'"));
+    return new Function(`return (${code.slice(at, code.indexOf('}, function (rows)', at) + 1)});`)();
+};
+
 /**
  * Load attention-queue.js in an isolated realm with stubbed host objects.
  * `storage` seeds localStorage (shared object returned for persistence
@@ -502,6 +508,26 @@ test('submission-flagged: scoped to this session window and this class', () => {
     const out = api._test.evalSubmissionFlagged(session, [team], now);
     assert.equal(out.length, 1);
     assert.equal(out[0].meta.submissionId, 'flag-me');
+});
+
+// A form (the template of weeks 1 to 4) has no word target: its blanks are short,
+// and one with all twelve filled in stood in the panel as "low word count (25)"
+// while the Recorder's own review had just said "All blanks filled: 12". Found
+// 25 Dec 2026; the first and the third assertion fail without the change.
+test('submission-flagged: a form is flagged for an empty blank, never for few words', () => {
+    const now = Date.now();
+    const session = sessionFixture(now);
+    const row = draftRow();
+    const flagged = (fields, wordCount) => {
+        const { api } = loadQueue({});
+        api._caches.submissions.push({ id: 'd', teamId: 'team_1', status: 'final', wordCount, finalizedAtMs: now - MIN });
+        api._caches.teamDrafts.push(row({ id: 'd', data: () => ({ teamId: 'team_1', text: 'Date: ___', submitted: true, updatedAt: now, fields }) }));
+        return Array.from(api._test.evalSubmissionFlagged(session, [teamFixture()], now), (c) => c.tokens.reason.en);
+    };
+    assert.deepEqual(flagged(['6', 'worn', 'iced over'], 4), [], 'every blank has its answer');
+    assert.deepEqual(flagged(undefined, 4), ['low word count (4)'], 'free writing keeps its target');
+    assert.deepEqual(flagged(['6', ' ', ''], 1), ['blanks filled: 1 of 3']);
+    assert.deepEqual(flagged(['6', 'worn', 'a long answer'], 300), ['unusually long (300 words)']);
 });
 
 // ── Persistent dismissal ────────────────────────────────────────────────────
