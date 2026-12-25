@@ -866,7 +866,7 @@ const TeamManager = {
         const ref = db.collection('teams').doc(team.id);
         let result;
         try {
-            result = await db.runTransaction(async (tx) => {
+            result = await this._runOnFreshTeam(db, async (tx) => {
                 const snap = await tx.get(ref);
                 if (!snap.exists) {
                     // Created locally but never synced (offline teacher device):
@@ -1037,6 +1037,29 @@ const TeamManager = {
             this.setStoredData(stored);
         }
         return result;
+    },
+
+    /**
+     * A student's transaction on the team's record, run again when a teammate
+     * was faster. "Form teams" places a whole team at once, so its phones join
+     * in the same second: the first join lands, and firestore.rules judge the
+     * others' member lists, made from the older copy, against the new one and
+     * refuse them before the version check. A transaction does not retry a
+     * refusal, so it starts over here from a fresh copy, each phone after a
+     * wait of its own. Four more tries: at most three teammates are ahead, and
+     * the waits stay under the six seconds a paper student's page holds for
+     * the join (app.js _routeToPaperLanding).
+     * @private
+     */
+    async _runOnFreshTeam(db, body) {
+        for (let left = 4, wait = 150; ; left--, wait *= 2) {
+            try {
+                return await db.runTransaction(body);
+            } catch (error) {
+                if (!error || error.code !== 'permission-denied' || left === 0) throw error;
+                await new Promise((done) => setTimeout(done, wait + Math.random() * wait));
+            }
+        }
     },
 
     /**

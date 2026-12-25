@@ -93,7 +93,11 @@ isConfigured, isFull, updatedAt` — the same set the non-teacher rule
 `hasOnly()`-locks in the `/teams` update rule of `firestore.rules`. Fallback to local `joinTeam` fires
 **only** on genuine unreachability (`navigator.onLine === false`, error codes
 `unavailable` / `deadline-exceeded`); contention failures surface as a
-retryable error instead. A cloud doc that vanished mid-transaction is reported
+retryable error instead. The phones of a team that "Form teams" places join in
+the same second: the rules refuse a member list made from an older copy
+(`permission-denied`) before the version check a transaction retries, so
+`_runOnFreshTeam` starts over from a fresh copy, up to four times, each phone
+after a wait of its own. A cloud doc that vanished mid-transaction is reported
 as "team no longer exists" unless the team was only ever local.
 
 ### Teacher-side removal and deletion
