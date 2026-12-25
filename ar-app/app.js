@@ -15078,6 +15078,7 @@ class MARSVETApp {
         // is unchanged: the grouping happens after it (groupParts).
         const lines = template.split('\n');
         let lastLabel = '';
+        let lastHeading = '';
         let fieldOrdinal = 0;
         let groupOrdinal = 0;
         const HR_HTML = '<hr style="border: 1px solid #D0D7DE;">';
@@ -15132,10 +15133,14 @@ class MARSVETApp {
                         .replace(/^[\s"'«»„“”]+|[\s"'«»„“”]+$/g, '')
                         .replace(/\s+/g, ' ')
                         .trim();
-                    const ariaLabel = labelSrc || lastLabel || ((this.currentLanguage === 'el' ? 'Συμπλήρωσε το κενό ' : 'Fill in the blank ') + (fieldOrdinal + 1));
+                    // A list number alone ("1.") names nothing: it goes behind
+                    // the heading of its list.
+                    const onlyNumber = !!lastHeading && /^\d+\.$/.test(labelSrc);
+                    const ariaLabel = onlyNumber ? `${lastHeading} ${labelSrc}`
+                        : labelSrc || lastLabel || ((this.currentLanguage === 'el' ? 'Συμπλήρωσε το κενό ' : 'Fill in the blank ') + (fieldOrdinal + 1));
                     if (labelSrc) {
-                        lastLabel = labelSrc;
-                        preBoxLabel = labelSrc;
+                        lastLabel = ariaLabel;
+                        preBoxLabel = ariaLabel;
                     }
                     fieldOrdinal++;
                     // A long blank ("09:00 — ______…") is drawn wide on a wide
@@ -15194,7 +15199,7 @@ class MARSVETApp {
                     .replace(/[:\-–—]\s*$/, '')
                     .replace(/\s+/g, ' ')
                     .trim();
-                if (proseLabel) lastLabel = proseLabel;
+                if (proseLabel) lastLabel = lastHeading = proseLabel;
             }
             parts.push({ k: 'prose', html: emitProse(line.slice(cursor)) });
             return MARSVETApp._groupTemplateParts(parts);

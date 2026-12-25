@@ -563,6 +563,26 @@ test('the report check after Submit has its styles however the lesson opened its
     assert.deepEqual(calls, ['cases', 'panels for the recorder', 'station']);
 });
 
+// A blank after nothing but a list number was called "1.", on the form, in the
+// team's checked answers and in the teacher's answer key ("10. 1."). Its name is
+// now the heading of the list with the number behind it, the same in both places.
+// Fails against the unmodified tree: 1 of 1.
+test('a blank behind a list number is named by the heading of its list', () => {
+    const ctx = { console };
+    ctx.window = ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    for (const f of ['answer-match.js', 'answer-key.js']) vm.runInContext(read('ar-app/js/' + f), ctx, { filename: f });
+    const render = renderer();
+    const onForm = (tpl) => [...render(tpl).matchAll(/class="template-field" aria-label="([^"]*)"/g)]
+        .map((m) => m[1].replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+    assert.deepEqual(onForm('NEXT STEPS:\n1. ___ because ___\n2. ___'), ['NEXT STEPS 1.', 'because', 'NEXT STEPS 2.']);
+    for (const t of TEMPLATES) {
+        const names = onForm(t.high.template);
+        assert.deepEqual(names, Array.from(ctx.AnswerKey.blankLabels(t.high.template)), t.id);
+        assert.deepEqual(names.filter((n) => /^\d+\.$/.test(n)), [], t.id);
+    }
+});
+
 // ── The new words, in both languages ────────────────────────────────────────
 
 test('every new student-facing text has its Greek in the student table', () => {

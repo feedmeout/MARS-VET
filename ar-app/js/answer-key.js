@@ -69,6 +69,7 @@
     function blankLabels(template) {
         const labels = [];
         let lastLabel = '';
+        let lastHeading = '';
         let ordinal = 0;
         String(template == null ? '' : template).split('\n').forEach((rawLine) => {
             // The RAW line, as app.js parses it: a '═' rule on a
@@ -86,8 +87,12 @@
                         .replace(/^[\s"'«»„“”]+|[\s"'«»„“”]+$/g, '')
                         .replace(/\s+/g, ' ')
                         .trim();
-                    labels.push(labelSrc || lastLabel || ('Fill in the blank ' + (ordinal + 1)));
-                    if (labelSrc) lastLabel = labelSrc;
+                    // A list number alone ("1.") names nothing: it goes behind
+                    // the heading of its list.
+                    const onlyNumber = !!lastHeading && /^\d+\.$/.test(labelSrc);
+                    const label = onlyNumber ? lastHeading + ' ' + labelSrc : labelSrc;
+                    labels.push(label || lastLabel || ('Fill in the blank ' + (ordinal + 1)));
+                    if (label) lastLabel = label;
                     ordinal++;
                 }
                 cursor = m.index + m[1].length;
@@ -103,7 +108,7 @@
                     .replace(/[:\-–—]\s*$/, '')
                     .replace(/\s+/g, ' ')
                     .trim();
-                if (proseLabel) lastLabel = proseLabel;
+                if (proseLabel) lastLabel = lastHeading = proseLabel;
             }
         });
         return labels;
