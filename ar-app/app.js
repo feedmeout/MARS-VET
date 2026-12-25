@@ -7051,6 +7051,10 @@ class MARSVETApp {
             }
             // The role picker sizes itself from the mirror; a teammate arriving
             // mid-setup must free up the seats they do not hold.
+            if (typeof this._applyRoleAvailability === 'function') {
+                this._applyRoleAvailability();
+                this._settleRoleToRecord();
+            }
             try { if (typeof this.updateStartButton === 'function') this.updateStartButton(); } catch (e) {}
             return true;
         } catch (e) {
