@@ -631,7 +631,11 @@ button is chosen.
    The filter keeps only rows with a different participant ID.
 6. The localStorage sweep keeps the consent record and its sync marker, the
    guest flag, `marsvet-erasure-queue`, the two answer queues and any filtered
-   analytics queue with classmates' work. It then clears sessionStorage.
+   analytics queue with classmates' work. It keeps `marsvet-owner-uid` too: the
+   student stays signed in and on their team, so the reload reads the pseudonym
+   and the team's report again, and the next account to sign in on the device
+   clears them only if the mark names somebody else. It then clears
+   sessionStorage.
 7. Calls `RoleCompliance.clearState()`, because a module
    holding an in-memory copy writes it straight back on the next save.
 
