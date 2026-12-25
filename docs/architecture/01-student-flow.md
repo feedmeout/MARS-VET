@@ -304,7 +304,13 @@ role → studentId.
   a Recorder and a Critic seat; a team of two pairs Navigator+Narrator and
   Recorder+Critic. A paired seat holds both roles: both briefings
   (`_getEffectiveRoles`), both roles' hotspots and rings in an asymmetric AR
-  arm, both shares on "Mark shared".
+  arm, both shares on "Mark shared". The size is `TeamSize.seats`: the size
+  the team was formed with, or the number of students on the teacher's list
+  once a student has left the team for good. A student on the list who is away
+  still counts, and roles given out in the bigger team stay as they are. The
+  app stores the answer with the team (`marsvet-team`, `teamSeats`) for the
+  scene page, and draws an open station again when it changes
+  (`_noteTeamSeats`).
 - `_claimRole(role)` refuses a standalone Critic in a team of two, where the
   Critic goes with the Recorder (`TeamSize.usesStandaloneCritic`, toast
   `onboard.role.criticWithRecorderToast`), refuses roles marked out by

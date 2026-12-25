@@ -518,10 +518,12 @@
 
         var out = [];
         teams.forEach(function (team) {
-            // Against the larger of the captain's pick and the teacher's
-            // roster. A team capped below its roster reported `missing <= 0`,
+            // Against the teacher's roster, and the captain's pick for a team
+            // without one. A team capped below its roster reported `missing <= 0`,
             // so the student who could not get in never raised a card — the one
-            // signal that would have surfaced the lockout to the teacher.
+            // signal that would have surfaced the lockout to the teacher. And
+            // a team that had lost a student for good was reported as not
+            // complete in every lesson, by the size it was formed with.
             var rosterLen = (team.roster && team.roster.length) || 0;
             // The guard here is not `!team.isConfigured || !team.maxSize`:
             // both of those are set by the FIRST STUDENT TO JOIN
@@ -535,7 +537,7 @@
             // A team the teacher has rostered is knowable even with zero
             // members: the roster is the capacity. Only a team that is both
             // unconfigured AND unrostered has nothing to report.
-            var capacity = Math.max(team.maxSize || 0, rosterLen);
+            var capacity = rosterLen || team.maxSize || 0;
             if (!capacity) return;
             var joined = team.members ? team.members.length : 0;
             var missing = capacity - joined;
@@ -648,7 +650,7 @@
             if (isPaperArmTeam(team)) return;
             var seen = Math.max(last[team.id] || 0, (team.code && last[team.code]) || 0,
                 (team.code && last['code_' + String(team.code).trim().toUpperCase()]) || 0);
-            var missing = (team.maxSize || 0) - team.members.length;
+            var missing = ((team.roster && team.roster.length) || team.maxSize || 0) - team.members.length;
             // A team with empty slots that has done nothing at all hasn't
             // started: the 'not-joined' card's condition, not this one.
             if (!seen && missing > 0) return;

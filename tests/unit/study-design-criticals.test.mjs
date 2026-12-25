@@ -182,11 +182,12 @@ test('and the attention queue raises the student who cannot get in', () => {
     const body = code(AQ);
     // The fix widened the expression: maxSize is null until the first student joins, so the
     // expression now tolerates that (`team.maxSize || 0`) and the guard above
-    // it keys on capacity rather than on isConfigured. The invariant the row
-    // exists for is unchanged — capacity is the larger of the captain's pick
-    // and the teacher's roster — so it is asserted rather than the old
-    // literal, which would fail on a change that strengthens it.
-    assert.match(body, /var capacity = Math\.max\(team\.maxSize[^,]*, rosterLen\);/);
+    // it keys on capacity rather than on isConfigured. The teacher's roster is
+    // the capacity, whatever the captain picked, and the pick counts for a team
+    // without a roster: the larger of the two reported a team that had lost a
+    // student for good as incomplete in every lesson
+    // (team-that-lost-a-student.test.mjs runs the rule).
+    assert.match(body, /var capacity = rosterLen \|\| team\.maxSize \|\| 0;/);
     assert.match(body, /var joined = team\.members \? team\.members\.length : 0;\s*var missing = capacity - joined;/);
     assert.match(body, /var rosterLen = \(team\.roster && team\.roster\.length\) \|\| 0;/);
 });

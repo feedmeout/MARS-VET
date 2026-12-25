@@ -3878,6 +3878,7 @@ class MARSVETApp {
                 // entry with it.
                 this._settleRoleToRecord();
                 if (typeof this._reconcileMemberRole === 'function') this._reconcileMemberRole(this._lastTeamDocData);
+                this._noteTeamSeats?.();
                 // The team and the database are up: a Recorder back on Team
                 // Setup gets the station's report from the team's draft.
                 const landing = document.getElementById('landing-screen');
@@ -7089,6 +7090,7 @@ class MARSVETApp {
                 this._applyRoleAvailability();
                 this._settleRoleToRecord();
             }
+            this._noteTeamSeats?.();
             try { if (typeof this.updateStartButton === 'function') this.updateStartButton(); } catch (e) {}
             return true;
         } catch (e) {
@@ -7138,6 +7140,7 @@ class MARSVETApp {
             teamMembers: teamMembers,
             teamMaxSize: teamMaxSize,
             teamRosterSize: teamRosterSize,
+            teamSeats: (window.TeamSize && this.teamId && this._teamSeats?.()) || null,
             role: this.currentRole,
             // The week the role was CLAIMED, not the week it was saved.
             // Stamping "now" here would launder a role restored from an earlier
@@ -10772,6 +10775,7 @@ class MARSVETApp {
             const condition = window.ConditionSystem ? window.ConditionSystem.getCondition() : null;
             const isSymmetricCondition = this._sharedInformation(condition);
             this._briefingShared = isSymmetricCondition;
+            this._briefingRoles = this._getEffectiveRoles?.().join();
 
             // AR_SYMMETRIC CONDITION: Show ALL information combined (no asymmetry)
             let innerContent;
@@ -10963,10 +10967,38 @@ class MARSVETApp {
         return window.MarsBriefingV3 ? window.MarsBriefingV3.teamBrief(this, location) : '';
     }
 
+    /** Over how many places the team's four roles are shared (TeamSize.seats). @private */
+    _teamSeats() {
+        const TS = window.TeamSize;
+        if (!TS.seats) return TS.capacity(this.teamId);
+        return TS.seats(this.teamId, this._roleClaimsLoaded ? this._roleClaims : null);
+    }
+
+    /**
+     * Keep that number with the stored team, for the scene page and the
+     * decisions, which do not read the week's role record. A station that is
+     * open is drawn again when it changes what the student holds: "Mark
+     * shared" speaks for every role held.
+     * @private
+     */
+    _noteTeamSeats() {
+        try {
+            if (!window.TeamSize || !this.teamId || !this._roleClaimsLoaded) return;
+            const blob = JSON.parse(localStorage.getItem('marsvet-team') || 'null');
+            const teamSeats = this._teamSeats();
+            if (blob && blob.teamId === this.teamId && blob.teamSeats !== teamSeats) {
+                localStorage.setItem('marsvet-team', JSON.stringify({ ...blob, teamSeats }));
+            }
+        } catch (e) { /* the scene page keeps the declared size */ }
+        if (this.currentScenario && this.currentRole && this._briefingRoles
+            && this._lessonOnScreen() && this._getEffectiveRoles().join() !== this._briefingRoles) this.showRoleActions();
+    }
+
     /**
      * Get the effective roles for the current student.
      * In a full 4-person team, the result is just [currentRole].
-     * In smaller teams, combined roles are returned via TeamComposition.
+     * In smaller teams, combined roles are returned via TeamComposition. A
+     * team formed as four that has lost a student for good is one of them.
      */
     _getEffectiveRoles() {
         if (window.TeamComposition && this.currentRole) {
@@ -10979,7 +11011,7 @@ class MARSVETApp {
             // role a real, not-yet-joined teammate holds.
             let teamSize = 4;
             if (window.TeamSize && this.teamId) {
-                teamSize = window.TeamSize.capacity(this.teamId) || 4;
+                teamSize = this._teamSeats?.() || window.TeamSize.capacity(this.teamId) || 4;
             } else if (window.TeamManager && this.teamId) {
                 const team = window.TeamManager.getTeamById(this.teamId);
                 if (team) teamSize = team.maxSize || team.members.length;

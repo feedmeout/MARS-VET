@@ -248,7 +248,7 @@ test('a clue fires its hint, a station entry arms the guide, a decision fires it
     const arm = SV.slice(SV.indexOf('function armGuide(loc) {'), SV.indexOf('// ── NPC Dialogue ──'));
     assert.match(arm, /shared: String\(visibilityCondition \|\| ''\)\.indexOf\('_ASYM'\) === -1,/,
         'asymmetric visibility gets role prompts; any shared view gets the team invitation');
-    assert.match(arm, /TeamComposition\.getCombinedRoles\(currentRole\)/, 'every role the student holds');
+    assert.match(arm, /var roles = seatRolesFor\(currentRole\);/, 'every role the student holds, as the clues take them');
     assert.match(arm, /if \(key !== lastGuideKey\) \{[\s\S]*ds\.scheduleRolePrompt\(\)/, 'only on a fresh entry, not a language redraw');
     assert.match(SRC.dialogue, /window\.addEventListener\('decision-triggered', \(e\) => \{[\s\S]{0,160}this\.showHint\('decision:' \+ d\.id\)/);
     assert.match(SRC.dialogue, /document\.addEventListener\('living-story-health', \(e\) => \{\s*this\.onGuideHealth\(e && e\.detail\);/);

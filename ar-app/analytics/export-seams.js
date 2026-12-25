@@ -3587,6 +3587,26 @@
         },
         notFolded: 'Source documents stay as written, and only an admin can read an answer that names no teacher. Re-export ' +
             'earlier periods for comparisons.'
+    }, {
+        id: 'SEATS-FOLLOW-LIST',
+        metric: 'the pieces of the story, the clues and the shares of a student with a pair of roles, in a team that has lost a student ' +
+            'for good',
+        affectedConditions: ['AR_ASYMMETRIC', 'not_assigned'],
+        summary: 'A team that has lost a student gives its roles out as the smaller team does: in a team of three the Navigator is ' +
+            'also the Narrator, and in a team of two the Recorder is also the Critic. The card, the clues of the scene and \'Mark ' +
+            'shared\' now hold both roles. Before, they counted the size the team was formed with: the student saw one of the two ' +
+            'pieces, nobody on the team could reach the other, and its share was missing, while the role history credited both.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A roleRotationHistory record whose teamSize is smaller than the maxSize of the team, with one half of a pair in ' +
+            'roles and the other half in nobody\'s shares.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored shares and events stay as recorded. The shares of such a team before the change are one or two roles short.'
     }],
     };
     }

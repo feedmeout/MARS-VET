@@ -475,8 +475,8 @@ Document id `{teamId}_{scenarioId}_loc{N}` (`app.js _teamShareDocRef`), holding 
 
 Writer: `app.js _publishTeamShares(roles)` — `set(..., {merge:true})`
 of the device's own roles, called from `markInfoShared()` which computes
-`_getEffectiveRoles()` from team capacity, so dyad role-pairs share both roles and
-an absent teammate's role is never handed over.
+`_getEffectiveRoles()` from the team's places (`TeamSize.seats`), so role pairs
+share both roles and an absent teammate's role is never handed over.
 
 Readers: `app.js _armTeamShareSync`, one `onSnapshot` per current
 location, re-keyed by `renderCurrentLocation` on every station change; and the

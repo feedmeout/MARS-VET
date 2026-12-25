@@ -587,12 +587,13 @@
         // team: a team of three seats one student on Navigator+Narrator and
         // a team of two pairs Recorder+Critic too (TeamComposition.seatsFor),
         // and a paired seat sees the hotspots and rings of both roles, as its
-        // briefing shows both. Sized by capacity, as app.js
+        // briefing shows both. Sized by TeamSize.seats, as app.js
         // _getEffectiveRoles sizes the briefing.
         function seatRolesFor(role) {
             try {
                 var TC = window.TeamComposition;
-                var size = window.TeamSize ? window.TeamSize.capacity() : 4;
+                var TS = window.TeamSize;
+                var size = !TS ? 4 : (TS.seats ? TS.seats() : TS.capacity());
                 if (TC && typeof TC.getCombinedRoles === 'function') {
                     var roles = TC.getCombinedRoles(role, size || 4);
                     if (Array.isArray(roles) && roles.length) return roles;
@@ -2545,13 +2546,7 @@
             var ds = window.dialogueSystem;
             if (!ds || typeof ds.setGuideContext !== 'function' || !currentScenario || !loc) return;
             var raw = (currentScenario.locations || [])[currentLocation] || {};
-            var roles = [currentRole];
-            try {
-                if (window.TeamComposition && typeof window.TeamComposition.getCombinedRoles === 'function') {
-                    var held = window.TeamComposition.getCombinedRoles(currentRole);
-                    if (Array.isArray(held) && held.length) roles = held;
-                }
-            } catch (e) { /* the role the student chose */ }
+            var roles = seatRolesFor(currentRole);
             var who = String(currentRole || '');
             try {
                 var blob = JSON.parse(localStorage.getItem('marsvet-team') || 'null') || {};

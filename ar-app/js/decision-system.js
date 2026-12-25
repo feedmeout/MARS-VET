@@ -1798,6 +1798,7 @@ class DecisionSystem {
     /** #43 — team size for combined-role resolution; null lets TC decide. */
     _teamSizeForRoles() {
         // Seats match the role card even while teammates are joining.
+        if (window.TeamSize?.seats) return window.TeamSize.seats(this.teamId);
         if (window.TeamSize?.capacity) return window.TeamSize.capacity(this.teamId);
         if (Array.isArray(this.teamMembers) && this.teamMembers.length > 0) {
             return this.teamMembers.length;

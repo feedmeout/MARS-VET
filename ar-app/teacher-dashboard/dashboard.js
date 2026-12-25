@@ -1700,7 +1700,7 @@ const Dashboard = {
         // roles: four roles operate in every team, so in a team of three the
         // Navigator+Narrator student lights both, and in a team of two each
         // student lights a pair (_seatRoles mirrors TeamComposition.seatsFor).
-        const seatSize = this._teamSizeForGroup(group);
+        const seatSize = this._seatSizeForGroup(group);
         const activeRoles = new Set();
         group.sessions.map(s => s.role).filter(Boolean)
             .forEach(r => this._seatRoles(r, seatSize).forEach(x => activeRoles.add(x)));
@@ -1790,6 +1790,25 @@ const Dashboard = {
             : (size === 2 ? [['navigator', 'narrator'], ['recorder', 'critic']] : []);
         const seat = pairs.find(p => p.indexOf(role) !== -1);
         return seat ? seat.slice() : [role];
+    },
+
+    /**
+     * Over how many places the team's roles are shared, as the students' role
+     * cards count them (js/team-size.js seats(), which the dashboard does not
+     * load; a unit test pins the two together): the declared size, or the
+     * teacher's list where a student has left the team for good, unless the
+     * roles were given out in the bigger team.
+     */
+    _seatSizeForGroup(group) {
+        const declared = this._teamSizeForGroup(group);
+        const team = (group && group.teamData) || {};
+        const listed = Array.isArray(team.roster) ? team.roster.length : 0;
+        const members = Array.isArray(team.members) ? team.members.filter(Boolean) : [];
+        const size = Math.max(listed, members.length);
+        if (!listed || size < 2 || size >= declared) return declared;
+        const held = new Set(members.map((m) => m.role));
+        const fromBiggerTeam = (held.has('navigator') && held.has('narrator')) || (size === 2 && held.has('critic'));
+        return fromBiggerTeam ? declared : size;
     },
 
     // Role colours, shared with the Collaboration Analytics doughnut.
@@ -2278,7 +2297,7 @@ const Dashboard = {
 
         // Who holds each role. A paired seat holds both of its roles (the
         // card's rule, _seatRoles), so a team of three shows no empty seat.
-        const seatSize = this._teamSizeForGroup(group);
+        const seatSize = this._seatSizeForGroup(group);
         const sessionsByRole = {};
         group.sessions.forEach(session => {
             if (session && session.role) {
