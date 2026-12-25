@@ -1626,8 +1626,8 @@ class ResearchAnalyticsExport {
                 student_id: this.anonymizeId(latest?.participantId || pretest?.studentId || posttest?.studentId || delayed?.studentId),
                 // Questionnaires also carry the class and owner for survey-only rows.
                 team_id: this.teamIdOf(latest),
-                class_id: this.anonymizeId(latest?.classId ||
-                                           pretest?.classId || posttest?.classId || delayed?.classId),
+                class_id: this._typedClassId(latest?.classId ||
+                                             pretest?.classId || posttest?.classId || delayed?.classId),
                 // The teacher's TCH#. It was empty on every row: a Firebase
                 // uid only translates through PseudonymisedIds' teacher map,
                 // and nothing called assignTeacherId to fill it. The hub now
@@ -1917,7 +1917,10 @@ class ResearchAnalyticsExport {
         const nameOf = (t, ref, bySpec) => {
             if (typeof ref !== 'string' || !ref) return null;
             if (bySpec && t.bySpec.has(ref)) return t.bySpec.get(ref);
-            return t.arms.has(ref) ? ref : null;
+            if (t.arms.has(ref)) return ref;
+            const key = window.PseudonymisedIds?.typedClassKey?.(ref);   // typed at a paper page
+            const same = key ? [...t.arms.keys()].filter((n) => window.PseudonymisedIds.typedClassKey(n) === key) : [];
+            return same.length === 1 ? same[0] : null;
         };
         let found = null;
         for (const r of sessions.concat(waves)) {
@@ -3688,10 +3691,20 @@ class ResearchAnalyticsExport {
         return m ? { classToken: m[1], week: Number(m[2]), station: Number(m[3]) } : null;
     }
 
+    /**
+     * The C## of a class typed at a paper page, whose text may differ from the
+     * hub's in a space or a capital. "p 7" reaches the export as "p_7", which
+     * has the form of a student's id and must not be given a student's code.
+     */
+    _typedClassId(text) {
+        const exact = /^(p|student|team)_/.test(String(text || '')) ? null : this.anonymizeId(text);
+        return exact || window.PseudonymisedIds?.classroomIdForTyped?.(text) || null;
+    }
+
     _paperStationId(stationId) {
         const p = this._parsePaperStationId(stationId);
         if (!p) return null;
-        const cls = this.anonymizeId(p.classToken);
+        const cls = this._typedClassId(p.classToken);
         return `paper_${cls ? cls + '_' : ''}W${p.week}_S${p.station}`;
     }
 

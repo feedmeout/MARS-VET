@@ -1305,7 +1305,7 @@ every page that loads an export module must load it first. It publishes
 | `ANSWER-OUTSIDE-LESSON` (discontinuity) | A signed-in student's questionnaire answered outside a live lesson names no teacher: every student on paper, and a pre-test before the first lesson. It now joins the one teacher whose answers, sessions, teams or paper log hold the `S###`, and a class left blank or typed in words takes the one class that lists it, so the admin's `analysis_main` has one row for the student. Before, the scores stood in a second row with no teacher and `never_joined_class` `TRUE`. The change applies to new exports, including answers from earlier weeks. |
 | `EARLY-SEAT-JOINED` (discontinuity) | A student who took a seat before the `S###` was reserved (consent given later in the lesson, or a slow network) stays in the team record under a provisional code, and `never_joined_class` read `TRUE`. The export follows the reservation to the `S###`, and the flag reads `FALSE`. The change applies to new exports, including earlier weeks. |
 | `SEATS-FOLLOW-LIST` (discontinuity) | In a team that has lost a student for good, the holder of a pair of roles sees both pieces of the story and the clues of both, and "Mark shared" shares both. Before, the card, the clues and the shares counted the size the team was formed with: one piece was out of the team's reach and its share was missing, while the role history credited both roles. Each device changes when it loads the new bundle; stored shares are not corrected. |
-| `KIOSK-NAME-ACCENTS` (discontinuity) | Both paper arms. The `P_` code a kiosk makes from the typed class and name ignores accents, as it ignores capitals and spaces. Before, a Greek student who typed the name in capitals (which carry no accent) at one station and in small letters at the next got two codes and stood in the data as two participants. A device keeps a code it has given. |
+| `KIOSK-NAME-ACCENTS` (discontinuity) | Both paper arms. The `P_` code a kiosk makes from the typed class and name ignores accents, as it ignores capitals and spaces. Before, a Greek student who typed the name in capitals (which carry no accent) at one station and in small letters at the next got two codes and stood in the data as two participants. Of the class only letters and digits count, and the Greek and Latin capitals that look the same are one letter: `P 7` and `P7` gave two codes. The exports find the class of a typed name in the same way; before, a class whose name holds a space was never found, and its stations had the id `paper_W#_S#` of an unmapped class. A device keeps a code it has given. |
 | `REVISION-NOT-RECORDED` (discontinuity) | A story opened in review mode, after a student's last week, starts no learning session, as the mode's banner says. Before, the training and the library stories opened there wrote a session and its station, scene and writing events. Applies when a device loads the new bundle. Earlier sessions stay stored: they start after the class's last lesson. |
 | `OWN-CLOCK-AFTER-AR` (discontinuity) | A phone that plays with no lesson open (the training mission before the teacher's Start) counts its own 45 minutes. That clock goes on after the AR view. Before, it began again at every return and logged `session_timer_started` each time. Applies when a device loads the new bundle. Earlier events stay stored. A lesson that a teacher started keeps the class clock, as before. |
 | `SHARED-DEVICE-ACCOUNT` (discontinuity) | On a shared device a student who signs in after a guest is asked for their own consent (before, the guest's refusal was written to their account and nothing of theirs was collected), the stage and seat clocks of a tab start anew at a log out (before, the next student's first stage counted time from before they signed in), and a student page left open closes when another account signs in (before, it went on logging under that account, a teacher's included). Each device changes when it loads the new bundle; stored rows are not corrected. |
@@ -1694,13 +1694,14 @@ record the link centrally. The link reaches an analyst through
 `data-export.idCrosswalkToCSV()` instead.
 
 **Paper arm.** `freeTextIdentityKey(className, name)` builds the one canonical
-raw identity: name trimmed, lowercased, whitespace collapsed; class trimmed,
-lowercased, every run of non-letter/non-digit collapsed to `_`, trimmed of
-underscores, truncated to 40 chars; joined `class::name`, both without accents
-(Greek capitals carry none; seam `KIOSK-NAME-ACCENTS`). The class is normalised
-hard (a teacher writing `Β2 - Τουρισμός` one wave and `Β2 — Τουρισμός` the next
-is not naming two classes); the **name** is normalised only for case, accents and
-whitespace, because splitting one participant is bad but merging two is worse.
+raw identity: name trimmed, lowercased, whitespace collapsed; class by its letters
+and digits alone, lowercased, with one letter for the Greek and the Latin capital
+that look the same, truncated to 40 chars (`typedClassKey`); joined `class::name`,
+both without accents (Greek capitals carry none; seam `KIOSK-NAME-ACCENTS`). The
+class is normalised hard (`Β2 - Τουρισμός`, `Β2 Τουρισμός` and `β2 τουρισμός` do not
+name three classes), and `classroomIdForTyped` finds its `C##` in the same way for
+the exports; the **name** is normalised only for case, accents and whitespace,
+because splitting one participant is bad but merging two is worse.
 
 `opaqueLocalKey(raw)` folds that to `k_<hex8>`: FNV-1a 32-bit over
 `ID_SALT + '\u0000' + lowercased-trimmed-input`. `assignStudentId()` promotes a

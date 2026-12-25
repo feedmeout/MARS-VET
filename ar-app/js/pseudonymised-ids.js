@@ -1120,10 +1120,10 @@ const PseudonymisedIds = {
      * would carry two different codes and not join to each other (the paper
      * arm's within-subject analysis would read two half-people).
      *
-     * The class name is normalised HARD — case, and every run of anything
-     * that is not a letter or a digit collapsed to one separator. A teacher
-     * writing "Β2 - Τουρισμός" one wave and "Β2 — Τουρισμός" the next is not
-     * naming two classes, and a kiosk identity is re-typed at every wave.
+     * The class name is normalised HARD, to its letters and digits
+     * (typedClassKey). A teacher writing "Β2 - Τουρισμός" at the kiosk and a
+     * student writing "β2 τουρισμός" in the questionnaire are not naming two
+     * classes, and a kiosk identity is re-typed at every wave.
      *
      * Accents go from both: Greek capitals carry none, so "ΜΑΡΙΑ" and "Μαρία"
      * are one student only without them, and a phone keyboard drops them too.
@@ -1147,7 +1147,7 @@ const PseudonymisedIds = {
         };
         const person = text(name).replace(/\s+/g, ' ');
         if (!person) return '';
-        const klass = text(className)
+        const klass = !keepAccents ? this.typedClassKey(className) : text(className)
             .replace(/[^\p{L}\p{N}]+/gu, '_')
             .replace(/^_+|_+$/g, '')
             .slice(0, 40);
@@ -1620,6 +1620,31 @@ const PseudonymisedIds = {
         }
         const mappings = this._getStoredMappings();
         return mappings.classrooms[internalClassId] || null;
+    },
+
+    /**
+     * A class as somebody typed it at a paper page, by its letters and digits
+     * alone: without capitals, accents, spaces and marks, and with one letter
+     * for the Greek and the Latin capital that look the same. "Β2" from a
+     * Greek keyboard, "B2" and "B 2" are one class.
+     */
+    typedClassKey(text) {
+        const latin = { α: 'a', β: 'b', ε: 'e', ζ: 'z', η: 'h', ι: 'i', κ: 'k', μ: 'm', ν: 'n', ο: 'o', ρ: 'p', τ: 't', υ: 'y', χ: 'x', ς: 'σ' };
+        return String(text == null ? '' : text).normalize('NFD').toLowerCase()
+            .replace(/[^\p{L}\p{N}]+/gu, '')
+            .replace(/[αβεζηικμνορτυχς]/g, (c) => latin[c])
+            .slice(0, 40);
+    },
+
+    /**
+     * The C## of the class somebody typed at a paper page, or null: no class of
+     * the device is written that way, or more than one is.
+     */
+    classroomIdForTyped(text) {
+        const key = this.typedClassKey(text);
+        const found = new Set(Object.entries(this._getStoredMappings().classrooms || {})
+            .filter(([name]) => key && this.typedClassKey(name) === key).map(([, id]) => id));
+        return found.size === 1 ? [...found][0] : null;
     },
 
     /**

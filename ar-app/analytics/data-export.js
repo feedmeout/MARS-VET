@@ -840,16 +840,26 @@ class DataExportManager {
             // C##, passes an already-spec id through, and fails closed to null
             // for anything it cannot resolve; a visible gap an analyst can ask
             // about beats a reversible token they cannot see.
-            if (c === 'class_id') return this.pseudonymiseId(r.classId) || null;
+            if (c === 'class_id') return this._typedClassId(r.classId);
             return r[c] ?? null;
         };
         return rows.map(r => Object.fromEntries(cols.map(c => [c, value(r, c)])));
     }
 
+    /**
+     * The C## of a class typed at a paper page, whose text may differ from the
+     * hub's in a space or a capital. "p 7" reaches the export as "p_7", which
+     * has the form of a student's id and must not be given a student's code.
+     */
+    _typedClassId(text) {
+        const exact = /^(p|student|team)_/.test(String(text || '')) ? null : this.pseudonymiseId(text);
+        return exact || window.PseudonymisedIds?.classroomIdForTyped?.(text) || null;
+    }
+
     flattenPaperMicroSurveys(rows) {
         return rows.map(r => {
             const p = /^paper_(.+)_W(\d+)_S(\d+)$/.exec(String(r.stationId || ''));
-            const cls = p && this.pseudonymiseId(p[1]);
+            const cls = p && this._typedClassId(p[1]);
             return {
                 id: r.id || null,
                 station_id: p ? `paper_${cls ? cls + '_' : ''}W${Number(p[2])}_S${Number(p[3])}` : null,

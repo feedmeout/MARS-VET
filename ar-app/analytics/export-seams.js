@@ -3638,7 +3638,10 @@
         affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
         summary: 'The kiosk code is made from the class and the name a student types. It ignored capitals and spaces but not ' +
             'accents, and Greek capitals carry none: a student who typed the name in capitals at one station and in small ' +
-            'letters at the next stood in the data as two participants. Accents are ignored too now, in the name and in the class.',
+            'letters at the next stood in the data as two participants. Accents are ignored too now, in the name and in the class. ' +
+            'Of the class only letters and digits count, and the Greek and Latin capitals that look the same are one letter: "P 7" ' +
+            'and "P7" gave two codes. The exports find the class of a typed name in the same way. Before, a class whose name holds ' +
+            'a space was never found, and its stations had the id paper_W#_S# of an unmapped class.',
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment. A device keeps a code it has given.',
