@@ -8606,11 +8606,19 @@
             }
 
             _mcStartInFlight = true;
+            // On a slow line Start waits for up to four answers, and a second
+            // press does nothing meanwhile, so the page says that it is at work.
+            const starting = hubT('hub.mc.live.starting', 'Starting session…');
+            mcShowSessionMessage(starting, 'info', true);
             startClassSession({
                 className: selected,
                 scenarioId: scenarioId,
                 autoLockMinutes: autoLockMinutes
-            }).finally(() => { _mcStartInFlight = false; });
+            }).finally(() => {
+                _mcStartInFlight = false;
+                const line = document.getElementById('mc-session-message');
+                if (line && line.textContent === starting) line.textContent = '';   // the teacher chose Cancel
+            });
         }
 
         // Renders the current session state into the My Classes Session
@@ -8701,6 +8709,9 @@
             _mcLastAnnouncedState = null;
             const live = document.getElementById('mc-session-state-live');
             if (live) live.textContent = '';
+            // The lesson is over: that it was NOT ended no longer holds (mcShowSessionMessage).
+            const line = document.getElementById('mc-session-message');
+            if (line?.getAttribute?.('aria-live') === 'assertive') line.textContent = '';
         }
 
         function mcUpdateSessionUI() {
@@ -8826,6 +8837,9 @@
                 _mcLastAnnouncedState = announced;
                 const live = document.getElementById('mc-session-state-live');
                 if (live) live.textContent = `${mcShownClassName(currentSession.className)} — ${stateText}`;
+                // The server has answered after all: a failure still on the line no longer holds.
+                const line = document.getElementById('mc-session-message');
+                if (line?.getAttribute?.('aria-live') === 'assertive') line.textContent = '';
             }
 
             // Hiding a container that still holds focus drops the teacher on
@@ -8885,7 +8899,12 @@
         }
         window.mcOpenLiveClass = mcOpenLiveClass;
 
-        function mcShowSessionMessage(message, type) {
+        // One timer for the line: each message had its own, and an earlier one
+        // wiped the next before its time. A failure stays longer, because the
+        // teacher has turned to the class by then. `stay` keeps a word on work
+        // under way until its result takes its place.
+        let _mcSessionMessageTimer = null;
+        function mcShowSessionMessage(message, type, stay) {
             const el = document.getElementById('mc-session-message');
             if (!el) return;
             // An error interrupts: the teacher is about to walk away thinking
@@ -8895,7 +8914,8 @@
             el.style.color = type === 'success' ? '#1F7A4D' :
                              type === 'error' ? '#C22D23' :
                              type === 'warning' ? '#A05F12' : '#121A24';
-            setTimeout(() => { if (el) el.textContent = ''; }, 5000);
+            clearTimeout(_mcSessionMessageTimer);
+            if (!stay) _mcSessionMessageTimer = setTimeout(() => { el.textContent = ''; }, type === 'error' ? 20000 : 5000);
         }
 
         // ---------- Settings sub-tab ----------
@@ -13256,8 +13276,8 @@
                         console.warn('[startClassSession] no teacher uid — skipping the prior-session sweep rather than ending sessions we cannot attribute');
                     } else {
                         try {
-                            const priorSnap = await db.collection('classSessions')
-                                .where('teacherId', '==', _ownerUid).get();
+                            const priorSnap = await hubWithTimeout(db.collection('classSessions')
+                                .where('teacherId', '==', _ownerUid).get(), HUB_SAVE_TIMEOUT_MS);
                             priorSnap.docs
                                 .filter(d => (d.data() || {}).state === SESSION_STATES.ACTIVE)
                                 .filter(d => d.id !== session.sessionId && d.id !== priorId)

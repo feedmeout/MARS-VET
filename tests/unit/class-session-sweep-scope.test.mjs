@@ -71,12 +71,12 @@ async function sweep({ uid = 'teacher-1', classId = 'C01', docs = [] } = {}) {
     // The sweep now queues the matching updates in the publish batch.
     // eslint-disable-next-line no-new-func
     const fn = new Function('db', 'classId', 'session', 'window', 'console',
-        'SESSION_STATES', 'batch', 'priorId',
+        'SESSION_STATES', 'batch', 'priorId', 'hubWithTimeout', 'HUB_SAVE_TIMEOUT_MS',
         `return (async function () { ${body} })();`);
     await fn(db, classId, { sessionId: 'sess-new' },
         { currentTeacher: uid ? { uid } : null },
         { warn() {}, error() {} },
-        { ACTIVE: 'ACTIVE', ENDED: 'ENDED' }, { update: (ref, data) => ref.update(data) }, null);
+        { ACTIVE: 'ACTIVE', ENDED: 'ENDED' }, { update: (ref, data) => ref.update(data) }, null, (read) => read, 0);
     return { queries, ended: ended.map(e => e.id), patches: ended };
 }
 
