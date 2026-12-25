@@ -1080,6 +1080,11 @@ Two files, two shapes, and a hard coverage rule between them.
   "pronunciation": "/ˌkælɪˈbreɪʃən/" }
 ```
 
+The station's word card (`ar-app/js/briefing-v3.js` `words`) shows the term, the
+definition and, only in a story whose reports have no answer key, the
+`example`. The examples of the ready stories use words that their keys accept,
+so they stay off the card there and in a teacher's copy (`showsExamples`).
+
 `cefr` is the term's vocabulary tier, which the writing word bank filters on
 (a class sees the terms at or below its level's `vocabularyTier`). Every one
 of the 180 entries of the twelve scenarios and training carries one (as
@@ -1347,6 +1352,8 @@ Conversion rules worth knowing before authoring with it:
   the minimal realistic story failed to publish.
 - Decision points are emitted at the **root** `decisionPoints` field, not
   only under `collaboration` — every student surface reads the root one.
+- The vocabulary lands on the **first** scene only. A row's example is optional,
+  and students read it under the definition when they tap the word.
 - The writing task lands on the **last** scene only.
 - **LOW never carries a `template`** — a structured fill-in surface at LOW
   would *be* the HIGH condition. The Low Scaffolding textarea's lines are

@@ -92,6 +92,7 @@
                       el: 'Δοκιμή: πάτησε έναν συμπαίκτη για να δεις τι είπε.' },
         words:      { en: 'Words', el: 'Λέξεις' },
         wordsHint:  { en: 'Tap a word to see what it means.', el: 'Πάτησε μια λέξη για να δεις τι σημαίνει.' },
+        wordExample: { en: 'Example:', el: 'Παράδειγμα:' },
         noWords:    { en: 'No vocabulary for the current station.', el: 'Δεν υπάρχει λεξιλόγιο για αυτόν τον σταθμό.' }
     };
 
@@ -375,7 +376,8 @@
      * The words: each term a chip; a tap opens its meaning under the row.
      * The chip keeps the classes and the handler the app counts look-ups
      * with (.vocab-item, data-vocab-idx, trackVocabTapAt).
-     *   v.lang, v.items: [{ term, def }], v.open: index or -1, v.emptyText
+     *   v.lang, v.items: [{ term, def, example? }], v.open: index or -1,
+     *   v.emptyText
      */
     function wordsHTML(v) {
         var lang = v.lang || 'en';
@@ -385,20 +387,36 @@
         var open = typeof v.open === 'number' ? v.open : -1;
         v.items.forEach(function (w, i) {
             html += '<button type="button" class="vocab-item bv3-chip" data-vocab-idx="' + i + '"'
-                + ' lang="en" data-def="' + esc(w.def) + '" aria-expanded="' + (i === open ? 'true' : 'false') + '"'
+                + ' lang="en" data-def="' + esc(w.def) + '"'
+                + (w.example ? ' data-example="' + esc(w.example) + '"' : '') + ' aria-expanded="' + (i === open ? 'true' : 'false') + '"'
                 + ' aria-controls="bv3-word-def" data-on-click="window.app.trackVocabTapAt(this)">'
                 + '<span class="vocab-term">' + esc(w.term) + '</span></button>';
         });
         html += '</div>';
         var cur = v.items[open];
         html += '<div id="bv3-word-def" class="bv3-def" aria-live="polite">'
-            + (cur ? defInner(cur.term, cur.def) : '') + '</div>';
+            + (cur ? defInner(cur.term, cur.def, cur.example, lang) : '') + '</div>';
         return html;
     }
-    function defInner(term, def) {
+    function defInner(term, def, example, pageLang) {
         // A missing Greek definition falls back to English.
-        var lang = /[Ͱ-Ͽἀ-῿]/.test(def) ? 'el' : 'en';
-        return '<p class="bv3-def-term" lang="en">' + esc(term) + '</p><p class="bv3-def-text" lang="' + lang + '">' + esc(def) + '</p>';
+        var langIn = function (t) { return /[Ͱ-Ͽἀ-῿]/.test(t) ? 'el' : 'en'; };
+        return '<p class="bv3-def-term" lang="en">' + esc(term) + '</p><p class="bv3-def-text" lang="' + langIn(def) + '">' + esc(def) + '</p>'
+            + (example ? '<p class="bv3-def-text">' + L(pageLang, 'wordExample') + ' <span lang="' + langIn(example) + '">' + esc(example) + '</span></p>' : '');
+    }
+
+    /**
+     * May the words of this story show their example sentences? Not where a
+     * report is checked against an answer key (the ready stories and a
+     * teacher's copy of one): their examples use words that the key accepts.
+     * A story from the hub's story builder has no key.
+     */
+    function showsExamples(scenario) {
+        return !!scenario && !(scenario.locations || []).some(function (loc) {
+            var task = (loc && loc.writingTask) || {};
+            var high = (task.scaffolding && task.scaffolding.high) || {};
+            return Array.isArray(high.answers) && high.answers.some(Boolean);
+        });
     }
 
     /**
@@ -688,8 +706,12 @@
         var key = stationKey(app);
         if (wordMemo.key !== key) wordMemo = { key: key, open: -1 };
         var list = Array.isArray(vocabulary) ? vocabulary : [];
+        var examples = showsExamples(app && app.currentScenario);
         var items = list.map(function (v) {
-            return { term: v && v.term, def: window.MARSVET_BriefModel.text(v && v.definition, lang) };
+            return {
+                term: v && v.term, def: window.MARSVET_BriefModel.text(v && v.definition, lang),
+                example: examples ? window.MARSVET_BriefModel.text(v && v.example, lang).trim() : ''
+            };
         });
         if (wordMemo.open >= items.length) wordMemo.open = -1;
         return wordsHTML({
@@ -709,7 +731,8 @@
         var def = document.getElementById('bv3-word-def');
         if (def) {
             var term = chip.querySelector('.vocab-term');
-            def.innerHTML = on ? defInner(term ? term.textContent : '', chip.getAttribute('data-def') || '') : '';
+            def.innerHTML = on ? defInner(term ? term.textContent : '', chip.getAttribute('data-def') || '',
+                chip.getAttribute('data-example') || '', langOf(window.app)) : '';
         }
         wordMemo.open = on ? idx : -1;
     }

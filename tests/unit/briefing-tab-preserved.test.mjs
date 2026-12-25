@@ -54,7 +54,7 @@ const decode = (s) => String(s).replace(/&quot;/g, '"').replace(/&#39;/g, "'").r
 function element(attrs, inner, owner) {
     const e = {
         attrs, owner,
-        getAttribute: (k) => (k in attrs ? attrs[k] : null),
+        getAttribute: (k) => (k in attrs ? decode(attrs[k]) : null),   // as a browser reads it
         setAttribute: (k, v) => { attrs[k] = String(v); },
         get hidden() { return 'hidden' in attrs; },
         set hidden(v) { if (v) attrs.hidden = ''; else delete attrs.hidden; },
@@ -185,6 +185,35 @@ test('an open word stays open through the EN/EL repaint, its meaning in the new 
     p.drawWords(app, VOCAB);
     assert.deepEqual(p.openWord(), ['1'], 'the open word survives the rebuild');
     assert.match(p.defText(), /hunting\s+Βαλβίδα που ταλαντεύεται\./, 'its meaning in Greek');
+});
+
+test("a teacher's own story: a tap shows the word's example under its meaning, and only where one was written", () => {
+    const p = page();
+    // As storyToScenario publishes it: plain strings, and no answer key.
+    const app = p.ctx.app = { ...appAt(), currentScenario: { id: 'story_1', ownerUid: 'teacher', locations: [
+        { writingTask: null }, { writingTask: { scaffolding: { high: { template: 'Room: ___', hints: [] }, low: { hints: [] } } } }] } };
+    const own = [
+        { term: 'invoice', definition: 'A list of what a guest pays.', example: 'Print the <b>invoice</b> & sign "here".' },
+        { term: 'lobby', definition: 'The entrance hall.', example: '' },
+        { term: 'key card', definition: 'It opens the room.', example: '   ' },
+        { term: 'porter', definition: 'A person who carries bags.' },
+    ];
+    p.drawWords(app, own);
+    p.tapWord(0);
+    assert.equal(p.defText().replace(/\s+/g, ' '), 'invoice A list of what a guest pays. Example: Print the <b>invoice</b> & sign "here".');
+    const html = p.vocab.querySelector('#bv3-word-def').innerHTML;
+    assert.match(html, /&lt;b&gt;invoice&lt;\/b&gt; &amp; sign &quot;here&quot;/, 'escaped once, like the meaning');
+    app.currentLanguage = 'el';
+    p.drawWords(app, own);
+    assert.match(p.defText(), /Παράδειγμα:\s+Print the/, 'drawn again in Greek');
+    p.tapWord(0);
+    p.tapWord(0);
+    assert.match(p.defText(), /Παράδειγμα:\s+Print the/, 'and opened by a tap in Greek');
+    for (const i of [1, 2, 3]) {
+        p.tapWord(i);
+        assert.ok(p.defText().startsWith(own[i].term));
+        assert.doesNotMatch(p.defText(), /Παράδειγμα|undefined/, own[i].term + ' has no example');
+    }
 });
 
 test('a new station opens nothing, and a list that shrank does not keep a stale word', () => {
