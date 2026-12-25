@@ -151,3 +151,15 @@ test('a share logged without its week takes the week of its session', () => {
         assert.equal(b.learning_analytics[0].session_number, week);
     }
 });
+
+test('the time in the id of a teacher\'s own story is not a week', () => {
+    const de = realm();
+    const share = { eventId: 'e2', eventType: 'rashomon_sharing', sessionId: 's1', timestamp: T, data: {
+        location_index: 0, role_shared: 'navigator', sharing_timestamp: T,
+    } };
+    for (const [scenarioId, week] of [['custom-1766650000000', null], ['hvac-refrigeration-53', null],
+        ['hvac-refrigeration-03', 3], ['week-52', 52]]) {
+        const b = JSON.parse(de.exportAllTables('json', [{ session: session({ scenarioId }), events: [...EVENTS, share] }]));
+        for (const t of ['rashomon_sharing', 'learning_analytics', 'session_log']) assert.equal(b[t][0].session_number, week, `${t} ${scenarioId}`);
+    }
+});

@@ -3034,7 +3034,9 @@ class DataExportManager {
         const id = sd.scenarioId;
         if (!id) return null;
         const m = String(id).match(/week[_-]?(\d+)/i) || String(id).match(/-0?(\d+)$/);
-        return m ? parseInt(m[1], 10) : null;
+        // The digits that end a teacher's own story (custom-<time>) are no week.
+        const week = m ? parseInt(m[1], 10) : 0;
+        return week >= 1 && week <= 52 ? week : null;
     }
 
     /**

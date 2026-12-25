@@ -840,7 +840,8 @@ protocol fidelity nobody observed. `scaffolding_level` derives from
 `_weekFromSession()`. Both exporters use week 0 for the training mission
 even when the class is further along. For other sessions the order is
 `weekNumber` → `sessionNumber` → regex on `scenarioId`:
-`/week[_-]?(\d+)/i`, else `/-0?(\d+)$/`. `research-analytics-export.extractWeekNumber()`
+`/week[_-]?(\d+)/i`, else `/-0?(\d+)$/`, and only a number from 1 to 52: the time
+that ends the id of a teacher's own story is no week. `research-analytics-export.extractWeekNumber()`
 does the same but with `/-0?(\d)$/` — one digit, not one-or-more.
 
 **`scenario_kind`** (`MARSVET_scenarioKind(scenarioId)`), appended to the three
