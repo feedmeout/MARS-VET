@@ -3782,8 +3782,8 @@ const Dashboard = {
 
     // Track/specialization resolution — trimmed-down copies of hub.html
     // mcV2InferTrack / mcV2TrackToSpecialization (the dashboard doesn't load
-    // SubjectsRegistry, so teacher-created subjects resolve via the
-    // week-match fallback in _resolveScenarioForClass instead).
+    // SubjectsRegistry, so a class of a teacher-created subject has no story
+    // here, see _resolveScenarioForClass).
     _inferTrack(className) {
         if (!className) return null;
         const lower = String(className).toLowerCase();
@@ -3805,7 +3805,8 @@ const Dashboard = {
     /**
      * Scenario for the class's current curriculum week (same resolution
      * order as hub.html: track bucket first, then any bucket whose
-     * scenario declares that week).
+     * scenario declares that week). Null for a class of a subject the
+     * teacher made.
      */
     _resolveScenarioForClass(cls) {
         const data = window.SCENARIOS_DATA;
@@ -3818,6 +3819,10 @@ const Dashboard = {
             const hit = data[specKey].scenarios.find(ofWeek);
             if (hit) return hit.id;
         }
+        // A subject the teacher made: only the hub has its stories, and the
+        // week's story of another subject is not the class's. Start says where
+        // to pick one. The training belongs to every class.
+        if (cls.track && !specKey && week !== 0) return null;
         for (const bucket of Object.values(data)) {
             if (!bucket || !Array.isArray(bucket.scenarios)) continue;
             const hit = bucket.scenarios.find(ofWeek);

@@ -617,6 +617,22 @@ test('a class of a subject the teacher made pre-selects one of its own stories, 
     assert.equal(pick(6, [story('custom-2', 2), story('custom-4', 4)]), 'custom-4', 'past the last: the last');
 });
 
+// Start on the live page asks nothing about the story: for such a class it started
+// Week 1 of a ready subject, and the map named that story's stations beforehand.
+// Fails against the live page as it was before (hvac-refrigeration-01).
+test('the live page starts no story of another subject for a class of a subject the teacher made', () => {
+    const { ctx } = sessionTab(1);
+    const DASH = read('ar-app/teacher-dashboard/dashboard.js');
+    const dash = vm.runInContext('({' + [
+        fn(DASH, '    _inferTrack(className) {'), fn(DASH, '    _trackToSpecialization(track) {'),
+        fn(DASH, '    _resolveScenarioForClass(cls) {')].join(',\n') + '})', ctx);
+    const story = (cls) => dash._resolveScenarioForClass({ name: 'Class A', ...cls });
+    for (const week of [undefined, 1, 4, 6]) assert.equal(story({ track: 'subj-electricians', week }), null, `week ${week}`);
+    assert.equal(story({ track: 'subj-electricians', week: 0 }), 'week0-ministry-01', 'the training is every class\u2019s');
+    assert.equal(story({ track: 'tourism', week: 3 }), 'tourism-03');
+    assert.ok(story({ week: 1 }), 'a class with no subject on record keeps the week\u2019s story');
+});
+
 test('the print kit lists an extension scenario under the library and labels its sheets', async () => {
     someExtensions();
     const ctx = loadWorld(['ar-app/js/subjects-registry.js']);
