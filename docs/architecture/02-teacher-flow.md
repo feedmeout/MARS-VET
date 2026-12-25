@@ -642,8 +642,12 @@ Status box (announced on state change only), scenario select populated from
 (`extension: true`, outside the six-week sequence) follow the weeks in an
 optgroup *Library — outside the six-week sequence*: the teacher picks one to
 run it for the session, the pre-selection never does, and students drop into
-it as into any session scenario. Then the timer select (45/60/90 min), **Start
-Session**, and — while live — **Open live lesson** (`mcV2OpenLiveDashboard`,
+it as into any session scenario. A lesson runs in the class's week whatever
+story it plays (the role claims and the session documents' `weekNumber` are the
+class's), so a story of a later week shows a line under the field that says so, with
+a button that moves the class to that week (`mcSessionMoveWeek`, through
+`mcSettingsUpdateWeek`) and keeps the chosen story and timer. Then the timer select
+(45/60/90 min), **Start Session**, and — while live — **Open live lesson** (`mcV2OpenLiveDashboard`,
 opens `teacher-dashboard/index.html` in the hub's own tab) beside **End Session**.
 The dashboard's **← Back to <class>** link comes back to the class's Session tab
 through `hub.html#class-session`, which `mcInit` reads (`#class-grading` opens

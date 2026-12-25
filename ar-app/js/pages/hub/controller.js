@@ -8276,6 +8276,10 @@
                                 <option value="">${hubT('hub.mc.session.selectScenario', 'Select Scenario')}</option>
                             </select>
                             <div id="mc-session-scenario-full" style="margin-top: 6px; font-size: 0.8rem; color: var(--text-light); overflow-wrap: anywhere;"></div>
+                            <div id="mc-session-week-note" style="margin-top: 8px; text-align: left; font-size: 0.85rem; color: #73430C;" hidden>
+                                <p style="margin: 0 0 6px;" role="status"></p>
+                                <button class="btn btn-outline btn-sm" type="button" data-on-click="mcSessionMoveWeek()"></button>
+                            </div>
                         </div>
                         <div class="tp-workflow-step">
                             <label for="mc-session-autolock">${hubT('hub.mc.session.step2', '2. Set Timer')}</label>
@@ -8568,7 +8572,26 @@
                 return o ? (g ? g.label + ' · ' : '') + o.text : '';
             };
             const full = document.getElementById('mc-session-scenario-full');
-            const paintFull = () => { if (full) full.textContent = fullText(scenarioSelect.value); };
+            // A lesson runs in the class's week, whatever story it plays: the
+            // roles are the week's, and so is the lesson's place in the study's
+            // records. A story of a later week therefore says so before Start,
+            // with the way to the week. A story of an earlier one is a repeat.
+            const weekNote = document.getElementById('mc-session-week-note');
+            const paintWeek = () => {
+                if (!weekNote) return;
+                const o = sectors.flatMap(g => g.items).find(x => x.id === scenarioSelect.value);
+                const later = !!o && o.week > week && o.week <= 6;
+                weekNote.hidden = !later;
+                if (!later) return;
+                weekNote.dataset.week = String(o.week);
+                weekNote.querySelector('p').textContent = (week === 0
+                    ? hubT('hub.mc.session.weekNote0', 'The class is on Training, so the lesson’s roles would not count in the rotation. Move the class to Week {m} first.')
+                    : hubT('hub.mc.session.weekNote', 'The class is on Week {n}, so students would keep their roles of Week {n}. Move the class to Week {m} and they choose new ones.'))
+                    .replaceAll('{n}', week).replaceAll('{m}', o.week);
+                weekNote.querySelector('button').textContent =
+                    hubT('hub.mc.session.weekMove', 'Move the class to Week {m}').replace('{m}', o.week);
+            };
+            const paintFull = () => { if (full) full.textContent = fullText(scenarioSelect.value); paintWeek(); };
             paintFull();
             // Set, not added: the list is filled again when the teacher's own
             // stories arrive (hubRefillStoryLists).
@@ -8578,6 +8601,26 @@
                 paintFull();
             };
         }
+
+        // The button under a story of a later week: the class moves to that
+        // week, the way Settings → Curriculum week moves it, and the story and
+        // the timer stay as the teacher chose them.
+        async function mcSessionMoveWeek() {
+            const name = window.AppState ? AppState.getSelectedClassName() : null;
+            const week = Number(document.getElementById('mc-session-week-note')?.dataset.week);
+            const id = document.getElementById('mc-session-scenario-select')?.value;
+            if (!name || !id) return;
+            await mcSettingsUpdateWeek(week);
+            if (mcClassRecord(name)?.week !== week || AppState.getSelectedClassName() !== name) return;
+            const minutes = document.getElementById('mc-session-autolock')?.value;
+            _mcScenarioChoice[name] = { id, week };
+            mcRenderSessionSubtab();
+            const timer = document.getElementById('mc-session-autolock');
+            if (timer && minutes) timer.value = minutes;
+            mcShowSessionMessage(hubT('hub.mc.settings.setToWeekN', 'Set to Week {n}').replace('{n}', week), 'success');
+            document.getElementById('mc-start-session-btn')?.focus();
+        }
+        window.mcSessionMoveWeek = mcSessionMoveWeek;
 
         // Handler for the My Classes "Start Session" button — reads
         // scenario + autolock from the MC form and the class from

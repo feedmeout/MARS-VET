@@ -520,6 +520,9 @@ MVActions.define({
     "mcSettingsUpdateWeek(this.value)": function (event) {
         mcSettingsUpdateWeek(this.value)
     },
+    "mcSessionMoveWeek()": function (event) {
+        mcSessionMoveWeek()
+    },
     "mcSettingsUpdateCefrLevel(this.value)": function (event) {
         mcSettingsUpdateCefrLevel(this.value)
     },
