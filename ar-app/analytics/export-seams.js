@@ -3528,6 +3528,25 @@
             flag: null
         },
         notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'ARM-CHANGE-REDRAWS',
+        metric: 'the briefing a student reads after the teacher changes the arm of a class in the middle of a lesson',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A station that is open when the arm of the class changes is drawn again in the new arm, and logs one more ' +
+            'station_content_delivered. Before, it stayed as it was until the next station: after a change to AR_SYMMETRIC the ' +
+            'student went on with the role-divided page while the records carried AR_SYMMETRIC. The same held for a phone that came ' +
+            'back from the AR view after the change.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A condition_changed event with no station_content_delivered of the new arm before the next location_visit of the ' +
+            'session.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: 'condition_changed'
+        },
+        notFolded: 'Stored events stay as recorded: the briefing on the screen is the one of the last station_content_delivered.'
     }],
     };
     }

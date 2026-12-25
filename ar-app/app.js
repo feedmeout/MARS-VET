@@ -996,6 +996,7 @@ class MARSVETApp {
         window.addEventListener('condition-changed', () => {
             this.maybeShowPaperNotice();
             if (this._isPaperStudent()) this._routeToPaperLanding();
+            else this._redrawForArm();
         });
         // Already known to be a paper student (persisted arm)? Route now, before
         // any AR screen can render.
@@ -10704,6 +10705,18 @@ class MARSVETApp {
         return MV.html.escape(s);
     }
 
+    /**
+     * The teacher changed the class's arm with a station open: draw its
+     * briefing again when the new arm shares it differently. The records that
+     * follow carry the new arm, so the student reads that arm's briefing.
+     * @private
+     */
+    _redrawForArm() {
+        if (!this.currentScenario || !this._lessonOnScreen()) return;
+        if (this._sharedInformation(window.ConditionSystem.getCondition()) === this._briefingShared) return;
+        this.showRoleActions();
+    }
+
     showRoleActions() {
         // Hide all role actions first, and empty every block but the current
         // role's: a block left from a role chosen earlier on this page kept
@@ -10729,6 +10742,7 @@ class MARSVETApp {
             // _sharedInformation).
             const condition = window.ConditionSystem ? window.ConditionSystem.getCondition() : null;
             const isSymmetricCondition = this._sharedInformation(condition);
+            this._briefingShared = isSymmetricCondition;
 
             // AR_SYMMETRIC CONDITION: Show ALL information combined (no asymmetry)
             let innerContent;
