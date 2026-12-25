@@ -313,6 +313,17 @@ test('Unlock after a long pause does not name every team as stuck and every Reco
     assert.equal(api._test.evalTeamStuck(next, teams, now).length, 1);
 });
 
+// The time is the phone's, the lesson's start is the teacher's computer's.
+test('a request for help from a phone whose clock is behind is shown', () => {
+    const now = Date.now();
+    const session = sessionFixture(now, { startTime: new Date(now - 3 * MIN).toISOString() });
+    const { api } = loadQueue({ teams: [teamFixture()] });
+    api._caches.helpRequests.push({ id: 'h', teamId: 'team_1', role: 'critic', createdAtMs: now - 6 * MIN });
+    const cards = api._test.evalHelpRequested(session, [teamFixture()], now);
+    assert.equal(cards.length, 1);
+    assert.equal(cards[0].agoMin, 3, 'and never as pressed before the lesson began');
+});
+
 test('not-unlocked respects its 3-minute threshold', () => {
     const now = Date.now();
     const { api } = loadQueue({});

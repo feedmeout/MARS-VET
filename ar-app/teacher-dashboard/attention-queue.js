@@ -848,8 +848,12 @@
         var out = [];
         caches.helpRequests.forEach(function (req) {
             var ts = req.createdAtMs || (req.createdAt && new Date(req.createdAt).getTime());
-            if (!ts || ts < sessionStart) return;
-            var agoMin = Math.max(1, Math.floor((now - ts) / 60000));
+            if (!ts) return;
+            // A time from before the lesson is a phone's slow clock, or a fast
+            // one on this computer: the listener asks by the class code, which
+            // is new in every lesson. Left out, the request was never shown,
+            // while the student read that the teacher had been told.
+            var agoMin = Math.max(1, Math.floor((now - Math.max(ts, sessionStart)) / 60000));
             var team = teams.filter(function (t) { return t.id === req.teamId; })[0];
             out.push({
                 id: 'help-requested:' + req.id,
