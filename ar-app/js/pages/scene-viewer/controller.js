@@ -2059,13 +2059,15 @@
                     } else {
                         target = els.build.querySelector('.fd-bhint') || els.build.querySelector('.fd-words')
                             || (els.go.classList.contains('show') ? els.go : null)
-                            || (els.opts.classList.contains('show') ? els.opts : null)
+                            || (els.opts.classList.contains('show')
+                                // …and after a wrong call, the reason under it.
+                                ? (els.nudge.classList.contains('show') ? els.nudge : els.opts) : null)
                             || (els.report.classList.contains('ready') ? els.report : null);
                         // What the step asks: the question over the calls, the
                         // sentence over the words or their hint; and the line
                         // that leads into it, the reading over the question,
                         // the definition over the sentence.
-                        if (target === els.opts) { prompt = els.q; lead = els.reading; }
+                        if (target === els.opts || target === els.nudge) { prompt = els.q; lead = els.reading; }
                         else if (target && target !== els.go && target !== els.report) {
                             prompt = els.build.querySelector('.fd-sentence'); lead = els.build.querySelector('.fd-gloss');
                         }
