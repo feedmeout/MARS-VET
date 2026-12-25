@@ -3547,6 +3547,24 @@
             flag: 'condition_changed'
         },
         notFolded: 'Stored events stay as recorded: the briefing on the screen is the one of the last station_content_delivered.'
+    }, {
+        id: 'CRITIC-KEEPS-ROLE',
+        metric: 'what a Critic saw and logged after the team of three lost a member in the middle of a lesson',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The Critic keeps the role. Before, when the teacher took a teammate off a team of three, the Critic at a station had ' +
+            'no role until the page was opened again: the next station showed no role card and logged no station_content_delivered, ' +
+            'and the form of the team\'s report was open for the Critic beside the Recorder\'s.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A location_visit with no station_content_delivered at the same station, in a session with the role critic of a team ' +
+            'that has come down to two students.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored events stay as recorded. The session record and the team\'s claim record kept the role.'
     }],
     };
     }
