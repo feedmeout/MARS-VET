@@ -523,7 +523,10 @@ retraction hole). Teachers may correct or clear anything.
   Setup's "Members: n/m" with it (`_refreshTeamMembersCount`; it was written
   once at join, so four teammates read four different counts); and applies
   teacher condition corrections live via `ConditionSystem.setCondition`, which
-  can eject a paper-arm student to their profile mid-session.
+  can eject a paper-arm student to their profile mid-session. An arm that comes
+  from the phone's own copy of the doc is not applied: the server is asked
+  (`_resolveConditionAuthoritative`), or a class put back from paper would send
+  the phone to the paper page and back without end.
 
 ### `roleRotationHistory` — weekly role claims
 

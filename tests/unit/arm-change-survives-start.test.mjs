@@ -100,6 +100,8 @@ function device(teamDocCondition) {
         restore: () => { Object.assign(globalThis, prior); },
         current: () => current,
         fireSnapshot: () => snapshotFn({ exists: true, data: docData }),
+        /** The phone's own copy of the team doc, which comes before the server's answer. */
+        fireCached: (condition) => snapshotFn({ exists: true, data: () => ({ ...docData(), condition }), metadata: { fromCache: true } }),
     };
 }
 
@@ -124,6 +126,20 @@ test('authoritative read on reload: the arm survives the next Start', async () =
         assert.equal(d.current(), 'PAPER_SYMMETRIC');
         assert.ok(!d.calls.some(([c, by]) => c === 'AR_ASYMMETRIC' && by === 'class_assignment'),
             'no class_assignment back to the old arm');
+    } finally { d.restore(); }
+});
+
+// Found 25 Dec 2026: a class was put on paper and back. The phone's copy of the team still said paper, so the
+// app sent the phone to the paper page, which asks the server and sent it back, about once a second, for as
+// long as it was open. Fails without the change.
+test('watch: the arm in the phone\'s own copy waits for the server\'s answer', async () => {
+    const d = device('AR_SYMMETRIC');
+    try {
+        d.s._initConditionWatch();
+        d.fireCached('PAPER_ASYMMETRIC');
+        await new Promise((r) => setImmediate(r));
+        assert.deepEqual(d.calls.map(([c]) => c), ['AR_SYMMETRIC'], 'the old arm is never applied');
+        assert.equal(d.store.teams[0].condition, 'AR_SYMMETRIC');
     } finally { d.restore(); }
 });
 

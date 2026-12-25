@@ -5122,6 +5122,11 @@ class MARSVETApp {
                         if (cond) this._cacheTeamCondition(cond);
                         if (!cond || !window.ConditionSystem) return;
                         if (cond === window.ConditionSystem.getCondition()) return;
+                        // The phone's own copy comes first, and it can hold the arm
+                        // before a correction: a class put back from paper sent the
+                        // phone to the paper page, which sent it back here, without
+                        // end. The server is asked; offline it is the copy again.
+                        if (doc.metadata?.fromCache) { this._resolveConditionAuthoritative(); return; }
                         window.ConditionSystem.setCondition(cond, { setBy: 'team_doc_watch', teamId: this.teamId });
                     } catch (_) { /* best effort */ }
                 }, (err) => {
