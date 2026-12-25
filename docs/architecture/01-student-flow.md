@@ -90,6 +90,8 @@ On a shared device:
   own consent (`MARSVET_claimDeviceFor`).
 - The sweep (`MARSVET_clearStudentState`) also clears the tab's clocks, seat
   entry and seen messages, so the next student in the tab starts their own.
+  It keeps the local teams (`marsvet_teams`) but takes the members' names out of
+  them, unless a teacher's classes are on the browser.
 - Tabs share one sign-in. The app and the AR view leave for the login page when
   another account signs in, or the student signs out, in another tab
   (`MARSVET_leaveOnAccountChange`, `firebase-config.js`), so nothing goes on

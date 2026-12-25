@@ -293,6 +293,27 @@ window.MARSVET_clearStudentState = function (opts) {
             }
         } catch (e) { /* unreadable map — the id keys above are already gone */ }
 
+        // The preserved teams named the previous student's teammates, one
+        // without a name by e-mail address. The names go with the student
+        // and come back with the next team the device reads. Where a teacher
+        // is at home (their classes have an owner) the teams are the
+        // teacher's, and the hub's own sign-out drops them.
+        try {
+            var held = localStorage.getItem('marsvet-classes-owner-uid') ? null
+                : JSON.parse(localStorage.getItem('marsvet_teams') || 'null');
+            var named = [];
+            ((held && Array.isArray(held.teams) && held.teams) || []).forEach(function (team) {
+                ((team && Array.isArray(team.members) && team.members) || []).forEach(function (m) {
+                    if (m && (m.name || m.email)) named.push(m);
+                });
+            });
+            if (named.length) {
+                named.forEach(function (m) { delete m.name; delete m.email; });
+                localStorage.setItem('marsvet_teams', JSON.stringify(held));
+                toRemove.push('marsvet_teams:names');
+            }
+        } catch (e) { /* unreadable teams name nobody */ }
+
         return toRemove;
     } catch (e) {
         // Storage unavailable — nothing to clean.

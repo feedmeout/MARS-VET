@@ -160,6 +160,24 @@ test('a handover preserves the class owner alongside the classes', () => {
     assert.equal(localStorage.getItem('marsvet-classes-owner-uid'), 'teacher-A');
 });
 
+// Fails before the fix: the names of the whole team stayed on the phone for whoever came next.
+test('a handover leaves no teammate\'s name in the kept teams, except on a teacher\'s browser', () => {
+    const teams = { teams: [{ id: 'T001', code: 'T001', name: 'Rovers', maxSize: 3, teamRosterSize: 3, members: [
+        { id: 'S007', name: 'Student A', role: 'recorder' },
+        { id: 'S008', name: 'second@example.invalid', role: null },   // an account without a name is called by its address
+    ] }, null, { id: 'T002' }], nextTeamNum: 3 };
+    const { win, localStorage } = loadConfig({ ...SEED(), 'marsvet_teams': JSON.stringify(teams) });
+    win.MARSVET_clearStudentState();
+    const after = JSON.parse(localStorage.getItem('marsvet_teams'));
+    assert.deepEqual(after.teams[0].members, [{ id: 'S007', role: 'recorder' }, { id: 'S008', role: null }]);
+    after.teams[0].members = teams.teams[0].members;
+    assert.deepEqual(after, teams, 'the teams themselves stay');
+
+    const hub = loadConfig({ ...SEED(), 'marsvet_teams': JSON.stringify(teams), 'marsvet-classes-owner-uid': 'teacher-A' });
+    hub.win.MARSVET_clearStudentState();
+    assert.deepEqual(JSON.parse(hub.localStorage.getItem('marsvet_teams')), teams, 'a teacher\'s own teams stay whole');
+});
+
 test('the sweep clears the signed-in student\'s identity and progress', () => {
     const { win, localStorage } = loadConfig();
     assert.equal(typeof win.MARSVET_clearStudentState, 'function');
