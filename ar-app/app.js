@@ -18453,6 +18453,9 @@ class MARSVETApp {
         // A teacher's own story has no answer key: its report was not checked,
         // and what the device holds is a mark for its length.
         if (!scores.length && this._isTeacherStory?.()) tiles.integration = null;
+        // The team's reports could not be read (a slow connection) and the device
+        // checked none itself: a 0 here would be a verdict on a report nobody read.
+        if (!scores.length && teamTruth && teamTruth.degraded && !tiles.integration) tiles.integration = null;
         // Was anyone else actually there?
         //
         // A student working alone was shown "Relying on each other: 8%". The

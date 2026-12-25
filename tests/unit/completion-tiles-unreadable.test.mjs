@@ -147,6 +147,27 @@ test('two participants\' drafts are not', () => {
 });
 
 // ---------------------------------------------------------------------------
+// The reports did not load in time (`degraded`). Found 25 Dec 2026: on a slow
+// connection the Recorder's teammates read "0 %" and, in red, "Most of the
+// report doesn't match the scene evidence" over a report marked 60 %. Without
+// the change the first assertion fails (0).
+// ---------------------------------------------------------------------------
+
+test('reports that did not load give no figure and no verdict; a report the device checked keeps its own', () => {
+    const late = { drafts: [null, null], decisions: null, degraded: true, participantRoles: ['navigator', 'critic'] };
+    const tiles = app()._completionTileMetrics(RD, late);
+    assert.equal(tiles.soloRun, false);
+    assert.equal(tiles.integration, null, 'null: "–" on the tile, "Your teacher will review the report" under it');
+    assert.match(APP, /: tiles\.integration === null \? null /, 'the outcome line gives no tier for it');
+
+    const own = app()._completionTileMetrics({ summary: { ...RD.summary, integrationScore: 60 } }, late);
+    assert.equal(own.integration, 60, "the Recorder's own device checked the report");
+    const read = app()._completionTileMetrics(RD, { ...late, drafts: [{ role: 'recorder', submitted: true, integrationScore: 0 }, null] });
+    assert.equal(read.integration, 0, 'a report that was read keeps its real 0');
+    assert.equal(app()._completionTileMetrics(RD, { ...late, degraded: false }).integration, 0, 'nothing was submitted, and that was read');
+});
+
+// ---------------------------------------------------------------------------
 // The counts survive a solo run — they are true either way.
 // ---------------------------------------------------------------------------
 
