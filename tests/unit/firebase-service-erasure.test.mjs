@@ -171,12 +171,13 @@ test('that method list is every tagged reader, not a subset', () => {
 
 test('every sessions/events read routes through the guard', () => {
     const body = code(FS_SRC);
-    // One guarded read per tagged reader, plus one: getAllSessionsWithEvents
+    // One guarded read per tagged reader, plus two: getAllSessionsWithEvents
     // reads twice — the class-scoped query and its unscoped fallback (taken
-    // when the composite index is missing) each route through the guard.
+    // when the composite index is missing) each route through the guard — and
+    // so do the sessions before a full window (_olderSessions).
     const calls = body.match(/this\._visibleDocs\(/g) || [];
-    assert.equal(calls.length, TAGGED_READERS.length + 1,
-        `expected ${TAGGED_READERS.length + 1} guarded reads, found ${calls.length}`);
+    assert.equal(calls.length, TAGGED_READERS.length + 2,
+        `expected ${TAGGED_READERS.length + 2} guarded reads, found ${calls.length}`);
 });
 
 test('the predicate is not re-implemented here', () => {

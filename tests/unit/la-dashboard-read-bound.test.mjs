@@ -266,3 +266,72 @@ test('case 9: the lesson a full window cuts part way is marked, and only that on
     assert.deepEqual(await cut(6), [], 'a window that is not full cuts nothing');
     assert.deepEqual(await cut(2, docs.slice(3)), [], 'a single lesson that fills the window stays');
 });
+
+/**
+ * A page over `all`, a teacher's sessions newest first as [id, classId, hours
+ * before T0] or [id, classId, hours, scenarioId]: each read of the newest
+ * `limit` gives the ids marked as cut.
+ */
+function lessons(all, { broken = false } = {}) {
+    const h = harness({ sessions: 0 });
+    const reads = [];
+    const docs = () => all.map(([id, classId, hours, scenarioId = 'w2']) => ({ id, data: () =>
+        ({ sessionId: id, teacherUid: 'T1', classId, scenarioId, startTime: iso(T0 - hours * 3600 * 1000), savedAt: 1 }) }));
+    const q = (st) => ({
+        where: (field, op, value) => { assert.deepEqual([field, op], ['startTime', '>']); return q({ ...st, since: value }); },
+        orderBy: (field, dir) => { assert.deepEqual([field, dir], ['startTime', 'desc']); return q(st); },
+        startAfter: (doc) => q({ ...st, after: doc.id }),
+        limit: (n) => q({ ...st, limit: n }),
+        get: async () => {
+            if (st.after && broken) throw new Error('unavailable');
+            let rows = docs();
+            if (st.after) rows = rows.slice(rows.findIndex((d) => d.id === st.after) + 1);
+            if (st.since) rows = rows.filter((d) => d.data().startTime > st.since);
+            rows = rows.slice(0, st.limit);
+            if (st.after) reads.push(rows.length);
+            return { docs: rows, size: rows.length };
+        },
+        onSnapshot: (next) => { q(st).get().then(next); return () => {}; },
+    });
+    const events = h.svc._scopedCollection;
+    h.svc._scopedCollection = async (name) => (name === 'sessions' ? q({}) : events(name));
+    const marked = (entries) => Array.from(entries).filter((e) => e.cut).map((e) => e.session.sessionId);
+    return { all, reads,
+        cut: async (limit) => marked(await h.svc.getAllSessionsWithEvents(limit)),
+        live: (limit) => new Promise((done) => { const stop = h.svc.subscribeToAllSessions((e) => { stop(); done(marked(e)); }, limit); }) };
+}
+
+// Two classes at work at the end of the window: only the class of the oldest
+// session was marked, so the other was graded without its first reports; and a
+// lesson that began at the end was left out whole. Fails against the
+// unmodified tree: ['a2', 'a1'] in the first check.
+test('case 10: every lesson that goes on past a full window is marked, and none that is whole', async () => {
+    const both = [['new', 'C03', 0], ['b2', 'C02', 100], ['a2', 'C01', 100.1], ['a1', 'C01', 100.2], ['b1', 'C02', 100.3], ['a0', 'C01', 100.4]];
+    assert.deepEqual(await lessons(both).cut(4), ['b2', 'a2', 'a1'], 'two classes at the same time');
+    assert.deepEqual(await lessons(both).live(4), ['b2', 'a2', 'a1'], 'and in the live view');
+    const begins = [['new', 'C03', 0], ['b2', 'C02', 100], ['b1', 'C02', 100.1], ['a1', 'C01', 101], ['a0', 'C01', 101.1]];
+    assert.deepEqual(await lessons(begins).cut(3), [], 'a lesson that begins at the end is whole');
+    assert.deepEqual(await lessons(begins).cut(4), ['a1'], 'nor is a whole lesson after it marked');
+    assert.deepEqual(await lessons(begins).cut(5), [], 'a window that ends with the first session of all cuts nothing');
+    const story = [['new', 'C03', 0], ['b', 'C01', 100, 'w3'], ['a1', 'C01', 100.1], ['a0', 'C01', 100.2]];
+    assert.deepEqual(await lessons(story).cut(3), ['a1'], 'another story of the same class is another lesson');
+});
+
+// Fails against the unmodified tree: 'next' is marked in both.
+test('case 11: a lesson that begins half a day after the one the window cuts is whole', async () => {
+    const day = [['new', 'C03', 0], ['next', 'C01', 88], ['late', 'C01', 88.1], ['a1', 'C01', 100], ['a0', 'C01', 100]];
+    assert.deepEqual(await lessons(day).cut(4), ['late', 'a1']);
+    assert.deepEqual(await lessons(day, { broken: true }).cut(4), ['late', 'a1'],
+        'and where the earlier sessions cannot be read, the lesson of the oldest one is marked as before');
+});
+
+test('case 12: the sessions before the window are read once a page, and at most 200', async () => {
+    const many = Array.from({ length: 400 }, (_, i) => ['s' + i, i % 2 ? 'C01' : 'C02', 90 + i / 100]);
+    const page = lessons([['new', 'C03', 0], ...many]);
+    await page.cut(10);
+    assert.deepEqual(page.reads, [200]);
+    page.all.unshift(['newer', 'C03', -1], ['newest', 'C03', -2]);
+    page.all.sort((a, b) => a[2] - b[2]);
+    assert.equal((await page.cut(10)).length, 7, 'the window has moved on, and both lessons are still marked');
+    assert.deepEqual(page.reads, [200], 'with no other read');
+});

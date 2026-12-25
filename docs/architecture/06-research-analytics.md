@@ -617,8 +617,14 @@ are still loading on the device (`leaderboard.loading.runs`), and
 `publishClassSnapshots` skips a class with any such run (its students keep the
 last snapshot) until they are in.
 
-A full window (500 sessions) begins part way through a lesson. `_markCut` gives
-the entries of that lesson `cut: true`, and the dashboard's scored panels, its
+A full window (500 sessions) begins part way through a lesson, or through those
+of several classes that worked at the same time. `_olderSessions` reads the
+sessions of the half day before the window (once per page, at most 200
+documents), and `_markCut` gives `cut: true` to the entries of every lesson that
+has one there: the same class and story, less than 12 hours before. A lesson
+that begins at the window's end is whole and keeps no mark. When that read
+fails, the lesson of the window's oldest session is marked. The entries of a
+marked lesson stay in the window, and the dashboard's scored panels, its
 team table and the gradebook leave them out (`scoredSessions`), so a station
 whose report is outside the window does not count as not done. A team with no
 other lesson in the window is in the gradebook only when its teacher graded it

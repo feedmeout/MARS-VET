@@ -104,6 +104,15 @@ const SITES = [
             { collection: 'sessions', eq: ['teamName'], order: ['startTime', DESC] },
             { collection: 'sessions', eq: ['teacherUid', 'teamName'], order: ['startTime', DESC] },
         ] },
+    // `base` is the query of the window it goes on from (both of the above).
+    { file: 'ar-app/analytics/firebase-service.js',
+        site: "async _olderSessions(base, snap, limit, className = '') {",
+        calls: { orderBy: 1, range: 1 }, injected: ['teacherUid', 'className'],
+        shapes: [
+            { collection: 'sessions', eq: ['teacherUid'], order: ['startTime', DESC] },
+            { collection: 'sessions', eq: ['className'], order: ['startTime', DESC] },
+            { collection: 'sessions', eq: ['teacherUid', 'className'], order: ['startTime', DESC] },
+        ] },
     { file: 'ar-app/analytics/firebase-service.js',
         site: 'async _readSessionEvents(sessionId, { limit = EVENTS_PER_SESSION_LIMIT, since = null, sinceInclusive = false, before = null } = {}) {',
         calls: { orderBy: 4, range: 3 }, injected: ['teacherUid'],

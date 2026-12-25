@@ -54,7 +54,7 @@ const EVENT_WRITE_CHUNK = 450;
 //     event held.
 // Worst case per page: 3,000 history reads, plus the live lesson (each of its
 // events about once, and one read per heartbeat), plus the sessions query
-// (<= 500, unchanged). The hub runs two pages (itself and the dashboard frame),
+// (<= 500, unchanged) and, past a full one, LESSON_LOOK_BACK once. The hub runs two pages (itself and the dashboard frame),
 // so a visit on a device that holds nothing costs at most 6,000 history
 // reads, and one that holds the history costs only the live lesson. A class of
 // 30 logs about 30 sessions of ~60 events a lesson (~1,800 reads), so a cold
@@ -70,6 +70,11 @@ const EVENT_HISTORY_READS_PER_PAGE = 3000;
 const EVENT_QUIET_MS = 10 * 60 * 1000;
 // How long one page read may take before the pass gives up on it (_timedRead).
 const EVENT_READ_TIMEOUT_MS = 20 * 1000;
+// Sessions of one class and story that start less than half a day apart are one
+// lesson (_markCut), and the most session documents a page reads past the end
+// of a full window to find the lessons that go on there (_olderSessions).
+const LESSON_SPAN_MS = 12 * 60 * 60 * 1000;
+const LESSON_LOOK_BACK = 200;
 // The most sessions whose events one page keeps in memory: one full window
 // (500) and room to switch class, least recently read dropped first, and
 // never a session of the window being returned.
@@ -139,6 +144,9 @@ class FirebaseService {
         // device store.
         this._eventsCache = new Map();
         this._eventsPass = Promise.resolve();
+        // The sessions around the end of a full window, per class asked for
+        // (_olderSessions).
+        this._olderDocs = new Map();
         this._historyReadsLeft = EVENT_HISTORY_READS_PER_PAGE;
         this._storeChecked = new Map();
         this._eventsOwner = null;
@@ -1144,7 +1152,7 @@ class FirebaseService {
         if (!this.db) return [];
 
         let sessionDocs = [];
-        let full = false;
+        let older = [];
         try {
             // "All" means all the caller may read: a teacher's own stamped
             // sessions, or everything for an admin. Students resolve a null
@@ -1157,7 +1165,7 @@ class FirebaseService {
                 .orderBy('startTime', 'desc')
                 .limit(limit)
                 .get();
-            full = snap.size >= limit;
+            older = this._olderSessions(scoped, snap, limit, (opts && opts.className) || '');
             sessionDocs = this._visibleDocs(snap);
         } catch (err) {
             // The class-scoped shape needs its composite index; if that (or a
@@ -1172,7 +1180,7 @@ class FirebaseService {
                         .orderBy('startTime', 'desc')
                         .limit(limit)
                         .get();
-                    full = snap.size >= limit;
+                    older = this._olderSessions(base, snap, limit);
                     sessionDocs = this._visibleDocs(snap);
                 } catch (err2) {
                     console.warn('[Firebase] getAllSessionsWithEvents sessions query failed:', err2);
@@ -1189,27 +1197,65 @@ class FirebaseService {
         // read bound (_windowEvents); a per-session failure still degrades to
         // an empty list rather than killing the batch, and is retried.
         const sessions = sessionDocs.map(doc => ({ id: doc.id, ...doc.data() }));
-        return this._markCut(await this._windowEvents(sessions), full);
+        return this._markCut(await this._windowEvents(sessions), await older);
     }
 
     /**
      * A full window ends at its limit, part way through a lesson: the reports
      * and completions of that lesson's earlier sessions are not in it. Its
      * entries carry `cut: true`, so a page that scores teams can leave the
-     * lesson out instead of counting its stations as not done. The lesson is
-     * the oldest session's class and story, within half a day of it.
+     * lesson out instead of counting its stations as not done. Classes that
+     * worked at the same time are each cut there, and a lesson that begins at
+     * the window's end is whole. So a lesson is cut when a session of its class
+     * and story, less than half a day before, is outside the window.
+     * @param {Array<{session}>} entries  the window, newest first
+     * @param {Array<Object>|null} older  the sessions before it, newest first
+     *   (_olderSessions). When they could not be read (null), the lesson of the
+     *   window's oldest session counts as cut.
      * @private
      */
-    _markCut(entries, full) {
-        const oldest = full && entries.length ? entries[entries.length - 1].session : null;
-        if (!oldest) return entries;
+    _markCut(entries, older) {
+        const outside = older || entries.slice(-1).map((entry) => entry.session);
         const story = (s) => JSON.stringify([s.teacherUid || null, s.classId || s.className || s.classCode || null, s.scenarioId || null]);
-        const end = Date.parse(oldest.startTime) + 12 * 60 * 60 * 1000;
-        const isCut = (entry) => story(entry.session) === story(oldest) && !(Date.parse(entry.session.startTime) > end);
+        const last = new Map();
+        for (const s of outside) if (!last.has(story(s))) last.set(story(s), Date.parse(s.startTime));
+        const isCut = ({ session }) => Date.parse(session.startTime) < last.get(story(session)) + LESSON_SPAN_MS;
         // One lesson that fills the window is all there is to show.
         if (entries.every(isCut)) return entries;
         entries.filter(isCut).forEach((entry) => { entry.cut = true; });
         return entries;
+    }
+
+    /**
+     * The sessions of the half day before a full window, newest first; none
+     * for a window that holds everything, null when they could not be read.
+     * One read per page and class: as new sessions push the window on, those
+     * that leave it are already held.
+     * @private
+     */
+    async _olderSessions(base, snap, limit, className = '') {
+        if (!(snap.size >= limit) || !snap.docs.length) return [];
+        const oldest = snap.docs[snap.docs.length - 1];
+        const past = (docs) => {
+            const at = docs.findIndex((doc) => doc.id === oldest.id);
+            return at < 0 ? null : this._visibleDocs({ docs: docs.slice(at + 1) }).map((doc) => doc.data());
+        };
+        try {
+            const held = this._olderDocs.get(className);
+            const known = held && past(await held.catch(() => []));
+            if (known) return known;
+            const since = new Date(Date.parse(oldest.data().startTime) - LESSON_SPAN_MS).toISOString();
+            const read = this._timedRead(base.where('startTime', '>', since)
+                .orderBy('startTime', 'desc')
+                .startAfter(oldest)
+                .limit(LESSON_LOOK_BACK)
+                .get()).then((got) => snap.docs.concat(got.docs));
+            this._olderDocs.set(className, read);
+            return past(await read);
+        } catch (err) {
+            console.warn('[Firebase] the sessions before the window could not be read:', err);
+            return null;
+        }
     }
 
     /**
@@ -1677,11 +1723,13 @@ class FirebaseService {
             const sessions = this._visibleDocs(snap).map(doc => ({ id: doc.id, ...doc.data() }));
             // Per-session failure must not lose the rest of the batch; the
             // cache (bounded by entries) is the page's, shared with the poll.
+            const before = this._olderSessions(base, snap, limit);
             const out = await this._windowEvents(sessions, changed);
+            const older = await before;
             // Unsubscribed while the fetches were in flight: the caller has
             // gone, so do not render into it.
             if (disposed) return;
-            this._markCut(out, snap.size >= limit);
+            this._markCut(out, older);
 
             try {
                 onChange(out);
