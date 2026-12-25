@@ -17990,7 +17990,7 @@
                 if (err?.message === 'timeout') {
                     mvAlert(story.meta.title + ' — ' + hubT('hub.ce.pub.unconfirmed', 'Publication is still unconfirmed. Keep the tab open and press Publish again when you are back online.'));
                 } else {
-                    mvAlert(hubT('hub.ce.pub.fail', 'Could not publish “{title}”.').replace('{title}', () => story.meta.title) + ' ' + hubErrorText(err));
+                    mvAlert(hubT('hub.ce.pub.fail', 'Could not publish “{title}”:').replace('{title}', () => story.meta.title) + ' ' + hubErrorText(err));
                 }
             } finally {
                 publishingStories.delete(story.id);
