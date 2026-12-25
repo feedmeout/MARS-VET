@@ -1733,7 +1733,7 @@
         'hub.pp.saveFail':         { en: 'Save failed — check your connection.',                                  el: 'Η αποθήκευση απέτυχε — ελέγξτε τη σύνδεση.' },
         'hub.pp.saving':           { en: 'Saving…',                                                               el: 'Αποθήκευση…' },
         'hub.pp.saveTimeout':      { en: 'Save not confirmed. Keep the tab open and try again when connected. If you close the tab before saving, the grades are lost.',
-                                     el: 'Η αποθήκευση δεν επιβεβαιώθηκε. Αφήστε την καρτέλα ανοιχτή και δοκιμάστε ξανά μόλις συνδεθείτε. Αν κλείσετε την καρτέλα πριν αποθηκεύσετε, οι βαθμοί θα χαθούν.' },
+                                     el: 'Η αποθήκευση δεν επιβεβαιώθηκε. Αφήστε την καρτέλα ανοιχτή και δοκιμάστε ξανά μόλις επανέλθει η σύνδεση. Αν κλείσετε την καρτέλα πριν αποθηκεύσετε, οι βαθμοί θα χαθούν.' },
         'hub.pp.removed':          { en: 'Saved the entries for the remaining students. Students removed from the roster were left out.',
                                      el: 'Αποθηκεύτηκαν μόνο οι καταχωρίσεις για τους μαθητές που παραμένουν στη λίστα.' },
         'hub.pp.changed':          { en: 'The entries changed on another device or tab. Replace the saved values with yours?',
