@@ -359,7 +359,7 @@ const ConsentManager = {
         // The account keeps the withdrawal, so it stops collection on the
         // student's other devices too (js/consent-record.js).
         try {
-            if (window.ConsentRecord) window.ConsentRecord.noteLocalChange();
+            this.accountTold = window.ConsentRecord ? window.ConsentRecord.noteLocalChange() : null;
         } catch (e) { /* best-effort: never block a withdrawal */ }
         return true;
     },
@@ -842,7 +842,10 @@ async function handleRevokeConsent() {
     // guest mode, once the message is read. A request that has not reached
     // the server waits in the erasure queue and is sent after the reload.
     // "Keep my data" keeps it: writes still waiting to go out are kept data.
+    // The account's own record of the withdrawal goes out first, or the clearing
+    // cuts it off and it waits for the reload. Without internet, three seconds.
     if (deleteData) {
+        await Promise.race([ConsentManager.accountTold, new Promise((r) => setTimeout(r, 3000))]).catch(() => {});
         try { await window.MARSVET_clearFirestoreCache(); } catch (e) { /* never blocks the withdrawal */ }
     }
     const told = mvAlert(window.i18nT('app.consentWithdrawn', 'Your consent has been withdrawn. You can keep using the app and working with your team, and nothing more is saved from you for the research.'));

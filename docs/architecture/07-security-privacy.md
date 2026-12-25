@@ -561,7 +561,9 @@ the same stored state a decline or withdrawal leaves, and collection stops
 Consent itself is not adopted; it is given on each device, because giving it also
 mints the device's pseudonymised id. A change made offline stays pending
 (`marsvet_consent_sync`, kept by the withdrawal sweep) and is pushed later, so an
-older account record never overwrites it.
+older account record never overwrites it. "Delete my data" waits up to three seconds
+for this write before it clears Firestore's copy on the device, which would cut the
+write off.
 
 ### Guest mode
 
