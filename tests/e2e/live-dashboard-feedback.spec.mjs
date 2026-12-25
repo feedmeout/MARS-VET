@@ -95,8 +95,9 @@ test('movement trails identify each team and its stations without relying on col
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);
     await page.evaluate(() => {
+        // The team stands where most of its phones are, so all of them go on.
         for (const id of ['Team B', 'Team C']) {
-            Dashboard.updateGroup({ ...Dashboard.groups[id].sessions[0], currentLocationIndex: 1 }, true);
+            for (const phone of [...Dashboard.groups[id].sessions]) Dashboard.updateGroup({ ...phone, currentLocationIndex: 1 }, true);
         }
     });
     const trails = page.locator('#show-trails');

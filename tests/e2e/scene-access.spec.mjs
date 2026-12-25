@@ -231,9 +231,12 @@ test('switching languages keeps the speaker and translates the open line without
         window.LA = { logEvent: name => window.visits.push(name) };
     });
     await openLine(page, 1);
-    const speaker = page.getByRole('region', { name: 'Nikos Stavros' });
+    // The one speaker, by the name of the page's language.
+    const speaker = page.getByRole('region', { name: /^(?:Nikos Stavros|Νίκος Σταύρου)$/ });
+    await expect(speaker).toHaveAccessibleName('Νίκος Σταύρου');
     await expect(speaker).toContainText('Η θερμοκρασία ανεβαίνει');
     await page.locator('.mv-lang-opt[data-lang=en]').press('Enter');
+    await expect(speaker).toHaveAccessibleName('Nikos Stavros');
     await expect(speaker).toContainText('Restaurant Manager');
     await expect(speaker).toContainText('Lunch service cannot stop.');
     await expect(speaker.getByRole('button', { name: /Continue/ })).toBeVisible();
