@@ -603,7 +603,8 @@ The questionnaire kiosk carries its own copy of the rule because it loads no
 `app.js`: `consentWithdrawn()` in `ar-app/research-questionnaire.html`
 reads the same two keys directly, and answers `false` on anything it cannot
 read, because a paper-arm student has no app consent record and must not be
-turned away. `ar-app/paper-survey.html` has no such check — it references
+turned away. A refusal shows its reason in place of the questions
+(`showNotInResearch()`), and `submitQuestionnaire()` refuses too. `ar-app/paper-survey.html` has no such check — it references
 neither `marsvet_guest_mode` nor `marsvet_research_consent`.
 
 ### Withdrawal

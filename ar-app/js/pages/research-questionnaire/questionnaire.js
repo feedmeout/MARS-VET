@@ -662,6 +662,30 @@
         if (window.MarsvetLangSwitch) window.MarsvetLangSwitch.paint(lang);
         document.title = lang === 'el' ? 'MARS-VET — Ερωτηματολόγιο έρευνας' : 'MARS-VET — Research questionnaire';
         renderForm();
+        if (consentWithdrawn()) showNotInResearch();
+    }
+
+    /**
+     * A refusal is on the device: say so in place of the form. The submit gate
+     * (submitQuestionnaire) refuses the answers, and a student who declined met
+     * it only after filling in the whole questionnaire.
+     */
+    function showNotInResearch() {
+        hideDraftOffer();
+        const host = document.getElementById('form-host');
+        host.innerHTML = '<div class="card" style="text-align:center; padding:28px 20px;"><div id="not-in-research" style="font-weight:600;"></div></div>';
+        document.getElementById('not-in-research').textContent = AUTO_ID
+            ? (lang === 'el'
+                ? 'Δεν συμμετέχεις στην έρευνα, οπότε δεν έχεις ερωτηματολόγιο να συμπληρώσεις. Αν άλλαξες γνώμη, πάτησε «Παροχή Συγκατάθεσης» στην εφαρμογή, στη σελίδα «Η ομάδα σου».'
+                : 'You are not taking part in the research, so you have no questionnaire to fill in. If you have changed your mind, choose “Give Consent” in the app, on the Team Setup page.')
+            : withdrawnText();
+        document.getElementById('setup-card').style.display = 'none';
+        document.getElementById('submit-btn').parentElement.style.display = 'none';
+    }
+    function withdrawnText() {
+        return lang === 'el'
+            ? 'Αυτή η συσκευή έχει καταγεγραμμένη απόσυρση από την έρευνα. Μίλησε με τον εκπαιδευτικό σου.'
+            : 'A withdrawal from the study is recorded on the device. Please speak to your teacher.';
     }
     function toggleLang(target) {
         // The option already in use changes nothing.
@@ -944,9 +968,7 @@
         // not refused.
         if (consentWithdrawn()) {
             status.className = 'status err';
-            status.textContent = lang === 'el'
-                ? 'Αυτή η συσκευή έχει καταγεγραμμένη απόσυρση από την έρευνα. Μίλησε με τον εκπαιδευτικό σου.'
-                : 'A withdrawal from the study is recorded on the device. Please speak to your teacher.';
+            status.textContent = withdrawnText();
             return;
         }
         // The check reads owningTeacherUid itself; showOwner only repaints
