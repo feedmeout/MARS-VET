@@ -174,7 +174,7 @@ test('the teacher sees a capped team as short, not as Ready', () => {
     const body = code(TMUI);
     assert.match(body, /const maxSlots = Math\.max\(team\.maxSize \|\| 4, rosterCount\);/);
     assert.match(body, /const seatsShort = memberCount < maxSlots;/);
-    assert.match(body, /\(isFull && !seatsShort\) \? this\._t\('team\.stat\.ready'/);
+    assert.match(body, /\(isFull && !seatsShort\) \? this\._t\('team\.status\.ready'/);
 });
 
 test('and the attention queue raises the student who cannot get in', () => {
