@@ -844,6 +844,7 @@
                         // listener catches up once the connection is back.
                         if (typeof window.mcRefreshClassStories === 'function') window.mcRefreshClassStories();
                         watchConditionPins();
+                        if (typeof mcWatchClassList === 'function') mcWatchClassList(user.uid);
 
                         // Admin is the designated admin, or a teacher an admin
                         // promoted via the Admin tab (teachers/{uid}.isAdmin) —

@@ -191,6 +191,9 @@ reveals only after the gate.
      collide by name on a shared staff-room machine. If local is empty, hydrate
      from `teacherClasses/{uid}`; if that doc is absent, migrate once from
      the legacy global `settings/classes` (own or unstamped entries only).
+     After that the open hub follows the document (`mcWatchClassList`): a class
+     made, renamed or deleted on another of the teacher's computers changes here
+     too, and the open class is followed by its `specId`.
    - **Condition-pin hydration and live sync** (356–468). Class→arm pins
      (`localStorage['marsvet-condition-assignments']`) follow
      `teacherConditions/{uid}` class by class, by one rule (`applyPinRecord`)
@@ -1526,7 +1529,7 @@ Line numbers are `ar-app/hub.html` unless another file is named.
 | `teachers/{uid}` | login routing; hub gate; dashboard gate (`dashboard.js`); Admin lists (`loadTeacherList`, `loadPendingTeachers`) | login registration, Google, activation, request; hub admin stamp (`designatedProbe` block); approve / dismiss / revoke / makeAdmin (`approveTeacher`, `dismissPendingTeacher`, `revokeTeacher`, `makeAdmin`); the pseudonym stamps (`gateEnsureTeacherPseudonym`) and the School field (`hubEditSchool`) |
 | `students/{uid}` | dual-role checks (login, hub); `MCStudentQuery` two scoped queries | Students-tab remove deletes the doc; `session-join.js` `arrayUnion`s `teacherUids` (student-side) |
 | `deletedStudents/{uid}` | Removed sub-tab, scoped `deletedBy == uid` | remove tombstone, restore delete, purge scrub |
-| `teacherClasses/{uid}` | hub bootstrap hydration | `saveClasses` sync; one-time migration write |
+| `teacherClasses/{uid}` | hub bootstrap hydration, live list (`mcWatchClassList`) | `saveClasses` sync; one-time migration write |
 | `teacherConditions/{uid}` | pin hydration on every sign-in; `watchConditionPins` listener while the hub is open | `saveConditionAssignments` per-class merge; the listener's give-back; one-time migration write |
 | `settings/classes`, `settings/conditionAssignments` | legacy one-time migrations | legacy compatibility write, one release |
 | `classSessions` | recovery (`dashboard.js`), doc watchers (`dashboard.js`), grading class-code join, sandbox-reset sweep, student live-follow (`app.js`) | supersede-other-class end, prior-active sweep, publish, lock, unlock, end, end-on-class-delete; `dashboard.js` (end, lock and auto-lock paths); attention-queue unlock; revision marker delete-only |

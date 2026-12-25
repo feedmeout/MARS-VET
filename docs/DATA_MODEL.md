@@ -899,7 +899,8 @@ The transactional 30 s team-undo window.
     `marsvet-class-cefr-level` whatever its arm. `saveClasses` drops an unknown level
     before writing. Per-learner levels are specified in the content model and not
     implemented.
-- **Readers**: hub hydration on sign-in; the **student app** `refreshClassWeek` reads
+- **Readers**: hub hydration on sign-in and its live list after it (`mcWatchClassList`);
+  the **student app** `refreshClassWeek` reads
   `teacherClasses/{link.teacherUid}` when a class link exists (`ar-app/app.js`)
   and otherwise falls back to listing the whole collection, and watches it
   live to resolve the class's current **week** — which drives the scaffolding level and

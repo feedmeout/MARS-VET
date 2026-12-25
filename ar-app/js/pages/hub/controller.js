@@ -144,6 +144,8 @@
             // watchConditionPins) first: the sweep below empties them, and a
             // snapshot after it would put the outgoing teacher's pins back.
             try { if (typeof window.__mcConditionsUnsub === 'function') window.__mcConditionsUnsub(); } catch (_) {}
+            // And the class list (mcWatchClassList), for the same reason.
+            try { if (typeof window.__mcClassesUnsub === 'function') window.__mcClassesUnsub(); } catch (_) {}
             // Drop the persisted admin verdict so the next (possibly non-admin)
             // user on the same browser doesn't inherit the Clear Data button.
             try { localStorage.removeItem('marsvet-admin'); } catch (_) {}
@@ -4088,6 +4090,44 @@
             }).finally(() => { if (saveClasses.running === saving) saveClasses.running = null; });
             saveClasses.running = saving;
             return saving;
+        }
+
+        // The class list follows teacherClasses/{uid} for as long as the hub is
+        // open, as the pins do (the gate's watchConditionPins). It was read at
+        // sign-in only: a hub left open on a second computer went on showing a
+        // class renamed or deleted on the first, and started lessons in it.
+        // The open class is followed by its id. handleLogout unsubscribes it.
+        function mcWatchClassList(uid) {
+            try { window.__mcClassesUnsub?.(); } catch (_) { /* gone */ }
+            window.__mcClassesUnsub = null;
+            if (!db || !uid) return;
+            const ref = db.collection('teacherClasses').doc(uid);
+            let shown = getClasses() || [];
+            const take = async snap => {
+                if (!snap || snap.metadata?.fromCache || snap.metadata?.hasPendingWrites) return;
+                if (saveClasses.running) {
+                    // A save of this page leaves a newer list than the one here.
+                    while (saveClasses.running) await saveClasses.running;
+                    ref.get({ source: 'server' }).then(take, () => {});
+                    return;
+                }
+                const list = snap.exists ? (snap.data() || {}).classes : null;
+                if (!Array.isArray(list) || !list.length || JSON.stringify(list) === JSON.stringify(shown)) return;
+                try {
+                    // Signed out meanwhile: the list is not the next person's.
+                    if (localStorage.getItem('marsvet-classes-owner-uid') !== uid) return;
+                    localStorage.setItem('marsvet-classes', JSON.stringify(list));
+                } catch (_) { return; }
+                const open = window.AppState ? AppState.getSelectedClassName() : null;
+                const id = shown.find(c => c && c.name === open)?.specId;
+                const now = list.find(c => c && (id ? c.specId === id : c.name === open));
+                shown = list;
+                if (open && now?.name !== open) AppState.setSelectedClass(now ? now.name : null);
+                mcRenderClassList();
+                mcRenderDetailHeader();
+            };
+            window.__mcClassesUnsub = ref.onSnapshot({ includeMetadataChanges: true }, take,
+                err => console.warn('[hub] class list listener error:', err));
         }
 
         // Raise the device's C## mint counter past every in-range id the
