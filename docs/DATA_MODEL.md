@@ -974,7 +974,7 @@ The transactional 30 s team-undo window.
   **event's** `eventId`. A natural 1:1 join that never touches the immutable events.
 - **Writer**: the hub grading pane fans one decision across every submission event of the
   team report in a batch: `set({graded:true, grade, feedback, team, scenarioId,
-  locationIndex, gradedAt: serverTimestamp, gradedBy: <teacher email>, teacherUid,
+  locationIndex, gradedAt: serverTimestamp, teacherUid,
   teamId}, {merge:true})` (`gradeTeamReport` in `ar-app/hub.html`). `teacherUid` is the
   signed-in teacher's uid, which the create rule requires.
 - **Readers**: the hub Grading tab (`mcLoadPendingSubmissions`,
@@ -994,8 +994,8 @@ The transactional 30 s team-undo window.
   without `teamId` are not student-readable. `create` teacher with `teacherUid == uid`;
   `update`/`delete` teacher on their own doc or one with no `teacherUid`. Decisions
   written before the stamp existed carry none and were not backfilled: they are
-  readable by an admin only. The exposed `gradedBy` is deliberately the students' own
-  teacher's email.
+  readable by an admin only. The hub stores no name or e-mail of the teacher; the
+  analytics page and its grade list take the name from `teachers/{teacherUid}`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -1005,7 +1005,7 @@ The transactional 30 s team-undo window.
 | `team` | string \| null | team display name (legacy join key) |
 | `scenarioId`, `locationIndex` | string \| null, number \| null | which report |
 | `gradedAt` | server timestamp | grading time |
-| `gradedBy` | string | teacher email |
+| `gradedBy` | string | the grader, on older decisions only |
 | `teacherUid` | string \| null | ownership stamp; scopes every teacher read and write (absent on legacy decisions) |
 | `teamId` | string \| null | collision-free join key and the student-read scope anchor |
 

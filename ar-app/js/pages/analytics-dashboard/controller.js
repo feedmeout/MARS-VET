@@ -2530,6 +2530,12 @@
                 // and stay visible — to an admin, the only reader the rules
                 // still give them to.
                 const myUid = (firebase.auth().currentUser || {}).uid || null;
+                // The hub stores the grader's uid with a grade and no name, and
+                // the rows kept below are this teacher's own: the file names them.
+                const me = myUid && snap.docs.some(doc => (doc.data() || {}).teacherUid === myUid)
+                    ? await firebase.firestore().collection('teachers').doc(myUid).get()
+                        .then(doc => (doc.data() || {}).name || null).catch(() => null)
+                    : null;
                 snap.docs.forEach(doc => {
                     const d = doc.data() || {};
                     if (d.teacherUid && myUid && d.teacherUid !== myUid) return;
@@ -2555,7 +2561,8 @@
                         t = { reports: new Map(), gradedBy: new Set(), conflict: false };
                         byTeam.set(key, t);
                     }
-                    if (d.gradedBy) t.gradedBy.add(String(d.gradedBy));
+                    const by = d.gradedBy || (d.teacherUid && me);
+                    if (by) t.gradedBy.add(String(by));
 
                     const prev = t.reports.get(report);
                     if (!prev) {

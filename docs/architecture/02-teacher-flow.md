@@ -703,7 +703,7 @@ Two surfaces on one tab, switched by the class's pinned arm.
 
    ```
    { graded: true, grade, feedback, team, scenarioId, locationIndex,
-     gradedAt (serverTimestamp), gradedBy (email), teacherUid, teamId }
+     gradedAt (serverTimestamp), teacherUid, teamId }
    ```
 
    `scenarioId`/`locationIndex` exist because grading bucketed by team name alone
