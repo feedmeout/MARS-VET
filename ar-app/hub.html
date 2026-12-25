@@ -2560,7 +2560,8 @@
         /* The × that takes a student off a team or its roster: a 44 px target
            (it was about 10 px), the cross itself unchanged. A joined member and
            a roster entry are each a row of their own, 44 px tall, so no two
-           targets overlap (a roster × removes at once, without a dialog). */
+           targets overlap (a roster × removes at once, unless the student has
+           joined: then it asks, like the × beside the name). */
         .tm8-card-members { display: flex; flex-direction: column; gap: 4px; }
         .tm8-x {
             flex: none; display: inline-flex; align-items: center; justify-content: center;

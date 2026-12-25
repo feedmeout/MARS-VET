@@ -389,7 +389,7 @@ const TeamManagerUI = {
         const cancelBtn = card.querySelector('#tm-confirm-cancel');
         const actionBtn = card.querySelector('#tm-confirm-action');
         const host = this._lastContainerId && document.getElementById(this._lastContainerId);
-        const row = opener && opener.closest('.tm8-card-footer, .tm8-card-members, .tm8-toolbar');
+        const row = opener && opener.closest('.tm8-card-footer, .tm8-card-members, .tm8-roster, .tm8-toolbar');
         if (row) row.after(card);
         else if (opener && opener !== document.body) opener.after(card);
         else (host || document.body).prepend(card);
