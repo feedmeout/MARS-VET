@@ -1123,7 +1123,9 @@
         .fd-verdict { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; color: #dbe0ee; }
         .fd-verdict .micon { font-size: 1.125rem; color: var(--fd-ok); flex: none; }
         .fd-verdict b { color: #fbfaf6; }
-        .fd-change { flex: none; background: transparent; border: none; color: #8b93a8; font-family: 'Commissioner', sans-serif; font-size: 0.78125rem; text-decoration: underline; cursor: pointer; }
+        .fd-change { flex: none; background: transparent; border: none; color: #8b93a8; font-family: 'Commissioner', sans-serif; font-size: 0.78125rem; text-decoration: underline; cursor: pointer;
+            /* Room for a finger above and below the word; the margin takes it back, so the line keeps its height. */
+            padding: 8px 6px; margin: -8px 0; }
         /* gentle nudge — only when the non-anomalous option is logged. Never the cause. */
         .fd-nudge { display: none; margin-top: 11px; font-size: 0.78125rem; line-height: 1.4; color: var(--fd-beacon-300); font-style: italic; }
         .fd-nudge.show { display: block; }
