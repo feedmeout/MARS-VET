@@ -11836,8 +11836,8 @@
                                     </div>
                                     ${autoGradeBlockOf(g)}
                                     ${mcRenderAnswerMirror(g.canonical && g.canonical.text, g.scenarioId, g.locationIndex)}
-                                    <div style="font-size: 0.85rem;">
-                                        <strong>${hubT('hub.mc.grading.lblFeedback', 'Feedback:')}</strong> ${feedback}
+                                    <div style="font-size: 0.85rem; overflow-wrap: anywhere;">
+                                        <strong>${hubT('hub.mc.grading.lblFeedback', 'Feedback:')}</strong> <span style="white-space: pre-line;">${feedback}</span>
                                     </div>
                                     <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 6px;">
                                         ${hubT('hub.mc.grading.lblGradedAt', 'Graded:')} ${fmtWhen(g.gradedAt)}${g.gradedBy ? ' · ' + esc(g.gradedBy) : ''}

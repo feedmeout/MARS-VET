@@ -10,8 +10,9 @@
  * breaks the teacher typed are kept too.
  * Case 2, the team's report on the Grading tab: a long answer made the report
  * and the answer key as wide as the word, and the page scrolled sideways.
+ * Case 3, the teacher's own comment under a graded report did the same.
  *
- * Fails against the unmodified tree: 2 of 2.
+ * Fails against the unmodified tree: 3 of 3.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -58,4 +59,10 @@ test('a long address in a teacher\'s message leaves the × on the screen', () =>
 test('a long answer breaks inside the report on the Grading tab', () => {
     const rule = /\.mc-grading-report\s*\{([^}]*)\}/.exec(hubSource())[1];
     assert.match(rule, /overflow-wrap:\s*anywhere/);
+});
+
+test('a long address in a comment breaks inside its graded report', () => {
+    const src = hubSource();
+    const at = src.indexOf("hubT('hub.mc.grading.lblFeedback'");
+    assert.match(src.slice(src.lastIndexOf('<div', at), at), /overflow-wrap:\s*anywhere/);
 });
