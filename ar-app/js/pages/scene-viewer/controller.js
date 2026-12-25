@@ -2563,6 +2563,7 @@
                 characters: currentScenario.characters || [],
                 role: currentRole,
                 roles: roles,
+                bare: roles.filter(function (r) { return window.GuideLines && !window.GuideLines.holdsDetail(raw, r); }),
                 shared: String(visibilityCondition || '').indexOf('_ASYM') === -1,
                 phases: currentScenario.phases || null,
                 who: who,

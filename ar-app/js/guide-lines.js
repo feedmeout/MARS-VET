@@ -1493,6 +1493,22 @@
             return has(roles, role) ? roles[role] : null;
         },
 
+        /**
+         * Does a teacher's own station give the role something only it
+         * knows: its own information, a key detail, or a clue the others do
+         * not see? The generic role prompts say that it does.
+         */
+        holdsDetail: function (loc, role) {
+            var c = (loc && loc.content) || {};
+            var own = (c.roleExclusiveInfo || {})[role];
+            if (own && String(own.en || own.el || (typeof own === 'string' ? own : '')).trim()) return true;
+            if (Object.keys((c.narrativePerspectives || {})[role] || {}).length) return true;
+            return (Array.isArray(c.hotspots) ? c.hotspots : []).some(function (h) {
+                var seen = (h && Array.isArray(h.roleVisibility)) ? h.roleVisibility : [];
+                return seen.length > 0 && seen.length < ROLES.length && seen.indexOf(role) !== -1;
+            });
+        },
+
         /** The station's invitation to the whole team ({en, el}). */
         teamPrompt: function (scenarioId, locationId) {
             var st = station(scenarioId, locationId);

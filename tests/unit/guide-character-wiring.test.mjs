@@ -406,6 +406,37 @@ test('a student holding two roles gets both prompts in one line; shared informat
     assert.equal(q.guideEvents()[0].data.role, 'team');
 });
 
+// A teacher's own story whose "Role-Exclusive Information" is left empty, which
+// is optional: the guide still told every role "you hold a detail of your own.
+// Share it". Fails against the unmodified tree: 1 of 1.
+test('a role the teacher gave nothing of its own is not told to share a detail', () => {
+    const p = page();
+    const G = GL(p);
+    const station = { id: 'loc_1', content: {
+        roleExclusiveInfo: { navigator: { en: 'The pressure is 2.5 bar', el: '' }, critic: { en: '  ', el: '' } },
+        hotspots: [{ id: 'a', roleVisibility: ['navigator', 'narrator', 'recorder', 'critic'] }, { id: 'b', roleVisibility: ['narrator'] }],
+    } };
+    const bare = ['navigator', 'narrator', 'recorder', 'critic'].filter((r) => !G.holdsDetail(station, r));
+    assert.deepEqual(bare, ['recorder', 'critic']);
+    assert.deepEqual([G.holdsDetail({}, 'critic'), G.holdsDetail({ content: { roleExclusiveInfo: null } }, 'critic'),
+        G.holdsDetail({ content: { narrativePerspectives: { critic: { keyDetail: { en: 'x', el: 'χ' } } } } }, 'critic')], [false, false, true]);
+
+    p.context('custom-1', 0, { roles: ['recorder'], role: 'recorder', bare });
+    assert.equal(p.ds.showRolePrompt(), false);
+    assert.equal(p.bubble(), null);
+    const two = page();
+    two.context('custom-1', 0, { roles: ['navigator', 'critic'], bare });
+    assert.equal(two.ds.showRolePrompt(), true);
+    assert.equal(lineText(two.bubble()), G.GENERIC.roles.navigator.en, 'the held role that has a detail keeps its line');
+    // A ready story keeps the line written for its station.
+    const ready = page();
+    ready.context('tourism-03', 1, { role: 'recorder', roles: ['recorder'], bare: ['recorder'] });
+    assert.equal(ready.ds.showRolePrompt(), true);
+
+    const arm = SV.slice(SV.indexOf('function armGuide(loc) {'), SV.indexOf('// ── NPC Dialogue ──'));
+    assert.match(arm, /bare: roles\.filter\(function \(r\) \{ return window\.GuideLines && !window\.GuideLines\.holdsDetail\(raw, r\); \}\)/);
+});
+
 test('the prompt follows the entry, waits out an open dialogue, and is dropped if the student moves on', () => {
     const p = page();
     p.context('hvac-refrigeration-02', 0);
