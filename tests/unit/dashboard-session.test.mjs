@@ -323,6 +323,21 @@ test('a team stands where most of its phones are, whichever of them reported las
     assert.deepEqual(beat('c', 0), [1, 100]);
 });
 
+// A page that waited through the break took its next lesson, with the summary of
+// the last one gone, and went on saying "The session has ended. Teams appear here
+// when the next session starts." until the first team joined. Found 25 Dec 2026;
+// fails without the change.
+test('the next lesson: the teams list stops saying that the lesson has ended', () => {
+    const { D, ctx } = loadDashboard();
+    const els = {};
+    ctx.document.getElementById = (id) => (els[id] ||= stubElement());
+    D._showEndSummary({ sessionId: 'one', className: 'Class A', endedMs: Date.now(), teams: 2 }, { quiet: true });
+    assert.match(els['groups-grid'].innerHTML, /The session has ended/);
+    D.classSession = { sessionId: 'two', className: 'Class A', state: 'active', startTime: new Date().toISOString() };
+    D.updateSessionLockUI();
+    assert.match(els['groups-grid'].innerHTML, /Waiting for teams/);
+});
+
 // ─── m5: spatial labels come from the active scenario ─────────────────────
 
 test('renderSpatialMarkers labels stations from the active scenario, generic fallback otherwise', async () => {

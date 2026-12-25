@@ -4160,6 +4160,9 @@ const Dashboard = {
         if (!box) return;
         if (!summary) {
             box.hidden = true;
+            // The next lesson runs: its list waits for teams, where it said
+            // until the first of them came that the lesson had ended.
+            try { this.renderGroups(); } catch (_) { /* nothing on screen yet */ }
             return;
         }
         this._paintEndSummary(summary);
