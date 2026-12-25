@@ -735,8 +735,11 @@ test('a team on its way to the AR view keeps its card, its alert and its place a
     same('in the AR view');
 
     send('sessions', 'a1', phone, 'removed');           // the app is closed
+    let onMap = null;
+    D.updateSpatialVisualization = () => { onMap = Object.keys(D.groups); };
     minuteLater(ctx);
     assert.equal(D.groups['Team Unity'], undefined);
+    assert.deepEqual(onMap, [], 'its dot leaves the map with it, with no other news from the lesson');
     assert.equal(D.selectedGroupId, null);
     assert.equal(D.alerts[0].resolved, true);
 });

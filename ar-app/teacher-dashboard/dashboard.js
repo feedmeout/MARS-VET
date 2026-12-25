@@ -1565,7 +1565,9 @@ const Dashboard = {
             if (away[data.id] !== entry) return;
             delete away[data.id];
             clearTimeout(entry.timer);
-            if (this.groups[groupId] === group) this.removeSession(data);
+            if (this.groups[groupId] !== group) return;
+            this.removeSession(data);
+            this.updateSpatialVisualization();   // no snapshot follows to draw the map again
         };
         const entry = away[data.id] = { who: data.userId || null, leave };
         entry.timer = setTimeout(leave, this.PAGE_CHANGE_MS);
