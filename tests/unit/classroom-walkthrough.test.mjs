@@ -251,6 +251,21 @@ test('the list of what to include names every part of the handover, not the firs
     });
 });
 
+// The new cold room's list read "Result: [ ] Pass [ ] Fail" beside a tick box of
+// its own. Fails against the unmodified tree: 1 of 1.
+test('the list of what to include shows no empty brackets of the form', () => {
+    const { app, els } = writing();
+    const coldRoom = data.MARSVET_normalizeScenarioShape(scenarios.find(s => s.id === 'hvac-refrigeration-x1'));
+    app.currentScenario = coldRoom;
+    app.currentLocationIndex = 0;
+    app.currentScaffolding = coldRoom.locations[0].writingTask.scaffolding;
+    app.switchScaffoldLevel('low');
+    const html = els['checklist-items'].innerHTML;
+    assert.match(html, /<span>Result<\/span>/);
+    assert.match(html, />Repeat the pressure test</);
+    assert.doesNotMatch(html, /\[ ?\]/);
+});
+
 test('MV-WALK-02: the four prompts without forms keep their full instructions without a dummy checklist', () => {
     const { app, els } = writing();
     for (const s of scenarios.filter(s => /hvac-refrigeration-0[56]$/.test(s.id))) {

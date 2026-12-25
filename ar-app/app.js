@@ -15627,7 +15627,8 @@ class MARSVETApp {
         // wizard → customScenarios), so the section text is escaped at the
         // sink, as renderStructuredTemplate already does for the same text.
         return sections.map(({ line, idx }) => {
-            const title = line.replace(/_{3,}/g, '').replace(/:\s*$/, '').trim();
+            // "Result: [ ] Pass  [ ] Fail" is a choice of the form, not of the list.
+            const title = line.replace(/_{3,}/g, '').replace(/:\s*(?:\[ ?\].*)?$/, '').trim();
             if (idx >= 8) return `<div style="font-size: 0.9em; margin-bottom: 6px;">${this.escapeHTML(title)}</div>`;
             return `
                 <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.9em; cursor: pointer;">
