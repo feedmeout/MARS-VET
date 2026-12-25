@@ -1963,11 +1963,13 @@ const Dashboard = {
      * or its newest draft. A team the rail called stuck read "Last active:
      * now", from its devices' heartbeats. The heartbeat
      * time stands in only while neither feed has anything from the team.
+     * The lesson's events, not this page's last 500: those are seven minutes
+     * of a full class, and a team silent for longer read "now" again.
      */
     _teamLastActivityMs(group) {
         let last = 0;
-        for (const ev of this._teamEvents || []) {
-            if (ev.tsMs > last && this._eventGroupId(ev) === group.id) last = ev.tsMs;
+        for (const ev of this._lessonEvents(group.id)) {
+            if (ev.tsMs > last) last = ev.tsMs;
         }
         (this._teamLessonDrafts(group) || []).forEach((d) => {
             if ((d.updatedAtMs || 0) > last) last = d.updatedAtMs;

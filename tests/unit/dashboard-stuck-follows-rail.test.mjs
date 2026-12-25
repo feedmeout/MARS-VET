@@ -320,3 +320,24 @@ test('case 10: the shares per role count the lesson, and an event in both feeds 
     assert.deepEqual(counts('Team A'), { navigator: 1, narrator: 1, recorder: 2, critic: 1 });
     assert.deepEqual(counts('Team C'), { navigator: 0, narrator: 0, recorder: 0, critic: 1 });
 });
+
+// Fails against the unmodified tree: "Last active" was read from this page's
+// last 500 events, seven minutes of a full class. After those the time of the
+// last heartbeat stood in, and the card said "now" beside "needs help".
+test('case 11: a team silent for twelve minutes reads 12m in a class that has logged 600 events since', () => {
+    const p = loadPage();
+    p.beat('A');
+    p.beat('C');
+    p.at(T0 + 12 * MIN);
+    p.ev('C', 'hotspot_tap', T0);
+    p.D._recordTeamEvent({ eventId: 'tap', sessionId: 'sess_C1', eventType: 'hotspot_tap', timestamp: iso(T0), data: {} });
+    for (let n = 0; n < 600; n++) {
+        p.D._recordTeamEvent({ eventId: 'a' + n, sessionId: 'sess_A1', eventType: 'hotspot_tap', timestamp: iso(T0 + n * 1200), data: {} });
+    }
+    p.beat('A');
+    p.beat('C');                                    // its phones are on, and nobody does anything
+    p.D.checkAlerts();
+    assert.equal(p.open('Team C').length, 1, 'precondition: the rule names the team');
+    assert.equal(p.D.getTimeSinceActivity(p.D._teamLastActivityMs(p.D.groups['Team C'])), '12m');
+    assert.equal(p.D.getTimeSinceActivity(p.D._teamLastActivityMs(p.D.groups['Team A'])), 'now');
+});
