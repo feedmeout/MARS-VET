@@ -148,10 +148,12 @@ const SITES = [
     // alone is served by its single-field index.
     { file: 'ar-app/analytics/research-analytics-export.js', site: 'async _readResearchCollection(name, applyRange) {',
         calls: { orderBy: 1 }, shapes: [] },
-    // The newest event, and the events saved since the last export.
+    // The newest event, and the events saved since the last export (by their
+    // timestamp where they have no savedAt).
     { file: 'ar-app/analytics/research-analytics-export.js', site: 'async _openEventsCopy(scope) {',
         calls: { orderBy: 2, range: 1 }, injected: ['teacherUid'],
-        shapes: [{ collection: 'events', eq: ['teacherUid'], order: ['savedAt', DESC] }] },
+        shapes: [{ collection: 'events', eq: ['teacherUid'], order: ['savedAt', DESC] },
+            { collection: 'events', eq: ['teacherUid'], order: ['timestamp', DESC] }] },
 
     // ── ar-app/analytics/data-export.js ───────────────────────────────────
     { file: 'ar-app/analytics/data-export.js', site: 'async getEvents(dateRange = null, groupIds = null) {',

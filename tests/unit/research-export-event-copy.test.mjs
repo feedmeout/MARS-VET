@@ -25,7 +25,16 @@
  *      end: the file lacked the rest, and so did every later one;
  *   7. an event of this browser still on its way to the server is not kept;
  *   8. an event's own erasure tag counts, also before its session has one and
- *      when the account does not have its session.
+ *      when the account does not have its session;
+ *   9. events deleted without a tag (a second phone's, sent after the purge)
+ *      leave the copy, and one without a savedAt reaches it;
+ *  10. a purge between two exports, its session written again by a second
+ *      phone, leaves none of the old rows;
+ *  11. a teammate's event redacted without a tag is read again, and the
+ *      sender's uid is never kept;
+ *  12. a tagged learner's events are not kept, and no copy outlives seven days
+ *      once the page opens or an export with dates runs;
+ *  13. a read that began before a sign-out keeps nothing after it.
  *
  * Without the copy, cases 1 and 2 fail on the number of reads, and case 3
  * because there is no copy to look into. Without the check for a write on its
@@ -58,6 +67,7 @@ function fakeIndexedDB() {
     const dbs = new Map();
     const later = (fn) => setTimeout(fn, 0);
     return {
+        signOut: () => dbs.clear(),
         meta: () => (dbs.get('marsvet-la-events') || new Map()).get('meta') || new Map(),
         open(name) {
             const req = {};
@@ -84,6 +94,7 @@ function fakeIndexedDB() {
                                 get: (k) => request(() => structuredClone(m.get(k))),
                                 put: (v, k) => { const copy = structuredClone(v); return request(() => { m.set(k, copy); }); },
                                 delete: (k) => request(() => { m.delete(k); }),
+                                getAllKeys: () => request(() => [...m.keys()]),
                             };
                         };
                         settle();
@@ -129,13 +140,13 @@ function firestore(data, bill) {
                 return { docs: [], size: 0, empty: true, metadata: { fromCache: true }, forEach() {} };
             }
             // A write on its way has a savedAt of null; the SDK sorts it after every saved one.
-            const value = (row, f) => (f === '__name__' ? row[0] : f === 'savedAt' && row[1][f] === null ? Infinity : row[1][f]);
+            const value = (row, f) => (f === '__name__' ? row[0] : f === 'savedAt' && row[1][f] === null ? Infinity : f.split('.').reduce((v, k) => (v || {})[k], row[1]));
             // The SDK writes the time into its request as an ISO string.
             for (const [f, , v] of st.where) if (f === 'savedAt') new Date(v).toISOString();
             const [field, dir] = st.order || ['__name__', 'asc'];
             const sign = dir === 'desc' ? -1 : 1;
             let rows = [...(data[name] || new Map()).entries()].filter((row) => value(row, field) !== undefined &&
-                st.where.every(([f, op, v]) => (op === '==' ? value(row, f) === v
+                st.where.every(([f, op, v]) => (op === '==' ? value(row, f) === v : op === 'in' ? v.includes(value(row, f))
                     : op === '>=' && value(row, f) >= (v instanceof Date || Object.prototype.toString.call(v) === '[object Date]' ? v.getTime() : v))));
             const key = (row) => [value(row, field), row[0]];
             rows.sort((a, b) => { const x = key(a), y = key(b); return sign * (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] < y[1] ? -1 : 1); });
@@ -157,9 +168,9 @@ function firestore(data, bill) {
 }
 
 /** A page of `uid` on the device `idb`; `idb` null keeps nothing. */
-function page(data, idb, { uid = 'T1', isAdmin = false } = {}) {
+function page(data, idb, { uid = 'T1', isAdmin = false, later = 0 } = {}) {
     const bill = { events: 0 };
-    let skew = 0;
+    let skew = later;
     class Clock extends Date { static now() { return Date.now() + skew; } }
     const none = { getItem: () => null, setItem() {}, removeItem() {} };
     const db = firestore(data, bill);
@@ -354,4 +365,101 @@ test('8. the erasure tag of an event counts without that of its session', async 
     const withIt = await page(data, device).tables();
     assert.equal(withIt.text, await whole(data), 'the tag taken back, the report is in the tables');
     assert.notEqual(withIt.text, without.text);
+});
+
+/** S001's phone committed the report that `sender` wrote; `owner` wrote the event. */
+function report(data, id, sessionId, owner, sender, savedAt = T0 + 60000) {
+    data.events.set(id, { eventId: id, sessionId, participantId: owner, teacherUid: 'T1', eventType: 'writing_submission', userId: 'uid_' + owner,
+        timestamp: iso(T0 + 60000), savedAt, data: { locationIndex: 1, recorderStudentId: sender, pendingSubmissionId: 'team_T1__hvac-refrigeration-01__loc1', responseText: 'The coil is iced.' } });
+}
+const erase = (data, sessionId) => { for (const [id, e] of data.events) if (e.sessionId === sessionId) data.events.delete(id); };
+const DAY = 24 * 60 * 60 * 1000;
+
+test('9. events deleted without a tag leave the copy, and one without a savedAt reaches it', async () => {
+    const data = term();
+    const idb = fakeIndexedDB();
+    await page(data, idb).tables();
+    report(data, 'late', 'gone', 'S077', 'S001', T0 + DAY);       // its session was purged before
+    const there = await page(data, idb).tables();
+    assert.equal(there.text, await whole(data));
+    assert.doesNotMatch(kept(idb), /S077/, 'an event no session vouches for is not kept');
+    data.events.delete('late');
+    const gone = await page(data, idb).tables();
+    assert.notEqual(gone.text, there.text);
+    assert.equal(gone.text, await whole(data), 'the daily job deleted it');
+
+    data.events.set('arm', { eventType: 'condition_assigned', className: 'A1', teacherUid: 'T1', userId: 'T1', timestamp: T0 + 2 * DAY });
+    await page(data, idb).tables();
+    const docs = await page(data, idb).ex._readResearchCollection('events');
+    assert.equal(docs.length, [...data.events.values()].filter((e) => e.teacherUid === 'T1').length);
+});
+
+test('10. a purge between two exports leaves none of the old rows, its session written again or not', async () => {
+    const data = term();
+    const idb = fakeIndexedDB();
+    await page(data, idb).tables();
+    erase(data, 's2');                                            // tagged and purged; s2 is back, from a second phone
+    const next = await page(data, idb, { later: 8 * DAY }).tables();
+    assert.equal(next.text, await whole(data));
+    assert.doesNotMatch(kept(idb), /s2_e0001/);
+});
+
+test('11. a teammate\'s event redacted without a tag is read again, and the uid of its sender is not kept', async () => {
+    const data = term();
+    const idb = fakeIndexedDB();
+    report(data, 'r1', 's1', 'S001', 'S002');
+    data.sessions.delete('s2');                                   // the purge stopped before the redactions
+    erase(data, 's2');
+    await page(data, idb).tables();
+    assert.match(kept(idb), /S002/);
+    assert.doesNotMatch(kept(idb), /uid_/);
+    data.events.get('r1').data.recorderStudentId = 'erased';
+    assert.equal((await page(data, idb).tables()).text, await whole(data));
+    assert.doesNotMatch(kept(idb), /S002/);
+    assert.ok((await page(data, idb).tables()).reads < 30, 'once: the redacted event is kept as it now is');
+});
+
+test('12. a tagged learner\'s events are not kept, and no copy outlives seven days', async () => {
+    const data = term();
+    const idb = fakeIndexedDB();
+    await page(data, idb).tables();
+    for (const d of [data.sessions.get('s2'), ...[...data.events.values()].filter((e) => e.sessionId === 's2')]) d._erasurePending = true;
+    assert.equal((await page(data, idb).tables()).text, await whole(data));
+    assert.match(kept(idb), /cases_info_sharing/, 'there is a copy');
+    assert.doesNotMatch(kept(idb), /S002/, 'without the tagged learner');
+
+    page(data, idb, { later: 6 * DAY });
+    await new Promise((r) => setTimeout(r, 50));
+    assert.match(kept(idb), /cases_info_sharing/);
+    page(data, idb, { later: 7 * DAY + 180000 });                 // the page opens, and nobody exports
+    await new Promise((r) => setTimeout(r, 50));
+    assert.doesNotMatch(kept(idb), /cases_info_sharing|export/);
+
+    const open = page(data, idb);
+    await open.tables();
+    const dated = page(data, null, { later: 8 * DAY });             // left open for a week, then an export with dates
+    dated.ctx.indexedDB = idb;
+    await dated.ex.getEvents({ start: iso(T0), end: iso(T0 + DAY) });
+    assert.doesNotMatch(kept(idb), /cases_info_sharing|export/);
+});
+
+test('13. a read that began before a sign-out keeps nothing after it', async () => {
+    for (const cut of ['another tab', 'this tab']) {
+        const data = term();
+        const idb = fakeIndexedDB();
+        const p = page(data, idb);
+        const scoped = p.ctx.FirebaseService._scopedCollection.bind(p.ctx.FirebaseService);
+        let n = 0;
+        p.ctx.FirebaseService._scopedCollection = async (name) => {
+            // The second time for the events: the copy is open, no page is in.
+            if (name === 'events' && ++n === 2) {
+                idb.signOut();
+                if (cut === 'this tab') p.ctx.firebase.auth = () => ({ currentUser: null });
+            }
+            return scoped(name);
+        };
+        await p.tables();
+        assert.ok(n >= 2);
+        assert.doesNotMatch(kept(idb), /cases_info_sharing/, cut);
+    }
 });

@@ -618,10 +618,17 @@ term of three classes. `_openEventsCopy` keeps each page of that read in the
 same store (`meta`, keys `export|{uid}|…`), so a read the day's limit stopped
 goes on from where it stopped, and a later export reads only the events saved
 since (`savedAt`), beside the sessions and questionnaires, which are read afresh.
-The copy keeps the list of the sessions it was made beside. The first of them
-found tagged for erasure, untagged or deleted drops the whole copy, and so does
-an event whose own tag has changed (the tagged events are asked for each time).
-The next export reads the term again. The whole-collection reads take the server's answer
+The erasure script deletes and redacts events without a trace a later read could
+ask for, and the compat library has no `count()`, so an event is kept only when an
+untagged session of the same learner, in the same account, vouches for it: the
+script takes the two together. Any other event (tagged, without its session, the
+hub's `condition_assigned`) is kept by its id alone and read again each time. The
+first vouching session found tagged or gone drops the whole copy, and so does a
+kept event that was tagged, or whose sender was redacted, since; the export then
+reads the term again. The sender's uid is not kept. A copy lives seven days, the grace between a tag and the deletion: an
+older one is deleted when the page opens and before any read of events, one with a
+date range included. A read that began before a sign-out keeps nothing after it.
+The whole-collection reads take the server's answer
 only: with the line cut the export stops and says which collection it could not
 read, where the Firestore cache's empty page had looked like the end. The first export of a term on a device still reads
 all of it, and a read with a date range keeps no copy
