@@ -1529,7 +1529,9 @@
             // (e.g. the MARS-1234 verification sandbox). Computed from
             // the SAME grouped, fixture-free set the table renders, so the
             // header count and the rows can no longer disagree.
-            const teams = groupByTeam(allData);
+            // A lesson the window cuts part way has no row there (updateTeamTable),
+            // so it is no team of the header either.
+            const teams = groupByTeam(allData.filter(d => !d.cut));
             const activeTeams = teams.filter(t => isSessionLive(t, nowMs));
             // ONE exclusion set for the WHOLE KPI row. Only Active Teams
             // went through the fixture filter; Total Sessions, Words

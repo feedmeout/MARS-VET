@@ -45,7 +45,7 @@
     var PREFIX = walkthrough ? 'demo-walk:' : (cameraDemo === '1' ? 'demo-cam:' : 'demo-open:');
     // Raise it whenever the open demo's seeds change (js/demo-mode.js
     // seedSample, js/demo-walkthrough.js seedOpen); see the end of the file.
-    var DEMO_SEED_VERSION = '2026-12-03a';
+    var DEMO_SEED_VERSION = '2026-12-25a';
     var api = { isolated: false, prefix: PREFIX, wipe: function () {} };
     window.MARSVET_DEMO_STORAGE = api;
 

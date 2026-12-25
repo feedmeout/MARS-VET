@@ -434,7 +434,19 @@ test('a role the teacher gave nothing of its own is not told to share a detail',
     assert.equal(ready.ds.showRolePrompt(), true);
 
     const arm = SV.slice(SV.indexOf('function armGuide(loc) {'), SV.indexOf('// ── NPC Dialogue ──'));
-    assert.match(arm, /bare: roles\.filter\(function \(r\) \{ return window\.GuideLines && !window\.GuideLines\.holdsDetail\(raw, r\); \}\)/);
+    assert.match(arm, /bare: roles\.filter\(function \(r\) \{ return window\.GuideLines && window\.GuideLines\.holdsDetail && !window\.GuideLines\.holdsDetail\(raw, r\); \}\)/);
+});
+
+// The first page after an update can run beside an older guide-lines.js, which
+// the service worker serves while the new copy stays silent. The station then
+// stopped before its own decision was set up. Fails against the unmodified
+// tree: 1 of 1.
+test('an older guide-lines.js beside a new page does not stop the station', () => {
+    const line = SV.match(/bare: (roles\.filter\(function \(r\) \{[^\n]*\}\)),/)[1];
+    const bare = (GuideLines) => Array.from(vm.runInNewContext(line, { window: { GuideLines }, roles: ['navigator', 'critic'], raw: {} }));
+    assert.deepEqual(bare({}), []);
+    assert.deepEqual(bare(undefined), []);
+    assert.deepEqual(bare({ holdsDetail: (raw, r) => r === 'critic' }), ['navigator']);
 });
 
 test('the prompt follows the entry, waits out an open dialogue, and is dropped if the student moves on', () => {

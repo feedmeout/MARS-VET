@@ -2593,7 +2593,10 @@
                 characters: currentScenario.characters || [],
                 role: currentRole,
                 roles: roles,
-                bare: roles.filter(function (r) { return window.GuideLines && !window.GuideLines.holdsDetail(raw, r); }),
+                // The first page after an update can meet an older guide-lines.js:
+                // sw.js serves its copy of a file that stays silent. Without the
+                // guard boot() stopped here and Decide asked a built-in question.
+                bare: roles.filter(function (r) { return window.GuideLines && window.GuideLines.holdsDetail && !window.GuideLines.holdsDetail(raw, r); }),
                 shared: String(visibilityCondition || '').indexOf('_ASYM') === -1,
                 phases: currentScenario.phases || null,
                 who: who,
