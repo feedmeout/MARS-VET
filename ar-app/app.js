@@ -17304,7 +17304,7 @@ class MARSVETApp {
                             <div style="font-size: 0.85em; opacity: 0.9;">${window.i18nT('comp.interdependence', 'Relying on each other')}</div>
                         </div>
                         <div style="background: rgba(255,255,255,0.15); padding: 12px; border-radius: 8px; text-align: center;">
-                            <div style="font-size: 2em; font-weight: 700;">${tiles.integration}%</div>
+                            <div style="font-size: 2em; font-weight: 700;">${tiles.integration === null ? '–' : tiles.integration + '%'}</div>
                             <div style="font-size: 0.85em; opacity: 0.9;">${window.i18nT('comp.integration', 'Bringing information together')}</div>
                         </div>`}
                         <div style="background: rgba(255,255,255,0.15); padding: 12px; border-radius: 8px; text-align: center;">
@@ -17342,6 +17342,7 @@ class MARSVETApp {
                 const intgScore = tiles.soloRun ? null : (Number(tiles.integration) || 0);
                 const reportTier = tiles.soloRun ? null : this._reportOutcomeTier(teamTruth);
                 const outcomeTier = reportTier || (intgScore === null ? null
+                    : tiles.integration === null ? null     // a report that was not checked: no verdict
                     : intgScore >= 70 ? 'exceptional'
                     : intgScore >= 50 ? 'satisfactory'
                     : intgScore >= 30 ? 'needs_improvement'
@@ -18145,6 +18146,9 @@ class MARSVETApp {
                 tiles.integration = Math.max(tiles.integration, Number(m.integrationScore) || 0);
             }
         });
+        // A teacher's own story has no answer key: its report was not checked,
+        // and what the device holds is a mark for its length.
+        if (!scores.length && this._isTeacherStory?.()) tiles.integration = null;
         // Was anyone else actually there?
         //
         // A student working alone was shown "Relying on each other: 8%". The

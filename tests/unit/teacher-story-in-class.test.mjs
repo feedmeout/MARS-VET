@@ -429,6 +429,31 @@ test('only a teacher’s own story without answers is marked as having no key', 
     assert.equal(stats(story('tourism-01')).noAnswerKey, undefined);
 });
 
+// Fails against the unmodified tree: 1 of 1.
+test('Scenario Complete gives no verdict and no percentage for a report that was not checked', () => {
+    const page = (id, integrationScore) => {
+        const box = { innerHTML: '' };
+        const window = { AnswerKey: null, NarrativeBranch: { getNarrativeSummary: () => ({}) }, i18nT: (k) => k,
+            CASES: { exportResearchData: () => ({ summary: { interdependenceScore: 3, integrationScore: 5 } }) } };
+        const scope = { window, document: { getElementById: () => box } };
+        const app = { casesEnabled: true, currentScenario: { id, locations: [{ writingTask: {} }] }, responses: {}, _readCasesTileSnapshot: () => null,
+            _hadCompanyThisRun: () => true, _renderClosingLine: () => 'structured', _resolveLocationResponse: () => null, _isDesignatedWriter: () => false, escapeHTML: (t) => t,
+            getText: () => '' };
+        for (const name of ['_isTeacherStory', '_safeTeamDrafts', '_completionTileMetrics', '_reportOutcomeTier', '_renderCompletionSummary']) app[name] = loadMethod(APP, name, scope);
+        app._renderCompletionSummary({ drafts: [{ submitted: true, integrationScore, text: 'The plug is broken', teamMetrics: { interdependenceScore: 3, integrationScore: 5 } }] });
+        return box.innerHTML;
+    };
+    const own = page('custom-x', null);
+    assert.match(own, /comp\.outcome\.teacherReview/);
+    assert.doesNotMatch(own, /comp\.outcome\.challenging/, '"Most of the report does not match the scene evidence"');
+    assert.match(own, />–<\/div>\s*<div[^>]*>comp\.integration</);
+    assert.match(own, />3%<\/div>\s*<div[^>]*>comp\.interdependence</, 'what the team did is still counted');
+    const checked = page('custom-x', 0.9);
+    assert.match(checked, /comp\.outcome\.exceptional/, 'a key, if the story has one, is used');
+    assert.match(checked, />90%<\/div>\s*<div[^>]*>comp\.integration</);
+    assert.match(page('tourism-01', null), /comp\.outcome\.challenging/, 'a built-in story keeps its rule');
+});
+
 test('a station without a report offers no Writing Task, and one with a report does', () => {
     const els = Object.fromEntries(['prev-location-btn', 'next-location-btn', 'writing-task-btn'].map((id) => [id, { style: {} }]));
     const nav = (index) => loadMethod(APP, '_refreshLocationNav', { document: { getElementById: (id) => els[id] || null }, window: { i18nT: (k, f) => f } }).call({
