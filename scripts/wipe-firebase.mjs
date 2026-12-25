@@ -142,6 +142,25 @@ export async function deleteAccounts(auth, uids) {
     return failed;
 }
 
+// What Firestore holds once a wipe of every collection is over: the archive it
+// kept, and what is there again. A page of the app that is still open writes
+// its lesson back while the wipe runs.
+export async function leftAfterWipe(db, { includeArchive = false } = {}) {
+    const { targets, kept } = firestoreTargets((await db.listCollections()).map((c) => c.id), { includeArchive });
+    return { back: targets, kept };
+}
+
+// Why a run stopped. Firestore's own words after a delete that failed end in
+// "The last delete failed with:" and nothing more; the code has the reason.
+export function stopReason(err) {
+    const text = String((err && err.message) || err).trim();
+    const code = err && err.code;
+    if (code === undefined) return text;
+    return code === 8
+        ? `${text} the free quota of the day is used up. Run it again after 10:00 Athens time, when the next one starts.`
+        : `${text} (code ${code}). Run it again: what is left goes then.`;
+}
+
 async function main() {
     const argv = process.argv.slice(2);
     const opts = parseArgs(argv);
@@ -247,7 +266,17 @@ async function main() {
         console.error(`\nWipe not complete: ${failed} account(s) were not deleted. Run it again.\n`);
         process.exit(1);
     }
-    console.log(`\n${DRY ? `Dry run complete — re-run with --confirm=${project} to actually delete.` : 'Wipe complete.'}\n`);
+    let holds = '';
+    if (!DRY && opts.doFirestore && ONLY.length === 0) {
+        const { back, kept } = await leftAfterWipe(db, { includeArchive: opts.includeArchive });
+        if (back.length > 0) {
+            console.error(`\nWipe not complete: Firestore holds ${back.join(', ')} again. A page of the app is still open ` +
+                'somewhere and writes. Close it, then run it again.\n');
+            process.exit(1);
+        }
+        holds = ` Firestore holds ${kept.length ? kept.join(' and ') : 'nothing'}.`;
+    }
+    console.log(`\n${DRY ? `Dry run complete — re-run with --confirm=${project} to actually delete.` : `Wipe complete.${holds}`}\n`);
     process.exit(0);
 }
 
@@ -261,7 +290,7 @@ function runDirectly() {
 }
 if (runDirectly()) {
     main().catch(err => {
-        console.error('\nWipe failed:', err && err.message || err);
+        console.error('\nWipe failed:', stopReason(err));
         process.exit(1);
     });
 }
