@@ -187,7 +187,7 @@ test('and the attention queue raises the student who cannot get in', () => {
     // and the teacher's roster — so it is asserted rather than the old
     // literal, which would fail on a change that strengthens it.
     assert.match(body, /var capacity = Math\.max\(team\.maxSize[^,]*, rosterLen\);/);
-    assert.match(body, /var missing = capacity - \(team\.members \? team\.members\.length : 0\);/);
+    assert.match(body, /var joined = team\.members \? team\.members\.length : 0;\s*var missing = capacity - joined;/);
     assert.match(body, /var rosterLen = \(team\.roster && team\.roster\.length\) \|\| 0;/);
 });
 

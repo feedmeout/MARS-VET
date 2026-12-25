@@ -200,7 +200,7 @@ test('3. a timed-out publish says keep the tab open and publish again', async ()
     await settled(done);
     const last = r.calls.status.at(-1);
     assert.match(last.msg, /keep the tab open/i, 'keep the unsaved work available');
-    assert.match(last.msg, /publish again/i, 'the teacher needs a way to retry');
+    assert.match(last.msg, /press Save & publish scene again/, 'the teacher needs a way to retry');
     assert.doesNotMatch(last.msg, /could not save/i, 'the write may still land — do not call it failed');
     assert.equal(r.calls.error.length, 0, 'a timeout is a warning, not an error');
 
@@ -211,7 +211,7 @@ test('3. a timed-out publish says keep the tab open and publish again', async ()
     for (let i = 0; i < 20; i++) await tick();
     s.fireTimers();
     await settled(saved);
-    assert.match(s.calls.status.at(-1).msg, /publish again/i);
+    assert.match(s.calls.status.at(-1).msg, /press Save & publish scene again/);
     assert.deepEqual([...s.store.keys()], [], 'a failed read leaves no orphaned photo');
     assert.equal(r.calls.warn.length, 1);
 });
