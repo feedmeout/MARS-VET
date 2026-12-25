@@ -8332,6 +8332,7 @@ class MARSVETApp {
         // setting leaves the week unchanged, and the unchanged-week return
         // would otherwise drop the change.
         this._applyClassSettings(matched);
+        this._redrawForArm?.();   // "Information", changed with a station open
 
         if (!Number.isInteger(matched.week)) return;
 
@@ -10792,13 +10793,17 @@ class MARSVETApp {
     /**
      * The teacher changed the class's arm with a station open: draw its
      * briefing again when the new arm shares it differently. The records that
-     * follow carry the new arm, so the student reads that arm's briefing.
+     * follow carry the new arm, so the student reads that arm's briefing. The
+     * same for "Information" in a class with no arm: the AR view follows it at
+     * once, and the card beside it went on saying "Only you can see your card".
      * @private
      */
     _redrawForArm() {
         if (!this.currentScenario || !this._lessonOnScreen()) return;
         if (this._sharedInformation(window.ConditionSystem.getCondition()) === this._briefingShared) return;
         this.showRoleActions();
+        // What the team has told already, on a card that is new to this page.
+        this._applyRemoteTeamShares?.(0);
     }
 
     showRoleActions() {

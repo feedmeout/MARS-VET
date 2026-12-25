@@ -532,7 +532,8 @@ sandbox Reset) section. Every control carries an
   logged). While `mcClassPinnedCondition` returns a pin the row is disabled,
   shows what the arm gives (`_SYMMETRIC` arms read "Shared information"), and
   says "Set by the research condition above. Clear the research condition to
-  change it here."; the handler refuses too. Unpinned, the help adds a note when
+  change it here."; the handler refuses too. A phone at a station draws it again when
+  the change arrives (`_redrawForArm`). Unpinned, the help adds a note when
   teams in the class already carry an arm from the Teams-tab picker, since their
   students follow the arm.
 - **Deliberation time before group decisions** (`mcSettingsUpdateDeliberation`;

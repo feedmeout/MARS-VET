@@ -3538,7 +3538,8 @@
         metric: 'the briefing a student reads after the teacher changes the arm of a class in the middle of a lesson',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
         summary: 'A station that is open when the arm of the class changes is drawn again in the new arm, and logs one more ' +
-            'station_content_delivered. Before, it stayed as it was until the next station: after a change to AR_SYMMETRIC the ' +
+            'station_content_delivered. The same when the Information setting of a class with no arm changes. ' +
+            'Before, it stayed as it was until the next station: after a change to AR_SYMMETRIC the ' +
             'student went on with the role-divided page while the records carried AR_SYMMETRIC. The same held for a phone that came ' +
             'back from the AR view after the change.',
         fixCommittedUtc: '2026-12-25',
