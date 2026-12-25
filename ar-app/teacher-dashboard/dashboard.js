@@ -280,6 +280,12 @@ const Dashboard = {
                     this.teacherScope = { uid: user.uid, isAdmin: false };
                 }
                 window.MARSVET_TEACHER_SCOPE = this.teacherScope;
+                // The teacher signed out, or someone else signed in, in another
+                // tab: every listener is refused from then on, and the page
+                // stayed "Connected" over a lesson that no longer moved.
+                this.auth.onAuthStateChanged((now) => {
+                    if (!now || now.uid !== user.uid) window.location.replace('../teacher-login.html');
+                });
 
                 this.updateConnectionStatus('online');
             } catch (error) {

@@ -21,14 +21,29 @@
             // index.html: once a signed-in teacher has passed the gate in
             // the tab, same-origin navigations (hub iframe reloads, tab
             // switches) skip the async auth round-trip and its redirect race.
+            //
+            // The page is shown at once, and the account is still checked: a
+            // student who had logged in on the teacher's PC read the class's
+            // cached lessons on a reload of the tab. After the page's own
+            // scripts, so the read below does not come before FirebaseService
+            // asks for its offline cache.
+            var entered = false;
             try {
-                if (sessionStorage.getItem('marsvet-teacher-entered') === '1') return;
+                entered = sessionStorage.getItem('marsvet-teacher-entered') === '1';
             } catch (e) { /* storage unavailable — fall through to auth */ }
+            if (entered) {
+                document.addEventListener('DOMContentLoaded', checkAccount);
+                return;
+            }
             document.documentElement.style.visibility = 'hidden';
+            checkAccount();
+            function checkAccount() {
             try {
                 var fb = MV.fb.ensure({ appCheck: true, onMissingConfig: 'throw' });
+                var opened = null;
                 fb.auth.onAuthStateChanged(function (user) {
-                    if (!user || user.isAnonymous) {
+                    // Signed out, or another account signed in in another tab.
+                    if (!user || user.isAnonymous || (opened && opened !== user.uid)) {
                         // Drop the marker too: with no signed-in
                         // teacher it must not keep skipping the gate for
                         // the tab's next navigation.
@@ -38,6 +53,7 @@
                         window.location.replace('../teacher-login.html');
                         return;
                     }
+                    opened = user.uid;
                     // Require an ACTIVATED (or admin) teacher, matching the hub
                     // gate: a registered-but-not-yet-approved teacher who lands
                     // here directly would otherwise hit silent permission errors
@@ -52,7 +68,10 @@
                             .then(function (d) {
                                 var t = (d && d.exists) ? (d.data() || {}) : {};
                                 if (t.activated === true || t.isAdmin === true) { reveal(); }
-                                else { window.location.replace('../teacher-login.html'); }
+                                else {
+                                    try { sessionStorage.removeItem('marsvet-teacher-entered'); } catch (e) {}
+                                    window.location.replace('../teacher-login.html');
+                                }
                             })
                             .catch(function () { reveal(); });
                     } catch (e) { reveal(); }
@@ -61,5 +80,6 @@
                 // A gate crash must not brick the page for a signed-in teacher.
                 console.error('[LA Dashboard] Auth gate error:', e);
                 document.documentElement.style.visibility = 'visible';
+            }
             }
         })();
