@@ -214,13 +214,13 @@ A wipe clears the project, not the browsers that used it, and codes start again
 from S001. So:
 
 - **After a merge, wait** until its deploy, and its rules workflow if one ran,
-  are green (20 to 30 minutes, above).
-  Until then the site still serves the build before it, and whoever opens the
-  app after the wipe works on the old one.
+  are green (20 to 30 minutes, above). Until then the site still serves the
+  build before it, and whoever opens the app after the wipe works on the old one.
 - **Before it**, take a backup, which also re-applies the finished erasures
-  whose record the wipe deletes, and close the app in every browser. A page
-  that stays open writes its lesson back for up to an hour, until its sign-in
-  runs out.
+  whose record the wipe deletes, and wait until it says "is complete": a first
+  backup may need more than one day (Monthly backup, below). Close the app in
+  every browser. A page that stays open writes its lesson back for up to an hour,
+  until its sign-in runs out.
 - **Open erasure requests** (the hub's Admin tab, Erasure requests) have no
   record after the wipe, and no later run applies them to the backup. Let them
   become final before you take the backup, or keep no backup of before the wipe.
@@ -260,9 +260,9 @@ tombstone only ever blocked the old account).
 
 ## Don'ts
 - **Don't enable App Check enforcement** in the Firebase console until every
-  surface sends App Check tokens — it's intentionally off (`APP_CHECK_SITE_KEY`
-  empty in `firebase-config.js`); enforcing it would make Firestore reject all
-  reads/writes. See `APPCHECK.md`.
+  surface sends App Check tokens. The site key is live since 19 November 2026,
+  but enforcement is still off: Firestore would reject every request that comes
+  without a token. The order of the steps is in `APPCHECK.md`.
 - **Don't hand-edit Firestore rules in the console.** The source of truth is
   `firestore.rules` in the repo; console edits silently drift from it. Edit the
   file and deploy it.
@@ -283,7 +283,8 @@ gcloud auth application-default login \
   --impersonate-service-account=firebase-adminsdk-fbsvc@ar-vet.iam.gserviceaccount.com
 ```
 
-For PX, sign in with the command printed by `px-setup create`.
+For PX, sign in with the command printed by `px-setup create`. (The `ar-vet-px`
+project was deleted on 24 October 2026, so the PX scripts have no project now.)
 
 ```bash
 gcloud auth application-default login --impersonate-service-account=firebase-adminsdk-fbsvc@ar-vet-px.iam.gserviceaccount.com
@@ -297,9 +298,9 @@ Permissions). Leave `GOOGLE_APPLICATION_CREDENTIALS` unset. The project is
 always named (`FIREBASE_PROJECT_ID=ar-vet-px` for PX, `--project=<id>` otherwise),
 and a live destructive run repeats it
 (`--confirm=<id>`; `wipe-firestore` takes `--confirm=wipe-it`): those credentials
-work on any project the account can reach, so the name is the guard. A service-account key still works, and must
-belong to the named project, but should not be needed; delete any you create
-afterwards.
+work on any project the account can reach, so the name is the guard. A
+service-account key still works, and must belong to the named project, but should
+not be needed; delete any you create afterwards.
 
 `process-deletion-requests`, `set-admin-claim` and `app-check` are the exceptions:
 they act on `ar-vet` unless `FIREBASE_PROJECT_ID` names another project, and take
