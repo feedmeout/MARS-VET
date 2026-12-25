@@ -9656,13 +9656,15 @@
                 const _prevPin = (assignments[selected] || {}).condition || null;
                 const _liveHere = !!(currentSession && currentSession.className === selected &&
                     currentSession.state === SESSION_STATES.ACTIVE);
-                let _movers = [];
+                let _movers = [], _changing = 0;
                 try {
                     const _sid = (window.AppState && AppState.getClassSpecId)
                         ? AppState.getClassSpecId(selected) : null;
                     const _all = (window.TeamManager && _sid)
                         ? (TeamManager.getAllTeams(_sid) || []) : [];
                     _movers = _all.filter(t => t && t.condition && t.condition !== conditionValue);
+                    // The question counts the teams without a condition too: they get one.
+                    _changing = _all.filter(t => t && t.condition !== conditionValue).length;
                 } catch (e) { _movers = []; }
 
                 if ((_prevPin && _prevPin !== conditionValue) || _movers.length || _liveHere) {
@@ -9670,7 +9672,7 @@
                     let _msg = hubT('hub.mc.settings.condChangeConfirm',
                         'The class will move to {to}. Teams that will change condition: {n}. Students will see the change as soon as their devices sync.')
                         .replace('{to}', _to)
-                        .replace('{n}', _movers.length);
+                        .replace('{n}', _changing);
                     if (_liveHere) {
                         _msg += ' ' + hubT('hub.mc.settings.condChangeLive',
                             'A session is LIVE on the class right now.');
