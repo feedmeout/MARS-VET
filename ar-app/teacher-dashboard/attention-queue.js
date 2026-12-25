@@ -2251,7 +2251,14 @@
     function now() { return Date.now(); }
 
     /**
-     * From when on the events are read: an hour back, to the ten minutes.
+     * From when on the events are read: an hour back, to the ten minutes,
+     * and no more than ten minutes before the lesson started (the time a
+     * device's clock may be slow, dashboard.js CLASS_MEMBERSHIP_SKEW_MS):
+     * nothing on the page counts an earlier lesson's events, and an hour back
+     * from a lesson that follows another read the whole of the other. For the
+     * lesson's first three quarters of an hour the time is also the same
+     * whenever a page opens, so a page opened again asks the same question,
+     * which the browser's own copy answers but for what is new.
      * The live dashboard's feed (dashboard.js) asks from the same time, so
      * the two are one query, and the database delivers and counts each event
      * once: a class of 28 logs some 3,300 in a lesson, and its plan has
@@ -2260,10 +2267,12 @@
      * query, so the lesson so far and every later event were read twice.
      */
     function eventsSince() {
-        var id = (getCurrentSession() || {}).sessionId || null;
+        var session = getCurrentSession() || {};
+        var id = session.sessionId || null;
         if (id && state.eventsFrom && state.eventsFrom.id === id) return state.eventsFrom.since;
         var slot = 10 * 60 * 1000;
-        var since = new Date(Math.floor(now() / slot) * slot - 60 * 60 * 1000).toISOString();
+        var from = Math.max(now() - 60 * 60 * 1000, (Math.min(Date.parse(session.startTime), now()) || 0) - slot);
+        var since = new Date(Math.floor(from / slot) * slot).toISOString();
         state.eventsFrom = { id: id, since: since };
         return since;
     }

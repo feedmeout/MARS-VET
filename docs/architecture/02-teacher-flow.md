@@ -1463,7 +1463,8 @@ all" respects the active urgency filter.
   **codes** are included as `code_XXXX` ids (`teamIdsFor`) because a device whose roster
   read was denied publishes under them. No teams resolved means **no listener at
   all**, not an unscoped one.
-- `events` from the last hour, scoped `teacherUid == uid` for non-admins. The time
+- `events` from the last hour, and from no more than ten minutes before the lesson
+  started, scoped `teacherUid == uid` for non-admins. The time
   it starts from goes by ten minutes and stays for the lesson (`eventsSince`), and the
   live dashboard's feed asks with the same one: two equal queries on a page are one listener, so
   the database delivers and counts each event once. The
