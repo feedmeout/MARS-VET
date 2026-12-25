@@ -16,6 +16,9 @@
  * (week 0), fails without its own fix: 0 was read as "no week", so the class's
  * move to Week 1 closed the running training lesson on every phone that came
  * back from the AR view.
+ * The sixth fails without its own fix as well: a phone that had been offline
+ * learned the week only after the lesson had opened, kept last week's role and
+ * the lesson, and could be the team's second Recorder until its next page load.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -131,4 +134,29 @@ test('the training lesson keeps its roles too when the class moves to Week 1 bef
     assert.equal(p.screen(), 'ar-screen');
     assert.equal(p.app._roleCoordRef.id, 'T001_w0');
     assert.deepEqual(p.calls, []);
+});
+
+test('the class record that reaches a phone in the lesson, back from a time offline, closes it too', async () => {
+    // Opened without a connection: Week 1 in the device's copy, Start pressed
+    // on Week 1's role, and the lesson's record comes before the class's.
+    const p = phone({ confirmed: false });
+    let week = 1;
+    const store = new Map(p.store);
+    const window = { TeamManager: { getTeamById: () => ({ classId: 'C01', createdBy: 't' }) } };
+    const scope = { window, document: { getElementById: () => null },
+        localStorage: { getItem: (k) => store.get(k) ?? null, removeItem: (k) => store.delete(k),
+            setItem: (k, v) => { store.set(k, v); if (k === 'marsvet-current-week') week = Number(v); } } };
+    for (const n of ['_applyClassWeek', '_roleWeekSettled', '_waitForRoleWeek']) p.app[n] = loadMethod(APP, n, scope);
+    Object.assign(p.app, { getCurrentWeek: () => week, _applyClassTrack() {}, _applyClassSettings() {} });
+    const record = (w, fromCache) => p.app._applyClassWeek([{ specId: 'C01', name: 'A', week: w }], { fromCache });
+    p.app.refreshClassWeek = async () => { if (!p.app._classWeekConfirmed) record(1, true); };
+    await p.app._initRoleCoordination();
+    assert.equal(p.app._roleCoordWaiting, true);
+    p.lesson('s2');
+    assert.equal(p.screen(), 'ar-screen');
+    record(2, false);
+    await wait();
+    assert.equal(p.screen(), 'landing-screen');
+    assert.deepEqual(p.calls, ['asked']);
+    assert.equal(p.app.currentRole, '');
 });
