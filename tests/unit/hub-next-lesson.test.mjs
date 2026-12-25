@@ -92,7 +92,8 @@ async function page(open = [], { hidden = false, answer = null } = {}) {
     const tellDoc = (id) => watches.get(id)?.(doc(id));
     tell();
     ctx.startSessionUpdateInterval();
-    return { docs, tell, tellDoc, tick: () => ticks.at(-1)(), end: () => ctx.endClassSession(), said, asked, now: () => ctx.__shown(), shown: () => ctx.__shown()?.sessionId || null, stored: () => store.get('marsvet-active-session'),
+    const other = (id) => { store.set('marsvet-active-session', JSON.stringify(docs.get(id))); ctx.adoptLocalSessionRecord(); };
+    return { docs, tell, tellDoc, other, tick: () => ticks.at(-1)(), end: () => ctx.endClassSession(), said, asked, now: () => ctx.__shown(), shown: () => ctx.__shown()?.sessionId || null, stored: () => store.get('marsvet-active-session'),
         look: () => { ctx.document.hidden = false; seen.forEach((f) => f()); },
         start: (className = 'A1', classId = 'C01') => ctx.startClassSession({ className, classId, scenarioId: 'hvac-refrigeration-01' }) };
 }
@@ -239,3 +240,21 @@ for (const over of ['its time runs out', 'End is pressed here']) {
         assert.equal(p.shown(), 'two');
     });
 }
+
+// The hub in a tab behind the live page: a lesson started on another device
+// waits here, the live page in front takes it, and this tab then follows that
+// page. Ended in the hub, the lesson came back from the wait, as running, until
+// the server's word that it was over arrived.
+// Fails against the unmodified tree.
+test('a lesson that another tab has shown here meanwhile no longer waits, and does not come back as it ends', async () => {
+    const p = await page([], { hidden: true });
+    p.docs.set('one', lesson('one', 5));
+    p.tell();
+    assert.equal(p.shown(), null, 'the tab is behind');
+    p.other('one');
+    assert.equal(p.shown(), 'one');
+    p.look();
+    await p.end();
+    assert.equal(p.shown(), null);
+    assert.equal(p.stored(), undefined);
+});

@@ -13682,6 +13682,8 @@
 
         // Show the lesson watchForNextLesson found, once none runs on the page.
         function takeNextLesson() {
+            // The live page in another tab may have shown it here meanwhile.
+            if (nextLesson?.sessionId === currentSession?.sessionId) nextLesson = null;
             if (!nextLesson || document.hidden) return;
             const lesson = nextLesson, shown = currentSession;
             if (lessonRuns(shown)) {
