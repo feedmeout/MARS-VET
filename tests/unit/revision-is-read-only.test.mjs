@@ -323,6 +323,18 @@ test('back from the AR view the station is still in review; in a lesson it is no
     assert.deepEqual(back({}), ['opens']);
 });
 
+// Found 25 Dec 2026: a class that had finished the course played one more story. The tab's note outlived the
+// lesson, so a page back from the AR view after its end was in review, and the report was never handed in.
+// Fails without the change.
+test('a lesson takes the review note away: after its end the station is no review', () => {
+    const { app, tab } = shell([...ASK, '_onLiveSessionSnapshot'], { note: 'T001', revision: true });
+    Object.assign(app, { _cacheActiveSession() {}, _dropIntoLiveScenario() {}, _flushDraftPublish() {} });
+    app._onLiveSessionSnapshot([{ id: 'l', data: () => ({ state: 'active', scenarioId: 's', liveStartTimeMs: Date.now() - 60000, durationMs: 2700000 }) }]);
+    assert.equal(app._inLiveScenario, true);
+    assert.equal('marsvet-revision' in tab, false);
+    assert.equal(app._unrecorded(), false, 'with no lesson\'s clock open any more');
+});
+
 test('in review the Recorder’s place passes to nobody', () => {
     const seat = (revision) => {
         const did = [];
