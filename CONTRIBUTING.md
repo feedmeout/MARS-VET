@@ -29,8 +29,9 @@ so some rules are stricter than usual. Set-up steps are in
    file". Delete any key you create by accident.
 6. **Name the project every time.** Admin scripts take `--project=<id>` (or
    `FIREBASE_PROJECT_ID`), and destructive runs repeat the name in
-   `--confirm=<id>`. There is no default project. Run a script with its dry-run
-   option first.
+   `--confirm=<id>`. Run a script with its dry-run option first. Three act on
+   the live project when nothing is named and take only `FIREBASE_PROJECT_ID`:
+   `process-deletion-requests.mjs`, `set-admin-claim.mjs` and `app-check.mjs`.
 7. **Do not run tests against the live site.** Set `BASE_URL` to a local server
    with the Firebase API key disabled, or use the emulator opt-in. See
    [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).

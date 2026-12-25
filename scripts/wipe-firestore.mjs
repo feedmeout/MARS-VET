@@ -8,13 +8,15 @@
  * `diagnosticQuizzes` (templates that an admin set up by hand).
  *
  * Firebase Auth users are NOT affected — that system is separate from
- * Firestore. The admin email/password account survives a wipe. After the
- * wipe, the admin signs back in via teacher-login.html, hits the PIN
- * activation screen, types the PIN, and becomes admin again (first
- * teacher to activate gets `isAdmin: true`).
+ * Firestore. After the wipe, the account holding the `admin` claim signs in
+ * at teacher-login.html and is admin again, with no PIN (check that yours
+ * holds it before the run: Actions > Admin claim). Everybody else sends the
+ * PIN and waits for that admin's approval, former admins made in the hub
+ * included.
  *
- * Authentication:
- *   GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
+ * Authentication: gcloud's application-default sign-in, no key file
+ * (docs/DEPLOY.md, "Admin scripts without a key file"). A key in
+ * GOOGLE_APPLICATION_CREDENTIALS still works.
  *
  * The project is REQUIRED (--project=<id>, or FIREBASE_PROJECT_ID) and the
  * key must belong to it: there is no default, so a run never lands on the
@@ -22,23 +24,23 @@
  *
  * Usage:
  *   # Inspect what would be deleted, no writes:
- *   GOOGLE_APPLICATION_CREDENTIALS=... node scripts/wipe-firestore.mjs --project=<id> --dry-run
+ *   node scripts/wipe-firestore.mjs --project=<id> --dry-run
  *
  *   # Actually delete (requires the confirmation phrase):
- *   GOOGLE_APPLICATION_CREDENTIALS=... node scripts/wipe-firestore.mjs --project=<id> --confirm=wipe-it
+ *   node scripts/wipe-firestore.mjs --project=<id> --confirm=wipe-it
  *
  *   # DEMO RESET — clears session / progress / team state so students see a
  *   # fresh, "unopened" set of classes, while PRESERVING teacher accounts (so
  *   # login still works), classes/schools, the teacher PIN, config/templates,
  *   # and the consents + deletionRequests compliance records:
- *   GOOGLE_APPLICATION_CREDENTIALS=... node scripts/wipe-firestore.mjs --project=<id> --preset=demo --dry-run
- *   GOOGLE_APPLICATION_CREDENTIALS=... node scripts/wipe-firestore.mjs --project=<id> --preset=demo --confirm=wipe-it
+ *   node scripts/wipe-firestore.mjs --project=<id> --preset=demo --dry-run
+ *   node scripts/wipe-firestore.mjs --project=<id> --preset=demo --confirm=wipe-it
  *
  *   # Also wipe secureSettings (you'll need to re-run set-teacher-pin.mjs):
- *   GOOGLE_APPLICATION_CREDENTIALS=... node scripts/wipe-firestore.mjs --project=<id> --confirm=wipe-it --include-secure
+ *   node scripts/wipe-firestore.mjs --project=<id> --confirm=wipe-it --include-secure
  *
  *   # Wipe just one collection:
- *   GOOGLE_APPLICATION_CREDENTIALS=... node scripts/wipe-firestore.mjs --project=<id> --only=events --confirm=wipe-it
+ *   node scripts/wipe-firestore.mjs --project=<id> --only=events --confirm=wipe-it
  *
  * The research archive survives every mode above: `researchArchive`, finished
  * studies' records written by scripts/import-research-archive.mjs, and

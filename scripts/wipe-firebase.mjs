@@ -9,12 +9,9 @@
  * ──────────────────────────────────────────────────────────────────────────
  * SETUP (one-time)
  *   1. cd scripts && npm ci
- *   2. Get a service-account key:
- *        Firebase console → Project settings → Service accounts →
- *        "Generate new private key" → save the JSON somewhere private.
- *   3. Point the script at it (either is fine):
- *        export GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json
- *      …or pass  --key /path/to/key.json
+ *   2. Sign in through gcloud, with no key file (docs/DEPLOY.md, "Admin
+ *      scripts without a key file"). An existing key still works, with
+ *      GOOGLE_APPLICATION_CREDENTIALS or --key; do not make a new one.
  *
  * USAGE
  *   # Dry run (DEFAULT — shows what WOULD be deleted, deletes nothing):
@@ -55,8 +52,9 @@
  * out. A clean slate for the platform keeps it.
  *
  * NOTE: wiping the `teachers` collection signs nobody out, but it DOES remove
- * teacher activation — every teacher (you included) must re-activate via the
- * PIN on teacher-login.html on next visit. That's expected.
+ * teacher activation: every teacher sends the PIN again on teacher-login.html
+ * and waits for an admin's approval. Only an account holding the `admin` claim
+ * is admin again by itself, so check that yours does before the wipe.
  * ──────────────────────────────────────────────────────────────────────────
  */
 

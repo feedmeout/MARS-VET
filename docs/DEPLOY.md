@@ -7,8 +7,10 @@ pushing changes live.
 A merge to `main` is a deploy. Every push to `main` deploys Hosting to the
 `staging` channel and promotes it to `ar-vet.web.app` (see
 `firebase-deploy.yml`), and `firebase-rules.yml` ships rules/indexes when
-they change. You normally never need to deploy from your computer: merge,
-wait about 3 minutes, and verify (below).
+they change. The deploy waits for the whole `Tests` run, so a merge is live 20
+to 30 minutes later, not at once. You normally never need to deploy from your
+computer: merge, wait until **Deploy main to staging + auto-promote to live** is
+green in the Actions tab, and verify (below).
 
 ---
 
@@ -60,7 +62,7 @@ restores the stamped files so your working tree stays clean for the next
 
 | Target | Command | What it does |
 |---|---|---|
-| **Hosting** (the app: HTML/JS/CSS in `ar-app/`) | `firebase deploy --only hosting --project ar-vet` | Publishes `ar-app/` to `ar-vet.web.app`. Runs `node bump-version.mjs` first (predeploy) to bump the service-worker `CACHE_NAME` + `version.json`, so students get the new build and see the "Update available" banner. |
+| **Hosting** (the app: HTML/JS/CSS in `ar-app/`) | `firebase deploy --only hosting --project ar-vet` | Publishes `ar-app/` to `ar-vet.web.app`. Runs `node scripts/bump-version.mjs` first (predeploy) to bump the service-worker `CACHE_NAME` + `version.json`, so students get the new build and see the "Update available" banner. |
 | **Firestore rules + indexes** | `firebase deploy --only firestore:rules,firestore:indexes --project ar-vet` | Publishes `firestore.rules` and `firestore.indexes.json`. Project-wide (rules are not channel-aware). |
 | **Storage rules** | `firebase deploy --only storage --project ar-vet` | Publishes `storage.rules`. |
 | **Everything** | `firebase deploy --project ar-vet` | All of the above. |
@@ -150,7 +152,9 @@ browser's cache/cookies — wiping one does nothing to the other.
 but preserves what a fresh start still needs — `secureSettings` (the teacher
 PIN), `diagnosticQuizzes`, `customScenarios`, `settings`, `sessionControl`,
 `subjects`, `assets` — and never touches Auth accounts, so teachers keep
-their sign-ins and re-activate with the PIN. The one document of `settings` that
+their sign-ins. The admin signs in first (as after the workflow below: the
+account needs the `admin` claim), and the teachers then send the PIN again and
+wait for the admin's approval. The one document of `settings` that
 goes is `conditionAssignments`, the older copy of the classes' research arms, so a
 new class never takes the arm of an earlier class with the same name:
 
@@ -184,8 +188,11 @@ node scripts/wipe-firebase.mjs --project <id> --collections teachers --confirm=<
 
 Both are **dry runs unless you pass the confirm flag** (for `wipe-firebase.mjs`,
 `--confirm=<id>` repeating the project), and both are
-irreversible. Wiping `teachers` removes teacher activation, so everyone
-re-activates via the PIN on next login (expected).
+irreversible. Wiping `teachers` removes teacher activation: every teacher sends
+the PIN again at the next login and waits for the admin's approval (expected).
+Admins made in the hub are ordinary teachers afterwards. Only an account with
+the `admin` claim is an admin again by itself, so check that yours holds it
+(Actions > Admin claim) before either script runs.
 
 The live project can also be wiped without a local sign-in, from the
 **Wipe live data** workflow (Actions > Wipe live data > Run workflow, from
@@ -195,7 +202,9 @@ so the owner keeps their account. Leave `confirm` empty for a dry run; type
 `ar-vet` to delete. Tick `include_archive` to delete the research archive too.
 Afterwards the admin signs in at the teacher login and lands in the hub (the
 claim activates the account with no PIN), then sets the teacher PIN again in
-the hub's Admin tab.
+the hub's Admin tab. "Every collection" includes the teachers' own stories,
+scenes and subjects: each teacher registers again, and publishes again what is
+to stay in use.
 
 The run stops before it deletes anything when no account holds the `admin`
 claim. An admin made in the hub (Make Admin) holds none: grant it first with
@@ -204,16 +213,26 @@ Actions > Admin claim.
 A wipe clears the project, not the browsers that used it, and codes start again
 from S001. So:
 
+- **After a merge, wait** until its deploy, and its rules workflow if one ran,
+  are green (20 to 30 minutes, above).
+  Until then the site still serves the build before it, and whoever opens the
+  app after the wipe works on the old one.
 - **Before it**, take a backup, which also re-applies the finished erasures
   whose record the wipe deletes, and close the app in every browser. A page
   that stays open writes its lesson back for up to an hour, until its sign-in
   runs out.
+- **Open erasure requests** (the hub's Admin tab, Erasure requests) have no
+  record after the wipe, and no later run applies them to the backup. Let them
+  become final before you take the backup, or keep no backup of before the wipe.
 - **After it**, delete the site data of `ar-vet.web.app` in every browser used
   before, on computers, phones and tablets, before anyone signs in again. A
   browser keeps answers and events it could not send and sends them at the next
   sign-in, under old codes that new students are given again.
 - **After it**, start a new backup folder. One that goes on would hold the old
-  and the new learners' events together, under the same codes.
+  and the new learners' events together, under the same codes. The monthly run
+  on the new folder does not prune the old one, and `--prune` never deletes the
+  newest backup of a folder, so delete the old folder yourself, with its
+  identity folder, 92 days after its last backup.
 
 ## Freeing a removed student's email
 
@@ -277,10 +296,15 @@ Google Cloud console → IAM & Admin → Service accounts → the account →
 Permissions). Leave `GOOGLE_APPLICATION_CREDENTIALS` unset. The project is
 always named (`FIREBASE_PROJECT_ID=ar-vet-px` for PX, `--project=<id>` otherwise),
 and a live destructive run repeats it
-(`--confirm=<id>`): those credentials work on any project the account can
-reach, so the name is the guard. A service-account key still works, and must
+(`--confirm=<id>`; `wipe-firestore` takes `--confirm=wipe-it`): those credentials
+work on any project the account can reach, so the name is the guard. A service-account key still works, and must
 belong to the named project, but should not be needed; delete any you create
 afterwards.
+
+`process-deletion-requests`, `set-admin-claim` and `app-check` are the exceptions:
+they act on `ar-vet` unless `FIREBASE_PROJECT_ID` names another project, and take
+no `--project` (the erasure processor ignores one). Run the erasure processor with
+`--dry-run` first.
 
 ## Monthly backup
 
