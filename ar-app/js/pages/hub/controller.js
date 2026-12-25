@@ -15288,7 +15288,11 @@
                         seen.add(scenario.id);
                         const option = document.createElement('option');
                         option.value = JSON.stringify({ specId, scenario });
-                        option.textContent = `${hubSectorLabel(specId, specData)} - ${scenarioLibraryLabel(scenario) || (Number(scenario.week) === 0 ? hubT('hub.mc.session.training', 'Training') : hubT('hub.mc.cls.weekN', 'Week {n}').replace('{n}', scenario.week))}: ${hubScenarioName(scenario)}`;
+                        // The training story is found in the first sector's list, but
+                        // belongs to none: it goes by its own subject, as its
+                        // fields below and the Scene Builder name it.
+                        const subject = (Number(scenario.week) === 0 && scenarioSubjectLabel(scenario)) || hubSectorLabel(specId, specData);
+                        option.textContent = `${subject} - ${scenarioLibraryLabel(scenario) || (Number(scenario.week) === 0 ? hubT('hub.mc.session.training', 'Training') : hubT('hub.mc.cls.weekN', 'Week {n}').replace('{n}', scenario.week))}: ${hubScenarioName(scenario)}`;
                         if (scenario.id === chosen) option.selected = true;
                         select.appendChild(option);
                     });
