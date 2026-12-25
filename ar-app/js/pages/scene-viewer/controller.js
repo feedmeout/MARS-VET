@@ -225,6 +225,7 @@
                 back: 'Back',
                 talk: 'Talk',
                 more: 'More',
+                docTitle: 'Scene Viewer — MARS-VET',
                 motion: 'Reduce motion',
                 characters: 'Characters',
                 info: 'Station Info',
@@ -313,6 +314,7 @@
                 back: 'Πίσω',
                 talk: 'Συνομιλία',
                 more: 'Περισσότερα',
+                docTitle: 'Προβολή AR — MARS-VET',
                 motion: 'Περιορισμός κίνησης',
                 characters: 'Χαρακτήρες',
                 info: 'Πληροφορίες σταθμού',
@@ -456,6 +458,8 @@
             // and t() falls back to EN for anything that is not 'el', so the
             // raw value could declare a language the page is not rendering.
             document.documentElement.lang = (currentLang === 'el') ? 'el' : 'en';
+            // The browser tab's title too, as on every other page.
+            document.title = t('docTitle');
             // The «ΕΛ | EN» switch (js/lang-switch.js): both options shown,
             // the one in use marked. It showed the current language alone, and
             // as "EL" in Latin letters, beside an "ΕΛ" on every other page.
