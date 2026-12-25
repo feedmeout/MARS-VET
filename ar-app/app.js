@@ -5699,7 +5699,7 @@ class MARSVETApp {
         banner.style.cssText = 'background:#E4EEF3; border:1px solid #A9CBD9; border-left:4px solid #11657D;'
             + ' border-radius:8px; padding:12px 14px; margin:0 0 14px; display:flex; align-items:center;'
             + ' gap:12px; flex-wrap:wrap; text-align:left;';
-        banner.innerHTML = '<span style="flex:1 1 200px; color:#1F4A55; font-weight:600; font-size:0.95rem;"></span>'
+        banner.innerHTML = '<span style="flex:1 1 200px; min-width:0; overflow-wrap:anywhere; color:#1F4A55; font-weight:600; font-size:0.95rem;"></span>'
             + '<button type="button" class="primary-btn" style="width:auto; margin:0; padding:10px 18px;"'
             + ' data-on-click="window.app && window.app._resumeSavedScenario()"></button>';
         banner.querySelector('span').textContent = title;      // textContent — no HTML injection

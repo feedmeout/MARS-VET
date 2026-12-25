@@ -1277,6 +1277,7 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
 
 /* Completion Screen */
 .completion-content {
+    overflow-wrap: anywhere;
     max-width: 500px;
     margin: 0 auto;
     text-align: center;
