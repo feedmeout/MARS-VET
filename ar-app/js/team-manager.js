@@ -762,20 +762,21 @@ const TeamManager = {
         }
 
         // Add member
-        team.members.push({
+        const joined = {
             id: student.id,
             name: student.name,
             email: student.email,
             joinedAt: new Date().toISOString(),
             role: null // Assigned per session
-        });
+        };
+        team.members.push(joined);
 
         // Check if now full
         if (team.members.length >= maxSize) {
             team.isFull = true;
         }
 
-        this.updateTeam(team);
+        this.updateTeam(team, joined);
 
         const isCaptain = team.captainId === student.id;
         return {
@@ -794,8 +795,8 @@ const TeamManager = {
      *
      * No caller in the app: the student path is joinTeamTransactional
      * below (the cloud doc is the arbiter there). Kept as API; it still
-     * decides against the LOCAL cache and blind-writes membership, so it
-     * must not be reintroduced on a concurrent join path.
+     * decides against the LOCAL cache, so it must not be reintroduced on a
+     * concurrent join path.
      */
     async joinTeamAsync(code, student, teamSize = null) {
         // First try sync (localStorage)
@@ -985,9 +986,9 @@ const TeamManager = {
             });
         } catch (error) {
             // Only genuine unreachability justifies the LOCAL
-            // fallback: joinTeam's blind whole-members write overwrites
-            // teammates' transactionally-committed joins, which is the exact
-            // race the transaction exists to arbitrate. A transaction that
+            // fallback: joinTeam decides on the device's own copy of the team,
+            // which may miss a teammate's join, and the size and the captain
+            // are what the transaction exists to arbitrate. A transaction that
             // still failed on contention (aborted/failed-precondition after
             // the SDK's internal retries) means Firestore is healthy and
             // busy — surface a retryable failure; nobody's join is erased.
@@ -1116,14 +1117,14 @@ const TeamManager = {
     // syncs ONLY the membership fields to Firebase — never the roster or other
     // teacher-owned fields — so it passes the non-teacher `teams` update rule.
     // (The only callers are joinTeam and leaveTeam, both student actions.)
-    updateTeam(team) {
+    updateTeam(team, joined = null) {
         const stored = this.getStoredData();
         const index = stored.teams.findIndex(t => t.id === team.id);
         if (index !== -1) {
             stored.teams[index] = team;
             this.setStoredData(stored);
         }
-        this.syncMembershipToFirebase(team);
+        this.syncMembershipToFirebase(team, joined);
     },
 
     /**
@@ -1623,7 +1624,7 @@ const TeamManager = {
         }
     },
 
-    async syncMembershipToFirebase(team) {
+    async syncMembershipToFirebase(team, joined = null) {
         const db = this._getDb();
         if (!db) return;
         if (window.FirebaseService && window.FirebaseService.ensureAuth) {
@@ -1638,6 +1639,19 @@ const TeamManager = {
                 isFull: !!team.isFull,
                 updatedAt: new Date().toISOString()
             };
+            // A join adds the student's own entry and no more. A student's
+            // device keeps no teammate's address (setStoredData), so its list
+            // is not the record's, and the rules refuse a join that changes
+            // another entry. The team's settings are the first student's.
+            const fv = window.firebase && window.firebase.firestore
+                && window.firebase.firestore.FieldValue;
+            if (joined && fv && fv.arrayUnion) {
+                payload.members = fv.arrayUnion(JSON.parse(JSON.stringify(joined)));
+                delete payload.isFull;
+                if (team.captainId !== joined.id) {
+                    ['captainId', 'maxSize', 'isConfigured'].forEach((k) => delete payload[k]);
+                }
+            }
             // update() (not set) — the team doc already exists (a teacher created
             // it); the update never creates a team and never rewrites another field.
             await db.collection('teams').doc(team.id).update(payload);
