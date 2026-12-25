@@ -645,7 +645,8 @@ sandbox Reset) section. Every control carries an
 Status box (announced on state change only), scenario select populated from
 `SCENARIOS_DATA` and pre-selected to the class's current week's scenario
 (track+week resolution); a subject the teacher made, with no story for the
-week, gets its next story, or else its last. The library's extension scenarios
+week, gets its next story, or else its last, and while it has none the field
+stays on *Select Scenario*. The library's extension scenarios
 (`extension: true`, outside the six-week sequence) follow the weeks in an
 optgroup *Library — outside the six-week sequence*: the teacher picks one to
 run it for the session, the pre-selection never does, and students drop into
@@ -1222,7 +1223,8 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   submissions and can be undone; End's says it finishes the session for everyone
   and cannot be undone (`startNewSession` —
   resolves the teacher's class from the hub's shared localStorage state and the
-  week's scenario, sweeps the teacher's prior actives for the same class
+  week's scenario (for a subject the teacher made it says to start from the hub,
+  which has its stories), sweeps the teacher's prior actives for the same class
   (queried by teacherId, classId/className matched in code and bounded by
   `WRITE_TIMEOUT_MS`, as `hub.html startClassSession` does), publishes the same doc shape
   and pops the class-code modal; `lockCurrentSession`, `unlockCurrentSession`

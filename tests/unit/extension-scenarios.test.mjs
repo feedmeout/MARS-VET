@@ -615,6 +615,9 @@ test('a class of a subject the teacher made pre-selects one of its own stories, 
     assert.equal(pick(1, [story('custom-2', 2), story('custom-4', 4)]), 'custom-2', 'none for the week: the next');
     assert.equal(pick(3, [story('custom-2', 2), story('custom-4', 4)]), 'custom-4');
     assert.equal(pick(6, [story('custom-2', 2), story('custom-4', 4)]), 'custom-4', 'past the last: the last');
+    // None written, or not read yet on a slow line: the field held Week 1 of HVAC.
+    for (const week of [1, 4]) assert.equal(pick(week, []), '', `no story of the subject in week ${week}`);
+    assert.equal(pick(0, []), 'week0-ministry-01', 'the training is every class\u2019s');
 });
 
 // Start on the live page asks nothing about the story: for such a class it started

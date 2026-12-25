@@ -12934,11 +12934,10 @@
 
         // Find the scenario id whose week matches `week` — the track's own
         // specialization bucket first, then any bucket (same resolution
-        // order as teacher-dashboard/dashboard.js). The fallback matters
-        // for teacher-created subjects: their buckets hold only published
-        // scenarios, so shared weeks (the Week 0 training course lives in
-        // the built-in buckets) would otherwise resolve to nothing and the
-        // one-click live session would bounce to the manual picker.
+        // order as teacher-dashboard/dashboard.js): for a class with no
+        // subject on record, and for the Week 0 training, which lives in the
+        // built-in buckets and not in a teacher-created subject's. Null for
+        // another week of such a subject: the teacher picks the story.
         function mcV2ResolveScenarioForWeek(track, week) {
             if (typeof SCENARIOS_DATA === 'undefined' || !SCENARIOS_DATA) return null;
             // A library extension scenario is never the scenario of a week.
@@ -12951,6 +12950,9 @@
                     if (hit) return hit.id;
                 }
             }
+            // The training is every class's; the week's story of another
+            // subject is not (dashboard.js _resolveScenarioForClass).
+            if (track && Number(week) !== 0) return null;
             for (const bucket of Object.values(SCENARIOS_DATA)) {
                 if (!bucket || !Array.isArray(bucket.scenarios)) continue;
                 const hit = bucket.scenarios.find(ofWeek);
