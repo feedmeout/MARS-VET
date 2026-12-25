@@ -1316,8 +1316,12 @@ All delivery uses the `hints`, `nudges` and `interventions` collections, which t
 student app subscribes to **by real team doc id** (`ar-app/app.js`, the `hints` / `nudges` / `interventions` listeners). `_realTeamId` resolves the display-name group key to the team
 doc id from `teamData` or the session docs, never by display-name matching — team
 names are anonymous-writable and could capture another team's messages. Every
-send resolves a boolean and the activity feed reports what actually happened;
-buttons disable while in flight (`_beginBusy`). The teacher is told where they
+send resolves true, false or `'waiting'` and the activity feed reports what actually
+happened; buttons disable while in flight (`_beginBusy`). A write the server has not
+answered in 10 s is not lost: Firestore sends it when the line is back, so the page says
+that it waits and is not to be sent again (`_waitsText`), empties the box, and logs
+"sent" when it lands. The attention rail's buttons say the same after 3 s
+(`sayWhileWaiting`). The teacher is told where they
 are looking too: a toast names the team ("Hint sent to Team D") or says why
 nothing was sent (`_toast`, `_toastLastFailure`), and a button whose send landed
 reads "Sent ✓" for two seconds so one tap cannot send twice (`_afterSend`). The
@@ -1337,7 +1341,7 @@ team first" (`_requireTeam`).
 `kind` is `'scaffolding-bump'` for High and **`'scaffolding-reset'`** for Low:
 Low returns the team to its *assigned* level, because forcing LOW would change
 the experimental condition mid-study. The optimistic button flip reverts on
-failure. `createdAt` must stay an **ISO string** — the student's live/backlog
+failure, and while a change waits for the line; it lights again when the change lands. `createdAt` must stay an **ISO string** — the student's live/backlog
 discrimination is a string comparison, and a Firestore Timestamp compares false
 there, so the bump would apply with no notification.
 

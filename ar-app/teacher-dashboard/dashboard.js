@@ -2914,30 +2914,48 @@ const Dashboard = {
             const applied = high && (level === 'high' || week <= 3 || !low) ? 'high' : low ? 'low' : null;
             // Deadlined: an offline write never settles, and the caller's
             // button and optimistic paint wait on the returned promise.
-            return this._withTimeout(this.db.collection('interventions').add({
+            const write = this.db.collection('interventions').add({
                 teamId,
                 kind,
                 delta: (level === 'high') ? 1 : 0,
                 createdAt: new Date().toISOString()
-            }), this.WRITE_TIMEOUT_MS).then(() => {
-                this.addActivityItem({
-                    type: 'intervention',
-                    groupId,
-                    message: applied ? T('dash.do.scaffoldSet', `Scaffolding set to ${applied} for ${groupId}`,
-                        { team: groupId, level: T('dash.scaffold.level.' + applied, applied) })
-                        : T('dash.do.scaffoldSent', `Writing support request sent to ${groupId}`, { team: groupId }),
-                    timestamp: Date.now()
-                });
+            });
+            const landed = () => this.addActivityItem({
+                type: 'intervention',
+                groupId,
+                message: applied ? T('dash.do.scaffoldSet', `Scaffolding set to ${applied} for ${groupId}`,
+                    { team: groupId, level: T('dash.scaffold.level.' + applied, applied) })
+                    : T('dash.do.scaffoldSent', `Writing support request sent to ${groupId}`, { team: groupId }),
+                timestamp: Date.now()
+            });
+            return this._withTimeout(write, this.WRITE_TIMEOUT_MS).then(() => {
+                landed();
                 return true;
             }).catch((err) => {
                 console.warn('[Dashboard] Scaffolding change delivery failed:', err);
-                this.addActivityItem({
+                const failed = () => this.addActivityItem({
                     type: 'alert',
                     groupId,
                     message: T('dash.do.scaffoldFailed', `Could not change scaffolding for ${groupId} — the change was not applied. Check your connection and try again.`,
                         { team: groupId }),
                     timestamp: Date.now()
                 });
+                if (err && err.message === 'timeout') {
+                    // Not lost: Firestore keeps the write and sends it when
+                    // the line is back. The button goes back until then.
+                    this.addActivityItem({
+                        type: 'alert',
+                        groupId,
+                        message: T('dash.do.scaffoldWaits', `Scaffolding for ${groupId} has not changed yet: the connection is slow or lost. The change is made by itself when you are back online. Keep the tab open.`,
+                            { team: groupId }),
+                        timestamp: Date.now()
+                    });
+                    write.then(() => {
+                        landed();
+                        this._scaffoldSet[groupId] = level;
+                        if (this.selectedGroupId === groupId) this._paintScaffold(level);
+                    }, failed);
+                } else failed();
                 return false;
             });
         }
@@ -3022,10 +3040,12 @@ const Dashboard = {
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
         if (sent) {
             this._hintsSent[teamName] = (this._hintsSent[teamName] || 0) + 1;
-            this._afterSend('hint-btn', T('dash.do.hintSent', `Hint sent to ${teamName}`, { team: teamName }));
             if (this.selectedGroupId === teamName && this.groups[teamName]) {
                 this.updateCollaborationChart(this.groups[teamName]);
             }
+        }
+        if (sent === true) {
+            this._afterSend('hint-btn', T('dash.do.hintSent', `Hint sent to ${teamName}`, { team: teamName }));
         } else {
             this._toastLastFailure(T('dash.do.hintFailed', `The hint did not reach ${teamName}. Check your connection and try again.`, { team: teamName }));
         }
@@ -3055,8 +3075,8 @@ const Dashboard = {
             done();
         }
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
-        if (sent) {
-            this._encourageNext[teamName] = (this._encourageNext[teamName] || 0) + 1;
+        if (sent) this._encourageNext[teamName] = (this._encourageNext[teamName] || 0) + 1;
+        if (sent === true) {
             this._afterSend('encourage-btn', T('dash.do.encourageSent', `Encouragement sent to ${teamName}`, { team: teamName }));
             this._renderTeamActions();
         } else {
@@ -3082,7 +3102,7 @@ const Dashboard = {
             done();
         }
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
-        if (sent) {
+        if (sent === true) {
             this._afterSend('attention-btn', T('dash.do.attentionSent', `Attention request sent to ${teamName}`, { team: teamName }));
         } else {
             this._toastLastFailure(T('dash.do.attentionFailed', `The request did not reach ${teamName}. Check your connection and try again.`, { team: teamName }));
@@ -3138,6 +3158,16 @@ const Dashboard = {
         return null;
     },
 
+    /** The words for a message that the server has not answered (`to`: a team, or how many). */
+    _waitsText(to) {
+        const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
+        return T('dash.do.waits', `Not sent yet to ${to}: the connection is slow or lost. The message goes out by itself when you are back online. Do not send it again, and keep the tab open.`, { to });
+    },
+
+    /**
+     * Resolves true once the server has the message, false when it was
+     * refused, and 'waiting' when the server has not answered by the deadline.
+     */
     sendMessageToGroup(groupId, message, type = 'info', playSound = false) {
         // Canned messages arrive as {en, el}; the student app shows textEl
         // when its UI language is Greek. Teacher-typed free text stays a
@@ -3182,7 +3212,7 @@ const Dashboard = {
             //
             // Deadlined: an offline write never settles, and every caller's
             // busy marker and modal wait on the returned promise.
-            return this._withTimeout(this.db.collection('hints').doc(docId).set({
+            const write = this.db.collection('hints').doc(docId).set({
                 teamId,
                 text: textEn,
                 textEl,
@@ -3192,23 +3222,34 @@ const Dashboard = {
                 // checkbox — the student app plays a short chime when set.
                 sound: !!playSound,
                 createdAt: new Date().toISOString()
-            }), this.WRITE_TIMEOUT_MS).then(() => {
-                this.addActivityItem({
-                    type: 'message',
-                    groupId,
-                    message: T('dash.do.messageSentLog', `Message sent to ${groupId}: "${quoted.en}"`,
-                        { team: groupId, text: quoted }),
-                    timestamp: Date.now()
-                });
+            });
+            const landed = () => this.addActivityItem({
+                type: 'message',
+                groupId,
+                message: T('dash.do.messageSentLog', `Message sent to ${groupId}: "${quoted.en}"`,
+                    { team: groupId, text: quoted }),
+                timestamp: Date.now()
+            });
+            return this._withTimeout(write, this.WRITE_TIMEOUT_MS).then(() => {
+                landed();
                 return true;
             }).catch((err) => {
                 console.warn('[Dashboard] Group message delivery failed:', err);
-                this.addActivityItem({
+                const failed = () => this.addActivityItem({
                     type: 'alert',
                     groupId,
                     message: T('dash.do.notDelivered', `Could not deliver to ${groupId} — the message was not sent. Check your connection and try again.`, { team: groupId }),
                     timestamp: Date.now()
                 });
+                if (err && err.message === 'timeout') {
+                    // Not lost: Firestore keeps the write and sends it when
+                    // the line is back. Told "not sent", the teacher sent it
+                    // again and the team read it twice.
+                    this.addActivityItem({ type: 'alert', groupId, message: this._waitsText(groupId), timestamp: Date.now() });
+                    write.then(landed, failed);
+                    return 'waiting';
+                }
+                failed();
                 return false;
             });
         }
@@ -3252,7 +3293,7 @@ const Dashboard = {
         }
         if (sent && this.selectedGroupId !== groupId) this._draftSent(groupId, 'group-message', message);
         else if (sent && textarea.value.trim() === message) textarea.value = '';
-        if (sent) this._afterSend('group-send-btn', T('dash.do.messageSent', `Message sent to ${groupId}`, { team: groupId }));
+        if (sent === true) this._afterSend('group-send-btn', T('dash.do.messageSent', `Message sent to ${groupId}`, { team: groupId }));
         else this._toastLastFailure(T('dash.do.messageFailed', `The message did not reach ${groupId}. Check your connection and try again.`, { team: groupId }));
     },
 
@@ -3311,7 +3352,8 @@ const Dashboard = {
         // one that reached nobody must not read like one that reached everyone.
         // The toast says the same as the feed, where
         // the teacher is looking.
-        const ok = results.filter(Boolean).length;
+        const ok = results.filter((r) => r === true).length;
+        const waiting = results.filter((r) => r === 'waiting').length;
         const total = groupIds.length;
         const teams = (n) => `${n} ${n === 1 ? 'team' : 'teams'}`;
         // The count in the page's language, for the words below.
@@ -3333,6 +3375,9 @@ const Dashboard = {
                 timestamp: Date.now()
             });
             this._toast(T('dash.do.broadcastToast', `Message sent to ${teams(total)}`, { teams: teamsHere(total) }));
+        } else if (waiting) {
+            this.addActivityItem({ type: 'alert', message: this._waitsText(teamsHere(waiting)), timestamp: Date.now() });
+            this._toast(this._waitsText(teamsHere(waiting)), 'error');
         } else {
             this.addActivityItem({
                 type: 'alert',
@@ -3348,7 +3393,7 @@ const Dashboard = {
         // invites a second full broadcast to the groups that already got it.
         if (box.value.trim() !== message) return;
         this.closeModal('broadcast-modal');
-        if (ok) box.value = '';
+        if (ok || waiting) box.value = '';
     },
 
     /**
@@ -3529,7 +3574,7 @@ const Dashboard = {
             this.closeModal('group-message-modal');
             if (sent) box.value = '';
         }
-        if (sent) {
+        if (sent === true) {
             this._toast(T('dash.do.messageSent', `Message sent to ${groupId}`, { team: groupId }));
         } else {
             this._toastLastFailure(T('dash.do.messageFailed', `The message did not reach ${groupId}. Check your connection and try again.`, { team: groupId }));

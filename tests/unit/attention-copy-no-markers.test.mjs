@@ -84,7 +84,7 @@ function runAction(actionId, signal, teams) {
             add: (data) => { writes.push({ name, id: null, data }); return Promise.resolve(); },
         }),
     };
-    const parts = [fn(AQ, 'writeHintDoc'),
+    const parts = [fn(AQ, 'sayWhileWaiting'), fn(AQ, 'writeHintDoc'),
         fn(AQ, 'handleAction')].join('\n');
     // eslint-disable-next-line no-new-func
     const handleAction = new Function('getDb', 'currentLang', 'toast', 'getTeams', 'getCurrentSession', 'stubbed',
@@ -136,7 +136,7 @@ test('case 3: writeHintDoc carries textEl, and a hint without one stores null ra
         set: (data) => { writes.push({ name, id, data }); return Promise.resolve(); } }) }) };
     // eslint-disable-next-line no-new-func
     const writeHintDoc = new Function('getDb',
-        `${fn(AQ, 'writeHintDoc')}; return writeHintDoc;`)(() => fakeDb);
+        `${fn(AQ, 'sayWhileWaiting')}\n${fn(AQ, 'writeHintDoc')}; return writeHintDoc;`)(() => fakeDb);
     assert.equal(await writeHintDoc('t1', { text: 'a', textEl: 'α', kind: 'hint' }), true);
     assert.equal(await writeHintDoc('t2', { text: 'b' }), true);
     assert.equal(writes[0].data.textEl, 'α');

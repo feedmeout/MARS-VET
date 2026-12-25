@@ -1652,6 +1652,22 @@
         } catch (_) { return false; }
     }
 
+    // Without a connection a write is not lost: Firestore keeps it and sends it
+    // when the line is back. Until then nothing answered the button, so the
+    // teacher pressed it again and the team got the hint twice. Each write below
+    // passes through here, and one that is not answered in three seconds says so.
+    function sayWhileWaiting(write) {
+        var timer = setTimeout(function () {
+            toast(currentLang() === 'el'
+                ? 'Δεν στάλθηκε ακόμη: η σύνδεση είναι αργή ή χάθηκε. Θα σταλεί μόνο του μόλις επανέλθει η σύνδεση. Μην το πατήσετε ξανά και κρατήστε την καρτέλα ανοιχτή.'
+                : 'Not sent yet: the connection is slow or lost. It goes out by itself when you are back online. Do not press it again, and keep the tab open.',
+                'error');
+        }, 3000);
+        function answered() { clearTimeout(timer); }
+        write.then(answered, answered);
+        return write;
+    }
+
     // A hint carries both languages: `text` (English) and `textEl` (Greek).
     // The student app shows textEl when the student's UI language is Greek
     // (app.js _initTeacherHintsListener), the same contract the standalone
@@ -1661,14 +1677,14 @@
         var db = getDb();
         if (!db) return Promise.resolve(false);
         var id = teamId + '__' + Date.now();
-        return db.collection('hints').doc(id).set({
+        return sayWhileWaiting(db.collection('hints').doc(id).set({
             teamId: teamId,
             text: payload.text || '',
             textEl: payload.textEl || null,
             url: payload.url || null,
             kind: payload.kind || 'hint',
             createdAt: new Date().toISOString(),
-        }).then(function () { return true; }).catch(function () { return false; });
+        })).then(function () { return true; }).catch(function () { return false; });
     }
 
     function handleAction(actionId, signal) {
@@ -1748,12 +1764,12 @@
                 // language does not choose the student's. Team-addressed
                 // Greek copy uses the plural, like the dashboard's canned
                 // messages. Greek awaits a native speaker's review.
-                nDb.collection('nudges').add({
+                sayWhileWaiting(nDb.collection('nudges').add({
                     teamId: meta.teamId,
                     text: 'Keep going — you are on the right track.',
                     textEl: 'Συνεχίστε να γράφετε — είστε σε καλό δρόμο!',
                     createdAt: new Date().toISOString(),
-                }).then(function () {
+                })).then(function () {
                     toast(lang === 'el' ? 'Υπενθύμιση στάλθηκε' : 'Nudge sent');
                 }).catch(function () { stubbed(actionId); });
                 return;
@@ -1800,12 +1816,12 @@
                 // labelled "Add scaffolding" ("Αύξησε υποστήριξη"), on a card
                 // about a writer who has stopped, so it gave no team any
                 // support. The id now says what the label says.
-                sDb.collection('interventions').add({
+                sayWhileWaiting(sDb.collection('interventions').add({
                     teamId: meta.teamId,
                     kind: 'scaffolding-bump',
                     delta: 1,
                     createdAt: new Date().toISOString(),
-                }).then(function () {
+                })).then(function () {
                     // Greek awaits a native speaker's review.
                     toast(lang === 'el'
                         ? 'Η βοήθεια στο γράψιμο αυξήθηκε για το τρέχον μάθημα'
