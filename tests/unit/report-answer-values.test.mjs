@@ -538,6 +538,34 @@ test('a wrong answer does not count because it shares a word with a plain wordin
     for (const [story, station, blank, ...values] of wrong) check(story, station, blank, [], values);
 });
 
+// What the station's own role cards, word list and points say is an answer.
+// Fails against the unmodified tree: 1 of 1.
+test('an answer in the words of the station\'s own cards counts', () => {
+    check('hvac-refrigeration-01', 2, 4, ['push the heat out'], ['push the button']);
+    check('hvac-refrigeration-02', 1, 19, ['the refrigerant did not flow'], ['the refrigerant was flowing']);
+    check('hvac-refrigeration-02', 1, 20, ['it got warm'], ['it was cold']);
+    check('hvac-refrigeration-02', 2, 7, ['the motor drew too much electrical current'], ['no current']);
+    check('hvac-refrigeration-02', 2, 18, ['the products were frozen', 'the frozen meat'], ['the products were spoiled']);
+    check('hvac-refrigeration-02', 2, 20, ['monthly checks were skipped'], ['a power failure']);
+    check('hvac-refrigeration-03', 1, 5, ['a wall built later blocks it'], ['there is no wall', 'is not blocked']);
+    check('hvac-refrigeration-03', 1, 11, ['60 cm clearance'], ['20 cm']);
+    check('hvac-refrigeration-03', 1, 12, ['the unit cooled the room', 'the unit was OK'], ['the unit was not OK']);
+    check('hvac-refrigeration-x1', 2, 4, ['the anti-vibration mounts are still in the van'], []);
+    check('tourism-01', 1, 11, ['a "Do Not Disturb" error', 'a system error'], []);
+    check('tourism-01', 2, 8, ['the Junior Suite'], ['507', 'a garden room']);
+    for (const blank of [3, 4, 5, 6]) {
+        check('tourism-02', 2, blank, ['the shift handover paper went to the wrong mailbox', 'the request was classified low priority',
+            'the complaints were logged as general feedback', 'the menu was changed'], ['the weather', 'everything was fine']);
+    }
+    check('tourism-02', 2, 9, ['the request was classified low priority'], []);
+    check('tourism-02', 2, 11, ['the chef told no one'], []);
+    check('tourism-02', 2, 12, ['Sofia was off-site and read it only at 14:00'], []);
+    check('tourism-x1', 2, 5, ['nobody checked the room'], []);
+    check('tourism-x1', 2, 6, ['no cover was planned'], []);
+    check('tourism-x1', 2, 8, ['she complained twice'], []);
+    check('tourism-x1', 2, 9, ['the agency contract had run out'], []);
+});
+
 // The clock of a stay, of a span and of a quantity. Fails against the first
 // reading of twelve-hour times: 1 of 1.
 test('"at night", a span of hours and "at 3 people" are not read as one afternoon hour', () => {

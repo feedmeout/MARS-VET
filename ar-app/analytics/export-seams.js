@@ -3427,6 +3427,27 @@
             flag: null
         },
         notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'REPORT-KEYS-CARD-WORDS',
+        metric: 'structured report factualCorrect and score of the built-in scenarios',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: '23 keyed blanks of seven built-in scenarios also take an answer that the station itself states, in the words of its role ' +
+            'cards, its word list or its points, and that their key lacked: the shift handover paper that "went to the wrong ' +
+            'mailbox" (tourism-02 st. 2), the "Junior Suite" beside 601 (tourism-01 st. 2), "too much current" for the overload ' +
+            'code (hvac-refrigeration-02 st. 2). No answer that counted before lost its mark.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new catalogue. The grading pane checks earlier reports again. A ' +
+            'teacher\'s own copy of a scenario saved before the change keeps the key it was saved with.',
+        detection: 'data.answerMatchVersion of 25 or higher in cases_info_integration_validation: the keys and that version ' +
+            'of the check go live together.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded. The raw answers are in the report text, so ' +
+            'both periods can be graded again with one key.'
     }],
     };
     }
