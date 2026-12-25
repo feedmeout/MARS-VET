@@ -3032,8 +3032,11 @@ class ResearchAnalyticsExport {
             // tiebreaker. startAfter(doc) pages correctly over both.
             base = base.orderBy(firebase.firestore.FieldPath.documentId());
 
-            let cursor = null;
-            for (;;) {
+            // The events of a whole term are kept on the device as they are read.
+            const copy = name === 'events' && key[3] && key[3].length === 0
+                ? await this._openEventsCopy(key[2]) : null;
+            let cursor = copy ? copy.cursor : null;
+            while (!copy || !copy.whole) {
                 let q = base.limit(PAGE);
                 if (cursor) q = q.startAfter(cursor);
                 // From the server, or not at all: with the line cut, a plain
@@ -3042,6 +3045,7 @@ class ResearchAnalyticsExport {
                 const snap = await q.get({ source: 'server' });
                 if (snap.empty) break;
                 out.push(...snap.docs);
+                if (copy) await copy.page(snap);
                 cursor = snap.docs[snap.docs.length - 1];
                 if (snap.size < PAGE) break;
                 if (out.length >= HARD_STOP) {
@@ -3050,8 +3054,165 @@ class ResearchAnalyticsExport {
                     break;
                 }
             }
-            return out;
+            return copy ? copy.finish(out.length < HARD_STOP) : out;
         });
+    }
+
+    /**
+     * The events this device keeps of the account's whole read, so an export
+     * reads from the server only what the last one did not.
+     *
+     * A term of three classes is about 59,000 events and production allows
+     * 50,000 document reads a day for every teacher and student together, so
+     * an export that read them all again on each click ended the day's reads,
+     * and one term could never be exported: every attempt began at its first
+     * event. Each page is now kept as it lands and an interrupted read goes on
+     * from there; a later export reads the events saved since (savedAt, the
+     * server's time), and the tables are those of a whole read.
+     *
+     * An event is never rewritten (firestore.rules allow its creation only),
+     * except by the erasure script, which tags, untags and deletes a learner's
+     * sessions together with the events. So the copy keeps the list of the
+     * sessions it was made beside, and the first one found tagged, untagged or
+     * gone drops the whole copy. So does an event whose tag differs from its
+     * session's: it was read while the script was at work.
+     *
+     * The copy is in the LA dashboard's event store (FirebaseService._storeRun),
+     * per account, and goes with it at sign-out. Null when that store cannot
+     * be used, or no event has a savedAt: the read is then a whole one.
+     *
+     * @returns {Promise<?{whole: boolean, cursor: ?string, page: function, finish: function}>}
+     *   `cursor`, the document id the read goes on from; `whole`, nothing is
+     *   left to page through; `finish(end)`, all the events, in the order a
+     *   whole read returns them.
+     * @private
+     */
+    async _openEventsCopy(scope) {
+        const FS = (typeof window !== 'undefined') && window.FirebaseService;
+        if (!FS || !scope || !scope.uid || typeof FS._storeRun !== 'function') return null;
+        const prefix = `export|${scope.uid}|${scope.admin ? 'all' : 'own'}|`;
+        const PAGE = 2000;
+        const OVERLAP_MS = 60 * 1000;   // writes that crossed the newest event read
+        const erasing = (d) => window.MarsErasure.isErasing(d);
+        const savedAt = (d) => {
+            const t = d.get('savedAt');
+            return t && typeof t.toMillis === 'function' ? t.toMillis() : (typeof t === 'number' ? t : NaN);
+        };
+        const fromServer = (snap) => !(snap.metadata && snap.metadata.fromCache);
+
+        // The sessions before the events, so the list is never the newer of the
+        // two. Every table reads them as well, so they cost nothing (_memoRead).
+        const tagged = new Map((await this._readResearchCollection('sessions')).map((d) => [d.id, erasing(d)]));
+        const sessions = Object.fromEntries(tagged);
+
+        // One transaction, so the pages are the ones the head counts.
+        let head = null;
+        const pages = [];
+        const opened = await FS._storeRun('readonly', (_, meta) => {
+            const req = meta.get(prefix + 'head');
+            req.onsuccess = () => {
+                head = req.result || null;
+                for (let n = 0; head && n < head.pages; n++) {
+                    const page = meta.get(prefix + n);
+                    page.onsuccess = () => { pages[n] = page.result; };
+                }
+            };
+        });
+        if (!opened) return null;
+
+        // The store keeps a Timestamp's fields and drops its class.
+        const Timestamp = firebase.firestore.Timestamp;
+        const revive = (t) => (Timestamp && t && typeof t.seconds === 'number' && !t.toMillis
+            ? new Timestamp(t.seconds, t.nanoseconds) : t);
+        const held = new Map();
+        for (const { id, data } of pages.flatMap((page) => page || [])) {
+            for (const f of ['savedAt', 'timestamp']) if (f in data) data[f] = revive(data[f]);
+            held.set(id, { id, data: () => ({ ...data }), get: (f) => data[f] });
+        }
+        const disagrees = () => [...held.values()].some((e) => {
+            const session = tagged.get(e.get('sessionId'));
+            return session !== undefined && session !== erasing(e);
+        });
+        let stamp = head && head.stamp;
+        const stale = head && (pages.filter(Array.isArray).length !== head.pages || disagrees() ||
+            Object.keys(head.sessions).some((id) => tagged.get(id) !== head.sessions[id]));
+
+        // Keep one page with the head that counts it, or neither; `next` null
+        // drops the copy. When another tab wrote meanwhile, its copy stays and
+        // this read keeps nothing more.
+        let keeping = true;
+        const keep = async (docs, next) => {
+            if (!keeping) return;
+            const mine = `${Date.now()}-${Math.random()}`;
+            let written = false;
+            const done = await FS._storeRun('readwrite', (_, meta) => {
+                const req = meta.get(prefix + 'head');
+                req.onsuccess = () => {
+                    const now = req.result || null;
+                    if ((now && now.stamp) !== stamp) return;
+                    if (docs.length) {
+                        meta.put(docs.map((d) => ({ id: d.id, data: d.data() })), prefix + (next.pages - 1));
+                    }
+                    if (next) meta.put({ ...next, stamp: mine }, prefix + 'head');
+                    else {
+                        for (let n = 0; now && n < now.pages; n++) meta.delete(prefix + n);
+                        meta.delete(prefix + 'head');
+                    }
+                    written = true;
+                };
+            });
+            keeping = done && written;
+            stamp = next ? mine : null;
+        };
+
+        const events = await FS._scopedCollection('events');
+        if (stale) {
+            await keep([], null);
+            head = null;
+            held.clear();
+        }
+        const resumed = !!head;
+        if (head) {
+            head = { ...head, sessions };
+        } else {
+            // Events saved from here on may sort before the page being read.
+            const newest = await events.orderBy('savedAt', 'desc').limit(1).get();
+            const at = newest.empty || !fromServer(newest) ? NaN : savedAt(newest.docs[0]);
+            if (!Number.isFinite(at)) return null;
+            head = { pages: 0, cursor: null, whole: false, since: at - OVERLAP_MS, sessions };
+        }
+
+        return {
+            whole: head.whole,
+            cursor: head.cursor,
+            page: async (snap) => {
+                const docs = snap.docs;
+                docs.forEach((d) => held.set(d.id, d));
+                if (!fromServer(snap)) keeping = false;
+                head = { ...head, pages: head.pages + 1, cursor: docs[docs.length - 1].id };
+                await keep(docs, head);
+            },
+            finish: async (end) => {
+                const fresh = [];
+                let since = head.since;
+                for (let cursor = null; resumed;) {
+                    let q = events.where('savedAt', '>=', new Date(head.since)).orderBy('savedAt', 'desc').limit(PAGE);
+                    if (cursor) q = q.startAfter(cursor);
+                    const snap = await q.get();
+                    const docs = snap.docs;
+                    if (!fromServer(snap)) keeping = false;
+                    if (docs.length) since = Math.max(since, savedAt(docs[0]) - OVERLAP_MS);
+                    fresh.push(...docs.filter((d) => !held.has(d.id)));
+                    if (docs.length < PAGE) break;
+                    cursor = docs[docs.length - 1];
+                }
+                fresh.forEach((d) => held.set(d.id, d));
+                head = { ...head, since, whole: head.whole || end, pages: head.pages + (fresh.length ? 1 : 0) };
+                if (disagrees()) await keep([], null);
+                else await keep(fresh, head);
+                return [...held.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+            },
+        };
     }
 
     /**

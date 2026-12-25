@@ -611,6 +611,19 @@ failure leaves the page with its memory cache only. It holds what the Firestore
 cache holds for the same reads, and `MARSVET_clearFirestoreCache`
 (`ar-app/firebase-config.js`) deletes it at sign-out with that cache.
 
+**The research exports' copy of the events.** The tables that read Firestore
+directly (`research-analytics-export.js`: the analysis pair, the manipulation
+check, Download all tables) need every event of the account, about 59,000 for a
+term of three classes. `_openEventsCopy` keeps each page of that read in the
+same store (`meta`, keys `export|{uid}|…`), so a read the day's limit stopped
+goes on from where it stopped, and a later export reads only the events saved
+since (`savedAt`), beside the sessions and questionnaires, which are read afresh.
+The copy keeps the list of the sessions it was made beside. The first of them
+found tagged for erasure, untagged or deleted drops the whole copy, and the next
+export reads the term again. The first export of a term on a device still reads
+all of it, and a read with a date range keeps no copy
+(`tests/unit/research-export-event-copy.test.mjs`).
+
 The hub's leaderboard pools a team run's sessions (`_aggregateTeamsFromSessions`)
 and does not score a run any of whose sessions is `eventsComplete: false`: it
 counts it in the team's `loadingRuns`, the teacher's board says how many runs
