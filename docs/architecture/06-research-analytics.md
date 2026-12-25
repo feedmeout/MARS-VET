@@ -975,6 +975,9 @@ it each module logs an error and leaves the reports where they were logged.
 
 The three questionnaire tables and `paper_micro_surveys` keep the original
 UTC submission instant, including milliseconds, in `timestamp`.
+The questionnaire tables' `class_id` finds the class of a typed name as
+`analysis_main` does (`_typedClassId`), and is empty when no class, or more than
+one, fits it.
 
 **`stations`** (`buildStationRecord`) carries the identifiers, the arm
 (`condition, medium, mechanism`), `week_number, scaffolding_level, station_number`,

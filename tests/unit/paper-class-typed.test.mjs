@@ -69,3 +69,13 @@ test('a class nobody has, or one that two names fit, stays blank', () => {
     assert.equal(ids.classroomIdForTyped(' - '), null);
     assert.equal(research._paperStationId(station('Δ4')), 'paper_W1_S2');
 });
+
+test('the T1, T2 and T3 tables give a typed class the code analysis_main gives it', async () => {
+    const { research } = page();
+    const answers = ['Β2 Τουρισμός', 'β2 τουρισμος', 'p 7', 'C04', 'Δ4'].map((classId, i) => ({ id: `q${i}`, studentId: `P_0000000${i}`, classId }));
+    research.getPretestSurveys = research.getPosttestSurveys = research.getDelayedSurveys = async () => answers;
+    for (const table of ['exportPretestSurveys', 'exportPosttestSurveys', 'exportDelayedSurveys']) {
+        const rows = JSON.parse(await research[table]({ format: 'json' }));
+        assert.deepEqual(rows.map((r) => r.class_id), ['C02', 'C02', 'C03', 'C04', null], table);
+    }
+});

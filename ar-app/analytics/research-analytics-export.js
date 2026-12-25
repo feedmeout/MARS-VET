@@ -950,7 +950,7 @@ class ResearchAnalyticsExport {
             return {
                 response_id: s.id,
                 student_id: this.anonymizeId(s.studentId),
-                class_id: this.anonymizeId(s.classId),
+                class_id: this._typedClassId(s.classId),   // typed by hand on paper
                 timestamp: s.timestamp ?? null,
                 age: s.age, gender: s.gender, l1: s.l1,
                 years_english: s.years_english,
@@ -979,7 +979,7 @@ class ResearchAnalyticsExport {
             return {
                 response_id: s.id,
                 student_id: this.anonymizeId(s.studentId),
-                class_id: this.anonymizeId(s.classId),
+                class_id: this._typedClassId(s.classId),   // typed by hand on paper
                 timestamp: s.timestamp ?? null,
                 ...this._waveItemColumns(s),
                 sflcas_total: score.sflcas_total,
@@ -1013,7 +1013,7 @@ class ResearchAnalyticsExport {
             return {
                 response_id: s.id,
                 student_id: this.anonymizeId(s.studentId),
-                class_id: this.anonymizeId(s.classId),
+                class_id: this._typedClassId(s.classId),   // typed by hand on paper
                 timestamp: s.timestamp ?? null,
                 ...this._waveItemColumns(s),
                 sflcas_total: score.sflcas_total,
