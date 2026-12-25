@@ -734,7 +734,6 @@ class DecisionSystem {
         const priorSuggestions = document.getElementById('decision-suggestions');
         if (priorSuggestions) priorSuggestions.remove();
 
-        const letters = ['A', 'B', 'C', 'D'];
         const canSubmit = this._canSubmit();
         const held = canSubmit && this._discussHoldActive();
         this._renderGateNote(canSubmit);
@@ -748,7 +747,7 @@ class DecisionSystem {
             // does the same), never interpolated into markup.
             const letterSpan = document.createElement('span');
             letterSpan.className = 'option-letter';
-            letterSpan.textContent = letters[index];
+            letterSpan.textContent = String.fromCharCode(65 + index);
             const textSpan = document.createElement('span');
             textSpan.className = 'option-text';
             textSpan.textContent = this.getText(option.text);
@@ -1851,7 +1850,8 @@ class DecisionSystem {
         if (!this.currentDecision) return '';
         const idx = (this.currentDecision.options || []).findIndex(o => o.id === optionId);
         if (idx < 0) return '';
-        return ['A', 'B', 'C', 'D', 'E', 'F'][idx] || String(idx + 1);
+        // As the printed set and the teacher's answer key letter them.
+        return String.fromCharCode(65 + idx);
     }
 
     // The cue above the options: one line.
