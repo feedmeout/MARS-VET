@@ -545,8 +545,9 @@ ensuring an auth session — the `pseudonymised_ids` rules require
 and its phase (`_restartClocks`), so a consent given in the middle of a lesson
 records no time from before it.
 
-`declineConsent()` (`app.js`) asks for confirmation (saying that a guest
-practises outside the class team), then stores
+`declineConsent()` (`app.js`) asks for confirmation (saying that the
+student can still work with the class team, and that nothing is collected for
+research), then stores
 `{ dataCollection:false, anonymizedPublication:false, declined:true }`, sets
 `LA.isActive = false` and `FirebaseService.guestMode = true`, and lets the
 student into the app.
@@ -585,11 +586,18 @@ recorded three research events.
 What guest mode stops: `FirebaseService._isWriteBlocked()`
 (`ar-app/analytics/firebase-service.js`) short-circuits `saveSession`,
 `saveEvent` and `saveEventsBatch`, and
-`ensureAuth()` returns `null` outright. `LA.isActive` is set false. It
-does **not** stop the student's own work — `pendingSubmissions`, `teamDrafts` and
-`teamDecisions` are written directly by `session-lock.js` and `app.js` and never
-pass through that module, which is also why Do Not Track is honoured on the
-same gate and nowhere else (the `MARSVET_doNotTrack` check in `firebase-service.js`).
+`ensureAuth()` returns `null` outright. `LA.isActive` is set false.
+
+The team's records are written directly by `session-lock.js`, `app.js` and
+`decision-system.js` and never pass through that module, so each asks for itself:
+the device of a student who declined or withdrew sends no report or draft
+(`_collectionWithdrawn` in `app.js`, `_consentWithdrawn` in `session-lock.js`) and
+no team answer, vote or suggestion (`_researchWithdrawn` in `decision-system.js`).
+The Recorder's seat passes to a teammate who takes part, so a team where nobody
+takes part sends no report. What the student shares for the team is published
+without their code (`by: null` in `_publishTeamShares`). Do Not Track is honoured
+on the `FirebaseService` gate only (the `MARSVET_doNotTrack` check): it leaves the
+student's own work alone.
 
 A guest is not signed in at all: `continueAsGuest()` signs the browser out, runs
 `MARSVET_clearStudentState()`, calls `MARSVET_setGuestMode()` to store the guest
@@ -602,7 +610,8 @@ copy and the tour's last step swap to guest variants
 (`app.js`, `tour.s5.body.guest`).
 
 The questionnaire kiosk carries its own copy of the rule because it loads no
-`app.js`: `consentWithdrawn()` in `ar-app/research-questionnaire.html`
+`app.js`: `consentWithdrawn()` in
+`ar-app/js/pages/research-questionnaire/questionnaire.js`
 reads the same two keys directly, and answers `false` on anything it cannot
 read, because a paper-arm student has no app consent record and must not be
 turned away. A refusal shows its reason in place of the questions
@@ -644,10 +653,11 @@ button is chosen.
 
 **What withdrawal stops:** all analytics collection (LA and every
 `FirebaseService` write path), immediately and before the erasure request is
-even filed. **What it does not stop:** the app keeps working normally, and the
-student's collaborative work in `pendingSubmissions` / `teamDrafts` /
-`teamDecisions` continues to be written — those never pass through the guest
-gate. Server-side data is not removed by withdrawal alone; it is removed by the
+even filed, and the team's report, draft, answer, votes and suggestions from this
+device (see Guest mode). **What it does not stop:** the student keeps working with
+the team, and the teammates who take part send the team's work. A help request
+and the claim of a role are still written, since the lesson needs them.
+Server-side data is not removed by withdrawal alone; it is removed by the
 erasure pipeline, and only if the student chose "Delete my data".
 
 `handleGrantConsent()` (`app.js`) is the reverse: clear both keys, clear
@@ -966,17 +976,20 @@ archive and its stage layout (`researchArchive`, `researchStages`) answer to
 `isDesignatedAdmin()` alone, the owner's account with the claim, so an admin
 the owner promotes cannot read them; and no client writes the archive at all.
 
-**Outside all three — the Admin SDK.** Seven scripts that can reach the
+**Outside all three — the Admin SDK.** The scripts that can reach the
 research project import `firebase-admin` and so **bypass rules entirely**:
 `scripts/process-deletion-requests.mjs`, `purge-auth-accounts.mjs`,
 `repair-pseudonym-ids.mjs`, `set-teacher-pin.mjs` (the `--write` path),
+`set-admin-claim.mjs`, `adopt-legacy-teams.mjs`, `backup-firestore.mjs`,
 `wipe-firebase.mjs`, `wipe-firestore.mjs` and `import-research-archive.mjs`,
 the only writer of the research archive, which no client writes and only the
 designated admin reads. The PX sandbox tools that
 connect (`px-provision`, `px-reset`, `px-teardown`, `px-sim`) import it too,
 through `px-lib.mjs`, which refuses every project except `ar-vet-px` and the
-emulators. Their access control is possession
-of the service-account keyfile.
+emulators. Their access control is who may sign in
+as the deploy service account: the workflows on `main`, and the Google accounts
+granted Service Account Token Creator on it (docs/DEPLOY.md, "Admin scripts
+without a key file").
 
 **Where enforcement is missing, and what stands in for it.** Anonymous and
 shape-only writes on `pendingSubmissions`, `teamDrafts`, `teamDecisions`,

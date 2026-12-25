@@ -75,26 +75,20 @@ Cache-served snapshots are ignored so a stale replay cannot read as a dismissal.
 ### The activation PIN
 
 The PIN is never stored in code. It lives as a SHA-256 hex hash at
-`secureSettings/teacherActivation.pinHash`. `verifyTeacherPin()` reads that
-doc, hashes the entered PIN with `crypto.subtle`, and returns one of four
-verdicts, each with its own message, so a wrong PIN, an unconfigured deployment
-and a network failure are never blamed on each other:
-
-| Verdict | Meaning |
-|---|---|
-| `ok` | hash matches |
-| `mismatch` | wrong PIN |
-| `unconfigured` | doc missing or no `pinHash` — first-run deployment |
-| `error` | the check itself failed (offline, rules) |
+`secureSettings/teacherActivation.pinHash`, which only an admin can read. The
+page does not compare it: the entered PIN travels with the activation request as
+a proof (`activationProofFor`), and the `teachers/{uid}` rule accepts or refuses
+the request. A refusal reads "That PIN was not accepted" for a wrong PIN and for a
+deployment with no PIN set, since the rules cannot say which; a request the server
+has not confirmed has its own message.
 
 `handlePinSubmit()` runs in the order below:
 
 1. **Dual-role guard, before the PIN**. If `students/{uid}` exists the
    account is refused with "use a different email". The guard must run first:
-   the `secureSettings` read rule denies an account holding a students doc
-   (`firestore.rules`), so a PIN-first order misreported the cause as a
-   connection error. A *failed* students read does not block — the catch is
-   deliberately empty.
+   the rules refuse a request from an account holding a students doc
+   (`firestore.rules`), which would read as a PIN not accepted. A *failed*
+   students read does not block — the catch is deliberately empty.
 2. **Designated-admin bypass** (predicate and branch in `handlePinSubmit`). If
    the rules say the account is the designated admin —
    `window.MARSVET_isDesignatedAdmin` (`ar-app/firebase-config.js`) does a
@@ -104,9 +98,9 @@ and a network failure are never blamed on each other:
    self-writes `{activated: true, activatedAt, role:'teacher'}`, a write
    `firestore.rules` permits only for `isDesignatedAdmin()`. `isAdmin` is
    deliberately not in that payload; the hub stamps it later.
-3. **Everyone else.** On verdict `ok`, `requestActivation()` writes
-   `{name, email, activationRequested: true, activationRequestedAt,
-   role:'teacher'}`. The trust bit `activated` is deliberately absent so a merge
+3. **Everyone else.** `requestActivation()` writes
+   `{name, email, activationRequested: true, activationProof,
+   activationRequestedAt, role:'teacher'}`. The trust bit `activated` is deliberately absent so a merge
    can neither raise nor lower it. Admin approval is the only path. The rules
    accept a new request only from a verified account whose sign-in e-mail is
    the `email` sent, so `handlePinSubmit` first checks the token
@@ -127,7 +121,7 @@ node scripts/set-teacher-pin.mjs --project=<id> --write --dry-run
 
 Print mode computes the SHA-256 and prints paste-ready Console instructions.
 Write mode lazily imports `firebase-admin` and writes `{pinHash, updatedAt}` with
-`merge: true` (176–178). Enforces at least 4 characters (83), warns under 8 (87).
+`merge: true`.
 
 The admin can also rotate the PIN from the hub — Admin tab, "Teacher activation
 PIN". `window.mcSetTeacherPin` (`ar-app/hub.html`) hashes with the same
@@ -1524,7 +1518,7 @@ Line numbers are `ar-app/hub.html` unless another file is named.
 
 | Collection / doc | Read by | Written by |
 |---|---|---|
-| `secureSettings/teacherActivation` | `teacher-login.html` `verifyTeacherPin`; hub Admin PIN status (`mcLoadTeacherPinStatus`) | `scripts/set-teacher-pin.mjs` write mode; hub `mcSetTeacherPin` |
+| `secureSettings/teacherActivation` | the `teachers/{uid}` rule, for an activation request's proof; hub Admin PIN status (`mcLoadTeacherPinStatus`) | `scripts/set-teacher-pin.mjs` write mode; hub `mcSetTeacherPin` |
 | `teachers/{uid}` | login routing; hub gate; dashboard gate (`dashboard.js`); Admin lists (`loadTeacherList`, `loadPendingTeachers`) | login registration, Google, activation, request; hub admin stamp (`designatedProbe` block); approve / dismiss / revoke / makeAdmin (`approveTeacher`, `dismissPendingTeacher`, `revokeTeacher`, `makeAdmin`); the pseudonym stamps (`gateEnsureTeacherPseudonym`) and the School field (`hubEditSchool`) |
 | `students/{uid}` | dual-role checks (login, hub); `MCStudentQuery` two scoped queries | Students-tab remove deletes the doc; `session-join.js` `arrayUnion`s `teacherUids` (student-side) |
 | `deletedStudents/{uid}` | Removed sub-tab, scoped `deletedBy == uid` | remove tombstone, restore delete, purge scrub |

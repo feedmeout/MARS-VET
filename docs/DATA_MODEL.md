@@ -1385,13 +1385,12 @@ The cross-device pseudonym registry **and** the student-ID reservation contract:
 
 ### secureSettings
 
-- **Path**: `secureSettings/teacherActivation` — `{pinHash: <sha256 hex of the 4–12-digit
+- **Path**: `secureSettings/teacherActivation` — `{pinHash: <sha256 hex of the
   PIN>, updatedAt, updatedBy?}`.
 - **Writers**: the hub Admin tab's `mcSetTeacherPin` (admin-gated by rules) and
   `scripts/set-teacher-pin.mjs` via the Admin SDK.
-- **Readers**: `ar-app/teacher-login.html` PIN verification (`activationProofFor()`) — the PIN check is
-  **client-side only**, and the rules comment records that the activation-request write
-  itself requires no PIN; plus the hub's PIN-status display.
+- **Readers**: the `teachers/{uid}` rule, which checks an activation request's proof
+  (`activationProofFor()` in the teacher login) against it, and the hub's PIN-status display.
 - **Rules**: `read` admin-only (`isExistingAdmin() || isDesignatedAdmin()`); `write`
   admin-only. No client compares the hash any more: the `teachers/{uid}` rule checks an
   activation request's `activationProof` = SHA-256(pinHash + ':' + uid) against this doc

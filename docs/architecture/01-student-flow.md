@@ -709,7 +709,7 @@ when `ConditionSystem.getCondition()` returns one).
   `location.replace`s the student into `index.html` and the standard lockout.
 - **Exits all use `location.replace`** (`leaveViewer`, scene-viewer.html):
   `goBackSmart()` → `index.html?resume=ar&scenario&location&lang&role`;
-  `backToScenarios()` → `index.html?view=scenarios&lang`; and the "Begin inspection
+  and the "Begin inspection
   report" CTA `goToReport()` (scene-viewer.html) →
   `index.html?resume=ar&…&writing=1`.
 
@@ -1222,7 +1222,7 @@ favicon explicitly.
 `window.app` fields: `currentScenario`, `currentLocationIndex`, `currentRole`,
 `teamId` / `teamName` / `teamCode` / `teamVerified` / `isCaptain`,
 `_liveSession`, `_inLiveScenario`, `_liveClassId`, `_revisionMode`,
-`_roleClaims`, `_submittedLocations`, `_writerUnlocked`, and all listeners. The
+`_roleClaims`, `_submittedLocations`, and all listeners. The
 AR handoff is a real navigation, so anything that must survive it is mirrored
 to localStorage.
 

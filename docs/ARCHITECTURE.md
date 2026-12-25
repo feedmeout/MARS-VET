@@ -96,7 +96,9 @@ Rules that hold on every page:
 - No page holds inline script: the Content-Security-Policy in `firebase.json`
   refuses it. Each page's own code is in `js/pages/<page>/`, one file per block
   it used to hold, loaded by a tag where the block stood; the large ones are
-  the page's controller (`hub.html`, `scene-viewer.html`). The one exception
+  the page's controller (`hub.html`, `scene-viewer.html`). Where these
+  documents name a function "in `hub.html`" or another page, look for it in
+  that page's folder too. The one exception
   is an import map (`scene-viewer.html`, `test-3d-cooler.html`), which a
   browser takes only inline; the policy lets each in by its hash.
 - Right after the watchdog (or first, on a page without it) come

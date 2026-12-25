@@ -92,8 +92,8 @@ the default run). After a target SVG changes, recompile its camera target:
   in with a `!path` line once the tests that read it no longer depend on its layout.
 - **Class spec ids are device-local** (`C01` collides across devices) —
   never scope a query by classId alone; scope by `teacherUid`.
-- `ConsentManager`, `SessionLock`, `MSStates`, `TeamComposition` are object
-  literals; `LAModule`, `RashomonNarrative`, `LivingStory` are classes.
+- `ConsentManager`, `SessionLock`, `TeamComposition` are object literals;
+  `LearningAnalytics`, `RashomonNarrative`, `LivingStory` are classes.
 - Success toasts live 3.2 s, error toasts 7 s.
 - No dead code presented as live, no comment describing behaviour the code
   does not have, no test that cannot fail.

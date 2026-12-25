@@ -237,7 +237,7 @@ team-size panel, the team-members paragraph, the consent line, the writing
 task's genre badge, its instruction, the scaffold hints and the writing
 supports' toggles (the student's open/closed choices are kept).
 
-Three properties of that path are pinned by tests and must survive edits:
+Two properties of that path are pinned by tests and must survive edits:
 
 - **A toggle is a translation pass, not a lifecycle event.** Re-entering the
   station on a language tap flushed `location_duration`, re-logged
@@ -247,8 +247,6 @@ Three properties of that path are pinned by tests and must survive edits:
   (`app.js` `setLanguage`).
 - **The completion screen retranslates from cached state**, never by
   re-rendering the hidden AR location (`app.js` `setLanguage`).
-- **The open briefing tab is preserved** across the re-render via
-  `MarsBriefingV2.currentTab()` / `restoreTab` (`app.js` `setLanguage`).
 
 `tests/unit/language-toggle-stale-copy.test.mjs` pins the JS-written regions
 the walker could not reach — `#task-type` (the genre badge, never translated
@@ -514,22 +512,13 @@ element ships its English inline and the applier replaces it; a blended
 inline fallback shows for the first paint and for ever on any path that does
 not run `apply()`.
 
-**9. Greek titles must slug to a real, stable id.** (`story-slug-greek.test.mjs`)
-`storyToScenario` in `hub.html` builds a scenario id from the story title.
-The pre-fix filter was `.replace(/[^a-z0-9]+/g, '-')`, and Greek letters are
-not `[a-z0-9]`, so **every Greek title slugged to `''`** — Greek titles are
-the norm here; the Story Creator's title field even carries a Greek example
-in the table (`hub-i18n.js`, shown to a teacher whose hub is in Greek).
-The id then
-fell back to `story.id`, which is `'story_' + Date.now()` and is re-minted on
-every `collectStoryData()` call, so each publish created a *new* scenario
-instead of overwriting, and the fallback dropped the `custom-` prefix that
-`scene-viewer` keys on to suppress the built-in HVAC fallback quiz. The rule
-now: transliterate Greek (an explicit `GREEK_MAP`) *before* the ASCII filter;
-hash any other non-Latin script to a stable per-title id; the `custom-`
-prefix is unconditional. `Βλάβη Ψυγείου` → `custom-vlavi-psygeioy`;
-`ΆΈΉΊΌΎΏ` → `aeiioyo` (NFD strips the tonos before the map runs, so each
-base letter maps once).
+**9. A story's id does not come from its title.** (`story-slug-greek.test.mjs`)
+`collectStoryData` in the hub mints `custom-` plus a random id once per draft
+(`storyDraftId`), and `storyToScenario` keeps it, so a title in any script, edited or
+not, publishes over the same scenario. The id used to be a slug of the title, which
+stripped every Greek letter and made a new scenario at each publish; stories published
+then keep their old slugs. The `custom-` prefix is unconditional: `scene-viewer` keys on
+it to suppress the built-in HVAC fallback quiz.
 
 **Coverage boundary, stated honestly.** The scan's key pattern is
 `[a-zA-Z0-9_.]+` on both the definition side and the use side, so keys
