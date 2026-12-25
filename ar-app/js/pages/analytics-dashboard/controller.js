@@ -238,7 +238,7 @@
                 'td.research.exportAllJson': 'Export All (JSON)',
                 'td.research.exportAllCsv': 'Export All (CSV)',
                 'td.research.truncated': 'Only the newest 500 sessions (and the newest 500 events of each) are loaded here, and the events of older sessions load a few lessons at a time on each visit, so the three tables leave out data. For the complete tables, use the export in the hub\'s Admin tab.',
-                'td.research.paperLog': 'The paper progress log holds only this account\'s classes. For other teachers\' paper classes, attendance stays empty in the analysis files.',
+                'td.research.paperLog': 'The paper progress log holds only the classes of your own account. For other teachers\' paper classes, attendance stays empty in the analysis files.',
                 'td.research.study.label': 'Study',
                 'td.research.study.all': 'All dates',
                 'td.research.study.hint': 'A study keeps only the records dated on its days, in every table that has dates. The list shows the studies the admin has given days in the hub\'s Research programme. With two or more, the analysis files also list any learner seen in two studies.',

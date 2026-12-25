@@ -354,7 +354,7 @@ test('on All dates with no studies the hub exports as before: seven files, nothi
     await h.ctx.exportDataJSON();
     assert.equal(h.alerts.length, 2);
     for (const said of h.alerts) {
-        assert.match(said, /\. The paper progress log \(paper_progress\) holds only this account's classes\./,
+        assert.match(said, /\. The paper progress log \(paper_progress\) holds only the classes of your own account\./,
             'the administrator is told which table is not every teacher\'s');
     }
 });

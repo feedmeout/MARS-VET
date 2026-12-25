@@ -11031,7 +11031,7 @@
                 return mark > 0 && mark <= 20 && row.grade !== before.grade ? [[week, id, typed]] : [];
             }));
             if (!bare.length) return true;
-            const agreed = await mvConfirm(hubT('hub.pp.noScale', 'These grades have no scale. Save them out of 20? If a grade is on another scale, press Cancel and write it in full, for example 8/10.')
+            const agreed = await mvConfirm(hubT('hub.pp.noScale', 'The grades below have no scale. Save them out of 20? If a grade is on another scale, press Cancel and write it in full, for example 8/10.')
                 + '\n\n' + bare.map(([week, id, typed]) => [hubT('hub.pp.week', 'Week') + ' ' + String(week).slice(1),
                     _ppNames[id] || id, typed + ' → ' + typed + '/20'].join(' · ')).join('\n'),
                 { okText: hubT('hub.pp.save', 'Save'), cancelText: hubT('hub.common.cancel', 'Cancel') });
@@ -17203,7 +17203,7 @@
         // questionnaires, but only the administrator's own paper log: the rules
         // list a log to its owner alone. Both exports say so when they finish.
         function paperLogScopeText() {
-            return hubT('hub.admin.export.paperLog', 'The paper progress log (paper_progress) holds only this account\'s classes. What other teachers logged for their paper classes is not in the export.');
+            return hubT('hub.admin.export.paperLog', 'The paper progress log (paper_progress) holds only the classes of your own account. What other teachers logged for their paper classes is not in the export.');
         }
 
         async function exportDataCSV() {
