@@ -682,6 +682,25 @@ test('an event that arrives as two documents is one row in the feed', () => {
     assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 68);
 });
 
+// After a send that got no answer in time, the writer's phone logs the report,
+// and so does the teammate's phone that makes it final: "Words Submitted" read
+// 128 for a report of 64, and Analytics, which counts the newest report of a
+// station, 64 (fails against the unmodified tree).
+for (const order of ['in order', 'out of order', 'before their session']) {
+    test(`a station's report logged by two phones counts once, the newest (${order})`, () => {
+        const { D, send, student } = liveCards();
+        const report = (id, second, locationIndex, wordCount, over) => send('events', id, { eventId: id, sessionId: 'here', teamId: 'T001', classSessionId: 'live',
+            timestamp: new Date(Date.now() - 60000 + second * 1000).toISOString(), eventType: 'writing_submission',
+            data: { wordCount, role: 'recorder', locationIndex }, ...over });
+        const calls = [() => report('e1', 1, 0, 60), () => report('e2', 9, 0, 64), () => report('e3', 20, 1, 30)];
+        if (order === 'out of order') calls.reverse();
+        if (order !== 'before their session') send('sessions', 'here', student);
+        calls.forEach((call) => call());
+        send('sessions', 'here', student);
+        assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 94);
+    });
+}
+
 test('a team silent for half an hour stays idle, whichever listener answers first', () => {
     const { D, field, send, student } = liveCards();
     D.classSession.startTime = new Date(Date.now() - 40 * MIN).toISOString();

@@ -5536,6 +5536,8 @@ const Dashboard = {
             role: (typeof data.role === 'string' && data.role) ? data.role : null,
             wordCount: (data.wordCount != null && Number.isFinite(Number(data.wordCount)))
                 ? Number(data.wordCount) : 0,
+            station: Number.isInteger(data.locationIndex)
+                ? `${(event && event.classSessionId) || ''}:${data.locationIndex}` : null,
             tsMs: this._eventTimestampMs(event)
         };
         // Accumulate the tiles before the buffer can evict.
@@ -5562,11 +5564,7 @@ const Dashboard = {
         }
         const gidForTotals = this._eventGroupId(record);
         if (gidForTotals) {
-            if (!this._teamTotals) this._teamTotals = {};
-            const t = this._teamTotals[gidForTotals]
-                || (this._teamTotals[gidForTotals] = { wordsSubmitted: 0, hintsUsed: 0 });
-            if (record.eventType === 'writing_submission') t.wordsSubmitted += record.wordCount || 0;
-            else if (record.eventType === 'hint_usage') t.hintsUsed += 1;
+            this._countForTeam(gidForTotals, record);
         } else if (record.eventType === 'writing_submission' || record.eventType === 'hint_usage') {
             record.uncounted = true;   // its session is not here yet: _claimTeamEvents
         }
@@ -5607,12 +5605,26 @@ const Dashboard = {
             }
             if (!record.uncounted) continue;
             delete record.uncounted;
-            if (!this._teamTotals) this._teamTotals = {};
-            const t = this._teamTotals[groupId]
-                || (this._teamTotals[groupId] = { wordsSubmitted: 0, hintsUsed: 0 });
-            if (record.eventType === 'writing_submission') t.wordsSubmitted += record.wordCount || 0;
-            else if (record.eventType === 'hint_usage') t.hintsUsed += 1;
+            this._countForTeam(groupId, record);
         }
+    },
+
+    /**
+     * Add a report or a hint to its team's totals. Of a station's reports the
+     * newest counts, as on the Analytics page (newestReports): after a send
+     * that got no answer in time, the writer's phone and the teammate's that
+     * made the report final each log it, and its words counted twice.
+     */
+    _countForTeam(groupId, record) {
+        if (!this._teamTotals) this._teamTotals = {};
+        const t = this._teamTotals[groupId]
+            || (this._teamTotals[groupId] = { wordsSubmitted: 0, hintsUsed: 0, reports: {} });
+        if (record.eventType === 'hint_usage') t.hintsUsed += 1;
+        if (record.eventType !== 'writing_submission') return;
+        const was = record.station === null ? null : t.reports[record.station];
+        if (was && was.tsMs > record.tsMs) return;
+        t.wordsSubmitted += (record.wordCount || 0) - (was ? was.wordCount : 0);
+        if (record.station !== null) t.reports[record.station] = record;
     },
 
     /**
