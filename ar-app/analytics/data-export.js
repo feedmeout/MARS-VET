@@ -2398,7 +2398,9 @@ class DataExportManager {
             records.push({
                 team_id: team,
                 // != null, not ||: week 0 (the training scenario) is a real week.
-                session_number: entry.session_number != null ? entry.session_number : (sessionData.sessionNumber != null ? sessionData.sessionNumber : null),
+                // A share logged without its week (every early one, and one in
+                // week 0) takes the session's, as the two other tables do.
+                session_number: entry.session_number != null ? entry.session_number : this._weekFromSession(sessionData),
                 location_index: entry.location_index != null ? entry.location_index : null,
                 role_shared: entry.role_shared || entry.role || null,
                 sharing_timestamp: entry.sharing_timestamp || null,

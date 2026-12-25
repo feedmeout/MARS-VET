@@ -139,3 +139,15 @@ test('case 9: the docblock tells the truth about who writes the week', () => {
     assert.ok(!/have no writer anywhere in the app/.test(DE), 'stale claim');
     assert.match(DE, /la-module startSession stamps/);
 });
+
+test('a share logged without its week takes the week of its session', () => {
+    const de = realm();
+    const share = { eventId: 'e2', eventType: 'rashomon_sharing', sessionId: 's1', timestamp: T, data: {
+        team_id: null, session_number: null, location_index: 0, role_shared: 'navigator', sharing_timestamp: T,
+    } };
+    for (const [over, week] of [[{ weekNumber: 3 }, 3], [{ weekNumber: 0, scenarioId: 'tourism-x1' }, 0], [{}, null]]) {
+        const b = JSON.parse(de.exportAllTables('json', [{ session: session(over), events: [...EVENTS, share] }]));
+        assert.equal(b.rashomon_sharing[0].session_number, week);
+        assert.equal(b.learning_analytics[0].session_number, week);
+    }
+});

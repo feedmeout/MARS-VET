@@ -821,6 +821,8 @@ sharing_order, sharing_method, story_completeness, scenario_kind
 
 Stored sessions whose `condition` is anything other than `AR_ASYMMETRIC` are
 skipped; live records are dropped when the current condition is not asymmetric.
+A share logged without its week (every early one, and one in week 0) takes its
+session's, by `_weekFromSession()`.
 
 `session_log` — one row per student × session:
 
