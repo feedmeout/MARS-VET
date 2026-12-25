@@ -93,12 +93,14 @@ for (const [lang, title, body, lead] of [
         await fields(page).nth(3).fill('covered with thick frost');
         await fields(page).nth(5).fill('worn and torn');
         await page.waitForTimeout(1300);               // the autosave
+        await page.locator('#submit-btn').scrollIntoViewIfNeeded();   // where they pressed Submit
         await seatPasses(page);
         await teammateHas(page, {});                   // the Critic's blank form
         await expect(page.locator('.mv-dialog-title')).toHaveText(title);
         await expect(page.locator('.mv-dialog-body')).toHaveText(body);
         await page.locator('.mv-dialog [data-act="ok"]').click();
         await expect(page.locator('#writing-own-answers h4')).toHaveText(lead);
+        await expect(page.locator('#writing-own-answers h4')).toBeInViewport();
         await expect(list(page)).toHaveCount(3);
         await expect(list(page).nth(1)).toHaveText(/^Coil condition covered with thick frost$/);
         await expect(fields(page).nth(3)).toHaveValue('');
