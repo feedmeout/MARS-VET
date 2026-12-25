@@ -1245,6 +1245,44 @@ test('a web font that arrives late lays the labels out again', async ({ page }) 
     await expect.poll(async () => (await label()).inside).toBe(true);
 });
 
+// The same for the panel under the picture, in a browser that sends no event
+// for a late font, as Safari: the wider question pushed the two calls below
+// the panel's edge, and they stayed there until the next tap. Fails without
+// the ResizeObserver in Findings.boot(), passes with it.
+test('a web font that arrives late leaves the two calls in sight', async ({ page }) => {
+    let send;
+    const late = new Promise((ok) => { send = ok; });
+    await page.route(/fonts\.googleapis\.com/, async (route) => {
+        await late;
+        await route.fulfill({ contentType: 'text/css', body: ['Newsreader', 'Commissioner', 'JetBrains Mono'].map((name) =>
+            `@font-face{font-family:"${name}";font-weight:100 900;size-adjust:125%;` +
+            'src:local("Liberation Sans"),local("DejaVu Sans"),local("Arial"),local("Helvetica")}').join('') });
+    });
+    await page.addInitScript(() => {
+        const add = document.fonts.addEventListener;
+        document.fonts.addEventListener = function (type, ...rest) { if (type !== 'loadingdone') add.call(this, type, ...rest); };
+    });
+    await page.setViewportSize({ width: 390, height: 640 });
+    await page.goto('/scene-viewer.html?scenario=tourism-x1&location=0&role=navigator&condition=AR_SYMMETRIC&lang=el', { waitUntil: 'domcontentloaded' });
+    await waitActive(page);
+    await page.evaluate(() => {
+        // The guide's next line would fit the panel again: its slot goes unwatched.
+        const dock = document.getElementById('cam-guide-dock');
+        dock.replaceWith(dock.cloneNode(true));
+        window.AROverlay._state.faults[0].dom.hotspot.click();
+    });
+    const calls = () => page.evaluate(() => {
+        const panel = document.getElementById('inspection-findings').getBoundingClientRect();
+        const opts = document.getElementById('fd-opts').getBoundingClientRect();
+        return { inside: opts.height > 0 && opts.bottom <= panel.bottom, badge: document.getElementById('location-badge').getBoundingClientRect().width };
+    });
+    await expect.poll(async () => (await calls()).inside).toBe(true);
+    const before = await calls();
+    send();
+    await expect.poll(async () => (await calls()).badge).toBeGreaterThan(before.badge + 5);
+    await expect.poll(async () => (await calls()).inside).toBe(true);
+});
+
 test('the header keeps its height when the last finding is logged, at every phone width', async ({ page }) => {
     // The tick and the bold face of the last finding made the station's line
     // about 20 px longer, so on phones of 366 to 384 px in Greek and of 344 to

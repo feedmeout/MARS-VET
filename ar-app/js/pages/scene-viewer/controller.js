@@ -1259,6 +1259,13 @@
                     // Not document.fonts.ready: the font stylesheet arrives after
                     // this, so that promise is settled before any font is asked for.
                     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
+                    // Safari never sends that event. The station's line and the
+                    // question change size with their fonts, and not with refit(),
+                    // so watching the two cannot go round.
+                    if (typeof ResizeObserver === 'function') {
+                        var late = new ResizeObserver(refit);
+                        [badgeEl, els.q].forEach(function (el) { if (el) late.observe(el); });
+                    }
                 } catch (e) { /* the panel scrolls as before */ }
                 // Re-render the report gate (and a focused card) on every
                 // ARHotspots change — a logged verdict marks the clue, which
