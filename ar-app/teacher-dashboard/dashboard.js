@@ -4960,6 +4960,9 @@ const Dashboard = {
             // neither says that anybody finished or came back. Finishing has
             // its own row (scenario_completion).
             if (e && (e.eventType === 'session_end' || e.eventType === 'session_resume')) return;
+            // Logged with every report sent, a hand-in at the lesson's end
+            // too: it does not say that the team agreed.
+            if (e && e.eventType === 'location_consensus') return;
             // Two events in three are the research log's own (a timer's
             // warning, a guide's line). They have no words for a teacher.
             if (n.unnamed) return;

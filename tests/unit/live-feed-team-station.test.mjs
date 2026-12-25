@@ -195,3 +195,25 @@ test('a team\'s "joined the session" row carries its session start time', () => 
     assert.match(body, /message: (?:T\('dash\.feed\.joined', )?`\$\{groupId\} joined the session`(?:, \{ team: groupId \}\))?,\s*timestamp: startedMs \|\| Date\.now\(\)/);
     assert.match(lift('    addActivityItem(event) {'), /this\._activityArrivals\.set\(event, Date\.now\(\)\);/, 'arrivals are recorded');
 });
+
+// Found 25 Dec 2026: "Team reached consensus" stood beside every report sent,
+// also for a team that had split on its decision and for a half-written report
+// the lesson's end handed in. The app logs location_consensus with each report,
+// whatever the team decided. Both checks fail without the change.
+test('no feed says that a team agreed because its report was sent', () => {
+    const { D, feed } = dashboard();
+    const t = Date.parse('2026-12-02T09:00:00Z');
+    D.activityLog = [
+        { eventType: 'writing_submission', sessionId: 'sess1', data: { locationIndex: 1, wordCount: 5 }, timestamp: t },
+        { eventType: 'location_consensus', sessionId: 'sess1', data: { locationIndex: 1, consensus_reached: true }, timestamp: t },
+    ];
+    D.renderActivityFeed();
+    assert.deepEqual(rowsOf(feed.innerHTML), [['Submitted report (5 words)', ['Team Phoenix', 'Housekeeping and Maintenance']]]);
+
+    const analytics = readFileSync(resolve(here, '..', '..', 'ar-app/js/pages/analytics-dashboard/controller.js'), 'utf8');
+    const allowed = analytics.match(/ACTIVITY_FEED_ALLOWED_EVENTS = (new Set\(\[[^\]]*\]\))/);
+    assert.ok(allowed, 'the Analytics feed has its list of events');
+    const events = new Function(`return ${allowed[1]};`)();
+    assert.equal(events.has('writing_submission'), true);
+    assert.equal(events.has('location_consensus'), false);
+});

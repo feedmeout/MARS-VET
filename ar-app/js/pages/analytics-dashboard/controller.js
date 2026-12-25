@@ -182,7 +182,6 @@
                 'td.activity.audioPlayed': 'Audio played',
                 'td.activity.scenarioCompleted': 'Scenario completed',
                 'td.activity.visitedLocation': 'Visited Station',
-                'td.activity.consensus': 'Team reached consensus',
                 'td.activity.submissionBlocked': 'Submission blocked — observations incomplete',
                 'td.activity.decisionMade': 'Decision made',
                 'td.activity.sessionEnded': 'Session ended',
@@ -415,7 +414,6 @@
                 'td.activity.audioPlayed': 'Άκουσαν ήχο',
                 'td.activity.scenarioCompleted': 'Ολοκληρώθηκε το σενάριο',
                 'td.activity.visitedLocation': 'Πήγαν στον σταθμό',
-                'td.activity.consensus': 'Η ομάδα συμφώνησε',
                 'td.activity.submissionBlocked': 'Η αναφορά δεν στάλθηκε: λείπουν παρατηρήσεις',
                 'td.activity.decisionMade': 'Η ομάδα πήρε απόφαση',
                 'td.activity.sessionEnded': 'Η συνεδρία τελείωσε',
@@ -1802,11 +1800,12 @@
         // drown real moments in session_start / research_condition /
         // phase_enter / station_content_delivered noise, and teachers could not
         // see at a glance that a team had just submitted or gotten stuck.
+        // location_consensus is not one: it is logged with every report sent, a
+        // hand-in at the lesson's end too, and does not say that a team agreed.
         const ACTIVITY_FEED_ALLOWED_EVENTS = new Set([
             'writing_submission',
             'scenario_completion',
             'location_visit',
-            'location_consensus',
             'hotspot_submission_blocked',
             'decision_made',
             'session_end'
@@ -1873,7 +1872,6 @@
                 if (e.eventType === 'audio_event') { icon = 'audio'; emoji = '<span class="micon micon-volume-2" aria-hidden="true"></span>'; title = tdT('td.activity.audioPlayed'); }
                 if (e.eventType === 'scenario_completion') { icon = 'complete'; emoji = '<span class="micon micon-circle-check" aria-hidden="true"></span>'; title = tdT('td.activity.scenarioCompleted'); }
                 if (e.eventType === 'location_visit') { emoji = '<span class="micon micon-map-pin" aria-hidden="true"></span>'; title = `${tdT('td.activity.visitedLocation')} ${(Number.isInteger(locNum) && locNum >= 0 ? locNum : 0) + 1}`; }
-                if (e.eventType === 'location_consensus') { emoji = '<span class="micon micon-handshake" aria-hidden="true"></span>'; title = tdT('td.activity.consensus'); }
                 if (e.eventType === 'hotspot_submission_blocked') { emoji = '<span class="micon micon-ban" aria-hidden="true"></span>'; title = tdT('td.activity.submissionBlocked'); }
                 if (e.eventType === 'decision_made') { emoji = '<span class="micon micon-compass" aria-hidden="true"></span>'; title = tdT('td.activity.decisionMade'); }
                 if (e.eventType === 'session_end') { emoji = '<span class="micon micon-flag" aria-hidden="true"></span>'; title = tdT('td.activity.sessionEnded'); }
