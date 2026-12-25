@@ -2592,8 +2592,8 @@ window.SCENARIOS_DATA["tourism"] = {
             },
             "feedbackByOptionId": {
               "opt1_room401": {
-                "en": "The front desk supervisor leans in and lowers his voice. 'A partial sea view for a VIP who specifically booked for the view — he will stand at that window tonight and know we cut a corner. A renovated room cannot undo a broken promise. Try again.'",
-                "el": "Ο προϊστάμενος υποδοχής γέρνει κοντά και χαμηλώνει τη φωνή του. «Μερική θέα στη θάλασσα σε VIP που έκλεισε ειδικά για τη θέα — θα σταθεί στο παράθυρο απόψε και θα καταλάβει ότι πήραμε τον εύκολο δρόμο. Ανακαινισμένο δωμάτιο δεν ακυρώνει αθετημένη υπόσχεση. Δοκίμασε ξανά.»"
+                "en": "The front desk supervisor leans in and lowers his voice. 'A partial sea view for a VIP who specifically booked for the view — he will stand at that window tonight and know we cut a corner. A renovated room cannot undo a broken promise.'",
+                "el": "Ο προϊστάμενος υποδοχής γέρνει κοντά και χαμηλώνει τη φωνή του. «Μερική θέα στη θάλασσα σε VIP που έκλεισε ειδικά για τη θέα — θα σταθεί στο παράθυρο απόψε και θα καταλάβει ότι πήραμε τον εύκολο δρόμο. Ανακαινισμένο δωμάτιο δεν ακυρώνει αθετημένη υπόσχεση.»"
               },
               "opt2_room507": {
                 "en": "The front desk supervisor nods firmly. 'Good call — 507 ticks every box on his booking form. Page the duty manager now so the tour operator block gets released through the proper channel, and flag it in the log. VIP priority is exactly what the override is for.'",

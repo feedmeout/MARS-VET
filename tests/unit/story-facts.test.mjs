@@ -518,3 +518,14 @@ test('the hotel handover does not call the €4,700 invoice the largest amount',
     assert.ok(texts.some((t) => t.includes('€6,000 insurance claim')));
     assert.deepEqual(texts.filter((t) => /largest amount|biggest number|μεγαλύτερο ποσό|μεγαλύτερο αριθμό/i.test(t)), []);
 });
+
+// A team decides once; under the answer there is only "Continue". Two answers
+// ended with "Pick again" and "Try again", in both languages.
+// Fails against the unmodified tree: 1 of 1.
+test('no answer to a decision tells the team to choose again', () => {
+    const answers = Object.values(DATA).flatMap((subject) => subject.scenarios)
+        .flatMap((s) => (s.decisionPoints || []).flatMap((d) => words(d.feedbackByOptionId || {})));
+    assert.ok(answers.length > 150);
+    assert.deepEqual(answers.filter((t) => /(pick|try|choose|vote) again\b|(διάλεξε|διαλέξτε|ψηφίστε|δοκίμασε) ξανά\.»?$/i.test(t)
+        && !/φτιάξ' τη, δοκίμασε/.test(t)), []);
+});

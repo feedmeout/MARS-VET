@@ -8545,8 +8545,8 @@ const SCENARIOS_DATA = {
                 "el": "Ο συντονιστής Θανάσης αναστενάζει. «Τρία χιλιάρικα σε προϊόντα και κλειστό Σαββατοκύριακο είναι σκληρό, αλλά είναι επισκευή που θα αντέξει πραγματικά και μια συζήτηση με τη Χρύσα που μπορούμε να υπερασπιστούμε μπροστά στην επιθεωρήτρια. Πάρ' την τώρα — πρέπει να ακούσει τη λογική από εμάς πριν τηλεφωνήσει η ασφαλιστική.»"
               },
               "option-c": {
-                "en": "Dispatcher Thanasis goes quiet. 'Michalis — a capillary bypass on a TEV system is how compressors die. One liquid slug and we are buying Chrysa a new unit on top of the spoilage. I will not sign off on that call. Pick again.'",
-                "el": "Ο συντονιστής Θανάσης σωπαίνει. «Μιχάλη — με παράκαμψη μέσω τριχοειδούς σωλήνα σε σύστημα με TEV πεθαίνουν οι συμπιεστές. Ένα υγρό πλήγμα και αγοράζουμε στη Χρύσα καινούργια μονάδα πάνω από την αλλοίωση. Δεν το υπογράφω. Διάλεξε ξανά.»"
+                "en": "Dispatcher Thanasis goes quiet. 'Michalis — a capillary bypass on a TEV system is how compressors die. One liquid slug and we are buying Chrysa a new unit on top of the spoilage. I will not sign off on that call.'",
+                "el": "Ο συντονιστής Θανάσης σωπαίνει. «Μιχάλη — με παράκαμψη μέσω τριχοειδούς σωλήνα σε σύστημα με TEV πεθαίνουν οι συμπιεστές. Ένα υγρό πλήγμα και αγοράζουμε στη Χρύσα καινούργια μονάδα πάνω από την αλλοίωση. Δεν το υπογράφω.»"
               }
             }
           },
@@ -14537,8 +14537,8 @@ const SCENARIOS_DATA = {
             },
             "feedbackByOptionId": {
               "opt1_room401": {
-                "en": "The front desk supervisor leans in and lowers his voice. 'A partial sea view for a VIP who specifically booked for the view — he will stand at that window tonight and know we cut a corner. A renovated room cannot undo a broken promise. Try again.'",
-                "el": "Ο προϊστάμενος υποδοχής γέρνει κοντά και χαμηλώνει τη φωνή του. «Μερική θέα στη θάλασσα σε VIP που έκλεισε ειδικά για τη θέα — θα σταθεί στο παράθυρο απόψε και θα καταλάβει ότι πήραμε τον εύκολο δρόμο. Ανακαινισμένο δωμάτιο δεν ακυρώνει αθετημένη υπόσχεση. Δοκίμασε ξανά.»"
+                "en": "The front desk supervisor leans in and lowers his voice. 'A partial sea view for a VIP who specifically booked for the view — he will stand at that window tonight and know we cut a corner. A renovated room cannot undo a broken promise.'",
+                "el": "Ο προϊστάμενος υποδοχής γέρνει κοντά και χαμηλώνει τη φωνή του. «Μερική θέα στη θάλασσα σε VIP που έκλεισε ειδικά για τη θέα — θα σταθεί στο παράθυρο απόψε και θα καταλάβει ότι πήραμε τον εύκολο δρόμο. Ανακαινισμένο δωμάτιο δεν ακυρώνει αθετημένη υπόσχεση.»"
               },
               "opt2_room507": {
                 "en": "The front desk supervisor nods firmly. 'Good call — 507 ticks every box on his booking form. Page the duty manager now so the tour operator block gets released through the proper channel, and flag it in the log. VIP priority is exactly what the override is for.'",
