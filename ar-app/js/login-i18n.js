@@ -164,8 +164,8 @@
 
         // §1  .ms-state-offline
         'state-offline.eyebrow':      { en: 'Offline · saved locally',                                 el: 'Εκτός σύνδεσης · αποθηκευμένο τοπικά' },
-        'state-offline.title':        { en: "Your work is safe — it will sync when you are back online", el: 'Η εργασία σου είναι ασφαλής — θα συγχρονιστεί μόλις συνδεθείς ξανά' },
-        'state-offline.body':         { en: "You can keep writing. Your team's response is held on the device, and it will upload automatically the moment the connection returns.", el: 'Μπορείς να συνεχίσεις να γράφεις. Η απάντηση της ομάδας μένει στη συσκευή και θα σταλεί αυτόματα μόλις συνδεθείς ξανά.' },
+        'state-offline.title':        { en: "Your work is safe — it will sync when you are back online", el: 'Η εργασία σου είναι ασφαλής — θα συγχρονιστεί μόλις επανέλθει η σύνδεση' },
+        'state-offline.body':         { en: "You can keep writing. Your team's response is held on the device, and it will upload automatically the moment the connection returns.", el: 'Μπορείς να συνεχίσεις να γράφεις. Η απάντηση της ομάδας μένει στη συσκευή και θα σταλεί αυτόματα μόλις επανέλθει η σύνδεση.' },
 
         // §1  .ms-state-completed  (scenario already complete)
         'state-completed.eyebrow':    { en: 'Already complete',                                        el: 'Έχει ήδη ολοκληρωθεί' },
