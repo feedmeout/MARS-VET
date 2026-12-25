@@ -102,6 +102,46 @@ test('station cards: one A4 sheet per station, art ≥ 18 cm, labels beside the 
     } finally { await browser.close(); }
 });
 
+// Printed from the browser's own menu (Ctrl+P), the pane gave five sides for the
+// QR card and two stations: the hub's tabs over the QR card, a station card that
+// broke over two pages with its scenario's name cut off, and a last page with an
+// empty frame; the QR card alone had a second page with a drop-down list on it.
+// Fails against the unmodified tree: 2 sides for the QR card alone.
+test('the browser\'s own print command: the QR card on one page, each station card whole on a page of its own', async ({ baseURL }) => {
+    const { browser, context, page } = await hub(baseURL, { switchOn: true });
+    const pages = async () => ((await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    try {
+        await page.click('#qr-section button[data-on-click="generateQRs()"]');
+        await expect(page.locator('#qr-output .qr-card canvas')).toBeVisible();
+        expect(await pages(), 'the QR card alone').toBe(1);
+
+        await page.selectOption('#station-cards-scenario', 'hvac-refrigeration-01');
+        const [popup] = await Promise.all([context.waitForEvent('page'), page.click('#station-cards-btn')]);
+        await popup.waitForFunction(() => window.__printed === 1, null, { timeout: 15000 });
+        await popup.close();
+        await expect(page.locator('#station-cards-output .sc-sheet')).toHaveCount(2);
+        expect(await pages(), 'the QR card and two station cards').toBe(3);
+
+        // On the paper: 277 mm by 190 mm inside the margins, nothing wider, and only the cards.
+        await page.emulateMedia({ media: 'print' });
+        await page.setViewportSize({ width: Math.floor(277 * MM), height: Math.floor(190 * MM) });
+        const seen = await page.evaluate(() => ({
+            sheets: [...document.querySelectorAll('#station-cards-output .sc-sheet')].map((s) => {
+                const r = s.getBoundingClientRect();
+                return [r.left, r.width, ...[...s.children].map((c) => c.getBoundingClientRect().right)].map(Math.round);
+            }),
+            others: ['.cl-subtabs', '#station-cards-scenario', '#station-cards-btn', '#print-lang-select']
+                .filter((q) => document.querySelector(q).getClientRects().length),
+        }));
+        for (const [left, width, ...rights] of seen.sheets) {
+            expect(left).toBe(0);
+            expect(width).toBe(Math.round(277 * MM));
+            expect(Math.max(...rights), 'no part of a card leaves the paper').toBeLessThanOrEqual(width);
+        }
+        expect(seen.others, 'no tab, list or button on the paper').toEqual([]);
+    } finally { await browser.close(); }
+});
+
 test('station cards: switched off, the QR section is as it was', async ({ baseURL }) => {
     const { browser, page } = await hub(baseURL, { switchOn: false });
     try {

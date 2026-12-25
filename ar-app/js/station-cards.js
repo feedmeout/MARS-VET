@@ -188,7 +188,10 @@
         style.textContent = CSS + '\n#station-cards{margin-top:18px;padding-top:14px;border-top:1px solid var(--border,#d6dbe2)}' +
             '\n#station-cards .sc-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}' +
             '\n#station-cards select{padding:10px 15px;border:2px solid var(--border,#d6dbe2);border-radius:6px;font:inherit;max-width:100%}' +
-            '\n#station-cards-output{margin-top:14px;overflow:auto}';
+            '\n#station-cards-output{margin-top:14px;overflow:auto}' +
+            // The browser's own print command: the sheets as the print window has them, after the QR card if there is one.
+            '\n@media print{#station-cards{margin:0;padding:0;border:0}#station-cards>:not(#station-cards-output){display:none}' +
+            '#station-cards-output{margin:0;overflow:visible}#qr-output:not(:empty)+#station-cards .sc-sheet:first-child{break-before:page}}';
         doc.head.appendChild(style);
 
         var box = el(doc, 'div', null);
