@@ -5204,6 +5204,13 @@ class MARSVETApp {
                     { title: window.i18nT('team.membershipLostTitle', 'Team changed') });
             }
         } catch (e) { /* the screen change below still says the state */ }
+        // Team Setup waits for the teacher again: the card of the team just
+        // left ("Verified") and its teammates' roles went on standing there.
+        try {
+            document.getElementById('team-info-panel').style.display = 'none';
+            document.getElementById('team-entry-block').style.display = '';
+            this._applyRoleAvailability();
+        } catch (e) { /* the message above says it */ }
         try { this.showScreen('landing-screen'); } catch (e) {}
         try { this.updateStartButton(); } catch (e) {}
         // Back onto the roster stream: a reassignment auto-places, a plain
