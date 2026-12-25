@@ -37,10 +37,10 @@ const LB = readFileSync(resolve(repo, 'ar-app', 'js', 'leaderboard-system.js'), 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /** A device with the real retraction wired to a recording Firestore stub. */
-function device({ submitted = [], noFirebase = false, failWrite = false } = {}) {
+function device({ submitted = [], noFirebase = false, failWrite = false, db: given = null } = {}) {
     const writes = [];
     const logs = [];
-    const db = {
+    const db = given || {
         collection: () => ({
             doc: (id) => ({
                 set: (payload, opts) => {
@@ -238,4 +238,50 @@ test('the leaderboard really does count `submitted === true`', () => {
     // The consumer that made the stale truth a scoring bug rather than a cosmetic one.
     assert.match(code(LB), /if \(d\.submitted !== true \|\| !d\.scenarioId\) continue;/);
     assert.match(code(LB), /cur\.wordCount \+= Number\(d\.wordCount\) \|\| 0;/);
+});
+
+// ---------------------------------------------------------------------------
+// The report that was taken back, and no later one.
+// ---------------------------------------------------------------------------
+
+/** A teammate's phone that hears of the Undo while the team's record holds `held`. */
+async function heardLate(held, removed) {
+    const store = { ...held };
+    const ref = {
+        set: async (payload) => { Object.assign(store, payload); },
+        get: async () => ({ exists: true, data: () => ({ ...store }) }),
+    };
+    const db = {
+        collection: () => ({ doc: () => ref }),
+        runTransaction: async (fn) => fn({
+            get: (r) => r.get(),
+            set: (r, payload, opts) => { assert.deepEqual(opts, { merge: true }); r.set(payload); },
+        }),
+    };
+    const { d } = device({ db });
+    d._retractTeamSubmission({ scenarioId: 'hvac-1', locationIndex: 0, ...removed });
+    await new Promise((done) => setTimeout(done, 0));
+    return store;
+}
+
+test('a phone that wakes after the lesson leaves the report the end handed in', async () => {
+    // Sent at 1 000 000 and taken back; the team wrote on, and the lesson's end
+    // handed the report in from the writer's phone. The end leaves no pending
+    // record, so nothing on the server refuses the late phone.
+    const handedIn = { submitted: true, submittedAt: 1600000, wordCount: 42 };
+    const kept = await heardLate(handedIn, { version: 1000000 });
+    assert.deepEqual(kept, handedIn);
+    // From another tablet, whose clock runs behind the first writer's.
+    const behind = { submitted: true, submittedAt: 900000, wordCount: 42 };
+    assert.deepEqual(await heardLate(behind, { version: 1000000 }), behind);
+});
+
+test('and still takes back the report the team withdrew', async () => {
+    const back = await heardLate({ submitted: true, submittedAt: 1000040, wordCount: 42 }, { version: 1000000 });
+    assert.equal(back.submitted, false);
+    assert.equal(back.wordCount, 0);
+    // A record from before the time was kept with it.
+    assert.equal((await heardLate({ submitted: true, wordCount: 42 }, { version: 1000000 })).submitted, false);
+    // The open demo's simulated Recorder: its `version` is 1, not a time.
+    assert.equal((await heardLate({ submitted: true, submittedAt: 1600000, wordCount: 42 }, { version: 1 })).submitted, false);
 });

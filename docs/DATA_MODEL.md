@@ -561,7 +561,9 @@ The transactional 30 s team-undo window.
   submittedByRole, submittedAt, teamMetrics?` (`_syncTeamSubmission`) and keeping the
   template's `fields`/`checks`, so another device can go on with the report. An in-window Undo
   merges `{submitted:false, wordCount:0, retractedAt, updatedAt}`
-  (`_retractTeamSubmission`).
+  (`_retractTeamSubmission`), in a transaction and only while the doc still holds the
+  report that was taken back (its `submittedAt` within 10 s of the pending doc's
+  `version`): a phone that hears of the Undo late leaves a later hand-in as it stands.
 - **Readers**: teammates' read-only mirrored form via an `onSnapshot` on the same doc;
   completion truth (`_fetchTeamCompletionTruth` reads each location's doc);
   `ar-app/js/leaderboard-system.js` synthesises evidence from
