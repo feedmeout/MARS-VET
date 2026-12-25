@@ -12,7 +12,10 @@
  * student who came back from the AR view, or loaded the page again, in the
  * lesson that still ran.
  *
- * Fails against the unmodified tree: 3 of 4.
+ * Fails against the unmodified tree: 3 of 4. The fifth, the training lesson
+ * (week 0), fails without its own fix: 0 was read as "no week", so the class's
+ * move to Week 1 closed the running training lesson on every phone that came
+ * back from the AR view.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -113,4 +116,19 @@ test('the class moved on before the bell: a page opened again in the lesson keep
     await wait();
     assert.deepEqual(p.calls, ['asked']);
     assert.equal(p.app._roleCoordRef.id, 'T001_w2');
+});
+
+test('the training lesson keeps its roles too when the class moves to Week 1 before the bell', async () => {
+    const before = phone({ week: 0, claimed: 0 });
+    before.lesson('s0');
+    before.setWeek(1);
+    before.lesson('s0');                   // the lesson's record changes: a pause, say
+    const p = phone({ week: 1, claimed: 0, store: before.store });
+    p.lesson('s0');                        // back from the AR view
+    await p.app._initRoleCoordination();
+    await wait();
+    assert.equal(p.app.currentRole, 'recorder');
+    assert.equal(p.screen(), 'ar-screen');
+    assert.equal(p.app._roleCoordRef.id, 'T001_w0');
+    assert.deepEqual(p.calls, []);
 });

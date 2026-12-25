@@ -1635,7 +1635,7 @@ class MARSVETApp {
                 // not sent (decision-system.js).
                 pausedCount: Number(live.pausedCount) || 0,
                 // The class week the device entered the lesson in (_roleWeek).
-                week: enteredIn || (this._classWeekConfirmed === true ? this.getCurrentWeek() : null)
+                week: enteredIn ?? (this._classWeekConfirmed === true ? this.getCurrentWeek() : null)
             }));
             // A lesson is running on the device again — a Start, or an Unlock
             // of the very one that ended. Whatever the marker still said about
@@ -4033,7 +4033,7 @@ class MARSVETApp {
      * @private
      */
     _roleWeek() {
-        return this._lessonWeek() || this.getCurrentWeek();
+        return this._lessonWeek() ?? this.getCurrentWeek();   // Training is week 0
     }
 
     /** The class week the device entered its running lesson in (or the lesson `sessionId`), or null. @private */
