@@ -358,6 +358,30 @@ test('without a connection no team is judged, and a card can still be put away',
     assert.equal(api._state.signals.length, 0);
 });
 
+// Found 25 Dec 2026: beside "Start unconfirmed", and after a reload with the Wi-Fi
+// out, the rail said "No active session … alerts paused". Fails without the change.
+test('a lesson started or a page opened without a connection is not called idle', () => {
+    const now = Date.now();
+    const { win, api } = loadQueue({});
+    win.MARSVET_Connection = { offlineSince: now - MIN, backAt: 0 };
+    const text = draw(api);
+    assert.match(text(), /No active session/, 'no lesson yet');
+    win.currentSession = sessionFixture(now);
+    api.refresh();
+    assert.match(text(), /No news from the teams/);
+    assert.match(text(), /No connection since/);
+    assert.doesNotMatch(text(), /No active session|idle/);
+    win.MARSVET_Connection = { offlineSince: null, backAt: now - 5000 };
+    api.refresh();
+    assert.match(text(), /No current alerts.*Live/);
+    // Yesterday's lesson, never ended, is still nobody's.
+    win.MARSVET_Connection = { offlineSince: now - MIN, backAt: 0 };
+    api._state.sessionCurrent = false;
+    win.currentSession = sessionFixture(now, { startTime: new Date(now - 24 * 60 * MIN).toISOString() });
+    api.refresh();
+    assert.match(text(), /No active session/);
+});
+
 test('team-stuck still fires for a team that has actually gone quiet', () => {
     const now = Date.now();
     const { api } = loadQueue({});

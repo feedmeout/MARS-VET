@@ -956,12 +956,15 @@
 
     function computeSignals() {
         ensureDismissedLoaded();
-        if (cannotHear()) {
-            state.signals = state.signals.filter(function (s) { return !state.dismissed[dismissKey(s.id)]; });
-            return;
-        }
         var session = getCurrentSession();
         var now = Date.now();
+        if (cannotHear()) {
+            state.signals = state.signals.filter(function (s) { return !state.dismissed[dismissKey(s.id)]; });
+            // A lesson started, or a page opened, without a connection: the
+            // rail has not judged it yet, and said that no lesson was running.
+            if (!state.sessionCurrent) state.sessionCurrent = isSessionCurrent(session, 0, now);
+            return;
+        }
 
         var teams = getTeams(session);
 
