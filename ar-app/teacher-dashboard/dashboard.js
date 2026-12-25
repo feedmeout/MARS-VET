@@ -5558,13 +5558,16 @@ const Dashboard = {
                 || (this._teamTotals[gidForTotals] = { wordsSubmitted: 0, hintsUsed: 0 });
             if (record.eventType === 'writing_submission') t.wordsSubmitted += record.wordCount || 0;
             else if (record.eventType === 'hint_usage') t.hintsUsed += 1;
-        } else {
+        } else if (record.eventType === 'writing_submission' || record.eventType === 'hint_usage') {
             record.uncounted = true;   // its session is not here yet: _claimTeamEvents
         }
 
         this._teamEvents.push(record);
         if (this._teamEvents.length > 500) {
-            this._teamEvents.splice(0, this._teamEvents.length - 500);
+            // A report or a hint whose team is not known yet stays until it is:
+            // a page opened late in a lesson reads thousands of events at once.
+            const from = this._teamEvents.length - 500;
+            this._teamEvents = this._teamEvents.filter((r, i) => i >= from || r.uncounted);
         }
 
         // A logged student event is an "active" signal for its group.
@@ -5582,7 +5585,7 @@ const Dashboard = {
      *
      * An event carries its session's id, and only the session document says
      * which team that is. The two listeners answer in either order, so on a
-     * page opened in the middle of a lesson the last 100 events were often
+     * page opened in the middle of a lesson its events so far were often
      * recorded for no team: the card read "idle", Active Teams read 0 and the
      * team's submitted words and hints were never counted.
      */

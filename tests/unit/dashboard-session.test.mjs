@@ -629,6 +629,28 @@ for (const order of ['events first', 'sessions first']) {
     });
 }
 
+// Late in a lesson the first answer holds thousands of events, and this page
+// keeps the class's last 500: with the events first, the reports and hints
+// before those were dropped uncounted, and every team that had written read 0
+// words (fails against the unmodified tree, with the events first).
+for (const order of ['events first', 'sessions first']) {
+    test(`a report from early in the lesson is counted on a page opened late in it (${order})`, () => {
+        const { D, seen, send, student } = liveCards();
+        D.classSession.startTime = new Date(Date.now() - 40 * MIN).toISOString();
+        const event = (n, eventType, data) => ({ type: 'added', doc: { id: 'd' + n, data: () => ({ eventId: 'e' + n, sessionId: 'here',
+            teamId: 'T001', classSessionId: 'live', timestamp: new Date(Date.now() - 30 * MIN + n * 1000).toISOString(), eventType, data }) } });
+        const docs = [event(0, 'writing_submission', { wordCount: 34, role: 'recorder' }), event(1, 'hint_usage', { hintType: 'scaffold' })];
+        for (let n = 2; n < 1200; n++) docs.push(event(n, 'hotspot_tap', { role: 'critic' }));
+        const events = () => seen.events.emit({ docChanges: () => docs });
+        const sessions = () => send('sessions', 'here', { ...student, startTime: D.classSession.startTime });
+        if (order === 'events first') { events(); sessions(); } else { sessions(); events(); }
+        assert.deepEqual({ ...D._teamEventStats(student.teamName) }, { wordsSubmitted: 34, hintsUsed: 1 });
+        send('events', 'last', { eventId: 'last', sessionId: 'here', teamId: 'T001', classSessionId: 'live',
+            timestamp: new Date().toISOString(), eventType: 'hotspot_tap', data: {} });
+        assert.equal(D._teamEvents.length, 500, 'nothing waits once the team is known');
+    });
+}
+
 test('a team silent for half an hour stays idle, whichever listener answers first', () => {
     const { D, field, send, student } = liveCards();
     D.classSession.startTime = new Date(Date.now() - 40 * MIN).toISOString();
