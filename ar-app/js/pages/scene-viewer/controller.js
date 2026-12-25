@@ -43,9 +43,19 @@
                 };
                 var check = function (user) {
                     var ref = firebase.firestore().collection('teams').doc(teamId);
+                    var armSeen;
                     var inspect = function (doc) {
                         var cond = doc && doc.exists && (doc.data() || {}).condition;
-                        if (cond === 'PAPER_ASYMMETRIC' || cond === 'PAPER_SYMMETRIC') eject(cond);
+                        if (cond === 'PAPER_ASYMMETRIC' || cond === 'PAPER_SYMMETRIC') { eject(cond); return; }
+                        // Another AR arm from the teacher: back to the station page, which
+                        // takes the arm. Only a change seen on this page counts, so an arm
+                        // that differs from the stored one can never keep the scene shut.
+                        if (armSeen && cond && cond !== armSeen) {
+                            leaveViewer('index.html?' + new URLSearchParams({
+                                resume: 'ar', scenario: scenarioId, location: currentLocation, lang: currentLang, role: currentRole
+                            }));
+                        }
+                        armSeen = cond;
                     };
                     // A change to the roster can revoke access while Confirm is open.
                     var live = MV.json.parseStored('marsvet-live-cache', null);

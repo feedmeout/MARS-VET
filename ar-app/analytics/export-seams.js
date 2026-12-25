@@ -3541,7 +3541,8 @@
             'station_content_delivered. The same when the Information setting of a class with no arm changes. ' +
             'Before, it stayed as it was until the next station: after a change to AR_SYMMETRIC the ' +
             'student went on with the role-divided page while the records carried AR_SYMMETRIC. The same held for a phone that came ' +
-            'back from the AR view after the change.',
+            'back from the AR view after the change. A phone in the AR view now goes back to the station; before, it kept the ' +
+            'clues of the old arm there, and its events carried that arm.',
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',

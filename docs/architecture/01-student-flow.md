@@ -678,7 +678,9 @@ when `ConditionSystem.getCondition()` returns one).
 - **Paper gate** (defence in depth, from scene-viewer.html): a
   synchronous read of `localStorage marsvet-condition` and an authoritative
   async re-read of the team doc both eject PAPER_* students to
-  `student-progress.html?tab=research&paper=1`.
+  `student-progress.html?tab=research&paper=1`. In a live lesson the page also
+  watches the team doc: a change to the other AR arm takes the student back to
+  the station, which is drawn in the new arm.
 - **URL params are reconciled against stored state**
   (scene-viewer.html): a stored AR condition and the stored team role
   override `?condition=` and `?role=`, so a student cannot flip arm or role by
