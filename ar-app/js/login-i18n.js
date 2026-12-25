@@ -1346,10 +1346,10 @@
         // script, and a scripted value change fires nothing a screen reader
         // reports. Debounced by ~1.5s so a typing Recorder does not produce a
         // running commentary.
-        'watch.live.form':            { en: 'Your Recorder updated the form.',
-                                          el: 'Ο Καταγραφέας ενημέρωσε τη φόρμα.' },
-        'watch.live.text':            { en: 'Your Recorder updated the response.',
-                                          el: 'Ο Καταγραφέας ενημέρωσε την απάντηση.' },
+        'watch.live.form':            { en: 'The {role} updated the form.',
+                                          el: 'Ο {role} ενημέρωσε τη φόρμα.' },
+        'watch.live.text':            { en: 'The {role} updated the response.',
+                                          el: 'Ο {role} ενημέρωσε την απάντηση.' },
         // Shown while a student waits for a place on a full team.
         'roster.teamFullWait':        { en: 'Your team is currently full. Stay on the page — you will join automatically as soon as your teacher frees a spot.',
                                           el: 'Η ομάδα σου είναι αυτή τη στιγμή πλήρης. Μείνε σε αυτή την οθόνη — θα μπεις αυτόματα μόλις ο/η εκπαιδευτικός ελευθερώσει μια θέση.' },

@@ -216,6 +216,27 @@ test('the English fallbacks in app.js match the keys', () => {
     }
 });
 
+test('the announcement names whoever writes, as the banner above it does', () => {
+    // Found 25 Dec 2026: with the seat passed to the Critic, the Recorder's own phone
+    // said "The Critic is writing" and then announced "Your Recorder updated the form".
+    // Fails without the change.
+    const say = (holder, language, kind) => {
+        const live = { textContent: '' };
+        const greek = (k) => I18N.slice(I18N.indexOf(`'${k}':`)).match(/el: '((?:[^'\\]|\\.)*)'/)[1];
+        const app = new Function('window', 'document', 'setTimeout', 'clearTimeout', 'return {'
+            + [method('_announceWatchUpdate(kind) {'), method('_roleLabel(role) {')].join(',') + '};')(
+            { i18nT: (k, f) => (language === 'el' ? greek(k) : f) }, { getElementById: () => live }, (fn) => fn(), () => {});
+        app.currentLanguage = language;
+        app._seatHolder = () => holder;
+        app._announceWatchUpdate(kind);
+        return live.textContent;
+    };
+    assert.equal(say('critic', 'en', 'form'), 'The Critic updated the form.');
+    assert.equal(say('critic', 'el', 'form'), 'Ο Κριτικός ενημέρωσε τη φόρμα.');
+    assert.equal(say('recorder', 'el', 'text'), 'Ο Καταγραφέας ενημέρωσε την απάντηση.');
+    assert.equal(say(null, 'en', 'text'), 'The Recorder updated the response.');
+});
+
 test('the way out of watch mode needs no tap', () => {
     // A watcher with no Recorder must still end up writing. The banner carries
     // no takeover link: the Recorder's seat passes by itself (js/recorder-seat.js) and the gate follows it, so the

@@ -13866,11 +13866,13 @@ class MARSVETApp {
         }
         clearTimeout(this._watchAnnounceTimer);
         this._watchAnnounceTimer = setTimeout(() => {
-            const msg = (kind === 'text')
-                ? (window.i18nT ? window.i18nT('watch.live.text', 'Your Recorder updated the response.')
-                                : 'Your Recorder updated the response.')
-                : (window.i18nT ? window.i18nT('watch.live.form', 'Your Recorder updated the form.')
-                                : 'Your Recorder updated the form.');
+            const msg = ((kind === 'text')
+                ? (window.i18nT ? window.i18nT('watch.live.text', 'The {role} updated the response.')
+                                : 'The {role} updated the response.')
+                : (window.i18nT ? window.i18nT('watch.live.form', 'The {role} updated the form.')
+                                : 'The {role} updated the form.'))
+                // Whoever writes, as the banner says: a seat that passed is a teammate's.
+                .replace('{role}', this._roleLabel(this._seatHolder() || 'recorder'));
             // Same text twice in a row is not re-announced by most screen
             // readers, so nudge it with a trailing space that alternates.
             live.textContent = (live.textContent === msg) ? msg + ' ' : msg;
