@@ -87,6 +87,7 @@
         unsubFns: [],                     // teardown fns
         subscribedSessionId: null,        // sessionId we currently listen on
         subscribedTeamKey: null,          // Team ids the scoped listeners cover
+        subscribedUid: null,              // The account they were asked for with
         pollHandle: null,
         langListener: null,
         // See hydrateTeamsIfStale. The rail's idea of who has JOINED a
@@ -1461,11 +1462,18 @@
         // does, or a team that joins mid-lesson is invisible to the queue for
         // the rest of it. Same shape as the dashboard's class-switch fix.
         var nextTeamKey = nextId ? teamScopeKey(session) : null;
+        // And when the account changes. A reloaded hub mounts the rail with
+        // the lesson it remembers before the teacher's sign-in is back; the
+        // rules refuse a listener asked for then, for good, and no request
+        // for help reached the rail for the rest of the lesson.
+        var nextUid = authUid();
         if (nextId === state.subscribedSessionId &&
-            nextTeamKey === state.subscribedTeamKey) return;
+            nextTeamKey === state.subscribedTeamKey &&
+            nextUid === state.subscribedUid) return;
         unsubscribeAll(state.subscribedSessionId && nextId !== state.subscribedSessionId);
         state.subscribedSessionId = nextId;
         state.subscribedTeamKey = nextTeamKey;
+        state.subscribedUid = nextUid;
         if (nextId) subscribeAll();
     }
 
@@ -2306,6 +2314,7 @@
         unmount: function () {
             state.subscribedSessionId = null;
             state.subscribedTeamKey = null;
+            state.subscribedUid = null;
             // The element is emptied below, so the render dedupe must forget
             // the last paint — otherwise a remount on the same element whose
             // first render matches it short-circuits and leaves it blank.
