@@ -3248,7 +3248,11 @@
             // the actual text to e.data.responseText. The panel could never
             // find anything.
             const submissionIds = new Map();
-            const allData = await gatherAllSessionData(submissionIds, true);
+            const read = await gatherAllSessionData(submissionIds, true);
+            // Any phone of the team can log the report once Undo closes, in its
+            // own session. The list names the role of the student who sent it,
+            // as the exports and the hub's Grading do (report-credit.js).
+            const allData = window.MARSVET_ReportCredit?.creditTeamReportRecords(read) || read;
             const submissions = [];
 
             // The support a report was written with is in no field of the

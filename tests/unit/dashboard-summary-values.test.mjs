@@ -244,6 +244,24 @@ test('the Support column gives the level the team had at the station', async () 
     assert.deepEqual(level, { '09:20': 'low', '09:40': 'high', '09:15': 'unknown' }, 'another story of a team says nothing of the report');
 });
 
+// Without the credit in loadSubmissions the role reads 'narrator': the phone
+// that logged the report, not the Recorder who sent it.
+test('the submissions list names the role of the student who sent the report', async () => {
+    const sent = { ...report(0, 90, { recorderStudentId: 'S001', pendingSubmissionId: 'T001__hvac-01__loc0' },
+        '2026-12-01T09:20:00Z'), sessionId: 'theirs', participantId: 'S003' };
+    const at = { startTime: '2026-12-01T09:00:00Z', scenarioId: 'hvac-01' };
+    const rows = [
+        session('T001', 'B2', [sent], { ...at, sessionId: 'theirs', participantId: 'S003', role: 'narrator' }),
+        session('T001', 'B2', [], { ...at, sessionId: 'own', participantId: 'S001', role: 'recorder' }),
+    ];
+    const d = dashboard(rows);
+    d.window.MARSVET_ReportCredit = loadUmd('ar-app/analytics/report-credit.js').MARSVET_ReportCredit;
+    d.renderSubmissions = data => { d.submissions = data; };
+    vm.runInContext(fn(src, 'loadSubmissions'), d);
+    await d.loadSubmissions();
+    assert.deepEqual(Array.from(d.submissions, s => s.role + ' ' + s.wordCount), ['recorder 90']);
+});
+
 test('unread activity is not a failing grade on screen or in a fresh CSV', async () => {
     const unloaded = { ...session('T001', 'B2', [], { sessionId: 'old', scenarioId: 'hvac-02' }), eventsComplete: false };
     const rows = [unloaded, { ...paired[1], session: { ...paired[1].session, sessionId: 'other' } }];
