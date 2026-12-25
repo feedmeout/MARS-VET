@@ -8,9 +8,11 @@
  *   - the button «Ανάκληση συγκατάθεσης» opened a dialog titled «Απόσυρση συγκατάθεσης»;
  *   - the scoring «Πρώτα το γράψιμο» was «Πρώτα η γραφή» on the leaderboard, and turn balance had two Greek names;
  *   - "Research condition" was "research arm" in the lines around it, and a subject was a "track";
- *   - a student's teacher was «εκπαιδευτικός» and «καθηγητής», and a station was also a "location".
+ *   - a student's teacher was «εκπαιδευτικός» and «καθηγητής», and a station was also a "location";
+ *   - the count of students who are in their team read «Συνδέθηκαν» (signed in), beside the list of the «Συνδεδεμένοι μαθητές»,
+ *     which counts others, and «Μπήκαν» on every team's card.
  *
- * Fails against the unmodified tree: 6 of 6.
+ * Fails against the unmodified tree: 7 of 7.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -98,4 +100,9 @@ test('a student reads εκπαιδευτικός and "station", never καθηγ
     const brief = read('ar-app/js/briefing-v3.js');
     assert.doesNotMatch(brief, /για τη στάση|the current location/);
     assert.doesNotMatch(read('ar-app/js/cases-framework.js'), /τοποθεσία|the current location/);
+});
+
+test('students who are in their team «μπήκαν», in the figure as on the card', () => {
+    assert.equal(HUB['team.stat.joined'].el, 'Μπήκαν');
+    for (const key of ['team.stat.joinedTitle', 'team.card.badgeTitle']) assert.match(HUB[key].el, /[Μμ]πήκαν/, key);
 });

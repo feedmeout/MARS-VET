@@ -1518,7 +1518,7 @@
         'team.stat.ready':         { en: 'Ready', el: 'Έτοιμες' },
         // Counts students who joined on their own device, not the roster:
         // "Students 0" sat beside a roster of eleven placed students.
-        'team.stat.joined':        { en: 'Joined', el: 'Συνδέθηκαν' },
+        'team.stat.joined':        { en: 'Joined', el: 'Μπήκαν' },
         'team.stat.readyTitle':    { en: 'Teams whose seats are all taken by students who joined on their own device', el: 'Ομάδες όπου όλες οι θέσεις έχουν πιαστεί από μαθητές που μπήκαν από τη δική τους συσκευή' },
         'team.stat.progressTitle': { en: 'The share of teams that are ready', el: 'Το ποσοστό των ομάδων που είναι έτοιμες' },
         'team.card.badgeTitle':    { en: 'Joined on their own device: {n} of {max}', el: 'Μπήκαν από τη δική τους συσκευή: {n} από {max}' },
