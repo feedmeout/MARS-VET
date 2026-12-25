@@ -1786,8 +1786,7 @@ const Dashboard = {
         // so the badge and the "Active Groups" count can never disagree. A
         // team the stuck rule names reads "needs help": its card stayed a
         // green "active" beside the rail's card.
-        const stuckNow = this.alerts.some(a => a.groupId === groupId && a.type === 'stuck_group' && !a.resolved);
-        const statusClass = stuckNow ? 'stuck' : this._groupStatusClass(group);
+        const statusClass = this._shownStatusClass(groupId);
 
         const roleIcons = {
             navigator: '<span class="micon micon-compass" aria-hidden="true"></span>',
@@ -2192,11 +2191,20 @@ const Dashboard = {
         return null;
     },
 
-    /** The status word a team's card and panel show. */
+    /** A team's own status, before the stuck rule has its say. */
     _groupStatusClass(group) {
         return this._hasFinished(group) ? 'completed' :
             group.status === 'paused' ? 'paused' :
             this._isGroupActive(group) ? 'active' : 'idle';
+    },
+
+    /**
+     * The status word a team's card and panel show. One place for both: the
+     * panel read "active" beside a card that read "needs help".
+     */
+    _shownStatusClass(groupId) {
+        const stuckNow = (this.alerts || []).some(a => a.groupId === groupId && a.type === 'stuck_group' && !a.resolved);
+        return stuckNow ? 'stuck' : this._groupStatusClass(this.groups[groupId]);
     },
 
     /**
@@ -2279,7 +2287,7 @@ const Dashboard = {
         if (dot && dot.style) dot.style.background = group ? (group.color || '') : '';
         const status = document.getElementById('team-panel-status');
         if (status) {
-            const word = group ? this._groupStatusClass(group) : '';
+            const word = group ? this._shownStatusClass(id) : '';
             status.textContent = word ? T('dash.state.' + word, word) : word;
             status.className = 'group-status ' + word;
         }
