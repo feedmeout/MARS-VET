@@ -11,10 +11,11 @@
  * Fails against the unmodified tree: 6 of 6 (there was nothing that followed).
  * Passes with the fix: 6 of 6.
  *
- * Two more, each of which fails without its own fix. A week moved on the other
+ * Three more, each of which fails without its own fix. A week moved on the other
  * computer changed the class's badge, and an open Session tab went on offering
  * the old week's story, which Start then played in the new week's roles. And a
- * hub opened without a connection never followed the list at all.
+ * hub opened without a connection never followed the list at all. And after a
+ * rename on the page itself, an older list still on its way closed the class.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -108,11 +109,33 @@ test('a week moved there is the week of the open Session tab, and the timer set 
     p.ctx.mcActiveSubtab = 'grading';
     await p.tell([{ ...B2, week: 3 }, { ...G1, week: 3 }]);
     assert.equal(offered.length, 1);
-    // Nor does a week this page has just saved itself.
+    // Nor does a week that the page has just saved itself (its "Set to Week 4" stays); the server may name the fields in
+    // another order.
     p.ctx.mcActiveSubtab = 'settings';
-    p.store.set('marsvet-classes', JSON.stringify([{ ...B2, week: 4 }, { ...G1, week: 3 }]));
-    await p.tell([{ ...B2, week: 4 }, { ...G1, week: 3 }]);
+    p.ctx.window.currentTeacher = null;
+    vm.runInContext(fn(HUB, 'saveClasses'), p.ctx);
+    p.ctx.saveClasses.shown = p.ctx.getClasses();
+    p.ctx.mcSanitiseClassSettings = (c) => c;
+    p.ctx.saveClasses([{ ...B2, week: 4 }, { ...G1, week: 3 }], { ...B2, week: 4 });
+    await p.tell([{ specId: 'C01', week: 4, name: 'Β2' }, { ...G1, week: 3 }]);
     assert.equal(offered.length, 1);
+    // A second hub tab of the same browser saved it: the shared list has it, this page does not show it yet.
+    p.store.set('marsvet-classes', JSON.stringify([{ ...B2, week: 5 }, { ...G1, week: 3 }]));
+    await p.tell([{ ...B2, week: 5 }, { ...G1, week: 3 }]);
+    assert.deepEqual(offered, ['session 2', 'settings 5']);
+});
+
+test('an older list that arrives after a rename on the page does not close the class', async () => {
+    const p = page('Β2');
+    p.ctx.window.currentTeacher = null;
+    vm.runInContext(fn(HUB, 'saveClasses'), p.ctx);
+    p.ctx.saveClasses.shown = p.ctx.getClasses();
+    p.ctx.mcSanitiseClassSettings = (c) => c;
+    p.ctx.saveClasses([{ ...B2, name: 'Β2α' }, G1], { ...B2, name: 'Β2α' }, false, 'Β2');
+    p.ctx.AppState.setSelectedClass('Β2α');
+    await p.tell([B2, { ...G1, week: 2 }]);              // the change of another computer, from before the rename
+    await p.tell([{ ...B2, name: 'Β2α' }, { ...G1, week: 2 }]);
+    assert.equal(p.open(), 'Β2α');
 });
 
 test('a hub opened without a connection follows the list once it is back', () => {
