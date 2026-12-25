@@ -32,8 +32,8 @@ const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''
  * The real supersede block, lifted and run. Returns whether the prior session
  * was ended and what the teacher was shown.
  */
-async function supersede({ confirms, priorClass = 'Β2 Τουρισμός', newClass = 'Β3 Ψύξη' }) {
-    const { p, updates, messages, confirmsAsked, published } = startLesson({ confirms, priorClass, newClass });
+async function supersede({ confirms, priorClass = 'Β2 Τουρισμός', newClass = 'Β3 Ψύξη', prior }) {
+    const { p, updates, messages, confirmsAsked, published } = startLesson({ confirms, priorClass, newClass, prior });
     await p;
     return { updates, messages, confirmsAsked, reached: published.length > 0 };
 }
@@ -101,10 +101,24 @@ test('the same class starting again is NOT gated', async () => {
     assert.match(body, /currentSession\.className !== className/);
 });
 
-test('a session that is not ACTIVE is not gated either', () => {
-    // A locked or ended prior session locks nobody out.
-    const body = code(HUB);
-    assert.match(body, /&& currentSession\.state === SESSION_STATES\.ACTIVE\) \{/);
+// A paused lesson of another class: with the ACTIVE-only gate Start asked
+// nothing and left it locked, its phones waiting for an Unlock that no page
+// offered any more (FAIL before the fix on the first of the two, PASS after).
+const paused = (minutesAgo) => ({ state: 'locked', startTime: new Date(Date.now() - minutesAgo * 60000).toISOString(),
+    liveStartTimeMs: Date.now() - minutesAgo * 60000, durationMs: 45 * 60000 });
+
+test('a paused lesson with time left is asked about and ended, like a running one', async () => {
+    const no = await supersede({ confirms: false, prior: paused(10) });
+    assert.equal(no.confirmsAsked.length, 1);
+    assert.equal(no.reached, false);
+    const yes = await supersede({ confirms: true, prior: paused(10) });
+    assert.deepEqual(yes.updates.map((u) => [u.id, u.data.state]), [['sess_prior', 'ended']]);
+    assert.equal(yes.reached, true);
+});
+
+test('a lesson that locked at its end is not gated', async () => {
+    const r = await supersede({ confirms: true, prior: paused(50) });
+    assert.deepEqual([r.confirmsAsked.length, r.updates.length, r.reached], [0, 0, true]);
 });
 
 test('the single-slot model is unchanged', () => {

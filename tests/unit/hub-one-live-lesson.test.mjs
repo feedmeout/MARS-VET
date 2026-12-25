@@ -129,6 +129,7 @@ function escapeFn() {
 function noteFn(currentSession) {
     const code = [
         escapeFn(),
+        fn(HUB, 'lessonRuns'),
         fn(HUB, 'mcOneLiveNoteHtml'),
         'return mcOneLiveNoteHtml;',
     ].join('\n');
@@ -145,9 +146,11 @@ test('another class’s Session tab says one lesson runs at a time, names it, an
     assert.match(html, /min-height: 44px/, 'a touch-sized button');
 });
 
-test('nothing is said in the running class itself, for a locked session, or with none', () => {
+test('nothing is said in the running class itself, for a lesson locked at its end, or with none', () => {
+    const locked = (minutesAgo) => ({ className: 'A', state: 'locked', liveStartTimeMs: Date.now() - minutesAgo * 60000, durationMs: 45 * 60000 });
     assert.equal(noteFn({ className: 'A', state: 'active' })('A'), '');
-    assert.equal(noteFn({ className: 'A', state: 'locked' })('B'), '', 'Start does not end a locked session');
+    assert.equal(noteFn(locked(50))('B'), '', 'Start does not end a lesson that is over');
+    assert.match(noteFn(locked(10))('B'), /One live lesson at a time/, 'a paused lesson ends when another class starts');
     assert.equal(noteFn(null)('B'), '');
     // A class name is text, never markup.
     assert.doesNotMatch(noteFn({ className: '<img src=x>', state: 'active' })('B'), /<img/);

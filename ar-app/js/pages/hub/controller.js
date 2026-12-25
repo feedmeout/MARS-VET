@@ -8915,7 +8915,8 @@
         // does is unaffected.
         function mcOneLiveNoteHtml(selectedClass) {
             const s = currentSession;
-            if (!s || !s.className || s.className === selectedClass || s.state !== SESSION_STATES.ACTIVE) return '';
+            if (!s || !s.className || s.className === selectedClass
+                || (s.state !== SESSION_STATES.ACTIVE && !lessonRuns(s))) return '';
             const name = mcV2Escape(s.className);
             const line = mcV2Escape(hubT('hub.mc.session.oneLive',
                 'One live lesson at a time. {prior} is running a lesson now; starting one here ends it.'))
@@ -13178,8 +13179,10 @@
             // way to stop it from the hub.
             let priorName = null;
             let priorId = null;
+            // A paused lesson with time left counts too: its phones wait for an
+            // Unlock that no page offers once the slot is taken.
             if (currentSession && currentSession.className && currentSession.className !== className
-                && currentSession.state === SESSION_STATES.ACTIVE) {
+                && (currentSession.state === SESSION_STATES.ACTIVE || lessonRuns(currentSession))) {
                 priorName = currentSession.className;
                 priorId = currentSession.sessionId;
 
