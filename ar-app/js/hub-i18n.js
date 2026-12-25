@@ -276,6 +276,9 @@
         'hub.mc.session.oneLive':            { en: 'One live lesson at a time. {prior} is running a lesson now; starting one here ends it.',
                                                el: 'Μόνο ένα ζωντανό μάθημα κάθε φορά. Η τάξη {prior} κάνει μάθημα τώρα· αν ξεκινήσετε μάθημα εδώ, εκείνο τελειώνει.' },
         'hub.mc.session.openLive':           { en: 'Open {prior}', el: 'Άνοιγμα: {prior}' },
+        // Start pressed on a second device a moment after the first.
+        'hub.mc.session.runsElsewhere':      { en: '{name} is running a lesson that was started on another device. The lesson now shows here.',
+                                               el: 'Η τάξη {name} κάνει ήδη μάθημα, που ξεκίνησε από άλλη συσκευή. Το μάθημα φαίνεται τώρα και εδώ.' },
         'hub.mc.session.supersedeOk':        { en: 'End it and start', el: 'Τερματισμός και έναρξη' },
         'hub.mc.session.supersedeCancelled': { en: 'Kept the live session running. Nothing was started.',
                                                el: 'Το ζωντανό μάθημα συνεχίζεται. Δεν ξεκίνησε τίποτα.' },

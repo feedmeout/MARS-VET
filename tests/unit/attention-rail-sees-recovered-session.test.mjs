@@ -54,6 +54,7 @@ function hub({ cloudSession, signedIn = true, rail = true }) {
         db: { collection: () => query },
         _armAdoptedSessionClock() {},
         watchClassSessionDoc() {},
+        watchForNextLesson() {},
     };
     ctx.window = ctx;
     if (signedIn) ctx.currentTeacher = { uid: 'px07' };

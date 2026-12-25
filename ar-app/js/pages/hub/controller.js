@@ -13067,6 +13067,7 @@
             const className = hasOpts ? (opts.className || '') : '';
             const scenarioId = hasOpts ? (opts.scenarioId || '') : '';
             const autoLockMinutes = hasOpts ? opts.autoLockMinutes : '';
+            const noneShown = !lessonRuns(currentSession);   // as Start was pressed
 
             if (!className) {
                 mcShowSessionMessage(hubT('hub.mc.session.errPickClass', 'Please pick a class first'), 'error');
@@ -13332,6 +13333,20 @@
                         try {
                             const priorSnap = await hubWithTimeout(db.collection('classSessions')
                                 .where('teacherId', '==', _ownerUid).get(), HUB_SAVE_TIMEOUT_MS);
+                            // Started on another device a moment ago, before
+                            // the page could show it: it runs on, and shows here.
+                            const _open = priorSnap.metadata?.fromCache ? []
+                                : priorSnap.docs.map(d => ({ ...d.data(), sessionId: d.id }));
+                            const _elsewhere = [currentSession, ..._open]
+                                .filter(s => lessonRuns(s) && s.sessionId !== priorId)
+                                .sort((a, b) => (a.startTime < b.startTime ? 1 : -1))[0];
+                            if (noneShown && _elsewhere) {
+                                showLessonFromElsewhere(_elsewhere);
+                                mcShowSessionMessage(hubT('hub.mc.session.runsElsewhere',
+                                    '{name} is running a lesson that was started on another device. The lesson now shows here.')
+                                    .replace('{name}', () => mcShownClassName(_elsewhere.className)), 'info');
+                                return;
+                            }
                             priorSnap.docs
                                 .filter(d => (d.data() || {}).state === SESSION_STATES.ACTIVE)
                                 .filter(d => d.id !== session.sessionId && d.id !== priorId)
@@ -13554,6 +13569,7 @@
             // Keep following the resolved session live (dashboard-side
             // lock/unlock/end lands here without a reload).
             watchClassSessionDoc();
+            watchForNextLesson();
 
             // Tell the "Needs attention" rail now rather than on its next
             // tick. Its first check runs when it mounts, which on a fresh
@@ -13602,9 +13618,78 @@
                         if (clockChanged) { _armAdoptedSessionClock(); return; }
                     }
                     mcUpdateSessionUI();
+                    if (!currentSession) takeNextLesson();
                 }, err => {
                     console.warn('Class session listener error:', err);
                 });
+        }
+
+        /** An open lesson whose time has not run out. */
+        function lessonRuns(lesson) {
+            if (!lesson || (lesson.state !== SESSION_STATES.ACTIVE && lesson.state !== SESSION_STATES.LOCKED)) return false;
+            const start = Number(lesson.liveStartTimeMs) || Date.parse(lesson.startTime);
+            const length = Number(lesson.durationMs) || Number(lesson.autoLockAfterMinutes) * 60000;
+            return start + length > Date.now();
+        }
+
+        // The hub follows the teacher's newest open lesson, as the live page
+        // does (dashboard.js _watchForNextLesson). loadActiveSession looks only
+        // as the page opens: a hub left open on a second computer went on
+        // saying "No active session" through a lesson started on the first, and
+        // Start there ended that lesson without a question. Only a lesson that
+        // starts while the page waits is taken; one already open at the first
+        // answer was loadActiveSession's to judge.
+        let nextLesson = null;
+        let nextLessonUnsub = null;
+        function watchForNextLesson() {
+            const uid = window.currentTeacher?.uid;
+            if (!db || !uid || nextLessonUnsub) return;
+            let newest = null;
+            nextLessonUnsub = db.collection('classSessions')
+                .where('teacherId', '==', uid)
+                .where('state', 'in', [SESSION_STATES.ACTIVE, SESSION_STATES.LOCKED])
+                .orderBy('startTime', 'desc')
+                .limit(1)
+                .onSnapshot({ includeMetadataChanges: true }, snapshot => {
+                    // A Start of this page counts once the server has it.
+                    if (snapshot.metadata?.fromCache || snapshot.metadata?.hasPendingWrites) return;
+                    const doc = snapshot.docs[0];
+                    const lesson = doc ? { ...doc.data(), sessionId: doc.id } : null;
+                    const startMs = (lesson && Date.parse(lesson.startTime)) || 0;
+                    if (newest !== null && startMs > newest) nextLesson = lesson;
+                    else if (startMs !== newest) nextLesson = null;
+                    newest = Math.max(newest || 0, startMs);
+                    // Not the page's own, or it would come back as it ends.
+                    if (nextLesson?.sessionId === currentSession?.sessionId) nextLesson = null;
+                    takeNextLesson();
+                }, error => {
+                    console.warn('[hub] Next lesson listener error:', error);
+                });
+            // A tab nobody looks at waits: the "Needs attention" rail reads
+            // the whole lesson.
+            document.addEventListener('visibilitychange', takeNextLesson);
+        }
+
+        // Show the lesson watchForNextLesson found, once none runs on the page.
+        function takeNextLesson() {
+            if (!nextLesson || document.hidden) return;
+            const lesson = nextLesson, shown = currentSession;
+            if (lessonRuns(shown)) {
+                // Two Starts of the class that crossed on a slow line leave it
+                // two lessons, and the phones take the newer. The older one ends.
+                if (lessonRuns(lesson) && lesson.className === shown.className && lesson.startTime > shown.startTime) {
+                    _sessionWrite(() => window.AppState.changeLesson(db, shown,
+                        { state: SESSION_STATES.ENDED, endTime: new Date().toISOString(), endedReason: 'superseded' }));
+                }
+                return;
+            }
+            nextLesson = null;
+            if (lessonRuns(lesson)) showLessonFromElsewhere(lesson);
+        }
+
+        function showLessonFromElsewhere(lesson) {
+            try { localStorage.setItem('marsvet-active-session', JSON.stringify(lesson)); } catch (e) { return; }
+            adoptLocalSessionRecord();
         }
 
         // Re-read the localStorage mirror after a cross-tab 'storage' event

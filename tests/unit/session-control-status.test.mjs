@@ -59,7 +59,7 @@ test('End keeps the live lesson until the server confirms the local snapshot', (
     const ctx = {
         currentSession: { sessionId: 'one', state: 'active' }, SESSION_STATES: { ENDED: 'ended' },
         sessionDocUnsub: null, sessionAutoLockTimer: null, sessionUpdateInterval: null,
-        localStorage: { removeItem() { removed = true; } }, mcUpdateSessionUI() {},
+        localStorage: { removeItem() { removed = true; } }, mcUpdateSessionUI() {}, takeNextLesson() {},
         db: { collection: () => ({ doc: () => ref }) },
     };
     vm.runInNewContext(fn(HUB, 'watchClassSessionDoc') + '\nwatchClassSessionDoc();', ctx);

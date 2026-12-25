@@ -1013,6 +1013,8 @@ const Dashboard = {
                 if (newest !== null && startMs > newest) this._nextLesson = lesson;
                 else if (startMs !== newest) this._nextLesson = null;
                 newest = Math.max(newest || 0, startMs);
+                // Not the page's own, or it would come back as it ends.
+                if (this._nextLesson?.sessionId === this.classSession?.sessionId) this._nextLesson = null;
                 this._takeNextLesson();
             }, error => {
                 console.warn('[Dashboard] Next lesson listener error:', error);
@@ -1020,10 +1022,10 @@ const Dashboard = {
         this.unsubscribers.push(this._nextLessonUnsub);
     },
 
-    /** Show the lesson _watchForNextLesson found, once none is on the page. */
+    /** Show the lesson _watchForNextLesson found, once none runs on the page. */
     _takeNextLesson() {
         const lesson = this._nextLesson;
-        if (!lesson || this.classSession) return;
+        if (!lesson || (this.classSession && !this._lessonTimeIsUp(this.classSession))) return;
         this._nextLesson = null;
         try { localStorage.setItem('marsvet-active-session', JSON.stringify(lesson)); } catch (_) { return; }
         this._adoptLocalSessionRecord();

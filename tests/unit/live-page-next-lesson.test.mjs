@@ -11,7 +11,8 @@
  * BEHAVIOURAL: the real dashboard.js over a fake Firestore whose listeners the
  * test answers, with the documents and in the order the emulator gave them.
  *
- * Fails against the unmodified tree: 4 of 6 (the two "left alone" cases pass).
+ * Fails against the unmodified tree: 5 of 8 (the two "left alone" cases and the page's
+ * own lesson pass).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -101,6 +102,25 @@ for (const first of ['list', 'document']) {
         assert.equal(p.shown(), 'two');
     });
 }
+
+test('a lesson whose time ran out gives way to the next class\'s', async () => {
+    const p = await page([lesson('one', 5)]);
+    p.D._lessonTimeIsUp = (l) => l.sessionId === 'one';
+    p.docs.set('two', lesson('two', 55, { classId: 'C02', className: 'Live 2' }));
+    p.tell();
+    assert.equal(p.shown(), 'two');
+});
+
+test('the page\'s own lesson keeps its state when its time runs out', async () => {
+    const p = await page();
+    p.docs.set('one', lesson('one', 5));
+    p.D.classSession = { ...lesson('one', 5) };   // from a hub tab of the browser, before the list told
+    p.tell();
+    p.D._lessonTimeIsUp = () => true;
+    p.docs.get('one').state = p.D.classSession.state = 'locked';
+    p.tell();
+    assert.equal(p.D.classSession.state, 'locked');
+});
 
 test('left alone: a lesson of another day that nobody ended does not take the page after an End', async () => {
     const p = await page([lesson('old', 1, { state: 'locked' }), lesson('one', 5)]);

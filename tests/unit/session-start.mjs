@@ -45,6 +45,7 @@ export function startLesson({ priorClass = 'B2', newClass = 'B3', confirms = tru
     if (siteTime !== null) Object.assign(scope, {
         fetch: async () => ({ headers: { get: name => name === 'date' ? new Date(siteTime()).toUTCString() : null } }) });
     scope._sessionWrite = loadFn(hub, '_sessionWrite', scope);
+    scope.lessonRuns = loadFn(hub, 'lessonRuns', scope);
     const p = loadFn(hub, 'startClassSession', scope)({ className: newClass, scenarioId: 's', classId: 'C01' });
     return { p, updates, messages, confirmsAsked, warnings, published, saved };
 }

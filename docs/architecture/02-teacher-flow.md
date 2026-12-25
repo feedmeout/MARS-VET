@@ -328,7 +328,11 @@ Key behaviours, all in `ar-app/hub.html`:
   the doc so a lock/unlock/end from the dashboard or another device lands within
   seconds; a **deleted** doc is treated as ended. A same-browser dashboard tab
   syncs via the `storage` event on `marsvet-active-session`
-  (`adoptLocalSessionRecord`). Once it has resolved the session,
+  (`adoptLocalSessionRecord`). `watchForNextLesson()` follows the teacher's newest
+  open lesson, so one started on another device shows on a hub left open, once no
+  lesson runs on it and its tab is being looked at. Start reads the server first: a
+  running lesson the page has not heard of is shown, and nothing is started or
+  ended. Once it has resolved the session,
   `loadActiveSession` asks the attention rail to re-check
   (`AttentionQueue.refresh`), so after sign-in the rail does not wait for its
   next 20 s tick to see a session the cloud lookup just found.
@@ -1196,8 +1200,9 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   class changes (`_refreshTeamsListenerScope`).
 - **`classSessions/{sessionId}`** doc listener (`_watchClassSessionDoc`) plus
   cross-tab `storage` adoption (`_adoptLocalSessionRecord`). A page with no lesson
-  on it follows the teacher's newest open lesson (`_watchForNextLesson`), so one
-  started on another device appears without a reload.
+  on it, or with one whose time has run out, follows the teacher's newest open
+  lesson (`_watchForNextLesson`), so one started on another device appears without
+  a reload.
 - All listeners drop docs mid-erasure via `MarsErasure.isErasing`.
 
 ### Panels
