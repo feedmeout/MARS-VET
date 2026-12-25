@@ -535,6 +535,30 @@ test('the blank list grades each checked blank as the score did, for every autho
     assert.deepEqual(Array.from(app._checkedBlanks({ answers: [{}] }, { graded: 'keywords' })), [], 'only a report graded against its key');
 });
 
+test('in the result list no label stops at an open bracket, and a phrase its blank cuts ends in "…"', () => {
+    const ak = new Function('window', 'module', read('ar-app/js/answer-match.js') + '\n' + read('ar-app/js/answer-key.js') + '\nreturn window.AnswerKey;')({}, { exports: {} });
+    const { app, ctx } = lift(['_checkedBlanks']);
+    ctx.CASES = { gradeAnswerBlank: () => 'empty' };
+    ctx.AnswerKey = ak;
+    const shown = {};
+    for (const { id, high, loc } of TEMPLATES.filter((t) => Array.isArray(t.high.answers))) {
+        const fieldLabels = Array.from(ak.blankLabels(high.template));
+        const before = fieldLabels.slice();
+        Object.assign(app, { currentScenario: { locations: [loc] }, currentLocationIndex: 0 });
+        shown[id] = Array.from(app._checkedBlanks({ answers: high.answers, fieldValues: [], fieldLabels }, { graded: 'answers' }), (b) => b.label);
+        assert.equal(shown[id].length, high.answers.filter(Boolean).length, id);
+        for (const label of shown[id]) {
+            assert.ok(label.trim(), id + ': a label with no words');
+            assert.doesNotMatch(label, /[([][^)\]]*$/, id + ': ' + label);
+        }
+        assert.deepEqual(fieldLabels, before, id + ': the labels the report check reads are untouched');
+    }
+    const outdoor = shown['hvac-refrigeration-01[1]'];
+    for (const label of ['Lower electricity bills…', '3. Schedule regular maintenance every…', 'The cooling coils are…', 'System pressure', 'Debris blocking airflow']) {
+        assert.ok(outdoor.includes(label), label + ' in ' + outdoor.join(' / '));
+    }
+});
+
 test('the result labels are the same words in the hub’s table', () => {
     const hub = read('ar-app/js/hub-i18n.js');
     for (const k of ['grading.check-count', 'grading.check-open', 'grading.check-open-one', 'grading.blanks-title',

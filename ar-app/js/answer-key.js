@@ -26,6 +26,7 @@
  * THE THREE PIECES
  * ----------------
  *   blankLabels(template)                 what each blank is called
+ *   shownLabels(labels, template)         the same, ended cleanly for the result list
  *   expectedText(spec, lang)              what the right answer is
  *   reconstructBlanks(template, report)   what the team actually wrote in it
  *
@@ -112,6 +113,36 @@
             }
         });
         return labels;
+    }
+
+    /**
+     * The same labels as the student's result list shows them. A label is the
+     * words before its blank, so it can stop in the middle of a sentence or of
+     * a bracket ("Lower electricity bills (estimated"). Here an open bracket
+     * goes, with the words in it, and a phrase the blank cuts ends in "…"; a
+     * name that ended in a colon, a dash or a full stop stands as it is.
+     * For the screen only: nothing is matched, stored or graded by it.
+     *
+     * @param {string[]} labels    one for each blank, in template order
+     * @param {string} [template]  tells which labels a blank cuts
+     * @returns {string[]}
+     */
+    function shownLabels(labels, template) {
+        const cut = [];
+        String(template == null ? '' : template).split('\n').forEach((line) => {
+            const pieces = line.split(/(___+|\[ \]|\[X\])/);
+            for (let i = 1; i < pieces.length; i += 2) {
+                if (pieces[i].charAt(0) !== '_') continue;
+                cut.push(/[^\s:|.–—-]$/.test(pieces[i - 1].replace(/[\s"'«»„“”]+$/, '')));
+            }
+        });
+        const known = cut.length === labels.length;
+        return labels.map((raw, i) => {
+            const label = String(raw || '');
+            const open = /\s*[([][^)\]]*$/.exec(label);
+            const kept = !open ? label : (label.slice(0, open.index) || label.replace(/[([]/g, '')).trim();
+            return known && cut[i] && kept ? kept.replace(/[\s,;:]+$/, '') + '…' : kept;
+        });
     }
 
     // =====================================================================
@@ -540,6 +571,7 @@
 
     const api = {
         blankLabels,
+        shownLabels,
         gradeBlank,
         expectedText,
         readableAlternatives,

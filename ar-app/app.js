@@ -15126,9 +15126,13 @@ class MARSVETApp {
             const cases = window.CASES;
             if (!cases || typeof cases.gradeAnswerBlank !== 'function') return [];
             const values = Array.isArray(stats.fieldValues) ? stats.fieldValues : [];
-            const labels = Array.isArray(stats.fieldLabels) ? stats.fieldLabels : [];
             const key = window.AnswerKey;
             const station = this.currentScenario?.locations?.[this.currentLocationIndex];
+            // Shown only, so a label the blank cuts short ends cleanly here;
+            // stats.fieldLabels, which the report check reads, stay as they are.
+            const read = Array.isArray(stats.fieldLabels) ? stats.fieldLabels : [];
+            const labels = key && typeof key.shownLabels === 'function'
+                ? key.shownLabels(read, station?.writingTask?.scaffolding?.high?.template) : read;
             const expected = (spec) => (key && typeof key.firstAnswer === 'function' ? key.firstAnswer(spec, station) : '');
             const out = [];
             stats.answers.forEach((spec, i) => {
