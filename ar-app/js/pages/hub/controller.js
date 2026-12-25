@@ -4121,18 +4121,27 @@
                 }
                 const list = snap.exists ? (snap.data() || {}).classes : null;
                 if (!Array.isArray(list) || !list.length || JSON.stringify(list) === JSON.stringify(shown)) return;
+                const open = window.AppState ? AppState.getSelectedClassName() : null;
+                const week = (getClasses() || []).find(c => c && c.name === open)?.week;
                 try {
                     // Signed out meanwhile: the list is not the next person's.
                     if (localStorage.getItem('marsvet-classes-owner-uid') !== uid) return;
                     localStorage.setItem('marsvet-classes', JSON.stringify(list));
                 } catch (_) { return; }
-                const open = window.AppState ? AppState.getSelectedClassName() : null;
                 const id = shown.find(c => c && c.name === open)?.specId;
                 const now = list.find(c => c && (id ? c.specId === id : c.name === open));
                 shown = list;
                 if (open && now?.name !== open) AppState.setSelectedClass(now ? now.name : null);
                 mcRenderClassList();
                 mcRenderDetailHeader();
+                // The week was moved there: Session offers that week's story,
+                // or Start would play the old week's in the new week's roles.
+                if (open && now?.name === open && now.week !== week && ['session', 'settings'].includes(mcActiveSubtab)) {
+                    const timer = () => document.getElementById('mc-session-autolock');
+                    const minutes = timer()?.value;
+                    mcRenderActiveSubtab();
+                    if (minutes && timer()) timer().value = minutes;
+                }
             };
             window.__mcClassesUnsub = ref.onSnapshot({ includeMetadataChanges: true }, take,
                 err => console.warn('[hub] class list listener error:', err));

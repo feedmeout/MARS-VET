@@ -471,6 +471,8 @@
                             // connection is back, instead of restamping teams
                             // with whatever the browser held until a reload.
                             watchConditionPins();
+                            // So does the class list.
+                            if (typeof mcWatchClassList === 'function') mcWatchClassList(user.uid);
                             // So does the lesson under way (see the second
                             // pass of loadActiveSession, below).
                             if (typeof loadActiveSession === 'function') {

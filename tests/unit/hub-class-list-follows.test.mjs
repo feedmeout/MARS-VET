@@ -11,6 +11,11 @@
  * Fails against the unmodified tree: 6 of 6 (there was nothing that followed).
  * Passes with the fix: 6 of 6.
  *
+ * Two more, each of which fails without its own fix. A week moved on the other
+ * computer changed the class's badge, and an open Session tab went on offering
+ * the old week's story, which Start then played in the new week's roles. And a
+ * hub opened without a connection never followed the list at all.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -84,6 +89,35 @@ test('an older list that arrives during a save of the page does not undo the sav
     p.ctx.saveClasses.running = null; done();
     await heard; await new Promise((r) => setTimeout(r, 5));
     assert.deepEqual([p.names(), p.open()], [['Β2α', 'Γ1'], 'Β2α']);
+});
+
+test('a week moved there is the week of the open Session tab, and the timer set here stays', async () => {
+    const p = page('Β2');
+    const timer = { value: '60' };
+    let offered = [];
+    p.ctx.document = { getElementById: (id) => (id === 'mc-session-autolock' ? timer : null) };
+    p.ctx.mcRenderActiveSubtab = () => {
+        offered.push(`${p.ctx.mcActiveSubtab} ${p.ctx.getClasses().find((c) => c.name === p.open()).week}`);
+        timer.value = '45';
+    };
+    p.ctx.mcActiveSubtab = 'session';
+    await p.tell([{ ...B2, week: 2 }, G1]);
+    assert.deepEqual([offered, timer.value], [['session 2'], '60']);
+    // Another class's week, or a tab that shows no week, draws nothing again.
+    await p.tell([{ ...B2, week: 2 }, { ...G1, week: 3 }]);
+    p.ctx.mcActiveSubtab = 'grading';
+    await p.tell([{ ...B2, week: 3 }, { ...G1, week: 3 }]);
+    assert.equal(offered.length, 1);
+    // Nor does a week this page has just saved itself.
+    p.ctx.mcActiveSubtab = 'settings';
+    p.store.set('marsvet-classes', JSON.stringify([{ ...B2, week: 4 }, { ...G1, week: 3 }]));
+    await p.tell([{ ...B2, week: 4 }, { ...G1, week: 3 }]);
+    assert.equal(offered.length, 1);
+});
+
+test('a hub opened without a connection follows the list once it is back', () => {
+    const offline = HUB.slice(HUB.indexOf('if (readFailed) {'));
+    assert.match(offline.slice(0, offline.indexOf('return;')), /mcWatchClassList\(user\.uid\)/);
 });
 
 test('sign-in starts it and sign-out stops it', () => {
