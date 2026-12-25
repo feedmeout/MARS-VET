@@ -1211,9 +1211,9 @@ for (const [width, height] of [[390, 844], [360, 740], [1280, 800]]) {
             await waitActive(page);
             await expect(page.locator('.arov-hotspot')).toHaveCount(5);
             expect(await page.evaluate(() => window.AROverlay._state.root.querySelectorAll('.arov-tag').length)).toBeGreaterThan(2);
-            expect(await covered(), `station ${location + 1}, English`).toEqual([]);
+            await expect.poll(covered, `station ${location + 1}, English`).toEqual([]);
             await page.evaluate(() => window.AROverlay.setLang('el'));
-            expect(await covered(), `station ${location + 1}, Greek`).toEqual([]);
+            await expect.poll(covered, `station ${location + 1}, Greek`).toEqual([]);
         }
     });
 }
@@ -1221,7 +1221,7 @@ for (const [width, height] of [[390, 844], [360, 740], [1280, 800]]) {
 // The web font comes with a stylesheet that never holds up the page, so on a
 // first visit it arrives when the scene is already laid out, and its wider
 // letters pushed "NO REFILL · 85 MIN" over the edge of the picture. Fails
-// without the 'loadingdone' listener in activate(), passes with it.
+// unless activate() watches the labels' own size, passes with it.
 test('a web font that arrives late lays the labels out again', async ({ page }) => {
     let send;
     const late = new Promise((ok) => { send = ok; });
