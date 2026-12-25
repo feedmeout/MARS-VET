@@ -1237,7 +1237,10 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   `WRITE_TIMEOUT_MS`, as `hub.html startClassSession` does), publishes the same doc shape
   and pops the class-code modal; `lockCurrentSession`, `unlockCurrentSession`
   `endCurrentSession` mirror the hub's semantics on the same doc);
-  **Message all** (`broadcastMessage`); **Export** (`exportSession` — a local JSON download of
+  **Message all** (`broadcastMessage`: a teacher's goes to all their teams; an
+  admin's page holds every teacher's teams, so an admin's goes to the ones the
+  Teams filter shows and, when some are not the admin's own, `sendBroadcast` asks
+  first, with the numbers and the own teams alone as the first choice); **Export** (`exportSession` — a local JSON download of
   `{classSession, groups, alerts, activityLog}`, a monitoring snapshot, not the
   research export. Students are in it by pseudonym, without account ids,
   names and e-mail addresses. After End it holds the lesson that has just ended, and a page
@@ -1374,7 +1377,7 @@ team first" (`_requireTeam`).
 | Encourage | `sendEncouragement` | `hints`, canned bilingual |
 | Get Attention | `requestAttention` | `hints` with `playSound: true` |
 | Free-text group message | `sendGroupMessage`, `sendModalGroupMessage` | `hints` |
-| Broadcast to all teams | `broadcastMessage` → `sendBroadcast` | `hints` per team; results aggregated into "reached N of M" |
+| Broadcast to all teams (an admin: `_broadcastTeams`, `_isOwnTeam`) | `broadcastMessage` → `sendBroadcast` | `hints` per team; results aggregated into "reached N of M" |
 
 `kind` is `'scaffolding-bump'` for High and **`'scaffolding-reset'`** for Low:
 Low returns the team to its *assigned* level, because forcing LOW would change
