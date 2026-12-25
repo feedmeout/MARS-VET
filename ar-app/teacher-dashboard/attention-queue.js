@@ -713,10 +713,12 @@
         caches.teamDrafts.forEach(function (d) {
             if (d.submitted) return;
             if (!d.updatedAtMs || d.updatedAtMs < startMs) return; // earlier session's draft
-            // The draft channel keys on team id, falling back to team code —
-            // match either, and skip drafts from teams outside the class.
+            // The draft channel keys on team id, falling back to 'code_' and
+            // the team code — match either, and skip drafts from teams outside
+            // the class.
             var team = teams.filter(function (t) {
-                return t.id === d.teamKey || t.code === d.teamKey;
+                return t.id === d.teamKey || t.code === d.teamKey ||
+                    (!!t.code && d.teamKey === 'code_' + String(t.code).trim().toUpperCase());
             })[0];
             if (!team) return;
             var idleMin = Math.floor((now - Math.max(d.updatedAtMs, resumedMs)) / 60000);

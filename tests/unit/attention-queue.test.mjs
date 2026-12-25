@@ -559,6 +559,16 @@ test('idle-writer: fires from a stalled teamDraft, not from undo-window docs', (
 
 // ── submission-flagged scoping ──────────────────────────────────────────────
 
+test('idle-writer: a Recorder whose phone knows the team only by its code is named too', () => {
+    const now = Date.now();
+    const { api } = loadQueue();
+    // The key app.js marsvetTeamChannelKey gives such a phone's draft.
+    api._caches.teamDrafts = [{ id: 'd1', teamKey: 'code_MARS-1234', submitted: false, updatedAtMs: now - 7 * MIN, words: 5 }];
+    const cards = api._test.evalIdleWriter(sessionFixture(now), [teamFixture()], now);
+    assert.equal(cards.length, 1);
+    assert.equal(cards[0].meta.teamId, 'team_1');
+});
+
 test('submission-flagged: scoped to this session window and this class', () => {
     const now = Date.now();
     const { api } = loadQueue({});
