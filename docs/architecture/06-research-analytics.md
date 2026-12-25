@@ -1482,7 +1482,8 @@ only a name needs a single team of that name in the export.
 ids into the same localStorage the exporters read, tracked in
 `la_demo_session_ids`. Both export entry points strip them
 (`stripDemoSessions()` here, `_isDemoSessionId()` in
-`research-analytics-export.js`).
+`research-analytics-export.js`). `syncLocalStorageToFirebase()` passes them
+over, so they never leave the device.
 
 **Export controls.** The header has `Export Raw` (`exportData()`, a single JSON
 dump of every session + event) and a `Research Export` panel offering, per table,
