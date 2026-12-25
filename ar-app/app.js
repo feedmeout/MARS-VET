@@ -845,7 +845,9 @@ async function handleRevokeConsent() {
     // The account's own record of the withdrawal goes out first, or the clearing
     // cuts it off and it waits for the reload. Without internet, three seconds.
     if (deleteData) {
-        await Promise.race([ConsentManager.accountTold, new Promise((r) => setTimeout(r, 3000))]).catch(() => {});
+        try {
+            await Promise.race([ConsentManager.accountTold, new Promise((r) => setTimeout(r, 3000))]);
+        } catch (e) { /* tried again after the reload */ }
         try { await window.MARSVET_clearFirestoreCache(); } catch (e) { /* never blocks the withdrawal */ }
     }
     const told = mvAlert(window.i18nT('app.consentWithdrawn', 'Your consent has been withdrawn. You can keep using the app and working with your team, and nothing more is saved from you for the research.'));

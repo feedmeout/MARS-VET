@@ -405,6 +405,7 @@ test('MV-C-24 hub batches both supersedes with Start and clears a previous auto-
             ...bounded, _sessionWrite: loadFn(hub, '_sessionWrite', { db, ...bounded }), localStorage: storage(),
             sessionAutoLockTimer: 'earlier', clearTimeout: id => cleared.push(id), setTimeout: noop,
             mcUpdateSessionUI: noop, startSessionUpdateInterval: noop, watchClassSessionDoc: noop };
+        scope.lessonRuns = loadFn(hub, 'lessonRuns', scope);
         await loadFn(hub, 'startClassSession', scope)({ className: 'K', classId: 'C01', scenarioId: 's' });
         assert.deepEqual(cleared, ['earlier']);
         assert.deepEqual(direct, []);

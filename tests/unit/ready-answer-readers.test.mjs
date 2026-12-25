@@ -201,7 +201,8 @@ test('both Start buttons stamp study lessons without copying the research condit
         hubReadyStories: new Map([[ready.id, ready]]), getClasses: () => [{ name: 'A', specId: 'C01' }],
         SESSION_STATES: { ACTIVE: 'active' }, clearTimeout: noop, setTimeout: noop, sessionAutoLockTimer: null,
         _sessionWrite: async () => false, hubT: (k, f) => f, generateSessionCode: () => 'code',
-        mcShowSessionMessage: noop, watchClassSessionDoc: noop, mcUpdateSessionUI: noop, startSessionUpdateInterval: noop
+        mcShowSessionMessage: noop, watchClassSessionDoc: noop, mcUpdateSessionUI: noop, startSessionUpdateInterval: noop,
+        lessonRuns: () => false
     };
     let hub;
     scope.localStorage = { setItem: (key, value) => { hub = JSON.parse(value); } };
