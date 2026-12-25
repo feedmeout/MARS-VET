@@ -499,3 +499,13 @@ test('no story text carries asterisks around a word', () => {
     const texts = [...words(DATA), ...words(SCENES)];
     assert.deepEqual(texts.filter((t) => /(^|[^*\w])\*[^\s*][^*\n]*\*([^*\w]|$)/.test(t)), []);
 });
+
+// The word list of the hotel handover teaches "winterisation" and the report
+// counts the words used, but the clue card spelt it "winterization", which the
+// count does not take for the same word. Fails against the unmodified tree: 1 of 1.
+test('the stories spell a thing one way, the British one', () => {
+    const english = (node) => !node || typeof node !== 'object' ? []
+        : Object.entries(node).flatMap(([k, v]) => k === 'accept' ? [] : k === 'en' ? words(v) : english(v));
+    const texts = [...english(DATA), ...english(SCENES)];
+    assert.deepEqual(texts.filter((t) => /winteriz|jewelry|\bcenters?\b|the elevator/i.test(t)), []);
+});

@@ -8432,11 +8432,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
         "specialization": "HVAC & Refrigeration",
         "templateType": "multi-team-convergence",
         "name": {
-          "en": "The Confluence: Data Center Coordination",
+          "en": "The Confluence: Data Centre Coordination",
           "el": "Η Συρροή: Συντονισμός Κέντρου Δεδομένων"
         },
         "description": {
-          "en": "Coordinate a data center installation where the HVAC and electrical teams must work together. Resolve their conflicts and combine both views into one solution.",
+          "en": "Coordinate a data centre installation where the HVAC and electrical teams must work together. Resolve their conflicts and combine both views into one solution.",
           "el": "Συντόνισε την εγκατάσταση ενός κέντρου δεδομένων όπου οι ομάδες HVAC και ηλεκτρολόγων πρέπει να συνεργαστούν. Λύσε τις συγκρούσεις τους και συνδύασε τις δύο οπτικές σε μία λύση."
         },
         "characters": [
@@ -8450,7 +8450,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "type": "specialist",
             "description": {
-              "en": "Senior HVAC engineer from CoolTech Services with 12 years' experience in data center cooling. Responsible for the precision cooling system installation. Methodical and detail-oriented.",
+              "en": "Senior HVAC engineer from CoolTech Services with 12 years' experience in data centre cooling. Responsible for the precision cooling system installation. Methodical and detail-oriented.",
               "el": "Ανώτερος μηχανικός HVAC από την CoolTech Services με 12 χρόνια εμπειρίας σε ψύξη κέντρων δεδομένων. Υπεύθυνος για την εγκατάσταση συστήματος ψύξης ακριβείας. Μεθοδικός και προσανατολισμένος στη λεπτομέρεια."
             },
             "personality": {
@@ -8485,7 +8485,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "type": "specialist",
             "description": {
-              "en": "Lead electrician from PowerGrid Systems, specializing in data center power distribution. 10 years' experience. Direct communicator who values efficiency. Sometimes clashes with other trades over scheduling.",
+              "en": "Lead electrician from PowerGrid Systems, specializing in data centre power distribution. 10 years' experience. Direct communicator who values efficiency. Sometimes clashes with other trades over scheduling.",
               "el": "Επικεφαλής ηλεκτρολόγος από την PowerGrid Systems, εξειδικευμένη σε διανομή ισχύος κέντρων δεδομένων. 10 χρόνια εμπειρίας. Μιλάει ευθέως και εκτιμά την αποδοτικότητα. Μερικές φορές συγκρούεται με άλλες ειδικότητες για το πρόγραμμα των εργασιών."
             },
             "personality": {
@@ -8528,7 +8528,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Διπλωματικός αλλά σταθερός συντονιστής που εστιάζει στα αποτελέσματα αντί για κατηγορίες. Επιδέξιος στην εύρεση κοινού εδάφους αλλά γίνεται τεταμένος όταν εμφανίζονται κίνδυνοι προγράμματος. Χρησιμοποιεί χιούμορ για να εκτονώσει τη σύγκρουση."
             },
             "goal": {
-              "en": "Deliver the data center on time and within budget while maintaining positive relationships with all contractor teams.",
+              "en": "Deliver the data centre on time and within budget while maintaining positive relationships with all contractor teams.",
               "el": "Παράδοση του κέντρου δεδομένων έγκαιρα και εντός προϋπολογισμού διατηρώντας θετικές σχέσεις με όλες τις ομάδες εργολάβων."
             },
             "obstacle": {
@@ -8563,7 +8563,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Αναλυτική, αποφεύγει τα ρίσκα όταν παίρνει αποφάσεις και κάνει διεισδυτικές ερωτήσεις. Εκτιμά τη διαφάνεια και αντιπαθεί τις εκπλήξεις. Θα υποστηρίξει δημιουργικές λύσεις αν οι κίνδυνοι τεκμηριώνονται σαφώς."
             },
             "goal": {
-              "en": "Ensure the completed data center achieves Tier III reliability standards with PUE below 1.4 and full redundancy on all critical systems.",
+              "en": "Ensure the completed data centre achieves Tier III reliability standards with PUE below 1.4 and full redundancy on all critical systems.",
               "el": "Διασφάλιση ότι το ολοκληρωμένο κέντρο δεδομένων επιτυγχάνει πρότυπα αξιοπιστίας Tier III με PUE κάτω από 1,4 και πλήρη εφεδρεία σε όλα τα κρίσιμα συστήματα."
             },
             "obstacle": {
@@ -8659,7 +8659,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "id": "server-room",
             "order": 1,
             "name": {
-              "en": "Data Center Server Room",
+              "en": "Data Centre Server Room",
               "el": "Αίθουσα Διακομιστών Κέντρου Δεδομένων"
             },
             "description": {
@@ -8674,7 +8674,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "sceneImage": "images/scenes/hvac-refrigeration-06_server-room.svg",
             "content": {
               "introduction": {
-                "en": "DataVault's new 500 kW data center is three weeks from commissioning. The HVAC team's CRAC units need clear airflow. But the electrical team's cable tray crosses the cold aisle. Both teams followed approved plans, and neither will move.",
+                "en": "DataVault's new 500 kW data centre is three weeks from commissioning. The HVAC team's CRAC units need clear airflow. But the electrical team's cable tray crosses the cold aisle. Both teams followed approved plans, and neither will move.",
                 "el": "Το κέντρο δεδομένων 500 kW της DataVault απέχει τρεις εβδομάδες από τη θέση σε λειτουργία. Οι μονάδες CRAC της ομάδας HVAC χρειάζονται ελεύθερη ροή αέρα. Όμως η καλωδιοσκάλα των ηλεκτρολόγων διασχίζει τον ψυχρό διάδρομο. Και οι δύο ομάδες ακολούθησαν εγκεκριμένα σχέδια· καμία δεν υποχωρεί."
               },
               "scenario": {
@@ -8990,7 +8990,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               {
                 "term": "CRAC unit",
                 "cefr": "B2",
-                "definition": {"en": "Computer Room Air Conditioning - precision cooling for data centers", "el": "Κλιματισμός αίθουσας υπολογιστών (CRAC) - ψύξη ακριβείας για κέντρα δεδομένων"},
+                "definition": {"en": "Computer Room Air Conditioning - precision cooling for data centres", "el": "Κλιματισμός αίθουσας υπολογιστών (CRAC) - ψύξη ακριβείας για κέντρα δεδομένων"},
                 "greekTranslation": "μονάδα CRAC"
               },
               {

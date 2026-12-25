@@ -4588,7 +4588,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "el": "Το αρχείο μου δείχνει καθαρισμό από τις 10:00 έως τις 10:45."
                   },
                   "keyDetail": {
-                    "en": "I moved the jewelry box and envelope from the nightstand to the desk’s left, unopened.",
+                    "en": "I moved the jewellery box and envelope from the nightstand to the desk’s left, unopened.",
                     "el": "Μετέφερα το κουτί κοσμημάτων και τον φάκελο από το κομοδίνο αριστερά στο γραφείο. Δεν τα άνοιξα."
                   },
                   "emotionalTone": "routine_careful",
@@ -6275,7 +6275,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 {
                   "id": "tour04_pool_winterize",
                   "label": {
-                    "en": "Pool area winterization deadline",
+                    "en": "Pool area winterisation deadline",
                     "el": "Προθεσμία χειμερινής προετοιμασίας πισίνας"
                   },
                   "observationPrompt": {
@@ -6288,7 +6288,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Pool must be winterized by 25 October. Delay risks freeze damage to plumbing and filtration system.",
+                    "en": "Pool must be winterised by 25 October. Delay risks freeze damage to plumbing and filtration system.",
                     "el": "Η πισίνα πρέπει να προετοιμαστεί για τον χειμώνα έως τις 25 Οκτωβρίου. Αν η προετοιμασία καθυστερήσει, ο παγετός μπορεί να προκαλέσει ζημιά στις σωληνώσεις και στο σύστημα φιλτραρίσματος."
                   },
                   "reportFieldKey": "pool_winterize_handover",
@@ -6690,7 +6690,7 @@ window.SCENARIOS_DATA["tourism"] = {
               "el": "Ιεράρχηση Κρίσιμων Προθεσμιών"
             },
             "situation": {
-              "en": "Multiple critical deadlines are approaching simultaneously: the night auditor's contract must be signed by 5 October, the pool attendant's witness statement for the insurance claim must be obtained before 30 September, the elevator replacement part must be ordered by the end of October, and the fire safety inspection on 15 November cannot be missed. How should these be prioritized?",
+              "en": "Multiple critical deadlines are approaching simultaneously: the night auditor's contract must be signed by 5 October, the pool attendant's witness statement for the insurance claim must be obtained before 30 September, the replacement part for the lift must be ordered by the end of October, and the fire safety inspection on 15 November cannot be missed. How should these be prioritized?",
               "el": "Πολλαπλές κρίσιμες προθεσμίες πλησιάζουν ταυτόχρονα: η σύμβαση του νυχτερινού ελεγκτή πρέπει να υπογραφεί μέχρι τις 5 Οκτωβρίου, η μαρτυρική κατάθεση της υπαλλήλου πισίνας για την ασφαλιστική απαίτηση πρέπει να ληφθεί πριν τις 30 Σεπτεμβρίου, το ανταλλακτικό του ανελκυστήρα πρέπει να παραγγελθεί πριν από το τέλος Οκτωβρίου, και ο έλεγχος πυρασφάλειας στις 15 Νοεμβρίου δεν πρέπει να χαθεί. Πώς πρέπει να ιεραρχηθούν;"
             },
             "options": [
