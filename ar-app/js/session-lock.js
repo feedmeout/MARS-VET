@@ -192,6 +192,8 @@ const SessionLock = {
                         // 'active' (teacher unlock) reopens them.
                         this.isLocked = data.state === 'locked' || data.state === 'ended';
                         this.lockTime = data.lockedAt || data.endTime || null;
+                        // Team Setup goes on with the class's week, not the lesson's.
+                        if (data.state === 'ended') window.app?._onLinkedLessonEnded?.(doc.id);
                     }
                 }, error => {
                     console.error('Session listener error:', error);

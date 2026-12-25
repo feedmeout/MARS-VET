@@ -4032,7 +4032,7 @@ class MARSVETApp {
         // without a reload. _liveCacheStillActive is the persisted form of
         // _inLiveScenario (written on live entry, cleared at lockout), so it
         // survives the reload; the deferred flag makes the run's end re-key.
-        const midRun = this._inLiveScenario === true || this._liveCacheStillActive();
+        const midRun = this._inLiveScenario === true || (this._liveCacheStillActive() && !this._cachedLessonOver());
         if (midRun) { this._deferredRoleRekey = true; }
         // A pick made before coordination was up is the student's own choice
         // and may move their claim; a role carried in from earlier (the team
@@ -4057,8 +4057,31 @@ class MARSVETApp {
         try {
             const c = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
             if (!c || !Number.isInteger(c.week)) return null;
-            return (sessionId ? c.sessionId === sessionId : c.endMs > Date.now()) ? c.week : null;
+            return (sessionId ? c.sessionId === sessionId : this._liveCacheStillActive() && !this._cachedLessonOver()) ? c.week : null;
         } catch (e) { return null; }
+    }
+
+    /** Did the teacher end the lesson whose clock the device still keeps? @private */
+    _cachedLessonOver() {
+        try {
+            return !!this._endedLesson
+                && JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null').sessionId === this._endedLesson;
+        } catch (e) { return false; }
+    }
+
+    /**
+     * The teacher ended the lesson the device was last in (session-lock.js
+     * follows its record). A phone that was away at the End keeps the lesson's
+     * clock. With the class moved on before that clock ran out, Team Setup
+     * stayed on the lesson's week, and a role picked there replaced the one the
+     * student had played in the record of that week. A device in the lesson,
+     * or still handing in, leaves by its own way (_lockOutLiveSession).
+     * @private
+     */
+    _onLinkedLessonEnded(sessionId) {
+        if (this._inLiveScenario === true || this._atTheEnd || this._lessonOnScreen()) return;
+        this._endedLesson = sessionId;
+        if (this._roleCoordRef && this._roleCoordWeek !== this._roleWeek()) this._runDeferredRoleRekey();
     }
 
     /**
@@ -8536,7 +8559,7 @@ class MARSVETApp {
             // _liveCacheStillActive covers the reload race: on a mid-run
             // reload the class snapshot with the new week can land before the
             // live re-entry flips _inLiveScenario back on.
-            if (this._inLiveScenario === true || this._atTheEnd || this._liveCacheStillActive()) {
+            if (this._inLiveScenario === true || this._atTheEnd || (this._liveCacheStillActive() && !this._cachedLessonOver())) {
                 this._deferredRoleRekey = true;
             } else {
                 this._initRoleCoordination();

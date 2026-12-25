@@ -20,6 +20,12 @@
  * learned the week only after the lesson had opened, kept last week's role and
  * the lesson, and could be the team's second Recorder until its next page load.
  *
+ * And a phone that was away when the teacher ended the lesson kept the lesson's
+ * clock. The class moved on to week 2 before that clock ran out, and Team Setup
+ * stayed on week 1: in the emulator a Recorder of week 1 picked the Critic there,
+ * and week 1's record then named them as the Critic and nobody as the Recorder.
+ * The last two cases; the first of them fails without that fix.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -66,7 +72,7 @@ function phone({ week = 2, confirmed = true, claimed = 1, store = new Map() } = 
     for (const name of ['_teardownRoleCoord', '_applyRoleAvailability', 'updateStartButton', '_flushDraftAutosave',
         '_endPhaseLog', '_teardownLiveSession', '_clearLiveSessionEnded', '_endHandedIn', '_clearStationClock']) app[name] = () => {};
     for (const name of ['_onLiveSessionSnapshot', '_cacheActiveSession', '_initRoleCoordination', '_roleWeek', '_lessonWeek',
-        '_liveCacheStillActive', '_roleCoordDocId', '_lessonOnScreen', '_leaveLesson']) {
+        '_liveCacheStillActive', '_cachedLessonOver', '_onLinkedLessonEnded', '_runDeferredRoleRekey', '_roleCoordDocId', '_lessonOnScreen', '_leaveLesson']) {
         try { app[name] = loadMethod(APP, name, { window, document, localStorage }); } catch (e) { /* not in the unmodified tree */ }
     }
     const lesson = (sessionId, own) => app._onLiveSessionSnapshot([{ data: () => ({
@@ -229,4 +235,34 @@ test('a lesson that reaches a phone before the class\'s new week says the week i
     const training = phone({ week: 1, claimed: 1 });
     training.lesson('s0', 0);
     assert.equal(training.app._roleWeek(), 0);
+});
+
+test('the teacher ended the lesson with the phone away and moved the class on: the role is asked for in the new week\'s record', async () => {
+    const before = phone({ week: 1 });
+    before.lesson('s1');                   // the clock of s1 is kept, and the phone is put away
+    const p = phone({ week: 2, store: before.store });
+    await p.app._initRoleCoordination();
+    assert.equal(p.app._roleCoordRef.id, 'T001_w1', 'as far as the phone knows, the lesson still runs');
+    p.app._onLinkedLessonEnded?.('s1');    // its record is here: ended
+    await wait();
+    assert.equal(p.app._roleCoordRef.id, 'T001_w2', 'a role picked now would replace the one played in week 1');
+    assert.equal(p.app.currentRole, '', 'last week\'s role is not this week\'s');
+    assert.ok(!p.calls.includes('claim'));
+});
+
+test('the end of a lesson leaves the role alone in the lesson itself, and after it in the same week', async () => {
+    const inLesson = phone({ week: 1 });
+    inLesson.lesson('s1');
+    await inLesson.app._initRoleCoordination();
+    inLesson.setWeek(2);
+    inLesson.app._onLinkedLessonEnded?.('s1');
+    await wait();
+    assert.equal(inLesson.app._roleCoordRef.id, 'T001_w1', 'the report still goes out on the lesson\'s role');
+    assert.equal(inLesson.app.currentRole, 'recorder');
+    const later = phone({ week: 1, store: inLesson.store });
+    await later.app._initRoleCoordination();
+    later.app._onLinkedLessonEnded?.('s1');
+    await wait();
+    assert.equal(later.app.currentRole, 'recorder');
+    assert.equal(later.app._roleCoordRef.id, 'T001_w1');
 });
