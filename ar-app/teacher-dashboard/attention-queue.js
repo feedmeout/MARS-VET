@@ -432,12 +432,13 @@
         // event through the teacher-scoped events listener. The map is what ties
         // an anonymous client_errors doc back to the teacher's students.
         sessionTeams: {},
-        // { id, at }: the lesson this page last saw paused, and when. The
-        // phones stand on the paused screen meanwhile and no team can do
-        // anything, so a silence is counted from here: at Unlock after six
+        // { id, from, to }: each pause of a lesson that this page has seen.
+        // The phones stand on the paused screen meanwhile and no team can do
+        // anything, so this time is taken off a silence: at Unlock after six
         // minutes of pause every team came up as stuck, and every Recorder as
-        // not writing.
-        pauseSeen: null,
+        // not writing. Only this time: a short pause does not clear the card
+        // of a team that was silent before it.
+        pauses: [],
     };
 
     // ─── Persistent dismissals ────────────────────────────────────────────
@@ -640,8 +641,6 @@
         var IDLE_MIN = 5;
         var NEVER_STARTED_MIN = 10;
         var startMs = new Date(session.startTime).getTime();
-        var pause = caches.pauseSeen;
-        var resumedMs = (pause && pause.id === session.sessionId && pause.at) || 0;
         var last = {};
         function bump(key, ts) {
             if (!key || !ts || !isFinite(ts) || ts < startMs) return;
@@ -676,7 +675,11 @@
             if (!seen && missing > 0) return;
             // A team that joined and never did anything is timed from the
             // session's start, and given longer to begin.
-            var idleMin = Math.floor((now - Math.max(seen || startMs, resumedMs)) / 60000);
+            var since = seen || startMs;
+            var silentMs = (caches.pauses || []).reduce(function (ms, p) {
+                return p.id === session.sessionId ? ms - Math.max(0, p.to - Math.max(p.from, since)) : ms;
+            }, now - since);
+            var idleMin = Math.floor(silentMs / 60000);
             if (!isFinite(idleMin) || idleMin < (seen ? IDLE_MIN : NEVER_STARTED_MIN)) return;
             out.push({
                 id: 'team-stuck:' + team.id,
@@ -685,7 +688,7 @@
                 who: team.name || team.code,
                 tokens: { minutes: String(idleMin) },
                 agoMin: idleMin,
-                sinceMs: seen || startMs,
+                sinceMs: since,
                 meta: { teamId: team.id },
             });
         });
@@ -707,8 +710,6 @@
         // to trip the 5-min threshold was an orphan from a crashed client,
         // so the card mislabelled a commit failure as an idle Recorder.)
         var startMs = new Date(session.startTime).getTime();
-        var pause = caches.pauseSeen;
-        var resumedMs = (pause && pause.id === session.sessionId && pause.at) || 0;
         var out = [];
         caches.teamDrafts.forEach(function (d) {
             if (d.submitted) return;
@@ -721,7 +722,11 @@
                     (!!t.code && d.teamKey === 'code_' + String(t.code).trim().toUpperCase());
             })[0];
             if (!team) return;
-            var idleMin = Math.floor((now - Math.max(d.updatedAtMs, resumedMs)) / 60000);
+            var since = d.updatedAtMs;
+            var silentMs = (caches.pauses || []).reduce(function (ms, p) {
+                return p.id === session.sessionId ? ms - Math.max(0, p.to - Math.max(p.from, since)) : ms;
+            }, now - since);
+            var idleMin = Math.floor(silentMs / 60000);
             if (idleMin < IDLE_WRITER_THRESHOLD_MIN) return;
             // What the team typed, as its card on the live page counts it
             // ("Drafting · 6 words"): the text of a template holds some 140
@@ -995,7 +1000,14 @@
         ensureDismissedLoaded();
         var session = getCurrentSession();
         var now = Date.now();
-        if (session && session.state === 'locked') caches.pauseSeen = { id: session.sessionId, at: now };
+        if (session && session.state === 'locked') {
+            var from = Math.min(session.lockedAtMs || Date.parse(session.lockedAt || '') || now, now);
+            var pause = caches.pauses[caches.pauses.length - 1];
+            if (!pause || pause.id !== session.sessionId || pause.from !== from) {
+                caches.pauses.push(pause = { id: session.sessionId, from: from, to: now });
+            }
+            pause.to = now;
+        }
         if (cannotHear()) {
             state.signals = state.signals.filter(function (s) { return !isDismissed(s); });
             // A lesson started, or a page opened, without a connection: the

@@ -313,6 +313,28 @@ test('Unlock after a long pause does not name every team as stuck and every Reco
     assert.equal(api._test.evalTeamStuck(next, teams, now).length, 1);
 });
 
+// The end of the pause restarted the count: the card of a team silent for twenty
+// minutes went for five more, and with a pause now and then a team that never
+// began was not named at all.
+test('a short pause does not clear the card of a team that was silent before it', () => {
+    const now = Date.now();
+    const at = (minAgo) => new Date(now - minAgo * MIN).toISOString();
+    const active = sessionFixture(now, { startTime: at(25) });
+    const storage = {};
+    const teams = [teamFixture({ maxSize: 1 }), teamFixture({ id: 'team_2', code: 'MARS-5678', maxSize: 1 })];
+    const { api } = loadQueue({ storage, teams });
+    // team_2 has done nothing since the start.
+    api._caches.recentEvents = [{ teamId: 'team_1', eventType: 'hotspot_view', timestamp: at(20) }];
+    api._caches.teamDrafts = [{ id: 'd1', teamKey: 'team_1', submitted: false, updatedAtMs: now - 20 * MIN, words: 5 }];
+    const cards = (session) => {
+        storage['marsvet-active-session'] = JSON.stringify(session);
+        api._test.computeSignals();
+        return api._state.signals.map((s) => s.id + ' ' + s.agoMin).sort().join();
+    };
+    cards(sessionFixture(now, { startTime: at(25), state: 'locked', lockedAt: at(0.5) }));
+    assert.equal(cards(active), 'idle-writer:d1 19,team-stuck:team_1 19,team-stuck:team_2 24');
+});
+
 // The time is the phone's, the lesson's start is the teacher's computer's.
 test('a request for help from a phone whose clock is behind is shown', () => {
     const now = Date.now();
