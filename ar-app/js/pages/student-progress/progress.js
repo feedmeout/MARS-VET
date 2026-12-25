@@ -763,7 +763,9 @@
                 // values the completion screen resolved; watcher devices carry
                 // them too via the finalize stash), so a completed chapter now
                 // expands to read them.
-                const reports = ch.completed ? reportsForScenario(ch.scenario) : [];
+                // An unfinished one lists the reports the team has sent: the
+                // lesson's end screen sends the student here to check them.
+                const reports = reportsForScenario(ch.scenario, !ch.completed);
                 const reportsHtml = reports.length ? `
                         <button type="button" class="chapter-reports-toggle" aria-expanded="false"
                             data-reports="ch-reports-${idx}" data-on-click="toggleChapterReports(this.dataset.reports, this)">${tProg('progress.chapter.readReports', 'Read your reports')} (${reports.length})</button>
@@ -824,10 +826,11 @@
         // Saved responses for one scenario, one entry per
         // station: `${scenarioId}-locN` keys written by the app's submit path
         // (and, on non-writer devices, by the finalize listener's team-text
-        // stash). Structured-blob side keys are skipped.
-        function reportsForScenario(scenarioId) {
+        // stash). Structured-blob side keys are skipped. `sentOnly`: what
+        // reached the team's record, not what this device keeps.
+        function reportsForScenario(scenarioId, sentOnly) {
             try {
-                const all = safeParseStored('marsvet-responses', {});
+                const all = sentOnly ? {} : safeParseStored('marsvet-responses', {});
                 const bag = (all && all[scenarioId]) || {};
                 const keyRe = new RegExp('^' +
                     String(scenarioId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-loc(\\d+)$');

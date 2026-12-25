@@ -748,7 +748,7 @@ const SessionTimer = {
                     <p>${this._t('Choose “See my work” to check which reports were saved. If a report is missing, tell your teacher.', 'Πάτησε «Δες την εργασία μου» για να ελέγξεις ποιες αναφορές αποθηκεύτηκαν. Αν λείπει κάποια, ενημέρωσε τον εκπαιδευτικό σου.')}</p>
                     <p style="margin-top: 20px; font-weight: 500;">${this._t("Please wait for your teacher's instructions.", 'Περίμενε τις οδηγίες του/της εκπαιδευτικού σου.')}</p>
                     <button class="secondary-btn" style="margin-top: 18px;"
-                        data-on-click="window.open('student-progress.html','_blank')">
+                        data-on-click="window.open('student-progress.html?tab=journey','_blank')">
                         ${this._t('See my work', 'Δες την εργασία μου')}
                     </button>
                 </div>
@@ -885,7 +885,7 @@ if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
     "window.SessionTimer.startNewSession()": function (event) {
         window.SessionTimer.startNewSession()
     },
-    "window.open('student-progress.html','_blank')": function (event) {
-        window.open('student-progress.html','_blank')
+    "window.open('student-progress.html?tab=journey','_blank')": function (event) {
+        window.open('student-progress.html?tab=journey','_blank')
     },
 });

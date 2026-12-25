@@ -996,6 +996,9 @@ the writing verdict. Teamwork measures and decision counts remain separate.
 Journey, Standings, Feedback, Research (`?tab=` deep-linkable;
 `?focus=leaderboard` opens Standings; `?scenario=` opens Journey):
 
+- **Journey** lists the stories with their reports ("Read your reports"). A story
+  the team has not finished lists the reports that reached the team's record:
+  the screen at the end of a lesson opens the page there ("See my work").
 - **Grades and feedback** (each under its story's title and its station) read
   Firestore `gradingDecisions`
   `where('teamId','==', <marsvet-team blob teamId>)`, skip any doc without

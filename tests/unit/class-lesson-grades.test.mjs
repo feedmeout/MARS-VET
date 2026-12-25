@@ -338,6 +338,32 @@ test('MV-X-20 a fresh device reads submitted team text only, and the local copy 
     assert.deepEqual(reports('s'), [{ loc: 0, text: 'local' }, { loc: 2, text: 'last' }]);
 });
 
+// Found 25 Dec 2026: a lesson that ended before the second station told every student
+// "See my work" lists the reports that were saved, and the page then named the story "In
+// Progress" with no report at all. Fails without the change (no report under the story).
+test('an unfinished story lists the reports the team has sent, and the end of a lesson opens them', () => {
+    const list = { innerHTML: '' }, t = (k, f) => f;
+    const sent = new Map([['s', { reports: [{ loc: 0, text: 'the sent report' }] }]]);
+    const window = { LeaderboardSystem: { getTeamSubmissionTruth: () => sent } };
+    const local = { s: { 's-loc0': 'the copy here', 's-loc1': 'never sent' } };
+    const scope = { document: { getElementById: () => list }, window, tProg: t, escHtml: x => x, safeParseStored: () => local,
+        scenarioTitleForId: x => x, sceneIdForChapterScenario: () => null };
+    scope.reportsForScenario = loadFn(progress, 'reportsForScenario', scope);
+    const render = loadFn(progress, 'renderChapters', scope);
+    render([{ scenario: 's', completed: false, timestamp: null }], []);
+    assert.match(list.innerHTML, /In Progress/);
+    assert.match(list.innerHTML, /Read your reports \(1\)/);
+    assert.match(list.innerHTML, /the sent report/);
+    assert.doesNotMatch(list.innerHTML, /never sent|the copy here/, 'only what reached the team\'s record');
+    render([{ scenario: 's', completed: true, timestamp: null }], []);
+    assert.match(list.innerHTML, /Read your reports \(2\)/, 'a finished story as before');
+    render([{ scenario: 'none', completed: false, timestamp: null }], []);
+    assert.doesNotMatch(list.innerHTML, /Read your reports/);
+
+    const timer = repoSource('ar-app/js/session-timer.js');
+    assert.equal(timer.split("window.open('student-progress.html?tab=journey','_blank')").length, 4, 'the button, its handler and the call in it');
+});
+
 test('MV-X-24 a late failure rolls back only the team the teacher left', async () => {
     let lit = 'low', resolve;
     const buttons = ['low', 'high', 'medium'].map(level => ({ dataset: { level }, classList: {
