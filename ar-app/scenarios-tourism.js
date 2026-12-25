@@ -1931,7 +1931,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "keyDetail": {
                     "en": "So give the guest extension 501 tonight.",
-                    "el": "Άρα απόψε δώσε στον πελάτη το 501."
+                    "el": "Άρα απόψε δώσε στον πελάτη το εσωτερικό 501."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {

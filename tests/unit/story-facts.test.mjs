@@ -529,3 +529,14 @@ test('no answer to a decision tells the team to choose again', () => {
     assert.deepEqual(answers.filter((t) => /(pick|try|choose|vote) again\b|(διάλεξε|διαλέξτε|ψηφίστε|δοκίμασε) ξανά\.»?$/i.test(t)
         && !/φτιάξ' τη, δοκίμασε/.test(t)), []);
 });
+
+// The night team chooses the guest's room, and room 501 is taken. The Greek
+// Narrator's key detail said "give the guest the 501", which reads as the room;
+// the English says "extension 501".
+// Fails against the unmodified tree: 1 of 1.
+test('the late arrival: "give the guest 501" names the telephone extension, in both languages', () => {
+    const texts = words(story('tourism-01'));
+    const given = texts.filter((t) => /give the guest|δώσε στον πελάτη/i.test(t) && t.includes('501'));
+    assert.equal(given.length, 2, 'the key detail, in English and in Greek');
+    for (const t of given) assert.match(t, /extension 501|εσωτερικό 501/);
+});
