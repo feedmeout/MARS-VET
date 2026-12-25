@@ -1117,7 +1117,7 @@ class CollaborationUI {
         nudge.innerHTML = `
             <span style="font-size: 1.2em; flex-shrink: 0;">${style.icon}</span>
             <div style="flex: 1; min-width: 0;">
-                <div style="font-size: 0.85em; color: ${style.color}; line-height: 1.5; text-align: justify; overflow-wrap: anywhere; white-space: pre-line;">${esc(nudgeText)}</div>
+                <div style="font-size: 0.85em; color: ${style.color}; overflow-wrap: anywhere; white-space: pre-line; line-height: 1.5; text-align: justify;">${esc(nudgeText)}</div>
             </div>
             <button style="
                 background: none; border: none; cursor: pointer; font-size: 1.1em;

@@ -62,7 +62,7 @@ test('a long address in a teacher\'s message leaves the × on the screen', () =>
 });
 
 test('a long answer breaks inside the report on the Grading tab', () => {
-    const rule = /\.mc-grading-report\s*\{([^}]*)\}/.exec(hubSource())[1];
+    const rule = /\.mc-grading-report, \.mc-session-name\s*\{([^}]*)\}/.exec(hubSource())[1];
     assert.match(rule, /overflow-wrap:\s*anywhere/);
 });
 
@@ -73,7 +73,7 @@ test('a long address in a comment breaks inside its graded report', () => {
 });
 
 test('a long class name breaks beside "Session active for"', () => {
-    assert.match(repoSource('ar-app/hub.html'), /\n {8}\.mc-session-name \{ overflow-wrap: anywhere; \}/);
+    assert.match(repoSource('ar-app/hub.html'), /\n {8}\.mc-grading-report, \.mc-session-name \{ overflow-wrap: anywhere; \}/);
 });
 
 test('a long word breaks inside the report the analytics page opens', () => {

@@ -2190,7 +2190,8 @@ class MARSVETApp {
         // teacher's page closed long ago, or it runs right now and a clock (the
         // phone's, the teacher's) is hours wrong. The wait names the clock.
         const longPast = sessions.some(s => s.state === 'active' && timeLeft(s) <= -STALE_SESSION_GRACE_MS);
-        this._renderWaitingRoom(stoppedMidRun ? 'ended' : longPast ? 'waiting-clock' : 'waiting');
+        if (longPast && !stoppedMidRun) this._renderWaitingRoom('waiting-clock');
+        else this._renderWaitingRoom(stoppedMidRun ? 'ended' : 'waiting');
         this.showScreen('waiting-room-screen');
     }
 

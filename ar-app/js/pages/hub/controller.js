@@ -7446,9 +7446,8 @@
                         return;
                     }
                     const hay = r.getAttribute('data-search') || '';
-                    const off = !!needle && hay.indexOf(needle) === -1;
-                    r.classList.toggle('mcsr-off', off);
-                    if (!off) found++;
+                    r.classList.toggle('mcsr-off', !!needle && hay.indexOf(needle) === -1);
+                    if (!needle || hay.indexOf(needle) !== -1) found++;
                 });
                 const status = document.getElementById('mcsr-matches');
                 if (status) status.textContent = invalid ? hubT('hub.roster.emailsOnly', 'Paste only email addresses, one per line.')
