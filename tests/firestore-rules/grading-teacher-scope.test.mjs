@@ -12,6 +12,10 @@
  * stamp existed included), create must carry the caller's uid, and
  * update/delete need the caller's own doc or an unstamped legacy one.
  *
+ * The stamp alone let a teacher file a grade under a colleague's team, whose
+ * students then read it as theirs. A grade is now for a team the caller may
+ * grade (mayGradeTeam in firestore.rules); the cases are under "which team".
+ *
  * Two cases pin a measurement rather than a design choice, and they are why
  * the rule and both clients look the way they do:
  *
@@ -26,7 +30,9 @@
  *
  * Fails against the unmodified tree: 9 of 17. Against the
  * `get('teacherUid', null) in [null, uid]` read form instead: 2 of 17 — the
- * unfiltered list and the legacy read.
+ * unfiltered list and the legacy read. Against the rules before the team
+ * check: 6 of 28, one of them (the changed stamp) also without the condition on
+ * an update's teacherUid.
  *
  * Run via:  cd tests && npm run test:rules
  *
@@ -216,6 +222,16 @@ test('nor delete it', async () => {
     await assertSucceeds(deleteDoc(doc(as(A), 'gradingDecisions/evt_a')));
 });
 
+test('nor hand a grade to a colleague\'s gradebook by changing its stamp', async () => {
+    for (const teacherUid of [B, null]) {
+        await assertFails(setDoc(doc(as(A), 'gradingDecisions/evt_a'), { teacherUid }, { merge: true }));
+    }
+    // An unstamped decision takes the uid of the teacher who grades it, no other.
+    await assertFails(setDoc(doc(as(A), 'gradingDecisions/evt_legacy'), decision(B), { merge: true }));
+    assert.equal((await stored('evt_a')).teacherUid, A);
+    assert.equal((await stored('evt_legacy')).teacherUid, undefined);
+});
+
 test('a re-grade of a legacy decision is accepted and stamps it', async () => {
     // A refused grade is a lost one, so the decision that predates the stamp
     // stays writable; the hub's merge-set claims it as it lands.
@@ -224,6 +240,120 @@ test('a re-grade of a legacy decision is accepted and stamps it', async () => {
     const after = await stored('evt_legacy');
     assert.equal(after.teacherUid, A);
     assert.equal(after.grade, '90/100');
+});
+
+// ── which team ──────────────────────────────────────────────────────────────
+// The team's students read a decision by its teamId, so a grade filed under a
+// colleague's team was read there as their own teacher's.
+
+/** Rows written past the rules. */
+const put = (rows) => testEnv.withSecurityRulesDisabled(async (ctx) => {
+    for (const [path, data] of Object.entries(rows)) await setDoc(doc(ctx.firestore(), path), data);
+});
+
+test('a teacher CANNOT file a grade under a colleague\'s team', async () => {
+    await assertFails(setDoc(doc(as(A), 'gradingDecisions/evt_new'), decision(A, { teamId: 'team_b' })));
+    assert.equal(await stored('evt_new'), undefined);
+});
+
+test('nor in a batch with their own team\'s grade', async () => {
+    const db = as(A);
+    const mixed = writeBatch(db);
+    mixed.set(doc(db, 'gradingDecisions/evt_new_1'), decision(A));
+    mixed.set(doc(db, 'gradingDecisions/evt_new_2'), decision(A, { teamId: 'team_b' }));
+    await assertFails(mixed.commit());
+});
+
+test('nor move their own grade to a colleague\'s team', async () => {
+    await assertFails(setDoc(doc(as(A), 'gradingDecisions/evt_a'), { teamId: 'team_b' }, { merge: true }));
+    assert.equal((await stored('evt_a')).teamId, 'team_a');
+});
+
+test('nor claim an unstamped decision for a colleague\'s team', async () => {
+    await put({ 'gradingDecisions/evt_unstamped': { graded: true, grade: '60/100', teamId: 'team_b' } });
+    for (const id of ['evt_legacy', 'evt_unstamped']) {
+        await assertFails(setDoc(doc(as(A), `gradingDecisions/${id}`), decision(A, { teamId: 'team_b' }), { merge: true }));
+    }
+    await assertSucceeds(setDoc(doc(as(B), 'gradingDecisions/evt_unstamped'), decision(B, { teamId: 'team_b' }), { merge: true }));
+});
+
+test('an administrator grades any teacher\'s team', async () => {
+    // Their own hub stamps their own uid, as every teacher's does. An account
+    // that is an administrator without being activated is staff too.
+    await put({ 'teachers/admin-2': { isAdmin: true } });
+    for (const uid of [ADMIN, 'admin-2']) {
+        await assertSucceeds(setDoc(doc(as(uid), `gradingDecisions/evt_${uid}`), decision(uid, { teamId: 'team_b' })));
+        await assertSucceeds(gradeBatch(as(uid), uid, [`evt_${uid}`]));
+    }
+});
+
+test('any teacher grades a team with no real owner', async () => {
+    await put({
+        'teams/T010': { name: 'Team 1', roster: [PUPIL], createdBy: 'teacher' },
+        'teams/T011': { name: 'Team 1', roster: [PUPIL] },
+    });
+    for (const teamId of ['T010', 'T011']) {
+        await assertSucceeds(setDoc(doc(as(A), `gradingDecisions/evt_${teamId}`), decision(A, { teamId })));
+    }
+});
+
+test('a report whose team is gone, or that names no team, is still graded', async () => {
+    // The hub files null without a team, and the team's NAME when the
+    // session carried no id (mcLoadPendingSubmissions): neither is a team doc.
+    const { teamId, ...without } = decision(A);
+    assert.equal(teamId, 'team_a');
+    await assertSucceeds(setDoc(doc(as(A), 'gradingDecisions/evt_no_field'), without));
+    const values = ['T099', 'team_deleted', null, 'Team 1', 'Ομάδα Α/Β', '/', '..', ''];
+    for (const [i, value] of values.entries()) {
+        const ref = doc(as(A), `gradingDecisions/evt_gone_${i}`);
+        await assertSucceeds(setDoc(ref, decision(A, { teamId: value })));
+        await assertSucceeds(setDoc(ref, { grade: '95/100', teamId: value }, { merge: true }));
+    }
+});
+
+test('a teacher changes their own grade of a team that has passed to a colleague', async () => {
+    await put({ 'teams/team_a': { name: 'Team 1', roster: [PUPIL], createdBy: B } });
+    await assertSucceeds(gradeBatch(as(A), A, ['evt_a']));
+    // The colleague grades the team's next report.
+    await assertSucceeds(setDoc(doc(as(B), 'gradingDecisions/evt_next'), decision(B)));
+});
+
+test('a team that has passed to a colleague: the lesson\'s teacher still grades its older reports', async () => {
+    const report = (over) => ({ eventType: 'writing_submission', userId: 'pupil-uid', teacherUid: A, teamId: 'team_a', ...over });
+    await put({
+        'teams/team_a': { name: 'Team 1', roster: [PUPIL], createdBy: B },
+        'students/pupil-uid': { email: PUPIL.toUpperCase() },
+        'students/stranger-uid': { email: 'stranger@example.test' },
+        'events/evt_old_1': report(),
+        'events/evt_old_2': report(),
+        'events/evt_forged': report({ userId: A }),
+        'events/evt_stranger': report({ userId: 'stranger-uid' }),
+        'events/evt_colleague': report({ teacherUid: B }),
+    });
+    await assertSucceeds(gradeBatch(as(A), A, ['evt_old_1', 'evt_old_2']));
+    // An event the teacher, or anyone off the roster, wrote is no proof, and
+    // neither is a report of the colleague's own lesson.
+    for (const id of ['evt_forged', 'evt_stranger', 'evt_colleague']) {
+        await assertFails(setDoc(doc(as(A), `gradingDecisions/${id}`), decision(A)));
+    }
+});
+
+test('a report with many submissions is graded in one batch', async () => {
+    // Rules may read 20 documents for a batch. For the teacher's own team the
+    // reads stay the same however long the batch is; for a team that has
+    // passed to a colleague each event and each writer is one more, and 12
+    // events from 4 writers is the most that passes on the emulator.
+    const ids = (prefix, n) => Array.from({ length: n }, (_, i) => `${prefix}_${i}`);
+    for (let again = 0; again < 2; again++) await assertSucceeds(gradeBatch(as(A), A, ids('evt_own', 30)));
+    const roster = [0, 1, 2, 3].map((i) => `pupil${i}@example.test`);
+    const passed = ids('evt_passed', 12);
+    await put({
+        'teams/team_a': { name: 'Team 1', roster, createdBy: B },
+        ...Object.fromEntries(roster.map((email, i) => [`students/pupil${i}`, { email }])),
+        ...Object.fromEntries(passed.map((id, i) => [`events/${id}`,
+            { eventType: 'writing_submission', userId: `pupil${i % 4}`, teacherUid: A, teamId: 'team_a' }])),
+    });
+    await assertSucceeds(gradeBatch(as(A), A, passed));
 });
 
 test('a student still cannot write a grade, even stamped with their own uid', async () => {

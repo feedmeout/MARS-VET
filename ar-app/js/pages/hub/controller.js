@@ -14528,11 +14528,10 @@
                         // 90/100 at location 2 had two grades under one key and
                         // exported as `teacher (conflicting)` — reporting a
                         // teacher's two deliberate grades as a disagreement.
-                        // Additive: `gradingDecisions` has no shape validator
-                        // (its create rule checks only the teacherUid stamp
-                        // below), so the addition needs no rules change and therefore
-                        // cannot hit the deploy race described in
-                        // firebase-rules.yml.
+                        // `gradingDecisions` has no shape validator (its rules
+                        // check only teacherUid and teamId, below), so a new
+                        // descriptive field needs no rules change and cannot
+                        // hit the deploy race described in firebase-rules.yml.
                         scenarioId: group.scenarioId || null,
                         locationIndex: (typeof group.locationIndex === 'number')
                             ? group.locationIndex : null,
@@ -14543,11 +14542,14 @@
                         // bucket and the wrong team's grade landed in the
                         // export. teacherUid scopes every read to its
                         // teacher; teamId gives future joins a
-                        // collision-free key.
+                        // collision-free key, and the team's students read
+                        // the grade by it.
                         //
-                        // Not optional any more: firestore.rules creates a
-                        // decision only when teacherUid is the caller's own
-                        // uid, and reads a teacher's decisions by it. The
+                        // firestore.rules saves a decision only when
+                        // teacherUid is the caller's own uid and teamId is not
+                        // a colleague's team (mayGradeTeam: except a report of
+                        // the caller's own lesson, or for an administrator),
+                        // and reads a teacher's decisions by teacherUid. The
                         // uid of firebase.auth().currentUser is exactly the
                         // request.auth.uid the rule compares; it is null only
                         // when nobody is signed in, and then isTeacher()

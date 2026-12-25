@@ -1011,8 +1011,15 @@ The transactional 30 s team-undo window.
   teacher clause compares the field directly, so a teacher's list must carry
   `where('teacherUid','==',uid)` and an unfiltered one is denied. The roster clause
   guards on `teamId` being present and the team `exists()` first, so older decisions
-  without `teamId` are not student-readable. `create` teacher with `teacherUid == uid`;
-  `update`/`delete` teacher on their own doc or one with no `teacherUid`. Decisions
+  without `teamId` are not student-readable. `create` teacher with `teacherUid == uid`,
+  for a `teamId` they may grade; `update` teacher on their own doc or one with no
+  `teacherUid`, which it leaves with their own uid, and a changed `teamId` must be one
+  they may grade; `delete` teacher on their own doc or one with no `teacherUid`. A
+  teacher may grade (`mayGradeTeam`) their own team, a team with no real owner, and a
+  `teamId` that no team has (none, a deleted team, a team's name). A colleague's team is refused, because its students would read the
+  grade, except to an admin and to the teacher whose lesson the graded report came from
+  (the event's `teacherUid`, written by an account on the team's roster): a team can pass
+  to a colleague before its older reports are graded. Decisions
   written before the stamp existed carry none and were not backfilled: they are
   readable by an admin only. The hub stores no name or e-mail of the teacher; the
   analytics page and its grade list take the name from `teachers/{teacherUid}`.

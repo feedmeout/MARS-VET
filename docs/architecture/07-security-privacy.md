@@ -225,7 +225,7 @@ deny.
 | `teamDecisions` | **`true`** | shape | shape; `optionId` and `submittedByRole` kept as first written | teacher | key-lock + caps |
 | `teamSeats` | roster or team staff | roster, shape, `firstAt` and check-ins `== request.time` | same; a station's seat added once (an heir's role, `request.time`, only after the Recorder's 90 s of silence by `request.time`), never changed | team staff | key-lock + server time |
 | `classLeaderboards/{classId}` | **`true`** | teacher, `classId.split('__')[0] == uid`, key-lock, ≤200 teams, `publishedBy == uid` | same | own-prefix teacher, or admin | id binding |
-| `gradingDecisions/{eventId}` | teacher, own stamp (`teacherUid == uid`), or admin, **or** a student whose token email is in `teams/{doc.teamId}.roster` | teacher, `teacherUid == uid` | teacher, own or legacy-null `teacherUid` | teacher, own or legacy-null `teacherUid` | owner stamp + roster scope |
+| `gradingDecisions/{eventId}` | teacher, own stamp (`teacherUid == uid`), or admin, **or** a student whose token email is in `teams/{doc.teamId}.roster` | teacher, `teacherUid == uid`, not for a colleague's team (`mayGradeTeam`) | teacher, own or legacy-null `teacherUid`, kept or set to `uid`, a changed `teamId` as on create | teacher, own or legacy-null `teacherUid` | owner stamp + team owner + roster scope |
 | `customScenarios` | **`true`** | teacher, `ownerUid == uid` | owner or admin | owner or admin | owner stamp |
 | `assets/{uuid}` | **`true`** | teacher, `ownerUid == uid` | owner or admin | owner or admin | owner stamp |
 | `subjects/{id}` | **`true`** | teacher, id not `hvac-refrigeration`/`tourism`, `name.en/el` strings, `shortCode` 2–6, `trackColor` `#RRGGBB` | same | teacher, non-reserved id | shape |
