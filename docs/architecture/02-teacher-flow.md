@@ -285,7 +285,9 @@ nobody could otherwise end is not stranded.
 Key behaviours, all in `ar-app/hub.html`:
 
 - **Start** (`startClassSession`). Warns if the class has zero teams
-  (warn, not block — teams can be made mid-session). The UI tracks one live
+  (warn, not block — teams can be made mid-session), and if the computer's
+  clock is five minutes or more away from the time in the site's own answer
+  (`/version.json`), because phones count the lesson from it. The UI tracks one live
   session (`currentSession` + `localStorage['marsvet-active-session']`), so
   starting for a different class first asks permission to end the prior class's
   session (`startClassSession`). `classId` resolves from `cls.specId`; the Default Class

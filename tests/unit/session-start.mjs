@@ -12,7 +12,7 @@ export function sessionBatch() {
     };
 }
 
-export function startLesson({ priorClass = 'B2', newClass = 'B3', confirms = true, update = noop, db: override } = {}) {
+export function startLesson({ priorClass = 'B2', newClass = 'B3', confirms = true, update = noop, db: override, siteTime = null } = {}) {
     const updates = [], messages = [], confirmsAsked = [], warnings = [], published = [], saved = [];
     const docs = priorClass === newClass
         ? [{ id: 'sess_prior', ref: { id: 'sess_prior' }, data: () => ({ state: 'active', classId: 'C01' }) }] : [];
@@ -41,6 +41,9 @@ export function startLesson({ priorClass = 'B2', newClass = 'B3', confirms = tru
         hubT: (_k, fallback) => fallback, mcShownClassName: name => name,
         hubWithTimeout: loadFn(hub, 'hubWithTimeout'), HUB_SAVE_TIMEOUT_MS: 60
     };
+    // The site's answer, which carries the right time (null: no answer).
+    if (siteTime !== null) Object.assign(scope, {
+        fetch: async () => ({ headers: { get: name => name === 'date' ? new Date(siteTime()).toUTCString() : null } }) });
     scope._sessionWrite = loadFn(hub, '_sessionWrite', scope);
     const p = loadFn(hub, 'startClassSession', scope)({ className: newClass, scenarioId: 's', classId: 'C01' });
     return { p, updates, messages, confirmsAsked, warnings, published, saved };

@@ -2186,7 +2186,11 @@ class MARSVETApp {
         this._revisionMode = false;
         const stoppedMidRun = !!newestOnClock && timeLeft(newestOnClock) > 0 &&
             (newestOnClock.state === 'locked' || newestOnClock.state === 'ended');
-        this._renderWaitingRoom(stoppedMidRun ? 'ended' : 'waiting');
+        // A lesson the grace above left out, but which still says 'active': its
+        // teacher's page closed long ago, or it runs right now and a clock (the
+        // phone's, the teacher's) is hours wrong. The wait names the clock.
+        const longPast = sessions.some(s => s.state === 'active' && timeLeft(s) <= -STALE_SESSION_GRACE_MS);
+        this._renderWaitingRoom(stoppedMidRun ? 'ended' : longPast ? 'waiting-clock' : 'waiting');
         this.showScreen('waiting-room-screen');
     }
 
@@ -3117,7 +3121,12 @@ class MARSVETApp {
                     : ''))
             : blocked
                 ? (lang === 'el' ? 'Η λίστα σεναρίων ανοίγει μόλις ο/η εκπαιδευτικός ξεκινήσει το μάθημα.' : 'The scenario list opens when your teacher starts the session.')
-                : (lang === 'el' ? 'Η δραστηριότητα ξεκινά μόλις ο/η εκπαιδευτικός πατήσει «Έναρξη».' : 'The activity starts the moment your teacher presses Start.');
+                : (lang === 'el' ? 'Η δραστηριότητα ξεκινά μόλις ο/η εκπαιδευτικός πατήσει «Έναρξη».' : 'The activity starts the moment your teacher presses Start.')
+                    + (state === 'waiting-clock'
+                        ? (lang === 'el'
+                            ? ' Αν το μάθημα της τάξης σου έχει ήδη ξεκινήσει, έλεγξε την ημερομηνία και την ώρα της συσκευής σου.'
+                            : " If your class has already started, check your device's date and time.")
+                        : '');
         if (team) team.textContent = this.teamName ? ((lang === 'el' ? 'Ομάδα: ' : 'Team: ') + this.teamName) : '';
         const spin = el('waiting-room-spinner');
         if (spin) spin.style.display = ended ? 'none' : '';

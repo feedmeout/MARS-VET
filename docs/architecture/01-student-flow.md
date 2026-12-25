@@ -414,10 +414,12 @@ Start runs `enterAfterTeamSetup()` (app.js):
    answers** from the authored answer key (`_renderRevisionAnswers`,
    app.js, via `js/answer-key.js`). Submissions are refused with an
    explanatory toast.
-6. Otherwise → waiting room.
+6. Otherwise → waiting room. When a doc of the class is still 'active' more
+   than two hours past its clock, the wait has one more line
+   (`waiting-clock`): check the device's date and time.
 
 The **waiting room** (`#waiting-room-screen`; `_renderWaitingRoom`,
-app.js) has states `waiting` / `blocked` (the gate redirected a picker
+app.js) has states `waiting` / `waiting-clock` / `blocked` (the gate redirected a picker
 request) / `ended` / `ended-stale`, and offers: back to your scenario, the
 always-open Week 0 training mission, the leaderboard
 (`student-progress.html?focus=leaderboard`), change role, and a diagnostic

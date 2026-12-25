@@ -286,6 +286,11 @@
         'hub.mc.session.noTeamsOk':          { en: 'Start anyway', el: 'Έναρξη παρ’ όλα αυτά' },
         'hub.mc.session.noTeamsCancelled':   { en: 'Nothing was started. Make the teams in the Teams tab first.',
                                                el: 'Δεν ξεκίνησε τίποτα. Φτιάξτε πρώτα τις ομάδες στην καρτέλα Ομάδες.' },
+        // The computer's clock is off (startClassSession asks before it starts).
+        'hub.mc.session.clockTitle':         { en: "Check your computer's clock", el: 'Ελέγξτε το ρολόι του υπολογιστή σας' },
+        'hub.mc.session.clockMsg':           { en: "Your computer's time is {off} off. Students' phones count the lesson from it, so they may not get in, or it may end early for them. Set the right date, time and time zone first.",
+                                               el: 'Η ώρα του υπολογιστή σας είναι {off} λάθος. Τα κινητά των μαθητών μετρούν το μάθημα από αυτήν, οπότε μπορεί να μην μπουν ή να τους τελειώσει νωρίτερα. Βάλτε πρώτα τη σωστή ημερομηνία, ώρα και ζώνη ώρας.' },
+        'hub.mc.session.clockOff':           { en: '{h} h {m} min', el: '{h} ώρ. {m} λεπ.' },
         'hub.mc.session.lockNow':   { en: 'Lock Session Now',                                                     el: 'Κλείδωμα μαθήματος τώρα' },
         'hub.mc.session.unlock':    { en: 'Unlock Session',                                                       el: 'Ξεκλείδωμα μαθήματος' },
         'hub.mc.session.end':       { en: 'End Session',                                                          el: 'Τέλος μαθήματος' },

@@ -13069,6 +13069,33 @@
                 }
             } catch (e) { /* team lookup failed — never block the session on it */ }
 
+            // The lesson starts at the computer's time, and every phone counts
+            // from there with its own. A computer hours behind started a
+            // lesson that was over for the whole class: each phone went on
+            // waiting for the teacher, and nothing said why. Warn, don't block.
+            // The site's own answer carries the right time.
+            let _clockOff = 0;
+            try {
+                const asked = Date.now();
+                const answer = await fetch('/version.json?_=' + asked, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+                const right = Date.parse(answer.headers.get('date')) + (Number(answer.headers.get('age')) || 0) * 1000;
+                _clockOff = Math.round(Math.abs((asked + Date.now()) / 2 - right) / 60000);
+            } catch (e) { /* no answer: nothing to compare with */ }
+            if (_clockOff >= 5) {
+                const _off = hubT('hub.mc.session.clockOff', '{h} h {m} min')
+                    .replace('{h}', Math.floor(_clockOff / 60)).replace('{m}', _clockOff % 60);
+                const clockOk = await mvConfirm(
+                    hubT('hub.mc.session.clockMsg',
+                        "Your computer's time is {off} off. Students' phones count the lesson from it, so they may not get in, or it may end early for them. Set the right date, time and time zone first.")
+                        .replace('{off}', _off),
+                    {
+                        title: hubT('hub.mc.session.clockTitle', "Check your computer's clock"),
+                        okText: hubT('hub.mc.session.noTeamsOk', 'Start anyway'),
+                        cancelText: hubT('hub.common.cancel', 'Cancel'),
+                    });
+                if (!clockOk) return;
+            }
+
             // Single-slot session model: the hub tracks ONE live session at a
             // time (one currentSession / 'marsvet-active-session'). If a
             // DIFFERENT class still has an ACTIVE session, end it with the publish — once we
