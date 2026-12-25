@@ -1540,6 +1540,8 @@
         'team.btn.printCodes':     { en: 'Print Codes', el: 'Εκτύπωση κωδικών' },
         'team.btn.export':         { en: 'Export', el: 'Εξαγωγή' },
         'team.btn.deleteAll':      { en: 'Delete All', el: 'Διαγραφή όλων' },
+        // One team's own badge: the counter above speaks of the teams («Έτοιμες»).
+        'team.status.ready':       { en: 'Ready', el: 'Έτοιμη' },
         'team.status.waiting':     { en: 'Waiting', el: 'Αναμονή' },
         'team.copy':               { en: 'Copy', el: 'Αντιγραφή' },
         'team.roster.heading':     { en: 'Roster', el: 'Μέλη' },

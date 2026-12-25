@@ -300,7 +300,7 @@ const TeamManagerUI = {
 
         const headerClass = (isFull && !seatsShort) ? 'tm8-header--ready'
             : (isPartial || seatsShort) ? 'tm8-header--partial' : 'tm8-header--waiting';
-        const statusText = (isFull && !seatsShort) ? this._t('team.stat.ready', 'Ready')
+        const statusText = (isFull && !seatsShort) ? this._t('team.status.ready', 'Ready')
             : (isPartial || seatsShort) ? `${memberCount}/${maxSlots}`
             : this._t('team.status.waiting', 'Waiting');
 
