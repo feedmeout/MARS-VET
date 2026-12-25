@@ -636,6 +636,12 @@
                                 // An empty cloud list is still never adopted over a local one.
                                 if (Array.isArray(remote) && remote.length > 0) {
                                     localStorage.setItem('marsvet-classes', JSON.stringify(remote));
+                                    // The class left open can be gone from the list. Its number
+                                    // may be another class's now, and teams made on its
+                                    // screen would join that class.
+                                    const appState = typeof window !== 'undefined' && window.AppState;
+                                    const open = appState && appState.getSelectedClassName();
+                                    if (open && !remote.some(c => c && c.name === open)) appState.setSelectedClass(null);
                                     if (typeof mcRenderClassList === 'function') mcRenderClassList();
                                     if (typeof mcRenderSettingsSubtab === 'function') {
                                         try { mcRenderSettingsSubtab(); } catch (_) {}

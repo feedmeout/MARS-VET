@@ -17,6 +17,10 @@
  *     its class at once, and a later stamp from another browser's clock is no proof
  *     the pin is newer. A class the cloud has no pin for keeps the local one (the
  *     fourth case says so).
+ *  3. A class that was open and is gone from the adopted list is closed. Seen in the
+ *     emulator after a wipe: the owner's old browser kept "Owner Class" (C01) open
+ *     over a list in which C01 was a new class, and "Create Teams" there put the
+ *     team in the new class. Without the fix 1 of the 7 cases fails, the closing one.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -38,7 +42,7 @@ function slice(from, to, after = 0) {
 // ── 1. the class list ───────────────────────────────────────────────────────
 
 /** The hydration from `const localEmpty` up to the pins block, as real code. */
-async function hydrate({ local, cloud }) {
+async function hydrate({ local, cloud, open = null }) {
     const { src } = slice('const localEmpty = localClasses.length === 0;', '// Hydrate the class→arm pins too.');
     const store = new Map();
     if (local) store.set('marsvet-classes', JSON.stringify(local));
@@ -51,13 +55,14 @@ async function hydrate({ local, cloud }) {
         ? { exists: cloud !== null, data: () => ({ classes: cloud }) }
         : { exists: false }) }) }) };
     let renders = 0, headers = 0;
+    const AppState = { getSelectedClassName: () => open, setSelectedClass: (name) => { open = name; } };
     // eslint-disable-next-line no-new-func
     const run = new Function('localClasses', 'localStorage', 'db', 'user', 'console',
-        'mcRenderClassList', 'mcRenderSettingsSubtab', 'mcRenderDetailHeader', 'gateWriteWithTimeout',
+        'mcRenderClassList', 'mcRenderSettingsSubtab', 'mcRenderDetailHeader', 'gateWriteWithTimeout', 'window',
         `return (async () => { ${src} })();`);
     await run(local || [], localStorage, db, { uid: 't1' }, { log() {}, warn() {} },
-        () => { renders++; }, () => {}, () => { headers++; }, async (p) => p);
-    return { stored: JSON.parse(store.get('marsvet-classes') || 'null'), renders, headers };
+        () => { renders++; }, () => {}, () => { headers++; }, async (p) => p, { AppState });
+    return { stored: JSON.parse(store.get('marsvet-classes') || 'null'), renders, headers, open };
 }
 
 const DEMO = { name: 'Demo class (Tourism)', week: 4, specId: 'C90' };
@@ -77,6 +82,19 @@ test('an empty browser still hydrates, and an empty cloud list is never adopted'
     const local = [DEMO, { name: 'Alpha', week: 1, specId: 'C01' }];
     assert.deepEqual((await hydrate({ local, cloud: [] })).stored, local,
         'a cloud doc with no classes must not wipe the local list');
+});
+
+test('a class that is gone from the cloud list does not stay open', async () => {
+    const local = [{ name: 'Old class', week: 1, specId: 'C01' }];
+    const cloud = [{ name: 'New class', week: 1, specId: 'C01' }];
+    assert.equal((await hydrate({ local, cloud, open: 'Old class' })).open, null,
+        'the old class stayed open with the new class\'s number — its teams would join the new class');
+});
+
+test('a class that is still on the list stays open, and so does any class over an empty cloud list', async () => {
+    const local = [{ name: 'Alpha', week: 1, specId: 'C01' }];
+    assert.equal((await hydrate({ local, cloud: [{ name: 'Alpha', week: 2, specId: 'C01' }], open: 'Alpha' })).open, 'Alpha');
+    assert.equal((await hydrate({ local, cloud: [], open: 'Alpha' })).open, 'Alpha');
 });
 
 // ── 2. the pins ─────────────────────────────────────────────────────────────
