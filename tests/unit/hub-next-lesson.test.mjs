@@ -12,7 +12,9 @@
  * the test answers.
  *
  * Fails against the unmodified tree: 9 of 13 (the two "left alone" cases, the agreed
- * end and the page's own lesson pass).
+ * end and the page's own lesson pass). The three cases of a question without an
+ * answer, added later, fail when the first answer of the hub's listener is left
+ * out again, and the third when the question has no limit.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -28,8 +30,11 @@ const lesson = (id, minutesAgo, over = {}) => ({ sessionId: id, teacherId: 'uid-
     durationMs: 45 * MIN, state: 'active', ...over });
 const has = (name) => HUB.includes(`function ${name}(`);
 
-/** The hub after sign-in, with `open` the teacher's lessons on the server. */
-async function page(open = [], { hidden = false } = {}) {
+/**
+ * The hub after sign-in, with `open` the teacher's lessons on the server;
+ * `answer` answers the question the hub puts as it opens, in the server's place.
+ */
+async function page(open = [], { hidden = false, answer = null } = {}) {
     const store = new Map(), docs = new Map(open.map((l) => [l.sessionId, l]));
     const lists = [], watches = new Map(), seen = [], said = [], asked = [];
     const doc = (id) => ({ id, exists: docs.has(id), metadata: {}, ref: { id }, data: () => ({ ...docs.get(id) }) });
@@ -40,11 +45,11 @@ async function page(open = [], { hidden = false } = {}) {
     };
     const query = (openOnly) => ({
         where: (f) => query(openOnly || f === 'state'), orderBy() { return this; }, limit() { return this; },
-        get: async () => (openOnly ? newest() : { docs: [...docs.keys()].map(doc), metadata: { fromCache: false } }),
+        get: async () => (openOnly ? (answer ? answer() : newest()) : { docs: [...docs.keys()].map(doc), metadata: { fromCache: false } }),
         onSnapshot(...args) { lists.push(args.find((a) => typeof a === 'function')); return () => {}; },
     });
     const ctx = {
-        console: { log() {}, warn() {}, error() {} }, setTimeout: () => 0, clearTimeout() {}, clearInterval() {},
+        console: { log() {}, warn() {}, error() {} }, setImmediate, setTimeout: () => 0, clearTimeout() {}, clearInterval() {},
         localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)),
             removeItem: (k) => store.delete(k) },
         document: { hidden, addEventListener: (type, cb) => { if (type === 'visibilitychange') seen.push(cb); } },
@@ -76,7 +81,7 @@ async function page(open = [], { hidden = false } = {}) {
         let currentSession = null, _mcLastAnnouncedState = null, sessionAutoLockTimer = null, sessionUpdateInterval = null,
             sessionDocUnsub = null, nextLesson = null, nextLessonUnsub = null;
         const SESSION_STATES = { NOT_STARTED: 'not_started', ACTIVE: 'active', LOCKED: 'locked', ENDED: 'ended' };
-        const hubWithTimeout = (p) => p;
+        const hubWithTimeout = (p) => Promise.race([p, new Promise((_, no) => setImmediate(() => no(new Error('timeout'))))]);
         ${['_sessionWrite', 'startClassSession', 'loadActiveSession', 'watchClassSessionDoc', 'adoptLocalSessionRecord',
         ...['lessonRuns', 'watchForNextLesson', 'takeNextLesson', 'showLessonFromElsewhere'].filter(has)].map((n) => fn(HUB, n)).join('\n')}
         window.__shown = () => currentSession;`, ctx);
@@ -196,4 +201,23 @@ test('left alone: a lesson started elsewhere does not replace the one that runs 
     p.docs.set('two', lesson('two', 0, { className: 'B2', classId: 'C02' }));
     p.tell();
     assert.equal(p.shown(), 'one');
+});
+
+for (const [why, answer] of [
+    ['no connection yet: an empty list from the browser\'s own copy', () => ({ empty: true, docs: [], metadata: { fromCache: true } })],
+    ['the question fails', () => { throw new Error('unavailable'); }],
+    ['the question never gets an answer', () => new Promise(() => {})],
+]) {
+    test(`a lesson already under way shows once the server answers (${why})`, async () => {
+        const p = await page([lesson('one', 5)], { answer });
+        assert.equal(p.shown(), 'one');
+        p.docs.get('one').state = 'ended';
+        p.tellDoc('one');
+        assert.equal(p.shown(), null);
+    });
+}
+
+test('left alone: a lesson of another day that nobody ended does not take a page that opened without an answer', async () => {
+    const p = await page([lesson('old', 3 * 24 * 60)], { answer: () => { throw new Error('unavailable'); } });
+    assert.equal(p.shown(), null);
 });

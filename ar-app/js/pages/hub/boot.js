@@ -471,6 +471,12 @@
                             // connection is back, instead of restamping teams
                             // with whatever the browser held until a reload.
                             watchConditionPins();
+                            // So does the lesson under way (see the second
+                            // pass of loadActiveSession, below).
+                            if (typeof loadActiveSession === 'function') {
+                                Promise.resolve(loadActiveSession()).catch((err) =>
+                                    console.warn('[hub] session recovery failed:', err));
+                            }
                             return;
                         }
 

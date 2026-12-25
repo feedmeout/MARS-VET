@@ -12,7 +12,8 @@
  * test answers, with the documents and in the order the emulator gave them.
  *
  * Fails against the unmodified tree: 5 of 8 (the two "left alone" cases and the page's
- * own lesson pass).
+ * own lesson pass). The cases of a startup question without an answer, added
+ * later, fail (3 of 3) when the listener's first answer is left out again.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -26,8 +27,11 @@ const at = (min) => new Date(Date.UTC(2026, 11, 2, 9, min)).toISOString();
 const lesson = (id, min, over = {}) => ({ sessionId: id, teacherId: 'uid-t', className: 'Live 1', classId: 'C01',
     classCode: 'MARS-' + id.toUpperCase(), startTime: at(min), durationMs: 45 * 60000, state: 'active', ...over });
 
-/** The page after its startup, with `open` the lessons the teacher has open. */
-async function page(open = []) {
+/**
+ * The page after its startup, with `open` the lessons the teacher has open;
+ * `answer` answers the startup question, in the server's place.
+ */
+async function page(open = [], answer = null) {
     const store = new Map();
     const docs = new Map(open.map((l) => [l.sessionId, l]));
     const lists = [], watches = new Map();
@@ -38,7 +42,7 @@ async function page(open = []) {
     const query = (states) => ({
         where: (f, op, v) => query(f === 'state' ? v : states),
         orderBy() { return this; }, limit() { return this; },
-        get: async () => (Array.isArray(states) ? snap() : { empty: true, docs: [] }),
+        get: async () => (Array.isArray(states) ? (answer ? answer() : snap()) : { empty: true, docs: [] }),
         onSnapshot(...args) { lists.push(args.find((a) => typeof a === 'function')); return () => {}; },
     });
     const ctx = {
@@ -134,4 +138,22 @@ test('left alone: a lesson started elsewhere does not replace the one on the pag
     p.docs.set('two', lesson('two', 20, { classId: 'C02' }));
     p.tell();
     assert.equal(p.shown(), 'one');
+});
+
+const NO_ANSWER = [
+    ['no connection yet: an empty list from the browser\'s own copy', () => ({ empty: true, docs: [], metadata: { fromCache: true } })],
+    ['the question fails', () => { throw new Error('unavailable'); }],
+];
+for (const [why, answer] of NO_ANSWER) {
+    test(`a lesson already under way shows once the server answers (${why})`, async () => {
+        const p = await page([lesson('one', 5)], answer);
+        assert.equal(p.shown(), 'one');
+        assert.equal(p.D._classSessionRecoveryFailed, false);
+    });
+}
+
+test('and with none under way the page no longer says that it could not check', async () => {
+    const p = await page([], NO_ANSWER[1][1]);
+    assert.equal(p.shown(), null);
+    assert.equal(p.D._classSessionRecoveryFailed, false, 'Start is offered');
 });

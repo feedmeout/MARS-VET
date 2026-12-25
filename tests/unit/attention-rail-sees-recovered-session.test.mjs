@@ -55,6 +55,8 @@ function hub({ cloudSession, signedIn = true, rail = true }) {
         _armAdoptedSessionClock() {},
         watchClassSessionDoc() {},
         watchForNextLesson() {},
+        hubWithTimeout: (promise) => promise,
+        HUB_SAVE_TIMEOUT_MS: 10000,
     };
     ctx.window = ctx;
     if (signedIn) ctx.currentTeacher = { uid: 'px07' };

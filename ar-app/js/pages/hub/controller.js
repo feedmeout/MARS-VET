@@ -13529,12 +13529,15 @@
             // Sync with Firebase if available
             if (db && window.currentTeacher?.uid) {
                 try {
-                    const snapshot = await db.collection('classSessions')
+                    // Bounded, as on the live page (_initClassSession): without
+                    // an answer nothing below this ran, and the page followed
+                    // no lesson at all.
+                    const snapshot = await hubWithTimeout(db.collection('classSessions')
                         .where('teacherId', '==', window.currentTeacher.uid)
                         .where('state', 'in', [SESSION_STATES.ACTIVE, SESSION_STATES.LOCKED])
                         .orderBy('startTime', 'desc')
                         .limit(1)
-                        .get();
+                        .get(), HUB_SAVE_TIMEOUT_MS);
 
                     if (!snapshot.empty) {
                         const fbSession = { ...snapshot.docs[0].data(), sessionId: snapshot.docs[0].id };
@@ -13636,9 +13639,9 @@
         // does (dashboard.js _watchForNextLesson). loadActiveSession looks only
         // as the page opens: a hub left open on a second computer went on
         // saying "No active session" through a lesson started on the first, and
-        // Start there ended that lesson without a question. Only a lesson that
-        // starts while the page waits is taken; one already open at the first
-        // answer was loadActiveSession's to judge.
+        // Start there ended that lesson without a question. The first answer
+        // counts too: a page that opened before the connection was up had none
+        // in loadActiveSession, and missed the lesson already under way.
         let nextLesson = null;
         let nextLessonUnsub = null;
         function watchForNextLesson() {
@@ -13656,7 +13659,7 @@
                     const doc = snapshot.docs[0];
                     const lesson = doc ? { ...doc.data(), sessionId: doc.id } : null;
                     const startMs = (lesson && Date.parse(lesson.startTime)) || 0;
-                    if (newest !== null && startMs > newest) nextLesson = lesson;
+                    if (newest === null || startMs > newest) nextLesson = lesson;
                     else if (startMs !== newest) nextLesson = null;
                     newest = Math.max(newest || 0, startMs);
                     // Not the page's own, or it would come back as it ends.

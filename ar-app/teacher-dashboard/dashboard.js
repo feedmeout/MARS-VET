@@ -942,6 +942,8 @@ const Dashboard = {
                         this._persistLocalSessionRecord();
                     }
                 }
+                // Without a connection the answer is this browser's own copy.
+                if (snapshot.metadata?.fromCache) this._classSessionRecoveryFailed = true;
             } catch (error) {
                 // The classSessions query needs a composite index
                 // (classSessions: teacherId ASC, state ASC, startTime DESC)
@@ -994,7 +996,9 @@ const Dashboard = {
      *
      * Only a lesson that starts while the page waits is taken: one already
      * open at the first answer was the startup query's to judge, and may be
-     * a past week's that was never ended.
+     * a past week's that was never ended. Unless that query had no answer:
+     * then the first one here stands for it, and a page opened before the
+     * connection was up no longer says "Session unknown" over a lesson.
      */
     _watchForNextLesson() {
         const uid = this.teacherScope && this.teacherScope.uid;
@@ -1010,12 +1014,15 @@ const Dashboard = {
                 const doc = snapshot.docs[0];
                 const lesson = doc ? { ...doc.data(), sessionId: doc.id } : null;
                 const startMs = (lesson && this._activityMs(lesson.startTime)) || 0;
-                if (newest !== null && startMs > newest) this._nextLesson = lesson;
+                const late = newest === null && this._classSessionRecoveryFailed;
+                if (late || (newest !== null && startMs > newest)) this._nextLesson = lesson;
                 else if (startMs !== newest) this._nextLesson = null;
                 newest = Math.max(newest || 0, startMs);
                 // Not the page's own, or it would come back as it ends.
                 if (this._nextLesson?.sessionId === this.classSession?.sessionId) this._nextLesson = null;
+                if (late) this._classSessionRecoveryFailed = false;
                 this._takeNextLesson();
+                if (late) this.updateSessionLockUI();
             }, error => {
                 console.warn('[Dashboard] Next lesson listener error:', error);
             });

@@ -330,7 +330,8 @@ Key behaviours, all in `ar-app/hub.html`:
   syncs via the `storage` event on `marsvet-active-session`
   (`adoptLocalSessionRecord`). `watchForNextLesson()` follows the teacher's newest
   open lesson, so one started on another device shows on a hub left open, once no
-  lesson runs on it and its tab is being looked at. Start reads the server first: a
+  lesson runs on it and its tab is being looked at. Its first answer stands in for
+  `loadActiveSession`'s question when that had none (no connection yet). Start reads the server first: a
   running lesson the page has not heard of is shown, and nothing is started or
   ended. Once it has resolved the session,
   `loadActiveSession` asks the attention rail to re-check
@@ -1203,7 +1204,8 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   cross-tab `storage` adoption (`_adoptLocalSessionRecord`). A page with no lesson
   on it, or with one whose time has run out, follows the teacher's newest open
   lesson (`_watchForNextLesson`), so one started on another device appears without
-  a reload.
+  a reload. When the startup question had no answer, the listener's first one stands
+  for it and lifts "Session unknown".
 - All listeners drop docs mid-erasure via `MarsErasure.isErasing`.
 
 ### Panels
