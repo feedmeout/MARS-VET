@@ -699,3 +699,9 @@ test('the answer of another blank of the same station does not count', () => {
     check('tourism-x1', 2, 15, ['log every complaint', 'phone the guest'], ['in the duty log at 20:40']);
     check('hvac-refrigeration-04', 1, 14, [], ['18 m of 3/8 pipe']);
 });
+
+// Found 25 Dec 2026: the marker of the worn seal stands at the lower corner of the door,
+// and a team that wrote so lost the mark ("bottom corner" had it). Fails without the change.
+test('the worn seal is at the lower corner, where the scene marks it', () => {
+    check('hvac-refrigeration-01', 1, 7, ['the lower corner of the door', 'lower corner', 'bottom corner'], ['the upper corner of the door', 'top corner', 'the corner of the room']);
+});

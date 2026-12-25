@@ -3244,7 +3244,8 @@
             '"it works badly"). A denial can still slip through ("not lost" holds "lost"), as with every key. Two keys ' +
             'ask for something else than before: hvac-refrigeration-04 st. 1 blank 15 also takes the unions, which the ' +
             'station\'s own finding says are low; 03 st. 1 blank 1 no longer takes the month alone in Greek, which let 29 ' +
-            'March stand for the day of the installation.',
+            'March stand for the day of the installation. One more wording came on 25 December 2026: the lower corner, ' +
+            'for the place of the worn seal (hvac-refrigeration-01 st. 1 blank 7).',
         fixCommittedUtc: '2026-12-24',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new catalogue. The grading pane checks earlier reports again. A ' +
