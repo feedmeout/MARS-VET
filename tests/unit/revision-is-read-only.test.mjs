@@ -331,7 +331,7 @@ test('the list opened anew from the progress page is still in review; in a lesso
         const { app } = shell([...ASK, '_goOnInReview', 'maybeResumeARScene'], { ...o, done });
         const did = [];
         Object.assign(app, url, { _showRevisionBanner: () => did.push('banner'), _rearmLiveFollowAfterNavigation() {}, _clearActiveScenario() {},
-            _mayRunScenario: () => true, _liveSessionEnded: () => false, showScreen(id) { did.push(id, this._revisionReadOnly()); } });
+            _mayRunScenario: () => true, _liveSessionEnded: () => false, _liveWindowSpent: () => false, showScreen(id) { did.push(id, this._revisionReadOnly()); } });
         app.maybeResumeARScene();
         return did;
     };
