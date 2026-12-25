@@ -506,12 +506,13 @@ test('the extension scenes are registered wherever the built-in scenes are', () 
 const HUB = hubSource();
 
 /** The hub's Session tab, run against the real catalogue for a class on `week`. */
-function sessionTab(week, track = 'tourism') {
+function sessionTab(week, track = 'tourism', before = () => {}) {
     const el = () => ({ value: '', textContent: '', label: '', children: [], appendChild(c) { this.children.push(c); } });
     const select = el();
     Object.defineProperty(select, 'innerHTML', { set() { select.children = []; }, get() { return ''; } });
     const pane = { innerHTML: '' };
     const ctx = loadWorld(['ar-app/js/subjects-registry.js']);
+    before(ctx.window);
     Object.assign(ctx, {
         localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
         document: {
@@ -599,6 +600,21 @@ test('a teacher can start a session on an extension scenario from the Session ta
             assert.ok(!extIds.has(hub) && !extIds.has(live), `${track} week ${week}: ${hub} / ${live}`);
         }
     }
+});
+
+// The wizard tells a teacher "Start a lesson in its class, and the students who
+// join get your story", but with the class on another week the field held Week 1
+// of a ready subject. Fails with the hub as it was before that fix.
+test('a class of a subject the teacher made pre-selects one of its own stories, whatever the week', () => {
+    const own = 'subj-electricians';
+    const story = (id, week) => ({ id, week, ownerUid: 't1', specialization: own, name: { en: id }, locations: [{}, {}] });
+    const pick = (week, stories) => sessionTab(week, own, (w) => {
+        w.SCENARIOS_DATA[own] = { name: { en: 'Electricians' }, scenarios: stories };
+    }).select.value;
+    assert.equal(pick(2, [story('custom-2', 2), story('custom-4', 4)]), 'custom-2', 'the week\'s own story');
+    assert.equal(pick(1, [story('custom-2', 2), story('custom-4', 4)]), 'custom-2', 'none for the week: the next');
+    assert.equal(pick(3, [story('custom-2', 2), story('custom-4', 4)]), 'custom-4');
+    assert.equal(pick(6, [story('custom-2', 2), story('custom-4', 4)]), 'custom-4', 'past the last: the last');
 });
 
 test('the print kit lists an extension scenario under the library and labels its sheets', async () => {

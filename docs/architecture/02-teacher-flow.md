@@ -640,7 +640,8 @@ sandbox Reset) section. Every control carries an
 
 Status box (announced on state change only), scenario select populated from
 `SCENARIOS_DATA` and pre-selected to the class's current week's scenario
-(track+week resolution). The library's extension scenarios
+(track+week resolution); a subject the teacher made, with no story for the
+week, gets its next story, or else its last. The library's extension scenarios
 (`extension: true`, outside the six-week sequence) follow the weeks in an
 optgroup *Library — outside the six-week sequence*: the teacher picks one to
 run it for the session, the pre-selection never does, and students drop into

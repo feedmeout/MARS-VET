@@ -8552,7 +8552,11 @@
                     if (week === 0 && training.length) pick = training[0].id;
                     if (!pick) {
                         const ownGroup = sectors.find(g => g.key === own);
-                        const hit = ownGroup && ownGroup.items.find(o => o.week === week);
+                        // A subject the teacher made has the stories they wrote, and
+                        // seldom one for every week: the next one then, or else the
+                        // last. Never a story of another subject.
+                        const hit = ownGroup && (ownGroup.items.find(o => o.week === week)
+                            || ownGroup.items.find(o => o.week > week) || ownGroup.items[ownGroup.items.length - 1]);
                         pick = hit ? hit.id : null;
                     }
                     if (!pick && typeof mcV2ResolveScenarioForWeek === 'function') {
