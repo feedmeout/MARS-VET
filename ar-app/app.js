@@ -16857,7 +16857,8 @@ class MARSVETApp {
                             : vocabMatches.length === 0
                                 ? tt('submit-review.vocab-used.none', 'Used 0 vocabulary words')
                                 : tt('submit-review.vocab-used', 'Used {count} vocabulary words', { count: vocabMatches.length }),
-                        note: vocabMatches.slice(0, 3).join(' · ')
+                        // Three by name; the dots stand for the rest of the count.
+                        note: vocabMatches.slice(0, 3).concat(vocabMatches.length > 3 ? '…' : []).join(' · ')
                     },
                     {
                         ok: rolesContributed >= totalRoles,
