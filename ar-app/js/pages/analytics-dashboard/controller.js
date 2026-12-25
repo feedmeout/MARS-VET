@@ -1175,7 +1175,7 @@
                 // eventsComplete travels on: the standings publisher waits for
                 // a class whose runs are still loading (publishClassSnapshots).
                 bySessionId.set(id, { session: entry.session, events: mergedEvents,
-                    eventsComplete: entry.eventsComplete });
+                    eventsComplete: entry.eventsComplete, cut: entry.cut });
             }
 
             return Array.from(bySessionId.values())
@@ -1271,8 +1271,11 @@
             return String(id || '').indexOf('week0-') === 0;
         }
 
+        // Nor does the lesson the 500-session window cut part way (`cut`,
+        // firebase-service.js _markCut): the stations done in its sessions
+        // outside the window would count as not done.
         function scoredSessions(allData) {
-            return (allData || []).filter(d => !(d && isPracticeSession(d.session)));
+            return (allData || []).filter(d => !(d && (d.cut || isPracticeSession(d.session))));
         }
 
         function renderAllPanels(allData) {
@@ -1627,7 +1630,7 @@
             // updateStats counts. The table was previously keyed team+scenario, so a
             // team that played three scenarios still rendered as three rows
             // under a header reading "1 Active Team".
-            const allTeams = groupByTeam(allData);
+            const allTeams = groupByTeam(allData.filter(d => !d.cut));
             const ROW_CAP = 10;
             const teamRows = allTeams.slice(0, ROW_CAP);
             // Never truncate silently — a teacher counting rows against the
@@ -2490,7 +2493,7 @@
                 }
                 const prior = bySessionId.get(id);
                 const events = mergeEventArrays(prior ? prior.events : [], entry.events || []);
-                bySessionId.set(id, { session: entry.session, events, eventsComplete: entry.eventsComplete });
+                bySessionId.set(id, { session: entry.session, events, eventsComplete: entry.eventsComplete, cut: entry.cut });
             }
             return Array.from(bySessionId.values()).sort((a, b) => {
                 const ta = new Date(a.session.startTime || 0).getTime();

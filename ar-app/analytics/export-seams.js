@@ -3925,6 +3925,25 @@
             flag: null
         },
         notFolded: 'Stored events stay as recorded. Take the time since the session\'s start as the most such a station can have.'
+    }, {
+        id: 'GRADEBOOK-CUT-LESSON',
+        metric: 'Completion %, Writing Score, Engagement Score and Final Grade (1-20) in student-grades-<date>.csv, and the ' +
+            'same figures on the dashboard',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The dashboard reads the newest 500 sessions, which can begin part way through a lesson. That lesson is left ' +
+            'out of the calculated figures now; before, a station whose report was in an earlier session of the lesson ' +
+            'counted as not done, so the teams of one class had a lower completion and grade.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',
+        detection: 'A gradebook whose Sessions column adds up to 500 before the change: the class with the oldest lesson in ' +
+            'it has the lower figures. After the change the column adds up to less than 500.',
+        columns: {
+            raw: 'Sessions, Submissions, Completion %, Writing Score, Engagement Score, Final Grade (1-20)',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored sessions and events, saved teacher marks and the research tables are unchanged.'
     }],
     };
     }

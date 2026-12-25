@@ -617,6 +617,12 @@ are still loading on the device (`leaderboard.loading.runs`), and
 `publishClassSnapshots` skips a class with any such run (its students keep the
 last snapshot) until they are in.
 
+A full window (500 sessions) begins part way through a lesson. `_markCut` gives
+the entries of that lesson `cut: true`, and the dashboard's scored panels, its
+team table and the gradebook leave them out (`scoredSessions`), so a station
+whose report is outside the window does not count as not done. The research
+tables keep them.
+
 The LA dashboard's three research tables (`learning_analytics`,
 `rashomon_sharing`, `session_log`) are built from that same window — the newest
 500 sessions, the newest 500 events of each, and on a device still filling in

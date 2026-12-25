@@ -397,3 +397,25 @@ test('sharing once leaves the two roles that opened their own evidence at one vi
     assert.equal(d.get('role-access-navigator-pct').textContent, '—');
     assert.equal(d.get('stat-info-shares').textContent, 1);
 });
+
+test('the lesson the window cuts part way is in no grade, and the merges keep its mark', async () => {
+    const whole = session('T001', 'B2', [report(0), report(1), { eventType: 'scenario_completion', timestamp: now }]);
+    // Station 1 of this story was reported in a session outside the window.
+    const rest = { ...session('T001', 'B2', [report(1, 30)], { scenarioId: 'hvac-02' }), cut: true };
+    const d = dashboard([whole, rest]);
+    const grade = (rows) => Array.from(d.computeTeamGradeMetrics(d.scoredSessions(rows)), (m) => [m.completionPct, m.grade]);
+    assert.deepEqual(grade([whole, rest]), grade([whole]));
+    assert.equal(grade([whole, rest])[0][0], 100);
+    d.updateTeamTable([whole, rest]);
+    assert.match(d.get('team-table-body').innerHTML, /2\/2/);
+    d.updateStats([whole, rest]);
+    assert.equal(d.get('stat-words-written').textContent, '300');
+    assert.equal(d.get('stat-total-sessions').textContent, 2, 'the sessions loaded are still all counted');
+
+    const ctx = vm.createContext({ console, readLocalSessionData: () => [], stripDemoSessions: (x) => x,
+        localStorage: { getItem: () => null, removeItem() {} },
+        window: { FirebaseService: { getAllSessionsWithEvents: async () => [{ session: { sessionId: 'a' }, events: [], cut: true }] } } });
+    vm.runInContext(['mergeEventArrays', 'gatherAllSessionData', 'mergeLocalAndRemote'].map((n) => fn(src, n)).join('\n'), ctx);
+    assert.equal((await ctx.gatherAllSessionData())[0].cut, true, 'the gradebook file');
+    assert.equal(ctx.mergeLocalAndRemote([], [{ session: { sessionId: 'a' }, events: [], cut: true }])[0].cut, true, 'the page');
+});

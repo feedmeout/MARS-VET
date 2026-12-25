@@ -1144,6 +1144,7 @@ class FirebaseService {
         if (!this.db) return [];
 
         let sessionDocs = [];
+        let full = false;
         try {
             // "All" means all the caller may read: a teacher's own stamped
             // sessions, or everything for an admin. Students resolve a null
@@ -1156,6 +1157,7 @@ class FirebaseService {
                 .orderBy('startTime', 'desc')
                 .limit(limit)
                 .get();
+            full = snap.size >= limit;
             sessionDocs = this._visibleDocs(snap);
         } catch (err) {
             // The class-scoped shape needs its composite index; if that (or a
@@ -1170,6 +1172,7 @@ class FirebaseService {
                         .orderBy('startTime', 'desc')
                         .limit(limit)
                         .get();
+                    full = snap.size >= limit;
                     sessionDocs = this._visibleDocs(snap);
                 } catch (err2) {
                     console.warn('[Firebase] getAllSessionsWithEvents sessions query failed:', err2);
@@ -1186,7 +1189,27 @@ class FirebaseService {
         // read bound (_windowEvents); a per-session failure still degrades to
         // an empty list rather than killing the batch, and is retried.
         const sessions = sessionDocs.map(doc => ({ id: doc.id, ...doc.data() }));
-        return this._windowEvents(sessions);
+        return this._markCut(await this._windowEvents(sessions), full);
+    }
+
+    /**
+     * A full window ends at its limit, part way through a lesson: the reports
+     * and completions of that lesson's earlier sessions are not in it. Its
+     * entries carry `cut: true`, so a page that scores teams can leave the
+     * lesson out instead of counting its stations as not done. The lesson is
+     * the oldest session's class and story, within half a day of it.
+     * @private
+     */
+    _markCut(entries, full) {
+        const oldest = full && entries.length ? entries[entries.length - 1].session : null;
+        if (!oldest) return entries;
+        const story = (s) => JSON.stringify([s.teacherUid || null, s.classId || s.className || s.classCode || null, s.scenarioId || null]);
+        const end = Date.parse(oldest.startTime) + 12 * 60 * 60 * 1000;
+        const isCut = (entry) => story(entry.session) === story(oldest) && !(Date.parse(entry.session.startTime) > end);
+        // One lesson that fills the window is all there is to show.
+        if (entries.every(isCut)) return entries;
+        entries.filter(isCut).forEach((entry) => { entry.cut = true; });
+        return entries;
     }
 
     /**
@@ -1658,6 +1681,7 @@ class FirebaseService {
             // Unsubscribed while the fetches were in flight: the caller has
             // gone, so do not render into it.
             if (disposed) return;
+            this._markCut(out, snap.size >= limit);
 
             try {
                 onChange(out);

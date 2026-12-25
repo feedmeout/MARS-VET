@@ -245,3 +245,24 @@ test('case 8: the LA dashboard reports an entry the bound left short as a cut wi
     assert.match(TD, /'td\.research\.truncated': 'Only the newest 500 sessions \(and the newest 500 events of each\) are loaded here, and the events of older sessions load a few lessons at a time on each visit, so the three tables leave out data\./,
         'and the notice says what the bound leaves out');
 });
+
+test('case 9: the lesson a full window cuts part way is marked, and only that one', async () => {
+    // The dashboard reads the newest 500 sessions. The oldest lesson among them had
+    // lost its earlier sessions, with their reports, so the whole class was graded
+    // as if it had left those stations out (12/20 instead of 14/20).
+    const HOUR = 3600 * 1000;
+    const session = (id, classId, scenarioId, at) => ({ id, data: () =>
+        ({ sessionId: id, teacherUid: 'T1', classId, scenarioId, startTime: iso(T0 - at), savedAt: 1 }) });
+    const docs = [session('new', 'C01', 'w3', 0), session('other', 'C02', 'w2', 24 * HOUR),
+        session('again', 'C01', 'w2', 100 * HOUR), session('late', 'C01', 'w2', 120 * HOUR), session('oldest', 'C01', 'w2', 121 * HOUR)];
+    const cut = async (limit, rows = docs) => {
+        const h = harness({ sessions: 0 });
+        const q = { orderBy: () => q, limit: () => q, get: async () => ({ docs: rows, size: rows.length }) };
+        const events = h.svc._scopedCollection;
+        h.svc._scopedCollection = async (name) => (name === 'sessions' ? q : events(name));
+        return Array.from(await h.svc.getAllSessionsWithEvents(limit)).filter((e) => e.cut).map((e) => e.session.sessionId);
+    };
+    assert.deepEqual(await cut(5), ['late', 'oldest'], 'the class and story of the oldest session, on its day');
+    assert.deepEqual(await cut(6), [], 'a window that is not full cuts nothing');
+    assert.deepEqual(await cut(2, docs.slice(3)), [], 'a single lesson that fills the window stays');
+});
