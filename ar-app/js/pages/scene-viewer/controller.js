@@ -2134,6 +2134,13 @@
                 if (!booted) return;
                 fitPanel();
                 keepActionInView();
+                // A control reached with the keyboard stays in sight: a guide
+                // line or the web font that came late scrolled "Change" away
+                // from under the focus, at double text size.
+                try {
+                    var on = document.activeElement;
+                    if (on && els.band.contains(on) && on.matches(':focus-visible')) on.scrollIntoView({ block: 'nearest' });
+                } catch (e) { /* the step is in sight */ }
             }
             // The guide's slot changed: a line arriving, folding, or opening.
             // A line the student opens stays in sight, whole: the panel goes

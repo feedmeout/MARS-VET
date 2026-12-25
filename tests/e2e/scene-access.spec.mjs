@@ -344,6 +344,23 @@ test('a Greek report entry leaves Change inside the card at double text size', a
     await expect(change).toBeInViewport({ ratio: 0.99 });
 });
 
+test('a control reached with the keyboard stays in sight when the panel is laid out again', async ({ page }) => {
+    // A guide line in its slot, the web font or a resize lays the panel out
+    // again and brings the next step into sight. When it came just after the
+    // student had gone back to Change, Change left the screen (found 25 Dec
+    // 2026, on a loaded machine). Fails without the change.
+    await cooler(page);
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await page.locator('.arov-hotspot').first().press('Enter');
+    await page.getByRole('button', { name: 'Εκτός ορίων' }).press('Enter');
+    await page.getByRole('button', { name: 'exceeds' }).press('Enter');
+    await page.keyboard.press('Shift+Tab');
+    const change = page.locator('.fd-change');
+    await expect(change).toBeFocused();
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    await expect(change).toBeInViewport({ ratio: 0.99 });
+});
+
 test('the station, findings count, language switch and actions fit at double text size', async ({ page }) => {
     await cooler(page);
     await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
