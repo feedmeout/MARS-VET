@@ -102,7 +102,7 @@ openARCameraView, which navigates to scene-viewer.html".
    for the measurement.
    Then a short script (`js/pages/scene-viewer/font-scale.js`) that applies the student's stored text size
    (`marsvet-font-scale`, `'1'|'1.25'|'1.5'`) to `<html data-font-scale>`,
-   read-only, the way index.html applies it.
+   read-only, the way index.html applies it (`student-progress.html` loads the same script).
 2. `scenarios-shared.js`, `scenarios-hvac.js`, `scenarios-tourism.js`.
 3. Firebase compat SDKs (app, app-check, firestore, auth) then
    `firebase-config.js`.

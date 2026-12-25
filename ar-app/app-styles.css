@@ -2798,8 +2798,9 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
 }
 .lb8-score-ring {
     position: relative;
-    width: 100px;
-    height: 100px;
+    /* Grows with the student's text size, as the number inside it does. */
+    width: calc(100px * var(--font-scale, 1));
+    height: calc(100px * var(--font-scale, 1));
     flex-shrink: 0;
 }
 .lb8-score-ring svg {
@@ -2825,6 +2826,7 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     left: 50%;
     transform: translate(-50%, -50%);
     text-align: center;
+    white-space: nowrap;
 }
 .lb8-ring-num {
     font-size: 1.8rem;
