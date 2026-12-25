@@ -9615,7 +9615,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               },
               "ceiling-plenum-route": {
                 "en": "Project manager Christos frowns at the schedule. 'Twelve extra metres is nothing, but the fire suppression team needs a design review and we do not have a slot for that this week. Good solution, wrong moment — we would burn our contingency on waiting for approvals. Pitch it if we can afford the float.'",
-                "el": "Ο υπεύθυνος έργου Χρήστος κοιτάζει συνοφρυωμένος το χρονοδιάγραμμα. «Δώδεκα επιπλέον μέτρα δεν είναι τίποτα, αλλά η ομάδα πυρόσβεσης χρειάζεται επανεξέταση σχεδιασμού και δεν έχουμε κενό για αυτό αυτή την εβδομάδα. Καλή λύση, λάθος στιγμή — θα κάψουμε το αποθεματικό περιμένοντας εγκρίσεις. Πρότεινέ το αν μας επιτρέπει το περιθώριο.»"
+                "el": "Ο υπεύθυνος έργου Χρήστος κοιτάζει συνοφρυωμένος το χρονοδιάγραμμα. «Δώδεκα επιπλέον μέτρα δεν είναι τίποτα, αλλά η ομάδα πυρόσβεσης χρειάζεται επανεξέταση σχεδιασμού και δεν έχουμε κενό για αυτό αυτή την εβδομάδα. Καλή λύση, λάθος στιγμή — θα κάψουμε το αποθεματικό περιμένοντας εγκρίσεις. Πρότεινέ το αν μας το επιτρέπει το περιθώριο.»"
               },
               "split-cable-routes": {
                 "en": "Project manager Christos weighs it up. 'Splitting the runs compromises both systems a little — the CRAC loses a couple of percent on cooling efficiency and Maria's crew manages two routes instead of one. It works, but it is the answer you pick when neither of the clean options is feasible, not on day one.'",

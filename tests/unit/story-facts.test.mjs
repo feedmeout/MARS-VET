@@ -485,7 +485,7 @@ test('a person whom the Greek texts write in Greek has the Greek name on a Greek
 // same story names in Greek. Fails against the unmodified tree: 1 of 1.
 test('the Greek of the cards has no half-English or broken phrase', () => {
     const texts = [...words(DATA), ...words(SCENES)].filter((t) => /[α-ωά-ώ]/.test(t));
-    const broken = /αναξιοποίητη|δεσμευτική δέσμευση|στο μόλις|[Ss]ession|Athena Room|banquet|Ένα bullet|^Μεταβλητής Ροής|κοινοποιημένες|Despina/;
+    const broken = /αναξιοποίητη|δεσμευτική δέσμευση|στο μόλις|[Ss]ession|Athena Room|banquet|Ένα bullet|^Μεταβλητής Ροής|κοινοποιημένες|Despina|αν μας επιτρέπει το/;
     assert.deepEqual(texts.filter((t) => broken.test(t)), []);
     // The customer of the apartment case is a woman.
     const flat = [...words(story('hvac-refrigeration-03').locations.map((l) => l.content.arContent)), ...words(SCENES['hvac-refrigeration-03'])];
