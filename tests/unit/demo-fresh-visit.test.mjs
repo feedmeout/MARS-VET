@@ -27,6 +27,10 @@
  *     "Enter as a student" opened the study's real consent form, on "Enter as a
  *     teacher" the real hub. Now the door's address is demo.html?enter=<door>.
  *     (Fails without the "?enter=" block of entries.js, passes with it.)
+ *  6. The camera demo's flag is not a visit to the open demo. A visitor who
+ *     opened the camera demo first, then went back and entered as a student,
+ *     stood in the lesson an earlier visitor had left, in that visitor's role.
+ *     (Fails without 'camera-demo-only', passes with it.)
  *
  * The browser walk is tests/e2e/demo-fresh-visit.spec.mjs.
  *
@@ -90,6 +94,25 @@ test('1. a new visit empties the open demo first, the language kept; a visit und
     assert.equal(student['demo-open:__fakefs'], undefined, 'the student entry starts afresh too');
     const ongoing = enter({ local: storage(before), session: storage({ 'marsvet-demo-mode': '1' }) });
     assert.deepEqual(ongoing, before, 'back on the page during a visit, nothing is emptied');
+});
+
+test('6. after the camera demo alone, the first entry is a new visit; after a lesson it goes on', () => {
+    const CAMERA = read('ar-app/js/camera-demo.js');
+    const at = CAMERA.indexOf("if (sessionStorage.getItem('marsvet-demo-mode') !== '1')");
+    assert.notEqual(at, -1, 'the camera demo marks a tab that starts there');
+    const openCamera = (session) => new Function('sessionStorage',
+        CAMERA.slice(at, CAMERA.indexOf("sessionStorage.removeItem('marsvet-demo-walkthrough')", at)))(session);
+    const left = { 'demo-open:__fakefs': '{"left":"by an earlier visitor"}', 'demo-open:marsvet_language': 'el' };
+
+    const only = storage();
+    openCamera(only);
+    openCamera(only);   // a second station, or a reload
+    assert.deepEqual(enter({ local: storage(left), session: only, link: 'a.student' }), { 'demo-open:marsvet_language': 'el' });
+    assert.deepEqual(enter({ local: storage(left), session: only }), left, 'the next entry of the same visit empties nothing');
+
+    const midVisit = storage({ 'marsvet-demo-mode': '1' });
+    openCamera(midVisit);
+    assert.deepEqual(enter({ local: storage(left), session: midVisit }), left, 'a lesson, the camera demo, then the teacher: one visit');
 });
 
 const BOOT_CONSTS = (DEMO.slice(DEMO.lastIndexOf('\n(function ()')).match(/^ {4}var DEMO_[A-Z_]+ = '[^']*';/gm) || []).join('\n');

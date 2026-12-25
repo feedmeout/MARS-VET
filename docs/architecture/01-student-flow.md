@@ -1092,7 +1092,8 @@ and `_mayBrowseScenarios` always allows the picker. Everything the demo stores
 sits in the tab's own localStorage namespace (`js/demo-storage.js`, prefix
 `demo-open:`, installed by `js/boot-watchdog.js` before the page's head
 scripts), which the exit link empties, as does the first entry of a new visit
-(a tab without the demo flag, `demo.html`); the sample is seeded once per
+(a tab without the demo flag, or one that has only been in the camera demo,
+`camera-demo-only`, `demo.html`); the sample is seeded once per
 visit, so what a visitor removes stays removed on a reload. Where a browser cannot set up the
 namespace, the demo writes the shared keys as before, and its residue is swept on
 exit or on the next real visit (`marsvet-demo-touched` →

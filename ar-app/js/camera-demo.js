@@ -85,6 +85,9 @@
 
     // ── the tab ─────────────────────────────────────────────────────────
     try {
+        // A tab that starts here has not entered the open demo yet: its first
+        // entry on demo.html is a new visit (js/pages/demo/entries.js).
+        if (sessionStorage.getItem('marsvet-demo-mode') !== '1') sessionStorage.setItem('camera-demo-only', '1');
         sessionStorage.setItem('marsvet-demo-mode', '1');
         sessionStorage.setItem('marsvet-camera-demo', '1');
         sessionStorage.removeItem('marsvet-demo-walkthrough');

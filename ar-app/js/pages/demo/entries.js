@@ -14,7 +14,9 @@ try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage
 // entry then seeds the sample again. A tab already in the demo (back on this
 // page during a visit) keeps its demo, so the student and the teacher side
 // still share one class. Capturing, so the flag is read before the entry
-// links' own handlers set it.
+// links' own handlers set it. The camera demo sets the same flag for its own
+// stations (js/camera-demo.js): a tab that has only been there has not entered
+// the open demo, and its first entry is a new visit too.
 (function () {
     var PREFIX = 'demo-open:';
     function freshStart() {
@@ -40,7 +42,9 @@ try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage
         var a = e.target && e.target.closest ? e.target.closest('a.student, a.teacher') : null;
         if (!a) return;
         try {
-            if (sessionStorage.getItem('marsvet-demo-mode') === '1') return;
+            var cameraOnly = sessionStorage.getItem('camera-demo-only') === '1';
+            sessionStorage.removeItem('camera-demo-only');
+            if (sessionStorage.getItem('marsvet-demo-mode') === '1' && !cameraOnly) return;
             freshStart();
         } catch (err) { /* storage unavailable: the demo as it is */ }
     }, true);
