@@ -4650,7 +4650,16 @@ class MARSVETApp {
         if (this._roleCoordRef) {
             if (!this.currentRole) return false;
             // Start confirms a claim without moving one held in another tab.
-            const ok = await this._claimRole(this.currentRole, false, { keepHeld: true });
+            // The page's own confirmation of the same pick (the team or the
+            // week just read) can overtake it: once more, or the press did
+            // nothing.
+            const role = this.currentRole;
+            let ok = false;
+            for (let i = 0; i < 3 && !ok; i++) {
+                const seq = (this._claimSeq || 0) + 1;
+                ok = await this._claimRole(role, false, { keepHeld: true });
+                if (seq === this._claimSeq || (this._claimPending ?? this.currentRole) !== role) break;
+            }
             // A failed save keeps the pick in the list. Only a role already
             // held in this week's record can open a cached lesson offline.
             // A save the server refuses is not a lost connection: pressing

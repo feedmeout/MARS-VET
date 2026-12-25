@@ -20,6 +20,11 @@
  * rotation checks run again); the history reads each record's week from its
  * id, which also reads records drifted before the change correctly.
  *
+ * And Start: a press while the page itself was confirming the same pick (the
+ * team or the week just read) was overtaken and did nothing, with no word
+ * about it. "Start goes on when the page confirms …" fails against the
+ * unmodified tree: 1 of 1.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -267,6 +272,19 @@ test('Start can reopen the role already held in the cached record during an outa
     h.app.currentRole = 'recorder';
     h.app._roleClaims = { recorder: 'A' };
     assert.equal(await h.app._finalizeRoleClaim(), true);
+});
+
+test('Start goes on when the page confirms the same pick at that moment, and not under another pick', async () => {
+    const own = harness({ refId: 'T001_w2', week: 2, onGet: (app, n) => { if (n === 1) app._claimRole('recorder', false, { keepHeld: true }); } });
+    own.app.currentRole = 'recorder';
+    assert.equal(await own.app._finalizeRoleClaim(), true, 'the press did nothing, and nothing said so');
+    assert.equal(own.store.T001_w2.roles.recorder, 'A');
+
+    const other = harness({ refId: 'T001_w2', week: 2, onGet: (app, n) => { if (n === 1) app._claimRole('critic'); } });
+    other.app.currentRole = 'recorder';
+    assert.equal(await other.app._finalizeRoleClaim(), false);
+    await new Promise((r) => setTimeout(r, 0));
+    assert.deepEqual({ ...other.store.T001_w2.roles }, { critic: 'A' });
 });
 
 test('a choice in the picker still moves the claim', async () => {
