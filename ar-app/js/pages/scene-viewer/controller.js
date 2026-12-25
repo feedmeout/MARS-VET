@@ -43,19 +43,21 @@
                 };
                 var check = function (user) {
                     var ref = firebase.firestore().collection('teams').doc(teamId);
-                    var armSeen;
+                    var armSeen;   // null: a team with no arm yet
                     var inspect = function (doc) {
-                        var cond = doc && doc.exists && (doc.data() || {}).condition;
+                        if (!doc || !doc.exists) return;
+                        var cond = (doc.data() || {}).condition || null;
                         if (cond === 'PAPER_ASYMMETRIC' || cond === 'PAPER_SYMMETRIC') { eject(cond); return; }
                         // Another AR arm from the teacher: back to the station page, which
                         // takes the arm. Only a change seen on this page counts, so an arm
                         // that differs from the stored one can never keep the scene shut.
-                        if (armSeen && cond && cond !== armSeen) {
+                        // The first arm of a team that had none is a change too.
+                        if (armSeen !== undefined && cond && cond !== armSeen) {
                             leaveViewer('index.html?' + new URLSearchParams({
                                 resume: 'ar', scenario: scenarioId, location: currentLocation, lang: currentLang, role: currentRole
                             }));
                         }
-                        armSeen = cond;
+                        if (cond || armSeen === undefined) armSeen = cond;
                     };
                     // A change to the roster can revoke access while Confirm is open.
                     var live = MV.json.parseStored('marsvet-live-cache', null);

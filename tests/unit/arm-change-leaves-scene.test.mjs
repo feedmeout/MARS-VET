@@ -39,7 +39,11 @@ function scene() {
         URLSearchParams, scenarioId: 'hvac-refrigeration-01', currentLocation: 1, currentLang: 'el', currentRole: 'recorder',
         leaveViewer: (url) => went.push(url)
     });
-    return { went, arm: (condition) => update({ exists: true, data: () => ({ condition }) }) };
+    return {
+        went,
+        arm: (condition) => update({ exists: true, data: () => ({ condition }) }),
+        gone: () => update({ exists: false, data: () => undefined })
+    };
 }
 
 test('another AR arm takes the phone back to the station it was at', () => {
@@ -55,6 +59,23 @@ test('an arm that only differs from the stored one never shuts the scene', () =>
     s.arm('AR_ASYMMETRIC');
     s.arm(null);
     assert.deepEqual(s.went, []);
+});
+
+// A lesson started before the class had an arm: the phone in the AR view kept
+// the clues of a class without one, its events filed under the role-divided
+// arm. Fails against the unmodified tree: 1 of 1.
+test('the first arm of a team that had none takes the phone back too', () => {
+    const s = scene();
+    s.arm(undefined);
+    assert.deepEqual(s.went, []);
+    s.arm('AR_SYMMETRIC');
+    assert.equal(s.went.length, 1);
+    assert.match(s.went[0], /^index\.html\?resume=ar&/);
+    // The record that the phone's copy does not hold yet is no team without an arm.
+    const t = scene();
+    t.gone();
+    t.arm('AR_SYMMETRIC');
+    assert.deepEqual(t.went, []);
 });
 
 test('a paper arm still opens the paper page', () => {
