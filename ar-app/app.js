@@ -4744,7 +4744,7 @@ class MARSVETApp {
             if (!ok || !this._pendingRoleClaim || this._claimRefused
                 || this._heldClaimRole() === this.currentRole) return ok;
         } else if (!this._roleCoordWaiting ||
-                   (!this._pendingRoleClaim && Number(this._roleClaimWeek) === this.getCurrentWeek())) {
+                   (!this._pendingRoleClaim && Number(this._roleClaimWeek) === this._roleWeek())) {
             return !!this.currentRole;
         }
         this._roleToast(window.i18nT('onboard.role.waitingWeekStart',

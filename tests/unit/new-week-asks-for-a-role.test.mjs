@@ -197,3 +197,17 @@ test('a role put back from the running lesson\'s record is a role of that week, 
     assert.deepEqual(p.calls, ['asked']);
     assert.equal(p.app.currentRole, '');
 });
+
+test('without a connection, Start opens the lesson again on its own role after the class has moved on', async () => {
+    const start = async (claimed) => {
+        const before = phone({ week: 1 });
+        before.lesson('s1');
+        const p = phone({ week: 2, confirmed: false, claimed, store: before.store });   // the page, loaded again
+        const said = [];
+        Object.assign(p.app, { _roleToast: (m) => said.push(m), _roleWeekSettled: () => false });
+        for (const n of ['_finalizeRoleClaim', '_waitForRoleWeek']) p.app[n] = loadMethod(APP, n, { window: { i18nT: (k) => k } });
+        return [await p.app._finalizeRoleClaim(), said.length];
+    };
+    assert.deepEqual(await start(1), [true, 0]);
+    assert.deepEqual(await start(0), [false, 1], 'a role of another week still waits for the class');
+});
