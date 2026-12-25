@@ -2234,6 +2234,7 @@ class DecisionSystem {
             let denied = 0;
             let told = false;
             for (let tries = 0; ; tries++) {
+                let atLimit = false;
                 if (window.MARSVET_SESSION_OVER === true) return { stopped: 'closed' };
                 try {
                     return await attempt();
@@ -2247,12 +2248,16 @@ class DecisionSystem {
                     if (e && e.code === 'permission-denied' && ++denied >= 3) {
                         return lesson ? { stopped: 'denied' } : { written: false };
                     }
+                    // The database's daily limit for writes: every try reads
+                    // about 65 documents, and one try after another used up
+                    // the limit for reads too.
+                    atLimit = !!(e && e.code === 'resource-exhausted');
                     if (!told && typeof opts.onWait === 'function') {
                         told = true;
                         try { opts.onWait(); } catch (_) { /* the wait goes on */ }
                     }
                 }
-                await new Promise((resolve) => setTimeout(resolve, Math.min(3000, 250 * Math.pow(2, tries))));
+                await new Promise((resolve) => setTimeout(resolve, atLimit ? 120000 : Math.min(3000, 250 * Math.pow(2, tries))));
             }
         })();
     }
