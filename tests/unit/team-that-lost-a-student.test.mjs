@@ -98,6 +98,32 @@ test('a station that is open is drawn again when a student leaves the team, once
     assert.equal(p.stored().teamSeats, 3, 'kept for the scene page');
 });
 
+// Fails against the unmodified tree: the Narrator's tile read "Told with a paired role".
+test('the pieces under the scene: a share does not tick the piece that a teammate holds', () => {
+    const covered = (claims, by, listed = 3) => {
+        const p = page(team(4, listed));
+        let pieces = null;
+        const window = Object.assign(p.ctx, {
+            MarsBriefingV3: { renderStrip: (_app, _location, x) => { pieces = x; }, clearStrip() {} },
+            ConditionSystem: { getCondition: () => 'AR_ASYMMETRIC', shouldShowTimelineAssembly: () => true },
+            RashomonNarrative: { isActive: () => true, assemblePerspectives: () => ({ timeline: [{ role: by }] }) },
+            MARSVET_BriefModel: { order: () => ['navigator', 'narrator', 'recorder', 'critic'] },
+        });
+        const app = { teamId: 'T1', currentRole: by, currentLocationIndex: 0, currentScenario: { locations: [{}] },
+            _sharedInformation: () => false, _rosterMembers: () => PEOPLE.slice(0, listed), _roleClaimsLoaded: !!claims, _roleClaims: claims };
+        for (const m of ['renderTimelineAssembly', '_getEffectiveRoles', '_teamSeats']) app[m] = loadMethod(APP, m, { window, localStorage: p.localStorage });
+        app.renderTimelineAssembly();
+        return norm(pieces.covered);
+    };
+    // The Recorder left after the roles were given out: Navigator and Narrator are two students.
+    assert.deepEqual(covered({ navigator: 'S1', narrator: 'S2', critic: 'S3' }, 'navigator'), []);
+    assert.deepEqual(covered({ navigator: 'S1', narrator: 'S2', critic: 'S3' }, 'narrator'), []);
+    // One student on both roles, and before the week's roles are read: as before.
+    assert.deepEqual(covered({ navigator: 'S1', recorder: 'S2', critic: 'S3' }, 'navigator'), ['narrator']);
+    assert.deepEqual(covered({ navigator: 'S1', narrator: 'S1', recorder: 'S2', critic: 'S3' }, 'navigator'), ['narrator']);
+    assert.deepEqual(covered(null, 'navigator'), ['narrator']);
+});
+
 test('the scene page and the decisions read the size the app has stored', () => {
     const p = page(team(4, 3, { teamSeats: 3 }));
     const seatRolesFor = loadFn(repoSource('ar-app/js/pages/scene-viewer/controller.js'), 'seatRolesFor', { window: p.ctx });

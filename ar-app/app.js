@@ -11436,9 +11436,14 @@ class MARSVETApp {
                 // share by the paired seat covers both of its roles.
                 const shared = assembled.timeline.map(t => t.role);
                 const coveredBySharing = new Set(shared);
+                // Not a role that a teammate holds: where a team has lost a
+                // student after the roles were given out, each keeps the piece.
+                const held = (this._roleClaimsLoaded && this._roleClaims) || {};
                 if (window.TeamComposition && (teamSize === 2 || teamSize === 3)) {
                     shared.forEach(role => {
-                        window.TeamComposition.getCombinedRoles(role, teamSize).forEach(r => coveredBySharing.add(r));
+                        window.TeamComposition.getCombinedRoles(role, teamSize).forEach(r => {
+                            if (!held[r] || held[r] === held[role]) coveredBySharing.add(r);
+                        });
                     });
                 }
                 pieces = {

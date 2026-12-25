@@ -325,7 +325,8 @@ role → studentId.
   arm, both shares on "Mark shared". The size is `TeamSize.seats`: the size
   the team was formed with, or the number of students on the teacher's list
   once a student has left the team for good. A student on the list who is away
-  still counts, and roles given out in the bigger team stay as they are. The
+  still counts, and roles given out in the bigger team stay as they are: one
+  student's share then does not tick the piece that another holds. The
   app stores the answer with the team (`marsvet-team`, `teamSeats`) for the
   scene page, and draws an open station again when it changes
   (`_noteTeamSeats`).
