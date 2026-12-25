@@ -3906,6 +3906,7 @@ class MARSVETApp {
             this._roleCoordUnsub = this._roleCoordRef.onSnapshot((snap) => {
                 this._roleClaims = (snap.exists && snap.data() && snap.data().roles) ? snap.data().roles : {};
                 this._roleClaimsLoaded = true;
+                this._keepClaimedId();   // before the team record comes
                 // Which record holds the student's role, under which id: the
                 // AR page follows it (ar-session-guard, a role moved away).
                 this._noteRoleClaimRecord();
@@ -4889,6 +4890,13 @@ class MARSVETApp {
             this.studentId = prov;
             return true;
         } catch (e) { return false; }
+    }
+
+    /** _keepPublishedId for the role claims, unless the team knows the device by its final id. @private */
+    _keepClaimedId() {
+        const members = (this._lastTeamDocData && this._lastTeamDocData.members) || [];
+        if (Array.isArray(members) && members.some((m) => m && m.id === this.studentId)) return false;
+        return this._keepPublishedId(Object.values(this._roleClaims || {}).map((id) => ({ id })));
     }
 
     _reconcileMemberRole(data) {
