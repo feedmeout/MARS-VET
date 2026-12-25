@@ -189,7 +189,7 @@ async function runGradingTab(caller) {
         MarsErasure: { keep: (docs) => docs },
     };
     withMV(vm.createContext(ctx));
-    vm.runInContext(`let _mcGradingLoadGen = 0;\nlet _mcGradingReads = null;\nconst MC_GRADING_REUSE_MS = 600000;\n${ESCAPE_FN}\n${LOAD_FN}\nthis.run = mcLoadPendingSubmissions;`, ctx);
+    vm.runInContext(`let _mcGradingLoadGen = 0;\nlet _mcGradingReads = null;\nconst MC_GRADING_REUSE_MS = 600000;\nconst _mcGradingSessions = new Map();\nconst MC_GRADING_SESSIONS_MARGIN_MS = 120000;\n${ESCAPE_FN}\n${LOAD_FN}\nthis.run = mcLoadPendingSubmissions;`, ctx);
     await ctx.run();
     return {
         pending: els['mc-pending-submissions'].innerHTML,

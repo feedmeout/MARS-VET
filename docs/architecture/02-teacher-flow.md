@@ -694,7 +694,11 @@ Two surfaces on one tab, switched by the class's pinned arm.
    (chunked `in` queries with index-fallback tiers, deduped by logical event
    identity across live and replay copies) → the teacher's own
    `gradingDecisions` (`where teacherUid == uid`, every class's, joined to the
-   events by doc id). A decision saved before the `teacherUid` stamp existed is
+   events by doc id). The three session queries each return the class's whole
+   term, so the page keeps a class's sessions (`_mcGradingSessions`) and a later
+   load reads only the teacher's sessions with a newer `savedAt`; the class is
+   read whole again after a failed or cached read, and while one of its sessions
+   is marked for erasure. A decision saved before the `teacherUid` stamp existed is
    not returned, so its report shows as pending here; an admin still sees it in
    the analytics dashboard. Reports from the Week-0 training scenario
    (`LeaderboardSystem.isPracticeScenario` on the session's scenario) are

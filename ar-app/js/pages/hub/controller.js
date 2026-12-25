@@ -11289,9 +11289,20 @@
         // The sessions and events one Grading load read, kept for the reload
         // that follows a grade: grading writes gradingDecisions only, so the
         // list re-reads the decisions and re-renders from these. Every other
-        // load (tab open, class change, Refresh) reads fresh.
+        // load (tab open, class change, Refresh) reads the reports afresh.
         let _mcGradingReads = null;
         const MC_GRADING_REUSE_MS = 10 * 60 * 1000;
+        // The sessions of each class opened in Grading on this page, and the
+        // time up to which they are known. After six weeks a class has some
+        // 360, and each of the three queries below reads them all: 1,080 of the
+        // plan's 50,000 reads a day for every return to the tab, change of
+        // class or change of language. A later load reads only the sessions
+        // saved since (each save stamps savedAt with the server's time). The
+        // reports and the decisions are read afresh every time. A class with a
+        // session marked for erasure is not kept: a cancelled request takes the
+        // mark off without a new savedAt.
+        const _mcGradingSessions = new Map();
+        const MC_GRADING_SESSIONS_MARGIN_MS = 2 * 60 * 1000;
 
         // "Submitted by" in a class without a research arm names the student,
         // for their own teacher: the pseudonym ("Submitted by: S903") is a
@@ -11441,6 +11452,44 @@
                     )];
 
                     const scopeSessions = (q) => scopeToSelf(q, 'teacherUid');
+                    const specId = (window.AppState && AppState.getSelectedClassSpecId)
+                        ? AppState.getSelectedClassSpecId() : null;
+                    // The teacher's sessions from `since` on, or the newest one;
+                    // null when the server has not said.
+                    const savedSince = async (since) => {
+                        if (!_selfUid) return null;
+                        try {
+                            const q = scopeSessions(db.collection('sessions'));
+                            const snap = await (since
+                                ? q.where('savedAt', '>=', new Date(since)).orderBy('savedAt', 'desc')
+                                : q.orderBy('savedAt', 'desc').limit(1)).get();
+                            return snap.metadata?.fromCache ? null : snap.docs;
+                        } catch (e) { return null; }
+                    };
+                    const upTo = (docs, before = 0) => (docs || []).reduce((t, d) => {
+                        const at = (d.data() || {}).savedAt;
+                        return Math.max(t, (at && typeof at.toMillis === 'function' ? at.toMillis() : 0) - MC_GRADING_SESSIONS_MARGIN_MS);
+                    }, before);
+                    const hold = (since, docs) => {
+                        if (since && window.MarsErasure.keep([...docs.values()]).length === docs.size) {
+                            _mcGradingSessions.set(_readsKey, { since, docs });
+                        } else _mcGradingSessions.delete(_readsKey);
+                    };
+                    const held = _mcGradingSessions.get(_readsKey);
+                    const saved = held && await savedSince(held.since);
+                    if (saved) {
+                        const docs = new Map(held.docs);
+                        saved.forEach(d => {
+                            const s = d.data() || {};
+                            if (classCodes.includes(s.classCode) || s.className === selected ||
+                                (specId && s.classId === specId)) docs.set(d.id, d);
+                            else docs.delete(d.id);
+                        });
+                        hold(upTo(saved, held.since), docs);
+                        return [{ docs: [...docs.values()] }];
+                    }
+                    const newest = savedSince();
+                    let whole = true;
                     const CODE_CHUNK = 10;
                     const laSessionBatches = [];
                     for (let i = 0; i < classCodes.length; i += CODE_CHUNK) {
@@ -11458,7 +11507,7 @@
                         scopeSessions(db.collection('sessions'))
                             .where('className', '==', selected)
                             .get()
-                            .catch(() => ({ docs: [] }))
+                            .catch(() => { whole = false; return { docs: [] }; })
                     );
                     // Union with the roster linkage: LA sessions stamp the
                     // team's classId (spec id) from the moment the student is
@@ -11466,17 +11515,18 @@
                     // session — invisible without this, since classCode /
                     // className exist only after a live-session join — surface
                     // for grading too.
-                    const specId = (window.AppState && AppState.getSelectedClassSpecId)
-                        ? AppState.getSelectedClassSpecId() : null;
                     if (specId) {
                         laSessionBatches.push(
                             scopeSessions(db.collection('sessions'))
                                 .where('classId', '==', specId)
                                 .get()
-                                .catch(() => ({ docs: [] }))
+                                .catch(() => { whole = false; return { docs: [] }; })
                         );
                     }
-                    return Promise.all(laSessionBatches);
+                    const results = await Promise.all(laSessionBatches);
+                    const known = whole && !results.some(r => r.metadata?.fromCache);
+                    hold(known ? upTo(await newest) : 0, new Map(results.flatMap(r => r.docs).map(d => [d.id, d])));
+                    return results;
                 };
                 const laSessionResults = _reuse ? _reuse.sessions : await readClassSessions();
                 _reads.sessions = laSessionResults;

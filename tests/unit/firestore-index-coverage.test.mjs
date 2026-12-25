@@ -172,6 +172,10 @@ const SITES = [
     { file: 'ar-app/hub.html', site: 'function watchForNextLesson() {',
         calls: { orderBy: 1 },
         shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },
+    // Grading reads the sessions saved since its last load, and the newest one.
+    { file: 'ar-app/hub.html', site: 'async function mcLoadPendingSubmissions() {',
+        calls: { orderBy: 2, range: 1 },
+        shapes: [{ collection: 'sessions', eq: ['teacherUid'], order: ['savedAt', DESC] }] },
     // array-contains with nothing else: single-field. The unclaimed students
     // are asked for while recently seen: teacherUids == [] and a lastSeen range.
     { file: 'ar-app/hub.html', site: '_queries(db, uid) {', calls: { range: 2 },
