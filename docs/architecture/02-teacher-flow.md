@@ -537,6 +537,10 @@ sandbox Reset) section. Every control carries an
   the change arrives (`_redrawForArm`). Unpinned, the help adds a note when
   teams in the class already carry an arm from the Teams-tab picker, since their
   students follow the arm.
+  The sandbox's ready team is seeded in an arm (`ensureSandboxTeam`) without any
+  study: when it is the only team in an arm, the ordinary view's note on this row
+  and the two below names that team and what it always has (role-divided
+  information, 30 seconds, Standard), and says nothing about a study.
 - **Deliberation time before group decisions** (`mcSettingsUpdateDeliberation`;
   `#mc-settings-deliberation`): 10 to 60 seconds in steps of five, "30 seconds
   (default)" when the class has none. Stores `classes[i].deliberationSeconds`

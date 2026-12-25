@@ -2637,6 +2637,13 @@
                                           el: 'Σταθερό, επειδή η τάξη συμμετέχει σε ερευνητική μελέτη. Η λειτουργία έρευνας δείχνει τις ρυθμίσεις της μελέτης.' },
         'hub.mc.settings.teamsInStudy': { en: 'Some teams in the class are part of a research study, which decides the setting for their students.',
                                           el: 'Κάποιες ομάδες της τάξης συμμετέχουν σε ερευνητική μελέτη, που ορίζει αυτή τη ρύθμιση για τους μαθητές τους.' },
+        // The testing class's ready team, in a class outside a study.
+        'hub.mc.settings.infoReadyTeam': { en: '“{team}”, the team that comes ready with the class, always has role-divided information.',
+                                          el: 'Η ομάδα «{team}», που υπάρχει έτοιμη στην τάξη, έχει πάντα πληροφορίες ανά ρόλο.' },
+        'hub.mc.settings.delibReadyTeam': { en: '“{team}”, the team that comes ready with the class, always has 30 seconds.',
+                                          el: 'Η ομάδα «{team}», που υπάρχει έτοιμη στην τάξη, έχει πάντα 30 δευτερόλεπτα.' },
+        'hub.mc.settings.weightsReadyTeam': { en: '“{team}”, the team that comes ready with the class, is always scored with Standard.',
+                                          el: 'Η ομάδα «{team}», που υπάρχει έτοιμη στην τάξη, βαθμολογείται πάντα με την «Τυπική».' },
         'hub.mc.settings.renameHelpPlain': { en: 'Rename the class.',                                 el: 'Αλλάξτε το όνομα της τάξης.' },
         'hub.mc.settings.deleteHelpPlain': { en: 'Remove the class from your list. The work your students have saved is not deleted.',
                                           el: 'Αφαιρεί την τάξη από τη λίστα σας. Η εργασία που έχουν αποθηκεύσει οι μαθητές σας δεν διαγράφεται.' },

@@ -9399,12 +9399,22 @@
             // arm): their students follow the arm, not the Information or
             // the deliberation setting.
             let teamsArmed = false;
+            // The testing class's ready team is seeded in an arm only to have
+            // one to try (TeamManager.ensureSandboxTeam), not because of a
+            // study: when it is the only one, the ordinary view names the
+            // team and what it always has, and no study.
+            let readyTeam = '';
             if (!infoLocked) {
                 try {
                     const _sid = (window.AppState && AppState.getClassSpecId)
                         ? AppState.getClassSpecId(selected) : null;
                     const _teams = (window.TeamManager && _sid) ? (TeamManager.getAllTeams(_sid) || []) : [];
-                    teamsArmed = _teams.some(t => t && t.condition);
+                    const _armed = _teams.filter(t => t && t.condition);
+                    teamsArmed = _armed.length > 0;
+                    if (isSandboxSettings && teamsArmed && _armed.every(t => t.code === TeamManager.TEST_TEAM_CODE
+                        && t.condition === TeamManager.TEST_TEAM_CONDITION)) {
+                        readyTeam = MV.html.escape(String(_armed[0].name || 'Test Team').replace(' (' + _armed[0].code + ')', ''));
+                    }
                 } catch (e) { teamsArmed = false; }
             }
             // In the ordinary view the research condition row is hidden, so a
@@ -9412,19 +9422,23 @@
             // and research mode shows the study's own note.
             const studyNote = (researchText) => '<span class="mv-ordinary-only">' + hubT('hub.mc.settings.fixedByStudy', 'Fixed because the class is part of a research study. Research mode shows the study settings.') + '</span>'
                 + '<span class="mv-research-only">' + researchText + '</span>';
-            const armedNote = (researchText) => ' <span class="mv-ordinary-only">' + hubT('hub.mc.settings.teamsInStudy', 'Some teams in the class are part of a research study, which decides the setting for their students.') + '</span>'
+            const armedNote = (researchText, readyText) => ' <span class="mv-ordinary-only">' + (readyTeam
+                ? readyText.replace('{team}', () => readyTeam)
+                : hubT('hub.mc.settings.teamsInStudy', 'Some teams in the class are part of a research study, which decides the setting for their students.')) + '</span>'
                 + '<span class="mv-research-only">' + researchText + '</span>';
             const infoHelp = infoLocked
                 ? studyNote(hubT('hub.mc.settings.infoHelpLocked', 'Set by the research condition above. Clear the research condition to change it here.'))
                 : hubT('hub.mc.settings.infoHelp', 'Role-divided: each role sees its own briefing and scene hotspots. Shared: every student sees the whole scenario.')
                     + (teamsArmed
-                        ? armedNote(hubT('hub.mc.settings.infoTeamsArmed', 'Some teams in the class already carry a research condition, and it decides what their students see.'))
+                        ? armedNote(hubT('hub.mc.settings.infoTeamsArmed', 'Some teams in the class already carry a research condition, and it decides what their students see.'),
+                            hubT('hub.mc.settings.infoReadyTeam', '“{team}”, the team that comes ready with the class, always has role-divided information.'))
                         : '');
             const delibHelp = delibLocked
                 ? studyNote(hubT('hub.mc.settings.delibHelpLocked', "Set by the research condition above: while it is assigned, students use the study's 30 seconds, because the discussion window is part of the study design. Clear the research condition to change it here."))
                 : hubT('hub.mc.settings.delibHelp', 'How long a team discusses before it can submit a group decision. It ends early once every teammate has suggested an answer.')
                     + (teamsArmed
-                        ? armedNote(hubT('hub.mc.settings.delibTeamsArmed', "Some teams in the class already carry a research condition, so their students keep the study's 30 seconds."))
+                        ? armedNote(hubT('hub.mc.settings.delibTeamsArmed', "Some teams in the class already carry a research condition, so their students keep the study's 30 seconds."),
+                            hubT('hub.mc.settings.delibReadyTeam', '“{team}”, the team that comes ready with the class, always has 30 seconds.'))
                         : '');
             // Unlocked, the help lists each preset's weights, one per line.
             const weightsHelp = weightsLocked
@@ -9433,7 +9447,8 @@
                     + mcLeaderboardPresets().map(p => `<span style="display: block;">${p.detail}</span>`).join('')
                     + hubT('hub.mc.settings.weightsHelpBonus', 'Every option adds the same +15 for consensus. Students see the weights on their Performance Breakdown.')
                     + (teamsArmed
-                        ? armedNote(hubT('hub.mc.settings.weightsTeamsArmed', 'Some teams in the class already carry a research condition, so they are scored with the standard weights.'))
+                        ? armedNote(hubT('hub.mc.settings.weightsTeamsArmed', 'Some teams in the class already carry a research condition, so they are scored with the standard weights.'),
+                            hubT('hub.mc.settings.weightsReadyTeam', '“{team}”, the team that comes ready with the class, is always scored with Standard.'))
                         : '');
 
             // Compact condition picker (was five stacked radio rows). A class
