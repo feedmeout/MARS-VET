@@ -1289,13 +1289,14 @@
         });
     }
 
-    // Whether a box on the screen reaches any clue's ring (a full ring's 20 px
-    // round its centre, also while the ring is still growing in).
-    function coversRing(box, rings) {
-        return rings.some(function (r) {
+    // How far a box on the screen keeps from the nearest clue's ring (a full
+    // ring's 20 px round its centre, also while the ring is still growing in).
+    // Below zero it lies on one.
+    function ringGap(box, rings) {
+        return Math.min.apply(null, rings.map(function (r) {
             var x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2, reach = Math.max(20, (r.right - r.left) / 2);
-            return Math.hypot(x - clamp(x, box.left, box.right), y - clamp(y, box.top, box.bottom)) < reach;
-        });
+            return Math.hypot(x - clamp(x, box.left, box.right), y - clamp(y, box.top, box.bottom)) - reach;
+        }));
     }
 
     function cfgModule() { return global.CameraARConfig || null; }
@@ -1469,20 +1470,22 @@
         // on the rings near its corner, which could then not be tapped. With
         // the whole card on the screen it goes to the first corner with no
         // ring under it: the top left one, the bottom left, the bottom right
-        // ("Whole card" has the fourth).
+        // ("Whole card" has the fourth). With a ring in each, it takes the one
+        // that leaves the rings most room.
         function placeButton(now) {
             if (now - placedAt < 200) return;
             placedAt = now;
             var chrome = opts.chrome, stage = chrome.getBoundingClientRect(), b = btn.getBoundingClientRect();
             var left = stage.left + 8, right = stage.right - 8 - b.width, low = stage.bottom - 8 - b.height;
-            var corners = [[left, stage.top + 8], [left, low], [right, low]].map(function (c) {
-                return { left: c[0], top: c[1], right: c[0] + b.width, bottom: c[1] + b.height };
-            });
             var rings = [].map.call(opts.host.querySelectorAll('.arov-hotspot'), function (n) { return n.getBoundingClientRect(); });
-            if (!coversRing(corners[corner], rings)) return;
-            var free = corners.map(function (c) { return coversRing(c, rings); }).indexOf(false);
-            if (free === -1) return;
-            corner = free;
+            var gaps = [[left, stage.top + 8], [left, low], [right, low]].map(function (c) {
+                return ringGap({ left: c[0], top: c[1], right: c[0] + b.width, bottom: c[1] + b.height }, rings);
+            });
+            if (gaps[corner] >= 0) return;
+            var to = gaps.findIndex(function (g) { return g >= 0; });
+            if (to === -1) to = gaps.indexOf(Math.max.apply(null, gaps));
+            if (gaps[to] < Math.min(0, gaps[corner] + 6)) return;   // hardly better: it stays
+            corner = to;
             chrome.classList.toggle('is-3d-low', corner > 0);
             chrome.classList.toggle('is-3d-right', corner === 2);
         }
@@ -1780,7 +1783,7 @@
             floorFactor: floorFactor, partFactor: partFactor, factorAt: factorAt, clueFactor: clueFactor, clueFactorAt: clueFactorAt,
             orientMatrix: orientMatrix, turnBetween: turnBetween, screenTurn: screenTurn,
             poseAngles: poseAngles, eyeFor: eyeFor, calibrate: calibrate, createTilt: createTilt,
-            viewGoal: viewGoal, coversRing: coversRing, camRegion: camRegion, cameraSurfaces: cameraSurfaces, CAM_K: CAM_K, CAM_CUT_MS: CAM_CUT_MS,
+            viewGoal: viewGoal, camRegion: camRegion, cameraSurfaces: cameraSurfaces, CAM_K: CAM_K, CAM_CUT_MS: CAM_CUT_MS,
             modelKey: modelKey, modelParts: modelParts, MODELS_DIR: MODELS_DIR, MODELS_MODULE: MODELS_MODULE,
             scenePlan: scenePlan, SCENE_LIFT: SCENE_LIFT, SCENE_DEEP_MAX: SCENE_DEEP_MAX, SCENE_FLAT_Z: SCENE_FLAT_Z, SCENE_FLAT_THICK: SCENE_FLAT_THICK,
             ART: ART, EYE_D: EYE_D, REST: REST, TILT_GAIN: TILT_GAIN, TILT_MAX: TILT_MAX, EYE_MAX: EYE_MAX, FRONT_K: FRONT_K,

@@ -1157,7 +1157,9 @@ art is never changed.
   and a tilt still moves it a little. A late reading (a busy page) is still a
   turn; only a leap of more than a radian (the browser re-basing its heading)
   is not. iPhones ask
-  once for motion access, from a button on the stage ("Tap to see in 3D").
+  once for motion access, from a button on the stage ("Tap to see in 3D"),
+  which stands in the first corner with no clue's ring under it, or the one that
+  leaves the rings most room (`placeButton`).
   Chrome 152 and later have the same question, but send the readings without it
   while the site's sensor setting is allowed (the default), so the room reads
   that setting (`navigator.permissions`, `accelerometer`, a name Safari does not

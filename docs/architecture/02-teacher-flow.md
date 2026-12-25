@@ -1410,7 +1410,9 @@ Signals exist only for a live (active or locked) session, and a session past its
 scheduled window with 2 h of student silence is treated as abandoned
 (`SESSION_IDLE_EXPIRY_MS`, 68). Team membership resolves through
 `window.TeamManager` with a 60 s cloud re-hydrate during lessons
-(`TEAM_HYDRATE_MS`, 58). Manual dismissals persist per teacher × session × alert
+(`TEAM_HYDRATE_MS`, 58). The listeners are asked for again when the lesson, its
+teams or the signed-in account change: a reloaded hub mounts the rail before the
+teacher's sign-in is back, and the rules refuse what is asked for then. Manual dismissals persist per teacher × session × alert
 in `localStorage['marsvet-attn-dismissed-v1']` (75) with a 24 h TTL (76); "Clear
 all" respects the active urgency filter.
 

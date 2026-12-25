@@ -128,6 +128,11 @@ test('the 3D button leaves every clue\'s ring free on a narrow phone', async ({ 
     const shelves = await corner([[191, 19], [84, 25], [17, 188]]);
     expect(shelves.free).toEqual([true, true, true]);
     expect([shelves.beside, shelves.below], 'the bottom right corner').toEqual([8, 8]);
+    // The Recorder's clues at the condensing unit: a ring reaches into each
+    // corner, the second one 12 px beside the button at the bottom left.
+    const unit = await corner([[270, 163], [cooler.width + 20, 185], [84, 50]]);
+    expect(unit.free, 'the middle of every ring takes a tap').toEqual([true, true, true]);
+    expect([unit.left, unit.below], 'the corner that leaves the rings most room').toEqual([8, 8]);
     const all = await corner([[84, 25], [84, 210], [300, 210]]);
     expect([all.left, all.top], 'a ring in every corner: its own').toEqual([8, 8]);
     const open = await corner([[84, 25], [266, 91]], true);
