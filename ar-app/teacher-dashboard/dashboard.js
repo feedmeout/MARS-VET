@@ -1011,7 +1011,8 @@ const Dashboard = {
             .orderBy('startTime', 'desc')
             .limit(1)
             .onSnapshot({ includeMetadataChanges: true }, snapshot => {
-                if (snapshot.metadata?.fromCache) return;
+                // A Start of this browser counts once the server has it.
+                if (snapshot.metadata?.fromCache || snapshot.metadata?.hasPendingWrites) return;
                 const doc = snapshot.docs[0];
                 const lesson = doc ? { ...doc.data(), sessionId: doc.id } : null;
                 const startMs = (lesson && this._activityMs(lesson.startTime)) || 0;

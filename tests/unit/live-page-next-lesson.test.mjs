@@ -38,7 +38,7 @@ async function page(open = [], answer = null) {
     const newest = () => [...docs.values()].filter((l) => l.state !== 'ended')
         .sort((a, b) => (a.startTime < b.startTime ? 1 : -1)).slice(0, 1)
         .map((l) => ({ id: l.sessionId, data: () => ({ ...l }) }));
-    const snap = () => { const d = newest(); return { empty: !d.length, docs: d, metadata: { fromCache: false } }; };
+    const snap = (hasPendingWrites = false) => { const d = newest(); return { empty: !d.length, docs: d, metadata: { fromCache: false, hasPendingWrites } }; };
     const query = (states) => ({
         where: (f, op, v) => query(f === 'state' ? v : states),
         orderBy() { return this; }, limit() { return this; },
@@ -69,7 +69,7 @@ async function page(open = [], answer = null) {
         }, get: async () => ({ exists: docs.has(id), id, data: () => docs.get(id) }) }),
     }) };
     await D._initClassSession();
-    const tell = () => lists.forEach((f) => f(snap()));
+    const tell = (pending) => lists.forEach((f) => f(snap(pending)));
     const tellDoc = (id) => watches.get(id)?.({ exists: true, id, metadata: {}, data: () => ({ ...docs.get(id) }) });
     tell();
     return { D, docs, tell, tellDoc, shown: () => (D.classSession && D.classSession.sessionId) || null };
@@ -160,4 +160,23 @@ test('and with none under way the page no longer says that it could not check', 
 
 test('the page looks at the waiting lesson again on its own tick, as the time of the one it shows runs out', () => {
     assert.match(SRC, /setInterval\(\(\) => \{[^}]*this\._takeNextLesson\(\);\s*\}, 30000\);/);
+});
+
+// Fails against the unmodified tree: the listener hears a Start of its own
+// browser before the server does. On a slow line the page showed the lesson,
+// its clock and its code, while the message beside them said that the session
+// was NOT started and that Start should be pressed again.
+test('a start counts once the server has it, not while the page still sends it', async () => {
+    const p = await page();
+    p.docs.set('refused', lesson('refused', 5));
+    p.tell(true);
+    assert.equal(p.shown(), null, 'no phone can join it yet');
+    p.docs.delete('refused');
+    p.tell();
+    assert.equal(p.shown(), null);
+    p.docs.set('sent', lesson('sent', 7));
+    p.tell(true);
+    assert.equal(p.shown(), null);
+    p.tell();
+    assert.equal(p.shown(), 'sent', 'a write that lands late shows by itself');
 });
