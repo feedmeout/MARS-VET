@@ -982,6 +982,11 @@ const PseudonymisedIds = {
      */
     _adoptReservedStudentId(finalId, provisional, classroomId) {
         const mappings = this._getStoredMappings();
+        // A join that stopped waiting for the number went on under a
+        // provisional made after the reservation began: the caller does not
+        // know it, the device does. Without the link the student's own seat
+        // reads as someone else's after the next page load.
+        provisional = provisional || mappings.provisionalStudentId || null;
         mappings.reservedStudentId = finalId;
         mappings.students[finalId] = finalId;
         mappings.reverseStudents[finalId] = finalId;
