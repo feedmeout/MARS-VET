@@ -368,7 +368,7 @@
                  Continue with Google, and Continue as Guest. (The old
                  class-session-code and name-only routes were removed.) -->
             <div id="login-screen" class="screen active">
-                <form data-on-submit="handleLogin(event)">
+                <form method="dialog" data-on-submit="handleLogin(event)">
                     <div class="form-group">
                         <label for="login-email" data-i18n="emailLabel">Email Address</label>
                         <input type="email" id="login-email" autocomplete="username" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
@@ -416,7 +416,7 @@
                     Enter your email and we will send you a reset link.
                 </div>
 
-                <form data-on-submit="handlePasswordReset(event)">
+                <form method="dialog" data-on-submit="handlePasswordReset(event)">
                     <div class="form-group">
                         <label for="reset-email" data-i18n="emailLabel">Email Address</label>
                         <input type="email" id="reset-email" autocomplete="email" aria-describedby="resetWelcome" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
@@ -432,7 +432,7 @@
 
             <!-- Screen 2: Register -->
             <div id="register-screen" class="screen">
-                <form data-on-submit="handleRegister(event)">
+                <form method="dialog" data-on-submit="handleRegister(event)">
                     <div class="form-group">
                         <label for="register-name" data-i18n="fullNameLabel">Full Name</label>
                         <input type="text" id="register-name" autocomplete="name" data-i18n-placeholder="student.fullNamePlaceholder" placeholder="Your name" required>
