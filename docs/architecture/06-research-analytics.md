@@ -499,7 +499,10 @@ Each event is written twice by design and de-duplicated three ways.
    `(parsed.events).slice(highWaterMark).filter(e => !e._synced)` with
    `requeue:false`. The high-water mark `la_synced_count_<sessionId>` and the
    `la_synced_sessions` entry advance **only** on a successful batch, and a
-   session is retired only when it also has an `endTime`.
+   session is retired only when it also has an `endTime` and its own row landed.
+   A session row that fails here is not queued either: the copy in `la_sessions`
+   is sent again on the next load, and a row in the queue would outlive the
+   student it belongs to.
 4. **Batch chunking.** `saveEventsBatch` commits in chunks of 450 (Firestore
    rejects a WriteBatch over 500); each chunk is atomic so a retry cannot
    duplicate a committed subset.

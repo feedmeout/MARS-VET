@@ -493,6 +493,7 @@ class FirebaseService {
         } catch (error) {
             console.error('Firebase: Session save error:', error);
             if (opts.requeue !== false) this._enqueueOffline({ type: 'session', data: sessionData });
+            return false;
         }
     }
 
@@ -693,10 +694,11 @@ class FirebaseService {
                 if (data) {
                     const parsed = JSON.parse(data);
 
-                    // Save session
-                    if (parsed.session) {
-                        await this.saveSession({ ...parsed.session, teacherUid: parsed.session.teacherUid ?? null });
-                    }
+                    // Save session. Not queued when it fails: the copy here is
+                    // sent again on the next load, and the queue outlives the
+                    // student, so a row the rules refuse was tried for ever.
+                    const sessionOk = !parsed.session || await this.saveSession(
+                        { ...parsed.session, teacherUid: parsed.session.teacherUid ?? null }, { requeue: false }) !== false;
 
                     // Both writers mark confirmed events on the object so truncation cannot shift the mark.
                     const countKey = `la_synced_count_${sessionId}`;
@@ -745,11 +747,12 @@ class FirebaseService {
                     // never land). Checked again on the copy as it is NOW,
                     // after the awaits above: the page may have resumed it
                     // meanwhile (which clears its endTime).
-                    // A failed batch must not mark the session synced
-                    // either: doing so retires a session whose events never
-                    // arrived, and nothing would ever look at it again.
+                    // A failed batch, or a failed session row, must not mark
+                    // the session synced either: doing so retires a session
+                    // whose data never arrived, and nothing would ever look at
+                    // it again.
                     if (parsed.session && batchOk && this._localSessionFinished(parsed) &&
-                            this._localSessionFinished(this._readLocalSession(sessionId))) {
+                            this._localSessionFinished(this._readLocalSession(sessionId)) && sessionOk) {
                         // Re-read, not the list read before the awaits: a
                         // session la-module un-retired meanwhile must stay so.
                         const retired = JSON.parse(localStorage.getItem('la_synced_sessions') || '[]');
