@@ -7,10 +7,14 @@
  * changes another member's entry (firestore.rules studentMembershipOk). The phone said "Successfully joined" and the
  * record never had the student. The write now adds the student's own entry with arrayUnion.
  *
- * The record below refuses what that rule refuses: a list that is not the stored one plus the student.
+ * The same rule lets only the first student set the captain and the size. A student who picked the size while the line
+ * was down, and was not the first after all, now joins as a member (last test).
+ *
+ * The record below refuses what that rule refuses: a list that is not the stored one plus the student, and another
+ * captain on a team that has members.
  * Run against the rules in the emulator with the real functions as well, on 2026-12-25: refused before, recorded now.
  *
- * Old code: 2 of 3 fail (the third student, and a teammate who joined meanwhile). New code: 3 pass.
+ * Old code: 3 of 4 fail (all but the first student of a new team). New code: 4 pass.
  *
  * Run via:  cd tests && node --test unit/join-on-a-weak-line.test.mjs
  */
@@ -40,7 +44,8 @@ async function joinOffline(read, record = read, size = null) {
                 const own = data.members && data.members.union;
                 const after = own ? [...cloud.members, own] : data.members;
                 const n = cloud.members.length;
-                if (after.length !== n + 1 || JSON.stringify(after.slice(0, n)) !== JSON.stringify(cloud.members)) {
+                const settings = 'captainId' in data && data.captainId !== cloud.captainId && n > 0;
+                if (settings || after.length !== n + 1 || JSON.stringify(after.slice(0, n)) !== JSON.stringify(cloud.members)) {
                     refused.push(data);
                     throw Object.assign(new Error('refused'), { code: 'permission-denied' });
                 }
@@ -82,4 +87,12 @@ test('the first student of a new team still sets its size', async () => {
     const { cloud } = await joinOffline(team({ captainId: null, maxSize: null, isConfigured: false }), undefined, 3);
     assert.deepEqual(cloud.members.map((m) => m.id), ['S003']);
     assert.deepEqual([cloud.captainId, cloud.maxSize, cloud.isConfigured], ['S003', 3, true]);
+});
+
+test('a student who picked the size and was not the first after all joins as a member', async () => {
+    const fresh = team({ captainId: null, maxSize: null, isConfigured: false });
+    const { cloud, refused } = await joinOffline(fresh, team({ members: [mate(1)], captainId: 'S001', maxSize: 4 }), 3);
+    assert.equal(refused.length, 1);
+    assert.deepEqual(cloud.members.map((m) => m.id), ['S001', 'S003']);
+    assert.deepEqual([cloud.captainId, cloud.maxSize], ['S001', 4]);
 });

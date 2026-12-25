@@ -1656,6 +1656,11 @@ const TeamManager = {
             // it); the update never creates a team and never rewrites another field.
             await db.collection('teams').doc(team.id).update(payload);
         } catch (error) {
+            // A teammate was first after all and set the size: this student
+            // joins as a member.
+            if (joined && team.captainId === joined.id && error && error.code === 'permission-denied') {
+                return this.syncMembershipToFirebase({ ...team, captainId: null }, joined);
+            }
             console.warn('[TeamManager] Membership sync failed:', error);
         }
     },
