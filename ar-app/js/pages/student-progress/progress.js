@@ -367,6 +367,8 @@
             let grades = [];
             let gradesFailed = false;
             let inProgress = [];
+            // The words of the reports handed in for a story still in progress.
+            let openWords = 0;
             const isCompletedScenario = (sid) =>
                 completedSet.has(sid) || evidence.some(r => r.scenarioId === sid);
             sessions.forEach(sessionId => {
@@ -442,7 +444,9 @@
                         // scenario (the device died mid-run); the team truth
                         // supersedes it — drop the stale open chapter.
                         inProgress = inProgress.filter(c => c.scenario !== sid);
-                    } else if (!completedSet.has(sid) && !inProgress.some(c => c.scenario === sid)) {
+                    } else if (!completedSet.has(sid)) {
+                        openWords += Number(t.wordCount) || 0;
+                        if (inProgress.some(c => c.scenario === sid)) return;
                         // No local record of the run, so the only date we have
                         // is the team's last submission — null when even that
                         // is unknown (see the completed branch above).
@@ -566,6 +570,7 @@
                 grades = seed.grades;
                 completedSet = seed.completedSet;
                 inProgress = seed.inProgress;
+                openWords = 0;
                 // Said under the numbers, which sit beside the visitor's own
                 // team name.
                 const demoNote = document.getElementById('progress-demo-note');
@@ -579,8 +584,9 @@
             });
             const totalScenarios = completedScenarios.size;
 
-            // Words actually submitted across completed sessions.
-            const totalWords = evidence.reduce((sum, r) => sum + (r.wordCount || 0), 0);
+            // Words actually handed in. A team that ran out of time in a story
+            // read "0" above a Journey that offers the report it did hand in.
+            const totalWords = evidence.reduce((sum, r) => sum + (r.wordCount || 0), openWords);
 
             // Journey chapters: completed first (evidence-backed entries
             // keep their real session date), then marker-only completions,

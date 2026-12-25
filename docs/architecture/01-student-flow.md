@@ -1041,7 +1041,9 @@ Journey, Standings, Feedback, Research (`?tab=` deep-linkable;
 - **Paper-arm students** (`?paper=1` or a persisted PAPER condition): Growth,
   Journey and Feedback are hidden and Research is the default tab.
 - Growth and Journey are computed from local evidence (`la_session_*` archives,
-  `marsvet-completed-scenarios`, words written). `loadTeacherStories` lays the
+  `marsvet-completed-scenarios`, words written) and the team's record of its
+  handed-in reports, whose words count in a story still in progress too.
+  `loadTeacherStories` lays the
   stories of the class's teacher over the catalogue first, so each stands there
   by its title.
 
