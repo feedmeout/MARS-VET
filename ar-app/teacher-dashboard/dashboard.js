@@ -632,6 +632,9 @@ const Dashboard = {
                         // The lesson on screen only (#1068): the query
                         // reads the teacher's events from any lesson.
                         if (!this._eventInLesson(event)) return;
+                        // Sent twice by a phone that was unsure of the first:
+                        // one report, one row in the feed.
+                        if (event.eventId && this._countedEventIds?.has(event.eventId)) return;
                         const bumped = this._recordTeamEvent(event);
                         if (bumped) bumpedGroups.add(bumped);
                         this.addActivityItem(event);

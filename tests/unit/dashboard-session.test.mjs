@@ -665,6 +665,23 @@ test('the report of a student who has closed the app counts for the team on a pa
     assert.deepEqual({ ...D._teamEventStats(student.teamName) }, { wordsSubmitted: 100, hintsUsed: 0 });
 });
 
+// A phone that is unsure of an answer sends the event again, as a second
+// document. The words were counted once, and the feed read "Submitted report
+// (34 words) ×2" (fails against the unmodified tree).
+test('an event that arrives as two documents is one row in the feed', () => {
+    const { D, send, student } = liveCards();
+    send('sessions', 'here', student);
+    const report = { eventId: 'e1', sessionId: 'here', teamId: 'T001', classSessionId: 'live',
+        timestamp: new Date().toISOString(), eventType: 'writing_submission', data: { wordCount: 34, role: 'recorder' } };
+    const rows = () => D.activityLog.filter((e) => e.eventType === 'writing_submission').length;
+    send('events', 'first', report);
+    send('events', 'again', report);
+    assert.equal(rows(), 1);
+    send('events', 'next', { ...report, eventId: 'e2' });
+    assert.equal(rows(), 2, 'another report is another row');
+    assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 68);
+});
+
 test('a team silent for half an hour stays idle, whichever listener answers first', () => {
     const { D, field, send, student } = liveCards();
     D.classSession.startTime = new Date(Date.now() - 40 * MIN).toISOString();
