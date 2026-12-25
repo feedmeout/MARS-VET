@@ -980,6 +980,14 @@
                             });
                             const upd = { members: keep, updatedAt: new Date().toISOString() };
                             if (t.isFull && (!t.maxSize || keep.length < t.maxSize)) upd.isFull = false;
+                            // The captaincy goes on, as in TeamManager.stripMemberFromTeamCloud.
+                            // The rules refuse a join by the student whom the record
+                            // still names as captain, so one restored and placed in
+                            // the team again could not join it.
+                            if (t.captainId && members.some(m => m && m.id === t.captainId && !keep.includes(m))) {
+                                upd.captainId = keep.length ? keep[0].id : null;
+                                if (!keep.length) { upd.isConfigured = false; upd.maxSize = null; }
+                            }
                             return d.ref.update(upd);
                         }));
                     } catch (err) {
@@ -989,9 +997,9 @@
                     // A freed seat means a device that joined the team keys
                     // its events, sessions and drafts on the team's T###, so
                     // retire the id now, as TeamManager.stripMemberFromTeamCloud
-                    // does. Deleting the team later would otherwise depend on
-                    // the captainId the removal leaves behind to see that anyone
-                    // ever sat on it. A mark on a team that still exists changes
+                    // does. Deleting the team later would otherwise find no
+                    // trace on its record that anyone ever sat on it. A mark on
+                    // a team that still exists changes
                     // nothing; best effort, after the strip.
                     for (const tid of seatFreedTeamIds) {
                         try {

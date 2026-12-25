@@ -19,6 +19,11 @@
  * than one class" and joined neither. That test fails without the fix (the
  * others hold either way).
  *
+ * The captaincy goes to the next member, as the strip hands it on. firestore.rules (studentMembershipOk) refuse a join by
+ * the student whom the record names as captain: a captain removed by mistake, restored and placed in the team again read
+ * "Could not join just now" for good (run in the emulator with the real functions, 2026-12-25). Without the hand-over
+ * the last test fails; the others hold either way.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -135,4 +140,27 @@ test('a student who also has another teacher leaves this teacher\'s teams, and n
     assert.ok(team.some((x) => x.u.roster && x.u.roster.arrayRemove === 'ann@example.org'), 'off the roster');
     assert.ok(team.some((x) => Array.isArray(x.u.members) && !x.u.members.length), 'and out of the seat');
     assert.deepEqual([r.retired, r.alerts], [['T004'], []]);
+});
+
+test('the captaincy of a removed captain goes to the next member, and an emptied team starts anew', async () => {
+    const ann = { id: 'S001', email: 'ann@example.org' };
+    const bob = { id: 'S002', email: 'bob@example.org' };
+    const cat = { id: 'S003', email: 'cat@example.org' };
+    const team = (over) => ({ createdBy: 'teacher1', roster: [], isConfigured: true, maxSize: 3, ...over });
+    const r = run({
+        T001: team({ members: [ann, bob, cat], captainId: 'S001', isFull: true }),
+        T002: team({ members: [ann], captainId: 'S001' }),
+        T003: team({ members: [bob, ann], captainId: 'S002' }),
+        T004: team({ members: [ann, bob], captainId: 'teacher' }),
+    });
+    await r.obj.remove('uid-ann', 'ann@example.org');
+    const written = (id) => {
+        const { updatedAt, ...u } = r.updates.find((x) => x.id === id && x.u.members).u;
+        assert.ok(updatedAt);
+        return u;
+    };
+    assert.deepEqual(written('T001'), { members: [bob, cat], isFull: false, captainId: 'S002' });
+    assert.deepEqual(written('T002'), { members: [], captainId: null, isConfigured: false, maxSize: null });
+    assert.deepEqual(written('T003'), { members: [bob] }, 'another captain stays');
+    assert.deepEqual(written('T004'), { members: [bob] }, 'a team the teacher formed keeps its mark and size');
 });
