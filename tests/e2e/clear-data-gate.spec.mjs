@@ -12,6 +12,9 @@
  * Uses the fake-Firebase fixture: auth delivers an activated, NON-admin
  * teacher (teacher@test.local), and the Firestore store lives in
  * localStorage '__fakefs', so each path can be exercised deterministically.
+ * The page asks for the flag once per account while it is open
+ * (tests/unit/analytics-admin-asked-once.test.mjs), so a flag that is granted
+ * or taken away shows at the next load.
  */
 
 import { test, expect } from '../fixtures.mjs';
@@ -22,10 +25,10 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const FAKE_FIREBASE = readFileSync(resolve(here, 'fixtures', 'fake-firebase.js'), 'utf8');
 
-async function installFakeFirebase(context) {
+async function installFakeFirebase(context, account = "email: 'teacher@test.local'") {
     await context.route('**/firebase-config.js', (route) => route.fulfill({
         contentType: 'application/javascript',
-        body: FAKE_FIREBASE,
+        body: FAKE_FIREBASE.replace("email: 'teacher@test.local'", account),
     }));
     await context.route('**/vendor/firebase/**', (route) => route.fulfill({
         contentType: 'application/javascript',
@@ -49,8 +52,9 @@ test('Clear Data stays hidden for regular teachers and reveals for the isAdmin d
         store.teachers = store.teachers || {};
         store.teachers[uid] = Object.assign({}, store.teachers[uid], { activated: true, isAdmin: true });
         localStorage.setItem('__fakefs', JSON.stringify(store));
-        return window.gateClearDataButton();
     }, 'fake-teacher-uid');
+    await page.reload({ waitUntil: 'load' });
+    await page.evaluate(() => window.gateClearDataButton());
     await expect(btn).toBeVisible();
 
     // 3. No isAdmin flag and no earlier admin sign-in on this device: hidden,
@@ -61,10 +65,10 @@ test('Clear Data stays hidden for regular teachers and reveals for the isAdmin d
         if (store.teachers) delete store.teachers['fake-teacher-uid'].isAdmin;
         localStorage.setItem('__fakefs', JSON.stringify(store));
         localStorage.removeItem('marsvet-admin');
-        document.getElementById('clear-data-btn').style.display = 'none';
-        firebase.auth().currentUser.email = 'founder@example.org';
-        firebase.auth().currentUser.emailVerified = true;
-        return window.gateClearDataButton();
     });
+    await installFakeFirebase(context, "email: 'founder@example.org', emailVerified: true");
+    await page.reload({ waitUntil: 'load' });
+    expect(await page.evaluate(() => firebase.auth().currentUser.email)).toBe('founder@example.org');
+    await page.evaluate(() => window.gateClearDataButton());
     await expect(btn).toBeHidden();
 });
