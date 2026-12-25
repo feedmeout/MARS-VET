@@ -4221,13 +4221,15 @@ const Dashboard = {
 
     // The last lesson that ended on this page, kept in this browser so a
     // reload or Back can say how many teams took part (the classSessions doc
-    // does not record it).
+    // does not record it). It is the lesson of the teacher who was signed in:
+    // on a shared computer another teacher's class can have the same name.
     ENDED_RECORD_KEY: 'marsvet-ended-session',
 
     _loadEndedRecord() {
         try {
             const rec = JSON.parse(localStorage.getItem(this.ENDED_RECORD_KEY) || 'null');
-            return (rec && typeof rec === 'object' && rec.className) ? rec : null;
+            const uid = (this.teacherScope && this.teacherScope.uid) || null;
+            return (rec && typeof rec === 'object' && rec.className && (rec.teacherId || null) === uid) ? rec : null;
         } catch (_) { return null; }
     },
 
@@ -4300,6 +4302,7 @@ const Dashboard = {
                 localStorage.setItem(this.ENDED_RECORD_KEY, JSON.stringify({
                     sessionId: summary.sessionId || null, className: summary.className,
                     endedMs: summary.endedMs, teams: summary.teams,
+                    teacherId: (this.teacherScope && this.teacherScope.uid) || null,
                 }));
             } catch (_) { /* the doc is read on reload */ }
         }

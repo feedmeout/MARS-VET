@@ -1256,8 +1256,8 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   Grading in every class, `_endSummaryFor`), and **Open grading** / **Start a
   new session**, both to the class in the hub. An ended lesson stays ended on
   a reload or Back (`_restoreEndedView`): with no live session, the class's
-  newest ended `classSessions` doc (or the record kept in this browser at End)
-  brings the summary back, no team counts as live, and "Connected" and
+  newest ended `classSessions` doc (or the signed-in teacher's own record, kept
+  in this browser at End) brings the summary back, no team counts as live, and "Connected" and
   Message all are hidden.
 - **KPI row**: Active Groups (live signal within 10 min), Avg Progress, Avg
   Collaboration, **Needs Attention** — the last mirrored from the attention rail's
