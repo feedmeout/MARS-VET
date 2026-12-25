@@ -490,7 +490,10 @@ Key behaviours:
   suffix when the exact id is gone, because owner-keying rewrote custom scene doc
   ids from `cs__<scenario>__<loc>` to `cs__<uid>__<scenario>__<loc>` and hotspot
   ids derive from the doc id. Unmatchable entries are dropped, not carried, and
-  their `order` is excluded from the `tapOrder` high-water mark.
+  their `order` is excluded from the `tapOrder` high-water mark. Until the server
+  has answered with the teacher's stories the viewer passes `keepUnplaced`: the
+  page still shows the built-in points then, so an unmatched entry is not counted
+  but stays in the bucket for the teacher's own points.
 - **Tap = toggle.** A second tap on the same hotspot unmarks it. The logged
   `order` for an unmark is the entry's own original order, not the running
   counter.

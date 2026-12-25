@@ -653,6 +653,10 @@
 
         // ── Load a location ──
         var lastSceneKey = null;   // distinguishes a fresh scene entry from a language re-render
+        // Until the server has answered with the teacher's stories, a station
+        // may still get the points of the teacher's own picture: saved marks
+        // that match none of the built-in ones are kept for them (ar-hotspots.js).
+        var teacherStoryRead = false;
         function loadLocation(index) {
             if (locations.length === 0) return;
             // Was `index % locations.length`, which looks like
@@ -841,7 +845,8 @@
                     hotspots,
                     currentRole,
                     currentCondition,
-                    { resetForGuest: freshEntry, visibilityCondition: visibilityCondition, seatRoles: seatRoles }
+                    { resetForGuest: freshEntry, visibilityCondition: visibilityCondition,
+                        keepUnplaced: !teacherStoryRead, seatRoles: seatRoles }
                 );
                 console.log('[SceneViewer] Hotspot system loaded:', hotspots.length, 'hotspots');
             }
@@ -3905,6 +3910,8 @@
                 var ds = window.decisionSystem;
                 if (ds) { ds.loadingStory = true; updateDecideButtonState(); }
                 return read.then(function (snap) {
+                        // Without a connection the device answers, maybe with nothing.
+                        teacherStoryRead = !(snap.metadata && snap.metadata.fromCache);
                         snap.forEach(function (docSnap) {
                             var custom = docSnap.data();
                             if (!custom || !custom.id || !Array.isArray(custom.locations)) return;
