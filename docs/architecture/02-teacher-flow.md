@@ -1253,7 +1253,8 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   logged; `_roleShareHTML`; an icon is lit when a member's seat holds the
   role, so in a team of two or three a paired seat lights both of its roles,
   `_seatRoles`) and the **writing status** of the station the team
-  is at (`_teamWritingStatus`: Not started / Drafting · n words / Submitted · n
+  is at (where most of its phones are, each by its latest report, `_teamPlace`;
+  `_teamWritingStatus`: Not started / Drafting · n words / Submitted · n
   words, from the attention queue's `teamDrafts` cache via
   `AttentionQueue.getTeamDrafts()` — one listener per page; "Writing: —" when the
   feed is not live for the team).

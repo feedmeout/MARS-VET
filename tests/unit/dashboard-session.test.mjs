@@ -296,6 +296,33 @@ test('updateGroup: doc timestamps set the signal; live changes refresh it; event
     assert.equal(D._isGroupActive(D.groups['Team Evt']), true);
 });
 
+// Every phone of a team reports its own station once a minute, and the card
+// followed the last one to report: a team on its way to the second station read
+// "Station 1/2", "Station 2/2", "Station 1/2" by turns, and its trail showed
+// moves that nobody made. Found 25 Dec 2026; fails without the change.
+test('a team stands where most of its phones are, whichever of them reported last', () => {
+    const { D } = loadDashboard();
+    const startTime = new Date(Date.now() - 10 * MIN).toISOString();
+    let clock = Date.now() - 5 * MIN;
+    const beat = (who, loc, id = who) => {
+        D.updateGroup({ id, userId: who, teamName: 'Team Ida', startTime, lastActivityAt: new Date(clock += 1000).toISOString(),
+            ...(loc === undefined ? {} : { currentLocationIndex: loc, progressPercentage: 50 * (loc + 1) }) }, true);
+        const g = D.groups['Team Ida'];
+        return [g.currentLocation, g.progress];
+    };
+    beat('a', 0); beat('b', 0); beat('c', 0);
+    assert.deepEqual(beat('d', 1), [0, 50], 'one phone went ahead');
+    assert.deepEqual(beat('a', 0), [0, 50]);
+    assert.deepEqual(beat('b', 1), [1, 100], 'two and two: the station they go to');
+    assert.deepEqual(beat('a', 0), [1, 100]);
+    assert.deepEqual(Array.from(D.groups['Team Ida'].locationHistory), [0, 1], 'one move, once');
+    // A phone that has just signed in has no station yet, and a page opened
+    // again leaves the student's older session behind.
+    assert.deepEqual(beat('e'), [1, 100]);
+    assert.deepEqual(beat('a', 1, 'a-again'), [1, 100]);
+    assert.deepEqual(beat('c', 0), [1, 100]);
+});
+
 // ─── m5: spatial labels come from the active scenario ─────────────────────
 
 test('renderSpatialMarkers labels stations from the active scenario, generic fallback otherwise', async () => {

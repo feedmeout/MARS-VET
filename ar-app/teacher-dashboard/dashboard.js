@@ -1389,7 +1389,11 @@ const Dashboard = {
         // ABSENT, and absent must render as unknown rather than as a number
         // the teacher will act on. `hasProgress` is what the card and the KPIs
         // key off.
-        const reportedLocation = sessionData.currentLocationIndex;
+        //
+        // The position is PER-DEVICE as well (see the score below): the team
+        // stands where most of its phones do.
+        const place = this._teamPlace(group.sessions) || sessionData;
+        const reportedLocation = place.currentLocationIndex;
         group.hasProgress = typeof reportedLocation === 'number' &&
             isFinite(reportedLocation) && reportedLocation >= 0;
         group.currentLocation = group.hasProgress ? reportedLocation : 0;
@@ -1413,7 +1417,7 @@ const Dashboard = {
         // A finite number only, clamped to 0-100: the card writes it into
         // innerHTML and a style attribute, and any signed-in session, an
         // anonymous one included, may create a sessions doc with markup there.
-        const reportedProgress = sessionData.progressPercentage;
+        const reportedProgress = place.progressPercentage;
         group.progress = group.hasProgress
             ? ((typeof reportedProgress === 'number' && isFinite(reportedProgress))
                 ? Math.min(100, Math.max(0, Math.round(reportedProgress)))
@@ -1442,6 +1446,30 @@ const Dashboard = {
 
         // Re-render group card
         this.renderGroupCard(groupId);
+    },
+
+    /**
+     * The report that stands for the team's position: each member's latest one,
+     * at the station that most of them are at (the further of two with as many).
+     * The card took whichever phone reported last, so while a team moved on it
+     * went back and forth between two stations with every heartbeat, and the
+     * trail listed moves that nobody made. Null when no phone has said where it is.
+     */
+    _teamPlace(sessions) {
+        const latest = new Map();
+        const at = (s) => String(s.lastActivityAt || s.startTime || '');
+        (sessions || []).forEach((s) => {
+            const n = s.currentLocationIndex;
+            if (typeof n !== 'number' || !isFinite(n) || n < 0) return;
+            const who = s.userId || s.id;
+            if (!latest.has(who) || at(s) >= at(latest.get(who))) latest.set(who, s);
+        });
+        const phones = {};
+        latest.forEach((s) => { phones[s.currentLocationIndex] = (phones[s.currentLocationIndex] || 0) + 1; });
+        return [...latest.values()].sort((a, b) =>
+            phones[b.currentLocationIndex] - phones[a.currentLocationIndex]
+            || b.currentLocationIndex - a.currentLocationIndex
+            || (at(b) > at(a) ? 1 : -1))[0] || null;
     },
 
     /**
