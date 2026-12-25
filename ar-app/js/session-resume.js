@@ -225,9 +225,12 @@
     // the link. An ended lesson's banner goes once the same teacher's class
     // has a new one on its clock; adoptSession puts up the new lesson's.
     function watchForNext(db, data) {
-        if (_unsubNext || !data.classId || !data.teacherId) return;
+        // The class of today's team: a new term may have put the student in another.
+        let classId = data.classId;
+        try { classId = JSON.parse(localStorage.getItem('marsvet-team')).classId || classId; } catch { /* no team yet */ }
+        if (_unsubNext || !classId || !data.teacherId) return;
         try {
-            _unsubNext = db.collection('classSessions').where('classId', '==', data.classId)
+            _unsubNext = db.collection('classSessions').where('classId', '==', classId)
                 .where('teacherId', '==', data.teacherId).where('state', '==', 'active')
                 .onSnapshot((snap) => {
                     snap.forEach((d) => {

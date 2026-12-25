@@ -8,7 +8,7 @@
  *
  * Runs the module over a stand-in for the page and for the database.
  *
- * Fails against the unmodified tree: 2 of 4 (the others hold what stays as it was).
+ * Fails against the unmodified tree: 3 of 5 (the others hold what stays as it was).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -21,7 +21,7 @@ const MIN = 60000, WEEK = 7 * 24 * 60 * MIN;
 const lesson = (state, startedAgo, more = {}) => ({ state, className: '2A', classId: 'C01', teacherId: 'T',
     liveStartTimeMs: Date.now() - startedAgo, durationMs: 45 * MIN, ...more });
 
-function phone(docs) {
+function phone(docs, team) {
     const byId = {}, watchers = new Set();
     const element = () => ({ classList: { toggle() {} }, setAttribute() {}, innerHTML: '', button: {},
         querySelector() { return /data-srb-action/.test(this.innerHTML) ? this.button : null; },
@@ -30,6 +30,7 @@ function phone(docs) {
     const document = { readyState: 'complete', head: { appendChild: add }, body: { firstChild: null, insertBefore: add },
         createElement: element, getElementById: (id) => byId[id] || null, addEventListener() {} };
     const store = new Map([['marsvet-active-class-session', JSON.stringify({ sessionId: 'last', className: '2A' })]]);
+    if (team) store.set('marsvet-team', JSON.stringify(team));
     const localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
     const listen = (read) => (cb) => { const run = () => cb(read()); watchers.add(run); run(); return () => watchers.delete(run); };
     const query = (tests) => ({
@@ -70,6 +71,13 @@ test('the line goes when the teacher starts the lesson over an open Role screen'
     docs.now = lesson('active', 0);
     p.changed();
     assert.equal(p.says(), '');
+});
+
+test('a student whom the new term has put in another class', () => {
+    const docs = { last: lesson('ended', WEEK), old: lesson('active', 0), now: lesson('active', 0, { classId: 'C02' }) };
+    assert.equal(phone(docs, { teamId: 'T9', classId: 'C02' }).says(), '');
+    delete docs.now;
+    assert.match(phone(docs, { teamId: 'T9', classId: 'C02' }).says(), /has ended\./, 'the old class’s lesson is not theirs');
 });
 
 test('another teacher’s class, another class, and a lesson past its clock are not the next lesson', () => {
