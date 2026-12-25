@@ -431,7 +431,7 @@ const TeamManagerUI = {
             this._t('team.confirm.removeMemberTitle', 'Remove from team?'),
             this._t('team.confirm.removeMemberMsg',
                 'Remove <strong>{name}</strong> from the team? Their device returns to Team Setup, and you can re-assign them from “Logged-in students”.')
-                .replace('{name}', TeamManagerUI._esc(name || email)),
+                .replace('{name}', () => TeamManagerUI._esc(name || email)),
             () => { TeamManagerUI.removeMember(teamId, email); },
             this._t('team.roster.remove', 'Remove')
         );

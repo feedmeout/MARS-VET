@@ -838,8 +838,8 @@
             _row(s) {
                 const a = this._assignment(s.email);
                 let badge;
-                if (a.kind === 'member') badge = '<span class="mcs-badge" style="background:#E7F1E3;border:1px solid #BFE0C4;color:#1F7A4D;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;text-align:justify;">' + this._esc(hubT('hub.students.badge.in', 'In {team} · {cls}').replace('{team}', a.team.name).replace('{cls}', this._classNameFor(a.team))) + '</span>';
-                else if (a.kind === 'roster') badge = '<span class="mcs-badge" style="background:#EAF0FB;border:1px solid #C3D6F2;color:#1A4F9C;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;text-align:justify;">' + this._esc(hubT('hub.students.badge.assigned', 'Placed in {team} · {cls}, not joined yet').replace('{team}', a.team.name).replace('{cls}', this._classNameFor(a.team))) + '</span>';
+                if (a.kind === 'member') badge = '<span class="mcs-badge" style="background:#E7F1E3;border:1px solid #BFE0C4;color:#1F7A4D;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;text-align:justify;">' + this._esc(hubT('hub.students.badge.in', 'In {team} · {cls}').replace('{team}', () => a.team.name).replace('{cls}', () => this._classNameFor(a.team))) + '</span>';
+                else if (a.kind === 'roster') badge = '<span class="mcs-badge" style="background:#EAF0FB;border:1px solid #C3D6F2;color:#1A4F9C;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;text-align:justify;">' + this._esc(hubT('hub.students.badge.assigned', 'Placed in {team} · {cls}, not joined yet').replace('{team}', () => a.team.name).replace('{cls}', () => this._classNameFor(a.team))) + '</span>';
                 else badge = '<span class="mcs-badge" style="background:#F3F4F6;border:1px solid #DDE1E6;color:#57626E;border-radius:12px;padding:3px 10px;font-size:0.75rem;white-space:nowrap;">' + this._esc(hubT('hub.students.badge.unassigned', 'Unassigned')) + '</span>';
                 const name = s.name ? this._esc(s.name) : '<span style="color:#57626E;font-style:italic;">' + this._esc(hubT('hub.students.noName', '(no name)')) + '</span>';
                 // flex-wrap and a 140 px basis for the name: at 390 px the
@@ -7394,15 +7394,15 @@
                 // than concatenated, so the Greek can order it naturally.
                 const assignAria = this._esc(
                     hubT('hub.roster.assignAria', 'Team for {name} ({email})')
-                        .replace('{name}', s.name || hubT('hub.roster.noName', '(no name)'))
-                        .replace('{email}', s.email));
+                        .replace('{email}', () => s.email)
+                        .replace('{name}', () => s.name || hubT('hub.roster.noName', '(no name)')));
                 control = `<select data-email="${this._esc(s.email)}" aria-label="${assignAria}" data-on-change="MCStudentRoster.queueAssign(this.dataset.email, this.value)" style="padding:5px 8px;border:1px solid ${border};border-radius:6px;font-size:0.78rem;background:#fff;max-width:180px;">${opts}</select>`;
                 // A tick box for every student who has not joined a team:
                 // joined members keep the move-and-confirm path of their own
                 // menu and are never moved in bulk.
                 const tick = (rowOpts && rowOpts.selectable)
                     ? `<label class="mcsr-tickwrap"><input type="checkbox" class="mcsr-tick" data-email="${this._esc(s.email)}" ${this._selected.has(s.email) ? 'checked' : ''}
-                        aria-label="${this._esc(hubT('hub.roster.tickAria', 'Select {name}').replace('{name}', s.name || s.email))}"
+                        aria-label="${this._esc(hubT('hub.roster.tickAria', 'Select {name}').replace('{name}', () => s.name || s.email))}"
                         data-on-change="MCStudentRoster.toggleSelect(this.dataset.email, this.checked)"></label>`
                     : '<span style="flex:none;width:22px;"></span>';
                 // .mcsr-ctl: on a phone the menu stays beside the name at up to
@@ -7530,7 +7530,7 @@
                                 '{email} has already joined {from}. Move them to {to}? Their device leaves the team immediately and re-joins the new one.')
                             : hubT('hub.roster.unassignConfirm',
                                 '{email} has already joined {from}. Remove them from it? Their device returns to Team Setup.'))
-                            .replace('{email}', email)
+                            .replace('{email}', () => email)
                             .replace('{from}', st.team.name)
                             .replace('{to}', targetName || ''),
                         { title: hubT('hub.roster.moveTitle', 'Change the student\'s team?'),
@@ -7753,7 +7753,7 @@
                 if (!team || !me || team.createdBy !== me) return;   // only the teacher's own teams
                 const ok = await mvConfirm(
                     hubT('hub.roster.takeOffConfirm', '{name} is on {team}, a team of a class that is not in your list (deleted, or not yours). Take them off it, so you can place them in one of your classes? The work they saved stays where it is.')
-                        .replace('{name}', this._label(e)).replace('{team}', teamName),
+                        .replace('{team}', () => teamName).replace('{name}', () => this._label(e)),
                     { title: hubT('hub.roster.takeOffTitle', 'Take the student off the team?'),
                       okText: hubT('hub.roster.takeOffOk', 'Take off'),
                       cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
@@ -7786,7 +7786,7 @@
                             : t);
                     }
                     this._note = hubT('hub.roster.tookOff', '{name} is off {team} and can be placed now.')
-                        .replace('{name}', this._label(e)).replace('{team}', teamName);
+                        .replace('{team}', () => teamName).replace('{name}', () => this._label(e));
                     this._finishBulk(className);
                 } finally {
                     this._setBusy(false);
@@ -7850,7 +7850,7 @@
                         : hubT('hub.roster.tookAllOff', '{n} students are off those teams and can be placed now.').replace('{n}', off);
                     const lines = [];
                     if (failed.length) lines.push(hubT('hub.roster.takeAllFailed', 'Couldn’t update the teams online for: {names}. They are still on those teams for their devices. Check your connection and press Take all off again.')
-                        .replace('{names}', failed.map(e => this._label(e)).join(', ')));
+                        .replace('{names}', () => failed.map(e => this._label(e)).join(', ')));
                     if (rolesStuck) lines.push(hubT('team.roleReleaseFailed',
                         "Removed from the team, but their weekly role couldn't be freed online — a replacement may see that role as taken. Check your connection, re-add the student to the team and remove them again to retry."));
                     this._finishBulk(className);
@@ -8004,11 +8004,11 @@
             _skipLines(g) {
                 const names = (list) => list.map(e => this._label(e)).join(', ');
                 const out = [];
-                if (g.already && g.already.length) out.push(hubT('hub.roster.skip.already', 'Already in that team: {names}').replace('{names}', names(g.already)));
-                if (g.here && g.here.length) out.push(hubT('hub.roster.skip.here', 'Already in a team of the class (Move to changes it): {names}').replace('{names}', names(g.here)));
-                if (g.joined && g.joined.length) out.push(hubT('hub.roster.skip.joined', 'Already joined a team (change it from their own menu): {names}').replace('{names}', names(g.joined)));
-                if (g.other && g.other.length) out.push(hubT('hub.roster.skip.other', 'In a team of another of your classes: {names}').replace('{names}', names(g.other)));
-                if (g.orphan && g.orphan.length) out.push(hubT('hub.roster.skip.orphan', 'On a team of a class not in your list (take them off it under “Placed in another class” first): {names}').replace('{names}', names(g.orphan)));
+                if (g.already && g.already.length) out.push(hubT('hub.roster.skip.already', 'Already in that team: {names}').replace('{names}', () => names(g.already)));
+                if (g.here && g.here.length) out.push(hubT('hub.roster.skip.here', 'Already in a team of the class (Move to changes it): {names}').replace('{names}', () => names(g.here)));
+                if (g.joined && g.joined.length) out.push(hubT('hub.roster.skip.joined', 'Already joined a team (change it from their own menu): {names}').replace('{names}', () => names(g.joined)));
+                if (g.other && g.other.length) out.push(hubT('hub.roster.skip.other', 'In a team of another of your classes: {names}').replace('{names}', () => names(g.other)));
+                if (g.orphan && g.orphan.length) out.push(hubT('hub.roster.skip.orphan', 'On a team of a class not in your list (take them off it under “Placed in another class” first): {names}').replace('{names}', () => names(g.orphan)));
                 return out;
             },
 
@@ -8089,7 +8089,7 @@
                     }
                     const lines = this._skipLines(skip);
                     if (lost.size) lines.push(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}')
-                        .replace('{names}', [...lost].map(e => this._label(e)).join(', ')));
+                        .replace('{names}', () => [...lost].map(e => this._label(e)).join(', ')));
                     this._finishBulk(className);
                     if (lines.length) mvAlert(lines.join('\n\n'));
                 } finally {
@@ -8192,9 +8192,9 @@
                     const lines = [done];
                     if (unplaced.length) lines.push(hubT('hub.roster.err.teamsShort', 'New teams: {made} of {needed}. There were no team IDs left or a team could not be saved online. Students still waiting for a team: {names}')
                         .replace('{made}', made.filter(Boolean).length).replace('{needed}', sizes.length)
-                        .replace('{names}', unplaced.map(e => this._label(e)).join(', ')));
+                        .replace('{names}', () => unplaced.map(e => this._label(e)).join(', ')));
                     if (lost.size) lines.push(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}')
-                        .replace('{names}', [...lost].map(e => this._label(e)).join(', ')));
+                        .replace('{names}', () => [...lost].map(e => this._label(e)).join(', ')));
                     lines.push(...skipLines);
                     this._finishBulk(className);
                     mvAlert(lines.join('\n\n'));
@@ -9957,7 +9957,7 @@
             // message appears on the freshly-rendered status element.
             setTimeout(() => {
                 if (AppState.getSelectedClassName() !== newName) return;
-                mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.renamedTo', 'Renamed to "{name}"').replace('{name}', newName), 'success');
+                mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.renamedTo', 'Renamed to "{name}"').replace('{name}', () => newName), 'success');
             }, 0);
         }
 
@@ -10002,9 +10002,9 @@
             const confirmMsg = liveHere
                 ? hubT(researchView ? 'hub.mc.settings.confirmDeleteLive' : 'hub.mc.settings.confirmDeleteLivePlain',
                     'Delete "{name}"? A session is LIVE for the class — deleting ends it now and locks its students out, in the middle of whatever they are doing. The class cannot be restored. Submitted student work and analytics are kept for research.')
-                    .replace('{name}', selected)
+                    .replace('{name}', () => selected)
                 : hubT(researchView ? 'hub.mc.settings.confirmDelete' : 'hub.mc.settings.confirmDeletePlain', 'Delete "{name}"? The class cannot be restored. Submitted student work and analytics are kept for research.')
-                    .replace('{name}', selected);
+                    .replace('{name}', () => selected);
             const confirmText = confirmMsg + keptNote;
             const confirmTitle = liveHere
                 ? hubT('hub.mc.settings.confirmDeleteLiveTitle', 'End the live session and delete the class?')
@@ -12732,7 +12732,7 @@
 
             const statusEl = document.getElementById('mc-new-class-status');
             if (saved && statusEl) {
-                statusEl.textContent = hubT('hub.mc.newClass.created', 'Created "{name}"').replace('{name}', name);
+                statusEl.textContent = hubT('hub.mc.newClass.created', 'Created "{name}"').replace('{name}', () => name);
                 setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 3000);
             }
         }
@@ -13113,7 +13113,7 @@
                     mcShowSessionMessage(
                         hubT('hub.mc.session.supersedeCancelled',
                             'Kept the live session running. Nothing was started.')
-                            .replace('{prior}', priorName), 'info');
+                            .replace('{prior}', () => priorName), 'info');
                     return;
                 }
             }
@@ -14063,7 +14063,7 @@
                 grade = gradeOnScale(typed);
                 if (grade) break;
                 msg = hubT('hub.mc.grading.gradeNotOnScale', '“{g}” is not a grade. Type a number out of 20 (for example 17/20) or out of 100 (for example 85/100).')
-                    .replace('{g}', typed) + '\n\n' + gradeMsg;
+                    .replace('{g}', () => typed) + '\n\n' + gradeMsg;
             }
 
             // Keep the draft under the report id while the row is closed.
@@ -15595,10 +15595,10 @@
                 // They go with the answer that the teacher corrects.
                 if (answer.accept && (fields.en !== parts.en || fields.el !== parts.el)) delete answer.accept.also;
                 const title = hubT('hub.ee.check.blank', 'Station {s}, blank {n} · {label}')
-                    .replace('{s}', station + 1).replace('{n}', index + 1).replace('{label}', labels[index]);
+                    .replace('{s}', station + 1).replace('{n}', index + 1).replace('{label}', () => labels[index]);
                 const old = spec.accept ? [...new Set(stale)].join(' / ') : AnswerKey.expectedText({ ...spec, ...answer });
                 const warning = stale.length ? hubT('hub.ee.check.stale', 'The role information changed. The report still expects {answer}.')
-                    .replace('{answer}', old) : '';
+                    .replace('{answer}', () => old) : '';
                 let error = '';
                 if (!candidates.length) error = hubT('hub.ee.check.empty', 'Enter at least one accepted answer.');
                 else if (!spec.accept && !candidates.every(Number.isFinite)) error = hubT('hub.ee.check.number', 'Enter a number.');

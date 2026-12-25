@@ -5687,7 +5687,7 @@ class MARSVETApp {
         // station's report up to the team's now (_prefetchSetupDraft).
         if (typeof this._prefetchSetupDraft === 'function') this._prefetchSetupDraft();
         const title = window.i18nT('landing.resume.title', 'Continue where you left off: {scenario}')
-            .replace('{scenario}', this._scenarioTitleById(saved.scenarioId));
+            .replace('{scenario}', () => this._scenarioTitleById(saved.scenarioId));
         const cta = window.i18nT('landing.resume.cta', 'Continue');
         const banner = prior || document.createElement('div');
         banner.id = 'landing-resume-banner';
@@ -9297,7 +9297,7 @@ class MARSVETApp {
                 // "review submissions" action.
                 card.addEventListener('click', () => {
                     if (!window.MarsStates) {
-                        mvAlert(window.i18nT('app.alreadyCompletedScenario', 'You\'ve already completed "{scenario}". Your teacher will unlock the next week when ready.').replace('{scenario}', this.getText(scenario.name)));
+                        mvAlert(window.i18nT('app.alreadyCompletedScenario', 'You\'ve already completed "{scenario}". Your teacher will unlock the next week when ready.').replace('{scenario}', () => this.getText(scenario.name)));
                         return;
                     }
                     // Dismissing the card and STAYING on the picker must not depend on
@@ -15804,7 +15804,7 @@ class MARSVETApp {
         } catch (e) { /* no scenario data — the line reads without the name */ }
         const tpl = window.i18nT('app.scenarioNotThisLesson',
             'Your class is working on "{scenario}" in the lesson now. You can look back at other weeks when the course is finished.');
-        return tpl.replace('{scenario}', name);
+        return tpl.replace('{scenario}', () => name);
     }
 
     _flushDraftAutosave() {
