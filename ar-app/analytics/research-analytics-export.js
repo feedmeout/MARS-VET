@@ -3021,7 +3021,10 @@ class ResearchAnalyticsExport {
             for (;;) {
                 let q = base.limit(PAGE);
                 if (cursor) q = q.startAfter(cursor);
-                const snap = await q.get();
+                // From the server, or not at all: with the line cut, a plain
+                // get() answers from the Firestore cache, often with nothing,
+                // and an empty page reads as the end of the collection.
+                const snap = await q.get({ source: 'server' });
                 if (snap.empty) break;
                 out.push(...snap.docs);
                 cursor = snap.docs[snap.docs.length - 1];
@@ -3061,9 +3064,19 @@ class ResearchAnalyticsExport {
      * that the next click reads fresh data. A failed read is forgotten at
      * once so the next caller retries, except a rules refusal
      * (permission-denied), which is the same answer for the same account.
+     * An answer from the Firestore cache is a failed read: the connection is
+     * gone, and the cache holds only what this device has read before.
      * @private
      */
     _memoRead(parts, read) {
+        const ask = read;
+        read = async () => {
+            const value = await ask();
+            if (value && value.metadata && value.metadata.fromCache) {
+                throw Object.assign(new Error('Answered from the cache, not by the server.'), { code: 'unavailable' });
+            }
+            return value;
+        };
         if (parts.some((p) => p === undefined)) return Promise.resolve().then(read);
         const uid = this._readerUid();
         if (!this._readMemo || this._readMemoUid !== uid) {

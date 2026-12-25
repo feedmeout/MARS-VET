@@ -16974,6 +16974,13 @@
             const entry = { at: null, promise: null };
             const forget = () => { if (adminExportReads.get(key) === entry) adminExportReads.delete(key); };
             entry.promise = Promise.resolve().then(read).then((snap) => {
+                // With the connection gone, Firestore answers from its cache with
+                // the part this device has read before: a failed read, not a file.
+                if (snap.metadata && snap.metadata.fromCache) {
+                    throw Object.assign(new Error('Answered from the cache, not by the server.'), { code: 'unavailable' });
+                }
+                return snap;
+            }).then((snap) => {
                 entry.at = Date.now();
                 setTimeout(forget, ADMIN_EXPORT_READ_TTL_MS);
                 return snap;

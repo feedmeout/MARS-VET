@@ -921,6 +921,11 @@ that asks the same query, keyed on the signed-in account, the read scope and
 the query's constraints, for a minute after the read lands and for the whole
 of an `exportAllTables` batch. One **Download all tables** therefore reads
 each collection once (it read `sessions` 7 times and `events` 4 times).
+Only the server's answer counts. With the connection cut, Firestore answers a
+plain `get()` from its cache, with part of the rows or none, so the pages are
+asked for with `{ source: 'server' }` and `_memoRead` takes an answer from the
+cache as a failed read: the export stops and names the collection. The hub's
+Admin Export (`adminExportRead`) does the same.
 
 `getEvents()` dedupes by `eventId`, orders by time and then credits each team
 report to the session of the student who submitted it (`_creditTeamReports`,

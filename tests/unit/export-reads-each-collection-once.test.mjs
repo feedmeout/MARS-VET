@@ -37,7 +37,11 @@
  *        signed-in account;
  *   10-11. the hub's Export CSV then Export JSON read each collection once, a
  *        teacher is never served the admin's read, and a minute later the hub
- *        reads fresh data.
+ *        reads fresh data;
+ *   12-13. with the connection cut, before the export or between two pages of
+ *        it, both exports stop and name the collection. Firestore answers a
+ *        plain get() from its cache then, with a part of the rows or with none,
+ *        and that part went out as the whole file.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -98,6 +102,10 @@ const OWNED = new Set(['sessions', 'events', 'questionnaires', 'paper_micro_surv
  * reads everything; anyone else reads an owned collection only through a
  * teacherUid == <own uid> filter (rules are not filters, so anything broader
  * is refused whole) and may not list `teachers` at all.
+ *
+ * `data.cut` names the collections whose connection is gone after that many
+ * reads. A read that asks for the server's answer fails then, and any other is
+ * answered from the cache, which holds the first row and nothing after it.
  */
 function fakeDb(data, whoNow, { onGet = () => {} } = {}) {
     const gets = [];
@@ -122,17 +130,18 @@ function fakeDb(data, whoNow, { onGet = () => {} } = {}) {
     };
     // QueryDocumentSnapshot-shaped: data() hands out a fresh copy, get(field)
     // is what MarsErasure.isErasing reads.
-    const snap = (rows) => {
+    const snap = (rows, fromCache = false) => {
         const docs = rows.map((r) => ({ id: r.id, data: () => JSON.parse(JSON.stringify(r.data)),
             get: (field) => r.data[field] }));
-        return { empty: docs.length === 0, size: docs.length, docs, forEach: (fn) => docs.forEach(fn) };
+        return { empty: docs.length === 0, size: docs.length, docs, forEach: (fn) => docs.forEach(fn),
+            metadata: { fromCache } };
     };
-    function query(name, filters) {
+    function query(name, filters, page = {}) {
         const api = {
-            where: (f, op, v) => query(name, filters.concat([[f, op, v]])),
+            where: (f, op, v) => query(name, filters.concat([[f, op, v]]), page),
             orderBy: () => api,
-            limit: () => api,
-            startAfter: () => ({ get: async () => snap([]) }),
+            limit: (n) => query(name, filters, { ...page, limit: n }),
+            startAfter: (doc) => query(name, filters, { ...page, after: doc.id }),
             doc: (id) => ({
                 get: async () => {
                     gets.push({ name: `${name}/${id}`, filters: [] });
@@ -143,15 +152,21 @@ function fakeDb(data, whoNow, { onGet = () => {} } = {}) {
                     return { id, exists: !!row, data: () => (row ? JSON.parse(JSON.stringify(row.data)) : undefined) };
                 },
             }),
-            get: async () => {
+            get: async ({ source } = {}) => {
                 gets.push({ name, filters });
                 await onGet(name, filters);
+                const cut = data.cut && data.cut[name] !== undefined && data.cut[name]-- <= 0;
+                if (cut && source === 'server') {
+                    throw Object.assign(new Error('Failed to get documents from server.'), { code: 'unavailable' });
+                }
                 if (data.failNext && data.failNext[name]) {
                     data.failNext[name]--;
                     throw Object.assign(new Error('Failed to get documents from server.'), { code: 'unavailable' });
                 }
                 if (!allowed(name, filters)) throw refuse();
-                return snap((data[name] || []).filter((r) => filters.every((c) => match(r.data, c))));
+                const rows = (data[name] || []).filter((r) => filters.every((c) => match(r.data, c)));
+                const from = page.after === undefined ? 0 : rows.findIndex((r) => r.id === page.after) + 1;
+                return snap(rows.slice(from, cut ? 1 : page.limit === undefined ? undefined : from + page.limit), cut);
             },
         };
         return api;
@@ -784,10 +799,10 @@ for (const [action, failed] of [
     ['downloadAllResearchTables', ['sessions', 'events', 'questionnaires', 'paper_micro_surveys', 'paperProgress',
         'teacherClasses', 'teacherConditions', 'teachers', 'teams']],
 ]) {
-    test('MV-C-37: ' + action + ' names failed collections and saves nothing', async () => {
+    for (const how of ['failed', 'cut off']) test('MV-C-37: ' + action + ' names ' + how + ' collections and saves nothing', async () => {
         const data = DATA();
-        data.failNext = Object.fromEntries(failed.map((name) => [name, 1]));
-        const { ctx, ex } = realm({ who: { current: ADMIN }, data });
+        data[how === 'failed' ? 'failNext' : 'cut'] = Object.fromEntries(failed.map((name) => [name, how === 'failed' ? 1 : 0]));
+        const { ctx, ex, db } = realm({ who: { current: ADMIN }, data });
         const alerts = [], saved = [];
         ctx.document.querySelectorAll = () => [];
         ctx.mvAlert = (message) => alerts.push(message);
@@ -801,6 +816,42 @@ for (const [action, failed] of [
         await ctx[action]('json');
         assert.deepEqual(saved, []);
         assert.equal(alerts.length, 1);
-        for (const name of failed) assert.ok(alerts[0].includes(name), alerts[0]);
+        // Cut off, the class lists never come, and the pins that are read after them are not asked for.
+        const asked = failed.filter((name) => how === 'failed' || db.gets.some((g) => g.name === name));
+        assert.ok(asked.length >= failed.length - 1);
+        for (const name of asked) assert.ok(alerts[0].includes(name), alerts[0]);
     });
 }
+
+// ─── 12-13. The connection cut on the way ─────────────────────────────────
+
+test('a connection cut between two pages of events gives no file, and the next click has them all', async () => {
+    const data = DATA();
+    for (let i = 0; i < 2100; i++) {
+        data.events.push(event('evt' + String(i).padStart(5, '0'), 'sess_S001_1', 'teacherA', 'location_visit'));
+    }
+    const { ex } = realm({ who: { current: ADMIN }, data });
+    data.cut = { events: 1 };
+    await assert.rejects(ex.checkedExport(() => ex.exportAllTables({ format: 'csv' })), /Export read failed: events/,
+        'the first page of 2,000 is not the whole collection');
+    delete data.cut;
+    const events = await ex.getEvents();
+    assert.equal(events.length, 2104, 'the line back, all of them, less the one mid-erasure');
+});
+
+test('hub: with the connection cut the Admin Export names what it could not read and saves nothing', async () => {
+    for (const [run, out] of [['exportDataCSV', 'merged'], ['exportDataJSON', 'bundles']]) {
+        const data = DATA();
+        data.cut = { events: 0, paperProgress: 0 };
+        const h = hubRealm({ who: { current: ADMIN }, data });
+        const alerts = [];
+        h.ctx.mvAlert = (message) => alerts.push(message);
+        await h.ctx[run]();
+        assert.deepEqual(h[out], [], run);
+        assert.deepEqual(alerts, ['Export stopped. Could not read events, paperProgress.']);
+        delete data.cut;
+        await h.ctx[run]();
+        assert.equal(h[out].length, 1, 'the line back, the same click exports');
+        assert.equal(tally(h.db.gets).sessions, 1, 'and what the server had answered is not read again');
+    }
+});
