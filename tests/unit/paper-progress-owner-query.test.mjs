@@ -122,7 +122,7 @@ test('an administrator is told, in both languages, that the paper log is this ac
     const TD = read('ar-app/js/pages/analytics-dashboard/controller.js');
     const lines = TD.match(/'td\.research\.paperLog': '[^\n]*/g);
     assert.equal(lines.length, 2, 'English and Greek');
-    assert.match(lines[0], /only this account\\'s classes/);
+    assert.match(lines[0], /only the classes of your own account/);
     assert.match(lines[1], /μόνο τις τάξεις αυτού του λογαριασμού/);
     assert.match(TD, /<p [^>]*>\$\{tdT\('td\.research\.paperLog'\)\}<\/p>/);
 });
