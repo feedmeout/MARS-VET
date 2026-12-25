@@ -3236,7 +3236,7 @@
         id: 'REPORT-KEYS-EVERYDAY-ENGLISH',
         metric: 'structured report factualCorrect and score of the built-in scenarios',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
-        summary: '212 of the 273 keyed blanks also take plain wordings of the right answer that their key lacked, as a learner ' +
+        summary: '211 of the 273 keyed blanks also take plain wordings of the right answer that their key lacked, as a learner ' +
             'writes them: Sofia said that she "was not told", at breakfast there was "no food", the hidden cost is "the ' +
             'contract". They stand in a list of their own (accept.also), which the teacher\'s key, the printed key and ' +
             'the editor of the hub leave out. A wording that also fits the opposite or another fact of the station ' +
