@@ -5259,6 +5259,10 @@ class MARSVETApp {
         try { this._teardownLiveSession(); } catch (e) {}
         try { this._teamShareUnsub?.(); } catch (e) {}
         this._endPhaseLog?.('team changed');
+        // The station's time was with this team. The story's clock starts
+        // anew by itself, as the story is no longer the open one.
+        this.locationStartTime = this._timedScenarioId = null;
+        this._clearStationClock?.();
         try { window.LA?.endSession?.(); } catch (e) { /* the next team resumes on entry */ }
         this._moveTeamReports?.(true);
         this._liveSession = null;

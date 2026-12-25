@@ -3880,6 +3880,24 @@
         },
         notFolded: 'Stored rows stay as recorded. The code a kiosk makes from a typed name is not linked to the account, so an ' +
             'answer a student who refused gave on the teacher\'s device is not found by it.'
+    }, {
+        id: 'STATION-TIME-NEW-TEAM',
+        metric: 'location_duration events and stations.station_duration_sec of a student moved to another team in a lesson',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The station\'s clock starts anew when the student leaves a team. Before, the first station with the new ' +
+            'team also held the minutes with the old one, or the new team\'s session got a row for the station at which the ' +
+            'student had left the old team.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Before the change, in a session whose participant has another session of the same scenario with another ' +
+            'teamId on the same day: a location_duration longer than the time since the session began.',
+        columns: {
+            raw: 'station_duration_sec',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored events stay as recorded. Take the time since the session\'s start as the most such a station can have.'
     }],
     };
     }
