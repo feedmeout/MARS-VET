@@ -2341,6 +2341,11 @@
                 const sessionCount = data.sessions.length;
                 const participantCount = Math.max(1, data.participants.size);
                 const team = { teamName, teamLabel, teamId: s.teamId, sessionCount, participantCount };
+                // Only the exported file asks for a team of the lesson the window
+                // cuts: the part of it in the window says nothing about the whole.
+                if (data.sessions.some(d => d.cut)) {
+                    return { ...team, sessionCount: null, participantCount: null, grade: null, cut: true };
+                }
                 if (data.sessions.some(d => d.eventsComplete === false)) {
                     return { ...team, grade: null };
                 }
@@ -2631,8 +2636,14 @@
         }
 
         async function exportGrades() {
-            // The same practice-free set the on-screen gradebook reads.
-            const allData = scoredSessions(await gatherAllSessionData());
+            // The same practice-free set the on-screen gradebook reads, and the
+            // teams whose only lesson is the one the window cuts: a grade that
+            // the teacher gave them is in the file, without calculated figures.
+            const gathered = await gatherAllSessionData();
+            const scored = scoredSessions(gathered);
+            const scoredTeams = new Set(scored.map(d => dashboardTeamKey(d.session)));
+            const allData = scored.concat(gathered.filter(d => d.cut && !isPracticeSession(d.session) &&
+                !scoredTeams.has(dashboardTeamKey(d.session))));
             const manual = await fetchManualTeamGrades();
 
             // The CSV keeps its own 1-20 column rather than overwriting it
@@ -2656,6 +2667,7 @@
             rows.forEach(m => {
                 const hand = (m.teamId && manual.get('id:' + m.teamId)) ||
                     (names.get(m.teamName) === 1 && manual.get(m.teamName));
+                if (m.cut && !hand) return;
                 // `teacher (conflicting)` means two
                 // different grades for the SAME report. A team graded at more than one
                 // location is normal teaching, not a disagreement: it

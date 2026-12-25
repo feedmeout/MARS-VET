@@ -3932,7 +3932,8 @@
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
         summary: 'The dashboard reads the newest 500 sessions, which can begin part way through a lesson. That lesson is left ' +
             'out of the calculated figures now; before, a station whose report was in an earlier session of the lesson ' +
-            'counted as not done, so the teams of one class had a lower completion and grade.',
+            'counted as not done, so the teams of one class had a lower completion and grade. A team with no other lesson ' +
+            'in the window is in the file only with the grade its teacher gave by hand, its calculated figures empty.',
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,
         boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',

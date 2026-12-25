@@ -620,8 +620,10 @@ last snapshot) until they are in.
 A full window (500 sessions) begins part way through a lesson. `_markCut` gives
 the entries of that lesson `cut: true`, and the dashboard's scored panels, its
 team table and the gradebook leave them out (`scoredSessions`), so a station
-whose report is outside the window does not count as not done. The research
-tables keep them.
+whose report is outside the window does not count as not done. A team with no
+other lesson in the window is in the gradebook only when its teacher graded it
+by hand: that grade, with the calculated figures empty and the level "Incomplete
+data". The research tables keep them.
 
 The LA dashboard's three research tables (`learning_analytics`,
 `rashomon_sharing`, `session_log`) are built from that same window — the newest
