@@ -150,7 +150,9 @@ browser's cache/cookies — wiping one does nothing to the other.
 but preserves what a fresh start still needs — `secureSettings` (the teacher
 PIN), `diagnosticQuizzes`, `customScenarios`, `settings`, `sessionControl`,
 `subjects`, `assets` — and never touches Auth accounts, so teachers keep
-their sign-ins and re-activate with the PIN:
+their sign-ins and re-activate with the PIN. The one document of `settings` that
+goes is `conditionAssignments`, the older copy of the classes' research arms, so a
+new class never takes the arm of an earlier class with the same name:
 
 ```bash
 (cd scripts && npm ci)   # once; installs firebase-admin

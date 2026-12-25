@@ -304,7 +304,20 @@ export function parseArgs(argv) {
     return args;
 }
 
-async function deleteCollection(db, name, batchSize = 500) {
+// A document in a kept collection that holds a wiped collection's data goes
+// with it. settings/conditionAssignments is the older copy of the classes'
+// research arms, which the hub still writes beside teacherConditions and reads
+// for a teacher with no arms of their own: left behind, it gave a new class the
+// arm that an earlier class of the same name had before the wipe.
+const COPY_OF = { teacherConditions: 'settings/conditionAssignments' };
+
+async function copyOf(db, name) {
+    if (!Object.hasOwn(COPY_OF, name)) return null;
+    const ref = db.doc(COPY_OF[name]);
+    return (await ref.get()).exists ? ref : null;
+}
+
+export async function deleteCollection(db, name, batchSize = 500) {
     let total = 0;
     while (true) {
         const snap = await db.collection(name).limit(batchSize).get();
@@ -315,15 +328,17 @@ async function deleteCollection(db, name, batchSize = 500) {
         total += snap.size;
         if (snap.size < batchSize) break;
     }
+    const copy = await copyOf(db, name);
+    if (copy) { await copy.delete(); total += 1; }
     return total;
 }
 
-async function countCollection(db, name) {
+export async function countCollection(db, name) {
     // Lightweight count: pull ids only. For very large collections the id pull is
     // still cheaper than full doc reads but you'll want the aggregation
     // count() query if available. Kept simple to avoid SDK-version pinning.
     const snap = await db.collection(name).select().get();
-    return snap.size;
+    return snap.size + (await copyOf(db, name) ? 1 : 0);
 }
 
 async function main() {
