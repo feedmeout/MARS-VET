@@ -173,6 +173,7 @@ Requests the handler declines outright, in order (`ar-app/sw.js`):
 | `request.method !== 'GET'` | `return` — the browser handles it. |
 | `url.origin !== self.location.origin` | `return` — CDN libs, the Firebase SDK and Google Fonts are never cached or proxied. |
 | `url.pathname === '/version.json'` | `return` — a cached answer to "is there a new build?" is useless by definition. |
+| a page load of `/demo`, `/camera-demo`, `/hub`, `/teacher-login` or `/student-login`, with or without a last `/` | a redirect to the same name with `.html`, the query kept, so a typed address works off line too. On a device without the worker hosting answers it with `index.html`, whose `js/pages/index/short-address.js` does the same before the student app starts. |
 
 Everything else goes through `event.respondWith`. Two constants set the
 behaviour:

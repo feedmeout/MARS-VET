@@ -168,6 +168,7 @@ that breaks it. File paths are relative to `ar-app/`.
 | 1 | `js/boot-watchdog.js` | `MVBootWatchdog` | nothing |
 | 2 | `js/csp-report.js` | `MarsvetCspReport`; reports the page's Content-Security-Policy violations | `MarsvetErrorReporting` when it comes (later) |
 | 3 | `js/event-actions.js` | `MVActions`; runs the markup's `data-on-<event>` handlers | nothing |
+| 3a | `js/pages/index/short-address.js` | nothing; sends an address typed without its ending (`/demo`, `/camera-demo`, `/hub`, `/teacher-login`, `/student-login`, which hosting answers with this page) on to the page it names, before the student app starts | nothing |
 | 4 | `js/actions/index.js` | nothing; registers the handlers of the page's markup | `MVActions` |
 | 5 | `js/shared/mv-core.js` | `MV` (`MV.json`, `MV.html`, `MV.csv`, `MV.i18n`), `safeParseStored` | nothing at load; `MV.i18n.loginT` reads `LoginI18n` when called |
 | 6 | `js/pages/index/camera-demo-report.js` | nothing; sends a camera-demo tab on to `camera-demo.html`, except one marked for a station's report, for which it writes the demo's consent record and the language | the demo flag in session storage |
