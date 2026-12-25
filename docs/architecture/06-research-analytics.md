@@ -1410,8 +1410,9 @@ A single page, loaded standalone and also embedded as an iframe in
 `ar-app/hub.html` (`#dashboard-frame`). Five tabs: **Overview**, **Teams**,
 **Collaboration**, **Language Learning**, **Grades & Submissions**.
 
-**Data flow.** `loadData()` reads the local `la_sessions` synchronously and
-renders the richer of (cached merge, local, empty), then
+**Data flow.** `loadData()` reads the local `la_sessions` synchronously
+(without a session that names another teacher, unless the admin is signed in:
+`visibleLocalSessionIds`) and renders the richer of (cached merge, local, empty), then
 `loadDataFromFirestore()` calls `FirebaseService.getAllSessionsWithEvents(500)`.
 `mergeLocalAndRemote()` is the one merge: Firestore wins for session metadata,
 `mergeEventArrays()` unions events by `timestamp|eventType`, and a session that

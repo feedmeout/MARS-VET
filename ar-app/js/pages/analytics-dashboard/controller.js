@@ -868,7 +868,7 @@
             // currentUser is null on first DOMContentLoaded if the auth
             // restore hasn't run yet.
             if (typeof firebase !== 'undefined' && firebase.auth) {
-                firebase.auth().onAuthStateChanged(() => gateClearDataButton());
+                firebase.auth().onAuthStateChanged(() => { gateClearDataButton(); scheduleCacheRender(); });
             }
 
             // Listen for cross-tab localStorage events. Two unrelated keys
@@ -1075,9 +1075,22 @@
         // ADDS the sample sessions to whatever the device already holds, so on a
         // shared computer it rendered a teacher's cached real sessions to anyone
         // with the link. Signed out, only the sample sessions show.
+        // A student who used this computer without logging out leaves a session
+        // here, and one that names another teacher is not this teacher's to see
+        // or export. The admin sees every teacher's.
         function visibleLocalSessionIds() {
             const all = safeParseStored('la_sessions', []);
-            if (!window.__LA_PUBLIC_DEMO) return all;
+            if (!window.__LA_PUBLIC_DEMO) {
+                let uid = null;
+                try {
+                    if (localStorage.getItem('marsvet-admin') !== '1') uid = firebase.auth().currentUser.uid;
+                } catch (e) { /* no account yet: drawn again when there is one */ }
+                if (!uid) return all;
+                return all.filter(id => {
+                    const owner = safeParseStored(`la_session_${id}`, null)?.session?.teacherUid;
+                    return !owner || owner === uid;
+                });
+            }
             const demo = safeParseStored('la_demo_session_ids', []);
             return all.filter(id => demo.includes(id));
         }
