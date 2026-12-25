@@ -13,7 +13,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { appSource, hubSource, fn, loadMethod, loadUmd, MV_CORE, repoSource } from './source.mjs';
+import { appSource, hubSource, fn, loadMethod, loadUmd, methodBody, MV_CORE, repoSource } from './source.mjs';
 
 const APP = appSource();
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -87,6 +87,39 @@ test('with the original to fall back on, a slow network holds the student up for
     const mine = device({ lands: 'custom-x', pointer: { scenarioId: 'custom-x', teacherCopy: true }, delays: none });
     await new Promise((ok) => mine.when('custom-x', ok));
     assert.deepEqual(none, []);
+});
+
+// The rest of a lesson showed the original after such a wait: the station, the report and "Scenario Complete" with the title
+// the teacher had changed. Fails with app.js as it was before the copy took the original's place.
+test('a copy that comes after the five seconds takes the original’s place, and never a report in hand', () => {
+    const copy = { id: 'tourism-01', ownerUid: 't', name: 'Mine', locations: [{}, {}] };
+    const late = ({ screen, edited = false, submitted = '', here = [copy], open = { id: 'tourism-01', locations: [{}, {}] } }) => {
+        const done = [];
+        const scope = {
+            SCENARIOS_DATA: { tourism: { scenarios: here } },
+            document: { querySelector: () => ({ id: screen }), getElementById: () => ({ dataset: { submitted } }) },
+        };
+        const app = {
+            currentScenario: open, currentLocationIndex: 1, _editedSinceOpen: edited,
+            _normalizeScenarioShape: (x) => x, _initCasesForScenario() {},
+            renderCurrentLocation() { done.push('station' + (this._retranslating ? '' : ' entered anew')); },
+            showWritingTask() { done.push('form' + (this._openingForCapture ? '' : ' logged')); },
+            _takeTeachersCopy: loadMethod(APP, '_takeTeachersCopy', scope),
+            _showTeachersCopy: loadMethod(APP, '_showTeachersCopy', scope),
+        };
+        app._showTeachersCopy();
+        return [app.currentScenario.name || 'original', ...done];
+    };
+    assert.deepEqual(late({ screen: 'ar-screen' }), ['Mine', 'station']);
+    assert.deepEqual(late({ screen: 'writing-screen' }), ['Mine', 'station', 'form']);
+    assert.deepEqual(late({ screen: 'writing-screen', edited: true }), ['original']);
+    assert.deepEqual(late({ screen: 'writing-screen', submitted: 'true' }), ['original']);
+    assert.deepEqual(late({ screen: 'completion-screen' }), ['original']);
+    assert.deepEqual(late({ screen: 'ar-screen', here: [{ id: 'tourism-01' }] }), ['original'], 'no copy, nothing drawn');
+    assert.deepEqual(late({ screen: 'ar-screen', open: copy }), ['Mine'], 'already the copy, nothing drawn');
+    // It is asked for when the stories are in, and at the next station.
+    assert.match(methodBody(APP, 'loadCustomScenarios'), /restore\(\);[\s\S]*this\._showTeachersCopy\?\.\(\);/);
+    assert.match(methodBody(APP, 'renderCurrentLocation'), /if \(!this\._retranslating\) this\._takeTeachersCopy\?\.\(\);/);
 });
 
 test('the pointer says when the device shows a teacher’s copy, and is unchanged for a story as shipped', () => {

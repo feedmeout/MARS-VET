@@ -399,7 +399,8 @@ Start runs `enterAfterTeamSetup()` (app.js):
    scope teacher reads to `resource.data.teacherUid`. `SessionLock.adoptSession`
    and `SessionResume.adoptSession` re-point. The app closes any stale "Session Complete"
    screen, then `_dropIntoLiveScenario(live)` (app.js) reads the lesson's story as
-   its teacher has it (`loadCustomScenarios(live)`), five seconds at most, and
+   its teacher has it (`loadCustomScenarios(live)`), five seconds at most (a teacher's copy of a
+   ready story that comes later takes the original's place, `_showTeachersCopy`), and
    `_openLiveScenario(live)` aligns
    `currentSpecialization` to the teacher's scenario, waits on for a story of the
    teacher's own that is not in the catalogue yet, refuses

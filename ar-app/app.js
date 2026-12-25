@@ -9229,6 +9229,42 @@ class MARSVETApp {
         }
     }
 
+    /**
+     * The teacher's copy of the ready story that is open, come after the five
+     * seconds a phone waits for it (_whenScenarioHere, _dropIntoLiveScenario)
+     * had gone by with the original. It takes the original's place, which used
+     * to stay to the end of the lesson. True when it did.
+     * @private
+     */
+    _takeTeachersCopy() {
+        const open = this.currentScenario;
+        if (!open || open.ownerUid) return false;
+        const copy = Object.values(SCENARIOS_DATA).flatMap(d => d.scenarios || []).find(s => s.id === open.id && s.ownerUid);
+        if (!copy?.locations?.[this.currentLocationIndex]) return false;
+        this.currentScenario = this._normalizeScenarioShape(copy);
+        this._initCasesForScenario(this.currentScenario);
+        return true;
+    }
+
+    /**
+     * The copy, on the page the student is on: drawn again as for a change of
+     * language, so the station is not entered twice. A report form someone has
+     * typed in, or has sent, stays as it is; the next station brings the copy
+     * (renderCurrentLocation).
+     * @private
+     */
+    _showTeachersCopy() {
+        const on = document.querySelector('.screen.active')?.id;
+        const sent = document.getElementById('submit-btn')?.dataset;
+        const form = on === 'writing-screen' && !this._editedSinceOpen && !sent?.submitted && !sent?.pending;
+        if (!(on === 'ar-screen' || form) || !this._takeTeachersCopy()) return;
+        this._retranslating = true;
+        try { this.renderCurrentLocation(); } finally { this._retranslating = false; }
+        if (!form) return;
+        this._openingForCapture = true;   // not opened by the student: nothing is logged
+        try { this.showWritingTask(); } finally { this._openingForCapture = false; }
+    }
+
     // Overlay teacher-edited scenarios saved from the Hub Content Editor.
     // The editor writes the FULL scenario object to customScenarios/{id}
     // (keyed by the built-in scenario id), so a custom doc cleanly replaces
@@ -9354,6 +9390,7 @@ class MARSVETApp {
             }
             // The resume banner named a teacher's story by its id until it was here.
             if (merged > 0 && document.getElementById('landing-resume-banner')) this._renderResumeBanner();
+            this._showTeachersCopy?.();
         } catch (err) {
             if (lesson && reading === this._storyRead) this._storiesFor = null;   // the next opening asks again
             console.warn('[customScenarios] overlay skipped:', err && err.message);
@@ -10346,6 +10383,7 @@ class MARSVETApp {
     }
 
     renderCurrentLocation() {
+        if (!this._retranslating) this._takeTeachersCopy?.();
         // The writer's own copy of this station's report missing or blank
         // while the team's draft holds answers: put them back on the device
         // once per station, so the end can hand them in without the report
