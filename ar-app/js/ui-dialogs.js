@@ -121,6 +121,25 @@
         }
     }
 
+    // The page under an open card does not answer, and the reader may have
+    // scrolled the card out of sight (the message after Create Teams speaks of
+    // the list below it): a tap on the waiting page brings the card back. The
+    // browser hands such a tap to an element around the card. A scroll or a
+    // drag is no tap, and the wait keeps the tap's own click off the card.
+    let press = null, bringBack = 0;
+    function pressBeside(e) {
+        clearTimeout(bringBack);
+        const from = press, entry = cards[cards.length - 1];
+        press = e.type === 'pointerdown' ? e : null;
+        if (press || !from || !entry || entry.screen || e.target === entry.card || !e.target.contains(entry.card)) return;
+        if (Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) > 10 || from.clientX >= d.documentElement.clientWidth) return;
+        bringBack = setTimeout(() => {
+            if (entry !== cards[cards.length - 1]) return;
+            const nav = d.querySelector('.tab-nav'), box = entry.initial.getBoundingClientRect();
+            if (box.top < (nav ? nav.offsetHeight : 0) || box.bottom > w.innerHeight) focusCard(entry);
+        }, 350);
+    }
+
     // Follow screen switches and keep newly rendered controls inert while an answer is pending.
     const watch = typeof MutationObserver === 'function' ? new MutationObserver(refreshCards) : null;
     w.mvPageCard = (card, { initial = card, before, cancel, screen = false } = {}) => {
@@ -128,6 +147,8 @@
         if (!cards.length) {
             d.addEventListener('keydown', cardKey, true);
             d.addEventListener('focusin', keepFocus, true);
+            d.addEventListener('pointerdown', pressBeside, true);
+            d.addEventListener('pointerup', pressBeside, true);
             if (watch) {
                 watch.observe(d.body, { childList: true, subtree: true });
                 d.querySelectorAll('.screen, .tab-content').forEach(el =>
@@ -146,6 +167,8 @@
             if (!cards.length) {
                 d.removeEventListener('keydown', cardKey, true);
                 d.removeEventListener('focusin', keepFocus, true);
+                d.removeEventListener('pointerdown', pressBeside, true);
+                d.removeEventListener('pointerup', pressBeside, true);
                 if (watch) watch.disconnect();
             }
             refreshCards();
