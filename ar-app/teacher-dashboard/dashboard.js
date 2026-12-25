@@ -906,16 +906,23 @@ const Dashboard = {
 
         const uid = this.teacherScope && this.teacherScope.uid;
         if (this.db && uid) {
+            // The lesson this browser knows shows while the server is asked:
+            // on a slow line the header offered Start in the middle of it.
+            if (this.classSession) this.updateSessionLockUI();
             // Cleared per attempt: a retry that succeeds must not leave the
             // "unknown" badge standing.
             this._classSessionRecoveryFailed = false;
             try {
-                const snapshot = await this.db.collection('classSessions')
+                // Bounded: the answer may never come. With the hub in another
+                // tab, and a tab of the same browser that was killed rather
+                // than closed, the SDK leaves the query open until something
+                // else changes, and the page stood without its lesson.
+                const snapshot = await this._withTimeout(this.db.collection('classSessions')
                     .where('teacherId', '==', uid)
                     .where('state', 'in', ['active', 'locked'])
                     .orderBy('startTime', 'desc')
                     .limit(1)
-                    .get();
+                    .get(), this.WRITE_TIMEOUT_MS);
                 if (!snapshot.empty) {
                     const fbSession = { ...snapshot.docs[0].data(), sessionId: snapshot.docs[0].id };
                     if (!this.classSession ||
