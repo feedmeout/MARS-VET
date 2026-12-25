@@ -116,3 +116,9 @@ test('two marks of one story say which station each is for', () => {
     const whole = renderFeedback([{ scenario: 'tourism-01', letterGrade: 'A', feedback: 'ok', timestamp: 1 }]);
     assert.ok(!whole.includes('Station'), 'a mark for no station names none');
 });
+
+test('the line breaks a teacher typed in a comment are kept on the page', () => {
+    const html = renderFeedback([{ scenario: 'x', letterGrade: 'A', feedback: 'Δείτε:\n1. ένα\n2. δύο', timestamp: 1 }]);
+    assert.ok(html.includes('Δείτε:\n1. ένα\n2. δύο'));
+    assert.match(/\.feedback-text \{([^}]*)\}/.exec(SRC)[1], /white-space:\s*pre-line/);
+});
