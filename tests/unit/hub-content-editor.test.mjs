@@ -343,6 +343,8 @@ test('MV-X-09 add assigns a fresh id and only removing the correct option clears
     ctx.removeEditDecisionOption(0, 1);
     assert.equal((await save()).decisionPoints[0].correctAnswer, 'a');
     assert.equal(alerts.length, 0);
+    ctx.addEditDecisionOption(0);
+    ctx.updateEditDecisionPoint(0, 'options', 'Five', 2);
     ctx.removeEditDecisionOption(0, 0);
     assert.equal((await save()).decisionPoints[0].correctAnswer, undefined);
     assert.match(alerts[0], /correct answer/i);
@@ -364,6 +366,8 @@ test('a question added without options is not saved as finished', async () => {
     assert.deepEqual(alerts.splice(0), [`Question ${at + 1} is not finished. Write the question and its options, or remove it.`]);
     ctx.addEditDecisionOption(at);
     ctx.updateEditDecisionPoint(at, 'options', 'The team', 0);
+    ctx.addEditDecisionOption(at);
+    ctx.updateEditDecisionPoint(at, 'options', 'Maria', 1);
     const dp = (await save()).decisionPoints[at];
     assert.equal(dp.question.en, 'Who calls the owner?');
     assert.equal(dp.options[0].text.en, 'The team');
@@ -392,6 +396,23 @@ test('a question with an empty option is not saved as finished', async () => {
     ctx.addEditDecisionOption(0);
     ctx.removeEditDecisionOption(0, 3);
     await save();
+    assert.deepEqual(alerts, []);
+});
+
+/**
+ * All options but one removed: "Saved! Your classes will see your changes",
+ * and the students got a question without a choice.
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('a question with a single option is not saved as finished', async () => {
+    const { ctx, alerts, save } = await editor();
+    ctx.removeEditDecisionOption(0, 1);
+    await ctx.saveScenarioToFirebase();
+    assert.equal(ctx.saved, undefined);
+    assert.deepEqual(alerts.splice(0), ['Question 1 is not finished. Write the question and its options, or remove it.']);
+    ctx.addEditDecisionOption(0);
+    ctx.updateEditDecisionPoint(0, 'options', 'Two', 1);
+    assert.deepEqual((await save()).decisionPoints[0].options.map(o => o.text.en), ['One, two', 'Two']);
     assert.deepEqual(alerts, []);
 });
 
@@ -816,16 +837,18 @@ test('a whitespace comment in either language stops the write and identifies the
 
 test('a scored question cannot lose its key by removing an option', async () => {
     const ready = readyQuestions();
+    ready.decisionPoints[1].options.push({ id: 'c', label: pair('Never'), isOptimal: false });
+    ready.decisionPoints[1].feedbackByOptionId.c = pair('Not at all');
     const { ctx, alerts, save } = await editor(ready, undefined, [ready]);
     ctx.removeEditDecisionOption(1, 1);
     assert.match(alerts[0], /correct answer/i);
-    assert.equal((await save()).decisionPoints[1].options.length, 2);
+    assert.equal((await save()).decisionPoints[1].options.length, 3);
     ctx.chooseEditAnswer(1, 'a');
     ctx.removeEditDecisionOption(1, 1);
     const dp = (await save()).decisionPoints[1];
-    assert.deepEqual(dp.options.map(o => o.id), ['a']);
+    assert.deepEqual(dp.options.map(o => o.id), ['a', 'c']);
     assert.equal(dp.correctAnswer, 'a');
-    assert.deepEqual(dp.feedbackByOptionId, { a: pair('Too slow') });
+    assert.deepEqual(dp.feedbackByOptionId, { a: pair('Too slow'), c: pair('Not at all') });
 });
 
 test('a legacy copy takes missing keys and comments from matching ids without losing its own words', async () => {
@@ -1152,7 +1175,7 @@ test('a question added to a ready story can have its own key and comments, too',
 test('an older ungraded addition does not block saving unrelated changes to a ready story', async () => {
     const ready = readyQuestions();
     const old = structuredClone(ready);
-    const extra = { id: 'dp_custom_1', question: pair('Why?'), options: [{ id: 'opt1', text: pair('One') }] };
+    const extra = { id: 'dp_custom_1', question: pair('Why?'), options: [{ id: 'opt1', text: pair('One') }, { id: 'opt2', text: pair('Two') }] };
     old.decisionPoints.push(extra);
     const { field, save } = await editor(ready, old, [ready]);
     assert.match(rowsOf(field)[3], /edit-feedback-3-0-el/);

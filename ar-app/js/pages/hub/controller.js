@@ -16453,10 +16453,10 @@
 
         async function checkEditAnswers() {
             for (const [index, dp] of (currentEditScenario.decisionPoints || []).entries()) {
-                // A question reaches the phones only with its options, and an
-                // option without words is an empty button there.
+                // A question reaches the phones only with its options, one
+                // alone is no choice, and one without words is an empty button.
                 const empty = o => !(typeof o === 'string' ? o : getText(o.text || o.label)).trim();
-                if (!dp.options?.length || dp.options.some(empty) || !getText(MARSVET_DecisionText.build(dp)).trim()) {
+                if (!(dp.options?.length > 1) || dp.options.some(empty) || !getText(MARSVET_DecisionText.build(dp)).trim()) {
                     goToEditTab(4);
                     await mvAlert(hubT('hub.ee.dp.unfinished', 'Question {q} is not finished. Write the question and its options, or remove it.')
                         .replace('{q}', index + 1));
