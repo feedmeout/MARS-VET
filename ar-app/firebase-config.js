@@ -171,7 +171,7 @@ window.MARSVET_clearStudentState = function (opts) {
     // A log-out keeps the tab, so the next student on the phone went on with
     // the clocks of the one before.
     ['marsvet_questionnaire_draft', 'marsvet-la-session', 'marsvet-phase-timer', 'marsvet-writing-deadline',
-        'marsvet-seat-entry', 'marsvet-hints-seen', 'marsvet-guide-shown'].forEach(function (k) {
+        'marsvet-seat-entry', 'marsvet-hints-seen', 'marsvet-guide-shown', 'marsvet-revision'].forEach(function (k) {
         try { sessionStorage.removeItem(k); } catch (_) {}
     });
     if (opts && opts.tabOnly) return [];
