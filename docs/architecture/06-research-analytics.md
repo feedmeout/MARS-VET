@@ -1020,7 +1020,9 @@ export is unfiltered. Micro-surveys are keyed on the kiosk's free-text `P_` code
 so they join through a wave's `paperStudentId` bridge: an owned S### carries
 its `P_` code into the set. A kiosk-only respondent with no signed-in
 questionnaire, no session and no `paperProgress` line therefore stays out of a
-teacher's file (the admin export still has them). Per
+teacher's file (the admin export still has them). An answer
+that names no teacher (signed in, outside a live lesson) is first given to the one
+teacher whose answers, sessions, teams or paper log hold its `S###` (`_withOwner`). Per
 student it emits identifiers (`teacher_id` is the owning teacher's `TCH#`: the
 exporting device's pseudonym map, else the `pseudonymousTeacherId` the hub stamps on
 `teachers/{uid}` — `teacherIdOf` / `_teacherPseudonymsByUid`; `school_id` is the
@@ -1298,6 +1300,7 @@ every page that loads an export module must load it first. It publishes
 | `DECISION-PAGE-LEFT` (discontinuity) | A Recorder who pressed Confirm on a slow connection and left the page, or loaded it again, before the reply came: the team's answer was saved in teamDecisions and no decision_made was logged, as the next page took the answer for a teammate's. Now the next page knows it by the time of the Confirm (`updatedAt`) and logs it with the measures as of the Confirm. Each device changes when it loads the new bundle after deployment. |
 | `ARM-CHANGE-REDRAWS` (discontinuity) | A station that is open when the teacher changes the arm of the class is drawn again in the new arm and logs one more `station_content_delivered`. Before, it stayed as it was until the next station, while the records already carried the new arm: after a change to `AR_SYMMETRIC` the student went on with the role-divided page. Each device changes when it loads the new bundle; stored records are not corrected. |
 | `CRITIC-KEEPS-ROLE` (discontinuity) | The Critic of a team of three keeps the role when the teacher takes a teammate off the team in the middle of a lesson. Before, the Critic at a station had no role until the page was opened again: the next station showed no role card and logged no `station_content_delivered`, and the form of the team's report was open for the Critic beside the Recorder's. Each device changes when it loads the new bundle; stored records are not corrected. |
+| `ANSWER-OUTSIDE-LESSON` (discontinuity) | A signed-in student's questionnaire answered outside a live lesson names no teacher: every student on paper, and a pre-test before the first lesson. It now joins the one teacher whose answers, sessions, teams or paper log hold the `S###`, and a blank class takes the one class that lists it, so the admin's `analysis_main` has one row for the student. Before, the scores stood in a second row with no teacher and `never_joined_class` `TRUE`. The change applies to new exports, including answers from earlier weeks. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker

@@ -3338,8 +3338,55 @@ class ResearchAnalyticsExport {
             ['survey', 'questionnaires', await this._readScopeKey(), [['where', 'timepoint', '==', timepoint]]],
             async () => (await this._surveyCollection('questionnaires'))
                 .where('timepoint', '==', timepoint).get());
-        return window.MarsErasure.keep(snapshot.docs)
-            .map(doc => ({ ...doc.data(), id: doc.id }));
+        return this._withOwner(window.MarsErasure.keep(snapshot.docs)
+            .map(doc => ({ ...doc.data(), id: doc.id })));
+    }
+
+    /**
+     * A signed-in student who answers outside a live lesson leaves an answer
+     * with no teacher: the questionnaire knows the teacher from the lesson the
+     * device joined. That is every student on paper and every pre-test given
+     * before the first lesson. Rows are joined per teacher, so each such
+     * student came out twice, the scores in a row of their own that said the
+     * student had never joined a class.
+     *
+     * An S### is one student wherever it stands, so the answer goes to the one
+     * teacher whose answers, sessions, teams or paper log hold it, and a blank
+     * class to the one class that lists it. With no such teacher, or two, the
+     * row stays as it was written; so does a kiosk's P_ code, which can repeat
+     * across teachers. Seam ANSWER-OUTSIDE-LESSON.
+     * @private
+     */
+    async _withOwner(rows) {
+        const lost = (r) => !!r && !r.teacherUid && /^S\d{3,}$/.test(String(r.studentId || ''));
+        if (!rows.some(lost)) return rows;
+        const holders = new Map();   // S### -> teacher uid -> class ids that list the student
+        const note = (id, uid, classId) => {
+            if (typeof id !== 'string' || !id || !uid || uid === 'teacher') return;
+            if (!holders.has(id)) holders.set(id, new Map());
+            const by = holders.get(id);
+            if (!by.has(uid)) by.set(uid, new Set());
+            if (classId) by.get(uid).add(classId);
+        };
+        rows.forEach((r) => note(r && r.studentId, r && r.teacherUid));
+        for (const s of await this.getSessions()) note(s.participantId, s.teacherUid);
+        try {
+            for (const doc of window.MarsErasure.keep((await this._teamDocs()).docs)) {
+                const d = doc.data() || {};
+                (Array.isArray(d.members) ? d.members : []).forEach((m) => note(m && m.id, d.createdBy, d.classId));
+            }
+        } catch (e) {
+            this._readErrors.add('teams');
+        }
+        for (const log of await this._getPaperProgressDocs()) {
+            (Array.isArray(log.students) ? log.students : []).forEach((id) => note(id, log.teacherUid, log.classId));
+        }
+        return rows.map((r) => {
+            const by = lost(r) ? holders.get(r.studentId) : null;
+            if (!by || by.size !== 1) return r;
+            const [[teacherUid, classes]] = by;
+            return { ...r, teacherUid, classId: r.classId || (classes.size === 1 ? [...classes][0] : r.classId) };
+        });
     }
 
     /**

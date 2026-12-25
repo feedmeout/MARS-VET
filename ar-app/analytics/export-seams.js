@@ -3565,6 +3565,28 @@
             flag: null
         },
         notFolded: 'Stored events stay as recorded. The session record and the team\'s claim record kept the role.'
+    }, {
+        id: 'ANSWER-OUTSIDE-LESSON',
+        metric: 'analysis_main (one row per student, the questionnaire scores and changes, teacher_id, class_id, attendance, ' +
+            'arm_check, never_joined_class), class_id of the questionnaire tables, and the T2 and T3 means of manipulation_check',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A signed-in student who answers a questionnaire outside a live lesson leaves an answer that names no teacher: ' +
+            'every student on paper, and a pre-test given before the first lesson. The admin\'s analysis_main gave such a ' +
+            'student a second row that held the scores alone and read never_joined_class TRUE. The answer now joins the one ' +
+            'teacher whose answers, sessions, teams or paper log hold the student code, and a blank class_id takes the one class that ' +
+            'lists it.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including answers from earlier weeks.',
+        detection: 'In an earlier analysis_main the same student_id stands in two rows, one of them with no teacher_id. A code ' +
+            'that two teachers hold, or none, keeps its row without a teacher.',
+        columns: {
+            raw: 'questionnaires.student_id',
+            corrected: 'analysis_main.teacher_id, analysis_main.class_id',
+            flag: null
+        },
+        notFolded: 'Source documents stay as written, and only an admin can read an answer that names no teacher. Re-export ' +
+            'earlier periods for comparisons.'
     }],
     };
     }
