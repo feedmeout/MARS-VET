@@ -3090,7 +3090,8 @@ class ResearchAnalyticsExport {
      */
     async _openEventsCopy(scope) {
         const FS = (typeof window !== 'undefined') && window.FirebaseService;
-        if (!FS || !scope || !scope.uid || typeof FS._storeRun !== 'function') return null;
+        if (!FS || !scope || !scope.uid || typeof FS._storeRun !== 'function' ||
+            typeof window.MarsErasure.tagged !== 'function') return null;
         const prefix = `export|${scope.uid}|${scope.admin ? 'all' : 'own'}|`;
         const PAGE = 2000;
         const OVERLAP_MS = 60 * 1000;   // writes that crossed the newest event read
@@ -3142,7 +3143,7 @@ class ResearchAnalyticsExport {
         // the script tags the events before the sessions, and an event can be
         // one whose session the account does not have.
         const events = await FS._scopedCollection('events');
-        const marked = new Set(head ? (await events.where('_erasurePending', '==', true)
+        const marked = new Set(head ? (await window.MarsErasure.tagged(events)
             .get({ source: 'server' })).docs.map((d) => d.id) : []);
         const stale = head && (pages.filter(Array.isArray).length !== head.pages || disagrees() ||
             [...held.values()].some((e) => erasing(e) !== marked.has(e.id)) ||
