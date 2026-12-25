@@ -20,9 +20,15 @@
  *   5. the line reads the same in every research condition;
  *   6. the paper kit prints the aim under the task wherever the form prints,
  *      once: an aim that is already a sentence of the printed instruction is
- *      not printed again, and a kit without the form prints none.
+ *      not printed again, and a kit without the form prints none;
+ *   7. an instruction a teacher wrote (their own story, or a ready story's
+ *      copy with the instruction rewritten) stays whole: their form need not
+ *      list the rest, so what they asked for after the first full stop was
+ *      nowhere on the student's page. A copy with the instruction untouched
+ *      reads as the ready story does.
  *
- * Fails against the unmodified tree: 4 of 6 (2 and 3 hold the behaviour that stays).
+ * Fails against the unmodified tree: 4 of the first 6 (2 and 3 hold the
+ * behaviour that stays); 7 fails with app.js as it was before it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -36,7 +42,7 @@ const W = loadUmd(['ar-app/scenarios-shared.js', 'ar-app/scenarios-hvac.js', 'ar
 const scenario = (sector, id) => W.SCENARIOS_DATA[sector].scenarios.find((s) => s.id === id);
 
 /** The task line #task-instruction shows, from the real method. */
-function taskLine(sc, loc, { lang = 'en', template = true, condition = 'AR_ASYMMETRIC' } = {}) {
+function taskLine(sc, loc, { lang = 'en', template = true, condition = 'AR_ASYMMETRIC', ready } = {}) {
     const els = {
         'task-instruction': { textContent: '' },
         'structured-response': { style: { display: template ? '' : 'none' }, querySelector: () => (template ? {} : null) },
@@ -47,7 +53,8 @@ function taskLine(sc, loc, { lang = 'en', template = true, condition = 'AR_ASYMM
     const getText = loadMethod(APP, 'getText');
     const app = {
         currentScenario: sc, currentLocationIndex: loc, currentLanguage: lang, getText,
-        _writingSupports: { template },
+        _writingSupports: { template }, _readyStories: ready,
+        _isTeachersInstruction: (full) => loadMethod(APP, '_isTeachersInstruction').call(app, full),
     };
     render.call(app);
     return els['task-instruction'].textContent;
@@ -154,4 +161,21 @@ test('6. the paper kit prints the aim under the task, once, wherever the form pr
     assert.equal(kit(MV, 'en', 'low', x1.locations[1]).aimLine, '');
     // The line sits in the task's paragraph of the report sheet.
     assert.match(GEN, /<p class="cm-task"><b>\$\{L\('step'\)\} 4: \$\{L\('yourTask'\)\}\.<\/b> \$\{taskInstruction\}\$\{aimLine \? `<br>\$\{aimLine\}` : ''\}\$\{inEnglish\}<\/p>/);
+});
+
+test('7. an instruction a teacher wrote stays whole beside the form', () => {
+    const el = 'Γράψτε αναφορά στον κ. Παπαδόπουλο. Πείτε τι βρήκατε. Γράψτε 60 λέξεις.';
+    const ready = new Map([['hvac-refrigeration', W.SCENARIOS_DATA['hvac-refrigeration'].scenarios]]);
+    const own = { id: 'custom-1', ownerUid: 't1', locations: [{ writingTask: { instruction: { en: el } } }] };
+    assert.equal(taskLine(own, 0, { ready }), el);
+    assert.equal(taskLine(own, 0, { ready, lang: 'el' }), el);
+    // A ready story in the teacher's copy: rewritten, whole; untouched, as ever.
+    const sc = scenario('hvac-refrigeration', 'hvac-refrigeration-02');
+    const copy = { ...structuredClone(sc), ownerUid: 't1' };
+    assert.equal(taskLine(copy, 0, { ready }), taskLine(sc, 0));
+    assert.equal(taskLine(copy, 0, { ready, lang: 'el' }), taskLine(sc, 0, { lang: 'el' }));
+    copy.locations[0].writingTask.instruction = { en: 'Write to Mr. Brown. Say what broke.', el };
+    copy.locations[0].writingTask.languageAim = undefined;
+    assert.equal(taskLine(copy, 0, { ready }), 'Write to Mr. Brown. Say what broke.');
+    assert.equal(taskLine(copy, 0, { ready, lang: 'el' }), el);
 });

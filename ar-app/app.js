@@ -13094,7 +13094,9 @@ class MARSVETApp {
      * past tense for events that already happened.") stays on a line of its
      * own under that sentence. Elsewhere (Minimal Support, no template) the
      * whole instruction stays, as the research design gives it (Minimal
-     * Support's text is kept whole), and no aim line is added.
+     * Support's text is kept whole), and no aim line is added. An instruction
+     * a teacher wrote stays whole too: their form need not list the rest of
+     * it, and "Γράψτε στον κ. Παπαδόπουλο" would end at "κ.".
      * @private
      */
     _renderTaskInstruction() {
@@ -13108,7 +13110,7 @@ class MARSVETApp {
         const templateOnScreen = !!(this._writingSupports && this._writingSupports.template)
             && !!(sr && sr.style.display !== 'none' && typeof sr.querySelector === 'function' && sr.querySelector('input, textarea'));
         let text = full;
-        if (templateOnScreen) {
+        if (templateOnScreen && !(this.currentScenario.ownerUid && this._isTeachersInstruction(full))) {
             const m = full.match(/^([\s\S]+?[.!?])(\s|$)/);
             if (m) text = m[1].trim();
             // .task-instruction keeps line breaks (white-space: pre-line).
@@ -13116,6 +13118,13 @@ class MARSVETApp {
             if (aim && text.indexOf(aim) === -1) text += '\n' + aim;
         }
         el.textContent = text;
+    }
+
+    /** Whether a teacher wrote the instruction: their own story's, or one they rewrote in their copy of a ready story. @private */
+    _isTeachersInstruction(full) {
+        const ready = [...(this._readyStories?.values() || [])].flat().find(s => s.id === this.currentScenario.id);
+        const loc = ready?.locations?.[this.currentLocationIndex];
+        return String(this.getText(loc?.writingTask?.instruction || '') || '').trim() !== full;
     }
 
     // Toggle the writing surfaces between editable (Recorder / unlocked) and
