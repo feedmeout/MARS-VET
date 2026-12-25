@@ -566,6 +566,24 @@ test('submission-flagged: a form is flagged for an empty blank, never for few wo
     assert.deepEqual(flagged(['6', 'worn', 'a long answer'], 300), ['unusually long (300 words)']);
 });
 
+// Week 1's first station ends its actions with "[ ] Other: ___": every team that had
+// filled in the rest stood flagged, "blanks filled: 11 of 12". Found 25 Dec 2026;
+// the first assertion fails without the change.
+test('submission-flagged: the words of an option nobody ticked are not an empty blank', () => {
+    const now = Date.now();
+    const row = draftRow();
+    const flagged = (text, fields) => {
+        const { api } = loadQueue({});
+        api._caches.submissions.push({ id: 'd', teamId: 'team_1', status: 'final', wordCount: 2, finalizedAtMs: now - MIN });
+        api._caches.teamDrafts.push(row({ id: 'd', data: () => ({ teamId: 'team_1', text, submitted: true, updatedAt: now, fields }) }));
+        return Array.from(api._test.evalSubmissionFlagged(sessionFixture(now), [teamFixture()], now), (c) => c.tokens.reason.en);
+    };
+    assert.deepEqual(flagged('Fan: slow\n[X] Manual defrost needed\n[ ] Other: ___\n\nNEXT', ['slow', '']), []);
+    assert.deepEqual(flagged('Fan: slow\n[X] Other: ___', ['slow', '']), ['blanks filled: 1 of 2']);
+    assert.deepEqual(flagged('Fan: ___\n[ ] Other: ___', ['', '']), ['blanks filled: 0 of 1']);
+    assert.deepEqual(flagged('| 108 | [ ] | [ ] | ___ |', ['']), ['blanks filled: 0 of 1'], 'a row of a table keeps its blank');
+});
+
 // ── Persistent dismissal ────────────────────────────────────────────────────
 
 test('dismiss persists across a reload; Clear all hides everything', () => {

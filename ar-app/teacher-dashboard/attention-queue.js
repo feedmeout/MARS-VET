@@ -2133,8 +2133,10 @@
                 typedWords: Array.isArray(d.fields)
                     ? d.fields.reduce(function (n, f) { return n + wordsIn(f); }, 0)
                     : wordsIn(text),
-                // A form's blanks, and those with something in them.
-                blanks: Array.isArray(d.fields) ? d.fields.length : 0,
+                // A form's blanks, and those with something in them. The words
+                // of an option nobody ticked ("[ ] Other: ___") are not asked
+                // for (app.js _isUntickedOption).
+                blanks: Array.isArray(d.fields) ? d.fields.length - (text.match(/^\s*\[ \][^\[\]_]*___+\s*$/gm) || []).length : 0,
                 filled: Array.isArray(d.fields) ? d.fields.filter(function (f) { return wordsIn(f); }).length : 0,
                 text: text,
                 submitted: !!d.submitted,

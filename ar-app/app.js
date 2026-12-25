@@ -14672,12 +14672,13 @@ class MARSVETApp {
         let text = '';
         try {
             const stats = this._getWritingResponseStats();
-            if (stats.mode === 'structured' && stats.totalFields > 0) {
-                text = (stats.totalFields === 1
+            const total = stats.totalFields - (stats.optionalEmpty || 0);
+            if (stats.mode === 'structured' && total > 0) {
+                text = (total === 1
                     ? t('writing.fillCount.one', '{filled} of {total} blank filled')
                     : t('writing.fillCount', '{filled} of {total} blanks filled'))
                     .replace('{filled}', String(stats.filledFields))
-                    .replace('{total}', String(stats.totalFields));
+                    .replace('{total}', String(total));
             } else if (stats.mode === 'textarea') {
                 const words = String(stats.userText || '').split(/\s+/).filter(Boolean).length;
                 text = (words === 1 ? t('writing.wordCount.one', '{n} word') : t('writing.wordCount', '{n} words'))
@@ -15830,9 +15831,11 @@ class MARSVETApp {
             // right before the blank, e.g. "Coil condition").
             const fieldValues = [];
             const fieldLabels = [];
+            let optionalEmpty = 0;
             fields.forEach((f) => {
                 const v = f.value || '';
                 if (v.trim().length > 0) filledFields++;
+                else if (MARSVETApp._isUntickedOption(f)) optionalEmpty++;
                 fieldValues.push(v);
                 fieldLabels.push(f.getAttribute('aria-label') || '');
             });
@@ -15849,6 +15852,9 @@ class MARSVETApp {
                 mode: 'structured',
                 totalFields: fields.length,
                 filledFields,
+                // Empty blanks that ask for nothing (display only: the review,
+                // the count beside Submit).
+                optionalEmpty,
                 totalChecks: checks.length,
                 checkedChecks,
                 fieldValues,
@@ -15893,6 +15899,19 @@ class MARSVETApp {
             totalChecks: 0,
             checkedChecks: 0,
         };
+    }
+
+    /**
+     * Is the empty blank the words of an option nobody ticked? "[ ] Other: ___"
+     * asks for them only when its box is ticked: one box in the line, before
+     * the blank. The live page reads the same from the sent text
+     * (attention-queue.js, the drafts' `blanks`).
+     * @private
+     */
+    static _isUntickedOption(field) {
+        const line = typeof field.closest === 'function' ? field.closest('.tpl-line') : null;
+        const controls = line ? line.querySelectorAll('input') : [];
+        return controls.length === 2 && controls[0].type === 'checkbox' && !controls[0].checked && controls[1] === field;
     }
 
     extractChecklistFromTemplate(template) {
@@ -16743,14 +16762,15 @@ class MARSVETApp {
             // as a fault.
             const targetWords = 80;
             const isSlip = writingStats.mode === 'structured' && writingStats.totalFields > 0;
-            const emptyBlanks = isSlip ? Math.max(0, writingStats.totalFields - writingStats.filledFields) : 0;
+            const askedBlanks = writingStats.totalFields - (writingStats.optionalEmpty || 0);
+            const emptyBlanks = isSlip ? Math.max(0, askedBlanks - writingStats.filledFields) : 0;
             const lengthRow = isSlip
                 ? {
                     ok: emptyBlanks === 0,
                     label: emptyBlanks === 0
-                        ? tt('submit-review.blanks-all', 'All blanks filled: {total}', { total: writingStats.totalFields })
+                        ? tt('submit-review.blanks-all', 'All blanks filled: {total}', { total: askedBlanks })
                         : tt('submit-review.blanks-some', 'Blanks filled: {filled} of {total}',
-                            { filled: writingStats.filledFields, total: writingStats.totalFields }),
+                            { filled: writingStats.filledFields, total: askedBlanks }),
                     note: ''
                 }
                 : {
