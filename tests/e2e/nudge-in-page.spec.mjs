@@ -64,6 +64,20 @@ test('a teacher\'s hint further down the page is brought into view', async ({ pa
     await expect(nudge).toContainText('Room 305');
 });
 
+test('a teacher\'s message goes along when the screen changes; a coaching nudge stays with its page', async ({ page }) => {
+    await station(page);
+    const nudge = page.locator('#living-story-nudge-notification');
+    // As a page opens after the AR view: the message comes first, the station a moment later.
+    await page.evaluate(() => { window.app.showScreen('scenario-screen'); window.app._showTeacherHint('Look again at the folio', 'suggestion'); });
+    await expect(nudge).toBeVisible();
+    await page.evaluate(() => window.app.showScreen('ar-screen'));
+    await expect(nudge).toBeInViewport();
+    expect(await nudge.evaluate((n) => n.previousElementSibling === document.querySelector('#ar-screen > [role="banner"]')), 'under the new screen\'s header').toBe(true);
+    await nudge.getByRole('button').click();
+    await page.evaluate(() => { window.CollabUI.showNudge('Share what you saw!', 'suggestion'); window.app.showScreen('scenario-screen'); });
+    await expect(nudge).toBeHidden();
+});
+
 test('a coaching nudge waits while the student is further down the page', async ({ page }) => {
     await station(page);
     await page.evaluate(() => window.scrollTo(0, 1200));

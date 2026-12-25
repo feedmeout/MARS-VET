@@ -2921,7 +2921,7 @@ const Dashboard = {
             //   3. the handler tests data.kind === 'scaffolding-bump'.
             //
             // ⚠ createdAt must stay an ISO STRING. app.js does
-            //   const isLive = !data.createdAt || data.createdAt >= sinceIso;
+            //   const isLive = isNew || !data.createdAt || data.createdAt >= sinceIso;
             // a string comparison against new Date().toISOString(). A Firestore
             // Timestamp compares false there, so the bump would apply with no
             // notification to the student — the serverTimestamp is REPLACED,
@@ -4896,9 +4896,9 @@ const Dashboard = {
      * Rebuild the feed DOM from activityLog through the active filter —
      * called when the filter dropdown changes, and by addActivityItem.
      *
-     * Newest first by the events' own times, not by arrival: the events
-     * listener's first snapshot arrives newest first, so the feed showed the
-     * 50 oldest of the last 100 events, oldest on top. Arrival order breaks
+     * Newest first by the events' own times, not by arrival: a first snapshot
+     * that came newest first left the 50 oldest of the last 100 events in the
+     * feed, oldest on top. Arrival order breaks
      * ties and places an event with no readable time last. An event that
      * cannot be read is skipped instead of stopping every later repaint.
      * An event stamped more than a minute after it arrived (a device clock

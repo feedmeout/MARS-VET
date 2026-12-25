@@ -924,8 +924,11 @@ Written by teacher surfaces: `ar-app/teacher-dashboard/attention-queue.js`
 `_initTeacherInterventionsListener` — all
 `where('teamId','==',teamId)` with `docChanges()` handling and per-id dedupe.
 
-- Hints and nudges share one handler: documents whose `createdAt` predates the
-  listener are skipped (no backlog replay); the Greek variant
+- Hints and nudges share one handler. The first answer of the server is judged by
+  `createdAt` (a first page shows nothing older than itself; one back from the AR
+  view or a reload shows the last 15 minutes the tab has not had, by
+  sessionStorage `marsvet-hints-seen`); whatever arrives later is shown, whatever
+  the two clocks say. The Greek variant
   (`textEl`) is honoured when the UI language is `el`; `data.sound` triggers an
   optional chime, best-effort against autoplay policy.
 - Interventions carry `scaffolding-bump` / `scaffolding-reset`, the reset being

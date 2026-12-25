@@ -135,7 +135,7 @@ function student({ teamId = 'team-d', week = 5 } = {}) {
     const firebase_ = {
         firestore: () => ({
             collection: () => {
-                const q = { where: () => q, onSnapshot: (cb) => { onSnap = cb; return () => {}; } };
+                const q = { where: () => q, onSnapshot: (options, cb) => { onSnap = cb; return () => {}; } };
                 return q;
             },
         }),

@@ -1197,6 +1197,7 @@ to localStorage.
 | `marsvet-demo-mode` | `demo.html` | per-tab demo flag; drives `demo-mode.js` injection |
 | `marsvet-teacher-entered` | demo bootstrap | passes the hub gate in demo |
 | `marsvet-seat-entry` | `js/recorder-seat.js` | when the device entered the scenario in the running lesson |
+| `marsvet-hints-seen` | `app.js` | the teacher's messages the tab has had, with their team |
 
 ### localStorage (per device/browser)
 

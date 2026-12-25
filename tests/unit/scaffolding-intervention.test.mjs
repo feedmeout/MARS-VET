@@ -87,7 +87,7 @@ test('High writes the contract the student actually listens for', () => {
 });
 
 test('createdAt is an ISO string, never a server Timestamp', () => {
-    // app.js: `const isLive = !data.createdAt || data.createdAt >= sinceIso;`
+    // app.js: `const isLive = isNew || !data.createdAt || data.createdAt >= sinceIso;`
     // A Timestamp object compares false there and the student gets no toast —
     // the bump would apply invisibly, which is its own bug.
     const { d, writes } = loadDashboard();

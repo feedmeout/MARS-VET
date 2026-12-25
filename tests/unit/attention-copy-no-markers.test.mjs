@@ -338,7 +338,7 @@ test('case 9: the copy linter carries the no-markers rule and reaches every surf
 test('case 10: the student app reads textEl for Greek, and the hints rule accepts it', () => {
     const listener = method(APP, '_initTeacherHintsListener');
     assert.match(listener,
-        /const hintText = \(this\.currentLanguage === 'el' && data\.textEl\) \? data\.textEl : data\.text;/);
+        /const texts = this\._hintNews\.map\(\(d\) => \(\(this\.currentLanguage === 'el' && d\.textEl\) \? d\.textEl : d\.text\)\);/);
     assert.match(listener, /_listenTeacherChannel\(db, 'hints'/);
     // No key allowlist on hints: textEl (and the dashboard's own textEl)
     // write without a rules change. A future allowlist must list it.
@@ -365,7 +365,9 @@ test('case 11: Send nudge writes English and Greek, whatever the teacher\'s chro
     // The student app reads nudges docs through the same handler, and the
     // nudges rule has no key lock that would refuse textEl.
     const listener = method(APP, '_initTeacherHintsListener');
-    assert.match(listener, /_listenTeacherChannel\(db, 'nudges'[\s\S]*?forEach\(handle\)/);
+    for (const channel of ['hints', 'nudges']) {
+        assert.match(listener, new RegExp(`_listenTeacherChannel\\(db, '${channel}', this\\.teamId, dayIso, take, onErr\\)`));
+    }
     const at = RULES.indexOf('match /nudges/{');
     assert.notEqual(at, -1);
     const block = RULES.slice(at, RULES.indexOf('\n    }', at));

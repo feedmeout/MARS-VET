@@ -5239,6 +5239,7 @@ class MARSVETApp {
         });
         const screen = document.getElementById(screenId);
         screen.classList.add('active');
+        try { window.CollabUI?.carryNotice?.(); } catch (e) { /* non-fatal */ }
         // The writing screen has just been left (or was never on):
         // the screen switch is the earliest moment a deferred role-coordination
         // re-arm can run without flipping the recorder gate under someone who
@@ -5873,9 +5874,9 @@ class MARSVETApp {
      * `nudges` collections keyed by teamId (see attention-queue.js); this
      * listener shows them, so a teacher's "Send hint" reaches the team.
      *
-     * Only docs created after the listener attaches are shown, so joining
-     * or reloading mid-session doesn't replay a backlog of old hints. Each
-     * doc is shown once (deduped by id).
+     * Joining mid-session doesn't replay a backlog of old hints; what a tab
+     * missed in the AR view or during a reload is shown as it comes back.
+     * Each doc is shown once (deduped by id).
      * @private
      */
     _initTeacherHintsListener() {
@@ -5902,43 +5903,62 @@ class MARSVETApp {
         }
 
         const db = firebase.firestore();
-        const sinceIso = new Date().toISOString();
-        this._seenHintIds = this._seenHintIds || new Set();
+        // The AR view is a page of its own and hears no teacher. A tab back
+        // from it, or from a reload, shows what was sent meanwhile; one that
+        // opens for the first time shows nothing from before.
+        const KEY = 'marsvet-hints-seen';
+        let kept = null;
+        try { kept = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (_) { /* as a first page */ }
+        const back = !!kept && kept.team === this.teamId && Array.isArray(kept.ids);
+        const sinceIso = new Date(Date.now() - (back ? 15 * 60000 : 0)).toISOString();
+        this._seenHintIds = this._seenHintIds || new Set(back ? kept.ids : []);
         const seen = this._seenHintIds;
 
-        const handle = (change) => {
-            if (change.type !== 'added') return;
-            const data = change.doc.data() || {};
-            const id = change.doc.id;
-            if (seen.has(id)) return;
-            // Skip docs that predate the listener (backlog on (re)join).
-            if (data.createdAt && data.createdAt < sinceIso) { seen.add(id); return; }
-            seen.add(id);
+        const take = (snap, isNew) => {
+            const news = [];
+            snap.docChanges().forEach((change) => {
+                const id = change.doc.id;
+                if (change.type !== 'added' || seen.has(id)) return;
+                seen.add(id);
+                const data = change.doc.data() || {};
+                // The backlog, by the teacher's clock and this phone's. They can
+                // be minutes apart, so what comes later is not judged by them.
+                if (!isNew && data.createdAt && data.createdAt < sinceIso) return;
+                news.push(data);
+            });
+            if (!(snap.metadata && snap.metadata.fromCache)) {
+                try { sessionStorage.setItem(KEY, JSON.stringify({ team: this.teamId, ids: [...seen] })); } catch (_) { /* as a first page */ }
+            }
+            if (!news.length) return;
+            // One notice stands at a time, so what comes together, from
+            // either channel, is shown together.
+            const now = Date.now();
+            if (!(now - this._hintNewsAt < 3000)) this._hintNews = [];
+            this._hintNewsAt = now;
+            this._hintNews.push(...news);
             // Canned dashboard messages carry a Greek variant in textEl —
             // show it when the student's UI language is Greek.
-            const hintText = (this.currentLanguage === 'el' && data.textEl) ? data.textEl : data.text;
-            this._showTeacherHint(hintText, data.kind);
+            const texts = this._hintNews.map((d) => ((this.currentLanguage === 'el' && d.textEl) ? d.textEl : d.text));
+            this._showTeacherHint(texts.filter(Boolean).join('\n'), (this._hintNews.find((d) => d.kind === 'concern') || news[0]).kind);
             // The dashboard broadcast form offers "Play alert sound on
             // devices" — honour it. Best-effort: autoplay policy may veto
             // audio on a device with no prior interaction, and the visual
             // nudge above stands either way.
-            if (data.sound) this._playAttentionChime();
+            if (news.some((d) => d.sound)) this._playAttentionChime();
         };
         const onErr = (err) => console.warn('[App] teacher hints listener error:', err);
 
-        // Server side, today's docs only. The handler above drops every doc
-        // created before the listener attached anyway, so the team's whole
-        // hint/nudge history (one doc per message, never pruned, for every
-        // week of the study) was downloaded on each arm — every page load,
-        // which includes every AR round trip — only to be thrown away.
+        // Server side, today's docs only. The older ones are dropped above
+        // anyway, so the team's whole hint/nudge history (one doc per message,
+        // never pruned, for every week of the study) was downloaded on each
+        // arm — every page load, which includes every AR round trip — only to
+        // be thrown away.
         // The bound is the start of the local day rather than `sinceIso` so
         // the query is the SAME on every arm that day: the SDK's persisted
         // resume token then lets a re-arm fetch only what changed.
         const dayIso = this._teacherChannelSinceIso();
-        this._hintsUnsub = this._listenTeacherChannel(db, 'hints', this.teamId, dayIso,
-            (snap) => snap.docChanges().forEach(handle), onErr);
-        this._nudgesUnsub = this._listenTeacherChannel(db, 'nudges', this.teamId, dayIso,
-            (snap) => snap.docChanges().forEach(handle), onErr);
+        this._hintsUnsub = this._listenTeacherChannel(db, 'hints', this.teamId, dayIso, take, onErr);
+        this._nudgesUnsub = this._listenTeacherChannel(db, 'nudges', this.teamId, dayIso, take, onErr);
     }
 
     /**
@@ -5966,16 +5986,24 @@ class MARSVETApp {
      * fails with failed-precondition and Firestore cancels the listener for
      * good; a teacher's messages must not go silent for that, so it re-arms
      * once on the unbounded query the handlers have always coped with.
+     * `onSnap(snap, isNew)`: isNew once the server has answered, as what comes
+     * after that was sent while this page listened. Its answer may change
+     * nothing in the copy the device held, hence includeMetadataChanges.
      * Returns the unsubscribe function, whichever query ends up attached.
      * @private
      */
     _listenTeacherChannel(db, collection, teamId, sinceIso, onSnap, onErr) {
         let unsub = null;
         let stopped = false;
+        let answered = false;
+        const next = (snap) => {
+            onSnap(snap, answered);
+            if (!(snap.metadata && snap.metadata.fromCache)) answered = true;
+        };
         const attach = (bound) => {
             let q = db.collection(collection).where('teamId', '==', teamId);
             if (bound) q = q.where('createdAt', '>=', bound);
-            unsub = q.onSnapshot(onSnap, (err) => {
+            unsub = q.onSnapshot({ includeMetadataChanges: true }, next, (err) => {
                 if (bound && !stopped && err && err.code === 'failed-precondition') {
                     console.warn('[App] ' + collection + ': bounded listener refused (index not ready?) — listening to the whole channel');
                     attach(null);
@@ -6029,16 +6057,17 @@ class MARSVETApp {
         this._seenInterventionIds = this._seenInterventionIds || new Set();
         const seen = this._seenInterventionIds;
 
-        const handle = (change) => {
+        const handle = (change, isNew) => {
             if (change.type !== 'added') return;
             const data = change.doc.data() || {};
             const id = change.doc.id;
             if (seen.has(id)) return;
             seen.add(id);
-            // Live = created after the listener attached. Backlog docs still
-            // (re)apply the cached level via loadScaffolding(); they just don't
-            // re-toast or force a re-render of an already-correct screen.
-            const isLive = !data.createdAt || data.createdAt >= sinceIso;
+            // Live = sent while this page listens, or created after the
+            // listener attached. Backlog docs still (re)apply the cached level
+            // via loadScaffolding(); they just don't re-toast or force a
+            // re-render of an already-correct screen.
+            const isLive = isNew || !data.createdAt || data.createdAt >= sinceIso;
             if (data.kind === 'scaffolding-bump') {
                 // Clearing is always safe — it returns the team to the level
                 // their condition assigns. Raising is not, so only the reset
@@ -6076,7 +6105,7 @@ class MARSVETApp {
         // an earlier reset is what may take that override off.
         const dayIso = this._hasScaffoldOverrideState() ? null : this._teacherChannelSinceIso();
         this._interventionsUnsub = this._listenTeacherChannel(db, 'interventions', this.teamId, dayIso,
-            (snap) => this._orderInterventions(snap.docChanges()).forEach(handle), onErr);
+            (snap, isNew) => this._orderInterventions(snap.docChanges()).forEach((c) => handle(c, isNew)), onErr);
     }
 
     /**
@@ -6361,7 +6390,7 @@ class MARSVETApp {
     _showTeacherHint(text, kind) {
         if (!text) return;
         if (window.CollabUI && typeof window.CollabUI.showNudge === 'function') {
-            window.CollabUI.showNudge(text, kind === 'concern' ? 'concern' : 'suggestion');
+            window.CollabUI.showNudge(text, kind === 'concern' ? 'concern' : 'suggestion', { follow: true });
             return;
         }
         const el = document.createElement('div');

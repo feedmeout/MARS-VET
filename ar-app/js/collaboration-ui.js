@@ -1048,9 +1048,12 @@ class CollaborationUI {
      * and the call returns false, so the caller does not count it as
      * delivered (the AR view's rule for its own nudge, PR #12).
      *
+     * `opts.follow` (a teacher's message): the notice goes along when the
+     * screen changes, see carryNotice.
+     *
      * @param {string} nudgeText - The nudge message to display
      * @param {string} type - Type: 'encouragement', 'suggestion', 'concern', 'intervention'
-     * @param {{onlyInView?: boolean}} [opts]
+     * @param {{onlyInView?: boolean, follow?: boolean}} [opts]
      * @returns {boolean} whether the notice was shown
      */
     showNudge(nudgeText, type, opts) {
@@ -1067,15 +1070,10 @@ class CollaborationUI {
         // MV.html.escape, & < > only, as it always has been.
         const esc = (s) => MV.html.escape(s, { quote: false, apostrophe: false });
 
-        // Where it stands: right under the active screen's header (its
-        // role="banner" row, or the top row of a screen without one), or at
-        // the top of the screen when it has neither.
-        const screen = document.querySelector('.screen.active');
-        const banner = screen ? screen.querySelector(':scope > [role="banner"], :scope > .screen-topbar') : null;
+        const { banner } = this._noticePlace();
         // A change in the page above what the student is reading leaves it
         // where it is (window.mvKeepView, js/ui-dialogs.js).
         const keep = (change) => (typeof window.mvKeepView === 'function' ? window.mvKeepView(change) : change());
-        const viewH = (typeof window !== 'undefined' && window.innerHeight) || 0;
         if (opts && opts.onlyInView && banner && typeof banner.getBoundingClientRect === 'function'
             && banner.getBoundingClientRect().bottom < 0) {
             // The student has scrolled past the header: the place is out of
@@ -1131,6 +1129,40 @@ class CollaborationUI {
             closeBtn.addEventListener('click', () => keep(() => nudge.remove()));
         }
 
+        // Auto-dismiss for positive types, stay for negative
+        const autoDismiss = (type === 'encouragement' || type === 'suggestion');
+        let leaving;
+        const show = () => {
+            this._placeNotice(nudge, keep);
+            if (autoDismiss) {
+                leaving = setTimeout(() => {
+                    if (nudge.parentNode) {
+                        nudge.style.animation = 'rashomon-nudge-slide-out 0.3s ease forwards';
+                        setTimeout(() => keep(() => nudge.remove()), 300);
+                    }
+                }, 8000);
+            }
+        };
+        show();
+        if (opts && opts.follow) nudge.mvFollow = () => { clearTimeout(leaving); show(); };
+        return true;
+    }
+
+    /**
+     * Where a notice stands: right under the active screen's header (its
+     * role="banner" row, or the top row of a screen without one), or at the
+     * top of the screen when it has neither.
+     * @private
+     */
+    _noticePlace() {
+        const screen = document.querySelector('.screen.active');
+        const banner = screen ? screen.querySelector(':scope > [role="banner"], :scope > .screen-topbar') : null;
+        return { screen, banner };
+    }
+
+    /** @private */
+    _placeNotice(nudge, keep) {
+        const { screen, banner } = this._noticePlace();
         keep(() => {
             if (banner && typeof banner.insertAdjacentElement === 'function') {
                 banner.insertAdjacentElement('afterend', nudge);
@@ -1141,6 +1173,7 @@ class CollaborationUI {
             }
         });
         // Further down the page, the notice is brought into view.
+        const viewH = (typeof window !== 'undefined' && window.innerHeight) || 0;
         if (typeof nudge.getBoundingClientRect === 'function' && typeof nudge.scrollIntoView === 'function') {
             const r = nudge.getBoundingClientRect();
             if (r.top < 0 || (viewH && r.bottom > viewH)) {
@@ -1148,18 +1181,17 @@ class CollaborationUI {
                 nudge.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
             }
         }
+    }
 
-        // Auto-dismiss for positive types, stay for negative
-        const autoDismiss = (type === 'encouragement' || type === 'suggestion');
-        if (autoDismiss) {
-            setTimeout(() => {
-                if (nudge.parentNode) {
-                    nudge.style.animation = 'rashomon-nudge-slide-out 0.3s ease forwards';
-                    setTimeout(() => keep(() => nudge.remove()), 300);
-                }
-            }, 8000);
-        }
-        return true;
+    /**
+     * The screen has changed (app.js showScreen): a teacher's message that
+     * stands on the one just left comes along, for its full time. One that
+     * arrives while the page opens, as after the AR view, is drawn on a
+     * screen that is left a moment later, and nobody would see it.
+     */
+    carryNotice() {
+        const nudge = document.getElementById('living-story-nudge-notification');
+        if (nudge && nudge.mvFollow && !nudge.closest('.screen.active')) nudge.mvFollow();
     }
 
     // ==========================================

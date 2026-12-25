@@ -1351,9 +1351,15 @@ there, so the bump would apply with no notification.
 
 `sendMessageToGroup` writes `hints/{teamId__ts__rand}` `{teamId, text,
 textEl, url, kind, sound, createdAt}`. Student side (`ar-app/app.js`):
-listens on `hints` and `nudges` by `teamId`, skips backlog (docs predating the
-listener), shows `textEl` when the UI language is Greek, and plays the chime when
-`sound` is set. The interventions listener applies bumps and resets
+listens on `hints` and `nudges` by `teamId`, shows `textEl` when the UI language
+is Greek, and plays the chime when `sound` is set. Whatever arrives after the
+server's first answer was sent while the page listened and is shown; only that
+first answer is judged by `createdAt`, as the teacher's clock and the phone's can
+be minutes apart. A page that opens for the first time shows nothing from before;
+one back from the AR view (a page of its own, which hears no teacher) or from a
+reload shows what was sent in the last 15 minutes and this tab has not had
+(sessionStorage `marsvet-hints-seen`). Messages that arrive within 3 s of each
+other stand in one notice. The interventions listener applies bumps and resets
 with client-side chronological ordering and lesson-day gating for backlog bumps;
 a bump persists per team in localStorage and re-applies on reload.
 
