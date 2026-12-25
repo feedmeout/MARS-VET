@@ -7025,6 +7025,9 @@ class MARSVETApp {
      * @private
      */
     _retractTeamSubmission(data) {
+        // Never confirmed by the server: it refused the report, and nobody
+        // took it back (_sendTurnedDown).
+        const refused = !!data && data.recordedAt === null;
         const scenarioId = (data && data.scenarioId) || null;
         const locationIndex = (data && typeof data.locationIndex === 'number')
             ? data.locationIndex : null;
@@ -7035,23 +7038,7 @@ class MARSVETApp {
         try { this._forgetReportSent(scenarioId, locationIndex); } catch (e) { /* non-fatal */ }
 
         // The withdrawn result and its Continue belong to this station only.
-        if (this._pendingDocIsForCurrentLocation?.(data)) {
-            const result = document.getElementById('writing-result');
-            if (result) result.textContent = '';
-            const feedback = document.getElementById('feedback-section');
-            const active = document.activeElement;
-            const restore = active?.closest('.ms-review-undo, #feedback-section')
-                || (active === document.body && feedback?.firstChild);
-            if (feedback) {
-                feedback.style.display = 'none';
-                feedback.innerHTML = '';
-            }
-            if (restore) requestAnimationFrame(() => {
-                if (document.activeElement === document.body && this._pendingDocIsForCurrentLocation(data)) {
-                    document.getElementById('submit-btn')?.focus();
-                }
-            });
-        }
+        if (this._pendingDocIsForCurrentLocation?.(data)) this._dropReportCheck?.(data);
 
         // Un-complete the scenario the retraction just reopened. The Recorder
         // reaches showCompletion within seconds of the last submit (the 30s
@@ -7078,13 +7065,21 @@ class MARSVETApp {
                     this.showScreen('ar-screen');
                     try { this.renderCurrentLocation(); } catch (e) { /* re-render best-effort */ }
                 }
-                if (typeof mvAlert === 'function') {
+                if (typeof mvAlert === 'function' && !refused) {
                     mvAlert(window.i18nT('writing.undoReopenedScenario',
                         'Your team withdrew the last report — the scenario is open again so you can resubmit.'),
                         { title: window.i18nT('writing.undoReopenedTitle', 'Report withdrawn') });
                 }
             }
         } catch (e) { /* the flag stays — the retraction below still runs */ }
+
+        // The team's draft was sent beside the refused report. Refused too, it
+        // is the teammate's in the seat, and stays as they write it.
+        const landed = refused && this._finalDrafts?.get(this._teamDraftIdFor(scenarioId, locationIndex));
+        if (landed) {
+            landed.then((ok) => { if (ok) this._retractTeamSubmission({ scenarioId, locationIndex }); });
+            return;
+        }
 
         try {
             if (typeof firebase === 'undefined' || !firebase.firestore) return;
@@ -7121,6 +7116,25 @@ class MARSVETApp {
         } catch (e) {
             console.warn('[Writing] Submission retraction could not run:', e);
         }
+    }
+
+    /** The check of a report that no longer stands, and its Continue, go from the writing page. @private */
+    _dropReportCheck(data) {
+        const result = document.getElementById('writing-result');
+        if (result) result.textContent = '';
+        const feedback = document.getElementById('feedback-section');
+        const active = document.activeElement;
+        const restore = active?.closest('.ms-review-undo, #feedback-section')
+            || (active === document.body && feedback?.firstChild);
+        if (feedback) {
+            feedback.style.display = 'none';
+            feedback.innerHTML = '';
+        }
+        if (restore) requestAnimationFrame(() => {
+            if (document.activeElement === document.body && this._pendingDocIsForCurrentLocation(data)) {
+                document.getElementById('submit-btn')?.focus();
+            }
+        });
     }
 
     /**
@@ -13866,18 +13880,34 @@ class MARSVETApp {
      * The server turned a sent report down (_localSubmitFallback). Where a
      * teammate took the Recorder's seat meanwhile, the student is told, on
      * whichever page they are by now; not once the lesson is over or the team
-     * has sent its report.
+     * has sent its report. The check of the refused report goes from the page,
+     * and the station waits for the teammate's report again
+     * (_retractTeamSubmission): the listener on the team's reports does that
+     * only where it had drawn this phone's own copy before the refusal.
      * @private
      */
-    _sendTurnedDown(scenarioId, loc) {
+    _sendTurnedDown(scenarioId, loc, tries = 0) {
         const seat = window.MARSVET_RecorderSeat;
         const team = this.teamId;
         Promise.resolve(seat && seat.whenRead ? seat.whenRead(5000) : null).then(() => {
             if (this.teamId !== team || !this.currentScenario || this.currentScenario.id !== scenarioId) return;
             const holder = this._seatHolder(loc);
-            if (!holder || holder === 'recorder' || this._isDesignatedWriter(loc)) return;
-            if (this._liveSessionEnded() || this._liveWindowSpent()
-                || this._teamSentItself(this._writingSubmitKeyFor(scenarioId, loc))) return;
+            if (!holder || holder === 'recorder' || this._isDesignatedWriter(loc)) {
+                // The seat's record is still on its way to a slow phone.
+                if (tries < 5 && seat?.unsure?.(loc)) this._sendTurnedDown(scenarioId, loc, tries + 1);
+                return;
+            }
+            if (this._liveSessionEnded() || this._liveWindowSpent()) return;
+            const station = { scenarioId, locationIndex: loc, recordedAt: null };
+            const docId = this._teamDraftIdFor(scenarioId, loc);
+            this._localFallbackUndo?.get(docId)?.strip?.dispose?.();
+            this._localFallbackUndo?.delete(docId);
+            this._localFallbackDocIds?.delete(docId);
+            if (this._teamSentItself(this._writingSubmitKeyFor(scenarioId, loc))) {
+                if (this._pendingDocIsForCurrentLocation(station)) this._dropReportCheck(station);
+                return;
+            }
+            this._retractTeamSubmission(station);
             this._tellSeatPassed(scenarioId, loc);
         }).catch(() => { /* the page names who writes */ });
     }
@@ -17974,6 +18004,10 @@ class MARSVETApp {
             if (lesson) payload.sessionId = lesson;
             const writerUid = this._draftWriterUid();
             if (writerUid) payload.writerUid = writerUid;
+            // Did it land? A refused report asks (_retractTeamSubmission).
+            let landed;
+            this._finalDrafts = this._finalDrafts || new Map();
+            this._finalDrafts.set(this._teamDraftId(), new Promise((done) => { landed = done; }));
             // The blanks stay with the sent report, for the teammates' forms
             // and for a later lesson on another device
             // (_recoverDraftFromTeam). Within the rules' cap: the report
@@ -17982,7 +18016,9 @@ class MARSVETApp {
             if (form && form.fields.join('|').length <= 60000) Object.assign(payload, form);
 
             db.collection('teamDrafts').doc(this._teamDraftId()).set(payload)
+                .then(() => landed(true))
                 .catch((err) => {
+                    landed(false);
                     // A silent failure would leave teammates' summaries on
                     // local blanks forever — always leave a trace.
                     console.warn('[Writing] Team submission sync failed:', err);
