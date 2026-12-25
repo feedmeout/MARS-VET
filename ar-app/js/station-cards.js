@@ -267,8 +267,8 @@
                 if (win) return printSheets(win, out);
                 say(function () {
                     return (typeof global.hubT === 'function')
-                        ? global.hubT('hub.print.popupBlocked', 'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.')
-                        : 'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.';
+                        ? global.hubT('hub.print.popupBlocked', 'Your browser blocked the print window. Allow pop-ups for the hub, then print again.')
+                        : 'Your browser blocked the print window. Allow pop-ups for the hub, then print again.';
                 });
             }).catch(function (e) {
                 if (win) { try { win.close(); } catch (e2) { /* gone */ } }

@@ -108,7 +108,7 @@ test('plain names for the five raw event types', () => {
     assert.equal(say('decision_made', { decisionId: 'd1' }), 'Made a team decision');
     assert.equal(say('content_interaction', { contentType: 'vocabulary', action: 'expand' }), 'Opened the vocabulary list');
     assert.equal(say('content_interaction', { contentType: 'info_overlay', action: 'collapse' }), 'Folded the station information');
-    assert.equal(say('rashomon_sharing', { role_shared: 'critic', location_index: 0 }), 'Critic\'s perspective added to the Story Timeline');
+    assert.equal(say('rashomon_sharing', { role_shared: 'critic', location_index: 0 }), 'Critic\'s perspective added to Team pieces');
     assert.equal(say('session_end', { totalEvents: 40 }), 'Student ended a session');
     for (const raw of ['vocabulary interaction', 'decision made', 'content interaction', 'rashomon sharing', 'session end']) {
         assert.ok(!JSON.stringify(['vocabulary_interaction', 'decision_made', 'content_interaction', 'rashomon_sharing', 'session_end']

@@ -1077,8 +1077,8 @@
         } else if (silence === 'over') {
             title = lang === 'el' ? 'Ο χρόνος τελείωσε' : 'Time is up';
             body = lang === 'el'
-                ? 'Η εφαρμογή προσπαθεί να στείλει τις ημιτελείς αναφορές. Ελέγξτε ποιες λάβατε και πατήστε «Τέλος» για να κλείσετε το μάθημα.'
-                : 'The app tries to send unfinished reports. Check which reports you received, then select End to close the session.';
+                ? 'Η εφαρμογή προσπαθεί να στείλει τις ημιτελείς αναφορές. Ελέγξτε ποιες λάβατε και μετά κλείστε το μάθημα.'
+                : 'The app tries to send unfinished reports. Check which reports you received, then end the session.';
         } else if (live) {
             title = lang === 'el' ? 'Δεν υπάρχουν ενεργές ειδοποιήσεις' : 'No current alerts';
             body = lang === 'el'

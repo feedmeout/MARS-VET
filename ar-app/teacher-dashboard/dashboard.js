@@ -3838,7 +3838,7 @@ const Dashboard = {
                 this.updateSessionLockUI();
                 this.addActivityItem({
                     type: 'alert',
-                    message: T('dash.do.notStarted', 'The session was NOT started, so students cannot join. Check your connection and press Start again.'),
+                    message: T('dash.do.notStarted', 'The session was NOT started, so students cannot join. Check your connection and press Start session again.'),
                     timestamp: Date.now()
                 });
                 this._toastLastFailure();
@@ -5171,8 +5171,8 @@ const Dashboard = {
                     const whoEn = (typeof data.role_shared === 'string' && data.role_shared)
                         ? data.role_shared.charAt(0).toUpperCase() + data.role_shared.slice(1) : null;
                     return who
-                        ? T('dash.feed.perspective', `${whoEn}'s perspective added to the Story Timeline`, { role: who })
-                        : T('dash.feed.perspectiveAny', 'A perspective added to the Story Timeline');
+                        ? T('dash.feed.perspective', `${whoEn}'s perspective added to Team pieces`, { role: who })
+                        : T('dash.feed.perspectiveAny', 'A perspective added to Team pieces');
                 }
                 default:
                     unnamed = true;

@@ -316,7 +316,7 @@ test('after the lesson\'s time there is nothing to unlock, and the panel says so
     const timeUp = sessionFixture(now, { state: 'locked', ...cases['locked by the clock'] });
     const { api, win } = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify(timeUp) }, teams: [teamFixture()] });
     const text = draw(api);
-    assert.match(text(), /Time is up The app tries to send unfinished reports\. Check which reports you received, then select End to close the session\. The session time is up/);
+    assert.match(text(), /Time is up The app tries to send unfinished reports\. Check which reports you received, then end the session\. The session time is up/);
     assert.doesNotMatch(text(), /making progress|Unlock|Live/);
 
     // The card was on screen when the time ran out: the press writes nothing.

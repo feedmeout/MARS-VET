@@ -61,9 +61,9 @@
         'dash.btn.broadcast.aria':  { en: 'Message all teams',                    el: 'Μήνυμα σε όλους' },
         'dash.btn.export':          { en: 'Export',                               el: 'Εξαγωγή' },
         'dash.btn.export.aria':     { en: 'Export the session data',              el: 'Εξαγωγή των δεδομένων του μαθήματος' },
-        'dash.btn.researchExport':  { en: 'Research export',                      el: 'Ερευνητική εξαγωγή' },
-        'dash.btn.researchExport.title': { en: 'Research tables and the paper arm\'s observer coding: opens the Research Export panel of the analytics dashboard',
-                                      el: 'Οι ερευνητικοί πίνακες και η κωδικοποίηση παρατήρησης της συνθήκης χαρτιού: ανοίγει την ενότητα «Ερευνητική εξαγωγή» στα αναλυτικά στοιχεία' },
+        'dash.btn.researchExport':  { en: 'Research export',                      el: 'Εξαγωγή για την έρευνα' },
+        'dash.btn.researchExport.title': { en: 'Research tables and the paper arm\'s observer coding: opens the Research Data Export panel of the analytics dashboard',
+                                      el: 'Οι ερευνητικοί πίνακες και η κωδικοποίηση παρατήρησης της συνθήκης χαρτιού: ανοίγει την ενότητα «Εξαγωγή δεδομένων της έρευνας» στα αναλυτικά στοιχεία' },
 
         // ── After End ───────────────────────────────────────────────────
         'dash.end.title':           { en: 'Session ended',                        el: 'Το μάθημα τελείωσε' },
@@ -295,10 +295,10 @@
         'dash.content.vocabulary':  { en: 'the vocabulary list',                  el: 'λίστα λεξιλογίου' },
         'dash.content.info_overlay': { en: 'the station information',             el: 'πληροφορίες του σταθμού' },
         'dash.content.panel':       { en: 'a panel',                              el: 'πλαίσιο' },
-        'dash.feed.perspective':    { en: '{role}\'s perspective added to the Story Timeline',
-                                      el: 'Ρόλος {role}: η οπτική του μπήκε στα «Κομμάτια της ιστορίας»' },
-        'dash.feed.perspectiveAny': { en: 'A perspective added to the Story Timeline',
-                                      el: 'Μια οπτική μπήκε στα «Κομμάτια της ιστορίας»' },
+        'dash.feed.perspective':    { en: '{role}\'s perspective added to Team pieces',
+                                      el: 'Ρόλος {role}: η οπτική του μπήκε στα «Κομμάτια της ομάδας»' },
+        'dash.feed.perspectiveAny': { en: 'A perspective added to Team pieces',
+                                      el: 'Μια οπτική μπήκε στα «Κομμάτια της ομάδας»' },
 
         // ── What the dashboard did (the feed and the toasts) ────────────
         'dash.do.autoLockFailed':   { en: 'Session time is up. Students’ phones stop accepting reports at the deadline. The lock was not confirmed. Check your connection and press End.',
@@ -366,7 +366,7 @@
         'dash.do.noScenario':       { en: 'Could not determine a scenario for {class}. Start the session from the Teacher Hub (My Classes → Session), where you can pick one.',
                                       el: 'Δεν βρέθηκε σενάριο για την τάξη {class}. Ξεκινήστε το μάθημα από τις τάξεις σας (Οι τάξεις μου → Μάθημα), όπου μπορείτε να επιλέξετε σενάριο.' },
         'dash.do.yourClass':        { en: 'your class',                           el: 'σας' },
-        'dash.do.notStarted':       { en: 'The session was NOT started, so students cannot join. Check your connection and press Start again.',
+        'dash.do.notStarted':       { en: 'The session was NOT started, so students cannot join. Check your connection and press Start session again.',
                                       el: 'Το μάθημα ΔΕΝ ξεκίνησε, οπότε οι μαθητές δεν μπορούν να μπουν. Ελέγξτε τη σύνδεσή σας και πατήστε ξανά «Έναρξη μαθήματος».' },
         'dash.do.started':          { en: 'Session started for {class}. Code: {code}',
                                       el: 'Το μάθημα ξεκίνησε για την τάξη {class}. Κωδικός: {code}' },

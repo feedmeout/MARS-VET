@@ -1799,7 +1799,7 @@
             // Submit, a control that appears to do nothing must say why.
             if (!printWindow) {
                 mvAlert(hubT('hub.print.popupBlocked',
-                    'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.'));
+                    'Your browser blocked the print window. Allow pop-ups for the hub, then print again.'));
                 return;
             }
             // 'noopener' in the features would make window.open return null,
@@ -6561,7 +6561,7 @@
                 if (sbState !== saving) return;
                 if (err && err.message === 'timeout') {
                     console.warn('[sceneBuilder] save timed out:', sceneDoc.id);
-                    sbStatus(sbT('hub.sb.err.saveTimeout', 'We could not confirm that the scene was published. Keep the tab open and press Publish again when you reconnect. If you close it now, you may lose your changes.'), 'error');
+                    sbStatus(sbT('hub.sb.err.saveTimeout', 'We could not confirm that the scene was published. Keep the tab open and press Save & publish scene again when you reconnect. If you close it now, you may lose your changes.'), 'error');
                     return;
                 }
                 console.error('[sceneBuilder] save failed:', err);
@@ -6715,7 +6715,7 @@
                 if (sbState !== deleting) return;
                 if (err && err.message === 'timeout') {
                     console.warn('[sceneBuilder] delete timed out:', sceneId);
-                    sbStatus(sbT('hub.sb.err.deleteTimeout', 'We could not confirm that the scene was deleted. Keep the tab open and press Delete again when you reconnect to finish removing the scene.'), 'error');
+                    sbStatus(sbT('hub.sb.err.deleteTimeout', 'We could not confirm that the scene was deleted. Keep the tab open and press Delete scene again when you reconnect to finish removing the scene.'), 'error');
                     return;
                 }
                 console.error('[sceneBuilder] delete failed:', err);
@@ -6739,7 +6739,7 @@
                 SCENARIOS_DATA[id].scenarios.length > 0;
             const warn = hasScenarios
                 ? subjT('hub.subj.confirmDeleteWithScenarios',
-                    'The subject has published scenarios — students will lose access to them. Consider unticking "Visible in the student app" instead. Delete anyway?')
+                    'The subject has published scenarios — students will lose access to them. Consider unticking "Visible in the student app\'s subject picker" instead. Delete anyway?')
                 : subjT('hub.subj.confirmDelete', 'Delete the subject?');
             // A class keeps its subject for good: without it, its lessons open
             // on the first scenario of the list, another subject's.
@@ -13282,7 +13282,7 @@
                 mcShowSessionMessage(hubT('hub.mc.session.started', 'Session started — students join automatically.'), 'success');
             } else {
                 mcShowSessionMessage(hubT('hub.mc.session.startUnconfirmed',
-                    'Students cannot join until Start goes through. Keep the tab open and check your connection. If the button reappears, press Start again.'), 'error');
+                    'Students cannot join until Start goes through. Keep the tab open and check your connection. If the button reappears, press Start Session again.'), 'error');
             }
         }
 
@@ -13656,7 +13656,7 @@
                 mcShowSessionMessage(AppState.lessonTimeIsUp(currentSession)
                     ? hubT('hub.mc.session.endLate', 'Time is up. We could not confirm that the session closed. Check your connection and press End Session again.')
                     : hubT('hub.mc.session.endFailed',
-                    'The session was NOT ended — students can still join and submit. Check your connection and press End again.'), 'error');
+                    'The session was NOT ended — students can still join and submit. Check your connection and press End Session again.'), 'error');
                 return;
             }
 
@@ -17990,7 +17990,7 @@
             } catch (err) {
                 console.error('[publishStory] failed:', err);
                 if (err?.message === 'timeout') {
-                    mvAlert(story.meta.title + ' — ' + hubT('hub.ce.pub.unconfirmed', 'Publication is still unconfirmed. Keep the tab open and press Publish again when you are back online.'));
+                    mvAlert(story.meta.title + ' — ' + hubT('hub.ce.pub.unconfirmed', 'Publication is still unconfirmed. Keep the tab open and press Publish to App again when you are back online.'));
                 } else {
                     mvAlert(hubT('hub.ce.pub.fail', 'Could not publish “{title}”:').replace('{title}', () => story.meta.title) + ' ' + hubErrorText(err));
                 }
