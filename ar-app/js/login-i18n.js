@@ -79,6 +79,7 @@
                                           el: 'Γράψε το email σου και θα σου στείλουμε σύνδεσμο για νέο κωδικό.' },
         'student.pleaseWait':           { en: 'Please wait…',                  el: 'Περίμενε λίγο…' },
         'student.auth.err.tooManyRequests': { en: 'Too many attempts. Try again later.', el: 'Πάρα πολλές προσπάθειες. Δοκίμασε ξανά αργότερα.' },
+        'student.auth.err.userDisabled': { en: 'Your account is switched off. Ask your teacher.', el: 'Ο λογαριασμός σου είναι απενεργοποιημένος. Ρώτησε τον/την εκπαιδευτικό σου.' },
         'student.auth.err.network':     { en: 'Network error. Check your connection.', el: 'Πρόβλημα δικτύου. Έλεγξε τη σύνδεσή σου.' },
         'student.auth.err.generic':     { en: 'Sign in failed. Please try again.', el: 'Η σύνδεση απέτυχε. Δοκίμασε ξανά.' },
 
@@ -571,6 +572,7 @@
         'auth.err.wrongPassword':     { en: 'Incorrect password.',                                         el: 'Λανθασμένος κωδικός πρόσβασης.' },
         'auth.err.invalidEmail':      { en: 'Invalid email address.',                                      el: 'Μη έγκυρη διεύθυνση email.' },
         'auth.err.tooManyRequests':   { en: 'Too many attempts. Try again later.',                         el: 'Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά αργότερα.' },
+        'auth.err.userDisabled':      { en: 'Your account is switched off. Contact the administrator.', el: 'Ο λογαριασμός σας είναι απενεργοποιημένος. Επικοινωνήστε με τον διαχειριστή.' },
         'auth.err.emailExists':       { en: 'An account with the email you entered already exists.',       el: 'Υπάρχει ήδη λογαριασμός με αυτό το email.' },
         'auth.err.emailExistsHint':   { en: 'The email you entered is already registered. Sign in below — or tap “Forgot password?” if you don’t remember it.', el: 'Αυτό το email έχει ήδη λογαριασμό. Συνδέσου παρακάτω — ή πάτα «Ξέχασες τον κωδικό;» αν δεν τον θυμάσαι.' },
         'auth.err.weakPassword':      { en: 'Password should be at least 6 characters.',                   el: 'Ο κωδικός πρέπει να είναι τουλάχιστον 6 χαρακτήρες.' },

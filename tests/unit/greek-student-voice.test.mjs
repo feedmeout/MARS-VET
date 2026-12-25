@@ -134,7 +134,7 @@ const KEEPS_PLURAL = new Set([
     // student page reads the student.* keys instead
     'common.pleaseWait', 'passwordPlaceholder', 'forgotPassword', 'rememberPassword', 'fullNamePlaceholder',
     'alreadyHaveAccount', 'resetWelcome', 'areYouTeacher', 'areYouStudent', 'noPinHelp', 'pinWelcome',
-    'pendingBody', 'auth.err.tooManyRequests', 'auth.err.network', 'auth.err.generic',
+    'pendingBody', 'auth.err.tooManyRequests', 'auth.err.userDisabled', 'auth.err.network', 'auth.err.generic',
     'auth.err.studentForTeacher', 'auth.err.teacherForStudent',
     // A teacher opening the student page with a teacher session.
     'studentLogin.teacherNotice', 'studentLogin.goToHub', 'studentLogin.signOutToStudent',
@@ -169,7 +169,7 @@ test('the student sign-in page uses its own singular keys', () => {
     const page = read('ar-app/student-login.html');
     for (const key of ['student.passwordPlaceholder', 'student.forgotPassword', 'student.rememberPassword',
                        'student.alreadyHaveAccount', 'student.fullNamePlaceholder', 'student.resetWelcome',
-                       'student.pleaseWait', 'student.auth.err.tooManyRequests', 'student.auth.err.network',
+                       'student.pleaseWait', 'student.auth.err.tooManyRequests', 'student.auth.err.userDisabled', 'student.auth.err.network',
                        'student.auth.err.generic']) {
         assert.ok(page.includes(`'${key}'`) || page.includes(`"${key}"`), `${key} is used on the page`);
     }

@@ -591,6 +591,7 @@
             const codeMap = {
                 'auth/user-not-found':           'auth.err.userNotFound',
                 'auth/wrong-password':           'auth.err.wrongPassword',
+                'auth/user-disabled':            'student.auth.err.userDisabled',
                 'auth/invalid-email':            'auth.err.invalidEmail',
                 'auth/too-many-requests':        'student.auth.err.tooManyRequests',
                 'auth/email-already-in-use':     'auth.err.emailExists',
@@ -601,6 +602,7 @@
             const fallbackEn = {
                 'auth/user-not-found':           'No account found with the email you entered.',
                 'auth/wrong-password':           'Incorrect password.',
+                'auth/user-disabled':            'Your account is switched off. Ask your teacher.',
                 'auth/invalid-email':            'Invalid email address.',
                 'auth/too-many-requests':        'Too many attempts. Try again later.',
                 'auth/email-already-in-use':     'An account with the email you entered already exists.',
