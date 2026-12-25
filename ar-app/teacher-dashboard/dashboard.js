@@ -330,6 +330,7 @@ const Dashboard = {
             this.renderGroups();
             // The time can run out during a pause, and Unlock goes with it.
             this.updateSessionLockUI();
+            this._takeNextLesson();
         }, 30000);
 
         // mount the teacher attention queue into the

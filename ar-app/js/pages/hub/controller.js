@@ -13901,6 +13901,7 @@
             // deadline does (app.js _lockOutLiveSession), and the message says so.
             mcShowSessionMessage(hubT('hub.mc.session.endedMsg',
                 'Session ended. Sent reports are saved, and unsent ones are handed in as they stand.'), 'info');
+            takeNextLesson();   // another class's, started while this one was open
         }
 
         // End the live session belonging to a class that is being DELETED
@@ -13975,6 +13976,7 @@
         function startSessionUpdateInterval() {
             if (sessionUpdateInterval) clearInterval(sessionUpdateInterval);
             sessionUpdateInterval = setInterval(() => {
+                takeNextLesson();   // the time of the lesson shown may have run out
                 mcUpdateSessionUI();
             }, 30000); // Update every 30 seconds
         }

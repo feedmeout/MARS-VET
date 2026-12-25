@@ -157,3 +157,7 @@ test('and with none under way the page no longer says that it could not check', 
     assert.equal(p.shown(), null);
     assert.equal(p.D._classSessionRecoveryFailed, false, 'Start is offered');
 });
+
+test('the page looks at the waiting lesson again on its own tick, as the time of the one it shows runs out', () => {
+    assert.match(SRC, /setInterval\(\(\) => \{[^}]*this\._takeNextLesson\(\);\s*\}, 30000\);/);
+});

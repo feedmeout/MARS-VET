@@ -14,7 +14,8 @@
  * Fails against the unmodified tree: 9 of 13 (the two "left alone" cases, the agreed
  * end and the page's own lesson pass). The three cases of a question without an
  * answer, added later, fail when the first answer of the hub's listener is left
- * out again, and the third when the question has no limit.
+ * out again, and the third when the question has no limit. The two of a lesson
+ * locked on the page fail without the look at the waiting one.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -36,7 +37,7 @@ const has = (name) => HUB.includes(`function ${name}(`);
  */
 async function page(open = [], { hidden = false, answer = null } = {}) {
     const store = new Map(), docs = new Map(open.map((l) => [l.sessionId, l]));
-    const lists = [], watches = new Map(), seen = [], said = [], asked = [];
+    const lists = [], ticks = [], watches = new Map(), seen = [], said = [], asked = [];
     const doc = (id) => ({ id, exists: docs.has(id), metadata: {}, ref: { id }, data: () => ({ ...docs.get(id) }) });
     const newest = () => {
         const d = [...docs.values()].filter((l) => l.state !== 'ended')
@@ -73,7 +74,7 @@ async function page(open = [], { hidden = false, answer = null } = {}) {
         AppState: { changeLesson: async (db, l, fields) => Object.assign(docs.get(l.sessionId), fields) },
         HUB_SAVE_TIMEOUT_MS: 50, generateSessionCode: () => 'MARS-AAAA', mcShownClassName: (n) => n,
         hubT: (_k, f) => f, mvConfirm: async (m) => { asked.push(m); return true; },
-        mcShowSessionMessage: (m) => said.push(m), mcUpdateSessionUI() {}, _armAdoptedSessionClock() {}, startSessionUpdateInterval() {},
+        mcShowSessionMessage: (m) => said.push(m), mcUpdateSessionUI() {}, _armAdoptedSessionClock() {}, setInterval: (f) => { ticks.push(f); return 1; },
     };
     ctx.window = ctx;
     withMV(vm.createContext(ctx));
@@ -83,13 +84,15 @@ async function page(open = [], { hidden = false, answer = null } = {}) {
         const SESSION_STATES = { NOT_STARTED: 'not_started', ACTIVE: 'active', LOCKED: 'locked', ENDED: 'ended' };
         const hubWithTimeout = (p) => Promise.race([p, new Promise((_, no) => setImmediate(() => no(new Error('timeout'))))]);
         ${['_sessionWrite', 'startClassSession', 'loadActiveSession', 'watchClassSessionDoc', 'adoptLocalSessionRecord',
+        'endClassSession', 'startSessionUpdateInterval',
         ...['lessonRuns', 'watchForNextLesson', 'takeNextLesson', 'showLessonFromElsewhere'].filter(has)].map((n) => fn(HUB, n)).join('\n')}
         window.__shown = () => currentSession;`, ctx);
     await ctx.loadActiveSession();
     const tell = () => lists.forEach((f) => f(newest()));
     const tellDoc = (id) => watches.get(id)?.(doc(id));
     tell();
-    return { docs, tell, tellDoc, said, asked, shown: () => ctx.__shown()?.sessionId || null, stored: () => store.get('marsvet-active-session'),
+    ctx.startSessionUpdateInterval();
+    return { docs, tell, tellDoc, tick: () => ticks.at(-1)(), end: () => ctx.endClassSession(), said, asked, now: () => ctx.__shown(), shown: () => ctx.__shown()?.sessionId || null, stored: () => store.get('marsvet-active-session'),
         look: () => { ctx.document.hidden = false; seen.forEach((f) => f()); },
         start: (className = 'A1', classId = 'C01') => ctx.startClassSession({ className, classId, scenarioId: 'hvac-refrigeration-01' }) };
 }
@@ -221,3 +224,18 @@ test('left alone: a lesson of another day that nobody ended does not take a page
     const p = await page([lesson('old', 3 * 24 * 60)], { answer: () => { throw new Error('unavailable'); } });
     assert.equal(p.shown(), null);
 });
+
+// "Lock" at the end of the hour instead of "End", then Start for the next class:
+// the locked lesson still has time left, so a second computer keeps showing it.
+for (const over of ['its time runs out', 'End is pressed here']) {
+    test(`a lesson waiting behind a locked one shows once ${over}`, async () => {
+        const p = await page([lesson('one', 44, { state: 'locked' })]);
+        p.docs.set('two', lesson('two', 0, { className: 'B2', classId: 'C02' }));
+        p.tell();
+        p.tick();
+        assert.equal(p.shown(), 'one', 'the locked lesson has time left');
+        if (over === 'End is pressed here') await p.end();
+        else { p.now().liveStartTimeMs -= 2 * MIN; p.tick(); }
+        assert.equal(p.shown(), 'two');
+    });
+}
