@@ -843,7 +843,7 @@ line, with the button to write unchanged.
 - **HIGH** renders a fill-in-the-blank template. **LOW** shows a textarea.
   `extractChecklistFromTemplate` builds the checklist from the HIGH template.
   It skips underscore dividers, keeps each
-  checkbox's original tracking index and shows displaced headings beyond
+  checkbox's original tracking index and shows every heading beyond
   the first eight slots as plain text. With a task prompt and no template,
   the full instruction stands alone. For open writing, `renderSceneObservations`
   reminds students to choose details appropriate for the reader.

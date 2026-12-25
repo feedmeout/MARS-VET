@@ -15616,8 +15616,7 @@ class MARSVETApp {
             (line === line.toUpperCase() && line.trim().length > 3) ||
             (line.includes(':') && !line.includes('___'))
         ).map((line, idx) => ({ line, idx }))
-            .filter(({ line }) => !/^(?:[-•]|\d+[.)])?_+$/.test(line.replace(/\s/g, '')))
-            .slice(0, 8);
+            .filter(({ line }) => !/^(?:[-•]|\d+[.)])?_+$/.test(line.replace(/\s/g, '')));
 
         if (sections.length === 0) {
             const includeAll = window.i18nT ? window.i18nT('writing.checklistIncludeAll', 'Include all required information from the task.') : 'Include all required information from the task.';
@@ -15628,7 +15627,7 @@ class MARSVETApp {
         // wizard → customScenarios), so the section text is escaped at the
         // sink, as renderStructuredTemplate already does for the same text.
         return sections.map(({ line, idx }) => {
-            const title = line.replace(/:\s*$/, '').trim();
+            const title = line.replace(/_{3,}/g, '').replace(/:\s*$/, '').trim();
             if (idx >= 8) return `<div style="font-size: 0.9em; margin-bottom: 6px;">${this.escapeHTML(title)}</div>`;
             return `
                 <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.9em; cursor: pointer;">

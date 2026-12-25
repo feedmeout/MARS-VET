@@ -232,6 +232,25 @@ test('MV-WALK-02: repeated visits keep original tick indices and displaced headi
     assert.deepEqual([...html.matchAll(/data-index="(\d+)"/g)].map(m => +m[1]), [1, 3]);
 });
 
+// The list stopped after eight rows, in the middle of the second of three
+// outdoor units, so it left out the warning, the materials and the priorities.
+// Fails against the unmodified tree: 1 of 1.
+test('the list of what to include names every part of the handover, not the first eight', () => {
+    const { app, els } = writing();
+    const handover = data.MARSVET_normalizeScenarioShape(scenarios.find(s => s.id === 'hvac-refrigeration-04'));
+    app.currentScenario = handover;
+    const parts = [['ODU-3 (Floors 7-9 + Restaurant)', 'WARNING', 'MATERIALS NEEDED', 'PRIORITIES FOR NIGHT SHIFT'],
+        ['TOOL LOCATIONS', 'RECOMMENDED WORK ORDER FOR NIGHT SHIFT']];
+    handover.locations.forEach((loc, i) => {
+        app.currentLocationIndex = i;
+        app.currentScaffolding = loc.writingTask.scaffolding;
+        app.switchScaffoldLevel('low');
+        const html = els['checklist-items'].innerHTML;
+        for (const part of parts[i]) assert.ok(html.includes('>' + part + '<'), part);
+        assert.deepEqual([...html.matchAll(/data-index="(\d+)"/g)].map(m => +m[1]), [0, 1, 2, 3, 4, 5, 6, 7], 'only the first eight have a tick');
+    });
+});
+
 test('MV-WALK-02: the four prompts without forms keep their full instructions without a dummy checklist', () => {
     const { app, els } = writing();
     for (const s of scenarios.filter(s => /hvac-refrigeration-0[56]$/.test(s.id))) {
