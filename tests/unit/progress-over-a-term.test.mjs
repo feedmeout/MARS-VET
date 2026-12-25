@@ -4,13 +4,16 @@
  * Found by following one class through six stories (25 Dec 2026):
  *
  *   - The Feedback tab showed the three newest grades alone. A story has two reports, so a
- *     team's third graded report of the term pushed the first off the page, and no other page
+ *     team's fourth graded report of the term pushed the first off the page, and no other page
  *     shows a student their marks: of twelve graded reports nine could not be read.
+ *   - The Journey listed the stories that the phone itself had finished, then those that only
+ *     the team's record knew (a week the student missed, or did on another phone). "Chapter 3"
+ *     was the second week's story, after the sixth's.
  *
  * The test runs the page's own loadStudentData with a stand-in for the database and the
- * leaderboard module, and reads what it hands to the lists.
+ * leaderboard module, and reads what it hands to the two lists.
  *
- * Fails against the unmodified tree: 1 of 1.
+ * Fails against the unmodified tree: 3 of 3.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -61,4 +64,15 @@ test('every graded report of six weeks is on the Feedback tab, the newest first'
     const { feedback } = await open({ grades });
     const shown = [...feedback.matchAll(/week (\d), station (\d)/g)].map((m) => m[1] + m[2]);
     assert.deepEqual(shown, ['62', '61', '52', '51', '42', '41', '32', '31', '22', '21', '12', '11']);
+});
+
+test('the Journey lists the stories in the order the team did them, wherever each is recorded', async () => {
+    // Weeks 1, 3 and 6 on the phone; 2, 4 and 5 (missed, or done on another phone) in the team's record.
+    const { chapters } = await open({ local: [1, 3, 6], team: [1, 2, 3, 4, 5, 6] });
+    assert.deepEqual(chapters, ['s1', 's2', 's3', 's4', 's5', 's6']);
+});
+
+test('a finished story with no date comes after the dated ones, and an open one last', async () => {
+    const { chapters } = await open({ local: [3], team: [2], done: ['guest'], open: [1] });
+    assert.deepEqual(chapters, ['s2', 's3', 'guest', 's1']);
 });

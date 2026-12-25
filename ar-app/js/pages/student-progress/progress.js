@@ -610,6 +610,11 @@
                 if (chapters.some(x => x.scenario === c.scenario)) return;
                 chapters.push({ scenario: c.scenario, completed: false, timestamp: c.timestamp || null });
             });
+            // The stories in the order the team did them. A week the student
+            // missed, or did on another phone, comes from the team's record
+            // and stood after the later weeks of the phone's own.
+            const doneAt = (c) => (c.timestamp ? new Date(c.timestamp).getTime() : Infinity);
+            chapters.sort((a, b) => (b.completed - a.completed) || (doneAt(a) - doneAt(b)));
 
             // Update stats. Each KPI is a bare number visually; pair it with
             // its label text in an aria-label so a screen reader announces the
