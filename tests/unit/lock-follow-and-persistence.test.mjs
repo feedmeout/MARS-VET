@@ -54,6 +54,7 @@ function landing({ cacheActive, paused = false, missed = null, address = null, v
         _liveCacheStillActive: () => cacheActive,
         _restoredLockIsPause: () => paused,
         _lessonEndMissed: () => missed,
+        _liveWindowSpent: () => false,           // list-follows-after-the-lesson.test.mjs
         _clearActiveScenario: () => { calls.cleared++; },
         _rearmLiveFollowAfterNavigation: () => { calls.rearm++; },
         _mayRunScenario: () => true,

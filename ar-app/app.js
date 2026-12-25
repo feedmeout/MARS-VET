@@ -5600,6 +5600,7 @@ class MARSVETApp {
         if (this._pendingView === 'scenarios') {
             this._pendingView = null;
             this._rearmLiveFollowAfterNavigation();   // a lesson may run: see below
+            if (this._mayRunScenario() && this._liveWindowSpent()) this._followClassAfterLockout();
             // A guest pressing "Scenario" in the AR view matches neither the list
             // branch nor anything after it, so it must open the list here rather
             // than leave them stranded in the AR slice.
@@ -5682,8 +5683,10 @@ class MARSVETApp {
                 // Back from the leaderboard after the last station. Nothing
                 // followed the class from the list: the teacher's next Start
                 // never came, and a story tapped there opened under the lesson
-                // that had ended, its clock and its class session.
+                // that had ended, its clock and its class session. A lesson
+                // whose time is up is not followed on, but its class is.
                 this._rearmLiveFollowAfterNavigation();
+                if (this._liveWindowSpent()) this._followClassAfterLockout();
                 this._goOnInReview?.();
                 this.showScreen('scenario-screen');
                 return;
