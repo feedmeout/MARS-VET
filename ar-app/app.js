@@ -435,6 +435,7 @@ function acceptConsent() {
         }
     }
 
+    ConsentManager.acceptedAt = Date.now();   // see handleRevokeConsent
     window.app.showScreen('landing-screen');
     updateConsentManagementUI();
 
@@ -788,6 +789,10 @@ function updateConsentManagementUI() {
  * Asks whether to also delete previously collected data.
  */
 async function handleRevokeConsent() {
+    // On a phone "Withdraw consent" comes up under the finger that has just
+    // agreed: the second tap of a double tap is not a withdrawal.
+    if (Date.now() - ConsentManager.acceptedAt < 700) return;
+
     // Cancel and Escape keep existing data.
     const deleteData = await mvConfirm(
         window.i18nT('consent.withdraw.body',
