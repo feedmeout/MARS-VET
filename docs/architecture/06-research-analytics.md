@@ -1062,7 +1062,8 @@ cannot be resolved, and to all sessions only when `teacherUid` is also missing),
 `'sessions' | 'paper_log' | 'none'`. When `medium === 'PAPER'` **or** the student
 has no session documents at all, attendance is re-read from
 `_paperAttendanceByStudent()` over `paperProgress`; with no register at all both
-numbers are `null`, never 0.
+numbers are `null`, never 0. The rules `list` that log by owner alone, so an admin's
+file has them only for the admin's own paper classes, and the panel says so.
 
 `condition` comes from the student's sessions, else the questionnaires, and the
 pupil's device stamps both. The two columns at the end of each row set it beside the

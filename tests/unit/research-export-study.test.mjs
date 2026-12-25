@@ -351,6 +351,12 @@ test('on All dates with no studies the hub exports as before: seven files, nothi
     assert.equal(h.registers[0].files.length, 7);
     assert.equal(h.registers[0].study, null);
     assert.match(h.alerts[0], /CSV files: 7, plus the register/);
+    await h.ctx.exportDataJSON();
+    assert.equal(h.alerts.length, 2);
+    for (const said of h.alerts) {
+        assert.match(said, /\. The paper progress log \(paper_progress\) holds only this account's classes\./,
+            'the administrator is told which table is not every teacher\'s');
+    }
 });
 
 // ─── 4. The panels ─────────────────────────────────────────────────────────

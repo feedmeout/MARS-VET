@@ -1817,6 +1817,9 @@
         // guidance survives as a note beside the working exports.
         'hub.admin.export.xapiNote':{ en: 'For xAPI, use the JSON export and convert it with your LRS tools.',
                                      el: 'Για xAPI, χρησιμοποιήστε την εξαγωγή JSON και μετατρέψτε την με τα εργαλεία του LRS σας.' },
+        // The rules list a paper log to its owner alone, administrator or not.
+        'hub.admin.export.paperLog': { en: 'The paper progress log (paper_progress) holds only this account\'s classes. What other teachers logged for their paper classes is not in the export.',
+            el: 'Η πρόοδος των τάξεων με χαρτί (paper_progress) περιλαμβάνει μόνο τις τάξεις αυτού του λογαριασμού. Όσα κατέγραψαν άλλοι εκπαιδευτικοί για τις δικές τους τάξεις με χαρτί δεν περιλαμβάνονται στην εξαγωγή.' },
         'hub.admin.export.anonymize':{ en: 'In the research export, each student is identified by a code and their name is omitted.', el: 'Στην εξαγωγή για την έρευνα κάθε μαθητής εμφανίζεται με κωδικό και το όνομά του παραλείπεται.' },
         'hub.admin.accessRequired':{ en: 'Admin access required',                                                 el: 'Απαιτείται πρόσβαση διαχειριστή' },
 

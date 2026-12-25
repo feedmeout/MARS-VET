@@ -1162,7 +1162,9 @@ live-sync), and the role responsibility table.
   research tables (learning_analytics, rashomon_sharing, session_log), and adds
   `questionnaires`, `paper_micro_surveys`, owner-scoped `paperProgress`
   (`fetchOwnedPaperProgress`) and the provisional→final id crosswalk from
-  `pseudonymised_ids` (`fetchIdCrosswalk`). **7 CSVs** plus
+  `pseudonymised_ids` (`fetchIdCrosswalk`). The paper log is the account's own
+  for an admin too, because the rules `list` it by owner alone; the note beside
+  the buttons and the closing message say so. **7 CSVs** plus
   `known_discontinuities_<date>.json` (the seam register a CSV cannot carry; see
   06-research-analytics.md), or one JSON bundle with the register in its metadata.
   A **Study** selector above the buttons (filled by `loadExportStudies` when the

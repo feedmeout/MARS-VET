@@ -17067,6 +17067,13 @@
             }));
         }
 
+        // An administrator's export holds every teacher's sessions, events and
+        // questionnaires, but only the administrator's own paper log: the rules
+        // list a log to its owner alone. Both exports say so when they finish.
+        function paperLogScopeText() {
+            return hubT('hub.admin.export.paperLog', 'The paper progress log (paper_progress) holds only this account\'s classes. What other teachers logged for their paper classes is not in the export.');
+        }
+
         async function exportDataCSV() {
             if (!window.DataExport) {
                 mvAlert(hubT('hub.export.noModule', 'The export tool did not load. Reload the page and try again.'));
@@ -17135,7 +17142,7 @@
                     study: scope.study
                 });
 
-                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables. Sessions: {n}. Questionnaire responses: {q}. CSV files: {files}, plus the register of known dataset discontinuities.').replace('{n}', merged.length).replace('{q}', questionnaires.length).replace('{files}', tables.length));
+                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables. Sessions: {n}. Questionnaire responses: {q}. CSV files: {files}, plus the register of known dataset discontinuities.').replace('{n}', merged.length).replace('{q}', questionnaires.length).replace('{files}', tables.length) + ' ' + paperLogScopeText());
             } catch (error) {
                 console.error('Export error:', error);
                 mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));
@@ -17198,7 +17205,7 @@
                 a.click();
                 URL.revokeObjectURL(url);
 
-                mvAlert(hubT('hub.export.bundleDone', 'The research bundle has been exported. Sessions: {n}. Questionnaire responses: {q}.').replace('{n}', merged.length).replace('{q}', bundle.questionnaires.length));
+                mvAlert(hubT('hub.export.bundleDone', 'The research bundle has been exported. Sessions: {n}. Questionnaire responses: {q}.').replace('{n}', merged.length).replace('{q}', bundle.questionnaires.length) + ' ' + paperLogScopeText());
             } catch (error) {
                 console.error('Export error:', error);
                 mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));

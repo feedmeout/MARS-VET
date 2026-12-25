@@ -105,6 +105,28 @@ test('both hub exports go through one owner-scoped read', () => {
     }
 });
 
+test('an administrator is told, in both languages, that the paper log is this account\'s alone', () => {
+    // The other tables of the export hold every teacher's records. The rules list
+    // a paper log to its owner only, so without a word the file reads as complete.
+    const list = RULES.slice(RULES.indexOf('match /paperProgress/{docId}')).match(/allow list:[^;]*;/)[0];
+    assert.doesNotMatch(list, /Admin/, 'if an administrator may list every log, read them all and drop the notice');
+
+    const I18N = read('ar-app/js/hub-i18n.js');
+    const [, en, el] = I18N.match(/'hub\.admin\.export\.paperLog': \{ en: '((?:[^'\\]|\\.)*)',\s*el: '((?:[^'\\]|\\.)*)' \}/);
+    assert.match(en, /holds only this account\\'s classes/);
+    assert.match(el, /μόνο τις τάξεις αυτού του λογαριασμού/);
+    const page = read('ar-app/hub.html');
+    const note = page.slice(page.indexOf('data-i18n="hub.admin.export.paperLog">'));
+    assert.equal(note.slice(note.indexOf('>') + 1, note.indexOf('</p>')).trim(), en.replace(/\\'/g, "'"));
+
+    const TD = read('ar-app/js/pages/analytics-dashboard/controller.js');
+    const lines = TD.match(/'td\.research\.paperLog': '[^\n]*/g);
+    assert.equal(lines.length, 2, 'English and Greek');
+    assert.match(lines[0], /only this account\\'s classes/);
+    assert.match(lines[1], /μόνο τις τάξεις αυτού του λογαριασμού/);
+    assert.match(TD, /<p [^>]*>\$\{tdT\('td\.research\.paperLog'\)\}<\/p>/);
+});
+
 test('the analysis export queries its own logs too', () => {
     const found = reads(RAE);
     assert.equal(found.length, 1, 'exactly one query in the module');
