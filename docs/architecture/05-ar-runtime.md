@@ -1970,6 +1970,9 @@ one missing illustration must not block the app shell from installing, and the
 targets belong there because `ensureTarget()` swaps to them on every overlay
 activation — offline, that swap 404'd, `imgEl.onerror` fired the placeholder,
 and the student got "Photo not added" with orphaned rings.
+A picture that has an address and does not load now reads "The photo did not
+load", and `retryPhoto()` in the page's controller asks for it again: once after
+five seconds and on each `online` event, four times at most.
 
 ## Adding a scene
 

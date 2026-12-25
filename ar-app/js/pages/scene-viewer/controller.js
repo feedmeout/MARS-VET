@@ -251,6 +251,7 @@
                 scene: 'Scene',
                 scenarioNotFound: 'Scenario not found',
                 photoNotAdded: 'Photo not added',
+                photoNotLoaded: 'The photo did not load. Check your connection.',
                 // The header's count: "Findings 1/3".
                 findCount: 'Findings',
                 noCharacters: 'No characters available for the current scenario.',
@@ -334,6 +335,7 @@
                 scene: 'Σκηνή',
                 scenarioNotFound: 'Το σενάριο δεν βρέθηκε',
                 photoNotAdded: 'Η φωτογραφία δεν έχει προστεθεί ακόμη',
+                photoNotLoaded: 'Η φωτογραφία δεν φόρτωσε. Έλεγξε τη σύνδεσή σου.',
                 findCount: 'Ευρήματα',
                 noCharacters: 'Δεν υπάρχουν διαθέσιμοι χαρακτήρες για αυτό το σενάριο.',
                 tapToTalk: 'Διάβασε τι λέει ο χαρακτήρας',
@@ -1136,10 +1138,42 @@
             ph.appendChild(nameEl);
             var hint = document.createElement('div');
             hint.style.cssText = 'font-size:0.8rem;opacity:0.6;';
-            hint.textContent = t('photoNotAdded');
+            // A photo with an address is there: it only did not arrive. The
+            // address is the one on the page, as the AR overlay puts its own
+            // drawing of the station there.
+            var src = (loc && loc.sceneImage && (imgEl.getAttribute('src') || loc.sceneImage)) || '';
+            hint.textContent = t(src ? 'photoNotLoaded' : 'photoNotAdded');
             ph.appendChild(hint);
             wrapperEl.appendChild(ph);
+            if (src && photoRetry.src !== src) {
+                clearTimeout(photoRetry.timer);
+                photoRetry = { src: src, tries: 0, timer: setTimeout(retryPhoto, 5000) };
+            }
         };
+
+        // A photo that did not load on a bad line is asked for again: once after
+        // a few seconds and each time the connection returns, four times at most.
+        // Only the picture is asked for, so the clues already found stay as they are.
+        var photoRetry = { src: '', tries: 0, timer: 0 };
+        function retryPhoto() {
+            var loc = locations[currentLocation];
+            if (!loc || !loc.sceneImage || imgEl.getAttribute('src') !== photoRetry.src) return;
+            if (photoRetry.tries >= 4 || !wrapperEl.querySelector('.placeholder')) return;
+            photoRetry.tries += 1;
+            imgEl.src = photoRetry.src;
+        }
+        function photoArrived() {
+            var loc = locations[currentLocation];
+            // A late picture of the station just left is not for one without a photo.
+            if (!loc || !loc.sceneImage) return;
+            clearTimeout(photoRetry.timer);
+            photoRetry = { src: '', tries: 0, timer: 0 };
+            var ph = wrapperEl.querySelector('.placeholder');
+            if (ph) ph.remove();
+            imgEl.style.display = 'block';
+        }
+        if (imgEl && typeof imgEl.addEventListener === 'function') imgEl.addEventListener('load', photoArrived);
+        window.addEventListener('online', retryPhoto);
 
         // ── The findings count ──
         // "Findings 1/3" over the station's name: the clues the student has
