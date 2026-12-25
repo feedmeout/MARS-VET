@@ -783,6 +783,9 @@
         // admin by a copy of their e-mail address, which would publish
         // the address; a designated admin who has never opened the hub sees
         // the button after their first hub visit instead.
+        // One answer per account: the page asks at every return to the window,
+        // and in the hub every click into the frame is one.
+        let _adminAnswered = null;
         async function gateClearDataButton(attempt = 0) {
             const btn = document.getElementById('clear-data-btn');
             if (!btn) return;
@@ -801,7 +804,7 @@
             try {
                 if (typeof firebase === 'undefined' || !firebase.auth) return;
                 const user = firebase.auth().currentUser;
-                if (!user) return;
+                if (!user || user.uid === _adminAnswered) return;
                 // Confirmed admin: reveal AND persist so subsequent loads (and
                 // the hub) don't have to re-resolve auth before showing it.
                 const confirmAdmin = () => {
@@ -812,6 +815,7 @@
                     .collection('teachers')
                     .doc(user.uid)
                     .get();
+                _adminAnswered = user.uid;
                 if (doc.exists && doc.data().isAdmin === true) {
                     confirmAdmin();
                 }
