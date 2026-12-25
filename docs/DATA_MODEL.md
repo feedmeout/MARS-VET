@@ -588,7 +588,8 @@ The transactional 30 s team-undo window.
   pauses the device had seen (`pausedCount`); one it missed sends nothing. A
   waiting answer is kept in `marsvet-pending-team-answer` from the Confirm and,
   after a reload, sent by the AR page under the same checks in the same running
-  lesson, and the page says so. A lesson that stops (Lock or End) drops it, and
+  lesson, and the page says so. With two tabs open on it, one of them logs it
+  (`marsvet-answer-logged`: the Confirm that a second tab has logged). A lesson that stops (Lock or End) drops it, and
   any page drops one from a lesson that is not running. Without the record (solo practice, no database)
   the answer is set as before (`_publishOfficialAnswer`).
 - **Readers**: teammates via an `onSnapshot` on the doc (`_subscribeTeamDecision`) — suggestions become

@@ -884,6 +884,15 @@ class DecisionSystem {
             this._applyRemoteAnswer(claim.data);
             return;
         }
+        // Another tab of this phone resumed this very Confirm while it waited
+        // here, and has logged it (_resumePendingAnswer).
+        let loggedAt = null;
+        try { loggedAt = localStorage.getItem('marsvet-answer-logged'); } catch (e) { /* no other tab */ }
+        if (claim && claim.written && loggedAt === String(confirmedAt)) {
+            this.answerSelected = false;
+            this._applyRemoteAnswer({ decisionId: this.currentDecision?.id, optionId: option.id, submittedByRole: this.currentRole });
+            return;
+        }
         if (claim && (claim.stopped || claim.roleMoved)) {
             this.answerSelected = false;
             if (claim.stopped === 'denied') {
@@ -1605,7 +1614,10 @@ class DecisionSystem {
                 // Gone meanwhile: the page of the Confirm is still open, and logged it.
                 const kept = this._pendingAnswers().some((r) => r.confirmedAt === rec.confirmedAt && r.decisionId === rec.decisionId);
                 this._clearPendingAnswer(rec);
-                if (kept && claim && claim.written) this._logResumedAnswer(rec, decision, option);
+                if (!kept || !claim || !claim.written) continue;
+                // For that page, should its own reply still be on its way.
+                try { localStorage.setItem('marsvet-answer-logged', String(rec.confirmedAt)); } catch (e) { /* storage full */ }
+                this._logResumedAnswer(rec, decision, option);
             }
         } finally {
             this._resumingPending = false;
