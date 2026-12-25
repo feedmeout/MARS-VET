@@ -4026,7 +4026,7 @@ const Dashboard = {
         if (!session || !session.sessionId || session.state === 'ended') return;
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
 
-        if (!await mvConfirm(T('dash.endq.message', 'Finish the session for everyone: students can no longer send their reports. It cannot be undone.'),
+        if (!await mvConfirm(T('dash.endq.message', 'Finish the session for everyone. Reports still open are handed in as they stand. After that the students can send nothing more. It cannot be undone.'),
             { title: T('dash.endq.title', 'End the session?'), okText: T('dash.endq.ok', 'End session'), cancelText: T('dash.dialog.cancel', 'Cancel'), danger: true })) return;
 
         // The write is confirmed BEFORE the dashboard lets go of its handle

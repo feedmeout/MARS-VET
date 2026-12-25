@@ -21,7 +21,7 @@ test('Teams tab: the second tap of a double tap leaves the next student on the t
     const ui = { _rerenderLast() {}, _t: (_k, en) => en };
     ui.removeRoster = loadMethod(repoSource('ar-app/js/team-manager-ui.js'), 'removeRoster', {
         Date: { now: () => now }, mvAlert() {},
-        TeamManager: { removeFromRoster: (_code, email) => { roster.splice(roster.indexOf(email), 1); return { success: true, synced: true }; } },
+        TeamManager: { getAllTeams: () => [], removeFromRoster: (_code, email) => { roster.splice(roster.indexOf(email), 1); return { success: true, synced: true }; } },
     });
     const tap = () => ui.removeRoster('CODE', roster[0]);   // × of whoever stands first now
     await tap(); now += 180; await tap();

@@ -70,6 +70,15 @@ test('3. both surfaces say the same thing, and the English fallbacks match the d
     assert.ok(read('ar-app/teacher-dashboard/dashboard.js').includes(`'${dash.en}'`), 'dashboard.js fallback');
 });
 
+test('3b. the question before End says so too, in the same words in the hub and on the live page', () => {
+    const hub = HUB_MAP['hub.mc.session.endConfirmMsg'];
+    const dash = DASH_MAP['dash.endq.message'];
+    assert.match(hub.en, /still open are handed in as they stand/);
+    // The live page said that students can no longer send their reports, as if open ones were lost.
+    for (const lang of ['en', 'el']) assert.ok(dash[lang].includes(hub[lang]), dash[lang]);
+    assert.ok(read('ar-app/teacher-dashboard/dashboard.js').includes(`'${dash.en}'`), 'dashboard.js fallback');
+});
+
 test('4. premise: a teacher End hands the unsent reports in, as the deadline does', () => {
     const app = appSource();
     const at = app.indexOf('_lockOutLiveSession(lockedDoc) {');
