@@ -595,7 +595,9 @@ sandbox Reset) section. Every control carries an
   swept only when its `className` is `Default Class`), wipes session-scoped
   localStorage keys while **preserving** the cross-class stores (`marsvet_teams`,
   `marsvet_pseudonymised_ids`, `marsvet-condition-assignments`,
-  `marsvet-classes-owner-uid`, `marsvet-admin`, classes/selection/language/font),
+  `marsvet-classes-owner-uid`, `marsvet-admin`, classes/selection/language/font)
+  and the queues of unsent work (`marsvet-paper-micro-surveys`,
+  `marsvet_questionnaire_queue`, `marsvet-erasure-queue`, `marsvet-fb-offline-queue`),
   and deletes only the sandbox's own teams via `TeamManager.deleteTeam`, which
   also deletes each `teams` doc (`deleteFromFirebase`) and first retires the
   `T###` of a team that had members (see `04-collab-realtime.md`, Teacher-side

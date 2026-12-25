@@ -12443,7 +12443,15 @@
                 // preserved selected class and arm pins. The admin verdict is
                 // the signed-in teacher's own, and the LA dashboard reads it.
                 'marsvet-classes-owner-uid',
-                'marsvet-admin'
+                'marsvet-admin',
+                // What waits on this computer to be sent, of any class: the
+                // paper survey answers of a kiosk, the questionnaires, the
+                // requests to delete data and the queued activity. Nothing
+                // else holds them (the same four stay at a student handover).
+                'marsvet-paper-micro-surveys',
+                'marsvet_questionnaire_queue',
+                'marsvet-erasure-queue',
+                'marsvet-fb-offline-queue'
             ]);
             const SHOULD_REMOVE = (key) => {
                 if (!key || PRESERVE.has(key)) return false;
