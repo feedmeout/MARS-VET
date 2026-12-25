@@ -1165,7 +1165,7 @@ class ResearchAnalyticsExport {
     async exportManipulationCheck(options = {}) {
         const { conditionFilter, dateRange } = options;
         const events = await this.getEvents(dateRange);
-        const sessions = await this.getSessions({ dateRange });
+        const sessions = await this._ownedSessions({ dateRange });
         const posttests = await this.getPosttestSurveys(options);
         const delayeds = await this.getDelayedSurveys(options);
         const rows = this.buildManipulationCheckRows({
@@ -1201,7 +1201,7 @@ class ResearchAnalyticsExport {
             String(b.startTime || '').localeCompare(String(a.startTime || '')));
         for (const session of latestFirst) {
             const team = teamKeyOf(session);
-            if (!team) continue;
+            if (!team || session.outsideLesson) continue;   // training alone is no team's week (_ownedSessions)
             const teamKey = JSON.stringify([session.teacherUid || '', team]);
             const pkey = this._participantKey(session.participantId, session.teacherUid);
             // The newest session names the student's team.
@@ -1383,7 +1383,7 @@ class ResearchAnalyticsExport {
      * silently excluded a whole condition from the analysis file.
      */
     async exportAnalysisMain(options = {}) {
-        const sessions = await this.getSessions(options);
+        const sessions = await this._ownedSessions(options);
         const stations = await this.getStationMetrics(options);
         let pretests = await this.getPretestSurveys(options);
         let posttests = await this.getPosttestSurveys(options);
@@ -1454,7 +1454,7 @@ class ResearchAnalyticsExport {
         };
         for (const s of sessions) {
             const w = weekOf(s);
-            if (w === null) continue;
+            if (w === null || s.outsideLesson) continue;
             weeksOverall.add(w);
             if (s.teacherUid) {
                 if (!weeksByTeacher.has(s.teacherUid)) weeksByTeacher.set(s.teacherUid, new Set());
@@ -1490,8 +1490,10 @@ class ResearchAnalyticsExport {
 
             // Most recent session first — the source for the roster columns
             // and CEFR below. The read order carries no recency information.
+            // One played outside a lesson comes last: it speaks only for a
+            // student who has no other.
             const byRecency = studentSessions.slice().sort((a, b) =>
-                String(b.startTime || '').localeCompare(String(a.startTime || '')));
+                (a.outsideLesson ? 1 : 0) - (b.outsideLesson ? 1 : 0) || String(b.startTime || '').localeCompare(String(a.startTime || '')));
             const latest = byRecency[0] || null;
             const teacherUid = latest?.teacherUid || pretest?.teacherUid || posttest?.teacherUid || delayed?.teacherUid;
 
@@ -1501,7 +1503,7 @@ class ResearchAnalyticsExport {
             const cls = latest && latest.classId;
             const weeksAttended = new Set();
             for (const s of studentSessions) {
-                if (cls && s.classId !== cls) continue;
+                if (s.outsideLesson || (cls && s.classId !== cls)) continue;
                 const w = weekOf(s);
                 if (w !== null) weeksAttended.add(w);
             }
@@ -3386,7 +3388,23 @@ class ResearchAnalyticsExport {
     async _withOwner(rows) {
         const lost = (r) => !!r && !r.teacherUid && /^S\d{3,}$/.test(String(r.studentId || ''));
         if (!rows.some(lost)) return rows;
-        const holders = new Map();   // S### -> teacher uid -> class ids that list the student
+        const holders = await this._holdersOf(rows);
+        return rows.map((r) => {
+            const by = lost(r) ? holders.get(r.studentId) : null;
+            if (!by || by.size !== 1) return r;
+            const [[teacherUid, classes]] = by;
+            const typed = !/^C\d{2,}$/.test(String(r.classId || ''));
+            return { ...r, teacherUid, classId: typed && classes.size === 1 ? [...classes][0] : r.classId };
+        });
+    }
+
+    /**
+     * S### -> teacher uid -> the class ids that list the student: from the
+     * answers given, every session, the teams and the paper log.
+     * @private
+     */
+    async _holdersOf(answers = []) {
+        const holders = new Map();
         const note = (id, uid, classId) => {
             if (typeof id !== 'string' || !id || !uid || uid === 'teacher') return;
             if (!holders.has(id)) holders.set(id, new Map());
@@ -3394,7 +3412,7 @@ class ResearchAnalyticsExport {
             if (!by.has(uid)) by.set(uid, new Set());
             if (classId) by.get(uid).add(classId);
         };
-        rows.forEach((r) => note(r && r.studentId, r && r.teacherUid));
+        answers.forEach((r) => note(r && r.studentId, r && r.teacherUid));
         for (const s of await this.getSessions()) note(s.participantId, s.teacherUid);
         try {
             for (const doc of window.MarsErasure.keep((await this._teamDocs()).docs)) {
@@ -3407,12 +3425,29 @@ class ResearchAnalyticsExport {
         for (const log of await this._getPaperProgressDocs()) {
             (Array.isArray(log.students) ? log.students : []).forEach((id) => note(id, log.teacherUid, log.classId));
         }
-        return rows.map((r) => {
-            const by = lost(r) ? holders.get(r.studentId) : null;
-            if (!by || by.size !== 1) return r;
-            const [[teacherUid, classes]] = by;
-            const typed = !/^C\d{2,}$/.test(String(r.classId || ''));
-            return { ...r, teacherUid, classId: typed && classes.size === 1 ? [...classes][0] : r.classId };
+        return holders;
+    }
+
+    /**
+     * getSessions(), a session played outside a lesson joined to its student's
+     * teacher. The waiting room offers the training mission before the teacher
+     * starts the lesson, and a device that has joined no lesson yet writes that
+     * session without a teacher: the student then had a second row in
+     * analysis_main, and the team a row of its own in the manipulation check.
+     * Same rule as _withOwner. `outsideLesson` marks the session: it keeps its
+     * rows in the session and station tables, and adds nothing to the student's
+     * averages and attendance or to the team's week, as in the teacher's own
+     * export, which does not read it. Seam TRAINING-OUTSIDE-LESSON.
+     * @private
+     */
+    async _ownedSessions(options = {}) {
+        const sessions = await this.getSessions(options);
+        const lost = (s) => !!s && !s.teacherUid && /^S\d{3,}$/.test(String(s.participantId || ''));
+        if (!sessions.some(lost)) return sessions;
+        const holders = await this._holdersOf();
+        return sessions.map((s) => {
+            const by = lost(s) ? holders.get(s.participantId) : null;
+            return by && by.size === 1 ? { ...s, teacherUid: [...by.keys()][0], outsideLesson: true } : s;
         });
     }
 

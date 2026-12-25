@@ -15,7 +15,10 @@
  * fail; case 3, where nobody or more than one teacher holds the code, passes
  * either way and keeps the join from guessing. Case 5 fails when only a blank
  * class takes the class that lists the student: class_id was then empty for
- * every student on paper who had typed the class.
+ * every student on paper who had typed the class. Cases 6 and 7 are the training
+ * mission played before the first lesson, whose session names no teacher either:
+ * without _ownedSessions the student has two rows and the team a row for week 0;
+ * case 8, a code nobody holds, passes either way.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -149,4 +152,44 @@ test('case 5: a class typed in words takes the C## of the class that lists the s
     assert.equal(row.arm_check, 'match');
     const waves = await ex.getPretestSurveys();
     assert.equal(waves.find((r) => r.studentId === 'S001').classId, 'C07', 'a real class id is left as written');
+});
+
+/** The training mission as a phone writes it in the waiting room, before it has joined a lesson. */
+const training = (participantId, over = {}) => session(participantId, null, {
+    sessionId: `sess_training_${participantId}`, weekNumber: 0, scenarioId: 'week0-ministry-01', condition: 'AR_SYMMETRIC',
+    startTime: '2026-10-05T08:40:00.000Z', ...over });
+
+test('case 6: training before the first lesson gives the student no second row and no lesson attended', async () => {
+    for (const startTime of ['2026-10-05T08:40:00.000Z', '2026-10-06T18:00:00.000Z']) {
+        const data = DATA();
+        data.sessions.push(training('S001', { startTime }));
+        const ex = exporter(data);
+        ex.getStationMetrics = async () => data.sessions.map((s) => ({
+            participantKey: ex._participantKey(s.participantId, s.teacherUid), word_count: s.weekNumber ? 40 : 8 }));
+        const [row, ...more] = await rowsOf(ex, 'S001');
+        assert.equal(more.length, 0, 'one row per student');
+        assert.equal(row.sflcas_total, 3);
+        assert.equal(row.condition, 'AR_ASYM', 'the arm is the lesson\'s, also when the training was later');
+        assert.equal(row.arm_check, 'match');
+        assert.equal(row.avg_word_count, 40);
+        assert.equal(row.sessions_attended, 1);
+        assert.equal(row.sessions_expected, 1);
+    }
+});
+
+test('case 7: training before the first lesson is no week of the team in the manipulation check', async () => {
+    const data = DATA();
+    data.sessions.push(training('S001'));
+    const ex = exporter(data);
+    ex.getEvents = async () => [];
+    const rows = JSON.parse(await ex.exportManipulationCheck({ format: 'json' }));
+    assert.deepEqual(rows.map((r) => [r.team_id, r.week_number, r.t2_responses]), [['T001', 1, 1]]);
+});
+
+test('case 8: a training session of a code that nobody holds keeps its row', async () => {
+    const data = DATA();
+    data.sessions.push(training('S050', { teamId: 'T009' }));
+    const [row, ...more] = await rowsOf(exporter(data), 'S050');
+    assert.equal(more.length, 0);
+    assert.equal(row.sessions_attended, 1);
 });

@@ -3614,6 +3614,29 @@
         notFolded: 'Source documents stay as written, and only an admin can read an answer that names no teacher. Re-export ' +
             'earlier periods for comparisons.'
     }, {
+        id: 'TRAINING-OUTSIDE-LESSON',
+        metric: 'analysis_main (one row per student, never_joined_class) and the rows of manipulation_check',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The waiting room offers the training mission before the teacher starts the lesson. A device that has joined no ' +
+            'lesson yet writes that session with no teacher. The admin\'s analysis_main gave such a student a second row with no ' +
+            'teacher_id, never_joined_class TRUE and an attendance_rate of 1, and manipulation_check gave the team one more row, for ' +
+            'week 0, without its self-report means. The session now joins the one teacher whose answers, sessions, teams or paper log ' +
+            'hold the student code. It adds nothing to the student\'s averages, attendance or arm, and no row to ' +
+            'manipulation_check.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including sessions from earlier weeks.',
+        detection: 'In an earlier analysis_main the same student_id stands in two rows, one of them with no teacher_id and with ' +
+            'sessions_attended above 0. In an earlier manipulation_check, a row of week 0 with t2_responses and t3_responses 0 beside ' +
+            'other rows of the same team_id that have some. A code that two teachers hold, or none, keeps its row.',
+        columns: {
+            raw: null,
+            corrected: 'analysis_main.teacher_id',
+            flag: null
+        },
+        notFolded: 'The session keeps its own rows in the session, station and longitudinal tables, and only an admin can read it. ' +
+            'Re-export earlier periods for comparisons.'
+    }, {
         id: 'EARLY-SEAT-JOINED',
         metric: 'never_joined_class in analysis_main',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
