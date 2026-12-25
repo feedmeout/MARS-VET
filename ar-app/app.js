@@ -398,6 +398,9 @@ function acceptConsent() {
         return;
     }
 
+    // Given in the middle of a lesson, consent covers what comes after it.
+    window.app._restartClocks?.();
+
     // Store consent (also clears guest mode flag)
     ConsentManager.storeConsent({
         dataCollection: true,
@@ -13892,6 +13895,19 @@ class MARSVETApp {
     /** @private */
     _storyElapsedSec() {
         return this.sessionStartTime ? Math.round(((this._storyEndedAt || Date.now()) - this.sessionStartTime) / 1000) : 0;
+    }
+
+    /**
+     * Time the story, the station and its phase from here on. The clocks also
+     * run for a student outside the research, whose events go nowhere; after a
+     * later consent the first ones sent held the minutes from before it.
+     * @private
+     */
+    _restartClocks() {
+        this._endPhaseLog('consent given');
+        this.locationStartTime = this.sessionStartTime = this._timedScenarioId = null;
+        this._clearStationClock();
+        this._clearStoryClock();
     }
 
     /** @private */

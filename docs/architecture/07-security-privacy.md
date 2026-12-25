@@ -541,7 +541,9 @@ Safari's back-forward cache restores ticked boxes without firing `change`
 `FirebaseService.guestMode = false`, mints the participant's `S###` at the moment
 of first consent, and persists the pseudonym mapping to Firestore **after**
 ensuring an auth session — the `pseudonymised_ids` rules require
-`request.auth != null`.
+`request.auth != null`. It first restarts the clocks of the story, the station
+and its phase (`_restartClocks`), so a consent given in the middle of a lesson
+records no time from before it.
 
 `declineConsent()` (`app.js`) asks for confirmation (saying that a guest
 practises outside the class team), then stores

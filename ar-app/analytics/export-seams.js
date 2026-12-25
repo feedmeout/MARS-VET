@@ -3422,6 +3422,18 @@
         detection: 'station_content_delivered with condition not_assigned in a session whose record has an arm. In an ' +
             'AR_SYMMETRIC session such a row with content_type role-specific is a divided page the student was shown. ' +
             'For the end of such a session take its last event.',
+    }, {
+        id: 'CONSENT-CLOCKS',
+        metric: 'the times of a story, a station and its phases for a student who gave consent in the middle of a lesson',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The clocks now start at the consent. Before, they went on from the time when the student was not in the research, so the ' +
+            'first phase_complete, location_phase_summary, task_phase_time and location_duration after the consent, and ' +
+            'scenario_completion, held the minutes from before it.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A station whose first phase starts before its session does, or a duration longer than the time since the ' +
+            'participant\'s first event of the lesson.',
         columns: {
             raw: null,
             corrected: null,
