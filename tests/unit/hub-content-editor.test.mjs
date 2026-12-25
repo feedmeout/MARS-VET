@@ -255,7 +255,7 @@ test('MV-X-27 normalises the merged HVAC-05/06 stations before an untouched save
     const data = loadUmd('ar-app/scenarios-hvac.js').SCENARIOS_DATA['hvac-refrigeration'];
     for (const id of ['hvac-refrigeration-05', 'hvac-refrigeration-06']) {
         const { locations } = data.scenarios.find(s => s.id === id);
-        const { save } = await editor({ id }, { locations });
+        const { save } = await editor({ id }, { name: pair('Title'), locations });
         const saved = await save();
         locations.forEach((loc, i) => {
             const wt = saved.locations[i].writingTask;
@@ -413,6 +413,24 @@ test('a question with a single option is not saved as finished', async () => {
     ctx.addEditDecisionOption(0);
     ctx.updateEditDecisionPoint(0, 'options', 'Two', 1);
     assert.deepEqual((await save()).decisionPoints[0].options.map(o => o.text.en), ['One, two', 'Two']);
+    assert.deepEqual(alerts, []);
+});
+
+/**
+ * The title emptied in the form of a story that has one: it was saved, and
+ * students in English saw a story without a title. A new story asks for it.
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('an edited story is not saved without its title', async () => {
+    const { ctx, field, alerts, save } = await editor();
+    for (const title of ['', '  ']) {
+        field('edit-name-en').value = title;
+        await ctx.saveScenarioToFirebase();
+        assert.equal(ctx.saved, undefined);
+        assert.deepEqual(alerts.splice(0), ['Please enter a story title before publishing.']);
+    }
+    field('edit-name-en').value = 'Our title';
+    assert.deepEqual((await save()).name.en, 'Our title');
     assert.deepEqual(alerts, []);
 });
 

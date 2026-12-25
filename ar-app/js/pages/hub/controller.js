@@ -16839,6 +16839,14 @@
             }
 
             const editing = currentEditScenario;
+            // As publishStory() asks of a new story.
+            const title = document.getElementById('edit-name-en');
+            if (!title.value.trim()) {
+                goToEditTab(1);
+                await mvAlert(hubT('hub.ce.pub.needTitle', 'Please enter a story title before publishing.'));
+                title.focus();
+                return;
+            }
             if (editWrites.has(editing.id) || !await checkEditAnswers() || currentEditScenario !== editing) return;
             rememberEditWritingTask();
             if (!await checkEditRoleAnswers() || currentEditScenario !== editing || editWrites.has(editing.id)) return;
