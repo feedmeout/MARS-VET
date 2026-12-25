@@ -689,6 +689,9 @@ class FirebaseService {
             for (const sessionId of sessionIds) {
                 // Skip if already synced
                 if (syncedSessions.includes(sessionId)) continue;
+                // The analytics page keeps its sample sessions in the same
+                // list. They are made up, and none of them is study data.
+                if (String(sessionId).startsWith('demo_')) continue;
 
                 const data = localStorage.getItem(`la_session_${sessionId}`);
                 if (data) {
