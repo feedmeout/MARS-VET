@@ -83,7 +83,7 @@ async function flush({ doc, autoId, pseudo }) {
     vm.runInContext(`const QUEUE_KEY = 'marsvet_questionnaire_queue';`, ctx);
     vm.runInContext(SRC.match(/const SAVE_TIMEOUT_MS = \d+;/)[0], ctx);
     for (const sig of ['function withTimeout(promise, ms)', 'async function saveDoc(doc)',
-                       'function consentWithdrawn()', 'async function flushQueue()']) {
+                       'function consentWithdrawn(onDevice)', 'async function flushQueue()']) {
         vm.runInContext(extractFunction(SRC, sig), ctx);
     }
     await ctx.flushQueue();

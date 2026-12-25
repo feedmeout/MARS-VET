@@ -3841,6 +3841,26 @@
             flag: null
         },
         notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'SURVEY-REFUSAL-DEVICE',
+        metric: 'paper_micro_surveys and questionnaires answered on a device with a refusal on it',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The paper survey page starts no survey on the phone of a student who declined or withdrew in the app, and ' +
+            'answers kept there offline are not sent after a withdrawal; before, it recorded both. The questionnaire kiosk of a ' +
+            'signed-in teacher stays open when a guest or another student left a refusal on the computer; before, it showed ' +
+            'every student that a withdrawal is recorded and took no answer.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Nothing in the data marks it. Before the change, a class with paper micro-surveys and no questionnaires of ' +
+            'the same week may have met the closed kiosk: ask the teacher.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored rows stay as recorded. The code a kiosk makes from a typed name is not linked to the account, so an ' +
+            'answer a student who refused gave on the teacher\'s device is not found by it.'
     }],
     };
     }

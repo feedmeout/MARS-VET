@@ -671,7 +671,8 @@ still-open session is re-synced on the next load.
   actually reached the device**, so a full or corrupt store is not reported as
   saved. `flushQueue()` runs once on load, returns early if
   `consentWithdrawn()` (a withdrawal must stop the queue, or answers given
-  before it are transmitted after it), stops at the first timeout rather than
+  before it are transmitted after it; at a teacher's kiosk only the `S###`
+  answers stay), stops at the first timeout rather than
   serially timing out on ten items, sets the per-wave completion lock only for
   responses that actually landed, and re-reads the queue before writing
   back so a response queued *during* the flush is not erased. Doc ids are
@@ -685,7 +686,8 @@ still-open session is re-synced on the next load.
   `PMS_SYNC_TIMEOUT_MS`, and stamps `_synced` on success or increments `_tries` on
   failure. `flushUnsynced()` retries entries with `_synced === false` and
   `_tries < PMS_MAX_SYNC_TRIES`, stopping at the first timeout (a rejected write
-  is a verdict on that one document — the rest are still attempted); it is wired
+  is a verdict on that one document — the rest are still attempted) and leaving
+  in place what a refusal on the device holds back (`pmsHeld()`); it is wired
   to a module-level `window.addEventListener('online', …)`.
 
 **Student writing submissions** are a fifth path, and not a queue at all: the

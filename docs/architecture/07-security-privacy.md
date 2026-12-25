@@ -615,8 +615,23 @@ The questionnaire kiosk carries its own copy of the rule because it loads no
 reads the same two keys directly, and answers `false` on anything it cannot
 read, because a paper-arm student has no app consent record and must not be
 turned away. A refusal shows its reason in place of the questions
-(`showNotInResearch()`), and `submitQuestionnaire()` refuses too. `ar-app/paper-survey.html` has no such check — it references
-neither `marsvet_guest_mode` nor `marsvet_research_consent`.
+(`showNotInResearch()`), and `submitQuestionnaire()` refuses too.
+`ar-app/paper-survey.html` loads `js/guest-mode.js` and asks it
+(`pmsConsentWithdrawn()` in `ar-app/components/paper-micro-survey.js`): the page
+says why and does not open the questions, and Submit refuses too.
+
+On both pages the refusal speaks for the student whose device it is. On a device
+where a teacher is signed in to the hub (`marsvet-classes-owner-uid`; on the
+questionnaire page also with no research code of a student on it) it was left by
+a student who used the app there before, so the kiosk stays open to the class.
+A kiosk knows a student only by the class and name they type. That code is not
+linked to an account, so neither page can tell that a student who types their
+name on the teacher's device has refused in the app.
+
+Waiting answers stay on the device while the refusal is there, and are neither
+sent nor deleted. At a teacher's kiosk that holds for the answers given in the
+app or on the student's own phone (an `S###` code in the questionnaire queue,
+`_ownPhone` in the micro-survey queue), and the kiosk's own are sent.
 
 ### Withdrawal
 

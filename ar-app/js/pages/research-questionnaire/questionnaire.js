@@ -855,6 +855,9 @@
         // my data" branch of withdrawal already clears it, and a device that
         // is merely holding it has not published anything.
         if (consentWithdrawn()) return;
+        // At the teacher's kiosk only the answers of the student who used the
+        // app on the device (an S### code) stay; a kiosk answer has a P_ code.
+        const refusal = consentWithdrawn(true);
         let q = [];
         try { q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return; }
         if (!q.length) return;
@@ -868,7 +871,7 @@
         // Did any of the signed-in student's own waves finally land?
         let landed = false;
         for (const doc of q) {
-            if (networkDown) { remaining.push(doc); continue; }
+            if (networkDown || (refusal && !/^P_/.test(String(doc && doc.studentId)))) { remaining.push(doc); continue; }
             let sent = false;
             try {
                 await saveDoc(doc);
@@ -1186,9 +1189,15 @@
      * ConsentManager.isGuestMode() reads, and answers false on anything it
      * cannot read — a paper-arm student on a kiosk has no app consent record
      * and must not be turned away.
+     *
+     * At the teacher's kiosk (the hub's owner marker on the device, and no
+     * student of the app) the record is of a student who used the app there
+     * before, a guest for one, not of the class that answers now: it closed
+     * the kiosk to all of them. `onDevice` asks for the record itself.
      */
-    function consentWithdrawn() {
+    function consentWithdrawn(onDevice) {
         try {
+            if (!onDevice && !AUTO_ID && localStorage.getItem('marsvet-classes-owner-uid')) return false;
             if (localStorage.getItem('marsvet_guest_mode') === 'true') return true;
             const raw = localStorage.getItem('marsvet_research_consent');
             if (!raw) return false;

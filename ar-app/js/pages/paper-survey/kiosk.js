@@ -42,7 +42,8 @@
         let statusMessage = '';
         function updateStatus(message = statusMessage) {
             statusMessage = message;
-            const n = window.PaperMicroSurvey.getResponses().filter(r => r && r._synced === false).length;
+            const n = window.PaperMicroSurvey.getResponses().filter(r => r && r._synced === false &&
+                !(typeof pmsHeld === 'function' && pmsHeld(r))).length;
             const pending = document.documentElement.lang === 'el'
                 ? (n === 1 ? '1 απάντηση σε αναμονή για αποστολή' : `${n} απαντήσεις σε αναμονή για αποστολή`)
                 : (n === 1 ? '1 answer waiting to upload' : `${n} answers waiting to upload`);
@@ -95,9 +96,14 @@
         // the page says whose class the answers reach, and does not start a
         // survey without one. The note follows the hub in another tab, which
         // writes the owner marker on sign-in and removes it on log-out.
+        //
+        // On the phone of a student who declined or withdrew it says that
+        // instead ('refused') and starts nothing; the teacher's device stays
+        // open to every student (pmsConsentWithdrawn in the component).
         function showOwner() {
-            const src = (typeof pmsOwnerSource === 'function') ? pmsOwnerSource() : null;
-            ['hub', 'link', 'none'].forEach(function (k) {
+            let src = (typeof pmsOwnerSource === 'function') ? pmsOwnerSource() : null;
+            if (src && typeof pmsConsentWithdrawn === 'function' && pmsConsentWithdrawn()) src = 'refused';
+            ['hub', 'link', 'none', 'refused'].forEach(function (k) {
                 const el = document.getElementById('owner-' + k);
                 if (el) el.style.display = ((src || 'none') === k) ? 'block' : 'none';
             });
@@ -105,7 +111,8 @@
         }
         showOwner();
         window.addEventListener('storage', function (e) {
-            if (!e || e.key === null || e.key === 'marsvet-classes-owner-uid' || e.key === 'marsvet-active-class-session') showOwner();
+            if (!e || e.key === null || e.key === 'marsvet-classes-owner-uid' || e.key === 'marsvet-active-class-session' ||
+                e.key === 'marsvet_guest_mode' || e.key === 'marsvet_research_consent') showOwner();
         });
 
         // ── Teacher setup survives a reload ────────────────────────────────
@@ -120,6 +127,12 @@
         function startSurvey() {
             const name = document.getElementById('student-name').value.trim();
             const statusEl = document.getElementById('status');
+            const owner = showOwner();
+            if (owner === 'refused') {
+                statusEl.style.color = '#B3261E';
+                updateStatus(window.PaperMicroSurvey.t('withdrawn'));
+                return;
+            }
             if (!name) {
                 statusEl.style.color = '#B3261E';
                 updateStatus(document.documentElement.lang === 'el'
@@ -141,7 +154,7 @@
                 document.getElementById('class-name').focus();
                 return;
             }
-            if (!showOwner()) {
+            if (!owner) {
                 statusEl.style.color = '#B3261E';
                 updateStatus(document.documentElement.lang === 'el'
                     ? 'Δεν έχει συνδεθεί εκπαιδευτικός σε αυτή τη συσκευή. Συνδεθείτε πρώτα στον χώρο εκπαιδευτικού (Teacher Hub).'
