@@ -3075,7 +3075,8 @@ class ResearchAnalyticsExport {
      * sessions together with the events. So the copy keeps the list of the
      * sessions it was made beside, and the first one found tagged, untagged or
      * gone drops the whole copy. So does an event whose tag differs from its
-     * session's: it was read while the script was at work.
+     * session's: it was read while the script was at work. And so does an event
+     * whose tag is no longer the one it was kept with.
      *
      * The copy is in the LA dashboard's event store (FirebaseService._storeRun),
      * per account, and goes with it at sign-out. Null when that store cannot
@@ -3137,7 +3138,14 @@ class ResearchAnalyticsExport {
             return session !== undefined && session !== erasing(e);
         });
         let stamp = head && head.stamp;
+        // The tags of the events themselves, asked for each time (few or none):
+        // the script tags the events before the sessions, and an event can be
+        // one whose session the account does not have.
+        const events = await FS._scopedCollection('events');
+        const marked = new Set(head ? (await events.where('_erasurePending', '==', true)
+            .get({ source: 'server' })).docs.map((d) => d.id) : []);
         const stale = head && (pages.filter(Array.isArray).length !== head.pages || disagrees() ||
+            [...held.values()].some((e) => erasing(e) !== marked.has(e.id)) ||
             Object.keys(head.sessions).some((id) => tagged.get(id) !== head.sessions[id]));
 
         // Keep one page with the head that counts it, or neither; `next` null
@@ -3168,7 +3176,6 @@ class ResearchAnalyticsExport {
             stamp = next ? mine : null;
         };
 
-        const events = await FS._scopedCollection('events');
         if (stale) {
             await keep([], null);
             head = null;

@@ -619,8 +619,9 @@ same store (`meta`, keys `export|{uid}|…`), so a read the day's limit stopped
 goes on from where it stopped, and a later export reads only the events saved
 since (`savedAt`), beside the sessions and questionnaires, which are read afresh.
 The copy keeps the list of the sessions it was made beside. The first of them
-found tagged for erasure, untagged or deleted drops the whole copy, and the next
-export reads the term again. The whole-collection reads take the server's answer
+found tagged for erasure, untagged or deleted drops the whole copy, and so does
+an event whose own tag has changed (the tagged events are asked for each time).
+The next export reads the term again. The whole-collection reads take the server's answer
 only: with the line cut the export stops and says which collection it could not
 read, where the Firestore cache's empty page had looked like the end. The first export of a term on a device still reads
 all of it, and a read with a date range keeps no copy

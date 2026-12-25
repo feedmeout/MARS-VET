@@ -23,12 +23,16 @@
  *      is neither closed early nor dropped. A plain get() answers from the
  *      Firestore cache then, with nothing, and the empty page was taken for the
  *      end: the file lacked the rest, and so did every later one;
- *   7. an event of this browser still on its way to the server is not kept.
+ *   7. an event of this browser still on its way to the server is not kept;
+ *   8. an event's own erasure tag counts, also before its session has one and
+ *      when the account does not have its session.
  *
  * Without the copy, cases 1 and 2 fail on the number of reads, and case 3
  * because there is no copy to look into. Without the check for a write on its
  * way, case 7 fails: the kept copy had no time to go on from, and every later
- * export stopped with an error.
+ * export stopped with an error. Case 8 fails when only the sessions' tags are
+ * looked at: the learner's events stayed in the tables until the sessions were
+ * tagged too, and a report whose tag was taken back stayed out for good.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -324,4 +328,30 @@ test('7. an event on its way to the server is not kept', async () => {
     data.events.delete('s2_mine');
     assert.equal((await page(data, device).tables()).text, await whole(data));
     assert.doesNotMatch(kept(device), /s2_mine/);
+});
+
+test('8. the erasure tag of an event counts without that of its session', async () => {
+    const data = term();
+    const idb = fakeIndexedDB();
+    const before = await page(data, idb).tables();
+    // The script tags the events first. If it stops there, it goes on the next day.
+    for (const e of data.events.values()) if (e.sessionId === 's2') e._erasurePending = true;
+    const half = await page(data, idb).tables();
+    assert.equal(half.text, await whole(data), 'tagged, and the session not yet');
+    assert.notEqual(half.text, before.text);
+    data.sessions.get('s2')._erasurePending = true;
+    await page(data, idb).tables();
+
+    // S001's report, sent by a teammate whose session is not among T1's.
+    const report = { eventId: 'r1', sessionId: 'elsewhere', participantId: 'S900', teacherUid: 'T1', eventType: 'writing_submission',
+        timestamp: iso(T0 + 60000), savedAt: T0 + 60000, _erasurePending: true,
+        data: { locationIndex: 1, recorderStudentId: 'S001', pendingSubmissionId: 'team_T1__hvac-refrigeration-01__loc1', responseText: 'The coil is iced.' } };
+    data.events.set('r1', report);
+    const device = fakeIndexedDB();
+    const without = await page(data, device).tables();
+    assert.equal(without.text, await whole(data));
+    delete report._erasurePending;
+    const withIt = await page(data, device).tables();
+    assert.equal(withIt.text, await whole(data), 'the tag taken back, the report is in the tables');
+    assert.notEqual(withIt.text, without.text);
 });
