@@ -15290,6 +15290,9 @@
                 if (at) char.stations = [at]; else delete char.stations;
             } else if (typeof char[field]?.en === 'string') char[field].en = value;
             else char[field] = value;
+            // A new name stands for both languages: the old Greek one would stay
+            // on the students' Greek screens.
+            if (field === 'name') delete char.nameEl;
         }
 
         // ==========================================

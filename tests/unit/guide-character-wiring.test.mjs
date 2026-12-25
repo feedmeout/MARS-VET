@@ -575,7 +575,7 @@ test('the intervention speaks in the scenario\'s own character, and counts as th
     assert.equal(p.doc.getElementById('npc-role').textContent, role.en);
     p.ds.setLanguage('el');
     assert.equal(p.doc.getElementById('npc-role').textContent, role.el);
-    assert.equal(p.doc.getElementById('npc-name').textContent, 'Sofia Alexiou');
+    assert.equal(p.doc.getElementById('npc-name').textContent, 'Σοφία Αλεξίου');
     // The worried level has been voiced; while the panel is open nothing
     // else speaks.
     p.health(10);

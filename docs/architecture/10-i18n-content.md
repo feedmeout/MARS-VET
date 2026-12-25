@@ -698,6 +698,12 @@ string in place of the pair. No other page reads `.characters`;
 `tests/unit/bilingual-scene-content.test.mjs` keeps that list and both
 readers pinned.
 
+**A character's Greek name is `nameEl`**, beside the English `name`, in the form
+the story's Greek texts use; the Characters panel, the character's own line and
+the guide's header show it on a Greek screen. A guest from abroad has none, as
+the Greek texts keep the Latin name. A teacher who renames a character in the
+story form drops it (`updateEditCharacter`).
+
 ### CEFR content model
 
 Every built-in scenario declares `cefrVariants`, mapping the four CEFR

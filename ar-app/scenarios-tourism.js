@@ -1391,6 +1391,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "hotel_manager",
             "name": "Sofia Alexiou",
+            "nameEl": "Σοφία Αλεξίου",
             "role": {
               "en": "Hotel General Manager",
               "el": "Γενική Διευθύντρια Ξενοδοχείου"
@@ -1425,6 +1426,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "front_desk_supervisor",
             "name": "Pavlos Zervas",
+            "nameEl": "Παύλος Ζέρβας",
             "role": {
               "en": "Front Desk Supervisor",
               "el": "Προϊστάμενος Υποδοχής"
@@ -2707,6 +2709,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "gm_sofia",
             "name": "Sofia Alexiou",
+            "nameEl": "Σοφία Αλεξίου",
             "role": {
               "en": "Hotel General Manager",
               "el": "Γενική Διευθύντρια Ξενοδοχείου"
@@ -2741,6 +2744,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "client_maria",
             "name": "Despina Kanellou",
+            "nameEl": "Δέσποινα Κανέλλου",
             "role": {
               "en": "HR Director, Aegean Finance Group",
               "el": "Διευθύντρια Ανθρώπινου Δυναμικού, Aegean Finance Group"
@@ -2778,6 +2782,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "ops_alexandros",
             "name": "Michalis Vardakis",
+            "nameEl": "Μιχάλης Βαρδάκης",
             "role": {
               "en": "Operations Manager",
               "el": "Διευθυντής Λειτουργιών"
@@ -2815,6 +2820,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "events_elena",
             "name": "Elena Papadaki",
+            "nameEl": "Έλενα Παπαδάκη",
             "role": {
               "en": "Events Coordinator",
               "el": "Συντονίστρια Εκδηλώσεων"
@@ -4005,6 +4011,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "duty_manager",
             "name": "Andreas Voulgaris",
+            "nameEl": "Ανδρέας Βούλγαρης",
             "role": {
               "en": "Duty Manager",
               "el": "Υπεύθυνος Βάρδιας"
@@ -4110,6 +4117,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "security_officer",
             "name": "Petros Lambrou",
+            "nameEl": "Πέτρος Λάμπρου",
             "role": {
               "en": "Hotel Security Officer",
               "el": "Υπεύθυνος Ασφαλείας Ξενοδοχείου"
@@ -5497,6 +5505,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "general_manager",
             "name": "Eleni Sarantou",
+            "nameEl": "Ελένη Σαράντου",
             "role": {
               "en": "Hotel General Manager",
               "el": "Γενική Διευθύντρια Ξενοδοχείου"
@@ -5531,6 +5540,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "night_auditor_nikos",
             "name": "Nikos Papadopoulos",
+            "nameEl": "Νίκος Παπαδόπουλος",
             "role": {
               "en": "Night Auditor",
               "el": "Νυχτερινός Ελεγκτής"
@@ -5568,6 +5578,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "outgoing_fb_manager",
             "name": "Dimitris Stavrakis",
+            "nameEl": "Δημήτρης Σταυράκης",
             "role": {
               "en": "Outgoing Summer F&B Manager",
               "el": "Υπεύθυνος F&B Θερινής Περιόδου (αποχωρεί)"
@@ -5605,6 +5616,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "pool_attendant_maria",
             "name": "Maria Konstantinou",
+            "nameEl": "Μαρία Κωνσταντίνου",
             "role": {
               "en": "Pool Attendant (Seasonal)",
               "el": "Υπάλληλος Πισίνας (εποχική)"
@@ -6898,6 +6910,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "duty_manager",
             "name": "Yannis Marinos",
+            "nameEl": "Γιάννης Μαρίνος",
             "role": {
               "en": "Duty Manager",
               "el": "Υπεύθυνος Βάρδιας"
@@ -6932,6 +6945,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "journalist_elena",
             "name": "Elena Maris",
+            "nameEl": "Έλενα Μάρις",
             "role": {
               "en": "Travel Journalist",
               "el": "Ταξιδιωτική Δημοσιογράφος"
@@ -6966,6 +6980,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "loyal_guest_katsaros",
             "name": "Dimitris Katsaros",
+            "nameEl": "Δημήτρης Κατσαρός",
             "role": {
               "en": "Loyal Returning Guest",
               "el": "Πιστός Τακτικός Πελάτης"
@@ -7000,6 +7015,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "owner_papadimitriou",
             "name": "Stelios Papadimitriou",
+            "nameEl": "Στέλιος Παπαδημητρίου",
             "role": {
               "en": "Hotel Owner",
               "el": "Ιδιοκτήτης Ξενοδοχείου"
@@ -8339,6 +8355,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "gm_sofia",
             "name": "Sofia Alexiou",
+            "nameEl": "Σοφία Αλεξίου",
             "role": {
               "en": "Hotel General Manager",
               "el": "Γενική Διευθύντρια Ξενοδοχείου"
@@ -8373,6 +8390,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "organiser_fontaine",
             "name": "Ms. Fontaine",
+            "nameEl": "κα Fontaine",
             "role": {
               "en": "Festival Organiser, International Culinary Arts Network",
               "el": "Διοργανώτρια Φεστιβάλ, International Culinary Arts Network"
@@ -8407,6 +8425,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "chef_stavros",
             "name": "Chef Stavros",
+            "nameEl": "Σεφ Σταύρος",
             "role": {
               "en": "Executive Chef",
               "el": "Αρχιμάγειρας"
@@ -8441,6 +8460,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "chef_dupont",
             "name": "Chef Laurent Dupont",
+            "nameEl": "Σεφ Laurent Dupont",
             "role": {
               "en": "Guest Celebrity Chef (2 Michelin Stars)",
               "el": "Προσκεκλημένος Διάσημος Σεφ (2 αστέρια Michelin)"
@@ -9779,6 +9799,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "grm_daphne",
             "name": "Daphne Lazarou",
+            "nameEl": "Δάφνη Λαζάρου",
             "role": {
               "en": "Guest Relations Manager",
               "el": "Υπεύθυνη Σχέσεων με τους Πελάτες"
@@ -9847,6 +9868,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "gm_andreas",
             "name": "Andreas Kostakis",
+            "nameEl": "Ανδρέας Κωστάκης",
             "role": {
               "en": "General Manager",
               "el": "Γενικός Διευθυντής"
@@ -9884,6 +9906,7 @@ window.SCENARIOS_DATA["tourism"] = {
           {
             "id": "night_petros",
             "name": "Petros Anagnostou",
+            "nameEl": "Πέτρος Αναγνώστου",
             "role": {
               "en": "Night Receptionist",
               "el": "Νυχτερινός Υπάλληλος Υποδοχής"

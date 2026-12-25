@@ -672,6 +672,21 @@ test('a character stands where the teacher put it and says what they wrote, as t
     assert.ok(!('stations' in (await save()).characters[0]), 'at every station again');
 });
 
+// Fails against the unmodified tree: 1 of 1.
+test('a character renamed in a copy loses the old Greek name, the others keep theirs', async () => {
+    const original = scenario();
+    original.characters = [
+        { id: 'ann', name: 'Anna Georgiadis', nameEl: 'Άννα Γεωργιάδη' },
+        { id: 'bob', name: 'Kostas Raptis', nameEl: 'Κώστας Ράπτης' }
+    ];
+    const { ctx, save } = await editor(original);
+    ctx.updateEditCharacter(0, 'name', 'Eva Pappa');
+    ctx.updateEditCharacter(1, 'role', 'Owner');
+    const [eva, kostas] = (await save()).characters;
+    assert.deepEqual(eva, { id: 'ann', name: 'Eva Pappa' });
+    assert.equal(kostas.nameEl, 'Κώστας Ράπτης');
+});
+
 test('Greek written under a changed plain text keeps the changed English', async () => {
     const { ctx, field } = await editor();
     const input = field('plain'), option = { id: 'a', text: 'Old' };

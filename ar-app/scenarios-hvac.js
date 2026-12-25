@@ -1391,6 +1391,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "tech_maria",
             "name": "Maria Papadopoulos",
+            "nameEl": "Μαρία Παπαδοπούλου",
             "role": {
               "en": "Senior HVAC Technician",
               "el": "Ανώτερη Τεχνικός HVAC"
@@ -1425,6 +1426,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "manager_nikos",
             "name": "Nikos Stavros",
+            "nameEl": "Νίκος Σταύρου",
             "role": {
               "en": "Restaurant Manager",
               "el": "Διευθυντής Εστιατορίου"
@@ -1459,6 +1461,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "owner_elena",
             "name": "Elena Dimitriou",
+            "nameEl": "Έλενα Δημητρίου",
             "role": {
               "en": "Restaurant Owner",
               "el": "Ιδιοκτήτρια Εστιατορίου"
@@ -2820,6 +2823,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "tech_dimitris",
             "name": "Dimitris Konstantinidis",
+            "nameEl": "Δημήτρης Κωνσταντινίδης",
             "role": {
               "en": "Senior Refrigeration Engineer",
               "el": "Ανώτερος Μηχανικός Ψύξης"
@@ -2854,6 +2858,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "manager_anna",
             "name": "Anna Georgiadis",
+            "nameEl": "Άννα Γεωργιάδη",
             "role": {
               "en": "Supermarket Store Manager",
               "el": "Διευθύντρια Καταστήματος Σούπερ Μάρκετ"
@@ -2888,6 +2893,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "adjuster_kostas",
             "name": "Kostas Papadimitriou",
+            "nameEl": "Κώστας Παπαδημητρίου",
             "role": {
               "en": "Insurance Adjuster",
               "el": "Πραγματογνώμονας Ασφαλιστικής"
@@ -2922,6 +2928,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "night_guard",
             "name": "Yiannis Alexiou",
+            "nameEl": "Γιάννης Αλεξίου",
             "role": {
               "en": "Night Security Guard",
               "el": "Νυχτερινός Φύλακας Ασφαλείας"
@@ -4263,6 +4270,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "tech_andreas",
             "name": "Andreas Vlachos",
+            "nameEl": "Ανδρέας Βλάχος",
             "role": {
               "en": "Installation Technician",
               "el": "Τεχνικός Εγκατάστασης"
@@ -4297,6 +4305,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "customer_sofia",
             "name": "Sofia Michailidou",
+            "nameEl": "Σοφία Μιχαηλίδου",
             "role": {
               "en": "Homeowner / Customer",
               "el": "Ιδιοκτήτρια Κατοικίας / Πελάτισσα"
@@ -4331,6 +4340,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "manager_petros",
             "name": "Petros Nikolaou",
+            "nameEl": "Πέτρος Νικολάου",
             "role": {
               "en": "CoolTech Service Manager",
               "el": "Υπεύθυνος Σέρβις CoolTech"
@@ -4365,6 +4375,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "mediator_eirini",
             "name": "Eirini Christodoulou",
+            "nameEl": "Ειρήνη Χριστοδούλου",
             "role": {
               "en": "Customer Relations Specialist",
               "el": "Υπεύθυνη Σχέσεων με Πελάτες"
@@ -5744,6 +5755,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "outgoing_lead_giorgos",
             "name": "Giorgos Antonopoulos",
+            "nameEl": "Γιώργος Αντωνόπουλος",
             "role": {
               "en": "Day Shift Team Lead (Outgoing)",
               "el": "Επικεφαλής Ημερήσιας Βάρδιας (παραδίδει)"
@@ -5778,6 +5790,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "outgoing_support_katerina",
             "name": "Katerina Maniatis",
+            "nameEl": "Κατερίνα Μανιάτη",
             "role": {
               "en": "Day Shift Technician (Outgoing)",
               "el": "Τεχνικός Ημερήσιας Βάρδιας (παραδίδει)"
@@ -5812,6 +5825,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "incoming_lead_stavros",
             "name": "Stavros Economou",
+            "nameEl": "Σταύρος Οικονόμου",
             "role": {
               "en": "Night Shift Team Lead (Incoming)",
               "el": "Επικεφαλής Νυχτερινής Βάρδιας (παραλαμβάνει)"
@@ -5846,6 +5860,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "incoming_support_eleni",
             "name": "Eleni Theodorou",
+            "nameEl": "Ελένη Θεοδώρου",
             "role": {
               "en": "Night Shift Technician (Incoming)",
               "el": "Τεχνικός Νυχτερινής Βάρδιας (παραλαμβάνει)"
@@ -7092,6 +7107,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "michalis",
             "name": "Michalis Karagiannis",
+            "nameEl": "Μιχάλης Καραγιάννης",
             "role": {
               "en": "Senior HVAC Technician",
               "el": "Ανώτερος Τεχνικός HVAC"
@@ -7126,6 +7142,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "chrysa",
             "name": "Chrysa Papadaki",
+            "nameEl": "Χρύσα Παπαδάκη",
             "role": {
               "en": "Restaurant Owner",
               "el": "Ιδιοκτήτρια Εστιατορίου"
@@ -7160,6 +7177,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "thanasis",
             "name": "Thanasis Filippou",
+            "nameEl": "Θανάσης Φιλίππου",
             "role": {
               "en": "CoolTech Dispatcher",
               "el": "Συντονιστής Συνεργείων CoolTech"
@@ -7194,6 +7212,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "vasia",
             "name": "Vasia Economou",
+            "nameEl": "Βάσια Οικονόμου",
             "role": {
               "en": "Health Inspector",
               "el": "Υγειονομική Επιθεωρήτρια"
@@ -8424,6 +8443,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "alexis",
             "name": "Alexis Papadimitriou",
+            "nameEl": "Αλέξης Παπαδημητρίου",
             "role": {
               "en": "HVAC Team Lead",
               "el": "Επικεφαλής Συνεργείου HVAC"
@@ -8458,6 +8478,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "maria",
             "name": "Maria Stefanidou",
+            "nameEl": "Μαρία Στεφανίδου",
             "role": {
               "en": "Electrical Team Lead",
               "el": "Επικεφαλής Συνεργείου Ηλεκτρολόγων"
@@ -8492,6 +8513,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "christos",
             "name": "Christos Angelopoulos",
+            "nameEl": "Χρήστος Αγγελόπουλος",
             "role": {
               "en": "Project Manager",
               "el": "Υπεύθυνος Έργου"
@@ -8526,6 +8548,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "ioanna",
             "name": "Ioanna Nikolaou",
+            "nameEl": "Ιωάννα Νικολάου",
             "role": {
               "en": "Client Technical Director",
               "el": "Τεχνική Διευθύντρια του Πελάτη"
@@ -9797,6 +9820,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "eng_kostas",
             "name": "Kostas Raptis",
+            "nameEl": "Κώστας Ράπτης",
             "role": {
               "en": "Commissioning Engineer",
               "el": "Μηχανικός Θέσης σε Λειτουργία"
@@ -9831,6 +9855,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "lead_eleni",
             "name": "Eleni Markou",
+            "nameEl": "Ελένη Μάρκου",
             "role": {
               "en": "Installation Team Leader",
               "el": "Επικεφαλής Συνεργείου Εγκατάστασης"
@@ -9865,6 +9890,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "client_andreas",
             "name": "Andreas Petridis",
+            "nameEl": "Ανδρέας Πετρίδης",
             "role": {
               "en": "Depot Manager",
               "el": "Διευθυντής Αποθήκης"

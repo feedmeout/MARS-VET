@@ -1677,6 +1677,7 @@ const SCENARIOS_DATA = {
           {
             "id": "tech_maria",
             "name": "Maria Papadopoulos",
+            "nameEl": "Μαρία Παπαδοπούλου",
             "role": {
               "en": "Senior HVAC Technician",
               "el": "Ανώτερη Τεχνικός HVAC"
@@ -1711,6 +1712,7 @@ const SCENARIOS_DATA = {
           {
             "id": "manager_nikos",
             "name": "Nikos Stavros",
+            "nameEl": "Νίκος Σταύρου",
             "role": {
               "en": "Restaurant Manager",
               "el": "Διευθυντής Εστιατορίου"
@@ -1745,6 +1747,7 @@ const SCENARIOS_DATA = {
           {
             "id": "owner_elena",
             "name": "Elena Dimitriou",
+            "nameEl": "Έλενα Δημητρίου",
             "role": {
               "en": "Restaurant Owner",
               "el": "Ιδιοκτήτρια Εστιατορίου"
@@ -3106,6 +3109,7 @@ const SCENARIOS_DATA = {
           {
             "id": "tech_dimitris",
             "name": "Dimitris Konstantinidis",
+            "nameEl": "Δημήτρης Κωνσταντινίδης",
             "role": {
               "en": "Senior Refrigeration Engineer",
               "el": "Ανώτερος Μηχανικός Ψύξης"
@@ -3140,6 +3144,7 @@ const SCENARIOS_DATA = {
           {
             "id": "manager_anna",
             "name": "Anna Georgiadis",
+            "nameEl": "Άννα Γεωργιάδη",
             "role": {
               "en": "Supermarket Store Manager",
               "el": "Διευθύντρια Καταστήματος Σούπερ Μάρκετ"
@@ -3174,6 +3179,7 @@ const SCENARIOS_DATA = {
           {
             "id": "adjuster_kostas",
             "name": "Kostas Papadimitriou",
+            "nameEl": "Κώστας Παπαδημητρίου",
             "role": {
               "en": "Insurance Adjuster",
               "el": "Πραγματογνώμονας Ασφαλιστικής"
@@ -3208,6 +3214,7 @@ const SCENARIOS_DATA = {
           {
             "id": "night_guard",
             "name": "Yiannis Alexiou",
+            "nameEl": "Γιάννης Αλεξίου",
             "role": {
               "en": "Night Security Guard",
               "el": "Νυχτερινός Φύλακας Ασφαλείας"
@@ -4549,6 +4556,7 @@ const SCENARIOS_DATA = {
           {
             "id": "tech_andreas",
             "name": "Andreas Vlachos",
+            "nameEl": "Ανδρέας Βλάχος",
             "role": {
               "en": "Installation Technician",
               "el": "Τεχνικός Εγκατάστασης"
@@ -4583,6 +4591,7 @@ const SCENARIOS_DATA = {
           {
             "id": "customer_sofia",
             "name": "Sofia Michailidou",
+            "nameEl": "Σοφία Μιχαηλίδου",
             "role": {
               "en": "Homeowner / Customer",
               "el": "Ιδιοκτήτρια Κατοικίας / Πελάτισσα"
@@ -4617,6 +4626,7 @@ const SCENARIOS_DATA = {
           {
             "id": "manager_petros",
             "name": "Petros Nikolaou",
+            "nameEl": "Πέτρος Νικολάου",
             "role": {
               "en": "CoolTech Service Manager",
               "el": "Υπεύθυνος Σέρβις CoolTech"
@@ -4651,6 +4661,7 @@ const SCENARIOS_DATA = {
           {
             "id": "mediator_eirini",
             "name": "Eirini Christodoulou",
+            "nameEl": "Ειρήνη Χριστοδούλου",
             "role": {
               "en": "Customer Relations Specialist",
               "el": "Υπεύθυνη Σχέσεων με Πελάτες"
@@ -6030,6 +6041,7 @@ const SCENARIOS_DATA = {
           {
             "id": "outgoing_lead_giorgos",
             "name": "Giorgos Antonopoulos",
+            "nameEl": "Γιώργος Αντωνόπουλος",
             "role": {
               "en": "Day Shift Team Lead (Outgoing)",
               "el": "Επικεφαλής Ημερήσιας Βάρδιας (παραδίδει)"
@@ -6064,6 +6076,7 @@ const SCENARIOS_DATA = {
           {
             "id": "outgoing_support_katerina",
             "name": "Katerina Maniatis",
+            "nameEl": "Κατερίνα Μανιάτη",
             "role": {
               "en": "Day Shift Technician (Outgoing)",
               "el": "Τεχνικός Ημερήσιας Βάρδιας (παραδίδει)"
@@ -6098,6 +6111,7 @@ const SCENARIOS_DATA = {
           {
             "id": "incoming_lead_stavros",
             "name": "Stavros Economou",
+            "nameEl": "Σταύρος Οικονόμου",
             "role": {
               "en": "Night Shift Team Lead (Incoming)",
               "el": "Επικεφαλής Νυχτερινής Βάρδιας (παραλαμβάνει)"
@@ -6132,6 +6146,7 @@ const SCENARIOS_DATA = {
           {
             "id": "incoming_support_eleni",
             "name": "Eleni Theodorou",
+            "nameEl": "Ελένη Θεοδώρου",
             "role": {
               "en": "Night Shift Technician (Incoming)",
               "el": "Τεχνικός Νυχτερινής Βάρδιας (παραλαμβάνει)"
@@ -7378,6 +7393,7 @@ const SCENARIOS_DATA = {
           {
             "id": "michalis",
             "name": "Michalis Karagiannis",
+            "nameEl": "Μιχάλης Καραγιάννης",
             "role": {
               "en": "Senior HVAC Technician",
               "el": "Ανώτερος Τεχνικός HVAC"
@@ -7412,6 +7428,7 @@ const SCENARIOS_DATA = {
           {
             "id": "chrysa",
             "name": "Chrysa Papadaki",
+            "nameEl": "Χρύσα Παπαδάκη",
             "role": {
               "en": "Restaurant Owner",
               "el": "Ιδιοκτήτρια Εστιατορίου"
@@ -7446,6 +7463,7 @@ const SCENARIOS_DATA = {
           {
             "id": "thanasis",
             "name": "Thanasis Filippou",
+            "nameEl": "Θανάσης Φιλίππου",
             "role": {
               "en": "CoolTech Dispatcher",
               "el": "Συντονιστής Συνεργείων CoolTech"
@@ -7480,6 +7498,7 @@ const SCENARIOS_DATA = {
           {
             "id": "vasia",
             "name": "Vasia Economou",
+            "nameEl": "Βάσια Οικονόμου",
             "role": {
               "en": "Health Inspector",
               "el": "Υγειονομική Επιθεωρήτρια"
@@ -8710,6 +8729,7 @@ const SCENARIOS_DATA = {
           {
             "id": "alexis",
             "name": "Alexis Papadimitriou",
+            "nameEl": "Αλέξης Παπαδημητρίου",
             "role": {
               "en": "HVAC Team Lead",
               "el": "Επικεφαλής Συνεργείου HVAC"
@@ -8744,6 +8764,7 @@ const SCENARIOS_DATA = {
           {
             "id": "maria",
             "name": "Maria Stefanidou",
+            "nameEl": "Μαρία Στεφανίδου",
             "role": {
               "en": "Electrical Team Lead",
               "el": "Επικεφαλής Συνεργείου Ηλεκτρολόγων"
@@ -8778,6 +8799,7 @@ const SCENARIOS_DATA = {
           {
             "id": "christos",
             "name": "Christos Angelopoulos",
+            "nameEl": "Χρήστος Αγγελόπουλος",
             "role": {
               "en": "Project Manager",
               "el": "Υπεύθυνος Έργου"
@@ -8812,6 +8834,7 @@ const SCENARIOS_DATA = {
           {
             "id": "ioanna",
             "name": "Ioanna Nikolaou",
+            "nameEl": "Ιωάννα Νικολάου",
             "role": {
               "en": "Client Technical Director",
               "el": "Τεχνική Διευθύντρια του Πελάτη"
@@ -10083,6 +10106,7 @@ const SCENARIOS_DATA = {
           {
             "id": "eng_kostas",
             "name": "Kostas Raptis",
+            "nameEl": "Κώστας Ράπτης",
             "role": {
               "en": "Commissioning Engineer",
               "el": "Μηχανικός Θέσης σε Λειτουργία"
@@ -10117,6 +10141,7 @@ const SCENARIOS_DATA = {
           {
             "id": "lead_eleni",
             "name": "Eleni Markou",
+            "nameEl": "Ελένη Μάρκου",
             "role": {
               "en": "Installation Team Leader",
               "el": "Επικεφαλής Συνεργείου Εγκατάστασης"
@@ -10151,6 +10176,7 @@ const SCENARIOS_DATA = {
           {
             "id": "client_andreas",
             "name": "Andreas Petridis",
+            "nameEl": "Ανδρέας Πετρίδης",
             "role": {
               "en": "Depot Manager",
               "el": "Διευθυντής Αποθήκης"
@@ -13310,6 +13336,7 @@ const SCENARIOS_DATA = {
           {
             "id": "hotel_manager",
             "name": "Sofia Alexiou",
+            "nameEl": "Σοφία Αλεξίου",
             "role": {
               "en": "Hotel General Manager",
               "el": "Γενική Διευθύντρια Ξενοδοχείου"
@@ -13344,6 +13371,7 @@ const SCENARIOS_DATA = {
           {
             "id": "front_desk_supervisor",
             "name": "Pavlos Zervas",
+            "nameEl": "Παύλος Ζέρβας",
             "role": {
               "en": "Front Desk Supervisor",
               "el": "Προϊστάμενος Υποδοχής"
@@ -14626,6 +14654,7 @@ const SCENARIOS_DATA = {
           {
             "id": "gm_sofia",
             "name": "Sofia Alexiou",
+            "nameEl": "Σοφία Αλεξίου",
             "role": {
               "en": "Hotel General Manager",
               "el": "Γενική Διευθύντρια Ξενοδοχείου"
@@ -14660,6 +14689,7 @@ const SCENARIOS_DATA = {
           {
             "id": "client_maria",
             "name": "Despina Kanellou",
+            "nameEl": "Δέσποινα Κανέλλου",
             "role": {
               "en": "HR Director, Aegean Finance Group",
               "el": "Διευθύντρια Ανθρώπινου Δυναμικού, Aegean Finance Group"
@@ -14697,6 +14727,7 @@ const SCENARIOS_DATA = {
           {
             "id": "ops_alexandros",
             "name": "Michalis Vardakis",
+            "nameEl": "Μιχάλης Βαρδάκης",
             "role": {
               "en": "Operations Manager",
               "el": "Διευθυντής Λειτουργιών"
@@ -14734,6 +14765,7 @@ const SCENARIOS_DATA = {
           {
             "id": "events_elena",
             "name": "Elena Papadaki",
+            "nameEl": "Έλενα Παπαδάκη",
             "role": {
               "en": "Events Coordinator",
               "el": "Συντονίστρια Εκδηλώσεων"
@@ -15924,6 +15956,7 @@ const SCENARIOS_DATA = {
           {
             "id": "duty_manager",
             "name": "Andreas Voulgaris",
+            "nameEl": "Ανδρέας Βούλγαρης",
             "role": {
               "en": "Duty Manager",
               "el": "Υπεύθυνος Βάρδιας"
@@ -16029,6 +16062,7 @@ const SCENARIOS_DATA = {
           {
             "id": "security_officer",
             "name": "Petros Lambrou",
+            "nameEl": "Πέτρος Λάμπρου",
             "role": {
               "en": "Hotel Security Officer",
               "el": "Υπεύθυνος Ασφαλείας Ξενοδοχείου"
@@ -17416,6 +17450,7 @@ const SCENARIOS_DATA = {
           {
             "id": "general_manager",
             "name": "Eleni Sarantou",
+            "nameEl": "Ελένη Σαράντου",
             "role": {
               "en": "Hotel General Manager",
               "el": "Γενική Διευθύντρια Ξενοδοχείου"
@@ -17450,6 +17485,7 @@ const SCENARIOS_DATA = {
           {
             "id": "night_auditor_nikos",
             "name": "Nikos Papadopoulos",
+            "nameEl": "Νίκος Παπαδόπουλος",
             "role": {
               "en": "Night Auditor",
               "el": "Νυχτερινός Ελεγκτής"
@@ -17487,6 +17523,7 @@ const SCENARIOS_DATA = {
           {
             "id": "outgoing_fb_manager",
             "name": "Dimitris Stavrakis",
+            "nameEl": "Δημήτρης Σταυράκης",
             "role": {
               "en": "Outgoing Summer F&B Manager",
               "el": "Υπεύθυνος F&B Θερινής Περιόδου (αποχωρεί)"
@@ -17524,6 +17561,7 @@ const SCENARIOS_DATA = {
           {
             "id": "pool_attendant_maria",
             "name": "Maria Konstantinou",
+            "nameEl": "Μαρία Κωνσταντίνου",
             "role": {
               "en": "Pool Attendant (Seasonal)",
               "el": "Υπάλληλος Πισίνας (εποχική)"
@@ -18817,6 +18855,7 @@ const SCENARIOS_DATA = {
           {
             "id": "duty_manager",
             "name": "Yannis Marinos",
+            "nameEl": "Γιάννης Μαρίνος",
             "role": {
               "en": "Duty Manager",
               "el": "Υπεύθυνος Βάρδιας"
@@ -18851,6 +18890,7 @@ const SCENARIOS_DATA = {
           {
             "id": "journalist_elena",
             "name": "Elena Maris",
+            "nameEl": "Έλενα Μάρις",
             "role": {
               "en": "Travel Journalist",
               "el": "Ταξιδιωτική Δημοσιογράφος"
@@ -18885,6 +18925,7 @@ const SCENARIOS_DATA = {
           {
             "id": "loyal_guest_katsaros",
             "name": "Dimitris Katsaros",
+            "nameEl": "Δημήτρης Κατσαρός",
             "role": {
               "en": "Loyal Returning Guest",
               "el": "Πιστός Τακτικός Πελάτης"
@@ -18919,6 +18960,7 @@ const SCENARIOS_DATA = {
           {
             "id": "owner_papadimitriou",
             "name": "Stelios Papadimitriou",
+            "nameEl": "Στέλιος Παπαδημητρίου",
             "role": {
               "en": "Hotel Owner",
               "el": "Ιδιοκτήτης Ξενοδοχείου"
@@ -20258,6 +20300,7 @@ const SCENARIOS_DATA = {
           {
             "id": "gm_sofia",
             "name": "Sofia Alexiou",
+            "nameEl": "Σοφία Αλεξίου",
             "role": {
               "en": "Hotel General Manager",
               "el": "Γενική Διευθύντρια Ξενοδοχείου"
@@ -20292,6 +20335,7 @@ const SCENARIOS_DATA = {
           {
             "id": "organiser_fontaine",
             "name": "Ms. Fontaine",
+            "nameEl": "κα Fontaine",
             "role": {
               "en": "Festival Organiser, International Culinary Arts Network",
               "el": "Διοργανώτρια Φεστιβάλ, International Culinary Arts Network"
@@ -20326,6 +20370,7 @@ const SCENARIOS_DATA = {
           {
             "id": "chef_stavros",
             "name": "Chef Stavros",
+            "nameEl": "Σεφ Σταύρος",
             "role": {
               "en": "Executive Chef",
               "el": "Αρχιμάγειρας"
@@ -20360,6 +20405,7 @@ const SCENARIOS_DATA = {
           {
             "id": "chef_dupont",
             "name": "Chef Laurent Dupont",
+            "nameEl": "Σεφ Laurent Dupont",
             "role": {
               "en": "Guest Celebrity Chef (2 Michelin Stars)",
               "el": "Προσκεκλημένος Διάσημος Σεφ (2 αστέρια Michelin)"
@@ -21698,6 +21744,7 @@ const SCENARIOS_DATA = {
           {
             "id": "grm_daphne",
             "name": "Daphne Lazarou",
+            "nameEl": "Δάφνη Λαζάρου",
             "role": {
               "en": "Guest Relations Manager",
               "el": "Υπεύθυνη Σχέσεων με τους Πελάτες"
@@ -21766,6 +21813,7 @@ const SCENARIOS_DATA = {
           {
             "id": "gm_andreas",
             "name": "Andreas Kostakis",
+            "nameEl": "Ανδρέας Κωστάκης",
             "role": {
               "en": "General Manager",
               "el": "Γενικός Διευθυντής"
@@ -21803,6 +21851,7 @@ const SCENARIOS_DATA = {
           {
             "id": "night_petros",
             "name": "Petros Anagnostou",
+            "nameEl": "Πέτρος Αναγνώστου",
             "role": {
               "en": "Night Receptionist",
               "el": "Νυχτερινός Υπάλληλος Υποδοχής"

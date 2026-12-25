@@ -464,3 +464,19 @@ test('the brazing log names the one joint that the picture shows dark', () => {
     assert.equal(log.length, 4);
     for (const text of log) assert.match(text, /J7 brazed without nitrogen, J9 with it|J7 χωρίς άζωτο, J9 με άζωτο/);
 });
+
+// Every story but the training one showed the people's names in Latin letters
+// on a Greek screen, while its Greek texts write them in Greek. A guest from
+// abroad keeps the Latin name, as the Greek texts of the story do.
+// Fails against the unmodified tree: 1 of 1.
+test('a person whom the Greek texts write in Greek has the Greek name on a Greek screen', () => {
+    const latin = [];
+    for (const s of Object.values(DATA).flatMap((e) => e.scenarios || [])) {
+        for (const c of s.characters || []) {
+            if (c.nameEl) { assert.match(c.nameEl, /[Α-ΩΆ-Ώα-ωά-ώ]/, `${s.id}: ${c.nameEl}`); continue; }
+            const surname = c.name.split(' ').pop();
+            if (!words(s).some((t) => /[α-ωά-ώ]/.test(t) && t.includes(surname))) latin.push(`${s.id}: ${c.name}`);
+        }
+    }
+    assert.deepEqual(latin, []);
+});
