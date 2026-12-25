@@ -5798,7 +5798,8 @@ class MARSVETApp {
     }
 
     // Localised display title for a scenario id (built-ins + loaded custom
-    // scenarios). Falls back to the raw id when the catalogue isn't loaded.
+    // scenarios), or '' while the catalogue does not hold it: a teacher's own
+    // story reaches the phone some seconds after the page.
     _scenarioTitleById(scenarioId) {
         try {
             if (typeof SCENARIOS_DATA !== 'undefined' && SCENARIOS_DATA) {
@@ -5807,8 +5808,8 @@ class MARSVETApp {
                     if (s && s.name) return this.getText(s.name);
                 }
             }
-        } catch (e) { /* fall through to the raw id */ }
-        return scenarioId;
+        } catch (e) { /* no title */ }
+        return '';
     }
 
     // ── Explicit resume banner on the landing screen ────────────────────────
@@ -5833,8 +5834,9 @@ class MARSVETApp {
         // The end may come before Continue: bring the device's copy of the
         // station's report up to the team's now (_prefetchSetupDraft).
         if (typeof this._prefetchSetupDraft === 'function') this._prefetchSetupDraft();
+        const name = this._scenarioTitleById(saved.scenarioId);
         const title = window.i18nT('landing.resume.title', 'Continue where you left off: {scenario}')
-            .replace('{scenario}', () => this._scenarioTitleById(saved.scenarioId));
+            .replace(name ? '{scenario}' : /:\s*\{scenario\}/, () => name);
         const cta = window.i18nT('landing.resume.cta', 'Continue');
         const banner = prior || document.createElement('div');
         banner.id = 'landing-resume-banner';
