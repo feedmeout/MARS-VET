@@ -3577,8 +3577,12 @@ class MARSVETApp {
     async _refreshVerifiedToken() {
         try {
             const u = firebase.auth().currentUser;
-            if (!u || u.isAnonymous || u.emailVerified) return;
-            await u.reload();
+            if (!u || u.isAnonymous) return;
+            // The rules read the token, not the account. A page opened after
+            // the e-mail was confirmed has the account confirmed at once, and
+            // the token from before it for the rest of its hour.
+            if ((await u.getIdTokenResult()).claims.email_verified === true) return;
+            if (!u.emailVerified) await u.reload();
             const fresh = firebase.auth().currentUser;
             if (fresh && fresh.emailVerified) await fresh.getIdToken(true);
         } catch (e) { /* the next retry tries again */ }
