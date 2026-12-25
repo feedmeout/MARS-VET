@@ -4415,7 +4415,10 @@ class MARSVETApp {
         }
         // Never inside a lesson: a teammate taken off a team of three left the
         // Critic at a station with no role, and with it the team's form open.
-        if (noCritic && this.currentRole === 'critic' && !this._lessonOnScreen()) {
+        // Nor before the claim record is read: a page on its way back to the
+        // station opened it with no role, and the record then gave it back.
+        if (noCritic && this.currentRole === 'critic' && !this._lessonOnScreen()
+            && !(this._roleCoordRef && !this._roleClaimsLoaded)) {
             this.currentRole = ''; this._roleClaimWeek = null; sel.value = ''; this.updateStartButton();
         }
     }
