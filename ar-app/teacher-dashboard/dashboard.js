@@ -715,6 +715,7 @@ const Dashboard = {
         // (createdBy 'teacher'), since a team holds its students' names and
         // e-mails. One listener per owner value, sharing the handler.
         const feeds = this._lessonFeeds;
+        this._teamDocs = {};
         const onTeams = snapshot => {
                 if (this._lessonFeeds !== feeds) return;
                 snapshot.docChanges().forEach(change => {
@@ -724,12 +725,13 @@ const Dashboard = {
                     if (ownerUid && owner && owner !== 'teacher' && owner !== ownerUid) return;
                     // Team docs carry `name`, not `teamName`
                     // (team-manager.js builds `name:`), so the guard never
-                    // passed and teamData never attached. Fixed, but it is only
-                    // the fast path: the teams listener does not re-fire for
-                    // unchanged docs, so when the teams snapshot lands before
-                    // the sessions snapshot creates the group there is still
-                    // nothing to attach to. _realTeamId resolves from the
-                    // session docs for that case.
+                    // passed and teamData never attached. The listener does
+                    // not re-fire for unchanged docs, so when the teams
+                    // snapshot lands before the sessions snapshot creates the
+                    // group there is nothing to attach to yet: updateGroup
+                    // takes the doc kept here.
+                    if (change.type === 'removed') delete this._teamDocs[data.id];
+                    else this._teamDocs[data.id] = data;
                     if (this.groups[data.name]) {
                         this.groups[data.name].teamData = data;
                         // Was renderGroupCard(data.teamName) — undefined, so
@@ -1341,6 +1343,11 @@ const Dashboard = {
                 locationHistory: [],
                 color: this.getGroupColor(Object.keys(this.groups).length)
             };
+            // The team as the teacher formed it, when it was read first: the
+            // roles the card lights follow its size (_seatSizeForGroup). By
+            // the id, as another class may have a team of the same name.
+            const formed = this._teamDocs && this._teamDocs[sessionData.teamId];
+            if (formed) this.groups[groupId].teamData = formed;
 
             // At the time the team's session started, not when this page first saw
             // it: on load
@@ -3207,11 +3214,10 @@ const Dashboard = {
      *
      * `teamData` was supposed to supply the id but never attaches: the teams
      * listener guards on `data.teamName` and team docs carry `name`
-     * (team-manager.js builds `name:`). Correcting that field alone is NOT
-     * enough — the listener only attaches when the group already exists, and
-     * will not re-fire for unchanged docs, so when the teams snapshot lands
-     * before the sessions snapshot creates the group (common) teamData is
-     * still never attached.
+     * (team-manager.js builds `name:`). Correcting that field alone was NOT
+     * enough — the listener attached only when the group already existed, and
+     * does not re-fire for unchanged docs (updateGroup now takes the doc the
+     * listener kept).
      *
      * The robust source is the session docs the dashboard already ingests:
      * la-module stamps the real teamId on every session. Newest first, since a
