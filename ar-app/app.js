@@ -5642,6 +5642,12 @@ class MARSVETApp {
     /** The scene a student comes back to, and the report form when the AR view asked for it. */
     _enterResumedScene(p) {
         try {
+            // Back from the AR view in review mode: the page is new, and without
+            // the mode the station had a lesson's clock and a form to fill in.
+            if (this._unrecorded?.()) {
+                this._revisionMode = true;
+                this._showRevisionBanner();
+            }
             this.loadScenarioById(p.scenarioId, p.locationIndex || 0);
             // The resume boot never went through enterAfterTeamSetup, so
             // nothing is following classSessions. Re-arm the follow (not the
@@ -12759,7 +12765,9 @@ class MARSVETApp {
             // rules let a roster member check in for a team they are on, so
             // a channel made of the team code alone has no seat to pass.
             const team = this.teamId ? String(this.teamId) : '';
-            if (!team || !this.currentScenario || window.MARSVET_DEMO_SIMULATED_TEAM === true) {
+            // In review nobody writes, so no seat passes: the form opened for a
+            // student reading alone, "in place of the Recorder".
+            if (!team || !this.currentScenario || window.MARSVET_DEMO_SIMULATED_TEAM === true || this._revisionReadOnly?.()) {
                 S.leave();
                 return;
             }

@@ -305,3 +305,33 @@ test('nor does the AR page', () => {
     assert.equal(run('T001', Date.now() + 60000), 1);
     assert.equal(run(null, 0), 1);
 });
+
+// Found 25 Dec 2026, on the way back from the AR view in review: the page had forgotten the mode, started a
+// lesson's 45 minutes, and its form could be filled in. Kept in the mode, it still gave a Navigator who read
+// alone the Recorder's place, and the form with it. Both fail without the change.
+test('back from the AR view the station is still in review; in a lesson it is not', () => {
+    const back = (o) => {
+        const { app } = shell([...ASK, '_enterResumedScene'], o);
+        const did = [];
+        Object.assign(app, { _showRevisionBanner: () => did.push('banner'), _rearmLiveFollowAfterNavigation() {},
+            loadScenarioById() { did.push(this._revisionReadOnly() ? 'opens in review' : 'opens'); } });
+        app._enterResumedScene({ scenarioId: 's', locationIndex: 0 });
+        return did;
+    };
+    assert.deepEqual(back({ note: 'T001' }), ['banner', 'opens in review'], 'before the station starts its clock');
+    assert.deepEqual(back({ note: 'T001', live: true }), ['opens']);
+    assert.deepEqual(back({}), ['opens']);
+});
+
+test('in review the Recorder’s place passes to nobody', () => {
+    const seat = (revision) => {
+        const did = [];
+        const window = { MARSVET_RecorderSeat: { enter: () => did.push('enter'), leave: () => did.push('leave') } };
+        const app = { teamId: 'T001', currentScenario: { id: 's' }, currentRole: 'navigator', _revisionMode: revision, _seatFollowing: true, _collectionWithdrawn: () => false };
+        for (const n of ['_enterSeat', '_revisionReadOnly']) app[n] = loadMethod(APP, n, { window, document: {} });
+        app._enterSeat(true);
+        return did;
+    };
+    assert.deepEqual(seat(true), ['leave']);
+    assert.deepEqual(seat(false), ['enter']);
+});

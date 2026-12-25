@@ -435,7 +435,9 @@ Start runs `enterAfterTeamSetup()` (app.js):
    answers** from the authored answer key (`_renderRevisionAnswers`,
    app.js, via `js/answer-key.js`). Submissions are refused with an
    explanatory toast. No learning session starts (`_unrecorded`; the tab's
-   `marsvet-revision` note tells the AR page and the way back from it).
+   `marsvet-revision` note tells the AR page and the way back from it, which
+   stays in review: `_enterResumedScene`), and the Recorder's seat passes to
+   nobody (`_enterSeat`).
 6. Otherwise → waiting room. When a doc of the class is still 'active' more
    than two hours past its clock, the wait has one more line
    (`waiting-clock`): check the device's date and time.
