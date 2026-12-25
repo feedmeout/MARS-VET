@@ -2324,10 +2324,16 @@
             tTitle:      { en: 'TEACHER SHEET', el: 'ΦΥΛΛΟ ΕΚΠΑΙΔΕΥΤΙΚΟΥ' },
             tGetsH:      { en: 'What each team gets at each station', el: 'Τι παίρνει κάθε ομάδα σε κάθε σταθμό' },
             tGetsCase:   { en: '<b>Sheet 1, front: the case.</b> The situation, the four steps, the picture and the points to check.', el: '<b>Φύλλο 1, μπροστά: η υπόθεση.</b> Η κατάσταση, τα τέσσερα βήματα, η εικόνα και τα σημεία που ελέγχουν.' },
+            // A teacher's own story can lack the picture, the points or both.
+            tGetsCasePicture: { en: '<b>Sheet 1, front: the case.</b> The situation, the four steps and the picture.', el: '<b>Φύλλο 1, μπροστά: η υπόθεση.</b> Η κατάσταση, τα τέσσερα βήματα και η εικόνα.' },
+            tGetsCasePoints: { en: '<b>Sheet 1, front: the case.</b> The situation, the four steps and the points to check.', el: '<b>Φύλλο 1, μπροστά: η υπόθεση.</b> Η κατάσταση, τα τέσσερα βήματα και τα σημεία που ελέγχουν.' },
+            tGetsCaseText: { en: '<b>Sheet 1, front: the case.</b> The situation and the four steps.', el: '<b>Φύλλο 1, μπροστά: η υπόθεση.</b> Η κατάσταση και τα τέσσερα βήματα.' },
             tGetsReport: { en: '<b>Sheet 1, back: the team report.</b> The decision, the writing task and the signatures. This is the sheet you collect.', el: '<b>Φύλλο 1, πίσω: η αναφορά της ομάδας.</b> Η απόφαση, η εργασία γραφής και οι υπογραφές. Αυτό το φύλλο το μαζεύετε.' },
             tGetsNotes:  { en: '<b>Sheet 1, back: the team’s notes.</b> At the last station it is the team report: the team writes it, signs it and gives it to you.', el: '<b>Φύλλο 1, πίσω: οι σημειώσεις της ομάδας.</b> Στον τελευταίο σταθμό είναι η αναφορά της ομάδας: τη γράφει, την υπογράφει και σας τη δίνει.' },
             tGetsCards:  { en: '<b>Sheet 2: four role cards.</b> Each role has evidence that the others do not have, so they need each other.', el: '<b>Φύλλο 2: τέσσερις κάρτες ρόλων.</b> Κάθε ρόλος έχει στοιχεία που δεν έχουν οι άλλοι, οπότε χρειάζονται ο ένας τον άλλον.' },
+            tGetsRoles:  { en: '<b>Sheet 2: four role cards.</b> Each card says what its role does.', el: '<b>Φύλλο 2: τέσσερις κάρτες ρόλων.</b> Κάθε κάρτα λέει τι κάνει ο ρόλος της.' },
             symGetsSame: { en: '<b>Sheet 2: the evidence and the checks.</b> Everyone reads the same evidence. The sheet stays on the table.', el: '<b>Φύλλο 2: τα στοιχεία και οι έλεγχοι.</b> Όλοι διαβάζουν τα ίδια στοιχεία. Το φύλλο μένει στο τραπέζι.' },
+            symGetsRead: { en: '<b>Sheet 2: the evidence.</b> Everyone reads the same evidence. The sheet stays on the table.', el: '<b>Φύλλο 2: τα στοιχεία.</b> Όλοι διαβάζουν τα ίδια στοιχεία. Το φύλλο μένει στο τραπέζι.' },
             symGetsRoles: { en: '<b>Sheet 2: the four roles.</b> It says what each role does. The sheet stays on the table.', el: '<b>Φύλλο 2: οι τέσσερις ρόλοι.</b> Λέει τι κάνει κάθε ρόλος. Το φύλλο μένει στο τραπέζι.' },
             tPrintH:     { en: 'Print', el: 'Εκτύπωση' },
             tPrint:      { en: 'Print pages 1 to {n} once for each team, on both sides of the paper, flipped on the long edge. Print this sheet once, for you.', el: 'Τυπώστε τις σελίδες 1 έως {n} μία φορά για κάθε ομάδα, και στις δύο όψεις του χαρτιού, με αναστροφή στη μεγάλη πλευρά. Αυτό το φύλλο τυπώστε το μία φορά, για εσάς.' },
@@ -2869,6 +2875,7 @@
             const decideAt = [];
             let decideTurns = false;
             let jobsOnlyAt = 0;
+            let anyPicture = false, anyPoint = false, anyCheck = false;
             const plans = [];
 
             for (let i = 0; i < scenario.locations.length; i++) {
@@ -3142,6 +3149,9 @@
                 const briefs = teamOrder.map(role => BM.forRole(location, role, cardLang));
                 const jobsOnly = !judged.length && !items.some(it => it.roles) && briefs.every(m => BM.isEmpty({ ...m, job: '' }));
                 if (jobsOnly) jobsOnlyAt++;
+                anyPicture = anyPicture || !!sceneSrc;
+                anyPoint = anyPoint || items.length > 0;
+                anyCheck = anyCheck || judged.length > 0;
                 const firstRead = symmetric ? (jobsOnly ? 'doRoles' : 'doShareOut') : judged.some(it => it.roles) ? 'doCardSides' : 'doCard';
                 const minutes = times[i];
                 const notesOnly = finalReport && !location.writingTask;
@@ -3442,9 +3452,16 @@
             const plan = plans.every(p => p === plans[0])
                 ? `<p>${together(L('tLesson').replace('{m}', times[0]))}</p><ol>${plans[0]}</ol>`
                 : times.map((m, i) => `<p><b>${L('station')} ${i + 1}</b> · ${together(`${m} ${L('min')}`)}</p>`).join('') + told('tTimes');
+            const jobsOnlySet = jobsOnlyAt === stationCount;
+            // Only what the sheets of this set do hold.
+            const gets = [
+                anyPicture && anyPoint ? 'tGetsCase' : anyPicture ? 'tGetsCasePicture' : anyPoint ? 'tGetsCasePoints' : 'tGetsCaseText',
+                finalReport ? 'tGetsNotes' : 'tGetsReport',
+                jobsOnlySet ? (symmetric ? 'symGetsRoles' : 'tGetsRoles') : symmetric ? (!anyCheck ? 'symGetsRead' : 'symGetsSame') : 'tGetsCards'
+            ];
             const teacherSheets = [sheet('teacher', 0, 'front', `
                 ${scenarioTop(L('tTitle'))}
-                <div class="cm-panel"><h4>${L('tGetsH')}</h4><div class="cm-gets">${told('tGetsCase', finalReport ? 'tGetsNotes' : 'tGetsReport', symmetric ? (jobsOnlyAt === stationCount ? 'symGetsRoles' : 'symGetsSame') : 'tGetsCards')}</div></div>
+                <div class="cm-panel"><h4>${L('tGetsH')}</h4><div class="cm-gets">${told(...gets)}</div></div>
                 <div class="cm-guide">
                     <div class="cm-panel"><h4>1. ${L('tPrintH')}</h4>${told('tPrint', !symmetric && 'tPrintTry', 'tPrintOne')
                         .replace('{n}', stationCount * 4).replace('{o}', every(1)).replace('{e}', every(2))}</div>
