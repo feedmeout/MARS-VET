@@ -780,6 +780,8 @@ class DataExportManager {
      */
     _markWaveDuplicates(rows) {
         const groups = new Map();
+        const owners = new Map();   // student and wave -> the teachers the answers name
+        const keyed = [];
         (rows || []).forEach((r) => {
             if (!r) return;
             const sid = String(r.studentId || '').trim();
@@ -791,7 +793,18 @@ class DataExportManager {
             // content search over the repo skipped it silently unless
             // someone thought to pass -a.
             const key = sid + '\u0000' + wave;
-            const scoped = `${r.teacherUid || ''}|${key}`;
+            keyed.push([r, sid, key]);
+            if (!r.teacherUid) return;
+            if (!owners.has(key)) owners.set(key, new Set());
+            owners.get(key).add(r.teacherUid);
+        });
+        keyed.forEach(([r, sid, key]) => {
+            // An answer given outside a lesson names no teacher. An S### is one
+            // student, so it counts with the same student's answers that name
+            // one, as in the analysis tables (_withOwner). A kiosk's P_ code can
+            // repeat across teachers and stays apart. Seam ANSWER-OUTSIDE-LESSON.
+            const by = !r.teacherUid && /^S\d{3,}$/.test(sid) ? owners.get(key) : null;
+            const scoped = `${r.teacherUid || (by && by.size === 1 ? [...by][0] : '')}|${key}`;
             if (!groups.has(scoped)) groups.set(scoped, []);
             groups.get(scoped).push(r);
         });
