@@ -9,6 +9,10 @@
  * which Firestore answers once, and the time in it goes by ten minutes, so
  * that two readers a moment apart ask the same.
  *
+ * And they go on asking it: a team made in the middle of the lesson has the
+ * panel ask again, from a later time, which was another question (that test
+ * fails without `eventsFrom`).
+ *
  * Fails against the unmodified tree: 1 of 2.
  * Run via:  cd tests && npm run test:unit
  */
@@ -39,7 +43,7 @@ function feed(db, scope, queue) {
         .call({ db, teacherScope: scope, unsubscribers: [], _armTeamsListener() {}, _refreshClassSessionCutoff() {} });
 }
 
-function panel(db, scope, clock) {
+function panel(db, scope, clock, lesson = () => 's1') {
     const src = ['chunkTeamIds', 'authUid', 'keepVisible', 'subscribeByTeam', 'eventsSince', 'subscribeAll']
         .map((name) => fnOf(AQ, name)).join('\n');
     // eslint-disable-next-line no-new-func
@@ -47,7 +51,7 @@ function panel(db, scope, clock) {
         `var IN_LIMIT = 9, warnedNoFilter = false; ${src}; return { eventsSince: eventsSince, open: subscribeAll };`)(
         { MarsErasure: { isErasing: () => false }, firebase: { auth: () => ({ currentUser: { uid: 't1' } }) } }, { warn() {}, error() {}, log() {} }, {},
         { mountEl: {}, unsubFns: [] }, () => {}, clock, () => db,
-        () => ({ sessionId: 's1', classCode: 'C', startTime: '2026-05-01T10:00:00.000Z' }), () => ['T001'], (cb) => cb(scope));
+        () => ({ sessionId: lesson(), classCode: 'C', startTime: '2026-05-01T10:00:00.000Z' }), () => ['T001'], (cb) => cb(scope));
 }
 
 test('the feed and the panel ask for the events in the same words, for a teacher and for an admin', () => {
@@ -62,6 +66,23 @@ test('the feed and the panel ask for the events in the same words, for a teacher
         assert.deepEqual(db.asked.events[0], db.asked.events[1], 'each event is delivered and counted twice');
         assert.deepEqual(db.asked.events[0].at(-1), ['timestamp', '>=', '2026-05-01T09:30:00.000Z'], 'the last hour at least');
     }
+});
+
+test('a team made twenty minutes later does not have the lesson read twice', () => {
+    const db = database();
+    const scope = { uid: 't1', isAdmin: false };
+    let at = Date.parse('2026-05-01T10:01:00.000Z'), lesson = 's1';
+    const queue = panel(db, scope, () => at, () => lesson);
+    feed(db, scope, queue);
+    queue.open();
+    at += 20 * 60 * 1000;
+    queue.open();                         // the class's teams changed
+    assert.deepEqual(db.asked.events[2], db.asked.events[0]);
+    lesson = 's2';                        // the next lesson starts from its own hour
+    feed(db, scope, queue);
+    queue.open();
+    assert.deepEqual(db.asked.events[3].at(-1), ['timestamp', '>=', '2026-05-01T09:20:00.000Z']);
+    assert.deepEqual(db.asked.events[4], db.asked.events[3]);
 });
 
 test('without the panel the feed reads the newest hundred', () => {

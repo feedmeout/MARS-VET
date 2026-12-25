@@ -106,6 +106,7 @@
         // for the moment between mount and the first snapshot (computeSignals,
         // stuckTeams).
         eventsLoaded: null,
+        eventsFrom: null,                 // { id, since }: see eventsSince
         // AppState.onClassChange has no way to unsubscribe, so the rail
         // subscribes once per page (mount).
         classChangeHooked: false,
@@ -2254,11 +2255,17 @@
      * The live dashboard's feed (dashboard.js) asks from the same time, so
      * the two are one query, and the database delivers and counts each event
      * once: a class of 28 logs some 3,300 in a lesson, and its plan has
-     * 50,000 reads a day.
+     * 50,000 reads a day. One time for the whole lesson: the rail asks again
+     * whenever the class's teams change, and from another time that is a second
+     * query, so the lesson so far and every later event were read twice.
      */
     function eventsSince() {
+        var id = (getCurrentSession() || {}).sessionId || null;
+        if (id && state.eventsFrom && state.eventsFrom.id === id) return state.eventsFrom.since;
         var slot = 10 * 60 * 1000;
-        return new Date(Math.floor(now() / slot) * slot - 60 * 60 * 1000).toISOString();
+        var since = new Date(Math.floor(now() / slot) * slot - 60 * 60 * 1000).toISOString();
+        state.eventsFrom = { id: id, since: since };
+        return since;
     }
 
     function unsubscribeAll(clearLesson) {
