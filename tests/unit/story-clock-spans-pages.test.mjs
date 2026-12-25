@@ -10,6 +10,10 @@
  * Fails against the unmodified tree: 3 of 4. The fourth holds the kept start
  * to its own lesson.
  *
+ * An Undo of the last report opens a finished story again. Its second end said
+ * the minutes of the first one, without the time the team went on writing. That
+ * case fails without its own change.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -21,7 +25,7 @@ const APP = appSource();
 const MIN = 60 * 1000;
 const STORIES = { hvac: { scenarios: ['one', 'two'].map((id) => ({ id, name: { en: id }, locations: [{ name: 'A' }, { name: 'B' }] })) } };
 const NAMES = ['loadScenarioById', 'startScenario', 'showCompletion', '_renderCompletionStamp', '_onLiveSessionSnapshot',
-    '_openStoryClock', '_readStoryClock', '_clearStoryClock', '_storyElapsedSec'];
+    '_retractTeamSubmission', '_openStoryClock', '_readStoryClock', '_clearStoryClock', '_storyElapsedSec'];
 
 /** A phone: one storage and one clock; page() is a page load on it. */
 function phone() {
@@ -92,6 +96,24 @@ test('another story has its own time, and so has the same one started anew', asy
     p.wait(2 * MIN);
     await page.app.showCompletion();
     assert.deepEqual(p.events, [['two', 180], ['two', 120]]);
+});
+
+test('an Undo after the end goes on with the story\'s time, on a new page too', async () => {
+    for (const reload of [false, true]) {
+        const p = phone();
+        let page = p.page();
+        page.app.startScenario(STORIES.hvac.scenarios[0]);
+        p.wait(10 * MIN);
+        await page.app.showCompletion();
+        p.wait(0.5 * MIN);
+        page.app._retractTeamSubmission({ scenarioId: 'one', locationIndex: 1 });
+        p.wait(4 * MIN);
+        if (reload) { page = p.page(); page.app.loadScenarioById('one', 1); }
+        p.wait(1.5 * MIN);
+        await page.app.showCompletion();
+        assert.deepEqual(p.events, [['one', 600], ['one', 960]]);
+        assert.equal(page.minutes(), '16');
+    }
 });
 
 test('the next lesson with the same story starts from zero', async () => {

@@ -7055,6 +7055,11 @@ class MARSVETApp {
             if (Array.isArray(done) && done.includes(scenarioId)) {
                 localStorage.setItem('marsvet-completed-scenarios',
                     JSON.stringify(done.filter((id) => id !== scenarioId)));
+                // The story goes on, and its time with it.
+                if (this._storyEndedAt && this._timedStoryId === scenarioId) {
+                    this._storyEndedAt = null;
+                    this._openStoryClock?.(scenarioId);
+                }
                 // A device parked on the completion screen for the scenario
                 // is looking at a claim that is no longer true — walk it back
                 // to the reopened location and say why.
