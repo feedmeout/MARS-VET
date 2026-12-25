@@ -1943,6 +1943,11 @@ class MARSVETApp {
                 this.locationStartTime = this.sessionStartTime = null;
                 this._clearStationClock();
                 this._clearStoryClock?.();
+                // Extra writing support belongs to the week it was given in. The
+                // stored copy knows its week; the one in memory does not, so a
+                // page left open took it into the next week's lesson. Support
+                // that came after the new lesson began is that lesson's own.
+                if (!(this._scaffoldOverrideAt > liveNow.liveStartTimeMs)) this._scaffoldOverride = null;
             }
             // Close under the old class link, even when the story repeats.
             try {
@@ -6337,6 +6342,7 @@ class MARSVETApp {
     _applyScaffoldingBump(live) {
         const already = this._scaffoldOverride === 'high';
         this._scaffoldOverride = 'high';
+        this._scaffoldOverrideAt = Date.now();
         // Stamped with the week it was made in so it cannot outlive the
         // lesson and pin the team to HIGH through their LOW weeks.
         this._writeScaffoldOverride('high', this.getCurrentWeek());
