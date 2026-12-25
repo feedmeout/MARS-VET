@@ -10977,10 +10977,40 @@
             }
         };
 
+        // A number up to 20 without its scale is a mark out of 20, as in the
+        // reports of an app class (gradeOnScale). The standings read a bare
+        // number out of 100 (leaderboard-system.js), so a 17 put a good team
+        // last with 17 %. The scale goes in before the save, once the teacher
+        // agrees. Grades saved earlier stay as they are. False: do not save.
+        async function mcPpScaleGrades(status) {
+            const doc = _ppDoc;
+            const bare = [..._ppDirty.keys()].flatMap(week => Object.entries((doc.weeks || {})[week] || {}).flatMap(([id, row]) => {
+                const typed = String(row.grade || '').trim();
+                const mark = /^\d+(?:[.,]\d+)?$/.test(typed) ? Number(typed.replace(',', '.')) : 0;
+                const before = ((doc.savedWeeks || {})[week] || {})[id] || {};
+                return mark > 0 && mark <= 20 && row.grade !== before.grade ? [[week, id, typed]] : [];
+            }));
+            if (!bare.length) return true;
+            const agreed = await mvConfirm(hubT('hub.pp.noScale', 'These grades have no scale. Save them out of 20? If a grade is on another scale, press Cancel and write it in full, for example 8/10.')
+                + '\n\n' + bare.map(([week, id, typed]) => [hubT('hub.pp.week', 'Week') + ' ' + String(week).slice(1),
+                    _ppNames[id] || id, typed + ' → ' + typed + '/20'].join(' · ')).join('\n'),
+                { okText: hubT('hub.pp.save', 'Save'), cancelText: hubT('hub.common.cancel', 'Cancel') });
+            if (!agreed || _ppDoc !== doc) {
+                if (status) status.textContent = hubT('hub.pp.unsaved', 'Changes not saved. Your entries are still here.');
+                return false;
+            }
+            for (const [week, id, typed] of bare) {
+                doc.weeks[week] = { ...doc.weeks[week], [id]: { ...doc.weeks[week][id], grade: typed + '/20' } };
+            }
+            mcPpPaintGrid();
+            return true;
+        }
+
         window.mcPpSave = async function () {
             const status = document.getElementById('pp-status');
             if (!_ppDoc || !db) return;
             mcPpCollect();
+            if (!await mcPpScaleGrades(status)) return;
             try {
                 const doc = _ppDoc, dirty = _ppDirty, saving = new Map(dirty);
                 const uid = (firebase.auth().currentUser || {}).uid || null;

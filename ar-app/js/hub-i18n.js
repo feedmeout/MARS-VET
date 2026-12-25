@@ -1739,6 +1739,8 @@
         'hub.pp.changed':          { en: 'The entries changed on another device or tab. Replace the saved values with yours?',
                                      el: 'Οι καταχωρίσεις αυτές άλλαξαν σε άλλη συσκευή ή καρτέλα. Θέλετε να αντικαταστήσετε τις αποθηκευμένες τιμές με τις δικές σας;' },
         'hub.pp.replace':          { en: 'Replace', el: 'Αντικατάσταση' },
+        'hub.pp.noScale':          { en: 'These grades have no scale. Save them out of 20? If a grade is on another scale, press Cancel and write it in full, for example 8/10.',
+                                     el: 'Οι βαθμοί αυτοί δεν έχουν κλίμακα. Να αποθηκευτούν στα 20; Αν ένας βαθμός είναι σε άλλη κλίμακα, πατήστε «Ακύρωση» και γράψτε τον ολόκληρο, για παράδειγμα 8/10.' },
         'hub.pp.unsaved':          { en: 'Changes not saved. Your entries are still here.',
                                      el: 'Οι αλλαγές δεν αποθηκεύτηκαν. Οι καταχωρίσεις σας παραμένουν στη φόρμα.' },
         // Observer coding, in the same Grading pane (hub.html mcPpo*).

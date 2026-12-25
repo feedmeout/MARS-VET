@@ -1320,7 +1320,8 @@ overlaid from the hub's `paperProgress` log (`_fetchPaperTeamEntries`;
 the `W0` training week is skipped, as `isPracticeScenario` skips the AR arm's)
 so an all-paper class still gets a snapshot. The mean uses percentage marks.
 For example, `8/10` contributes 80. A mark with no denominator is out of
-100. A missing or invalid mark stays out of the mean. The leaderboard CSV
+100, so the hub's progress log asks before it saves a bare number up to 20 and
+writes it as `17/20` (`mcPpScaleGrades`). A missing or invalid mark stays out of the mean. The leaderboard CSV
 appends `Score Basis` (Composite, Writing grade or Participation). Paper teams
 have no app-only breakdown or health verdict. Participation counts attendance
 and station boxes and stays out of the class mean and top score. Document id `{teacherUid}__{class}`
