@@ -125,7 +125,7 @@ class DialogueSystem {
                             {
                                 trigger: 'condenser_inspection',
                                 text: {
-                                    en: "Look at the condenser coils through the grille. What color should they be? And what color are they now? That layer you see is reducing heat transfer efficiency.",
+                                    en: "Look at the condenser coils through the grille. What colour should they be? And what colour are they now? That layer you see is reducing heat transfer efficiency.",
                                     el: "Κοιτάξτε τα πηνία συμπυκνωτή μέσα από τη σχάρα. Τι χρώμα θα έπρεπε να είναι; Και τι χρώμα είναι τώρα; Αυτό το στρώμα που βλέπετε μειώνει την απόδοση μεταφοράς θερμότητας."
                                 }
                             },

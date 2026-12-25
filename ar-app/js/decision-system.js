@@ -331,7 +331,7 @@ class DecisionSystem {
                         },
                         consequence: 'damaging_procedure',
                         npcResponse: {
-                            en: "High pressure can damage the delicate aluminum fins on the coils - they'll bend and block airflow even worse than the dirt! Use a garden hose with moderate pressure, not a pressure washer. What's the proper tool for this job?",
+                            en: "High pressure can damage the delicate aluminium fins on the coils - they'll bend and block airflow even worse than the dirt! Use a garden hose with moderate pressure, not a pressure washer. What's the proper tool for this job?",
                             el: "Η υψηλή πίεση μπορεί να καταστρέψει τα λεπτά πτερύγια αλουμινίου στα πηνία - θα λυγίσουν και θα μπλοκάρουν τη ροή αέρα χειρότερα από τη βρωμιά! Χρησιμοποιήστε λάστιχο κήπου με μέτρια πίεση."
                         },
                         points: 2,
