@@ -255,6 +255,22 @@ test('the list beside a name never puts a student on teams of two classes', asyn
     }
 });
 
+// On a slow line two choices wait for their answers together. Each had counted the
+// team before the other wrote. Found 25 Dec 2026; both cases fail without the change.
+test('two choices that wait together never overfill a team, and the last one for a student counts', async () => {
+    const teams = () => [{ id: 'T1', code: 'ONE', name: 'Alpha', classId: 'C01', roster: ['sa@x.org', 'sb@x.org', 'sc@x.org'] },
+        { id: 'T2', code: 'TWO', name: 'Beta', classId: 'C01' }];
+    let w = world({ teams: teams(), students: [S('e'), S('f')] });
+    await Promise.all([w.roster.assign('se@x.org', 'ONE'), w.roster.assign('sf@x.org', 'ONE')]);
+    assert.equal(w.allTeams[0].roster.length, 4);
+    assert.deepEqual(w.log.alerts, ['Alpha would have 5 students; a team holds at most 4.']);
+
+    w = world({ teams: teams(), students: [S('e')] });
+    await Promise.all([w.roster.assign('se@x.org', 'ONE'), w.roster.assign('se@x.org', 'TWO')]);
+    assert.deepEqual(w.log.rostered, [['TWO', 'se@x.org']]);
+    assert.deepEqual(w.log.alerts, []);
+});
+
 // The menu waits a moment before it writes. A teacher who opened the next class in
 // that moment got the first class's list under the second one's name.
 test('a choice made just before another class is opened belongs to its own class', async () => {

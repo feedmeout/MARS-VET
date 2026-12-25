@@ -7622,6 +7622,7 @@
                 // The list on screen may be another class's by the time an
                 // answer comes: only the open class is drawn.
                 const repaint = () => { if (this._className() === className) this._repaintAll(className, e); };
+                const choice = (this._choices = this._choices || {})[e] = {};   // the last one made for a student counts
                 // The class's teams as they are now: the list may be older than
                 // a change on the teacher's other device, and by an old one a
                 // student went into a second team, and a fifth into a full one.
@@ -7629,6 +7630,12 @@
                 try {
                     await hubWithTimeout(TeamManager.refreshClassTeamsFromCloud(this._resolveFilterId(className)), 5000);
                 } catch (_) { /* offline: a write that does not arrive says so below */ }
+                const why = newCode && this._statusFor(e, this._teams(className)).kind === 'none'
+                    && await this._takenElsewhere(e, className);
+                if (this._choices[e] !== choice) return;
+                if (why) { mvAlert(why); repaint(); return; }
+                // Only now, after the last read: another student may have been
+                // placed while this one waited.
                 const teams = this._teams(className);
                 // A team deleted on another device stays in the menu until the
                 // read above. Going on, the student was taken off the team
@@ -7647,10 +7654,6 @@
                         .replace('{team}', target.name).replace('{n}', this._teamCount(target) + 1));
                     repaint();
                     return;
-                }
-                if (newCode && this._statusFor(e, teams).kind === 'none') {
-                    const why = await this._takenElsewhere(e, className);
-                    if (why) { mvAlert(why); repaint(); return; }
                 }
                 // A JOINED member first: moving or unassigning them means
                 // stripping the old team in the CLOUD (seat + roster + role
