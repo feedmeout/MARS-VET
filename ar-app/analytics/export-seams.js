@@ -3434,7 +3434,8 @@
         summary: '23 keyed blanks of seven built-in scenarios also take an answer that the station itself states, in the words of its role ' +
             'cards, its word list or its points, and that their key lacked: the shift handover paper that "went to the wrong ' +
             'mailbox" (tourism-02 st. 2), the "Junior Suite" beside 601 (tourism-01 st. 2), "too much current" for the overload ' +
-            'code (hvac-refrigeration-02 st. 2). No answer that counted before lost its mark.',
+            'code (hvac-refrigeration-02 st. 2). One answer lost its mark: "clearance" alone for the installation records ' +
+            '(hvac-refrigeration-03 st. 2), which also took the 20 cm left after the wall was built.',
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new catalogue. The grading pane checks earlier reports again. A ' +
