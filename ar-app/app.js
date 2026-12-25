@@ -315,8 +315,11 @@ const ConsentManager = {
             // the key is listed in both.
             // Sign-out keeps classmates' unsent answers, sessions and events.
             const otherAnalytics = this._dropOwnEntriesFromSharedQueues();
+            // The language and the text size are the device's, as in the
+            // device-handover sweep: they say nothing about the learner.
             const preserve = new Set([this.STORAGE_KEY, this.GUEST_MODE_KEY, 'marsvet-erasure-queue',
-                'marsvet_questionnaire_queue', 'marsvet-paper-micro-surveys', 'marsvet_consent_sync']);
+                'marsvet_questionnaire_queue', 'marsvet-paper-micro-surveys', 'marsvet_consent_sync',
+                'marsvet_language', 'marsvet-font-scale']);
             if (otherAnalytics) preserve.add(otherAnalytics);
             Object.keys(localStorage).forEach((k) => {
                 if (preserve.has(k)) return;
