@@ -395,6 +395,29 @@ test('a phone back from the AR view at the End hands in as the Recorder, whichev
     }
 });
 
+test('a phone that left the lesson for Team Setup hears of the End, although its station is kept', async () => {
+    // Its role changed in another window, or it went back from the waiting room to change it. The page follows the
+    // class again only with Start, so the lesson's own record is the only word of the End until then.
+    const where = { where: () => where, onSnapshot: () => () => {} };
+    for (const leave of ['_leaveLesson', '_leaveWaitingToChangeRole']) {
+        for (const startAgain of [false, true]) {
+            const p = inLesson();
+            for (const n of ['_leaveWaitingToChangeRole', '_subscribeLiveSession']) p.app[n] = loadMethod(APP, n, {});
+            Object.assign(p.app, { _isSandboxTeam: () => false, _liveSessionOwner: () => 't', _renderWaitingDiag() {} });
+            p.atStation();
+            await p.app._initRoleCoordination();
+            p.record('active');
+            await p.classMovesOn();
+            p.app[leave]();
+            if (startAgain) await p.app._subscribeLiveSession('C01', { collection: () => where });
+            p.app._onLinkedLessonEnded('s1');
+            await wait();
+            assert.deepEqual([p.app.currentRole, p.app._roleCoordRef.id], startAgain ? ['recorder', 'T001_w1'] : ['', 'T001_w2'],
+                leave + (startAgain ? ', Start pressed again' : ''));
+        }
+    }
+});
+
 test('a page loaded again in the pause with no station open goes on with the new week at the End', async () => {
     const before = inLesson();
     await before.app._initRoleCoordination();

@@ -1774,6 +1774,7 @@ class MARSVETApp {
 
     async _subscribeLiveSession(classId, db) {
         this._teardownLiveSession();
+        this._leftForTeamSetup = false;
         // Generation guard, the same shape _initRoleCoordination uses.
         // _subscribeLiveSession tears down synchronously but only assigns
         // _liveSessionUnsub AFTER the await below, so every `if
@@ -3453,6 +3454,7 @@ class MARSVETApp {
     // the teacher goes live — once in the scenario the role is committed.
     _leaveWaitingToChangeRole() {
         this._teardownLiveSession();
+        this._leftForTeamSetup = true;
         this._inLiveScenario = false;
         this.showScreen('landing-screen');
     }
@@ -4096,11 +4098,14 @@ class MARSVETApp {
      * paused in it or still handing in leaves by its own way
      * (_onLiveSessionSnapshot): the report goes out in the role that wrote it.
      * So does a page with a station left open, back from the AR view for one:
-     * it follows the class again a moment later (maybeResumeARScene).
+     * it follows the class again a moment later (maybeResumeARScene). A student
+     * who left the lesson for Team Setup keeps the station too, but the page
+     * follows nothing until Start: this is its only word of the End.
      * @private
      */
     _onLinkedLessonEnded(sessionId) {
-        if (this._inLiveScenario === true || this._atTheEnd || this._lessonOnScreen() || this._readActiveScenario?.()
+        if (this._inLiveScenario === true || this._atTheEnd || this._lessonOnScreen()
+            || (!this._leftForTeamSetup && this._readActiveScenario?.())
             || (this._liveSessionUnsub && this._restoredLockIsPause?.())) return;
         this._endedLesson = sessionId;
         if (this._roleCoordRef && this._roleCoordWeek !== this._roleWeek()) {
@@ -4565,6 +4570,7 @@ class MARSVETApp {
         try { window.LA?.endSession?.(); } catch (e) { /* still leave the lesson */ }
         try { if (window.SessionTimer && typeof window.SessionTimer.stop === 'function') window.SessionTimer.stop(); } catch (e) {}
         try { this._teardownLiveSession(); } catch (e) {}
+        this._leftForTeamSetup = true;
         this._inLiveScenario = false;
         this.showScreen('landing-screen');
         this.currentScenario = null;
