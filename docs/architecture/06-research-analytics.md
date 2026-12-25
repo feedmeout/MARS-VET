@@ -144,7 +144,9 @@ its arm — that is the allocation schedule).
 
 `ConditionSystem.init()` no longer falls back to reading the team's latest
 `sessions` doc; the file records that the read is now denied to students by the
-teacher-scoped rules.
+teacher-scoped rules. On the student app it runs first in
+`app.js` `init()`, because the app opens a saved scene before
+`DOMContentLoaded`; the module's own call at that event serves the AR page.
 
 ### AR_ASYMMETRIC vs AR_SYMMETRIC: what actually differs
 
@@ -1286,6 +1288,7 @@ every page that loads an export module must load it first. It publishes
 | `STORY-TOTAL-TIME` (discontinuity) | `totalTimeSeconds` of `scenario_completion`. No export column reads the field; the event keeps it. The time counts from the opening of the story in the lesson to its end, across the pages the phone loads on the way. Before, every return from the AR view and every reload started it again, so it held only the time since the last one. Each device changes when it loads the new bundle after deployment. |
 | `TILT-CHROME-152` (discontinuity) | On an Android phone with Chrome 152 or later, the 3D room of the camera view turns with the phone's tilt from the start. Before, the page took such a phone for an iPhone: the room stood still, with no hint to tilt the phone, until the student tapped "Tap to see in 3D", so a visit without the tap has room time and no tilt time (`tilt_s`). Each device changes when it loads the new bundle after deployment. |
 | `DEMO-EXIT-TAB` (discontinuity) | The demo's Exit takes the demo's own records out of the tab. Before, when Exit was pressed in the AR view, the tab kept the demo's phase clock and session record, so a real lesson that opened the same station of the same story in that tab soon after went on from the demo's clock (`phase_complete`, `location_phase_summary`). Each device changes when it loads the new bundle after deployment. |
+| `ARM-ON-REOPEN` (discontinuity) | A scene that opens again, after the AR view or a reload, opens with the arm of its team. Before, it mostly opened without one: an `AR_SYMMETRIC` student saw the role-divided page with the share button, `station_content_delivered` said `not_assigned`, and the session record took no more updates until the next AR view, so its `endTime` and `lastActivityAt` are too early. Such rows are the `not_assigned` ones in a session whose record has an arm; the end of such a session is its last event. Each device changes when it loads the new bundle after deployment. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker

@@ -3406,6 +3406,27 @@
             flag: null
         },
         notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'ARM-ON-REOPEN',
+        metric: 'the briefing a student sees after the AR view or a reload (content_type, condition and visibility of ' +
+            'station_content_delivered), and the end, last activity and progress on the session record',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC'],
+        summary: 'A scene that opens again, after the AR view or a reload, opens with the arm of its team. Before, it mostly ' +
+            'opened without one: an AR_SYMMETRIC student saw the role-divided page with the share button, the station row ' +
+            'said not_assigned, and the session record took no more updates until the next AR view, so its end and last ' +
+            'activity are too early. The events themselves kept coming, and the arm on the session record is right.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'station_content_delivered with condition not_assigned in a session whose record has an arm. In an ' +
+            'AR_SYMMETRIC session such a row with content_type role-specific is a divided page the student was shown. ' +
+            'For the end of such a session take its last event.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
     }],
     };
     }

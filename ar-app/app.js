@@ -936,6 +936,11 @@ class MARSVETApp {
     init() {
         this.setupEventListeners();
         this.checkURLParams();
+        // The study arm first. ConditionSystem reads it by itself only at
+        // DOMContentLoaded, and the app opens a saved scene before that
+        // (bootWhenParsed): without an arm a shared-information team saw the
+        // role-divided page, and the session was recorded as not_assigned.
+        window.ConditionSystem?.init?.();
         this.loadSavedData();
         // Session-window bookkeeping, before anything can start a clock.
         //
@@ -967,7 +972,7 @@ class MARSVETApp {
         } catch (e) { /* stays unset — the gates refuse, same as before */ }
         // A device whose team was assigned a PAPER_* arm shows the
         // paper-class notice immediately (condition restored from
-        // localStorage by ConditionSystem at script load), and re-checks
+        // localStorage above), and re-checks
         // whenever the teacher reassigns the class mid-session.
         this.maybeShowPaperNotice();
         // Belt-and-suspenders: whenever the arm resolves to PAPER (roster
