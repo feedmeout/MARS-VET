@@ -811,6 +811,9 @@ const SessionTimer = {
      * Load saved timer state
      */
     loadSavedState() {
+        // The app may have read it already (_startSessionClock): a second read
+        // would leave a second interval running, which stop() cannot clear.
+        if (this.isRunning) return;
         const saved = localStorage.getItem('marsvet-session-timer');
         if (saved) {
             try {

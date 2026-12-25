@@ -2636,6 +2636,13 @@ class MARSVETApp {
             this._showSessionEndedLock();
             return;
         }
+        // Back from the AR view the saved station opens before SessionTimer has
+        // read its own saved clock (it does so at DOMContentLoaded), so every
+        // return started another full lesson: the demo's clock went from 44:30
+        // back to 45:00.
+        if (!window.SessionTimer.isRunning && this._isSessionActive?.()) {
+            window.SessionTimer.loadSavedState?.();
+        }
         if (!window.SessionTimer.isRunning) {
             window.SessionTimer.start();
         }
