@@ -260,6 +260,7 @@
                 greetingPrefix: 'Hi, I’m ',
                 findH: 'Inspection findings',
                 findEmpty: 'Tap a clue on the scene, then make the call.',
+                findEmptyRead: 'Tap a clue on the scene and read its card.',
                 cmpObs: 'observed',
                 cmpExp: 'expected',
                 logged: 'Logged',
@@ -341,6 +342,7 @@
                 greetingPrefix: 'Γεια, είμαι ο/η ',
                 findH: 'Ευρήματα ελέγχου',
                 findEmpty: 'Πάτα έναν κύκλο στη σκηνή και μετά απάντησε στην κάρτα.',
+                findEmptyRead: 'Πάτα έναν κύκλο στη σκηνή και διάβασε την κάρτα.',
                 cmpObs: 'βλέπεις',
                 cmpExp: 'κανονικά',
                 logged: 'Καταγράφηκε',
@@ -1993,7 +1995,9 @@
                     } else {
                         els.empty.classList.remove('done');
                         setEmptyIcon('micon-target');
-                        els.emptyText.textContent = t('findEmpty');
+                        // The cards of a teacher's scene ask nothing: there is only a text to read.
+                        var asks = !items.length || items.some(function (it) { var c = infoFor(it.id); return hasJudge(c) || hasNote(c); });
+                        els.emptyText.textContent = t(asks ? 'findEmpty' : 'findEmptyRead');
                         if (els.reportNotes) els.reportNotes.classList.remove('show');
                         els.report.classList.remove('ready');
                         els.prefill.textContent = '';

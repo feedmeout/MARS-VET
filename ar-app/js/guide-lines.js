@@ -1365,8 +1365,9 @@
     var GENERIC = {
         hints: {
             hotspot: [
-                L("Make the call on the findings card first, then complete the finding with the right word.",
-                  "Πρώτα πάρτε απόφαση στην κάρτα ευρημάτων και μετά συμπληρώστε το εύρημα με τη σωστή λέξη."),
+                // A teacher's point holds a text to read: no call to make, no word to fill in.
+                L("Read the card, then tell your team what you notice there.",
+                  "Διαβάστε την κάρτα και μετά πείτε στην ομάδα τι παρατηρείτε εκεί."),
                 L("Good. Say your finding aloud so the team can check it against what they saw.",
                   "Ωραία. Πείτε το εύρημά σας δυνατά, για να το ελέγξει η ομάδα με όσα είδε.")
             ],
