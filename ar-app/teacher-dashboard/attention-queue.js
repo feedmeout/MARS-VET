@@ -691,9 +691,12 @@
             if (!team) return;
             var idleMin = Math.floor((now - d.updatedAtMs) / 60000);
             if (idleMin < IDLE_WRITER_THRESHOLD_MIN) return;
-            // Counted when the snapshot was cached (see the teamDrafts
-            // subscription); a row cached without the count falls back.
-            var wordCount = (typeof d.words === 'number') ? d.words
+            // What the team typed, as its card on the live page counts it
+            // ("Drafting · 6 words"): the text of a template holds some 140
+            // printed words as well. Counted when the snapshot was cached (see
+            // the teamDrafts subscription); a row without the count falls back.
+            var wordCount = (typeof d.typedWords === 'number') ? d.typedWords
+                : (typeof d.words === 'number') ? d.words
                 : (d.text ? String(d.text).trim().split(/\s+/).filter(Boolean).length : 0);
             out.push({
                 id: 'idle-writer:' + d.id,

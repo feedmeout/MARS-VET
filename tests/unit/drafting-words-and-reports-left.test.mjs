@@ -5,8 +5,11 @@
  *    nobody had typed in: the live draft's text serialises the whole template,
  *    its printed labels and placeholders included. The card now counts what
  *    the team typed: the blanks (teamDrafts.fields) on a template, the whole
- *    text when there is no template. The stored draft, the rail's own count
- *    and every research measure are unchanged.
+ *    text when there is no template. The stored draft and every research
+ *    measure are unchanged. The "no writing activity" card of the Needs
+ *    attention panel, on the same page, went on counting the template ("Word
+ *    count so far: 143" beside "Drafting · 6 words"); it reads the typed words
+ *    since 25 Dec 2026 (1 of the tests below fails without that change).
  * 2. At the last station, Continue with a report missing took a non-Recorder
  *    back with "One report left" and "finish it", when no report had been
  *    sent and they cannot type one. The rule is unchanged (a scenario does
@@ -42,6 +45,13 @@ const toEntry = (() => {
 })();
 const entry = (data) => toEntry({ id: 'd1', data: () => data });
 
+/** A function of attention-queue.js, by name. */
+const methodText = (src, name) => {
+    const at = src.indexOf(`    function ${name}(`);
+    assert.notEqual(at, -1, name);
+    return src.slice(at, src.indexOf('\n    }\n', at) + 7);
+};
+
 const status = (drafts) => loadMethod(DASH, '_teamWritingStatus').call(
     { _teamLessonDrafts: () => drafts }, { hasProgress: false });
 
@@ -60,6 +70,19 @@ test('a partly filled template counts only the words in its blanks', () => {
     const e = entry({ teamId: 'T1', text: TEMPLATE.replace('Finding 1: ___', 'Finding 1: oil stain on the valve'),
         fields: ['', '', '', 'oil stain on the valve', '', ''], updatedAt: 10 });
     assert.deepEqual(status([e]), { state: 'drafting', words: 5, sent: 0 });
+});
+
+test('the "no writing activity" card names the same words as the team\'s card', () => {
+    const now = Date.now();
+    const idle = methodText(AQ, 'evalIdleWriter');
+    const of = (data) => {
+        const e = entry({ teamId: 'T1', updatedAt: now - 6 * 60000, ...data });
+        const cards = new Function('caches', 'sessionIsOpen', 'IDLE_WRITER_THRESHOLD_MIN', 'currentLang', `${idle}\nreturn evalIdleWriter;`)(
+            { teamDrafts: [e] }, () => true, 5, () => 'en')({ startTime: new Date(now - 20 * 60000).toISOString() }, [{ id: 'T1', name: 'Team A' }], now);
+        return [cards.length, cards[0].tokens.wordCount, String(status([e]).words)];
+    };
+    assert.deepEqual(of({ text: TEMPLATE, fields: ['', '', '', 'oil stain on the valve', '', ''] }), [1, '5', '5']);
+    assert.deepEqual(of({ text: 'We found a leak near the condenser.' }), [1, '7', '7'], 'free writing: the whole text');
 });
 
 test('free writing counts its whole text, as before', () => {
