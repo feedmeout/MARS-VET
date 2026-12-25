@@ -2084,6 +2084,7 @@ class MARSVETApp {
                 } else if (window.SessionTimer && typeof window.SessionTimer.showExpirationModal === 'function') {
                     window.SessionTimer.showExpirationModal({});
                 }
+                this._runDeferredRoleRekey();   // as the lockout does: the pause held it back
             }
         } catch (e) { /* the lock stands either way */ }
         // The lesson's time ran out with the app closed (_lessonEndMissed): the
@@ -2919,7 +2920,12 @@ class MARSVETApp {
                 endedAt: Date.now(),
                 // A teacher's pause (_isPausedLock): the AR page's guard says
                 // "paused", not "Session Complete". It locks all the same.
-                midLesson: this._isPausedLock(lockedDoc)
+                midLesson: this._isPausedLock(lockedDoc),
+                // The paused lesson keeps the week of its roles (_lessonWeek).
+                ...(this._isPausedLock(lockedDoc) ? {
+                    week: Number.isInteger(lockedDoc.week) ? lockedDoc.week : this._roleCoordWeek,
+                    endMs: Number(lockedDoc.liveStartTimeMs) + Number(lockedDoc.durationMs)
+                } : {})
             }));
         } catch (e) { /* the lock still goes up without it */ }
     }
@@ -4032,7 +4038,9 @@ class MARSVETApp {
         // without a reload. _liveCacheStillActive is the persisted form of
         // _inLiveScenario (written on live entry, cleared at lockout), so it
         // survives the reload; the deferred flag makes the run's end re-key.
-        const midRun = this._inLiveScenario === true || (this._liveCacheStillActive() && !this._cachedLessonOver());
+        // A paused lesson is one too, and has only its week left (_lessonWeek).
+        const midRun = this._inLiveScenario === true || (this._liveCacheStillActive() && !this._cachedLessonOver())
+            || Number.isInteger(this._lessonWeek?.());
         if (midRun) { this._deferredRoleRekey = true; }
         // A pick made before coordination was up is the student's own choice
         // and may move their claim; a role carried in from earlier (the team
@@ -4052,12 +4060,22 @@ class MARSVETApp {
         return this._lessonWeek() ?? this.getCurrentWeek();   // Training is week 0
     }
 
-    /** The class week the device entered its running lesson in (or the lesson `sessionId`), or null. @private */
+    /**
+     * The class week the device entered its running lesson in (or the lesson
+     * `sessionId`), or null. A paused lesson has it on the lock's own note
+     * (_recordLiveSessionEnded): the pause drops the cache.
+     * @private
+     */
     _lessonWeek(sessionId) {
-        try {
-            const c = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
+        const weekOn = (note) => {
+            const c = JSON.parse(note || 'null');
             if (!c || !Number.isInteger(c.week)) return null;
-            return (sessionId ? c.sessionId === sessionId : this._liveCacheStillActive() && !this._cachedLessonOver()) ? c.week : null;
+            if (sessionId) return c.sessionId === sessionId ? c.week : null;
+            const over = !!this._endedLesson && c.sessionId === this._endedLesson;
+            return c.endMs > Date.now() && !over ? c.week : null;
+        };
+        try {
+            return weekOn(localStorage.getItem('marsvet-live-cache')) ?? weekOn(localStorage.getItem(MV_LIVE_ENDED_KEY));
         } catch (e) { return null; }
     }
 
@@ -4075,11 +4093,12 @@ class MARSVETApp {
      * clock. With the class moved on before that clock ran out, Team Setup
      * stayed on the lesson's week, and a role picked there replaced the one the
      * student had played in the record of that week. A device in the lesson,
-     * or still handing in, leaves by its own way (_lockOutLiveSession).
+     * paused in it or still handing in leaves by its own way
+     * (_onLiveSessionSnapshot): the report goes out in the role that wrote it.
      * @private
      */
     _onLinkedLessonEnded(sessionId) {
-        if (this._inLiveScenario === true || this._atTheEnd || this._lessonOnScreen()) return;
+        if (this._inLiveScenario === true || this._atTheEnd || this._lessonOnScreen() || this._restoredLockIsPause?.()) return;
         this._endedLesson = sessionId;
         if (this._roleCoordRef && this._roleCoordWeek !== this._roleWeek()) this._runDeferredRoleRekey();
     }

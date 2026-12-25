@@ -266,3 +266,100 @@ test('the end of a lesson leaves the role alone in the lesson itself, and after 
     assert.equal(later.app.currentRole, 'recorder');
     assert.equal(later.app._roleCoordRef.id, 'T001_w1');
 });
+
+/**
+ * A phone in the lesson `s1` of Week 1, with its pause and its end. The pause drops the note of the running lesson,
+ * and with it went the lesson's week: a class moved on in the pause took the role from every phone. Unlock then asked
+ * the whole class for a role, and an End in the pause handed the reports in with no Recorder. (Old code: 3 of 3 fail.)
+ */
+function inLesson({ says = 1, store } = {}) {
+    const p = phone({ week: 1, store });
+    const { app } = p;
+    let week = store ? 2 : 1;
+    let shown = null;
+    const began = Date.now() - 60000;
+    const localStorage = { getItem: (k) => p.store.get(k) ?? null, removeItem: (k) => p.store.delete(k), setItem: (k, v) => {
+        p.store.set(k, String(v)); if (k === 'marsvet-current-week') week = Number(v); } };
+    const document = { getElementById: (id) => (id === 'session-expired-modal' ? shown && { getAttribute: () => shown }
+        : { value: '', classList: { contains: () => p.screen() === id } }) };
+    p.handedInAs = [];
+    const window = {
+        TeamManager: { getTeamById: () => ({ classId: 'C01', createdBy: 't' }) },
+        SessionTimer: { warnings: {}, stop() {}, clearExpirationModal() { shown = null; },
+            showExpirationModal: (o) => { shown = o.midLesson ? 'paused' : 'ended'; }, handleExpiration: () => p.handedInAs.push(app.currentRole) },
+    };
+    const scope = { window, document, localStorage, MV_LIVE_ENDED_KEY: 'marsvet-live-session-ended', setInterval: () => 0, clearInterval() {} };
+    for (const n of ['_onLiveSessionSnapshot', '_lockOutLiveSession', '_isPausedLock', '_recordLiveSessionEnded', '_endedByItsClock',
+        '_captureAtLessonEnd', '_runDeferredRoleRekey', '_applyClassWeek', '_cacheActiveSession', '_initRoleCoordination', '_lessonWeek',
+        '_liveCacheStillActive', '_clearLiveSessionEnded']) app[n] = loadMethod(APP, n, scope);
+    Object.assign(app, { getCurrentWeek: () => week, _isDemoMode: () => false, _courseComplete: () => false, _lessonEndMissed: () => null,
+        _readActiveScenario: () => null, _applyClassTrack() {}, _applyClassSettings() {}, _renderWaitingRoom() {} });
+    p.record = (state, more) => app._onLiveSessionSnapshot([{ data: () => ({ sessionId: 's1', ...(says === null ? {} : { week: says }), state,
+        scenarioId: 'hvac-refrigeration-02', liveStartTimeMs: began, durationMs: 2700000, ...more }) }]);
+    p.pause = () => p.record('locked', { lockedAt: new Date().toISOString() });
+    p.classMovesOn = async () => { app._applyClassWeek([{ specId: 'C01', week: 2 }], {}); await wait(); };
+    return p;
+}
+
+test('a class moved on in the pause keeps the lesson\'s roles for Unlock', async () => {
+    for (const says of [1, null]) {        // null: a hub page from before a lesson said its week
+        for (const movedFirst of [false, true]) {
+            const p = inLesson({ says });
+            await p.app._initRoleCoordination();
+            p.record('active');
+            if (movedFirst) await p.classMovesOn();
+            p.pause();
+            await wait();
+            if (!movedFirst) await p.classMovesOn();
+            assert.equal(p.app.currentRole, 'recorder');
+            p.record('active');            // Unlock
+            await wait();
+            assert.deepEqual([p.app.currentRole, p.app._roleCoordRef.id, p.screen()], ['recorder', 'T001_w1', 'ar-screen']);
+            assert.ok(!p.calls.includes('asked'));
+        }
+    }
+});
+
+test('an End in that pause hands in as the Recorder, and the new week\'s roles come after it', async () => {
+    const p = inLesson();
+    await p.app._initRoleCoordination();
+    p.record('active');
+    p.pause();
+    await p.classMovesOn();
+    p.record('ended', { endTime: new Date().toISOString() });
+    assert.deepEqual(p.handedInAs, ['recorder']);
+    await wait();
+    assert.deepEqual([p.app.currentRole, p.app._roleCoordRef.id], ['', 'T001_w2']);
+});
+
+test('a page loaded again in that pause keeps the role too, but not for another lesson', async () => {
+    const before = inLesson();
+    await before.app._initRoleCoordination();
+    before.record('active');
+    before.pause();
+    const p = inLesson({ store: before.store });
+    await p.app._initRoleCoordination();
+    assert.deepEqual([p.app.currentRole, p.app._roleCoordRef.id], ['recorder', 'T001_w1']);
+    p.record('active', { sessionId: 's2', week: 2 });
+    await wait();
+    assert.deepEqual([p.app.currentRole, p.app._roleCoordRef.id], ['', 'T001_w2']);
+    assert.ok(p.calls.includes('asked'));
+});
+
+test('an End in the pause that comes by the lesson\'s own record first still hands in as the Recorder', async () => {
+    // js/session-lock.js follows the same record on its own listener, and either may be the first to hear of the End.
+    const p = inLesson();
+    await p.app._initRoleCoordination();
+    p.record('active');
+    p.pause();
+    await p.classMovesOn();
+    p.app._restoredLockIsPause = () => !!JSON.parse(p.store.get('marsvet-live-session-ended') || 'null')?.midLesson;
+    p.app._lessonOnScreen = () => false;   // the page was loaded again in the pause: Team Setup, under the paused screen
+    p.app._onLinkedLessonEnded('s1');
+    await wait();
+    assert.equal(p.app.currentRole, 'recorder');
+    p.record('ended', { endTime: new Date().toISOString() });
+    assert.deepEqual(p.handedInAs, ['recorder']);
+    await wait();
+    assert.deepEqual([p.app.currentRole, p.app._roleCoordRef.id], ['', 'T001_w2']);
+});

@@ -3847,7 +3847,8 @@
         summary: 'A lesson\'s record (classSessions.week) says the class week at Start, and every phone takes the lesson\'s roles ' +
             'from that week. Before, each phone went by the class week it knew: one that joined after the teacher had moved ' +
             'the class on, or had the lesson before the new week, held its role in another week\'s record than its ' +
-            'teammates, and a team could have the same role twice.',
+            'teammates, and a team could have the same role twice. The week also holds through a pause: before, a class moved ' +
+            'on in a pause took the role from every phone, and an End there handed the reports in with no role.',
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,
         boundaryNote: 'A lesson has the week once the teacher\'s page and the students\' devices have loaded the new bundle after ' +

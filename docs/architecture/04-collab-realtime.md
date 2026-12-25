@@ -549,7 +549,9 @@ student is asked for one (`showRoleRequiredPrompt`), also when the class's week
 arrives after the lesson opened. A lesson keeps the class week of its Start
 (`classSessions.week`; without it, the week the device entered it in;
 `marsvet-live-cache.week`, `_roleWeek`), so a class moved on before the bell
-changes no role until the lesson ends. Start waits for a class save that is
+changes no role until the lesson ends. A pause drops the cache, and the lock's own
+note holds the week for as long (`marsvet-live-session-ended`, `week` and `endMs`).
+Start waits for a class save that is
 still on its way. A successful claim is mirrored onto `team.members[].role` via a
 transaction on the team document (`_syncMemberRole`).
 
