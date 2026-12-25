@@ -3733,6 +3733,26 @@
         },
         notFolded: 'Stored events stay as recorded. Count the first session_timer_started of a session only.'
     }, {
+        id: 'LESSON-END-RIGHT-CLOCK',
+        metric: 'reports handed in by the end of the lesson, station and session times of lessons with a wrong clock',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A wrong clock no longer ends a running lesson. A second computer of the teacher whose clock was ahead by more ' +
+            'than the time left locked the lesson as over when its hub or live page opened, and every phone handed in its ' +
+            'report as it stood. A phone whose clock was behind and was put right in the lesson did the same for its team. ' +
+            'Both go on to the lesson\'s own end now.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Before the change, a report or a last event of a lesson with a server time (savedAt) well before ' +
+            'liveStartTimeMs + durationMs of its classSessions record, though that record has lockedReason time-expired. ' +
+            'For a phone put right in the lesson the record shows nothing: its event timestamps jump forward between two events.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored reports and events stay as recorded. Read such a lesson as cut short.'
+    }, {
         id: 'SHARED-DEVICE-ACCOUNT',
         metric: 'consentRecords, sessions and events of students on a shared phone or computer; stage times in events',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
