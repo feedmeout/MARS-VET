@@ -441,7 +441,9 @@ Start runs `enterAfterTeamSetup()` (app.js):
    wrote (`_refreshLocationNav`).
 6. Otherwise → waiting room. When a doc of the class is still 'active' more
    than two hours past its clock, the wait has one more line
-   (`waiting-clock`): check the device's date and time.
+   (`waiting-clock`): check the device's date and time. Once the clock is right,
+   here and at `ended-stale`, the lesson opens by itself
+   (`_lookAgainOnceTheClockIsRight`).
 
 The **waiting room** (`#waiting-room-screen`; `_renderWaitingRoom`,
 app.js) has states `waiting` / `waiting-clock` / `blocked` (the gate redirected a picker

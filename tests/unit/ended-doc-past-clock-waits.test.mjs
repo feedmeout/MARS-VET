@@ -28,7 +28,12 @@
  * student saw only "Waiting for your teacher…" for the whole lesson. The wait now
  * names the clock ('waiting-clock').
  *
- * Fails against the tree without 'waiting-clock': 2 of 2 (the last two).
+ * Fails against the tree without 'waiting-clock': 2 of 2 (the two that name it).
+ *
+ * Setting the clock right writes nothing to the class's record, so no snapshot
+ * followed and the student who did as told waited on through a running lesson.
+ * The record is looked at again once a lesson in it is on by the phone's clock.
+ * Fails without _lookAgainOnceTheClockIsRight: 1 (the last).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -151,5 +156,38 @@ test('the wait that names the clock is the ordinary waiting room with one more l
         ['el', ' Αν το μάθημα της τάξης σου έχει ήδη ξεκινήσει, έλεγξε την ημερομηνία και την ώρα της συσκευής σου.']]) {
         const plain = line('waiting', lang), clock = line('waiting-clock', lang);
         assert.deepEqual(clock, [plain[0], plain[1] + more, plain[2], plain[3]]);
+    }
+});
+
+test('a phone whose clock is set right while it waits gets into the lesson', () => {
+    for (const [ahead, wait] of [[180, 'waiting-clock'], [60, 'ended-stale']]) {
+        const real = Date.now();
+        let off = ahead * MIN;
+        const out = [], timers = new Map();
+        const ctx = {
+            Date: class extends Date { static now() { return real + off; } },
+            setInterval: (fn) => { timers.set(timers.size + 1, fn); return timers.size; },
+            clearInterval: (id) => { timers.delete(id); },
+            window: {}, localStorage: { getItem: () => null, removeItem() {} }, console: { log() {}, warn() {} },
+            document: { getElementById: () => null },
+        };
+        const s = {
+            _liveDiag: null, _inLiveScenario: false, _liveSessionUnsub: () => {},
+            _renderWaitingRoom: (state) => out.push(state),
+            showScreen() {}, _courseComplete: () => false, _cacheActiveSession() {}, _renderWaitingDiag() {},
+            _readActiveScenario: () => null,
+            _lookAgainOnceTheClockIsRight: loadMethod(APP, '_lookAgainOnceTheClockIsRight', ctx),
+            _onLiveSessionSnapshot: loadMethod(APP, '_onLiveSessionSnapshot', ctx),
+            _dropIntoLiveScenario: () => out.push('drop-in'),
+        };
+        const lesson = { state: 'active', sessionId: 'S', liveStartTimeMs: real - 5 * MIN, durationMs: 45 * MIN };
+        const tick = () => [...timers.values()].forEach(fn => fn());
+        s._onLiveSessionSnapshot({ forEach: (fn) => fn({ id: 'S', data: () => lesson }) });
+        tick();
+        assert.deepEqual(out, [wait], 'the clock is still wrong');
+        off = 0;
+        tick();
+        assert.deepEqual(out, [wait, 'drop-in'], `${ahead} minutes ahead, then right`);
+        assert.equal(timers.size, 0, 'and it stops looking');
     }
 });

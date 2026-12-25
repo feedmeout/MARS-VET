@@ -2113,6 +2113,7 @@ class MARSVETApp {
             this._revisionMode = false;
             this._renderWaitingRoom('ended-stale');
             this.showScreen('waiting-room-screen');
+            this._lookAgainOnceTheClockIsRight?.(snap, sessions);
             return;
         }
         // 3) Not in a session, course finished → free, untimed revision (revisit
@@ -2211,6 +2212,25 @@ class MARSVETApp {
         if (longPast && !stoppedMidRun) this._renderWaitingRoom('waiting-clock');
         else this._renderWaitingRoom(stoppedMidRun ? 'ended' : 'waiting');
         this.showScreen('waiting-room-screen');
+        if (longPast) this._lookAgainOnceTheClockIsRight?.(snap, sessions);
+    }
+
+    /**
+     * The wait tells the student to check the phone's date and time. Setting
+     * them right writes nothing to the class's record, so no snapshot follows,
+     * and the student waited on for a lesson that was running. The record is
+     * looked at again once a lesson in it is on by the phone's clock.
+     * @private
+     */
+    _lookAgainOnceTheClockIsRight(snap, sessions) {
+        clearInterval(this._clockWatch);
+        this._clockWatch = setInterval(() => {
+            const here = this._liveSnap === snap && this._liveSessionUnsub && !this._inLiveScenario;
+            const on = sessions.some(s => s.state === 'active' && Number(s.liveStartTimeMs) + Number(s.durationMs) > Date.now());
+            if (here && !on) return;
+            clearInterval(this._clockWatch);
+            if (here) this._onLiveSessionSnapshot(snap);
+        }, 5000);
     }
 
     /**
