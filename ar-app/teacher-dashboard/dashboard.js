@@ -4459,8 +4459,8 @@ const Dashboard = {
     /**
      * Export session data: the running lesson, or the one that has just ended
      * on this page. Students are in it by pseudonym: the account id
-     * (`userId`) and the team's e-mail addresses beside a pseudonym would name
-     * them, so they are left out.
+     * (`userId`) and the team's e-mail addresses and names beside a pseudonym
+     * would name them, so they are left out.
      */
     exportSession() {
         const ended = (!this.classSession && this._endSummary && this._endSummary.lesson) || null;
@@ -4482,7 +4482,10 @@ const Dashboard = {
             activityLog: this.activityLog.slice(-200)
         };
 
-        const blob = new Blob([JSON.stringify(exportData, (k, v) => (/^(userId|email|roster)$/.test(k) ? undefined : v), 2)], { type: 'application/json' });
+        const plain = (k, v) => /^(userId|email|roster)$/.test(k) ? undefined
+            // Not every `name`: the team's own stays.
+            : k === 'members' && Array.isArray(v) ? v.map((m) => ({ ...m, name: undefined })) : v;
+        const blob = new Blob([JSON.stringify(exportData, plain, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;

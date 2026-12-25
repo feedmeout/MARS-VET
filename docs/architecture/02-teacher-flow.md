@@ -1226,8 +1226,8 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   `endCurrentSession` mirror the hub's semantics on the same doc);
   **Message all** (`broadcastMessage`); **Export** (`exportSession` — a local JSON download of
   `{classSession, groups, alerts, activityLog}`, a monitoring snapshot, not the
-  research export. Students are in it by pseudonym, without account ids and
-  e-mail addresses. After End it holds the lesson that has just ended, and a page
+  research export. Students are in it by pseudonym, without account ids,
+  names and e-mail addresses. After End it holds the lesson that has just ended, and a page
   opened later shows no Export); and **Research export** (`#research-export-link`), which opens
   `analytics/teacher-dashboard.html#research-export` in a new tab, where the
   Research Export panel opens on arrival — the research tables and the paper arm's
