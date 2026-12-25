@@ -492,6 +492,10 @@
             bottom: calc(100% + 6px);
         }
 
+        /* Near a side of the picture the label opens towards the middle. */
+        .scene-hotspot.label-right::after { left: 0; transform: none; }
+        .scene-hotspot.label-left::after { left: auto; right: 0; transform: none; }
+
         .scene-hotspot.tapped {
             border-color: #38f090;
             background: rgba(8,48,27,0.85);

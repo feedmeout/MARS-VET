@@ -894,6 +894,8 @@
             dot.style.left = x + '%';
             dot.style.top = y + '%';
             dot.classList.toggle('label-above', y > 60);
+            dot.classList.toggle('label-right', x < 34);
+            dot.classList.toggle('label-left', x > 66);
         }
 
         // ── A teacher's scene in 3D ──
