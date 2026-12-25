@@ -2951,7 +2951,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Δεν εκπαιδεύτηκε ποτέ σε έκτακτες ανάγκες ψύξης και ο αριθμός επικοινωνίας έκτακτης ανάγκης που παρασχέθηκε ήταν λάθος ή δεν απαντούσε."
             },
             "keyInfo": {
-              "en": "Provides the exact alarm time (2:47 AM), confirms he tried calling the emergency number three times with no answer, and mentions he noticed the compressor room was unusually quiet when he did his 1 AM rounds.",
+              "en": "Provides the exact alarm time (2:47 AM), confirms he tried calling the emergency number three times with no answer, and mentions he noticed the machinery room was unusually quiet when he did his 1 AM rounds.",
               "el": "Παρέχει την ακριβή ώρα συναγερμού (2:47 π.μ.), επιβεβαιώνει ότι προσπάθησε να καλέσει τον αριθμό έκτακτης ανάγκης τρεις φορές χωρίς απάντηση, και αναφέρει πως πρόσεξε ότι το μηχανοστάσιο ήταν ασυνήθιστα ήσυχο όταν έκανε τον γύρο ελέγχου στη 1 π.μ."
             },
             "line": {
@@ -3508,7 +3508,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Τα ξηρά πηνία εξατμιστή και η καθυστέρηση 5 ωρών μεταξύ κανονικής θερμοκρασίας και συναγερμού υποδεικνύουν ότι ο συμπιεστής σταμάτησε να λειτουργεί ώρες πριν ενεργοποιηθεί ο συναγερμός - η θερμική μάζα του θαλάμου διατήρησε χαμηλές θερμοκρασίες προσωρινά."
             },
             "transitionHook": {
-              "en": "The evidence here tells us what happened, but not why. Senior technician Dimitris suggests examining the compressor room to find the root cause: 'The freezer shows the result. The machinery room will show the cause.'",
+              "en": "The evidence here tells us what happened, but not why. Senior technician Dimitris suggests examining the machinery room to find the root cause: 'The freezer shows the result. The machinery room will show the cause.'",
               "el": "Τα στοιχεία εδώ μας λένε τι συνέβη, αλλά όχι γιατί. Ο ανώτερος τεχνικός Δημήτρης προτείνει να εξετάσουμε το μηχανοστάσιο για να βρούμε τη βασική αιτία: 'Ο θάλαμος δείχνει το αποτέλεσμα. Το μηχανοστάσιο θα δείξει την αιτία.'"
             },
             "timelineOrder": [
@@ -3527,8 +3527,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "type": "interior",
             "description": {
-              "en": "The compressor room where the refrigeration machinery is located. Here you will find critical evidence about what component actually failed and gather technical data to support your investigation.",
-              "el": "Ο χώρος συμπιεστή όπου βρίσκεται ο εξοπλισμός ψύξης. Εδώ θα βρείτε κρίσιμα στοιχεία για το ποιο εξάρτημα πραγματικά χάλασε και θα συλλέξετε τεχνικά δεδομένα για να υποστηρίξετε την έρευνά σας."
+              "en": "The room where the refrigeration machinery is located. Here you will find critical evidence about what component actually failed and gather technical data to support your investigation.",
+              "el": "Ο χώρος όπου βρίσκεται ο εξοπλισμός ψύξης. Εδώ θα βρείτε κρίσιμα στοιχεία για το ποιο εξάρτημα πραγματικά χάλασε και θα συλλέξετε τεχνικά δεδομένα για να υποστηρίξετε την έρευνά σας."
             },
             "markerId": "marker_compressor_01",
             "sceneImage": "images/scenes/hvac-refrigeration-02_compressor_unit.svg",
@@ -3962,7 +3962,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "genre": "Technical failure analysis",
               "genreFamily": "report",
               "instruction": {
-                "en": "Document your technical findings from the compressor room. Explain what the evidence shows about the cause of the failure. Connect the maintenance history to the equipment failure using cause-and-effect language.",
+                "en": "Document your technical findings from the machinery room. Explain what the evidence shows about the cause of the failure. Connect the maintenance history to the equipment failure using cause-and-effect language.",
                 "el": "Τεκμηριώστε τα τεχνικά ευρήματά σας από το μηχανοστάσιο. Εξηγήστε τι δείχνουν τα στοιχεία για την αιτία της αστοχίας. Συνδέστε το ιστορικό συντήρησης με την αστοχία εξοπλισμού χρησιμοποιώντας γλώσσα αιτίου-αποτελέσματος."
               },
               "languageAim": {
@@ -4106,7 +4106,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "el": "Αστοχία συμπιεστή: τα ξηρά πηνία εξατμιστή δείχνουν ότι σταμάτησε η ροή ψυκτικού."
                 },
                 "consequence": {
-                  "en": "This hypothesis is supported by evidence. Proceeding to the compressor room will likely confirm or refine this theory.",
+                  "en": "This hypothesis is supported by evidence. Proceeding to the machinery room will likely confirm or refine this theory.",
                   "el": "Αυτή η υπόθεση υποστηρίζεται από στοιχεία. Η μετάβαση στο μηχανοστάσιο πιθανότατα θα επιβεβαιώσει ή θα βελτιώσει αυτή τη θεωρία."
                 },
                 "isOptimal": true
@@ -4142,7 +4142,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "feedbackByOptionId": {
               "opt_compressor_failure": {
-                "en": "Adjuster Kostas nods. 'That fits the evidence — dry evaporator coils are telling you refrigerant stopped circulating, which points straight at the compressor. We will confirm it in the plant room; I want the specific failure mode documented before we write a word of the claim.'",
+                "en": "Adjuster Kostas nods. 'That fits the evidence — dry evaporator coils are telling you refrigerant stopped circulating, which points straight at the compressor. We will confirm it in the machinery room; I want the specific failure mode documented before we write a word of the claim.'",
                 "el": "Ο πραγματογνώμονας Κώστας γνέφει. 'Ταιριάζει με τα στοιχεία — τα ξερά πηνία εξατμιστή σου λένε ότι το ψυκτικό σταμάτησε να κυκλοφορεί, κάτι που δείχνει κατευθείαν προς τον συμπιεστή. Πάμε να το επιβεβαιώσουμε στο μηχανοστάσιο· θέλω την ακριβή μορφή αστοχίας τεκμηριωμένη πριν γράψουμε λέξη στην απαίτηση.'"
               },
               "opt_power_failure": {

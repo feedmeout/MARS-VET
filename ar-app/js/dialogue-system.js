@@ -525,8 +525,8 @@ class DialogueSystem {
             // Bilingual like the greetings — follow-ups render on every revisit.
             const followUpMessages = {
                 'walk_in_cooler': {
-                    en: "Ready to continue our inspection? Use the Decide button to answer diagnostic questions, or check the Info panel for equipment details.",
-                    el: "Έτοιμοι να συνεχίσουμε την επιθεώρηση; Χρησιμοποιήστε το κουμπί «Απόφαση» για τις διαγνωστικές ερωτήσεις ή το πλαίσιο «Πληροφορίες» για στοιχεία του εξοπλισμού."
+                    en: "Ready to continue our inspection? Use the Decide button to answer diagnostic questions, or open Station Info for equipment details.",
+                    el: "Έτοιμοι να συνεχίσουμε την επιθεώρηση; Χρησιμοποιήστε το κουμπί «Απόφαση» για τις διαγνωστικές ερωτήσεις ή ανοίξτε τις «Πληροφορίες σταθμού» για στοιχεία του εξοπλισμού."
                 },
                 'condenser_unit': {
                     en: "Let's continue examining the condenser. Use the Decide button for diagnostic questions about what you observe.",
@@ -534,8 +534,8 @@ class DialogueSystem {
                 }
             };
             const followUp = followUpMessages[locationId] || {
-                en: "Use the Decide button to answer questions, or Info for equipment details.",
-                el: "Χρησιμοποιήστε το κουμπί «Απόφαση» για τις ερωτήσεις ή το «Πληροφορίες» για στοιχεία του εξοπλισμού."
+                en: "Use the Decide button to answer questions, or Station Info for equipment details.",
+                el: "Χρησιμοποιήστε το κουμπί «Απόφαση» για τις ερωτήσεις ή τις «Πληροφορίες σταθμού» για στοιχεία του εξοπλισμού."
             };
             this.showInstantMessage(this.getText(followUp));
         } else {
