@@ -3167,6 +3167,23 @@
         },
         notFolded: 'No correction is applied: a share that was not logged cannot be recovered.'
     }, {
+        id: 'SHARE-OF-TWO-ROLES',
+        metric: 'teamShares and the completeness that a teammate\'s phone logs',
+        affectedConditions: ['AR_ASYMMETRIC'],
+        summary: 'A student who holds two roles marks both as shared, also when one of the two is already recorded. ' +
+            'Before, when a team lost its Navigator or Narrator for good in the middle of a station, the record ' +
+            'refused the second share, and teammates\' phones went on without it.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Look for a rashomon_sharing event of a role that the teamShares document of its station does not hold.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
+    }, {
         id: 'ARM-OF-OWN-TEAM',
         metric: 'the study condition of a student who changed team (sessions.condition, research_condition and the events of the session)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],

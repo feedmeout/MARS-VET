@@ -11235,20 +11235,19 @@ class MARSVETApp {
             if (!ref || !Array.isArray(roles) || !roles.length) return;
             await this._ensureAuth();
             const now = new Date().toISOString();
-            const shares = {};
             // A student who has withdrawn still shares with the team, so the
             // team's page shows it, but the record does not name them.
             const by = this._collectionWithdrawn() ? null : (this.studentId || null);
-            roles.forEach((r) => {
-                if (r) shares[r] = { method: 'described_it', at: now, by };
-            });
-            await ref.set({
+            // One write for each role: the rules refuse a write that touches a
+            // share already recorded, and a student who took over a second
+            // role mid-story holds one that is.
+            await Promise.all(roles.filter(Boolean).map((r) => ref.set({
                 teamId: this.teamId,
                 scenarioId: (this.currentScenario && this.currentScenario.id) || null,
                 locationIndex: this.currentLocationIndex || 0,
                 updatedAt: now,
-                shares: shares
-            }, { merge: true });
+                shares: { [r]: { method: 'described_it', at: now, by } }
+            }, { merge: true })));
         } catch (e) {
             // Non-fatal: the local share already landed; teammates just miss
             // the live update (they still converge via their own shares).
