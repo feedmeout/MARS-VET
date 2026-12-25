@@ -1144,7 +1144,18 @@ const TeamManager = {
         // can never be left without its mark. A mark on a team whose delete
         // then fails costs nothing: a live team holds its number anyway.
         return this._retireTeamIdIfPlayed(teamId, localTeam)
-            .then(() => this.deleteFromFirebase(teamId));
+            .then(() => this.deleteFromFirebase(teamId))
+            .then((ok) => {
+                // The rail reads the class's teams once a minute in a lesson,
+                // here and on the live page. A read that came back before the
+                // delete landed had put the team in the copy again.
+                if (ok !== false) {
+                    const now = this.getStoredData();
+                    const left = now.teams.filter(t => t.id !== teamId);
+                    if (left.length !== now.teams.length) this.setStoredData({ ...now, teams: left });
+                }
+                return ok;
+            });
     },
 
     /**
