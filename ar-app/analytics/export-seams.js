@@ -3593,6 +3593,24 @@
         notFolded: 'Source documents stay as written, and only an admin can read an answer that names no teacher. Re-export ' +
             'earlier periods for comparisons.'
     }, {
+        id: 'EARLY-SEAT-JOINED',
+        metric: 'never_joined_class in analysis_main',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A student who took a seat in a team before the S### was reserved (consent given later in the lesson, or a slow ' +
+            'network) stays in the team record under a provisional code. never_joined_class read TRUE for such a student, as ' +
+            'for one no class lists. The export now follows the reservation from the provisional code to the S###, so the ' +
+            'flag reads FALSE. When the reservations cannot be read, the flag is empty.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including earlier weeks.',
+        detection: 'In an earlier analysis_main, never_joined_class is TRUE on a row whose sessions name a team that exists.',
+        columns: {
+            raw: null,
+            corrected: 'analysis_main.never_joined_class',
+            flag: null
+        },
+        notFolded: 'The team record keeps the provisional code. No other column changes.'
+    }, {
         id: 'SEATS-FOLLOW-LIST',
         metric: 'the pieces of the story, the clues and the shares of a student with a pair of roles, in a team that has lost a student ' +
             'for good',

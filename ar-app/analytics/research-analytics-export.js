@@ -1837,7 +1837,10 @@ class ResearchAnalyticsExport {
         }
 
         const members = new Set();
+        const early = [];   // members a team holds under a provisional id
         const note = (id, owner, classId) => {
+            const P = window.PseudonymisedIds;
+            if (P && P.isProvisionalStudentId && P.isProvisionalStudentId(id)) early.push({ id, owner, classId });
             const key = (typeof id === 'string' && id) ? this._participantKey(id, owner) : null;
             if (!key) return;
             members.add(key);
@@ -1859,6 +1862,25 @@ class ResearchAnalyticsExport {
         } catch (e) {
             this._readErrors.add('teams');
             console.warn('analysis_main: the teams could not be read; never_joined_class is empty', e);
+        }
+        // A student who took a seat before their S### was reserved (consent
+        // given later, a slow network) stays in the team under the provisional
+        // id, while their rows carry the S###. The reservation links the two.
+        try {
+            const ids = Array.from(new Set(early.map((m) => m.id)));
+            for (let i = 0; i < ids.length; i += 30) {
+                const some = ids.slice(i, i + 30);
+                const links = await this._memoRead(['pseudonymised_ids', [['where', 'internalId', 'in', some]]],
+                    () => this.db.collection('pseudonymised_ids').where('internalId', 'in', some).get());
+                for (const link of links.docs) {
+                    const { internalId, pseudoId } = link.data() || {};
+                    early.filter((m) => m.id === internalId).forEach((m) => note(pseudoId, m.owner, m.classId));
+                }
+            }
+        } catch (e) {
+            this._readErrors.add('pseudonymised_ids');
+            teamsComplete = false;
+            console.warn('analysis_main: the id reservations could not be read; never_joined_class is empty', e);
         }
         // The reader's own log only: the rules list it by owner, admin or not.
         const paperLogs = await this._getPaperProgressDocs();
