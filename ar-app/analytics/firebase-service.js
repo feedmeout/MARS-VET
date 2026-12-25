@@ -1420,9 +1420,11 @@ class FirebaseService {
             // is charged to the current pass only and handed back to the page's
             // history budget: a tab left open while a new index builds reads
             // the history once the index is ready, instead of having spent its
-            // whole allowance on refusals.
+            // whole allowance on refusals. A read that found no connection
+            // (unavailable) bills nothing either.
             console.warn('[Firebase] events read failed for one session; retrying on the next pass:', err);
-            return { cost: EVENT_READ_PAGE, ok: false, unbilled: !!(err && err.code === 'failed-precondition') };
+            return { cost: EVENT_READ_PAGE, ok: false,
+                unbilled: !!(err && (err.code === 'failed-precondition' || err.code === 'unavailable')) };
         }
     }
 
@@ -1481,7 +1483,9 @@ class FirebaseService {
         const got = await this._storeGet([...want.keys()]);
         for (const [storeKey, rec] of got) {
             const { key, version } = want.get(storeKey);
-            if (!rec || rec.v !== version || !Array.isArray(rec.events)) continue;
+            // An empty copy may be one kept while the connection was down
+            // (see _readSessionEvents): one read settles it.
+            if (!rec || rec.v !== version || !Array.isArray(rec.events) || !rec.events.length) continue;
             this._eventsCache.delete(key);
             this._eventsCache.set(key, { version, events: rec.events, older: false, fresh: true, stored: true });
         }
@@ -1760,7 +1764,10 @@ class FirebaseService {
         else if (since) query = bySession.where('timestamp', '>', since).orderBy('timestamp', 'asc');
         else if (before) query = bySession.where('timestamp', '<=', before).orderBy('timestamp', 'desc');
         else query = bySession.orderBy('timestamp', 'desc');
-        const snapshot = await query.limit(limit).get();
+        // From the server, or not at all: with no connection a plain get()
+        // answers from the Firestore cache, an empty list for a lesson the
+        // device never read, and that list was kept as the whole of it.
+        const snapshot = await query.limit(limit).get({ source: 'server' });
 
         const events = this._visibleDocs(snapshot)
             .map(doc => ({ id: doc.id, ...doc.data() }));

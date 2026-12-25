@@ -576,6 +576,8 @@ a session whose doc version (`savedAt`, `lastActivityAt`, `endTime`) has not
 moved is never read again, a changed one reads only the events at or after the
 newest it holds, and a failed read (or one that has not answered in
 `EVENT_READ_TIMEOUT_MS`, 20 s) is charged a page and retried on the next pass.
+The events are read from the server only: with no connection the read fails and
+is retried, and the Firestore cache's empty answer is never kept as the lesson.
 The page's memory cache keeps at most `EVENT_CACHE_SESSIONS` (600) sessions.
 An entry not read in full yet carries `eventsComplete: false`; one cut at the
 500-event cap is complete (its newest 500 are what the view keeps). Unbounded,
