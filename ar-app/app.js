@@ -11219,7 +11219,10 @@ class MARSVETApp {
             }
 
             // Next and Previous stand at the foot of the page: like Continue
-            // (proceedAfterWriting), the station opens at its top.
+            // (proceedAfterWriting), the station opens at its top. The focus
+            // goes there too: showScreen leaves it on a control of the same
+            // screen, and the button pressed is now below the new station.
+            document.activeElement?.blur?.();
             this.showScreen('ar-screen');
             this.renderCurrentLocation();
         }
