@@ -91,6 +91,15 @@ test('the station by its title, beside the team, once', () => {
     ]);
 });
 
+// Found 25 Dec 2026: "Entered Εσωτερικό Θαλάμου Ψύξης" on the English page, because
+// the student's phone was in Greek. Fails without the change.
+test('the English page names the station in English for a student whose phone is in Greek', () => {
+    const { D } = dashboard();
+    const say = (data) => D._normalizeActivityEvent({ eventType: 'location_visit', data }).message;
+    assert.equal(say({ locationIndex: 1, locationName: 'Καθαριότητα και συντήρηση' }), 'Entered Housekeeping and Maintenance');
+    assert.equal(say({ locationIndex: 7, locationName: 'Αποθήκη' }), 'Entered Αποθήκη', 'a station the scenario does not know keeps its name');
+});
+
 test('plain names for the five raw event types', () => {
     const { D } = dashboard();
     const say = (eventType, data = {}) => D._normalizeActivityEvent({ eventType, data }).message;

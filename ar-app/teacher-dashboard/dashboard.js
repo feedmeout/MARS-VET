@@ -5042,10 +5042,9 @@ const Dashboard = {
         const idx = (idxRaw != null && idxRaw !== '' && Number.isFinite(Number(idxRaw)) && Number(idxRaw) >= 0)
             ? Number(idxRaw) : null;
         let station = (typeof data.locationName === 'string' && data.locationName) ? data.locationName : null;
-        // A Greek page names the station from the scenario in Greek even when
-        // the event carries a name: the student's device logs it in the
-        // student's language, English unless the student switched.
-        if ((!station || greek) && idx !== null) {
+        // The scenario's name comes first even when the event carries one: the
+        // student's device logs it in the student's language, not the page's.
+        if (idx !== null) {
             let title = null;
             try {
                 const scenarioId = event.scenarioId || data.scenarioId
