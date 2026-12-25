@@ -13876,7 +13876,7 @@ const SCENARIOS_DATA = {
                   },
                   "keyDetail": {
                     "en": "So give the guest extension 501 tonight.",
-                    "el": "Άρα απόψε δώσε στον πελάτη το εσωτερικό 501."
+                    "el": "Απόψε δώσε στον πελάτη το εσωτερικό 501."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
