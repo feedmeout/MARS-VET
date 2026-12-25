@@ -8,6 +8,8 @@
         // that was already open on the device.
         let signInStarted = false;
         let teacherOnDevice = false;
+        // Settles when the signed-in student's earlier work is with the server.
+        let workSent = Promise.resolve();
         // The sign-in SDK is served from a CDN. When that load is blocked or
         // fails — a school firewall, a content blocker, a dropped connection —
         // the global is simply absent, and reading `.apps` off it threw a
@@ -101,7 +103,11 @@
 
         // Initialize Firebase
         if (window.IS_FIREBASE_CONFIGURED && SDK_READY) {
-            const fb = MV.fb.ensure({ appCheck: true, onMissingConfig: 'throw' });
+            // With the offline cache, as the app: what a student wrote without
+            // a connection waits in it, and goes out from here too once there
+            // is one (see handleLogout).
+            const fb = MV.fb.ensure({ appCheck: true, persistence: 'multiTab', onMissingConfig: 'throw' });
+            if (fb.persistence) fb.persistence.catch(() => {});
             auth = fb.auth;
             db = fb.db;
 
@@ -222,6 +228,8 @@
                         // through goToApp()'s Welcome screen, and that path
                         // must still notice a change of student.
                         try { if (window.MARSVET_claimDeviceFor) window.MARSVET_claimDeviceFor(user); } catch (_) {}
+                        // Before the page's own write below, which must not count.
+                        workSent = waitForWork();
                         try {
                             const payload = {
                                 email: user.email,
@@ -862,8 +870,34 @@
             window.location.replace('index.html');   // see continueAsGuest
         }
 
+        // Settles when the server has everything the signed-in student had
+        // written on the device before the page opened.
+        function waitForWork() {
+            if (!db || typeof db.waitForPendingWrites !== 'function') return Promise.resolve();
+            // A change of account cancels a wait: ask again for the new one.
+            return db.waitForPendingWrites().catch(() => db.waitForPendingWrites()).catch(() => {});
+        }
+
         // Logout
         async function handleLogout() {
+            if (handleLogout.busy) return;
+            handleLogout.busy = true;
+            // The cache cleared below holds what is still to be sent: a report
+            // written without a connection on a phone handed to the next
+            // student. It goes out first; when it cannot, the student decides,
+            // as with the app's own Log out (js/pages/index/me-panel.js).
+            const sent = await Promise.race([
+                workSent.then(() => true),
+                new Promise((resolve) => setTimeout(() => resolve(false), 5000))
+            ]);
+            if (!sent && !(await mvConfirm(joinI18n('studentLogin.unsent',
+                'Your latest work has not been sent yet. If you log out now, it is lost. Check your connection first.'),
+                { title: joinI18n('studentLogin.unsentTitle', 'Log out now?'),
+                  okText: joinI18n('studentLogin.unsentOk', 'Log out anyway'),
+                  cancelText: joinI18n('studentLogin.unsentCancel', 'Cancel'), danger: true }))) {
+                handleLogout.busy = false;
+                return;
+            }
             if (auth) {
                 await auth.signOut();
             }

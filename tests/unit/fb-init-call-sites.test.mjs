@@ -67,7 +67,8 @@ const EXPECTED = {
     'js/pages/paper-survey/kiosk.js': [T],
     'js/pages/research-questionnaire/questionnaire.js': [T],
     'js/pages/scene-viewer/controller.js': [T, { appCheck: false, onMissingConfig: 'throw' }],
-    'js/pages/student-login/login.js': [T],
+    // With the cache since a phone handed over lost what the student before had not sent.
+    'js/pages/student-login/login.js': [{ appCheck: true, persistence: 'multiTab', onMissingConfig: 'throw' }],
     'js/pages/teacher-login/login.js': [{ appCheck: true, authPersistence: 'local', onMissingConfig: 'throw' }],
 };
 

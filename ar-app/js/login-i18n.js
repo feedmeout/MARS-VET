@@ -909,6 +909,10 @@
         'studentLogin.teacherNotice':   { en: "You're signed in as a teacher", el: 'Έχετε συνδεθεί ως εκπαιδευτικός' },
         'studentLogin.goToHub':         { en: 'Go to your hub', el: 'Μετάβαση στον πίνακά σας' },
         'studentLogin.signOutToStudent':{ en: 'Sign out to use the student app', el: 'Αποσυνδεθείτε για να χρησιμοποιήσετε την εφαρμογή μαθητή' },
+        'studentLogin.unsent':          { en: 'Your latest work has not been sent yet. If you log out now, it is lost. Check your connection first.', el: 'Η τελευταία δουλειά σου δεν έχει σταλεί ακόμα. Αν αποσυνδεθείς τώρα, θα χαθεί. Έλεγξε πρώτα τη σύνδεσή σου.' },
+        'studentLogin.unsentTitle':     { en: 'Log out now?', el: 'Αποσύνδεση τώρα;' },
+        'studentLogin.unsentOk':        { en: 'Log out anyway', el: 'Αποσύνδεση παρ’ όλα αυτά' },
+        'studentLogin.unsentCancel':    { en: 'Cancel', el: 'Ακύρωση' },
         'studentLogin.storage':         { en: 'Allow MARS-VET to save data and check that you have free space. Then try again.', el: 'Επίτρεψε στη σελίδα να αποθηκεύει δεδομένα και έλεγξε αν έχεις ελεύθερο χώρο. Μετά ξαναδοκίμασε.' },
 
         // Misc student-facing strings rendered from JS (app.js, decision-system.js,
