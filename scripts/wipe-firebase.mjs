@@ -46,8 +46,9 @@
  *                          it or any path in it
  *   --keep-admin           with --auth: keep every account holding the `admin`
  *                          custom claim (scripts/set-admin-claim.mjs), so the
- *                          owner is not locked out. The "Wipe live data"
- *                          workflow always passes it.
+ *                          owner is not locked out. Refused, before anything is
+ *                          deleted, when no account holds the claim. The "Wipe
+ *                          live data" workflow always passes it.
  *
  * The research archive holds finished studies' records, written by
  * scripts/import-research-archive.mjs, and how the hub's Admin tab lays them
@@ -112,7 +113,9 @@ export function firestoreTargets(rootIds, { only = [], includeArchive = false } 
 }
 
 // Which Auth accounts a wipe deletes. With keepAdmin, an account holding the
-// `admin` custom claim stays, and only how many is said, never which.
+// `admin` custom claim stays, and only how many is said, never which. When no
+// account holds the claim it throws: the owner's would go with the rest. An
+// admin made in the hub is one by their `teachers` document and holds none.
 export function authTargets(users, { keepAdmin = false } = {}) {
     const uids = [];
     let kept = 0;
@@ -120,7 +123,24 @@ export function authTargets(users, { keepAdmin = false } = {}) {
         if (keepAdmin && u.customClaims && u.customClaims.admin === true) kept++;
         else uids.push(u.uid);
     }
+    if (keepAdmin && kept === 0 && uids.length > 0) {
+        throw new Error('No account holds the admin claim, so --keep-admin would keep none and the owner\'s ' +
+            'would be deleted too. Nothing was deleted. Grant the claim first (Actions > Admin claim), then run it again.');
+    }
     return { uids, kept };
+}
+
+// Delete accounts, up to 1000 uids per call, and return how many were refused.
+export async function deleteAccounts(auth, uids) {
+    let failed = 0;
+    for (let i = 0; i < uids.length; i += 1000) {
+        const batch = uids.slice(i, i + 1000);
+        const r = await auth.deleteUsers(batch);
+        console.log(`  deleted ${r.successCount}, failed ${r.failureCount}`);
+        r.errors.forEach(e => console.warn('  failed uid:', batch[e.index], e.error.message));
+        failed += r.failureCount;
+    }
+    return failed;
 }
 
 async function main() {
@@ -199,7 +219,7 @@ async function main() {
     }
 
     // ── Auth ──────────────────────────────────────────────────────────────
-    async function wipeAuth() {
+    async function listAccounts() {
         const users = [];
         let pageToken;
         do {
@@ -207,25 +227,27 @@ async function main() {
             res.users.forEach(u => users.push(u));
             pageToken = res.pageToken;
         } while (pageToken);
+        return users;
+    }
+    async function wipeAuth() {
+        const users = await listAccounts();
         const { uids, kept } = authTargets(users, { keepAdmin: opts.keepAdmin });
 
         if (opts.keepAdmin) console.log(`kept ${kept} Auth account(s) holding the admin claim`);
         console.log(`${tag} ${uids.length} Auth user account(s)`);
-        if (DRY || uids.length === 0) return;
-
-        // deleteUsers handles up to 1000 uids per call.
-        for (let i = 0; i < uids.length; i += 1000) {
-            const batch = uids.slice(i, i + 1000);
-            const r = await auth.deleteUsers(batch);
-            console.log(`  deleted ${r.successCount}, failed ${r.failureCount}`);
-            r.errors.forEach(e => console.warn('  failed uid:', batch[e.index], e.error.message));
-        }
+        return DRY ? 0 : deleteAccounts(auth, uids);
     }
 
     // ── Run ───────────────────────────────────────────────────────────────
     console.log(`\nProject: ${project}  ·  mode: ${DRY ? `DRY RUN (no deletes — add --confirm=${project})` : 'LIVE WIPE'}\n`);
+    // The accounts are looked at first: a refusal comes before the data goes.
+    if (opts.doAuth && opts.keepAdmin) authTargets(await listAccounts(), { keepAdmin: true });
     if (opts.doFirestore || ONLY.length > 0) await wipeFirestore();
-    if (opts.doAuth) await wipeAuth();
+    const failed = opts.doAuth ? await wipeAuth() : 0;
+    if (failed > 0) {
+        console.error(`\nWipe not complete: ${failed} account(s) were not deleted. Run it again.\n`);
+        process.exit(1);
+    }
     console.log(`\n${DRY ? `Dry run complete — re-run with --confirm=${project} to actually delete.` : 'Wipe complete.'}\n`);
     process.exit(0);
 }

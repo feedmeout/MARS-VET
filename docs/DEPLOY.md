@@ -195,6 +195,24 @@ Afterwards the admin signs in at the teacher login and lands in the hub (the
 claim activates the account with no PIN), then sets the teacher PIN again in
 the hub's Admin tab.
 
+The run stops before it deletes anything when no account holds the `admin`
+claim. An admin made in the hub (Make Admin) holds none: grant it first with
+Actions > Admin claim.
+
+A wipe clears the project, not the browsers that used it, and codes start again
+from S001. So:
+
+- **Before it**, take a backup, which also re-applies the finished erasures
+  whose record the wipe deletes, and close the app in every browser. A page
+  that stays open writes its lesson back for up to an hour, until its sign-in
+  runs out.
+- **After it**, delete the site data of `ar-vet.web.app` in every browser used
+  before, on computers, phones and tablets, before anyone signs in again. A
+  browser keeps answers and events it could not send and sends them at the next
+  sign-in, under old codes that new students are given again.
+- **After it**, start a new backup folder. One that goes on would hold the old
+  and the new learners' events together, under the same codes.
+
 ## Freeing a removed student's email
 
 Removing a student in the hub (Students tab) blocks their sign-in with a
