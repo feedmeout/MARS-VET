@@ -820,7 +820,8 @@ ended and a demo that starts again set `window.hubLeaving` first.
   createdAt, updatedAt}` written to `subjects/{id}` with the 10 s bound;
   built-ins render locked. Error copy separates "Greek name in the English field"
   (Latin-only slug) from a genuine built-in clash. Delete warns when scenarios
-  are published under the subject and suggests deactivating instead.
+  are published under the subject and suggests deactivating instead, and
+  names the teacher's own classes with the subject.
 - **Scenarios** — two authoring modes.
   - **Create New Story**: a six-step wizard (Story Basics → Characters → Scenes →
     Collaboration → Challenges → Media & Vocab). Its tabs carry names and no

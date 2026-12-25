@@ -6741,7 +6741,15 @@
                 ? subjT('hub.subj.confirmDeleteWithScenarios',
                     'The subject has published scenarios — students will lose access to them. Consider unticking "Visible in the student app" instead. Delete anyway?')
                 : subjT('hub.subj.confirmDelete', 'Delete the subject?');
-            if (!await mvConfirm(warn, { title: subjT('hub.subj.deleteTitle', 'Delete subject?'), okText: subjT('hub.subj.deleteOk', 'Delete'), danger: true })) return;
+            // A class keeps its subject for good: without it, its lessons open
+            // on the first scenario of the list, another subject's.
+            const classes = (getClasses() || []).filter(c => mcClassSubjectId(c) === id).map(c => mcShownClassName(c.name));
+            const used = classes.length
+                ? '\n\n' + subjT('hub.subj.confirmDeleteClasses',
+                    'Classes with the subject: {classes}. They stay, but without a subject, and you choose the scenario of each lesson yourself.')
+                    .replace('{classes}', () => classes.join(', '))
+                : '';
+            if (!await mvConfirm(warn + used, { title: subjT('hub.subj.deleteTitle', 'Delete subject?'), okText: subjT('hub.subj.deleteOk', 'Delete'), danger: true })) return;
 
             try {
                 if (db) await writeSubject(id, subject, null);

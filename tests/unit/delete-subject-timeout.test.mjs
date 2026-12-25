@@ -54,6 +54,7 @@ function realm({ del, source = DELETE_FN }) {
         subjT: (key, fallback) => fallback,
         hubT: (key, fallback) => fallback,
         mvConfirm: async () => true,
+        getClasses: () => [],
         renderSubjectsManager: () => { calls.rendered++; },
         populateSpecializationDropdown: () => {},
         subjectsStatus: (msg, kind) => calls.status.push({ msg, kind }),

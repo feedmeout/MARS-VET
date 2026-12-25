@@ -715,6 +715,9 @@
         'hub.subj.confirmDelete':  { en: 'Delete the subject?',                                                 el: 'Διαγραφή της ειδικότητας;' },
         'hub.subj.deleteTitle':    { en: 'Delete subject?',                                                        el: 'Διαγραφή ειδικότητας;' },
         'hub.subj.deleteOk':       { en: 'Delete',                                                                 el: 'Διαγραφή' },
+        'hub.subj.confirmDeleteClasses': {
+            en: 'Classes with the subject: {classes}. They stay, but without a subject, and you choose the scenario of each lesson yourself.',
+            el: 'Τάξεις με την ειδικότητα: {classes}. Οι τάξεις μένουν, αλλά χωρίς ειδικότητα, και επιλέγετε εσείς το σενάριο κάθε μαθήματος.' },
         'hub.subj.confirmDeleteWithScenarios': {
             en: 'The subject has published scenarios — students will lose access to them. Consider unticking "Visible in the student app" instead. Delete anyway?',
             el: 'Η ειδικότητα έχει δημοσιευμένα σενάρια — οι μαθητές θα χάσουν την πρόσβαση σε αυτά. Μπορείτε αντί γι’ αυτό να βγάλετε το σημάδι από το «Φαίνεται στην επιλογή μαθήματος». Διαγραφή παρ’ όλα αυτά;' },
