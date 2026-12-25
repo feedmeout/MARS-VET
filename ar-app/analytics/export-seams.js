@@ -3462,6 +3462,29 @@
         },
         notFolded: 'Stored validation scores and teacher grades stay as recorded. The raw answers are in the report text, so ' +
             'both periods can be graded again with one key.'
+    }, {
+        id: 'REPORT-USES-CARDS',
+        metric: 'integrationMatched, openEarned and score of the structured reports, the score of the free-text reports of ' +
+            'hvac-refrigeration-05 and hvac-refrigeration-06, and the collaboration score that takes them in',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The check whether a report uses the information of each role card reads the card\'s fact in every form in which ' +
+            'students write it: "8 minutes" for 8-minute, "6 °C" for 6°C, "9:15 am" for 09:15, "4700" for €4,700, "TES 12" for ' +
+            'TES-12, and a right 6 in a blank that prints °C. Before, the fact had to stand letter for letter, and 175 of 258 ' +
+            'sample sentences counted (now 251), so the figure was too low. What no longer counts is a piece of a number or of a ' +
+            'time (the 000 of €15,000 for €168,000), the date and the names at the head and foot of a form, and a name in the ' +
+            'card\'s sentence on what it does not show.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle.',
+        detection: 'data.answerMatchVersion of 25 or higher in cases_info_integration_validation. Before, the free-text reports ' +
+            'carried no version.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.integrationMatched',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored scores and teacher grades stay as recorded. The raw answers are in the report text, so both periods ' +
+            'can be checked again with one rule.'
     }],
     };
     }

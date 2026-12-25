@@ -823,10 +823,16 @@ Notes an author needs:
   `location.content.roleExclusiveInfo || location.roleExclusiveInfo` and
   mines "distinctive, largely language-invariant tokens" from **both** the
   `en` and `el` text (`_extractKeyTerms`) — proper nouns, numbers,
-  times, codes, quoted phrases — as the terms a report must integrate. A
+  times, codes, quoted phrases — as the terms a report must integrate. The
+  sentence on what the card does not show gives none. A
   location that yields **zero** requirements falls silently into a
   length-only scoring fallback; `tests/unit/scenario-grading-data.test.mjs`
   asserts every shipped location yields at least one, with non-empty terms.
+  The report check looks for a term with `answer-match.js` `usesDetail`, in every
+  form in which students write it ("8 minutes" for 8-minute, "4700" for €4,700),
+  one blank at a time, without the date and the names at the head and foot of
+  the form. `tests/unit/report-uses-the-cards.test.mjs` holds what students
+  write for each card of every built-in station: a new story adds its two rows.
 - **`vocabularyLink` is a display string, not a key.** The AR surfaces print
   it raw (`scene-viewer.html` `findingText`/`renderJudgment`,
   `ar-overlay.js`). The catalogue carries **132** `vocabularyLink` values,

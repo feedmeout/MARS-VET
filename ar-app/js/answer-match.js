@@ -405,9 +405,9 @@
      * The same answer with its dates, clock times and short forms written as the
      * keys write them: "the 15th of March" is 15 march, "3.50 p.m." and "3:50" are
      * 15:50, "wasn't" is was not. Only an answer that failed as typed is read so.
-     * "Between 2 and 3 p.m." stays as typed.
+     * "Between 2 and 3 p.m." stays as typed, unless `bothEnds` asks for its two times.
      */
-    function plainForm(value) {
+    function plainForm(value, bothEnds) {
         const month = name => MONTHS.find(m => m.startsWith(name));
         const hour = h => HOURS.indexOf(h) + 1 || Number(h);
         const clock = (h, minute) => String(h).padStart(2, '0') + ':' + (minute || '00');
@@ -430,7 +430,7 @@
             .replace(BARE_TIME, (_, before, h, minute) => before + clock(h, minute) + ' ' + clock(Number(h) + 12, minute))
             .replace(HALF_DAY_TIME, (full, before, h, minute, half) => Number(h) > 12 ? full
                 : before + clock(hour(h) % 12 + (/[pμ]/.test(half[0]) ? 12 : 0), minute));
-        return TIME_SPAN.test(timed) ? words : timed;
+        return !bothEnds && TIME_SPAN.test(timed) ? words : timed;
     }
 
     // "I do not know if it works" gives no answer. The phrase goes, and with it the
@@ -527,6 +527,62 @@
         return null;
     }
 
+    // The word beside a number on a role card (6°C, 18m, 3-month, 5-night) by its unit on the forms,
+    // and the other ways to write a noun that no form asks for.
+    const CARD_UNITS = { '°c': '°C', m: 'm', month: 'months', night: 'nights' };
+    const CARD_NOUNS = { minute: 'min|λεπτ\\p{L}*', mm: 'millimet\\p{L}*|χιλιοστ\\p{L}*', km: 'kilomet\\p{L}*|χλμ|χιλιομετρ\\p{L}*' };
+
+    function isCounted(noun, rest) {
+        if (CARD_UNITS[noun]) {
+            return UNITS.some(([unit, words, factor]) => unit === CARD_UNITS[noun] && !factor && words.test(rest));
+        }
+        return new RegExp('^(?:' + escapeRe(noun) + '(?:e?s)?' + (CARD_NOUNS[noun] ? '|' + CARD_NOUNS[noun] : '') +
+            ')(?!\\p{L})', 'u').test(rest);
+    }
+
+    // A second number before the unit that both share: "28/36 °C", "1.5 and 2.5 mm".
+    const NEXT_NUMBER = /^(?:\s*(?:[-–—/,]|(?:and|or|to|not|και|η|εωσ|με)\s)\s*\d+(?:[.,]\d+)?)+/;
+    // Not inside a longer number, a code or a clock time.
+    const NUMBER_START = '(?:^|[^\\p{L}\\p{N}.,:]|(?:^|[^\\p{N}])[.,:])';
+    const NUMBER_END = '(?!\\p{N}|[.,:]\\d| ?(?:[ap]\\.? ?m|[πμ]\\.? ?μ)(?!\\p{L}))';
+
+    /**
+     * Does a report use one detail of a role card? A name or a code counts whole
+     * ("TES 12" is TES-12). A number counts in every form that the keys accept: "6 °C"
+     * and "six degrees" for 6°C, "8 minutes" for 8-minute, "9:15" and "9.15 am" for
+     * 09:15, "4700" and "4.700" for 4,700.
+     */
+    function usesDetail(detail, text) {
+        const d = normalizeAnswerText(detail).replace(/\/10$/, ''), v = normalizeAnswerText(text);
+        if (d.length < 2 || !v) return false;
+        if (/^\d\d?:\d\d$/.test(d)) return numericTokenMatches(d, v) || numericTokenMatches(d, plainForm(v, true));
+        const inDigits = v.replace(/\p{L}+/gu, word =>
+            Object.prototype.hasOwnProperty.call(COUNTS, word) ? String(COUNTS[word]) : word);
+        const range = /^(\d+)-(\d+)$/.exec(d);
+        if (range) {
+            return new RegExp(NUMBER_START + range[1] + ' ?(?:%|\\p{L}+)? ?(?:[-–—]|to|and|εωσ|με|και) ?' + range[2] +
+                NUMBER_END, 'u').test(inDigits);
+        }
+        const counted = /^(\d+(?:[.,]\d+)?)-?(°c|\p{L}+)$/u.exec(d);
+        if (counted) {
+            const same = counted[1].replace(',', '.'), numbers = /\d+(?:[.,]\d+)?/g;
+            let m;
+            while ((m = numbers.exec(inDigits))) {
+                const rest = inDigits.slice(numbers.lastIndex).replace(NEXT_NUMBER, '').replace(/^[\s-]+/, '');
+                if (m[0].replace(',', '.') === same && isCounted(counted[2], rest)) return true;
+            }
+            return false;
+        }
+        if (/^\d+(?:[.,]\d+)*$/.test(d)) {
+            // 4,700 is 4700 and 4.700, and 1.5 is 1,5.
+            const thousands = /^(\d{1,3})[.,]?(\d{3})$/.exec(d);
+            return new RegExp(NUMBER_START + (thousands ? thousands[1] + '[., ]?' + thousands[2] : d.replace(/[.,]/g, '[.,]')) +
+                '(?:[.,]0+)?' + NUMBER_END, 'u').test(inDigits);
+        }
+        const words = d.split(/[^\p{L}\p{N}]+/u).filter(Boolean).join('[^\\p{L}\\p{N}]{0,3}');
+        return !!words && new RegExp('(?:^|[^\\p{L}\\p{N}])' + words + '(?:e?s)?(?![\\p{L}\\p{N}])', 'u').test(v);
+    }
+
     /**
      * Does the student's text use any of the given key terms? Same boundary rule,
      * for the same reason: a term buried inside an unrelated word is not
@@ -535,6 +591,7 @@
     function mentionsAnyTerm(terms, normalizedValue) {
         return (terms || []).some(t => {
             const term = normalizeAnswerText(t);
+            if (usesDetail(term, normalizedValue)) return true;
             // Open explanations can list several room numbers or parts of an amount.
             if (/^\d+([.,:/]\d+)*$/.test(term)) {
                 return new RegExp('(^|[^\\d])' + escapeRe(term) + '($|[^\\d])').test(normalizedValue);
@@ -550,6 +607,7 @@
         acceptAlternatives,
         alternativeMatches,
         gradeAgainstSpec,
+        usesDetail,
         mentionsAnyTerm,
     };
 

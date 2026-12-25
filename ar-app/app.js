@@ -10005,7 +10005,7 @@ class MARSVETApp {
             'nothing', 'someone', 'however', 'response', 'complete', 'ensure',
             'provide', 'include', 'required', 'following', 'important', 'different',
             'available', 'location', 'customer', 'remember', 'finished', 'overall',
-            'today', 'looked',
+            'today', 'looked', 'share',
             // Greek function words / common sentence starters
             'και', 'για', 'στην', 'στο', 'στη', 'τον', 'την', 'τις', 'τους', 'του',
             'της', 'που', 'πριν', 'μετά', 'πρώτα', 'τότε', 'όταν', 'πρέπει', 'είναι',
@@ -10020,21 +10020,36 @@ class MARSVETApp {
         [en, el].forEach((raw) => {
             if (!raw) return;
             // Drop the "ROLE ONLY:" / "ΡΟΛΟΣ ΜΟΝΟ:" header so its all-caps words
-            // aren't mined as key terms.
-            const body = raw.replace(/^[\s\S]*?(?:ONLY|ΜΟΝΟ)\s*:/i, '');
+            // aren't mined as key terms, and the sentence on what the card does
+            // not show: a name in it is not this role's information.
+            const body = raw.replace(/^[\s\S]*?(?:ONLY|ΜΟΝΟ)\s*:/i, '')
+                .replace(/(?:It does not show|Δεν δείχνει)(?:\s(?:Mrs?|Ms|Dr|κα?)\.|\.(?=\d)|[^.!?;])*/g, '')
+                // 11:47 PM as 23:47, the form in which the report's times are read.
+                .replace(/\b(\d{1,2})(?::(\d\d))?\s?(?:([AP])\.?M\b|([πμ])\.\s?μ\.)/gi, (_, h, min, en12, el12) =>
+                    `${String(Number(h) % 12 + (/[pμ]/i.test(en12 || el12) ? 12 : 0)).padStart(2, '0')}:${min || '00'}`);
 
             // 1) Numbers, times, codes, measurements (e.g. 23:15, 401, 24°C,
-            //    HRG-20247891, 18:00, 5-night) — keep ≥2-char or unit-bearing.
-            (body.match(/\b[A-Za-zΑ-Ωα-ω]*\d[\w:°.\-/]*/g) || []).forEach((tok) => {
+            //    HRG-20247891, 18:00, 5-night, 4,700) — keep ≥2-char or unit-bearing.
+            (body.match(/\b(?:[A-Z]+-)?[A-Za-zΑ-Ωα-ω]*\d(?:[\w:°.\-/]|,(?=\d))*/g) || []).forEach((tok) => {
                 const clean = tok.replace(/[.\-/]+$/, '');
                 if (/\d/.test(clean) && (clean.length >= 2 || /[°%]/.test(clean))) add(clean);
+                // "Order 4471" names WO-4471 too. Two digits of a code could be any number.
+                add((/^[A-Z]+-(\d{3,})$/.exec(clean) || [])[1]);
             });
 
-            // (Distinctive tokens inside quoted speech — names and numbers — are
-            //  already captured by rules 1 and 3 below, which scan the whole
+            // "6 months ago" and "4 stations" count too. Without its noun one digit could be anything.
+            (body.match(/(?:^|[\s(])\d [a-z]{4,}s\b/g) || []).forEach((tok) => add(tok.trim().replace(' ', '-').slice(0, -1)));
+
+            // 2) A motto or a sign, quoted (“Four voices, one story.”).
+            //    (Distinctive tokens inside quoted speech — names and numbers — are
+            //  already captured by rules 1 and 3, which scan the whole
             //  body. We deliberately do NOT mine generic lowercase quoted words
             //  like "service"/"running", which depress precision: an off-topic
             //  report mentioning "service" would falsely earn a role's credit.)
+            (body.match(/[“«][^“”«»]{4,40}[”»]/g) || []).forEach((quote) => {
+                const phrase = quote.slice(1, -1).replace(/[.!?]+$/, '');
+                if (/\s/.test(phrase.trim())) add(phrase);
+            });
 
             // 3) Multi-word proper nouns (Latin + Greek): runs of ≥2 capitalised
             //    words (David Harrington, Aegean Breeze Resort, Property

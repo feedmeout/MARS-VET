@@ -543,6 +543,32 @@ class MARSVETFramework {
     }
 
     /**
+     * A form as evidence that the role cards were used: each blank on its own,
+     * without the date and the names at its head and foot (the 14th, or a
+     * student called Andreas, is not the card's 14 days or its Andreas). A
+     * right answer in a blank that prints its unit brings the unit with it:
+     * "6" before °C is the card's 6°C.
+     */
+    _reportWords(stats) {
+        if (!Array.isArray(stats.fieldValues)) return [stats.userText || ''];
+        const HEAD_AND_FOOT = new RegExp('^(?:date\\b|team (?:name|members)\\b|technician|lead investigator|(?:best|kind) regards|' +
+            '(?:completed|prepared) by\\b|(?:investigating|reporting) team\\b|from \\(team\\))', 'i');
+        const labels = stats.fieldLabels || [], answers = stats.answers || [];
+        return stats.fieldValues.map((value, i) => {
+            const spec = answers[i];
+            if (!spec) return HEAD_AND_FOOT.test(labels[i] || '') ? '' : value;
+            if (!spec.unit || this.gradeAnswerBlank(spec, value) !== 'correct') return value;
+            const right = spec.num ? spec.num.value : spec.range ? `${spec.range.min}-${spec.range.max}` : value;
+            return `${value}; ${right} ${spec.unit}`;
+        });
+    }
+
+    /** Does the report use any of a role card's details (AnswerMatch.usesDetail)? */
+    _usesCard(details, words) {
+        return details.some((detail) => words.some((text) => this._AM.usesDetail(detail, text)));
+    }
+
+    /**
      * Structured template grading against the authored answers array.
      * `stats` is App._getWritingResponseStats() extended with
      * `fieldValues` (ordered), `fieldLabels`, `userText` and `answers`.
@@ -585,17 +611,8 @@ class MARSVETFramework {
             }
         });
 
-        // Role-integration keywords over USER TEXT ONLY (never template prose).
-        const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const hasTerm = (term) => {
-            const t = String(term || '').trim();
-            if (t.length < 2) return false;
-            try {
-                return new RegExp('(^|[^\\p{L}\\p{N}])' + escapeRe(t) + '($|[^\\p{L}\\p{N}])', 'iu').test(userText);
-            } catch (e) {
-                return userText.toLowerCase().includes(t.toLowerCase());
-            }
-        };
+        // Role integration over what the team typed (never template prose).
+        const words = this._reportWords(stats);
         const feedback = [];
         const missingElements = [];
         let integrationMatched = 0, integrationTotal = 0;
@@ -609,7 +626,7 @@ class MARSVETFramework {
                 const isObj = item && typeof item === 'object';
                 const elementId = isObj ? (item.id || 'key_information') : item;
                 const terms = (isObj && Array.isArray(item.terms)) ? item.terms : this.getKeyTermsForElement(item);
-                if (terms.some(hasTerm)) {
+                if (this._usesCard(terms, words)) {
                     integrationMatched++;
                     if (this.collaborationMetrics.roleContributions[role]) {
                         this.collaborationMetrics.roleContributions[role].keyInfoIncluded.push(elementId);
@@ -978,27 +995,13 @@ class MARSVETFramework {
         let matchedCount = 0;
         let totalRequired = 0;
 
-        // For structured templates, match keywords against the USER's typed
-        // values only — the serialized template prose contains authored
-        // terms ("16-18 bar", names, times) that would otherwise earn
-        // unearned integration credit. Plain-textarea responses are already
-        // 100% user content.
-        const resp = (responseStats && responseStats.mode === 'structured')
-            ? userText
-            : (writtenResponse || '');
-        // Whole-token match: the term must be bounded by string edges or a
-        // non-letter/digit char, so "all" does not match inside "overall" while
-        // "24°C" / "23:15" / "Harrington" still match. Unicode-aware (Greek).
-        const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const hasTerm = (term) => {
-            const t = String(term || '').trim();
-            if (t.length < 2) return false;
-            try {
-                return new RegExp('(^|[^\\p{L}\\p{N}])' + escapeRe(t) + '($|[^\\p{L}\\p{N}])', 'iu').test(resp);
-            } catch (e) {
-                return resp.toLowerCase().includes(t.toLowerCase());
-            }
-        };
+        // For structured templates, only what the team typed: the serialized
+        // template prose contains authored terms ("16-18 bar", names, times)
+        // that would otherwise earn unearned integration credit.
+        // Plain-textarea responses are already 100% user content.
+        const words = (responseStats && responseStats.mode === 'structured')
+            ? this._reportWords(responseStats)
+            : [writtenResponse || ''];
         // Every role is graded, in every team: four roles operate in every
         // team of two, three or four (TeamComposition.seatsFor), so a team of
         // three holds the Critic too. The skip that left the Critic ungraded
@@ -1012,7 +1015,7 @@ class MARSVETFramework {
                 const elementId = isObj ? (item.id || 'key_information') : item;
                 const keyTerms = (isObj && Array.isArray(item.terms))
                     ? item.terms : this.getKeyTermsForElement(item);
-                const found = keyTerms.some(hasTerm);
+                const found = this._usesCard(keyTerms, words);
 
                 if (found) {
                     matchedCount++;
@@ -1085,6 +1088,7 @@ class MARSVETFramework {
         this.logResearchEvent('info_integration_validation', {
             locationIndex,
             score,
+            answerMatchVersion: this._AM.version || 1,
             matchedCount,
             totalRequired,
             missingElements
