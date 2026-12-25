@@ -481,15 +481,16 @@ const SessionLock = {
         } catch (err) {
             console.error('[SessionLock] commitSubmission failed:', err);
             if (owner && this._pendingListenerCtx === owner &&
-                ['unavailable', 'deadline-exceeded', 'aborted'].includes(err?.code)) {
-                this._retryCommit(docId, expectedVersion);
+                ['unavailable', 'deadline-exceeded', 'aborted', 'resource-exhausted'].includes(err?.code)) {
+                this._retryCommit(docId, expectedVersion, err.code === 'resource-exhausted' ? 120000 : 10000);
             }
             return { committed: false, reason: 'error', error: err };
         }
     },
 
     // Transactions do not queue offline. Retry the same version on return.
-    _retryCommit(docId, version) {
+    // At the database's daily limit the wait is longer: each try also reads.
+    _retryCommit(docId, version, wait) {
         const waiting = this._commitRetries || (this._commitRetries = new Map());
         waiting.get(docId)?.();
         let timer;
@@ -504,7 +505,7 @@ const SessionLock = {
         };
         waiting.set(docId, cancel);
         if (navigator.onLine === false) window.addEventListener('online', retry);
-        else timer = setTimeout(retry, 10000);
+        else timer = setTimeout(retry, wait);
     },
 
     /**
