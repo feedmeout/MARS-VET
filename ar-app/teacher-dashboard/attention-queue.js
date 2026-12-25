@@ -2156,7 +2156,7 @@
         waitForTeacherScope(function (scope) {
             if (!state.mountEl || listeners !== state.unsubFns) return;
             try {
-                var sinceIso = new Date(now() - 60 * 60 * 1000).toISOString();
+                var sinceIso = eventsSince();
                 var evtQuery = db.collection('events');
                 if (scope && !scope.isAdmin) {
                     evtQuery = evtQuery.where('teacherUid', '==', scope.uid);
@@ -2244,6 +2244,18 @@
     }
 
     function now() { return Date.now(); }
+
+    /**
+     * From when on the events are read: an hour back, to the ten minutes.
+     * The live dashboard's feed (dashboard.js) asks from the same time, so
+     * the two are one query, and the database delivers and counts each event
+     * once: a class of 28 logs some 3,300 in a lesson, and its plan has
+     * 50,000 reads a day.
+     */
+    function eventsSince() {
+        var slot = 10 * 60 * 1000;
+        return new Date(Math.floor(now() / slot) * slot - 60 * 60 * 1000).toISOString();
+    }
 
     function unsubscribeAll(clearLesson) {
         if (clearLesson) {
@@ -2372,6 +2384,7 @@
         },
 
         refresh: refresh,
+        eventsSince: eventsSince,
 
         /**
          * The Recorder drafts the queue is listening to, for the live

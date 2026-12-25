@@ -137,9 +137,13 @@ const SITES = [
         shapes: [{ collection: 'events', eq: ['teacherUid'], order: ['timestamp', DESC] }] },
 
     // ── ar-app/teacher-dashboard/dashboard.js ─────────────────────────────
+    // The events feed asks as attention-queue.js does; the newest 100 without it.
     { file: 'ar-app/teacher-dashboard/dashboard.js', site: 'setupRealtimeListeners() {',
-        calls: { orderBy: 1 },
-        shapes: [{ collection: 'events', eq: ['teacherUid'], order: ['timestamp', DESC] }] },
+        calls: { orderBy: 1, range: 1 },
+        shapes: [
+            { collection: 'events', eq: ['teacherUid'], order: ['timestamp', ASC] },
+            { collection: 'events', eq: ['teacherUid'], order: ['timestamp', DESC] },
+        ] },
     { file: 'ar-app/teacher-dashboard/dashboard.js', site: 'async _initClassSession() {',
         calls: { orderBy: 1 },
         shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },

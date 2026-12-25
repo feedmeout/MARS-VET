@@ -608,10 +608,13 @@ const Dashboard = {
 
         this.unsubscribers.push(sessionsUnsubscribe);
 
-        // Listen to events (activity feed + per-team stats + "active" signal)
+        // Listen to events (activity feed + per-team stats + "active" signal):
+        // the query of the "Needs attention" panel, so that the page reads
+        // each event once (attention-queue.js eventsSince).
+        const since = window.AttentionQueue?.eventsSince?.();
+        eventsQuery = since ? eventsQuery.where('timestamp', '>=', since)
+            : eventsQuery.orderBy('timestamp', 'desc').limit(100);
         const eventsUnsubscribe = eventsQuery
-            .orderBy('timestamp', 'desc')
-            .limit(100)
             .onSnapshot(snapshot => {
                 if (this._lessonFeeds !== feeds) return;
                 const bumpedGroups = new Set();
@@ -620,7 +623,7 @@ const Dashboard = {
                     if (change.type === 'added') {
                         const event = { id: change.doc.id, ...change.doc.data() };
                         // The lesson on screen only (#1068): the query
-                        // reads the teacher's last 100 events from any lesson.
+                        // reads the teacher's events from any lesson.
                         if (!this._eventInLesson(event)) return;
                         const bumped = this._recordTeamEvent(event);
                         if (bumped) bumpedGroups.add(bumped);
@@ -655,7 +658,7 @@ const Dashboard = {
      *
      * Its two siblings above are both narrowed to the teacher's own stamp
      * (`where('teacherUid', '==', scope.uid)`), and events additionally
-     * caps at 100. The teams listener subscribed to EVERY team document in the
+     * goes back an hour. The teams listener subscribed to EVERY team document in the
      * database — every class, every teacher, every past cohort — and then
      * threw almost all of it away, since the handler only acts on teams
      * whose name matches a group already on screen.
@@ -4802,7 +4805,7 @@ const Dashboard = {
         // row with ×N) applies as events arrive, not only after a filter
         // change. The feed's cap of 50 items is renderActivityFeed's
         // .slice(-50). One repaint per burst: the events listener's first
-        // snapshot brings up to 100 events in one synchronous loop.
+        // snapshot brings the last hour's events in one synchronous loop.
         if (this._activityRepaintPending) return;
         this._activityRepaintPending = true;
         const repaint = () => {
@@ -5395,7 +5398,7 @@ const Dashboard = {
 
     /**
      * Is an event part of the lesson on screen? The events listener reads
-     * the teacher's last 100 events from any lesson, so an HVAC lesson's
+     * the teacher's last hour of events from any lesson, so an HVAC lesson's
      * feed listed the Tourism lesson's earlier events (#1068). With a class
      * session on screen, an event stamped with another class session is
      * left out; one with no stamp stays when its session belongs to one of
@@ -5526,9 +5529,8 @@ const Dashboard = {
     },
 
     /**
-     * One team's events of this lesson, each once. This page's own feed opens
-     * with the teacher's last 100 events and keeps 500 for the whole class, a
-     * few minutes of a lesson, so shares counted there alone forgot who had
+     * One team's events of this lesson, each once. This page's own feed keeps
+     * 500 for the whole class, a few minutes of a lesson, so shares counted there alone forgot who had
      * taken part before. The attention rail on the page reads the class's
      * last hour (AttentionQueue.getTeamEvents).
      */
