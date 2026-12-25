@@ -20,9 +20,13 @@
         "en": "hasn't joined the session yet",
         "el": "δεν έχει μπει ακόμη στο μάθημα"
       },
+      "headlineSome": {
+        "en": "is not complete yet",
+        "el": "δεν είναι ακόμη πλήρης"
+      },
       "detail": {
-        "en": "Class began {minutes} minutes ago. The team is set up but has an empty slot.",
-        "el": "Έχουν περάσει {minutes} λεπτά από την έναρξη. Η ομάδα είναι έτοιμη αλλά αυτή η θέση είναι κενή."
+        "en": "Class began {minutes} minutes ago. Students joined: {joined} of {total}.",
+        "el": "Έχουν περάσει {minutes} λεπτά από την έναρξη. Μαθητές που έχουν μπει: {joined} από {total}."
       },
       "actions": [
         { "id": "send-code-again", "kind": "primary", "label": { "en": "Show class code", "el": "Εμφάνιση κωδικού" } },

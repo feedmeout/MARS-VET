@@ -121,6 +121,18 @@ function teamFixture(overrides = {}) {
     };
 }
 
+// One student of four absent: the card said "Team Nova hasn't joined the session
+// yet" beside the same team at work. Found 25 Dec 2026; fails without the change.
+test('a team with one member away is called incomplete, not absent', () => {
+    const now = Date.now();
+    const storage = { 'marsvet-active-session': JSON.stringify(sessionFixture(now)) };
+    const text = (members) => draw(loadQueue({ storage, teams: [teamFixture({ name: 'Team Nova', members })] }).api)();
+    const three = text(['a', 'b', 'c']);
+    assert.match(three, /Team Nova is not complete yet .*Students joined: 3 of 4\./);
+    assert.doesNotMatch(three, /joined the session yet/);
+    assert.match(text([]), /Team Nova hasn(&#39;|')t joined the session yet .*Students joined: 0 of 4\./);
+});
+
 // ── Staleness gate (the reported bug) ───────────────────────────────────────
 
 test('the reported bug: a 825-min-old locked session produces NO alerts', () => {

@@ -536,14 +536,18 @@
             // unconfigured AND unrostered has nothing to report.
             var capacity = Math.max(team.maxSize || 0, rosterLen);
             if (!capacity) return;
-            var missing = capacity - (team.members ? team.members.length : 0);
+            var joined = team.members ? team.members.length : 0;
+            var missing = capacity - joined;
             if (missing <= 0) return;
             out.push({
                 id: 'not-joined:' + team.id,
                 signal: 'not-joined',
                 priority: 'high',
                 who: team.name || team.code,
-                tokens: { minutes: String(minutesSinceStart) },
+                tokens: { minutes: String(minutesSinceStart), joined: String(joined), total: String(capacity) },
+                // One student away: the others are at work, so the card must
+                // not say that the team hasn't joined.
+                some: joined > 0,
                 scenario: { en: 'session setup', el: 'ρύθμιση μαθήματος' },
                 agoMin: minutesSinceStart,
                 meta: { teamId: team.id, missingSlots: missing },
@@ -1161,7 +1165,7 @@
         var spec = state.spec && state.spec.signals[item.signal];
         if (!spec) return '';
         var lang = currentLang();
-        var headline = L(spec.headline);
+        var headline = L((item.some && spec.headlineSome) || spec.headline);
         var detail = interpolate(L(spec.detail), item.tokens || {});
         var ago = (item.agoMin != null) ? formatAgo(item.agoMin, lang) : (item.ago || '');
         var dismissLabel = hubText('hub.attn.dismiss', {
