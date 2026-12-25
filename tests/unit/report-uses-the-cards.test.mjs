@@ -62,7 +62,7 @@ const CARDS = {
     'hvac-refrigeration-04/2': [['room 208 is occupied', 'keycards at reception until 23:00', 'keys until 11 PM'],
         ['the drain of room 105 goes uphill', 'the tray of 105 will overflow'],
         ['the cable is 1.5 mm² and not 2.5 mm²', '1.5mm² on the first floor', 'cable 1.5 mm2'],
-        ['rooms 201-204 are chained', '201 to 204 not star wired']],
+        ['rooms 201-204 are star wired', '201 to 204 not chained', 'rooms 201-204 are chained']],
     'hvac-refrigeration-x1/1': [['TR-114 asks 30 bar for 60 minutes', 'no fall allowed in 60 min'],
         ['the first dairy delivery is on Thursday', 'delivery at 6:00'],
         ['a clip every 1.5 metres', 'drawing M-03 a clip every 1.5m'],

@@ -540,3 +540,17 @@ test('the late arrival: "give the guest 501" names the telephone extension, in b
     assert.equal(given.length, 2, 'the key detail, in English and in Greek');
     for (const t of given) assert.match(t, /extension 501|εσωτερικό 501/);
 });
+
+// The control wiring of a VRF system runs from unit to unit in a chain; a star
+// loses signals. The Critic's record at the hotel handover gave the chain as the
+// fault, so a class learnt it the wrong way round. The nitrogen test needs no
+// power either, yet a finding let it wait for the electrician.
+// Fails against the unmodified tree: 1 of 1.
+test('the hotel handover: the star wiring is the fault, and only the start-up waits for power', () => {
+    const texts = words(story('hvac-refrigeration-04'));
+    const wiring = texts.filter((t) => /201 to 204|201 έως 204/.test(t));
+    assert.equal(wiring.length, 4, 'the card and its scene, in English and in Greek');
+    for (const t of wiring) assert.match(t, /star-wired, not chained|σε αστέρα, όχι σε αλυσίδα/);
+    assert.equal(texts.filter((t) => /the star wiring loses communication|ο αστέρας χάνει επικοινωνία/.test(t)).length, 2);
+    assert.equal(texts.filter((t) => /cannot start up ODU-2 until|θέσει σε λειτουργία την ODU-2 μέχρι/.test(t)).length, 2);
+});

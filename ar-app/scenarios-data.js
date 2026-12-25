@@ -2630,7 +2630,7 @@ const SCENARIOS_DATA = {
                     "en": "The pump that circulates refrigerant through the system by compressing it",
                     "el": "Η αντλία που κυκλοφορεί το ψυκτικό μέσο στο σύστημα συμπιέζοντάς το"
                   },
-                  "example": "A laboring compressor is working harder than it should due to high head pressure.",
+                  "example": "A labouring compressor is working harder than it should due to high head pressure.",
                   "pronunciation": "/kəmˈpresər/"
                 },
                 {
@@ -3794,8 +3794,8 @@ const SCENARIOS_DATA = {
               "el": "Τα ξηρά πηνία εξατμιστή και η καθυστέρηση 5 ωρών μεταξύ κανονικής θερμοκρασίας και συναγερμού υποδεικνύουν ότι ο συμπιεστής σταμάτησε να λειτουργεί ώρες πριν ενεργοποιηθεί ο συναγερμός - η θερμική μάζα του θαλάμου διατήρησε χαμηλές θερμοκρασίες προσωρινά."
             },
             "transitionHook": {
-              "en": "The evidence here tells us what happened, but not why. Senior technician Dimitris suggests examining the machinery room to find the root cause: 'The freezer shows the result. The machinery room will show the cause.'",
-              "el": "Τα στοιχεία εδώ μας λένε τι συνέβη, αλλά όχι γιατί. Ο ανώτερος τεχνικός Δημήτρης προτείνει να εξετάσουμε το μηχανοστάσιο για να βρούμε τη βασική αιτία: 'Ο θάλαμος δείχνει το αποτέλεσμα. Το μηχανοστάσιο θα δείξει την αιτία.'"
+              "en": "The evidence here tells us what happened, but not why. Senior engineer Dimitris suggests examining the machinery room to find the root cause: 'The freezer shows the result. The machinery room will show the cause.'",
+              "el": "Τα στοιχεία εδώ μας λένε τι συνέβη, αλλά όχι γιατί. Ο ανώτερος μηχανικός Δημήτρης προτείνει να εξετάσουμε το μηχανοστάσιο για να βρούμε τη βασική αιτία: 'Ο θάλαμος δείχνει το αποτέλεσμα. Το μηχανοστάσιο θα δείξει την αιτία.'"
             },
             "timelineOrder": [
               "navigator",
@@ -4798,7 +4798,7 @@ const SCENARIOS_DATA = {
                   },
                   "content": {
                     "en": "Date: March 15\nUnit: 3.5kW Split AC\nRoom: 45m² + south windows\nTest result: 32°C→24°C in 40min\nCustomer signed: YES",
-                    "el": "Ημερομηνία: 15 Μαρτίου\nΜονάδα: Split AC 3,5kW\nΔωμάτιο: 45m² + νότια παράθυρα\nΑποτέλεσμα δοκιμής: 32°C→24°C σε 40λεπτά\nΥπέγραψε πελάτης: ΝΑΙ"
+                    "el": "Ημερομηνία: 15 Μαρτίου\nΜονάδα: Split AC 3,5kW\nΔωμάτιο: 45m² + νότια παράθυρα\nΑποτέλεσμα δοκιμής: 32°C→24°C σε 40 λεπτά\nΥπέγραψε πελάτης: ΝΑΙ"
                   },
                   "position": {
                     "x": 0.3,
@@ -5390,8 +5390,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "info",
                   "roleVisibility": ["critic"],
                   "expectedDiagnosis": {
-                    "en": "Greek Consumer Protection Law Article 534 requires products to be 'fit for purpose as described by the seller.' The salesperson's promise creates legal liability for CoolTech.",
-                    "el": "Ο ελληνικός Νόμος περί Προστασίας Καταναλωτή, Άρθρο 534, απαιτεί τα προϊόντα να είναι 'κατάλληλα για τον σκοπό όπως περιγράφεται από τον πωλητή.' Η υπόσχεση του πωλητή δημιουργεί νομική ευθύνη για την CoolTech."
+                    "en": "Article 534 of the Greek Civil Code requires products to be 'fit for purpose as described by the seller.' The salesperson's promise creates legal liability for CoolTech.",
+                    "el": "Το Άρθρο 534 του ελληνικού Αστικού Κώδικα απαιτεί τα προϊόντα να είναι 'κατάλληλα για τον σκοπό όπως περιγράφεται από τον πωλητή.' Η υπόσχεση του πωλητή δημιουργεί νομική ευθύνη για την CoolTech."
                   },
                   "reportFieldKey": "legal_framework",
                   "required": true,
@@ -5744,7 +5744,7 @@ const SCENARIOS_DATA = {
             },
             "transitionHook": {
               "en": "With both perspectives now documented, it is time for the resolution meeting. Can the manager find a solution that acknowledges everyone's valid concerns while addressing the root cause?",
-              "el": "Τώρα που έχουν καταγραφεί και οι δύο οπτικές, ήρθε η ώρα για τη συνάντηση επίλυσης. Μπορεί ο διευθυντής να βρει μια λύση που να αναγνωρίζει τις έγκυρες ανησυχίες όλων και ταυτόχρονα να αντιμετωπίζει τη βασική αιτία;"
+              "el": "Τώρα που έχουν καταγραφεί και οι δύο οπτικές, ήρθε η ώρα για τη συνάντηση επίλυσης. Μπορεί ο υπεύθυνος να βρει μια λύση που να αναγνωρίζει τις έγκυρες ανησυχίες όλων και ταυτόχρονα να αντιμετωπίζει τη βασική αιτία;"
             },
             "timelineOrder": [
               "navigator",
@@ -6013,7 +6013,7 @@ const SCENARIOS_DATA = {
           "el": "Η Παράδοση: Πολυήμερη Εγκατάσταση VRF"
         },
         "description": {
-          "en": "At the Aegean Hotel, a VRF installation takes three days. Team A (day shift) hands over to Team B (night shift). Practice clear handover notes and status reports.",
+          "en": "At the Aegean Hotel, a VRF installation takes three days. Team A (day shift) hands over to Team B (night shift). Practise clear handover notes and status reports.",
           "el": "Στο Aegean Hotel, μια εγκατάσταση VRF διαρκεί τρεις ημέρες. Η Ομάδα Α (ημερήσια βάρδια) παραδίδει στην Ομάδα Β (νυχτερινή βάρδια). Εξασκήσου σε σαφείς σημειώσεις παράδοσης και αναφορές κατάστασης."
         },
         "narrativeFlow": "async-handover",
@@ -6369,8 +6369,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["navigator", "narrator"],
                   "expectedDiagnosis": {
-                    "en": "63A breaker arriving around 8 PM. Night shift cannot pressure-test ODU-2 until electrical work is complete.",
-                    "el": "Ο αυτόματος 63A φτάνει περίπου στις 8 μ.μ. Η νυχτερινή βάρδια δεν μπορεί να κάνει δοκιμή πίεσης στην ODU-2 μέχρι να ολοκληρωθούν τα ηλεκτρολογικά."
+                    "en": "63A breaker arriving around 8 PM. Night shift cannot start up ODU-2 until electrical work is complete.",
+                    "el": "Ο αυτόματος 63A φτάνει περίπου στις 8 μ.μ. Η νυχτερινή βάρδια δεν μπορεί να θέσει σε λειτουργία την ODU-2 μέχρι να ολοκληρωθούν τα ηλεκτρολογικά."
                   },
                   "reportFieldKey": "odu2_blocker_handover",
                   "required": true,
@@ -6951,8 +6951,8 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει καλώδιο 1,5mm² στον πρώτο όροφο, όχι 2,5mm².\nΔεν δείχνει την καλωδίωση του ελεγκτή."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows rooms 201 to 204 chained, not star-wired.\nIt does not show the power cable size.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τα δωμάτια 201 έως 204 σε αλυσίδα, όχι σε αστέρα.\nΔεν δείχνει τη διατομή των καλωδίων ρεύματος."
+                  "en": "CRITIC ONLY: My record shows rooms 201 to 204 star-wired, not chained.\nIt does not show the power cable size.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τα δωμάτια 201 έως 204 σε αστέρα, όχι σε αλυσίδα.\nΔεν δείχνει τη διατομή των καλωδίων ρεύματος."
                 }
               },
               "narrativePerspectives": {
@@ -7070,12 +7070,12 @@ const SCENARIOS_DATA = {
                     "el": "Ελένη Θεοδώρου, τεχνικός νυχτερινής βάρδιας."
                   },
                   "scene": {
-                    "en": "My record shows rooms 201 to 204 chained, not star-wired.",
-              "el": "Το αρχείο μου δείχνει τα δωμάτια 201 έως 204 σε αλυσίδα, όχι σε αστέρα."
+                    "en": "My record shows rooms 201 to 204 star-wired, not chained.",
+              "el": "Το αρχείο μου δείχνει τα δωμάτια 201 έως 204 σε αστέρα, όχι σε αλυσίδα."
                   },
                   "keyDetail": {
-                    "en": "At full load, the chain loses communication.",
-              "el": "Σε πλήρες φορτίο, η αλυσίδα χάνει επικοινωνία."
+                    "en": "At full load, the star wiring loses communication.",
+              "el": "Σε πλήρες φορτίο, ο αστέρας χάνει επικοινωνία."
                   },
                   "emotionalTone": "analytical_critical",
                   "arVisuals": {
@@ -7947,7 +7947,7 @@ const SCENARIOS_DATA = {
               {
                 "term": "superheat",
                 "cefr": "B2",
-                "definition": {"en": "Temperature of refrigerant vapor above its saturation temperature", "el": "Θερμοκρασία των ατμών ψυκτικού πάνω από τη θερμοκρασία κορεσμού"},
+                "definition": {"en": "Temperature of refrigerant vapour above its saturation temperature", "el": "Θερμοκρασία των ατμών ψυκτικού πάνω από τη θερμοκρασία κορεσμού"},
                 "greekTranslation": "υπερθέρμανση"
               },
               {
@@ -9547,7 +9547,7 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows PUE 1.41 against a 1.42 target.\nIt does not show the airflow.",
-              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει PUE 1.41, με στόχο 1.42.\nΔεν δείχνει τη ροή αέρα."
+              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει PUE 1,41, με στόχο 1,42.\nΔεν δείχνει τη ροή αέρα."
                 }
               },
               "narrativePerspectives": {
@@ -9600,8 +9600,8 @@ const SCENARIOS_DATA = {
                     "el": "Το αρχείο μου δείχνει: με 4.500 €, το 60% των καλωδίων περνά κάτω από το δάπεδο."
                   },
                   "keyDetail": {
-                    "en": "Only the high-voltage feeds stay overhead.",
-                    "el": "Μόνο οι τροφοδοσίες υψηλής τάσης μένουν εναέριες."
+                    "en": "Only the main power feeds stay overhead.",
+                    "el": "Μόνο οι κύριες τροφοδοσίες ισχύος μένουν εναέριες."
                   },
                   "emotionalTone": "confident_constructive",
                   "arVisuals": {
@@ -9672,7 +9672,7 @@ const SCENARIOS_DATA = {
                   },
                   "scene": {
                     "en": "My record shows PUE 1.41 against a 1.42 target.",
-                    "el": "Το αρχείο μου δείχνει PUE 1.41, με στόχο 1.42."
+                    "el": "Το αρχείο μου δείχνει PUE 1,41, με στόχο 1,42."
                   },
                   "keyDetail": {
                     "en": "The combined solution meets the target narrowly.",
