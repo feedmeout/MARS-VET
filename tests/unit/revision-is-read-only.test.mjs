@@ -259,11 +259,11 @@ test('the refusal states what IS true rather than apologising', () => {
 // Fails against the unmodified tree: 3 of 3.
 
 /** A phone's two storages, and the app object with the real methods asked for. */
-function shell(names, { revision, live = false, note = null, done = [] } = {}) {
+function shell(names, { revision, live = false, note = null, done = [], page = { getElementById: () => null } } = {}) {
     const store = (o) => ({ getItem: (k) => (k in o ? o[k] : null), setItem: (k, v) => { o[k] = String(v); }, removeItem: (k) => { delete o[k]; } });
     const tab = note ? { 'marsvet-revision': note } : {};
     const scope = { localStorage: store({ 'marsvet-completed-scenarios': JSON.stringify(done), ...(live ? { 'marsvet-live-cache': JSON.stringify({ endMs: Date.now() + 60000 }) } : {}) }),
-        sessionStorage: store(tab), document: { getElementById: () => null }, window: {}, console };
+        sessionStorage: store(tab), document: page, window: {}, console };
     const app = { teamId: 'T001', _revisionMode: revision };
     for (const n of names) app[n] = loadMethod(APP, n, scope);
     return { app, tab };
@@ -353,6 +353,18 @@ test('a lesson takes the review note away: after its end the station is no revie
     assert.equal(app._inLiveScenario, true);
     assert.equal('marsvet-revision' in tab, false);
     assert.equal(app._unrecorded(), false, 'with no lesson\'s clock open any more');
+});
+
+// Found 25 Dec 2026: the list kept its line "Review mode — the course is complete. Nothing here is recorded."
+// in a lesson that began on the same page, and the lesson was recorded. Fails without the change.
+test('a lesson takes the review banner off the list', () => {
+    let gone = 0;
+    const page = { getElementById: (id) => (id === 'revision-banner' ? { remove() { gone++; } } : null) };
+    const { app } = shell([...ASK, '_onLiveSessionSnapshot'], { note: 'T001', revision: true, page });
+    Object.assign(app, { _cacheActiveSession() {}, _dropIntoLiveScenario() {}, _flushDraftPublish() {} });
+    app._onLiveSessionSnapshot([{ id: 'l', data: () => ({ state: 'active', scenarioId: 's', liveStartTimeMs: Date.now() - 60000, durationMs: 2700000 }) }]);
+    assert.equal(app._inLiveScenario, true);
+    assert.equal(gone, 1);
 });
 
 test('in review the Recorder’s place passes to nobody', () => {

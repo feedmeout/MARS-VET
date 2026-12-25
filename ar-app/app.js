@@ -2013,6 +2013,8 @@ class MARSVETApp {
                 // Left standing, the note put the page back from the AR view
                 // after the lesson's end in review, where nothing is handed in.
                 try { sessionStorage.removeItem('marsvet-revision'); } catch (e) { /* no note */ }
+                // Nor may the list go on saying that nothing here is recorded.
+                try { document.getElementById('revision-banner').remove(); } catch (e) { /* not in review before */ }
                 this._draftRecoveryTried = null;   // each station asks for the team's report anew
                 // A tab left open on the report since the last lesson: what was
                 // typed there is that lesson's. Taken for this one's, it opened
