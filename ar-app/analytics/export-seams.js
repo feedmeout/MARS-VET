@@ -3648,6 +3648,23 @@
             flag: null
         },
         notFolded: 'Stored sessions and events stay as recorded. Leave these sessions out of counts of lessons and time on task.'
+    }, {
+        id: 'OWN-CLOCK-AFTER-AR',
+        metric: 'session_timer_started events of a phone that plays with no lesson open',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A phone that plays with no lesson open (the training mission before the teacher\'s Start) counts its own 45 ' +
+            'minutes. That clock began again at every return from the AR view and logged session_timer_started each time. It ' +
+            'goes on now, so the event marks a real start. A lesson that a teacher started keeps the class clock, as before.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Before the change, a session_timer_started that follows an ar_view_opened of the same session.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored events stay as recorded. Count the first session_timer_started of a session only.'
     }],
     };
     }
