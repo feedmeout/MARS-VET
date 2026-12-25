@@ -31,7 +31,8 @@
  * Fails against the unmodified tree: 9 of 17. Against the
  * `get('teacherUid', null) in [null, uid]` read form instead: 2 of 17 — the
  * unfiltered list and the legacy read. Against the rules before the team
- * check: 5 of 26.
+ * check: 6 of 28, one of them (the changed stamp) also without the condition on
+ * an update's teacherUid.
  *
  * Run via:  cd tests && npm run test:rules
  *
@@ -221,6 +222,16 @@ test('nor delete it', async () => {
     await assertSucceeds(deleteDoc(doc(as(A), 'gradingDecisions/evt_a')));
 });
 
+test('nor hand a grade to a colleague\'s gradebook by changing its stamp', async () => {
+    for (const teacherUid of [B, null]) {
+        await assertFails(setDoc(doc(as(A), 'gradingDecisions/evt_a'), { teacherUid }, { merge: true }));
+    }
+    // An unstamped decision takes the uid of the teacher who grades it, no other.
+    await assertFails(setDoc(doc(as(A), 'gradingDecisions/evt_legacy'), decision(B), { merge: true }));
+    assert.equal((await stored('evt_a')).teacherUid, A);
+    assert.equal((await stored('evt_legacy')).teacherUid, undefined);
+});
+
 test('a re-grade of a legacy decision is accepted and stamps it', async () => {
     // A refused grade is a lost one, so the decision that predates the stamp
     // stays writable; the hub's merge-set claims it as it lands.
@@ -325,6 +336,24 @@ test('a team that has passed to a colleague: the lesson\'s teacher still grades 
     for (const id of ['evt_forged', 'evt_stranger', 'evt_colleague']) {
         await assertFails(setDoc(doc(as(A), `gradingDecisions/${id}`), decision(A)));
     }
+});
+
+test('a report with many submissions is graded in one batch', async () => {
+    // Rules may read 20 documents for a batch. For the teacher's own team the
+    // reads stay the same however long the batch is; for a team that has
+    // passed to a colleague each event and each writer is one more, and 12
+    // events from 4 writers is the most that passes on the emulator.
+    const ids = (prefix, n) => Array.from({ length: n }, (_, i) => `${prefix}_${i}`);
+    for (let again = 0; again < 2; again++) await assertSucceeds(gradeBatch(as(A), A, ids('evt_own', 30)));
+    const roster = [0, 1, 2, 3].map((i) => `pupil${i}@example.test`);
+    const passed = ids('evt_passed', 12);
+    await put({
+        'teams/team_a': { name: 'Team 1', roster, createdBy: B },
+        ...Object.fromEntries(roster.map((email, i) => [`students/pupil${i}`, { email }])),
+        ...Object.fromEntries(passed.map((id, i) => [`events/${id}`,
+            { eventType: 'writing_submission', userId: `pupil${i % 4}`, teacherUid: A, teamId: 'team_a' }])),
+    });
+    await assertSucceeds(gradeBatch(as(A), A, passed));
 });
 
 test('a student still cannot write a grade, even stamped with their own uid', async () => {

@@ -1463,8 +1463,10 @@ service cloud.firestore {
     //           stamp) whole.
     //   create  must carry the caller's own uid, for a team they may grade
     //           (mayGradeTeam).
-    //   update, delete  the caller's own doc, or an unstamped legacy one; an
-    //           update's new teamId must be a team they may grade.
+    //   update, delete  the caller's own doc, or an unstamped legacy one. An
+    //           update leaves the caller's own uid on it, so no grade lands in
+    //           a colleague's gradebook, and its new teamId must be a team they
+    //           may grade.
     //
     // The teacher read compares the field directly instead of using
     // `resource.data.get('teacherUid', null) in [null, request.auth.uid]`.
@@ -1520,10 +1522,11 @@ service cloud.firestore {
         mayGradeTeam(request.resource.data.get('teamId', null));
       allow update, delete: if isTeacher() &&
         resource.data.get('teacherUid', null) in [null, request.auth.uid] &&
-        (request.method == 'delete' ||
-          (resource.data.get('teacherUid', null) == request.auth.uid &&
-            request.resource.data.get('teamId', null) == resource.data.get('teamId', null)) ||
-          mayGradeTeam(request.resource.data.get('teamId', null)));
+        (request.method == 'delete' || (
+          request.resource.data.teacherUid == request.auth.uid && (
+            (resource.data.get('teacherUid', null) == request.auth.uid &&
+              request.resource.data.get('teamId', null) == resource.data.get('teamId', null)) ||
+            mayGradeTeam(request.resource.data.get('teamId', null)))));
 
       // May the caller file a grade under this team? The team's students read
       // it as their teacher's, so a colleague's team is refused. The team's
@@ -1543,7 +1546,10 @@ service cloud.firestore {
       // grades it. The event's teacherUid alone does not show that, because
       // any session can write an event with any stamp: its writer (userId,
       // which the events rule binds to the account) must be on the team's
-      // roster too.
+      // roster too. That reads each event and each writer, and a batch may
+      // read 20 documents, so one save holds twelve submissions of such a
+      // report from four students. For any other team the batch reads only
+      // the teacher and the team, however many submissions it holds.
       function reportOfCallersLesson(teamId) {
         let report = get(/databases/$(database)/documents/events/$(eventId)).data;
         let writer = get(/databases/$(database)/documents/students/$(report.userId)).data;
