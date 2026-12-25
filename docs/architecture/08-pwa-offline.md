@@ -773,13 +773,15 @@ rather than as drift.
 |---|---|---|
 | `**` | — | `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Content-Security-Policy-Report-Only: …`, `Content-Security-Policy: script-src …; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'` (the script policy enforced, without `'unsafe-inline'`) |
 | `**/*.html` | `no-cache, must-revalidate` | — |
+| `/scene-viewer.html`, `/test-3d-cooler.html` | — | `Permissions-Policy` with `camera=(self)` |
 | `**/*.js` | `no-cache, must-revalidate` | — |
+| `/assets/models/stations/*.glb`, `/assets/models/stock/*.glb` | `public, max-age=31536000, immutable` | — |
 | `**/*.css` | `no-cache, must-revalidate` | — |
 | `**/*.json` | `no-cache, must-revalidate` | — |
 | `/vendor/firebase/**`, `/vendor/three/**`, `/vendor/mindar/**`, `/vendor/chart.js/**`, `/vendor/lucide/**` | `public, max-age=31536000, immutable` | — (after the `.js` and `.json` rules, so it wins; the version is in the path) |
 | `/sw.js` | `no-cache, no-store, max-age=0, must-revalidate` | — |
 | `/version.json` | `no-cache, no-store, max-age=0, must-revalidate` | — |
-| `/` | `no-cache, must-revalidate` | the same security set as `**/*.html` — the root URL does not match that glob, and it is the front door |
+| `/` | `no-cache, must-revalidate` | — (`**` gives it the security set; the root URL does not match `**/*.html`) |
 
 How the headers interact with the worker:
 

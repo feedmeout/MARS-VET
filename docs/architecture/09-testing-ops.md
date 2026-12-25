@@ -577,9 +577,9 @@ Functions, so `scripts/process-deletion-requests.mjs`, run by
 `.github/workflows/erasure-processor.yml`, is the erasure processor.
 
 Hosting headers set `Cache-Control: no-cache, must-revalidate` on
-`**/*.html|js|css|json`, and `no-cache, no-store, max-age=0, must-revalidate` on
-`/sw.js`, `/version.json`, `/index.html`, `/hub.html` and `/`. Security headers
-on `**/*.html` and on `/` (the root URL matches no `*.html` glob):
+`**/*.html|js|css|json` and on `/`, and `no-cache, no-store, max-age=0, must-revalidate`
+on `/sw.js` and `/version.json`; the versioned libraries and the 3D models are
+`immutable`. Security headers on every path (`**`):
 `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`,
 `Referrer-Policy: strict-origin-when-cross-origin`,
 `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`

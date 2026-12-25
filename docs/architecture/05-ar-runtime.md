@@ -57,8 +57,9 @@ field. **No runtime code reads either.** The two `markerId` hits outside the
 data files are `cases-framework.js trackMarkerInteraction(markerId, ...)` (a
 parameter; it has no caller in `ar-app/`) and the dialogue mapping above.
 
-`firebase.json` sends `Permissions-Policy: camera=(), microphone=(), ...`:
-the camera is refused at the header level, since nothing uses it.
+`firebase.json` sends `Permissions-Policy: camera=(), microphone=(), ...`, so
+the camera is refused at the header level on every page but the AR page and the
+3D test page (`camera=(self)`).
 
 ## Entering the AR view
 
