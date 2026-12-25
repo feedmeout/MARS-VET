@@ -3487,7 +3487,11 @@
             if (!submission) return;
             currentViewedSubmission = submission;
             fillSubmissionModal(submission);
-            document.getElementById('grading-modal').style.display = 'flex';
+            const modal = document.getElementById('grading-modal');
+            submissionModalOpener = MV.html.opener();
+            modal.style.display = 'flex';
+            document.addEventListener('keydown', onSubmissionModalKey);
+            modal.querySelector('button').focus();
         }
 
         // The window's words, said again when the language changes.
@@ -3517,6 +3521,28 @@
         function closeSubmissionModal() {
             document.getElementById('grading-modal').style.display = 'none';
             currentViewedSubmission = null;
+            document.removeEventListener('keydown', onSubmissionModalKey);
+            const returnTo = submissionModalOpener;
+            submissionModalOpener = null;
+            if (returnTo && typeof returnTo.focus === 'function' && document.contains(returnTo)) returnTo.focus();
+        }
+
+        // The report window by keyboard, as appConfirm does it: Escape closes
+        // it, Tab goes round inside it, and closing gives the focus back.
+        let submissionModalOpener = null;
+        function onSubmissionModalKey(e) {
+            if (e.key === 'Escape') { closeSubmissionModal(); return; }
+            if (e.key !== 'Tab') return;
+            const modal = document.getElementById('grading-modal');
+            const buttons = modal.querySelectorAll('button');
+            const first = buttons[0];
+            const last = buttons[buttons.length - 1];
+            const at = document.activeElement;
+            let next = null;
+            if (!modal.contains(at)) next = first;
+            else if (e.shiftKey && at === first) next = last;
+            else if (!e.shiftKey && at === last) next = first;
+            if (next) { e.preventDefault(); next.focus(); }
         }
 
         // ==========================================
