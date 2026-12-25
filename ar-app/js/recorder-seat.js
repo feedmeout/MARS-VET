@@ -705,6 +705,12 @@
         return { holder: s.holder, reason: s.reason, key: cur.key + '__loc' + at };
     }
 
+    /** Has a role this device does not hold checked in to the scenario in the running lesson, as far as it knows? */
+    function company() {
+        var beats = cur && cur.data && cur.data.beats;
+        return !!beats && Object.keys(beats).some(function (r) { return cur.roles.indexOf(r) === -1; });
+    }
+
     if (global.document && typeof global.document.addEventListener === 'function') {
         global.document.addEventListener('visibilitychange', onVisibility);
     }
@@ -723,6 +729,7 @@
         enter: enter,
         leave: leave,
         state: state,
+        company: company,
         unsure: unsure,
         whenRead: whenRead
     };

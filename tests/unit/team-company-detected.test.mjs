@@ -19,6 +19,7 @@
  * Neither helps a Recorder whose teammates shared their pieces but suggested no answer to the team's decision: the page said "on your
  * own" under the row of the team's seats. A piece that a teammate marked as shared, which the station's listener brings to every device,
  * is therefore company too, also after a return from the AR view (case 9; fails against the unmodified tree: 1 of 1).
+ * In a teacher's own story with nothing to share and no decision, the check-in of a teammate's phone tells (recorder-seat.test.mjs 9h).
  *
  * Roster/capacity is still not evidence (student-dead-ends.test.mjs pins it): a four-slot team with one student present is exactly the
  * case detected. A lone Recorder on a scenario whose decisions nobody else voted on is a solo run, which is the truth (cases 5 and 6).

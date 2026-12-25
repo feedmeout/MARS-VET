@@ -18259,6 +18259,9 @@ class MARSVETApp {
             // Nor do the votes tell of a teammate who shared a piece and
             // suggested no answer (_noteTeammateShare).
             if (Number(this._readCasesTileSnapshot?.()?.teammateShared) > 0) return true;
+            // A teacher's own story can have nothing to share and nothing to
+            // decide: a teammate's phone in the lesson's scenario tells.
+            if (window.MARSVET_RecorderSeat?.company?.()) return true;
             const cases = window.CASES;
             const shares = cases && cases.infoSharing && Array.isArray(cases.infoSharing.infoSharingEvents)
                 ? cases.infoSharing.infoSharingEvents : [];

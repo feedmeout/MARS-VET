@@ -821,6 +821,8 @@ app hands it on by itself, and nothing on the screen asks the team to.
   The Recorder's device also checks in every 30 s, wherever it is in the
   scenario, while the page is on screen (and again when it comes back on
   screen). The shell stops checking in on leaving the scenario's screens.
+  A check-in under a role the device does not hold also tells the completion
+  page that the student had company (`company`, read by `app.js _hadCompanyThisRun`).
 - **The rule** (`decide`, pure). With `RECORDER_QUIET_MS` (90 s, read off
   `DecisionSystem`), measured in the server's times: the Recorder holds a
   station's seat while their last check-in, from any station, is within the

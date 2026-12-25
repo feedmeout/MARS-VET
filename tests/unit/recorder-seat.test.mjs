@@ -42,6 +42,7 @@
  *  9f. The Recorder's phone, dark while the seat passes, or lit and offline: it is unsure from 90 s on,
  *      asks the record on whenRead() and when it is back in touch, and then watches. For less, it is sure.
  *  9g. No seat passes once the lesson is over, or paused, on the app's pages and on the AR page.
+ *  9h. company(): a role of the record that this phone does not hold is a teammate's phone.
  *  10. The rules' 90 s and the client's window are one number.
  *  11. The pages: both load the module before decision-system.js and the service worker keeps it; the
  *      shell checks in from the station page and follows the record from the writing page, and stops
@@ -57,7 +58,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource, withFb } from './source.mjs';
+import { readSource, appSource, loadMethod, withFb } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -882,6 +883,23 @@ test('9g. no seat passes once the lesson is over, or paused: every phone is put 
 });
 
 // ── 10. one number ───────────────────────────────────────────────────────
+
+// Fails against the unmodified tree: 1 of 1.
+test('9h. a teammate\'s phone in the scenario is company on the last page, and a student alone stays alone', async () => {
+    // A teacher's own story: nothing to share, no decision, one report by the Recorder.
+    const w = world();
+    const ana = w.phone('ana', { roles: ['recorder', 'critic'] });
+    const alone = () => !loadMethod(APP, '_hadCompanyThisRun', { window: ana.page })
+        .call({ _safeTeamDrafts: () => [{ role: 'recorder', submitted: true }], _isDesignatedWriter: () => true });
+    assert.equal(alone(), true, 'no scenario yet');
+    ana.at(0, true);
+    await w.run(s(5));
+    assert.equal(alone(), true, 'both roles of the record are Ana\'s own');
+    const ben = w.phone('ben', { roles: ['navigator', 'narrator'] });
+    ben.at(0, false);
+    await w.run(s(5));
+    assert.equal(alone(), false, '"You worked on the scenario on your own"');
+});
 
 test('10. the rules\' 90 s and the client\'s window are one number', () => {
     const inRules = RULES.match(/duration\.value\((\d+), 's'\)/g) || [];
