@@ -96,3 +96,17 @@ test('a teammate who opens the report within the Undo time reads that it is sent
     t.app._applyWritingRoleGate();
     assert.equal(t.line(), 'The Recorder is writing. Tell them what you found.');
 });
+
+// The seat's record comes a moment after the page opens and draws the gate
+// again: a student who joined within the Undo time was left with a grey
+// "Continue". Fails against the unmodified tree: 1 of 1.
+test('the button still says that the report is sent when the seat\'s record comes in', () => {
+    const t = teammate('en');
+    t.app._onPendingSubmissionAppeared(DOC, t.report);
+    t.button.innerHTML = '';
+    t.app._applyWritingRoleGate();
+    assert.equal(t.button.innerHTML, '', 'the label is left as it is');
+    assert.equal(t.button.textContent, '✓ Submitted');
+    t.app._onPendingSubmissionRemoved(DOC, t.report);
+    assert.match(t.button.innerHTML, /Continue/, 'and Undo gives it back');
+});

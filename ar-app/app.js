@@ -13004,7 +13004,9 @@ class MARSVETApp {
 
             this._subscribeTeamDraft();
         }
-        if (submitBtn) {
+        // Within the Undo time the button says "✓ Submitted", and the seat's
+        // record, which comes a moment after the page opens, leaves it so.
+        if (submitBtn && !submitBtn.dataset?.pending) {
             submitBtn.innerHTML = '<span class="micon micon-arrow-right" aria-hidden="true"></span> <span>'
                 + (el ? 'Συνέχεια' : 'Continue') + '</span>';
         }
