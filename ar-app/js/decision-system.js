@@ -876,6 +876,7 @@ class DecisionSystem {
                         "No connection. The team's answer is sent when you are back online.",
                         'Χωρίς σύνδεση. Η απάντηση της ομάδας θα σταλεί μόλις επανέλθει η σύνδεση.'));
                 },
+                confirmedAt,
             }) : null;
         this._clearPendingAnswer(waiting);
         if (claim && claim.taken) {
@@ -1598,11 +1599,13 @@ class DecisionSystem {
                 const option = decision && (decision.options || []).find((o) => o.id === rec.optionId);
                 if (!option) continue;   // one the teacher added: their story comes after the page's own start
                 const claim = await this._claimOfficialAnswer(option, {
-                    decision, locationIndex: rec.locationIndex,
+                    decision, locationIndex: rec.locationIndex, confirmedAt: rec.confirmedAt, resumed: true,
                     pausesSeen: (typeof rec.pausesSeen === 'number') ? rec.pausesSeen : undefined,
                 });
+                // Gone meanwhile: the page of the Confirm is still open, and logged it.
+                const kept = this._pendingAnswers().some((r) => r.confirmedAt === rec.confirmedAt && r.decisionId === rec.decisionId);
                 this._clearPendingAnswer(rec);
-                if (claim && claim.written) this._logResumedAnswer(rec, decision, option);
+                if (kept && claim && claim.written) this._logResumedAnswer(rec, decision, option);
             }
         } finally {
             this._resumingPending = false;
@@ -2175,7 +2178,8 @@ class DecisionSystem {
             decisionId,
             optionId: String(option.id),
             submittedByRole: String(this.currentRole || 'recorder'),
-            updatedAt: Date.now()
+            // The Confirm's time: a page opened after it knows its own answer by it.
+            updatedAt: opts.confirmedAt || Date.now()
         };
         let ref;
         try { ref = db.collection('teamDecisions').doc(this._teamDecisionDocId(decisionId)); } catch (e) { return Promise.resolve({ local: true }); }
@@ -2183,8 +2187,10 @@ class DecisionSystem {
         const claimRec = DecisionSystem._roleClaimRef(db);
         const myRole = this.currentRole || null;
         // Sent, and the reply got lost: the next attempt finds this very
-        // answer in the record, and it is this phone's, not another's.
-        let sent = false;
+        // answer in the record, and it is this phone's, not another's. So it
+        // is for a resumed answer: the page may have been left between the
+        // two, and the team's answer then stood without its decision_made.
+        let sent = opts.resumed === true;
         const own = (d) => sent && !!d && d.optionId === payload.optionId
             && d.submittedByRole === payload.submittedByRole && d.updatedAt === payload.updatedAt;
         const answerIn = (d) => (d && d.optionId && (!d.decisionId || d.decisionId === decisionId))

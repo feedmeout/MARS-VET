@@ -3506,6 +3506,25 @@
             flag: null
         },
         notFolded: 'No correction is applied: the reports and answers are the team\'s own, sent by the teammate named.'
+    }, {
+        id: 'DECISION-PAGE-LEFT',
+        metric: 'decision_made and the Recorder\'s decision_vote when the Recorder leaves the page right after Confirm',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'On a slow connection a Recorder who pressed Confirm and left the page, or loaded it again, before the reply ' +
+            'came had the team\'s answer saved in teamDecisions, and no decision_made was logged for it: the next page took ' +
+            'the answer for a teammate\'s. The next page now knows it by the time of the Confirm and logs it, with the ' +
+            'measures as of the Confirm.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'As for DECISION-LOST-REPLY: a teamDecisions document with an optionId and no decision_made for its team and ' +
+            'decisionId. From this change on its updatedAt is the time of the Confirm.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
     }],
     };
     }

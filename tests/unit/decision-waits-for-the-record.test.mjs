@@ -148,6 +148,30 @@ test('an answer that was saved but whose reply got lost is still this phone\'s o
     }
 });
 
+test('a page opened after the Confirm knows the answer that was saved as this phone\'s own', async () => {
+    // The Recorder pressed Confirm and left the page (or loaded it again)
+    // before the reply came. Fails against the unmodified tree.
+    const confirmedAt = 1000;
+    for (const land of [{}, { 'classSessions/sess-1': { state: 'ended' } }]) {
+        const r = scripted({ lesson: 'active' });
+        assert.equal((await r.d.claim({ id: 'opt_av_failure' }, { confirmedAt })).written, true);
+        Object.assign(r.docs, land);
+        const again = await r.d.claim({ id: 'opt_av_failure' }, { confirmedAt, resumed: true });
+        assert.deepEqual(again, { written: true }, 'its decision_made is logged by the page that resumes it');
+    }
+    // Not saved yet: it is sent now. A teammate's answer, or the other tab's, stays theirs.
+    const late = scripted({ lesson: 'active' });
+    assert.equal((await late.d.claim({ id: 'opt_av_failure' }, { confirmedAt, resumed: true })).written, true);
+    assert.equal(late.docs[DOC].optionId, 'opt_av_failure');
+    for (const other of [{ submittedByRole: 'critic', updatedAt: 1000 }, { submittedByRole: 'recorder', updatedAt: 1001 }]) {
+        const r = scripted({ lesson: 'active', docs: { [DOC]: { decisionId: 'dp_primary_failure', optionId: 'opt_av_failure', ...other } } });
+        assert.equal((await r.d.claim({ id: 'opt_av_failure' }, { confirmedAt, resumed: true })).taken, true);
+    }
+    // The two pages give the same time.
+    assert.match(DEC, /await this\._claimOfficialAnswer\(option, \{[\s\S]{0,700}?\bconfirmedAt,\n/);
+    assert.match(DEC, /confirmedAt: rec\.confirmedAt, resumed: true/);
+});
+
 test('the same option from another tab, before anything was sent here, is still the other tab\'s', async () => {
     const r = scripted({ failures: [{ error: err('unavailable'), land: { [DOC]: {
         decisionId: 'dp_primary_failure', optionId: 'opt_av_failure', submittedByRole: 'recorder', updatedAt: 5 } } }] });
@@ -290,6 +314,15 @@ test('a reload in the same lesson: the waiting answer goes through the same chec
     assert.deepEqual(r.claims, [['opt_av_failure', 'dp_primary_failure', 0]]);
     assert.deepEqual(r.logged, [[1000, 'dp_primary_failure', 'opt_av_failure']]);
     assert.equal(r.store.has('marsvet-pending-team-answer'), false);
+});
+
+test('the page of the Confirm is still open and has logged the answer: the second tab does not log it again', async () => {
+    const r = resumer({ rec: REC });
+    const claim = r.d._claimOfficialAnswer;
+    r.d._claimOfficialAnswer = (...a) => { r.store.delete('marsvet-pending-team-answer'); return claim(...a); };
+    await r.d.resume();
+    assert.equal(r.claims.length, 1);
+    assert.deepEqual(r.logged, []);
 });
 
 test('the team\'s answer there, a pause, the end or a moved role by then: nothing is logged', async () => {
