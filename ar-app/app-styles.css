@@ -242,18 +242,18 @@ body {
     color: var(--primary-text);
 }
 
-.role-selection, .team-input {
+.specialization-selection, .role-selection, .team-input {
     margin-bottom: 20px;
 }
 
-.role-selection label, .team-input label {
+.specialization-selection label, .role-selection label, .team-input label {
     display: block;
     margin-bottom: 8px;
     font-weight: 600;
     color: var(--text);
 }
 
-.role-selection select, .team-input input {
+.specialization-selection select, .role-selection select, .team-input input {
     width: 100%;
     padding: 12px 15px;
     border: 2px solid var(--border);
@@ -263,7 +263,7 @@ body {
 }
 
 /* Let the selected role and its pairing wrap before the arrow. */
-.role-selection select {
+.specialization-selection select, .role-selection select {
     -webkit-appearance: none;
     appearance: none;
     white-space: normal;
@@ -273,7 +273,7 @@ body {
     background-repeat: no-repeat;
 }
 
-.role-selection select:focus, .team-input input:focus {
+.specialization-selection select:focus, .role-selection select:focus, .team-input input:focus {
     outline: none;
     border-color: var(--primary-text);
     /* Keyboard focus ring — a border-colour change alone is too subtle a

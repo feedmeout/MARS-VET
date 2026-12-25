@@ -19410,14 +19410,16 @@ function speakTerm(term) {
 // the scanner: index.html states that is "only ever constructed later, from a
 // tap", and a unit test pins that its absence degrades with a message.
 function MARSVET_bootApp() {
+    // First of all: the app and the tour ask window.ConsentManager whether the
+    // student is a guest while they start. Published after them, it left every
+    // guest reading "Your teacher will add you to a team."
+    window.ConsentManager = ConsentManager;
+
     // Check consent status first
     checkConsentOnLoad();
 
     // Initialize the app
     window.app = new MARSVETApp();
-
-    // Make ConsentManager globally available
-    window.ConsentManager = ConsentManager;
 
     // Wire the browser / device Back button to the in-app screen flow. The app
     // is a single page (screens are swapped by showScreen), so without the wiring,
