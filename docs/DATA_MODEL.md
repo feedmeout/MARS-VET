@@ -309,14 +309,16 @@ Client-side substitute for an Admin-SDK account delete (Cloud Functions are not 
   `'sess_' + Date.now() + '_' + random` (`ar-app/analytics/la-module.js`). A
   different namespace from `classSessions`' `session_<ms>` ids.
 - **Writers**: the student app only. `la-module.js` `startSession()` builds `sessionData`
-  and persists immediately; a 60 s heartbeat and every `cases_*` event re-save via
-  `_persistSessionDoc()`, which stamps `lastActivityAt` and
-  `_liveProgressFields()`. `endSession()` stamps `endTime` and re-saves. The
-  write itself is `FirebaseService.saveSession` — `set(..., {merge:true})` adding
-  `teacherUid` (re-resolved from the class-session link when absent), `userId` and
-  `savedAt` (`ar-app/analytics/firebase-service.js`).
-  `ar-app/js/condition-system.js` merges `{condition, conditionSetAt, conditionSetBy}`
-  onto the same doc (line 460). Guest mode and DNT block all of it (`_isWriteBlocked`).
+  and persists immediately. A heartbeat looks once a minute, and every `cases_*`
+  event looks too: they re-save via `_persistSessionDoc()` only when the document
+  would say something new, or as a keepalive after five minutes. That stamps
+  `lastActivityAt` and `_liveProgressFields()`. `endSession()` stamps `endTime` and
+  re-saves. The write itself is `FirebaseService.saveSession` —
+  `set(..., {merge:true})` adding `teacherUid` (resolved from the class-session link
+  only when the session has no such field; a null of the session start stays),
+  `userId` and `savedAt` (`ar-app/analytics/firebase-service.js`).
+  `ar-app/js/condition-system.js` merges `{condition, conditionSetAt, conditionSetBy, userId}`
+  onto the same doc (`syncConditionToFirebase`). Guest mode and DNT block all of it (`_isWriteBlocked`).
 - **Readers**: teacher surfaces only — hub grading and research CSV,
   `teacher-dashboard/dashboard.js`, and `analytics/data-export.js`.
 - **Erasure**: cascade key `participantId`, through the Admin SDK processor. No client
@@ -324,17 +326,20 @@ Client-side substitute for an Admin-SDK account delete (Cloud Functions are not 
   device's copy only).
 - **Rules**: `read` only for an activated teacher matching `teacherUid` or an admin, so a
   non-admin list query **must** filter by `teacherUid` and legacy/unstamped docs are
-  admin-only; `create` a signed-in caller (anonymous included) and `isValidSession()`
-  (key count, field sizes, `userId` null or the writer; a write refused before sign-in
-  is queued and replayed); `update` the same, and only while `teacherUid` is
-  null/absent or unchanged — a write-once ownership stamp; **no `delete` rule**, admins included.
+  admin-only; `create` a signed-in caller (anonymous included) with
+  `isValidSession()` (the key list below, field sizes) and `userId` the writer's own (a
+  write refused before sign-in is queued and replayed); `update` the same shape, with
+  `sessionId`, `startTime`, `userId` and `teacherUid` write-once, `participantId`
+  changing only from a provisional id to its `S###`, and `condition`, once it names an
+  arm, only to the arm of the session's team (`sessionArmKept`); **no `delete` rule**,
+  admins included.
 
 | Field | Type | Meaning |
 |---|---|---|
 | `sessionId` | string `sess_*` | doc id mirror |
 | `participantId` | string `S###` (or provisional `S###-xxxx`) | student pseudonym — the erasure key |
 | `startTime` / `endTime` | ISO string / ISO \| null | bounds; a resume keeps the original start |
-| `teamName`, `role` | string | team display name, held role |
+| `teamName`, `role` | string | team display name; the role held when the session started or was last resumed |
 | `scenarioId`, `specialization` | string | scenario and track. The research exports derive `scenario_kind` from the id at export time: `extension` for a library extension scenario (`<track>-x<n>`), `sequence` otherwise; nothing is stored |
 | `classCode`, `className` | string \| null | live-class link, from `marsvet-active-class-session` |
 | `teamId`, `classId` | string \| null | from the `marsvet-team` blob (T###/C##) |
@@ -345,11 +350,12 @@ Client-side substitute for an Admin-SDK account delete (Cloud Functions are not 
 | `weekNumber` | number \| null | repeated-measures factor, from the class-week key — for a library extension run too, which the exports tell apart by `scenario_kind` |
 | `scaffoldingLevelPerSession` | null | placeholder; its tracker method has no caller |
 | `cefrLevelPerSession` | string \| null | the class's CEFR level at session start (`A1`–`B2`; B1 when the class sets none), from `marsvet-class-cefr-level`; `cefr_level_per_session` logs it |
-| `scaffoldingIntensityDelivered` | array | scaffolding actually shown |
-| `lastActivityAt` | ISO string | heartbeat freshness |
+| `scaffoldingIntensityDelivered` | array | scaffolding actually shown, the latest 300 entries; each is also a `scaffolding_intensity_delivered` event |
+| `lastActivityAt` | ISO string | heartbeat freshness, up to about six minutes old in a live session |
 | `currentLocationIndex`, `progressPercentage` | number | live progress for the dashboard |
 | `collaborationMetrics` | map | `{interdependenceScore, infoSharingEvents, interdependenceComponents?}` |
-| `userId` | string \| null | auth uid at save time |
+| `_truncated` | `true`, optional | the device's storage was full and events not yet sent were dropped from its copy (event `storage_truncated`) |
+| `userId` | string | auth uid of the first writer |
 | `savedAt` | server timestamp | last save |
 
 ### classSessions
@@ -410,7 +416,8 @@ Immutable, append-only research log.
   (fallback), `userId` and `savedAt`. A localStorage replay re-sends unsynced events on
   the next load, deduped via `_synced`. One teacher-side writer: the hub logs
   `condition_assigned` events `{eventType, className, condition, assignedBy: <teacher
-  uid — the same value as teacherUid>, teacherUid, timestamp}`, the same doc whether
+  uid — the same value as teacherUid>, teacherUid, userId, timestamp}` (a server time,
+  and none of the other fields below), the same doc whether
   the arm is assigned on the class's Settings tab (`mcSettingsAssignCondition`) or in
   the New class dialog (`mcV2SubmitCreateClass`). Events written by
   older hub builds carry the teacher's email in `assignedBy`; whether to scrub them
@@ -423,7 +430,8 @@ Immutable, append-only research log.
   `create` requires a signed-in caller and
   `isValidEvent()`: at most 24 keys, an `eventType` of `[A-Za-z0-9_.:-]` (no markup: the
   dashboard renders it), capped ids, `timestamp` an ISO string or a server timestamp,
-  `data` a map, `userId` null or the writer. It enumerates no key set, so a new field
+  `data` a map within the size limits of `eventDataOk()`, `userId` the writer's own. It
+  enumerates no key set, so a new field
   still writes, and it reads no other document (events are the highest-volume write on
   a Spark-plan quota). **No `update` and no
   `delete` rule** — the stream is append-only for every client, admins included, so it
@@ -440,10 +448,10 @@ Immutable, append-only research log.
 | `teacherUid` | string \| null | ownership stamp, frozen at session start |
 | `classSessionId` | string `session_<ms>` \| null | joins to `classSessions` — a different id namespace, stamped deliberately |
 | `teamId` | string \| null | team stamp; feeds the attention queue |
-| `eventType` | string | e.g. `writing_submission`, `condition_assigned`, `cases_*`, `late_submission_attempt`, `writing_submission_undone_by_team`, `draft_publish_failed` |
+| `eventType` | string | e.g. `writing_submission`, `condition_assigned` (a teacher's event as above; a student device logs one of the same name, with its fields in `data`), `cases_*`, `late_submission_attempt`, `writing_submission_undone_by_team`, `draft_publish_failed` |
 | `timestamp` | ISO string | client time |
 | `data` | map | event-type-specific payload; for `writing_submission` it includes the full response text |
-| `userId` | string \| null | auth uid at save |
+| `userId` | string | auth uid at save |
 | `savedAt` | server timestamp | ingest time |
 
 ### conditions
@@ -596,12 +604,15 @@ The transactional 30 s team-undo window.
 - **Readers**: teammates via an `onSnapshot` on the doc (`_subscribeTeamDecision`) — suggestions become
   vote telemetry and `optionId` mirrors the official answer; completion truth via
   `where('teamId', …).where('scenarioId', …)` in `app.js`.
+- **Fields**: exactly those of the two writes above. `locationIndex` counts from 0;
+  `updatedAt` is a number (ms, the device's clock): the time of the Confirm for the
+  answer, then of the latest suggestion merged after it.
 - **Rules**: TEAM-SCOPED reads and writes (`onTeamRoster`, the doc id's `teamId`;
-  teachers read); `create, update` via `isValidTeamDecision()`, which
+  the team's teacher and an admin read too, `teamStaff`); `create, update` via `isValidTeamDecision()`, which
   validates the *merged* result so one key-lock covers both write shapes; since
   7 Dec 2026 `keepsTeamAnswer()` keeps `optionId` and `submittedByRole` as first
-  written (a later merge may add suggestions, never change the answer); `delete`
-  teacher-only.
+  written (a later merge may add suggestions, never change the answer); `delete` by
+  the team's teacher or an admin.
 
 ### teamSeats
 
@@ -750,20 +761,25 @@ The transactional 30 s team-undo window.
 
 ### teamShares
 
-- **Path**: `teamShares/{teamId}_{scenarioId}_loc{N}` — single underscores
-  (`ar-app/app.js` `_teamShareDocRef`).
-- **Writer**: each student's device merges its own roles' shares —
-  `set({teamId, scenarioId, locationIndex, updatedAt, shares: {<role>: {method:
+- **Path**: `teamShares/{teamId}__{scenarioId}__loc{N}`, with `_w{week}` at the end when
+  the class plays the story in another week than its own (`ar-app/app.js`
+  `_teamShareDocRef`; seam `SHARES-PER-WEEK`). `N` counts from 0. Older documents have
+  single underscores.
+- **Writer**: each student's device merges its own roles' shares, one write for each role —
+  `set({teamId, scenarioId, locationIndex, updatedAt: ISO, shares: {<role>: {method:
   'described_it', at: ISO, by: <S### | null>}}}, {merge:true})` (`_publishTeamShares`).
-- **Readers**: teammates' listener ticks shared roles in the station page's team block (formerly the Story Timeline)
+  `by` is null for a student who declined or withdrew.
+- **Readers**: teammates' listener (on the AR page `armTeamShareSync`) ticks shared roles in the station page's team block (formerly the Story Timeline)
   (`_armTeamShareSync` → `RashomonNarrative.applyRemoteShare`).
 - **Erasure**: redacted — the leaver's `shares.<role>` entries are deleted
   (`redactTeamShares`).
 - **Rules**: TEAM-SCOPED like `roleRotationHistory` (they were `read, create`
-  signed-in): `read` teacher or a rostered caller, `create` a rostered caller with the
-  doc id `{teamId}_…`; `update` teacher **or** a rostered caller keeping `teamId`, whose
-  `shares` mapdiff has zero changed and zero removed keys — add-only, which closed the
-  `FieldValue.delete()` retraction hole; `delete` teacher.
+  signed-in): `read` the team's teacher, an admin or a rostered caller, `create` a
+  rostered caller with a doc id of three `__` parts, the first the `teamId`; `update` the
+  team's teacher or an admin, **or** a rostered caller, keeping `teamId`; for the
+  rostered caller the `shares` mapdiff has zero changed and zero removed keys — add-only,
+  which closed the `FieldValue.delete()` retraction hole; `delete` the team's teacher or
+  an admin.
 
 ## Teacher-authored content and configuration
 
@@ -1062,13 +1078,14 @@ The transactional 30 s team-undo window.
   and `analytics/research-analytics-export.js`.
 - **Erasure**: redacted in place — the leaver is removed from `students[]` and their
   `weeks.W#.<S###>` entries are field-deleted.
-- **Rules**: `get` teacher and (owned id or legacy bare id); `list` teacher and
+- **Rules**: `get` teacher and (owned id, or a legacy bare id that is unowned or their
+  own), or an admin; `list` teacher and
   `resource.data.teacherUid == request.auth.uid`. The split is not tidying: on a query
   there is no document id, so `docId.matches(...)` raises a null-value error and the query
   is *denied* rather than evaluating false. A single combined rule silently emptied every
   paperProgress query — published PAPER standings, the paper_progress CSV, and the
-  analysis join — while single-doc reads kept working. `write` teacher, owned-or-bare id,
-  and any incoming `teacherUid` must be the caller.
+  analysis join — while single-doc reads kept working. `write` teacher, the same two ids
+  as `get`, and any incoming `teacherUid` must be the caller.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -1129,9 +1146,11 @@ coded", never 0.
 
 ### questionnaires
 
-- **Path**: `questionnaires/{id}` — id = `'q_' + timepoint + '_' + pseudo + '_' +
-  Date.now()` (`submitQuestionnaire` in `ar-app/research-questionnaire.html`), written
-  with `.doc(id).set()` so an offline retry rewrites the same doc (`saveDoc`).
+- **Path**: `questionnaires/{id}` — id = `'q_' + timepoint + '_' + (teacherUid ||
+  'none') + '_' + studentId` (`submitQuestionnaire` in
+  `ar-app/js/pages/research-questionnaire/questionnaire.js`), written with
+  `.doc(id).set()`: one answer per student and wave, and a second one is refused with
+  "already submitted" (`saveDoc`). Older documents end in a time instead.
 - **Writer**: `research-questionnaire.html` for both study arms. Kiosks sign in anonymously.
 - **Readers**: the hub research CSV/JSON (`scopeResearchQuery`) and
   `analytics/research-analytics-export.js` (`_surveyCollection`) — teacher surfaces only,
@@ -1161,7 +1180,7 @@ coded", never 0.
 | `id`, `timepoint`, `timestamp` | doc identity, wave (T1/T2/T3), ISO time |
 | `studentId` | `S###` for signed-in students (LA pseudonym), or a `P_`/`k_`-derived free-text pseudonym at a kiosk |
 | `paperStudentId` | bridge field: the paper-arm student's kiosk `P_<hex8>`, so psychometrics join to micro-surveys |
-| `classId`, `condition` | self-described class and arm, from the `marsvet-team` / `marsvet-condition` blobs |
+| `classId`, `condition` | signed in: class and arm from the `marsvet-team` / `marsvet-condition` blobs (a class the student typed comes first). Kiosk: `classId` is the class as typed, and there is no `condition` |
 | `teacherUid` | **ownership stamp**, absent when no owner is known (then admin-only). Signed in: the class-session link `marsvet-active-class-session.teacherUid`, the value stamped on the student's sessions and events. Kiosk: the teacher signed into the hub on the device (`marsvet-classes-owner-uid`), then the class-session link; with neither, the kiosk keeps the answers in the form and sends nothing until a teacher signs in (seam `KIOSK-OWNER-REQUIRED`) |
 | `sflcas_*`, `wtc_*`, `icl/ecl/gcl_*`, `manip_*` | Likert item scores — the study's primary outcome measures |
 | `age, gender, l1, years_english, prior_ar_experience, prior_vr_experience` | demographics (T1) |
@@ -1174,8 +1193,10 @@ coded", never 0.
 - **Writer**: the paper-arm kiosk survey component, loaded by `ar-app/paper-survey.html`,
   which signs in anonymously before each cloud write (`js/kiosk-auth.js`). localStorage
   (`marsvet-paper-micro-surveys`) is the
-  primary record; the cloud sync retries with `_synced`/`_tries` bookkeeping that is
-  **stripped** before writing, since the rules' `hasOnly` would otherwise reject it.
+  primary record; the cloud sync retries with `_synced`/`_tries`/`_ownPhone` bookkeeping
+  that is **stripped** before writing, since the rules' `hasOnly` would otherwise reject
+  it. The phone of a student who declined or withdrew writes nothing (seam
+  `SURVEY-REFUSAL-DEVICE`).
 - **Readers**: the hub research CSV/JSON and `analytics/research-analytics-export.js`,
   scoped `where('teacherUid','==',uid)` for a non-admin, unscoped for an admin.
 - **Erasure**: cascade key `studentId`.
@@ -1190,7 +1211,7 @@ coded", never 0.
 |---|---|---|
 | `id` | string `micro_*` | doc id mirror |
 | `stationId` | string `paper_<class>_W<week>_S<station>` | kiosk setup stamp (`ar-app/js/paper-kiosk-setup.js`) |
-| `studentId` | string `P_<hex8>` | canonical paper pseudonym |
+| `studentId` | string `P_<hex8>` | canonical paper pseudonym, from the typed class and name; a device keeps a code it gave before (`S###`) |
 | `timestamp` | ISO string | response time |
 | `selfSharedInfo` | bool | manipulation check |
 | `speakingAmount` | number | turn-balance proxy |

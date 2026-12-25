@@ -1563,7 +1563,7 @@ Identity has two branches:
   `studentId = resolveFreeTextStudentId(class, name)`. No `condition` is stamped,
   which is why kiosk rows resolve to `UNKNOWN` in the exports.
 
-Doc id is `q_<wave>_<pseudo>_<Date.now()>`, written with `.set()` to
+Doc id is `q_<wave>_<teacherUid or none>_<pseudo>`, written with `.set()` to
 `questionnaires` (`firestore.rules` allows an anonymous, schema-checked create,
 and an identity-pinned update so a retry rewrites its own row).
 

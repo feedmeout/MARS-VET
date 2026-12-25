@@ -676,7 +676,7 @@ still-open session is re-synced on the next load.
   serially timing out on ten items, sets the per-wave completion lock only for
   responses that actually landed, and re-reads the queue before writing
   back so a response queued *during* the flush is not erased. Doc ids are
-  deterministic per submission (`q_<wave>_<pseudo>_<ts>`), so a late-landing
+  deterministic (`q_<wave>_<teacherUid or none>_<pseudo>`), so a late-landing
   original plus the queued copy re-set the same document.
 - `ar-app/components/paper-micro-survey.js`: `saveResponse()` treats
   **localStorage as the record** — it writes to `marsvet-paper-micro-surveys` with
