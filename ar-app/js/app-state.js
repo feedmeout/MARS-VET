@@ -66,11 +66,24 @@
             return left;
         },
 
+        /**
+         * The right time, in ms: the site's own answer carries it. Rejects
+         * without an answer in four seconds. (AbortSignal.timeout would be
+         * shorter, but Chrome 90 and Safari 15 do not have it.)
+         */
+        siteTime: async function () {
+            var stop = new AbortController();
+            var timer = setTimeout(function () { stop.abort(); }, 4000);
+            try {
+                var answer = await fetch('/version.json?_=' + Date.now(), { cache: 'no-store', signal: stop.signal });
+                return Date.parse(answer.headers.get('date')) + (Number(answer.headers.get('age')) || 0) * 1000;
+            } finally { clearTimeout(timer); }
+        },
+
         _askTheSite: async function (session) {
             try {
                 var asked = Date.now();
-                var answer = await fetch('/version.json?_=' + asked, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
-                var right = Date.parse(answer.headers.get('date')) + (Number(answer.headers.get('age')) || 0) * 1000;
+                var right = await AppState.siteTime();
                 if (!(asked - right >= 5 * 60 * 1000)) return 0;
                 var start = Number(session.liveStartTimeMs) || new Date(session.startTime).getTime();
                 var length = Number(session.durationMs) || Number(session.autoLockAfterMinutes) * 60 * 1000;

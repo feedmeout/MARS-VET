@@ -13239,8 +13239,7 @@
             let _clockOff = 0;
             try {
                 const asked = Date.now();
-                const answer = await fetch('/version.json?_=' + asked, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
-                const right = Date.parse(answer.headers.get('date')) + (Number(answer.headers.get('age')) || 0) * 1000;
+                const right = await AppState.siteTime();
                 _clockOff = Math.round(Math.abs((asked + Date.now()) / 2 - right) / 60000);
             } catch (e) { /* no answer: nothing to compare with */ }
             if (_clockOff >= 5) {

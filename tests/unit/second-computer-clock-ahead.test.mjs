@@ -19,6 +19,10 @@
  * Fails against the tree without timeLeftByTheSite: 5 of the first 5; the sixth and
  * the eighth fail where its answer is not kept for the page.
  *
+ * The computer here is one with Chrome 90 or Safari 15, which have no
+ * AbortSignal.timeout: with it the question was never sent there, and the
+ * lesson was locked for the class. Five of the first eight fail against that tree.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -33,7 +37,7 @@ const NOW = Date.parse('2027-02-03T08:20:00Z');
 function computer(ahead, site = true) {
     const ctx = {
         Date: class extends Date { static now() { return NOW + ahead * MIN; } },
-        AbortSignal: { timeout: () => null }, console: { warn() {}, error() {} },
+        AbortController, AbortSignal: {}, console: { warn() {}, error() {} },
         localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
         fetch: async () => {
             if (!site) throw new Error('offline');
@@ -41,8 +45,8 @@ function computer(ahead, site = true) {
         },
         timers: [],
     };
-    ctx.setTimeout = (run, ms) => ctx.timers.push({ run, ms });
-    ctx.clearTimeout = () => {};
+    ctx.setTimeout = (run, ms) => { const timer = { run, ms }; ctx.timers.push(timer); return timer; };
+    ctx.clearTimeout = (timer) => { ctx.timers = ctx.timers.filter((t) => t !== timer); };
     ctx.window = ctx;
     vm.createContext(ctx);
     vm.runInContext(repoSource('ar-app/js/app-state.js'), ctx);
@@ -65,6 +69,16 @@ test('it is over by both, the clocks agree, or nothing answers: no time is left'
     assert.equal(await left(-120, 10), 0);
     assert.equal(await left(120, 10, false), 0);
     assert.equal(await left(120, -110), 0, 'started by a computer as far ahead: its own time counts');
+});
+
+test('a site that does not answer is waited for four seconds', async () => {
+    const pc = computer(120);
+    pc.fetch = (_url, { signal }) => new Promise((_, no) => signal.addEventListener('abort', () => no(new Error('aborted'))));
+    const asked = pc.AppState.timeLeftByTheSite(lesson(10));
+    assert.deepEqual(pc.timers.map((t) => t.ms), [4000]);
+    pc.timers[0].run();
+    assert.equal(await asked, 0);
+    assert.equal(pc.timers.length, 0);
 });
 
 /** The hub's silent lock on such a computer; the fields it writes, and the timer it arms. */
