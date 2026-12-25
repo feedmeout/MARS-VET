@@ -1666,6 +1666,7 @@ sweep over `marsvet-`, `marsvet_`, `marsvet:`, `mvet:`, `mvet_`, `mvet-`, `mars-
 | Key | Contents |
 |---|---|
 | `marsvet-entered` / `marsvet-teacher-entered` | entry-gate flags for the student app / hub |
+| `marsvet-revision` | the team id, once the app has opened in review mode in the tab (`app.js _enterRevisionMode`); the AR page and the way back from it start no learning session then |
 | `marsvet-demo-mode` | `'1'` = the tab runs the demo Firebase stand-in (`ar-app/js/demo-mode.js`, swapped in by `firebase-config.js`) |
 | `marsvet-demo-walkthrough` | `'teacher-evaluation'` = the demo tab is the walkthrough of the teachers' evaluation session (set by `ar-app/demo.html`) |
 | `marsvet-walkthrough-guide-collapsed` | `'1'` = the walkthrough's guide bar is shrunk to one line in the tab |

@@ -419,7 +419,8 @@ Start runs `enterAfterTeamSetup()` (app.js):
    read-only, "Review mode" banner, and the writing screen renders **model
    answers** from the authored answer key (`_renderRevisionAnswers`,
    app.js, via `js/answer-key.js`). Submissions are refused with an
-   explanatory toast.
+   explanatory toast. No learning session starts (`_unrecorded`; the tab's
+   `marsvet-revision` note tells the AR page and the way back from it).
 6. Otherwise → waiting room. When a doc of the class is still 'active' more
    than two hours past its clock, the wait has one more line
    (`waiting-clock`): check the device's date and time.

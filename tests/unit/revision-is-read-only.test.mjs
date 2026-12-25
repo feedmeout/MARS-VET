@@ -53,7 +53,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, appSource, hubSource } from './source.mjs';
+import { readSource, appSource, hubSource, loadFn, loadMethod } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -250,4 +250,58 @@ test('the refusal states what IS true rather than apologising', () => {
     const line = I18N.slice(at, I18N.indexOf('\n', at));
     assert.match(line, /finished the course/, 'it should not read as an error');
     assert.match(line, /is submitted or marked/, 'and must say what will not happen');
+});
+
+// ── "Nothing here is recorded." ─────────────────────────────────────────────
+//
+// Found 25 Dec 2026, at the end of a class's six weeks: the banner said so, and a library story
+// opened in revision wrote a session and a dozen events, from the app and again from the AR view.
+// Fails against the unmodified tree: 3 of 3.
+
+/** A phone's two storages, and the app object with the real methods asked for. */
+function shell(names, { revision, live = false, note = null } = {}) {
+    const store = (o) => ({ getItem: (k) => (k in o ? o[k] : null), setItem: (k, v) => { o[k] = String(v); }, removeItem: (k) => { delete o[k]; } });
+    const tab = note ? { 'marsvet-revision': note } : {};
+    const scope = { localStorage: store(live ? { 'marsvet-live-cache': JSON.stringify({ endMs: Date.now() + 60000 }) } : {}),
+        sessionStorage: store(tab), document: { getElementById: () => null }, window: {}, console };
+    const app = { teamId: 'T001', _revisionMode: revision };
+    for (const n of names) app[n] = loadMethod(APP, n, scope);
+    return { app, tab };
+}
+const ASK = ['_unrecorded', '_revisionReadOnly', '_liveCacheStillActive'];
+
+test('revision records nothing, also on the way back from the AR view; a lesson does', () => {
+    const ask = (o) => shell(ASK, o).app._unrecorded();
+    assert.equal(ask({ revision: true }), true);
+    assert.equal(ask({ note: 'T001' }), true, 'the app loaded anew, before the class’s lessons are read');
+    assert.equal(ask({}), false);
+    assert.equal(ask({ note: 'T001', revision: false, live: true }), false, 'a lesson started in the same tab');
+    assert.equal(ask({ note: 'T001', live: true }), false, 'and its own way back from the AR view');
+    assert.equal(ask({ note: 'T002' }), false, 'another team’s note');
+    const { app, tab } = shell(['_enterRevisionMode'], {});
+    Object.assign(app, { _clearLiveSessionEnded() {}, _setWritingSurfacesReadOnly() {}, _showRevisionBanner() {}, showScreen() {} });
+    app._enterRevisionMode();
+    assert.equal(tab['marsvet-revision'], 'T001');
+});
+
+test('neither way into a story starts a learning session then', () => {
+    // From the list, and by id (a live lesson, the way back from the AR view).
+    assert.match(code(APP), /if \(window\.LA && this\._unrecorded\?\.\(\)\) \{\s*if \(window\.LA\.isActive\) window\.LA\.endSession\(\);\s*\} else if \(window\.LA\) \{[\s\S]{0,300}window\.LA\.trackSessionStart\(/);
+    assert.match(code(APP), /if \(window\.LA && this\.teamName && this\.currentRole && !this\._unrecorded\?\.\(\) &&[\s\S]{0,400}window\.LA\.trackSessionStart\(/);
+});
+
+test('nor does the AR page', () => {
+    const viewer = read('ar-app/js/pages/scene-viewer/controller.js');
+    const run = (note, endMs) => {
+        const started = [];
+        const local = { 'marsvet-team': JSON.stringify({ teamId: 'T001', teamName: 'A', role: 'critic' }), 'marsvet-live-cache': JSON.stringify({ endMs }) };
+        loadFn(viewer, 'armLearningAnalytics', {
+            localStorage: { getItem: (k) => local[k] ?? null }, sessionStorage: { getItem: () => note },
+            window: { LA: { isActive: false, trackSessionStart: (...a) => started.push(a) } }, currentRole: 'critic', scenarioId: 's'
+        })();
+        return started.length;
+    };
+    assert.equal(run('T001', 0), 0);
+    assert.equal(run('T001', Date.now() + 60000), 1);
+    assert.equal(run(null, 0), 1);
 });

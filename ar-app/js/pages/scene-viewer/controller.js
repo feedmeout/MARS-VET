@@ -3360,6 +3360,10 @@
         function armLearningAnalytics() {
             try {
                 var _team = JSON.parse(localStorage.getItem('marsvet-team') || 'null') || {};
+                // In revision nothing is recorded (app.js _unrecorded).
+                var _live = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
+                if (_team.teamId && sessionStorage.getItem('marsvet-revision') === _team.teamId &&
+                    !(_live && _live.endMs > Date.now())) return;
                 if (window.LA && _team.teamName && (_team.role || currentRole) &&
                     (!window.LA.isActive || !window.LA.sessionData ||
                      window.LA.sessionData.scenarioId !== scenarioId)) {

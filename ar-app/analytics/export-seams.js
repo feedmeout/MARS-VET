@@ -3630,6 +3630,24 @@
         },
         notFolded: 'Stored codes stay as recorded. A name typed with an accent gives another code than before the change on a ' +
             'device that had not met it.'
+    }, {
+        id: 'REVISION-NOT-RECORDED',
+        metric: 'sessions and events of a student who has finished every week of the track',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'After the last week the app opens in review mode, whose banner says that nothing is recorded. A story opened ' +
+            'there started a learning session all the same, with its station, scene and writing events. It starts none now, in ' +
+            'the app and in the AR view.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Before the change, sessions of a participant that start after the end of the class\'s last lesson, in a story ' +
+            'the team had not played (the training or a library story).',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored sessions and events stay as recorded. Leave these sessions out of counts of lessons and time on task.'
     }],
     };
     }

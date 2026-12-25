@@ -2296,6 +2296,8 @@ class MARSVETApp {
     _enterRevisionMode() {
         this._revisionMode = true;
         this._liveSession = null;
+        // For the AR page and the way back from it (_unrecorded).
+        try { sessionStorage.setItem('marsvet-revision', this.teamId || ''); } catch (e) { /* this page still knows */ }
         if (window.SessionTimer && window.SessionTimer.isRunning) {
             try { window.SessionTimer.stop(); } catch (e) {}
         }
@@ -2469,6 +2471,22 @@ class MARSVETApp {
      */
     _revisionReadOnly() {
         return this._revisionMode === true;
+    }
+
+    /**
+     * "Nothing here is recorded.", the revision banner says, so no learning
+     * record starts for a story opened in revision. The AR view is a page of
+     * its own and coming back from it loads the app anew, before the class's
+     * lessons are read: the tab's note answers there, unless a lesson's clock
+     * is open.
+     * @private
+     */
+    _unrecorded() {
+        if (this._revisionReadOnly()) return true;
+        try {
+            const team = sessionStorage.getItem('marsvet-revision');
+            return !!team && team === this.teamId && !this._liveCacheStillActive();
+        } catch (e) { return false; }
     }
 
     _dropIntoLiveScenario(live) {
@@ -9923,7 +9941,9 @@ class MARSVETApp {
         this._openStoryClock?.(scenario.id, priorId !== scenario.id && savedPointer?.scenarioId !== scenario.id);
 
         // Track session start with LA (including specialization and condition)
-        if (window.LA) {
+        if (window.LA && this._unrecorded?.()) {
+            if (window.LA.isActive) window.LA.endSession();
+        } else if (window.LA) {
             // Get condition from ConditionSystem
             const condition = window.ConditionSystem ?
                 window.ConditionSystem.getCondition() : null;
@@ -18722,7 +18742,7 @@ class MARSVETApp {
                 // sessions stayed empty and the progress page showed Words 0
                 // / Impact 0. Guarded so a same-scenario re-entry (location
                 // QR jump, feedback→continue) never splits the session.
-                if (window.LA && this.teamName && this.currentRole &&
+                if (window.LA && this.teamName && this.currentRole && !this._unrecorded?.() &&
                     (!window.LA.isActive ||
                      !window.LA.sessionData ||
                      window.LA.sessionData.scenarioId !== scenarioId)) {
