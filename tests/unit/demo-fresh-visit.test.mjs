@@ -35,6 +35,9 @@
  *     tab still open starts again with it. Its team was gone, so the student app
  *     told the visitor that the teacher had changed the team, and to wait.
  *     (Fails without the RESTART_KEY signal of the two, passes with it.)
+ *  8. With the page's storage blocked, no door opens: the demo flag cannot be
+ *     kept, so the student door opened the study's real consent form.
+ *     (Fails without the check, passes with it.)
  *
  * The browser walk is tests/e2e/demo-fresh-visit.spec.mjs.
  *
@@ -223,6 +226,37 @@ test('7. a demo tab still open is told when the open demo is emptied', () => {
 
     // js/demo-mode.js reloads every other open-demo tab on that key.
     assert.match(DEMO, /if \(e\.key !== RESTART_KEY \|\| !e\.newValue\) return;/);
+});
+
+test('8. with the storage blocked, a door says so and opens nothing', () => {
+    const start = PAGE.indexOf('// A new visit starts the open demo afresh');
+    const open = PAGE.indexOf('(function () {', start);
+    const block = PAGE.slice(open, PAGE.indexOf('})();', open) + '})();'.length);
+    const press = (sessionStorage, localStorage) => {
+        const did = [], note = { className: 'note', textContent: '' };
+        Object.defineProperty(note, 'scrollIntoView', { value: () => did.push('shown') });
+        let click = null;
+        const document = { addEventListener: (type, fn) => { click = fn; }, getElementById: () => note };
+        new Function('document', 'window', 'localStorage', 'sessionStorage', block)(
+            document, { MVDemoT: (key) => 'T:' + key }, localStorage, sessionStorage);
+        click({
+            target: { closest: () => ({}) },
+            preventDefault: () => did.push('preventDefault'), stopImmediatePropagation: () => did.push('stop'),
+        });
+        return { note, did };
+    };
+    const blocked = new Proxy({}, { get() { throw new Error('denied'); } });
+    for (const [session, local] of [[blocked, storage()], [storage(), blocked]]) {
+        const { note, did } = press(session, local);
+        assert.deepEqual(did, ['preventDefault', 'stop', 'shown'], 'neither the link nor its own handler goes on');
+        assert.deepEqual(note, { className: 'note error', textContent: 'T:blocked' });
+    }
+    const session = storage();
+    const { note, did } = press(session, storage());
+    assert.deepEqual([did, note.textContent], [[], ''], 'an ordinary browser goes in as before');
+    assert.deepEqual(session.dump(), {}, 'and the check leaves nothing');
+    // The words are there in both languages.
+    assert.equal((read('ar-app/js/pages/demo/language.js').match(/^\s*blocked: '/gm) || []).length, 2);
 });
 
 /** js/pages/demo/entries.js's new-tab block, run on a fake page at the given query. */

@@ -44,6 +44,23 @@ try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage
     document.addEventListener('click', function (e) {
         var a = e.target && e.target.closest ? e.target.closest('a.student, a.teacher') : null;
         if (!a) return;
+        // A browser that blocks the page's storage cannot hold the demo flag:
+        // the door would open the real app, the student one on the study's
+        // consent form. The page says so and stays.
+        try {
+            sessionStorage.setItem('demo-entry-check', '1');
+            sessionStorage.removeItem('demo-entry-check');
+            void localStorage.length;
+        } catch (err) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            var note = document.getElementById('open-note');
+            note.className = 'note error';
+            note.textContent = window.MVDemoT ? window.MVDemoT('blocked') : 'The browser blocks the storage the demo needs.';
+            // Below the doors, so off the screen on a phone.
+            note.scrollIntoView({ block: 'center' });
+            return;
+        }
         try {
             var cameraOnly = sessionStorage.getItem('camera-demo-only') === '1';
             sessionStorage.removeItem('camera-demo-only');

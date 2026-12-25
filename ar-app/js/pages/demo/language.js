@@ -25,6 +25,7 @@
             consentLink: 'What students agree to',
             close: 'Close',
             busy: 'Setting up the sample class…',
+            blocked: 'The browser blocks the storage the demo needs. Open the page in an ordinary (not private) window.',
             consentLoading: 'Loading…',
             consentError: 'The consent text could not be loaded. Check your connection, then try again.'
         },
@@ -47,6 +48,7 @@
             consentLink: 'Τι αποδέχονται οι μαθητές',
             close: 'Κλείσιμο',
             busy: 'Ετοιμάζεται η δοκιμαστική τάξη…',
+            blocked: 'Ο περιηγητής εμποδίζει την αποθήκευση. Άνοιξε τη σελίδα σε κανονικό παράθυρο, εκτός ιδιωτικής περιήγησης.',
             consentLoading: 'Φόρτωση…',
             consentError: 'Το κείμενο δεν φόρτωσε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.'
         }
