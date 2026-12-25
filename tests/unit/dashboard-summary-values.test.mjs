@@ -420,6 +420,18 @@ test('the lesson the window cuts part way is in no grade, and the merges keep it
     assert.equal(ctx.mergeLocalAndRemote([], [{ session: { sessionId: 'a' }, events: [], cut: true }])[0].cut, true, 'the page');
 });
 
+// The badge above the table counted a team whose only lesson in the window is
+// the one cut part way, and the table had no row for it. Fails against the
+// unmodified tree: 1 of 1.
+test('the teams of the header are the rows of the table, also where the window cuts a lesson', () => {
+    const rows = [session('T001', 'B2', [report(0)]), { ...session('T002', 'B9', [report(1)], { startTime: '2026-11-02T08:00:00.000Z' }), cut: true }];
+    const d = dashboard(rows);
+    d.updateStats(rows);
+    d.updateTeamTable(rows);
+    assert.equal(d.get('team-table-body').innerHTML.split('<tr>').length - 1, 1);
+    assert.equal(d.get('teams-online-2').textContent, '1 td.team.teamOnline');
+});
+
 // A story from the hub's wizard has two stations and one report, at the last.
 // Analytics expected two, so a team that had sent everything stood at 50% and
 // lost 4 of the 20 points of its calculated grade. With the page's old code the
