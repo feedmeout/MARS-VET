@@ -864,7 +864,7 @@ ended and a demo that starts again set `window.hubLeaving` first.
     top (`openStoryStep`). `publishStory()` validates title, scenes, a
     registered subject, that each question has its text and options (the phones
     leave out a question without options; `checkEditAnswers` asks the same of an
-    edited story), a `___` blank where full writing help applies, and
+    edited story, and words in each option), a `___` blank where full writing help applies, and
     every media address: `unseenMedia` finds one the students' Station Info
     panel would not show (it draws images and diagrams over https, and links
     videos and documents). It then converts via `storyToScenario()` and writes
