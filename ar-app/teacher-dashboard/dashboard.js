@@ -94,6 +94,10 @@ const Dashboard = {
     // enough that a team stuck again later still reaches the teacher.
     ALERT_RESOLVED_COOLDOWN_MS: 15 * 60 * 1000,
 
+    // How long a team stays on the page after its last session closed: a page
+    // change on a slow phone and line takes less (_sessionClosed).
+    PAGE_CHANGE_MS: 60 * 1000,
+
     // Data stores
     groups: {},
     alerts: [],
@@ -604,7 +608,7 @@ const Dashboard = {
                         // And a group is not a session. Four students share
                         // one card; the first to finish must not take the
                         // other three off the dashboard with them.
-                        this.removeSession(data);
+                        this._sessionClosed(data);
                     }
                 });
 
@@ -1355,9 +1359,9 @@ const Dashboard = {
             || (!!sessionData.id && this._sessionTeam[sessionData.id] !== groupId);
 
         if (!this.groups[groupId]) {
-            // Its last session closes and a new one opens when all the
-            // team's phones change page (to the AR view and back). It comes
-            // back as the team it was: the same colour, no second "joined" row.
+            // A team that was away for longer than a page change
+            // (_sessionClosed) comes back as the team it was: the same
+            // colour, no second "joined" row.
             if (!this._teamColors) this._teamColors = {};
             const teamKey = sessionData.teamId || groupId;
             const back = this._teamColors[teamKey];
@@ -1437,6 +1441,7 @@ const Dashboard = {
         if (Number.isFinite(endMs)) group.lastSignalMs = Math.max(group.lastSignalMs || 0, endMs);
         // Events read before their session belong to this team as well.
         if (isNewSession) this._claimTeamEvents(groupId);
+        this._sessionOpened(sessionData);
         if (isLiveChange) group.lastSignalMs = Date.now();
         // `|| 0` and `|| Math.round(...)` turned "the client never
         // reported its position" into "the team is at station 1, 50% done".
@@ -1540,6 +1545,41 @@ const Dashboard = {
     _memberCount(group) {
         const sessions = (group && group.sessions) || [];
         return new Set(sessions.map((s) => s.userId || s.id).filter(Boolean)).size || sessions.length;
+    },
+
+    /**
+     * A session closed. Every page change closes it, and the next page opens
+     * it again a few seconds later, so when all the phones of a team go to
+     * the AR view its last session closes. That one is kept for a minute:
+     * the team stays on the page as it is, with its alert, and stays the
+     * chosen one with what the teacher is writing to it.
+     */
+    _sessionClosed(data) {
+        const groupId = data.teamName || data.id;
+        const group = this.groups[groupId];
+        const isLast = !!group && !!(group.sessions || []).length
+            && group.sessions.every((s) => (s.id || s.sessionId) === data.id);
+        if (!isLast) { this.removeSession(data); return; }
+        const away = this._awaySessions || (this._awaySessions = {});
+        const leave = () => {
+            if (away[data.id] !== entry) return;
+            delete away[data.id];
+            clearTimeout(entry.timer);
+            if (this.groups[groupId] === group) this.removeSession(data);
+        };
+        const entry = away[data.id] = { who: data.userId || null, leave };
+        entry.timer = setTimeout(leave, this.PAGE_CHANGE_MS);
+    },
+
+    /** The page that follows has opened its session: see _sessionClosed. */
+    _sessionOpened(sessionData) {
+        const away = this._awaySessions || {};
+        const back = away[sessionData.id];
+        if (back) { clearTimeout(back.timer); delete away[sessionData.id]; }
+        // The student goes on in another session, perhaps in another team.
+        Object.values(away).forEach((entry) => {
+            if (entry.who && entry.who === sessionData.userId) entry.leave();
+        });
     },
 
     /**

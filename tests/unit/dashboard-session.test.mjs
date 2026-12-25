@@ -513,7 +513,7 @@ function liveCards() {
     };
     const student = { teamName: 'Team Unity', teamId: 'T001', classId: 'C01', teacherUid: 'teacher',
         classCode: 'MARS-NEW1', startTime: D.classSession.startTime, currentLocationIndex: 0, progressPercentage: 50 };
-    return { D, win, field, seen, localStorage, send, student };
+    return { D, win, ctx, field, seen, localStorage, send, student };
 }
 
 test('the previous lesson in the same class cannot fill the new lesson with old cards and scores', () => {
@@ -701,16 +701,70 @@ for (const order of ['in order', 'out of order', 'before their session']) {
     });
 }
 
-// Its last session closes and a new one opens. The feed said "joined the session"
+/** The timer of a session that closed for good. */
+const minuteLater = (ctx) => ctx._timers.forEach((t, i) => {
+    if (t && t.ms === 60 * 1000) { ctx._timers[i] = null; t.fn(); }
+});
+
+// Every page change closes a phone's session and the next page opens it again.
+// With all of a team's phones on the way to the AR view, the page let the team
+// go: the teacher's chosen team was dropped, with the words being written to
+// it, and its alert was ticked off, for 15 minutes at least (fails against the
+// unmodified tree).
+test('a team on its way to the AR view keeps its card, its alert and its place as the chosen team', () => {
+    const { D, ctx, field, send, student } = liveCards();
+    const phone = { ...student, userId: 'S001' };
+    send('sessions', 'a1', phone);
+    field('group-message').value = field('modal-group-message').value = '';
+    D.selectGroup('Team Unity');
+    field('group-message').value = 'Look at the lower';
+    D.createAlert({ type: 'stuck_group', groupId: 'Team Unity', message: 'stuck' });
+    const card = D.groups['Team Unity'];
+
+    send('sessions', 'a1', phone, 'removed');
+    const same = (when) => {
+        assert.equal(D.groups['Team Unity'], card, when);
+        assert.equal(D.selectedGroupId, 'Team Unity', when);
+        assert.equal(field('group-message').value, 'Look at the lower', when);
+        assert.equal(D.alerts[0].resolved, false, when);
+        assert.equal(D._memberCount(card), 1, when);
+    };
+    same('between the two pages');
+    send('sessions', 'a1', phone);
+    minuteLater(ctx);
+    same('in the AR view');
+
+    send('sessions', 'a1', phone, 'removed');           // the app is closed
+    minuteLater(ctx);
+    assert.equal(D.groups['Team Unity'], undefined);
+    assert.equal(D.selectedGroupId, null);
+    assert.equal(D.alerts[0].resolved, true);
+});
+
+test('a student who goes on in another team does not hold the old one for a minute', () => {
+    const { D, send, student } = liveCards();
+    const phone = { ...student, userId: 'S001' };
+    send('sessions', 'a1', phone);
+    send('sessions', 'a1', phone, 'removed');
+    send('sessions', 'a2', { ...phone, teamId: 'T002', teamName: 'Team Nova' });
+    assert.equal(Object.keys(D.groups).join(), 'Team Nova');
+    // A new session in the same team is the same student, once.
+    send('sessions', 'a2', { ...phone, teamId: 'T002', teamName: 'Team Nova' }, 'removed');
+    send('sessions', 'a3', { ...phone, teamId: 'T002', teamName: 'Team Nova' });
+    assert.equal(D.groups['Team Nova'].sessions.map((s) => s.id).join(), 'a3');
+});
+
+// It was away for longer: the feed said "joined the session"
 // again after every AR trip of a pair, and the team came back in the colour of
 // another on the map (fails against the unmodified tree).
 test('a team whose phones all go to the AR view and back is the team it was', () => {
-    const { D, send, student } = liveCards();
+    const { D, ctx, send, student } = liveCards();
     const other = { ...student, teamId: 'T002', teamName: 'Team Nova' };
     send('sessions', 'a1', student);
     send('sessions', 'b1', other);
     const colour = D.groups['Team Unity'].color;
     send('sessions', 'a1', student, 'removed');
+    minuteLater(ctx);
     assert.equal(D.groups['Team Unity'], undefined);
     send('sessions', 'a2', student);
     assert.equal(D.groups['Team Unity'].color, colour);

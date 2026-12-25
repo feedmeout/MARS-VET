@@ -1187,7 +1187,9 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
 
 - **`sessions`** `where endTime == null`, plus `where teacherUid == uid` for
   non-admins. Each doc is a student's LA session; docs group into team cards keyed
-  `teamName || doc id` (`updateGroup`). `_sessionBelongsToCurrentClass`
+  `teamName || doc id` (`updateGroup`). A team's last session stays for a minute
+  after it closes (`_sessionClosed`): every page change closes it, and the AR view opens it
+  again. `_sessionBelongsToCurrentClass`
   checks the teacher and lesson code first. Where the code is missing, it uses
   the class id, then time with a 10-minute
   clock-skew tolerance — so a lagging school tablet does not erase a present
