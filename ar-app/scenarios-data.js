@@ -19699,7 +19699,7 @@ const SCENARIOS_DATA = {
                   "visualStyle": "neutral",
                   "roleVisibility": ["narrator"],
                   "expectedDiagnosis": {
-                    "en": "The hotel's online rating is 4.7/5.0, but it has been falling for 30 days. More poorly handled complaints could drop it below the 4.5 threshold that affects booking volume — a reputational ripple that outlasts the crisis itself.",
+                    "en": "The hotel's online rating is 4.7/5.0, but it has been falling for 30 days. If more complaints are handled badly, it could drop below the 4.5 threshold that affects booking volume — a reputational ripple that outlasts the crisis itself.",
                     "el": "Η online βαθμολογία του ξενοδοχείου είναι 4,7/5,0, αλλά πέφτει εδώ και 30 ημέρες. Κι άλλα παράπονα με κακό χειρισμό θα μπορούσαν να τη ρίξουν κάτω από το όριο του 4,5, που επηρεάζει τον όγκο των κρατήσεων — μια ζημιά στη φήμη που κρατά περισσότερο από την ίδια την κρίση."
                   },
                   "reportFieldKey": "reputation_exposure",
@@ -20094,8 +20094,8 @@ const SCENARIOS_DATA = {
             ],
             "feedbackByOptionId": {
               "option_a_walk_guests": {
-                "en": "The duty manager rubs his temples. 'The cheapest and safest on paper — and the option that worked when we did not have a journalist on the arrival list. She just published a hit piece on Azure Bay; if we walk her, we are the sequel. Option A is the right shape for three guests we do not recognise, but not these three.'",
-                "el": "Ο υπεύθυνος βάρδιας τρίβει τους κροτάφους. «Η πιο φθηνή και ασφαλής στα χαρτιά — και η επιλογή που θα δούλευε αν δεν είχαμε δημοσιογράφο στη λίστα αφίξεων. Μόλις δημοσίευσε καταστροφικό άρθρο για το Azure Bay· αν τη μεταφέρουμε, είμαστε η συνέχεια. Η Α ταιριάζει σε τρεις πελάτες που δεν γνωρίζουμε, όχι σε αυτούς τους τρεις.»"
+                "en": "The duty manager rubs his temples. 'The cheapest and safest on paper — and the option that worked when we did not have a journalist on the arrival list. She just published a hit piece on Azure Bay; if we walk her like any other guest, we are the sequel. Option A is the right shape for three guests we do not recognise, but not these three.'",
+                "el": "Ο υπεύθυνος βάρδιας τρίβει τους κροτάφους. «Η πιο φθηνή και ασφαλής στα χαρτιά — και η επιλογή που θα δούλευε αν δεν είχαμε δημοσιογράφο στη λίστα αφίξεων. Μόλις δημοσίευσε καταστροφικό άρθρο για το Azure Bay· αν τη μεταφέρουμε σαν έναν οποιονδήποτε πελάτη, είμαστε η συνέχεια. Η Α ταιριάζει σε τρεις πελάτες που δεν γνωρίζουμε, όχι σε αυτούς τους τρεις.»"
               },
               "option_b_suite_upgrades": {
                 "en": "The duty manager grimaces. 'Upgrading the arrivals feels generous until you remember who the current suite guests are. Displacing the corporate clients over a double booking we caused will torpedo the €22,000 annual contract — finance will eat me alive by Friday. A short-term kindness that costs us next year's revenue.'",
