@@ -2141,7 +2141,7 @@
         // ── Analytics › Data Collection inventory cards ────────────────
         // Session & Context
         'hub.an.data.c.sessionMeta.h':   { en: 'Session Metadata',                                               el: 'Στοιχεία συνεδρίας' },
-        'hub.an.data.c.sessionMeta.p':   { en: 'Start/end times, duration, device info, browser, screen size',   el: 'Ώρες έναρξης/λήξης, διάρκεια, πληροφορίες συσκευής, πρόγραμμα περιήγησης, μέγεθος οθόνης' },
+        'hub.an.data.c.sessionMeta.p':   { en: 'Start/end times, duration, device type, language setting, screen size', el: 'Ώρες έναρξης/λήξης, διάρκεια, τύπος συσκευής, ρύθμιση γλώσσας, μέγεθος οθόνης' },
         'hub.an.data.c.teamConfig.h':    { en: 'Team Configuration',                                             el: 'Στοιχεία ομάδας' },
         'hub.an.data.c.teamConfig.p':    { en: 'Team name, size, specialisation, current week/scaffolding level', el: 'Όνομα ομάδας, μέγεθος, ειδικότητα, τρέχουσα εβδομάδα/βοήθεια στο γράψιμο' },
         'hub.an.data.c.roleAssign.h':    { en: 'Role Assignment',                                                el: 'Ανάθεση ρόλων' },
@@ -2187,7 +2187,7 @@
         'hub.an.data.c.writingProc.h':   { en: 'Writing Process',                                                el: 'Διαδικασία γραφής' },
         'hub.an.data.c.writingProc.p':   { en: 'Time to first keystroke, writing/pause ratios',                 el: 'Χρόνος ως το πρώτο πάτημα πλήκτρου, αναλογία γραφής/παύσης' },
         'hub.an.data.c.output.h':        { en: 'Output Metrics',                                                 el: 'Μετρήσεις παραγωγής' },
-        'hub.an.data.c.output.p':        { en: 'Word count, sentence count, vocabulary diversity',              el: 'Αριθμός λέξεων, αριθμός προτάσεων, ποικιλία λεξιλογίου' },
+        'hub.an.data.c.output.p':        { en: 'Word count, vocabulary diversity',                              el: 'Αριθμός λέξεων, ποικιλία λεξιλογίου' },
         'hub.an.data.c.tmplComplete.h':  { en: 'Template Completion',                                            el: 'Συμπλήρωση προτύπου' },
         'hub.an.data.c.tmplComplete.p':  { en: 'Fields completed, template adherence',                          el: 'Πεδία που συμπληρώθηκαν, τήρηση προτύπου' },
         'hub.an.data.c.contentQual.h':   { en: 'Content Quality',                                                el: 'Ποιότητα περιεχομένου' },
@@ -2204,7 +2204,7 @@
         // The Greek awaits a native speaker's review.
         'hub.an.data.c.arEngage.p':      { en: 'AR view openings, overlay views, hotspot taps',                 el: 'Ανοίγματα της προβολής AR, προβολές επικάλυψης, πατήματα σε σημεία' },
         'hub.an.data.c.panel.h':         { en: 'Panel Interactions',                                             el: 'Χρήση πάνελ' },
-        'hub.an.data.c.panel.p':         { en: 'Expand/collapse events, scroll depth',                          el: 'Συμβάντα ανάπτυξης/σύμπτυξης, βάθος κύλισης' },
+        'hub.an.data.c.panel.p':         { en: 'Expand/collapse events',                                        el: 'Συμβάντα ανάπτυξης/σύμπτυξης' },
         'hub.an.data.c.completion.h':    { en: 'Completion Metrics',                                             el: 'Μετρήσεις ολοκλήρωσης' },
         'hub.an.data.c.completion.p':    { en: 'Scenario completion, total time, tasks submitted',              el: 'Ολοκλήρωση σεναρίου, συνολικός χρόνος, εργασίες που στάλθηκαν' },
         // Export formats
