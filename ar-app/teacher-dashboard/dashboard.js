@@ -94,6 +94,10 @@ const Dashboard = {
     // enough that a team stuck again later still reaches the teacher.
     ALERT_RESOLVED_COOLDOWN_MS: 15 * 60 * 1000,
 
+    // How long a team stays on the page after its last session closed: a page
+    // change on a slow phone and line takes less (_sessionClosed).
+    PAGE_CHANGE_MS: 60 * 1000,
+
     // Data stores
     groups: {},
     alerts: [],
@@ -132,6 +136,14 @@ const Dashboard = {
         const id = this.classSession?.scenarioId;
         const story = id && this._findScenario(id);
         return story?.locations?.length || window.ResearchConfig?.STATIONS_PER_SESSION || 2;
+    },
+
+    // The reports the lesson's story asks for: one, at the last station, in a
+    // story from the hub's wizard. 0 for a story the page does not hold.
+    get REPORTS_PER_SESSION() {
+        const id = this.classSession?.scenarioId;
+        const story = id && this._findScenario(id);
+        return (story?.locations || []).filter((l) => l?.writingTask).length;
     },
 
     // Deadline for every Firestore write that gates a control. An offline
@@ -280,6 +292,12 @@ const Dashboard = {
                     this.teacherScope = { uid: user.uid, isAdmin: false };
                 }
                 window.MARSVET_TEACHER_SCOPE = this.teacherScope;
+                // The teacher signed out, or someone else signed in, in another
+                // tab: every listener is refused from then on, and the page
+                // stayed "Connected" over a lesson that no longer moved.
+                this.auth.onAuthStateChanged((now) => {
+                    if (!now || now.uid !== user.uid) window.location.replace('../teacher-login.html');
+                });
 
                 this.updateConnectionStatus('online');
             } catch (error) {
@@ -324,6 +342,7 @@ const Dashboard = {
             this.renderGroups();
             // The time can run out during a pause, and Unlock goes with it.
             this.updateSessionLockUI();
+            this._takeNextLesson();
         }, 30000);
 
         // mount the teacher attention queue into the
@@ -516,6 +535,7 @@ const Dashboard = {
             this.activityLog = [];
             this._sessionTeam = {};
             this._teamIdName = {};
+            this._teamColors = {};
             this._teamEvents = [];
             this._teamTotals = {};
             this._countedEventIds = new Set();
@@ -596,7 +616,7 @@ const Dashboard = {
                         // And a group is not a session. Four students share
                         // one card; the first to finish must not take the
                         // other three off the dashboard with them.
-                        this.removeSession(data);
+                        this._sessionClosed(data);
                     }
                 });
 
@@ -608,10 +628,13 @@ const Dashboard = {
 
         this.unsubscribers.push(sessionsUnsubscribe);
 
-        // Listen to events (activity feed + per-team stats + "active" signal)
+        // Listen to events (activity feed + per-team stats + "active" signal):
+        // the query of the "Needs attention" panel, so that the page reads
+        // each event once (attention-queue.js eventsSince).
+        const since = window.AttentionQueue?.eventsSince?.();
+        eventsQuery = since ? eventsQuery.where('timestamp', '>=', since)
+            : eventsQuery.orderBy('timestamp', 'desc').limit(100);
         const eventsUnsubscribe = eventsQuery
-            .orderBy('timestamp', 'desc')
-            .limit(100)
             .onSnapshot(snapshot => {
                 if (this._lessonFeeds !== feeds) return;
                 const bumpedGroups = new Set();
@@ -620,8 +643,11 @@ const Dashboard = {
                     if (change.type === 'added') {
                         const event = { id: change.doc.id, ...change.doc.data() };
                         // The lesson on screen only (#1068): the query
-                        // reads the teacher's last 100 events from any lesson.
+                        // reads the teacher's events from any lesson.
                         if (!this._eventInLesson(event)) return;
+                        // Sent twice by a phone that was unsure of the first:
+                        // one report, one row in the feed.
+                        if (event.eventId && this._countedEventIds?.has(event.eventId)) return;
                         const bumped = this._recordTeamEvent(event);
                         if (bumped) bumpedGroups.add(bumped);
                         this.addActivityItem(event);
@@ -655,7 +681,7 @@ const Dashboard = {
      *
      * Its two siblings above are both narrowed to the teacher's own stamp
      * (`where('teacherUid', '==', scope.uid)`), and events additionally
-     * caps at 100. The teams listener subscribed to EVERY team document in the
+     * goes back an hour. The teams listener subscribed to EVERY team document in the
      * database — every class, every teacher, every past cohort — and then
      * threw almost all of it away, since the handler only acts on teams
      * whose name matches a group already on screen.
@@ -706,6 +732,7 @@ const Dashboard = {
         // (createdBy 'teacher'), since a team holds its students' names and
         // e-mails. One listener per owner value, sharing the handler.
         const feeds = this._lessonFeeds;
+        this._teamDocs = {};
         const onTeams = snapshot => {
                 if (this._lessonFeeds !== feeds) return;
                 snapshot.docChanges().forEach(change => {
@@ -715,12 +742,13 @@ const Dashboard = {
                     if (ownerUid && owner && owner !== 'teacher' && owner !== ownerUid) return;
                     // Team docs carry `name`, not `teamName`
                     // (team-manager.js builds `name:`), so the guard never
-                    // passed and teamData never attached. Fixed, but it is only
-                    // the fast path: the teams listener does not re-fire for
-                    // unchanged docs, so when the teams snapshot lands before
-                    // the sessions snapshot creates the group there is still
-                    // nothing to attach to. _realTeamId resolves from the
-                    // session docs for that case.
+                    // passed and teamData never attached. The listener does
+                    // not re-fire for unchanged docs, so when the teams
+                    // snapshot lands before the sessions snapshot creates the
+                    // group there is nothing to attach to yet: updateGroup
+                    // takes the doc kept here.
+                    if (change.type === 'removed') delete this._teamDocs[data.id];
+                    else this._teamDocs[data.id] = data;
                     if (this.groups[data.name]) {
                         this.groups[data.name].teamData = data;
                         // Was renderGroupCard(data.teamName) — undefined, so
@@ -906,16 +934,23 @@ const Dashboard = {
 
         const uid = this.teacherScope && this.teacherScope.uid;
         if (this.db && uid) {
+            // The lesson this browser knows shows while the server is asked:
+            // on a slow line the header offered Start in the middle of it.
+            if (this.classSession) this.updateSessionLockUI();
             // Cleared per attempt: a retry that succeeds must not leave the
             // "unknown" badge standing.
             this._classSessionRecoveryFailed = false;
             try {
-                const snapshot = await this.db.collection('classSessions')
+                // Bounded: the answer may never come. With the hub in another
+                // tab, and a tab of the same browser that was killed rather
+                // than closed, the SDK leaves the query open until something
+                // else changes, and the page stood without its lesson.
+                const snapshot = await this._withTimeout(this.db.collection('classSessions')
                     .where('teacherId', '==', uid)
                     .where('state', 'in', ['active', 'locked'])
                     .orderBy('startTime', 'desc')
                     .limit(1)
-                    .get();
+                    .get(), this.WRITE_TIMEOUT_MS);
                 if (!snapshot.empty) {
                     const fbSession = { ...snapshot.docs[0].data(), sessionId: snapshot.docs[0].id };
                     if (!this.classSession ||
@@ -924,6 +959,8 @@ const Dashboard = {
                         this._persistLocalSessionRecord();
                     }
                 }
+                // Without a connection the answer is this browser's own copy.
+                if (snapshot.metadata?.fromCache) this._classSessionRecoveryFailed = true;
             } catch (error) {
                 // The classSessions query needs a composite index
                 // (classSessions: teacherId ASC, state ASC, startTime DESC)
@@ -964,6 +1001,59 @@ const Dashboard = {
         window.addEventListener('storage', (e) => {
             if (e.key === 'marsvet-active-session') this._adoptLocalSessionRecord();
         });
+        this._watchForNextLesson();
+    },
+
+    /**
+     * With no lesson on the page, follow the teacher's newest open lesson, so
+     * one started on another device appears by itself. The storage event above
+     * covers only a hub tab in the same browser: a live page left open on a
+     * tablet said "Teams appear here when the next session starts" and stayed
+     * empty until it was reloaded.
+     *
+     * Only a lesson that starts while the page waits is taken: one already
+     * open at the first answer was the startup query's to judge, and may be
+     * a past week's that was never ended. Unless that query had no answer:
+     * then the first one here stands for it, and a page opened before the
+     * connection was up no longer says "Session unknown" over a lesson.
+     */
+    _watchForNextLesson() {
+        const uid = this.teacherScope && this.teacherScope.uid;
+        if (!this.db || !uid || this._nextLessonUnsub) return;
+        let newest = null;
+        this._nextLessonUnsub = this.db.collection('classSessions')
+            .where('teacherId', '==', uid)
+            .where('state', 'in', ['active', 'locked'])
+            .orderBy('startTime', 'desc')
+            .limit(1)
+            .onSnapshot({ includeMetadataChanges: true }, snapshot => {
+                // A Start of this browser counts once the server has it.
+                if (snapshot.metadata?.fromCache || snapshot.metadata?.hasPendingWrites) return;
+                const doc = snapshot.docs[0];
+                const lesson = doc ? { ...doc.data(), sessionId: doc.id } : null;
+                const startMs = (lesson && this._activityMs(lesson.startTime)) || 0;
+                const late = newest === null && this._classSessionRecoveryFailed;
+                if (late || (newest !== null && startMs > newest)) this._nextLesson = lesson;
+                else if (startMs !== newest) this._nextLesson = null;
+                newest = Math.max(newest || 0, startMs);
+                // Not the page's own, or it would come back as it ends.
+                if (this._nextLesson?.sessionId === this.classSession?.sessionId) this._nextLesson = null;
+                if (late) this._classSessionRecoveryFailed = false;
+                this._takeNextLesson();
+                if (late) this.updateSessionLockUI();
+            }, error => {
+                console.warn('[Dashboard] Next lesson listener error:', error);
+            });
+        this.unsubscribers.push(this._nextLessonUnsub);
+    },
+
+    /** Show the lesson _watchForNextLesson found, once none runs on the page. */
+    _takeNextLesson() {
+        const lesson = this._nextLesson;
+        if (!lesson || (this.classSession && !this._lessonTimeIsUp(this.classSession))) return;
+        this._nextLesson = null;
+        try { localStorage.setItem('marsvet-active-session', JSON.stringify(lesson)); } catch (_) { return; }
+        this._adoptLocalSessionRecord();
     },
 
     /**
@@ -1027,8 +1117,23 @@ const Dashboard = {
     async _autoLockExpiredSession() {
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
         this._sessionAutoLockTimer = null;
-        const session = this.classSession;
+        let session = this.classSession;
         if (!session || !session.sessionId || session.state !== 'active') return;
+
+        // The end by this computer's clock may not be the lesson's
+        // (js/app-state.js). The computer that started it keeps its own.
+        if (this._startedHere !== session.sessionId) {
+            const left = await window.AppState?.timeLeftByTheSite?.(session);
+            const id = session.sessionId;
+            session = this.classSession;
+            if (!session || session.sessionId !== id || session.state !== 'active') return;
+            if (left > 0) {
+                this._clearSessionAutoLock();
+                this._sessionAutoLockTimer = setTimeout(() => this._autoLockExpiredSession(), left);
+                this.updateSessionLockUI();
+                return;
+            }
+        }
 
         // The clock stops submissions even if the record still says active.
         const lockedAt = new Date().toISOString();
@@ -1092,6 +1197,11 @@ const Dashboard = {
                     const summary = this._endSummaryFor(this.classSession, data?.endTime);
                     this._clearClassSession();
                     this._showEndSummary(summary);
+                    // The start of the next lesson ends the one before it.
+                    if (this._nextLesson && this._nextLesson.sessionId !== watchedId) {
+                        this._takeNextLesson();
+                        return;
+                    }
                 } else {
                     this.classSession = data;
                     this._persistLocalSessionRecord();
@@ -1144,24 +1254,34 @@ const Dashboard = {
     },
 
     /**
-     * A session whose local record vanished: if its doc says it ended, the
+     * A session whose local record vanished: once its doc says it ended, the
      * page shows the end summary and lets the teams go, as when End is
-     * pressed here. A read only; anything else leaves the page as it was.
+     * pressed here. Anything else leaves the page as it was.
+     *
+     * Followed, not read once: the hub drops the record on the local echo of
+     * its End, before the server has it, so a single read here still said
+     * "active" and the page kept its teams "active" after the lesson.
      * @private
      */
-    async _checkEndedElsewhere(prev) {
+    _checkEndedElsewhere(prev) {
         if (!this.db || !prev || !prev.sessionId) return;
-        let doc = null;
-        try {
-            const ref = this.db.collection('classSessions').doc(prev.sessionId);
-            doc = await this._withTimeout(ref.get(), this.WRITE_TIMEOUT_MS);
-        } catch (_) { return; }
-        const data = (doc && doc.exists && typeof doc.data === 'function') ? (doc.data() || {}) : null;
-        if (!data || data.state !== 'ended') return;
-        if (this.classSession) return;   // a new session was adopted meanwhile
-        const summary = this._endSummaryFor(prev, data.endTime);
-        this._clearClassSession();
-        this._showEndSummary(summary);
+        let unsub = null, done = false;
+        const stop = () => { done = true; if (unsub) unsub(); };
+        unsub = this.db.collection('classSessions').doc(prev.sessionId)
+            .onSnapshot({ includeMetadataChanges: true }, doc => {
+                if (done) return;
+                if (this.classSession) return stop();   // a new session was adopted meanwhile
+                if (doc.metadata?.hasPendingWrites || doc.metadata?.fromCache) return;
+                const data = doc.exists ? (doc.data() || {}) : null;
+                if (data && data.state !== 'ended') return;
+                stop();
+                if (!data) return;
+                const summary = this._endSummaryFor(prev, data.endTime);
+                this._clearClassSession();
+                this._showEndSummary(summary);
+            }, stop);
+        if (done) unsub();
+        this.unsubscribers.push(stop);
     },
 
     /**
@@ -1243,8 +1363,17 @@ const Dashboard = {
      */
     updateGroup(sessionData, isLiveChange = false) {
         const groupId = sessionData.teamName || sessionData.id;
+        const isNewSession = !this.groups[groupId]
+            || (!!sessionData.id && this._sessionTeam[sessionData.id] !== groupId);
 
         if (!this.groups[groupId]) {
+            // A team that was away for longer than a page change
+            // (_sessionClosed) comes back as the team it was: the same
+            // colour, no second "joined" row.
+            if (!this._teamColors) this._teamColors = {};
+            const teamKey = sessionData.teamId || groupId;
+            const back = this._teamColors[teamKey];
+            if (!back) this._teamColors[teamKey] = this.getGroupColor(Object.keys(this._teamColors).length);
             this.groups[groupId] = {
                 id: groupId,
                 sessions: [],
@@ -1261,15 +1390,20 @@ const Dashboard = {
                 // Stations the group has REPORTED being at, in visit order —
                 // the data behind the Spatial Overview's movement trails.
                 locationHistory: [],
-                color: this.getGroupColor(Object.keys(this.groups).length)
+                color: this._teamColors[teamKey]
             };
+            // The team as the teacher formed it, when it was read first: the
+            // roles the card lights follow its size (_seatSizeForGroup). By
+            // the id, as another class may have a team of the same name.
+            const formed = this._teamDocs && this._teamDocs[sessionData.teamId];
+            if (formed) this.groups[groupId].teamData = formed;
 
             // At the time the team's session started, not when this page first saw
             // it: on load
             const startedMs = this._activityMs(sessionData.startTime)
                 || this._activityMs(this.classSession && this.classSession.startTime);
             const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
-            this.addActivityItem({
+            if (!back) this.addActivityItem({
                 type: 'group_joined',
                 groupId,
                 message: T('dash.feed.joined', `${groupId} joined the session`, { team: groupId }),
@@ -1313,6 +1447,9 @@ const Dashboard = {
         if (Number.isFinite(startMs)) group.lastSignalMs = Math.max(group.lastSignalMs || 0, startMs);
         const endMs = sessionData.endTime ? new Date(sessionData.endTime).getTime() : NaN;
         if (Number.isFinite(endMs)) group.lastSignalMs = Math.max(group.lastSignalMs || 0, endMs);
+        // Events read before their session belong to this team as well.
+        if (isNewSession) this._claimTeamEvents(groupId);
+        this._sessionOpened(sessionData);
         if (isLiveChange) group.lastSignalMs = Date.now();
         // `|| 0` and `|| Math.round(...)` turned "the client never
         // reported its position" into "the team is at station 1, 50% done".
@@ -1325,7 +1462,11 @@ const Dashboard = {
         // ABSENT, and absent must render as unknown rather than as a number
         // the teacher will act on. `hasProgress` is what the card and the KPIs
         // key off.
-        const reportedLocation = sessionData.currentLocationIndex;
+        //
+        // The position is PER-DEVICE as well (see the score below): the team
+        // stands where most of its phones do.
+        const place = this._teamPlace(group.sessions) || sessionData;
+        const reportedLocation = place.currentLocationIndex;
         group.hasProgress = typeof reportedLocation === 'number' &&
             isFinite(reportedLocation) && reportedLocation >= 0;
         group.currentLocation = group.hasProgress ? reportedLocation : 0;
@@ -1349,7 +1490,7 @@ const Dashboard = {
         // A finite number only, clamped to 0-100: the card writes it into
         // innerHTML and a style attribute, and any signed-in session, an
         // anonymous one included, may create a sessions doc with markup there.
-        const reportedProgress = sessionData.progressPercentage;
+        const reportedProgress = place.progressPercentage;
         group.progress = group.hasProgress
             ? ((typeof reportedProgress === 'number' && isFinite(reportedProgress))
                 ? Math.min(100, Math.max(0, Math.round(reportedProgress)))
@@ -1378,6 +1519,77 @@ const Dashboard = {
 
         // Re-render group card
         this.renderGroupCard(groupId);
+    },
+
+    /**
+     * The report that stands for the team's position: each member's latest one,
+     * at the station that most of them are at (the further of two with as many).
+     * The card took whichever phone reported last, so while a team moved on it
+     * went back and forth between two stations with every heartbeat, and the
+     * trail listed moves that nobody made. Null when no phone has said where it is.
+     */
+    _teamPlace(sessions) {
+        const latest = new Map();
+        const at = (s) => String(s.lastActivityAt || s.startTime || '');
+        (sessions || []).forEach((s) => {
+            const n = s.currentLocationIndex;
+            if (typeof n !== 'number' || !isFinite(n) || n < 0) return;
+            const who = s.userId || s.id;
+            if (!latest.has(who) || at(s) >= at(latest.get(who))) latest.set(who, s);
+        });
+        const phones = {};
+        latest.forEach((s) => { phones[s.currentLocationIndex] = (phones[s.currentLocationIndex] || 0) + 1; });
+        return [...latest.values()].sort((a, b) =>
+            phones[b.currentLocationIndex] - phones[a.currentLocationIndex]
+            || b.currentLocationIndex - a.currentLocationIndex
+            || (at(b) > at(a) ? 1 : -1))[0] || null;
+    },
+
+    /**
+     * How many students the card counts. By student and not by session, the
+     * way _teamPlace counts them: a phone that died leaves its session open,
+     * and the student's next phone brings another one.
+     */
+    _memberCount(group) {
+        const sessions = (group && group.sessions) || [];
+        return new Set(sessions.map((s) => s.userId || s.id).filter(Boolean)).size || sessions.length;
+    },
+
+    /**
+     * A session closed. Every page change closes it, and the next page opens
+     * it again a few seconds later, so when all the phones of a team go to
+     * the AR view its last session closes. That one is kept for a minute:
+     * the team stays on the page as it is, with its alert, and stays the
+     * chosen one with what the teacher is writing to it.
+     */
+    _sessionClosed(data) {
+        const groupId = data.teamName || data.id;
+        const group = this.groups[groupId];
+        const isLast = !!group && !!(group.sessions || []).length
+            && group.sessions.every((s) => (s.id || s.sessionId) === data.id);
+        if (!isLast) { this.removeSession(data); return; }
+        const away = this._awaySessions || (this._awaySessions = {});
+        const leave = () => {
+            if (away[data.id] !== entry) return;
+            delete away[data.id];
+            clearTimeout(entry.timer);
+            if (this.groups[groupId] !== group) return;
+            this.removeSession(data);
+            this.updateSpatialVisualization();   // no snapshot follows to draw the map again
+        };
+        const entry = away[data.id] = { who: data.userId || null, leave };
+        entry.timer = setTimeout(leave, this.PAGE_CHANGE_MS);
+    },
+
+    /** The page that follows has opened its session: see _sessionClosed. */
+    _sessionOpened(sessionData) {
+        const away = this._awaySessions || {};
+        const back = away[sessionData.id];
+        if (back) { clearTimeout(back.timer); delete away[sessionData.id]; }
+        // The student goes on in another session, perhaps in another team.
+        Object.values(away).forEach((entry) => {
+            if (entry.who && entry.who === sessionData.userId) entry.leave();
+        });
     },
 
     /**
@@ -1510,18 +1722,18 @@ const Dashboard = {
      * Does a group pass the Teams Overview dropdown filter?
      * Categories mirror the card badge: "active" is the shared
      * ACTIVE_WINDOW_MS definition, "struggling" is an unresolved alert,
-     * "completed" is the session status.
+     * "completed" is a team that has finished the story (_hasFinished).
      */
     _groupMatchesFilter(groupId) {
         const group = this.groups[groupId];
         if (!group) return false;
         switch (this.groupFilter || 'all') {
             case 'active':
-                return group.status !== 'completed' && this._isGroupActive(group);
+                return this._isGroupActive(group);
             case 'struggling':
                 return this.alerts.some(a => a.groupId === groupId && !a.resolved);
             case 'completed':
-                return group.status === 'completed';
+                return this._hasFinished(group);
             default:
                 return true;
         }
@@ -1588,16 +1800,12 @@ const Dashboard = {
         // roles: four roles operate in every team, so in a team of three the
         // Navigator+Narrator student lights both, and in a team of two each
         // student lights a pair (_seatRoles mirrors TeamComposition.seatsFor).
-        const seatSize = this._teamSizeForGroup(group);
+        const seatSize = this._seatSizeForGroup(group);
         const activeRoles = new Set();
         group.sessions.map(s => s.role).filter(Boolean)
             .forEach(r => this._seatRoles(r, seatSize).forEach(x => activeRoles.add(x)));
 
-        // Distinct member sessions — group.sessions accumulates every doc
-        // UPDATE, so its raw length overcounts (and read "1 MEMBERS" when
-        // it happened to be right).
-        const memberCount = new Set(group.sessions.map(s => s.id).filter(Boolean)).size ||
-            group.sessions.length;
+        const memberCount = this._memberCount(group);
 
         // groupId is sessionData.teamName — student-controlled and
         // anonymous-writable, so escape it everywhere it enters markup and
@@ -1682,6 +1890,25 @@ const Dashboard = {
             : (size === 2 ? [['navigator', 'narrator'], ['recorder', 'critic']] : []);
         const seat = pairs.find(p => p.indexOf(role) !== -1);
         return seat ? seat.slice() : [role];
+    },
+
+    /**
+     * Over how many places the team's roles are shared, as the students' role
+     * cards count them (js/team-size.js seats(), which the dashboard does not
+     * load; a unit test pins the two together): the declared size, or the
+     * teacher's list where a student has left the team for good, unless the
+     * roles were given out in the bigger team.
+     */
+    _seatSizeForGroup(group) {
+        const declared = this._teamSizeForGroup(group);
+        const team = (group && group.teamData) || {};
+        const listed = Array.isArray(team.roster) ? team.roster.length : 0;
+        const members = Array.isArray(team.members) ? team.members.filter(Boolean) : [];
+        const size = Math.max(listed, members.length);
+        if (!listed || size < 2 || size >= declared) return declared;
+        const held = new Set(members.map((m) => m.role));
+        const fromBiggerTeam = (held.has('navigator') && held.has('narrator')) || (size === 2 && held.has('critic'));
+        return fromBiggerTeam ? declared : size;
     },
 
     // Role colours, shared with the Collaboration Analytics doughnut.
@@ -1769,7 +1996,7 @@ const Dashboard = {
 
     /**
      * The progress a team's card, its details and the class average show:
-     * the share of the lesson's stations whose report the team has sent,
+     * the share of the lesson's reports that the team has sent,
      * from the drafts feed the card's "Writing" line reads. The station
      * figure (group.progress, from sessions.progressPercentage, which the
      * research export keeps) reached 100% on arriving at the last station,
@@ -1781,7 +2008,7 @@ const Dashboard = {
         if (!group || !group.hasProgress) return null;
         const all = this._teamLessonDrafts(group);
         if (!all) return group.progress;
-        const total = this.STATIONS_PER_SESSION;
+        const total = this.REPORTS_PER_SESSION || this.STATIONS_PER_SESSION;
         const sent = new Set(all.filter((d) => d && d.submitted).map((d) => Number(d.locationIndex)));
         return Math.min(100, Math.round((sent.size / total) * 100));
     },
@@ -1813,11 +2040,13 @@ const Dashboard = {
      * or its newest draft. A team the rail called stuck read "Last active:
      * now", from its devices' heartbeats. The heartbeat
      * time stands in only while neither feed has anything from the team.
+     * The lesson's events, not this page's last 500: those are seven minutes
+     * of a full class, and a team silent for longer read "now" again.
      */
     _teamLastActivityMs(group) {
         let last = 0;
-        for (const ev of this._teamEvents || []) {
-            if (ev.tsMs > last && this._eventGroupId(ev) === group.id) last = ev.tsMs;
+        for (const ev of this._lessonEvents(group.id)) {
+            if (ev.tsMs > last) last = ev.tsMs;
         }
         (this._teamLessonDrafts(group) || []).forEach((d) => {
             if ((d.updatedAtMs || 0) > last) last = d.updatedAtMs;
@@ -1965,9 +2194,23 @@ const Dashboard = {
 
     /** The status word a team's card and panel show. */
     _groupStatusClass(group) {
-        return group.status === 'completed' ? 'completed' :
+        return this._hasFinished(group) ? 'completed' :
             group.status === 'paused' ? 'paused' :
             this._isGroupActive(group) ? 'active' : 'idle';
+    },
+
+    /**
+     * Has the team finished the lesson's story? The attention rail's reading
+     * (attention-queue.js hasFinished), so the card and the rail agree.
+     * group.status alone never said so: nothing sets it on this page, so a
+     * team that had sent every report stayed "active" and then "needs help",
+     * and the Completed filter was empty.
+     */
+    _hasFinished(group) {
+        if (group.status === 'completed') return true;
+        const aq = window.AttentionQueue;
+        const done = (aq && typeof aq.finishedTeams === 'function') ? aq.finishedTeams() : [];
+        return done.some((teamId) => this._groupIdForTeamId(teamId) === group.id);
     },
 
     /** Light the scaffolding button for `level` (null: none). */
@@ -2156,7 +2399,7 @@ const Dashboard = {
 
         // Who holds each role. A paired seat holds both of its roles (the
         // card's rule, _seatRoles), so a team of three shows no empty seat.
-        const seatSize = this._teamSizeForGroup(group);
+        const seatSize = this._seatSizeForGroup(group);
         const sessionsByRole = {};
         group.sessions.forEach(session => {
             if (session && session.role) {
@@ -2340,10 +2583,10 @@ const Dashboard = {
 
     /**
      * The shared "active" test (see ACTIVE_WINDOW_MS above): a recent
-     * signal from any member session, and not explicitly completed.
+     * signal from any member session, and the story not finished.
      */
     _isGroupActive(group) {
-        if (!group || group.status === 'completed' || group.status === 'paused') return false;
+        if (!group || group.status === 'paused' || this._hasFinished(group)) return false;
         const last = group.lastSignalMs || 0;
         return last > 0 && (Date.now() - last) < this.ACTIVE_WINDOW_MS;
     },
@@ -2446,7 +2689,8 @@ const Dashboard = {
         // its teammates carry on (js/collab-trend.js). Replaces the
         // score-below-30% alert, which could not fire once the running
         // maximum had passed 30.
-        const trend = this._collabTrend(group);
+        const finished = this._hasFinished(group);
+        const trend = finished ? null : this._collabTrend(group);
         if (trend && trend.dropping) {
             const who = trend.quietRoles.map((r) => r.charAt(0).toUpperCase() + r.slice(1)).join(', ');
             const whoHere = trend.quietRoles.map((r) => T('dash.role.' + r, r.charAt(0).toUpperCase() + r.slice(1))).join(', ');
@@ -2460,12 +2704,14 @@ const Dashboard = {
                 suggestions: [T('dash.alert.s.askQuiet', 'Ask the quiet role what they found'),
                     T('dash.alert.s.checkTurns', 'Check the team is taking turns'), T('dash.alert.s.encourage', 'Send encouragement')]
             });
+        } else if (trend || finished) {
+            this._clearRuleAlerts(group.id, 'collaboration_dropping');
         }
     },
 
     /**
      * The "collaboration dropping" reading for one group, from the team's
-     * buffered events and the class session's start (js/collab-trend.js).
+     * events and the class session's start (js/collab-trend.js).
      * Null when the rule is not loaded or no class session is running.
      */
     _collabTrend(group) {
@@ -2474,8 +2720,7 @@ const Dashboard = {
         const s = this.classSession;
         const sinceMs = (s && s.state !== 'ended' && s.startTime) ? new Date(s.startTime).getTime() : NaN;
         if (!Number.isFinite(sinceMs)) return null;
-        const events = this._teamEvents.filter((ev) => this._eventGroupId(ev) === group.id);
-        return CTr.assess(events, { sinceMs, now: Date.now() });
+        return CTr.assess(this._lessonEvents(group.id), { sinceMs, now: Date.now() });
     },
 
     /**
@@ -2740,6 +2985,13 @@ const Dashboard = {
             return;
         }
 
+        // A second tap within the hold is the first one again, not a second
+        // change: like the other per-team buttons, it writes nothing.
+        const last = this._scaffoldTap;
+        if (last && last.group === this.selectedGroupId && last.level === level
+            && Math.abs(Date.now() - last.at) < this.SEND_HOLD_MS) return true;
+        const tap = this._scaffoldTap = { group: this.selectedGroupId, level, at: Date.now() };
+
         // The optimistic toggle had no way back.
         //
         // The `.active` class flipped BEFORE the write and never reverted, so
@@ -2761,6 +3013,7 @@ const Dashboard = {
 
         const applied = await this._writeScaffolding(level);
         if (!applied) {
+            if (this._scaffoldTap === tap) this._scaffoldTap = null;   // it may be tried again at once
             this._scaffoldSet[groupId] = previous;
             if (this.selectedGroupId === groupId) paint(previous);
         }
@@ -2789,7 +3042,7 @@ const Dashboard = {
             //   3. the handler tests data.kind === 'scaffolding-bump'.
             //
             // ⚠ createdAt must stay an ISO STRING. app.js does
-            //   const isLive = !data.createdAt || data.createdAt >= sinceIso;
+            //   const isLive = isNew || !data.createdAt || data.createdAt >= sinceIso;
             // a string comparison against new Date().toISOString(). A Firestore
             // Timestamp compares false there, so the bump would apply with no
             // notification to the student — the serverTimestamp is REPLACED,
@@ -2834,30 +3087,48 @@ const Dashboard = {
             const applied = high && (level === 'high' || week <= 3 || !low) ? 'high' : low ? 'low' : null;
             // Deadlined: an offline write never settles, and the caller's
             // button and optimistic paint wait on the returned promise.
-            return this._withTimeout(this.db.collection('interventions').add({
+            const write = this.db.collection('interventions').add({
                 teamId,
                 kind,
                 delta: (level === 'high') ? 1 : 0,
                 createdAt: new Date().toISOString()
-            }), this.WRITE_TIMEOUT_MS).then(() => {
-                this.addActivityItem({
-                    type: 'intervention',
-                    groupId,
-                    message: applied ? T('dash.do.scaffoldSet', `Scaffolding set to ${applied} for ${groupId}`,
-                        { team: groupId, level: T('dash.scaffold.level.' + applied, applied) })
-                        : T('dash.do.scaffoldSent', `Writing support request sent to ${groupId}`, { team: groupId }),
-                    timestamp: Date.now()
-                });
+            });
+            const landed = () => this.addActivityItem({
+                type: 'intervention',
+                groupId,
+                message: applied ? T('dash.do.scaffoldSet', `Scaffolding set to ${applied} for ${groupId}`,
+                    { team: groupId, level: T('dash.scaffold.level.' + applied, applied) })
+                    : T('dash.do.scaffoldSent', `Writing support request sent to ${groupId}`, { team: groupId }),
+                timestamp: Date.now()
+            });
+            return this._withTimeout(write, this.WRITE_TIMEOUT_MS).then(() => {
+                landed();
                 return true;
             }).catch((err) => {
                 console.warn('[Dashboard] Scaffolding change delivery failed:', err);
-                this.addActivityItem({
+                const failed = () => this.addActivityItem({
                     type: 'alert',
                     groupId,
                     message: T('dash.do.scaffoldFailed', `Could not change scaffolding for ${groupId} — the change was not applied. Check your connection and try again.`,
                         { team: groupId }),
                     timestamp: Date.now()
                 });
+                if (err && err.message === 'timeout') {
+                    // Not lost: Firestore keeps the write and sends it when
+                    // the line is back. The button goes back until then.
+                    this.addActivityItem({
+                        type: 'alert',
+                        groupId,
+                        message: T('dash.do.scaffoldWaits', `Scaffolding for ${groupId} has not changed yet: the connection is slow or lost. The change is made by itself when you are back online. Keep the tab open.`,
+                            { team: groupId }),
+                        timestamp: Date.now()
+                    });
+                    write.then(() => {
+                        landed();
+                        this._scaffoldSet[groupId] = level;
+                        if (this.selectedGroupId === groupId) this._paintScaffold(level);
+                    }, failed);
+                } else failed();
                 return false;
             });
         }
@@ -2942,10 +3213,12 @@ const Dashboard = {
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
         if (sent) {
             this._hintsSent[teamName] = (this._hintsSent[teamName] || 0) + 1;
-            this._afterSend('hint-btn', T('dash.do.hintSent', `Hint sent to ${teamName}`, { team: teamName }));
             if (this.selectedGroupId === teamName && this.groups[teamName]) {
                 this.updateCollaborationChart(this.groups[teamName]);
             }
+        }
+        if (sent === true) {
+            this._afterSend('hint-btn', T('dash.do.hintSent', `Hint sent to ${teamName}`, { team: teamName }));
         } else {
             this._toastLastFailure(T('dash.do.hintFailed', `The hint did not reach ${teamName}. Check your connection and try again.`, { team: teamName }));
         }
@@ -2975,8 +3248,8 @@ const Dashboard = {
             done();
         }
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
-        if (sent) {
-            this._encourageNext[teamName] = (this._encourageNext[teamName] || 0) + 1;
+        if (sent) this._encourageNext[teamName] = (this._encourageNext[teamName] || 0) + 1;
+        if (sent === true) {
             this._afterSend('encourage-btn', T('dash.do.encourageSent', `Encouragement sent to ${teamName}`, { team: teamName }));
             this._renderTeamActions();
         } else {
@@ -3002,7 +3275,7 @@ const Dashboard = {
             done();
         }
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
-        if (sent) {
+        if (sent === true) {
             this._afterSend('attention-btn', T('dash.do.attentionSent', `Attention request sent to ${teamName}`, { team: teamName }));
         } else {
             this._toastLastFailure(T('dash.do.attentionFailed', `The request did not reach ${teamName}. Check your connection and try again.`, { team: teamName }));
@@ -3030,11 +3303,10 @@ const Dashboard = {
      *
      * `teamData` was supposed to supply the id but never attaches: the teams
      * listener guards on `data.teamName` and team docs carry `name`
-     * (team-manager.js builds `name:`). Correcting that field alone is NOT
-     * enough — the listener only attaches when the group already exists, and
-     * will not re-fire for unchanged docs, so when the teams snapshot lands
-     * before the sessions snapshot creates the group (common) teamData is
-     * still never attached.
+     * (team-manager.js builds `name:`). Correcting that field alone was NOT
+     * enough — the listener attached only when the group already existed, and
+     * does not re-fire for unchanged docs (updateGroup now takes the doc the
+     * listener kept).
      *
      * The robust source is the session docs the dashboard already ingests:
      * la-module stamps the real teamId on every session. Newest first, since a
@@ -3058,6 +3330,16 @@ const Dashboard = {
         return null;
     },
 
+    /** The words for a message that the server has not answered (`to`: a team, or how many). */
+    _waitsText(to) {
+        const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
+        return T('dash.do.waits', `Not sent yet to ${to}: the connection is slow or lost. The message goes out by itself when you are back online. Do not send it again, and keep the tab open.`, { to });
+    },
+
+    /**
+     * Resolves true once the server has the message, false when it was
+     * refused, and 'waiting' when the server has not answered by the deadline.
+     */
     sendMessageToGroup(groupId, message, type = 'info', playSound = false) {
         // Canned messages arrive as {en, el}; the student app shows textEl
         // when its UI language is Greek. Teacher-typed free text stays a
@@ -3102,7 +3384,7 @@ const Dashboard = {
             //
             // Deadlined: an offline write never settles, and every caller's
             // busy marker and modal wait on the returned promise.
-            return this._withTimeout(this.db.collection('hints').doc(docId).set({
+            const write = this.db.collection('hints').doc(docId).set({
                 teamId,
                 text: textEn,
                 textEl,
@@ -3112,23 +3394,34 @@ const Dashboard = {
                 // checkbox — the student app plays a short chime when set.
                 sound: !!playSound,
                 createdAt: new Date().toISOString()
-            }), this.WRITE_TIMEOUT_MS).then(() => {
-                this.addActivityItem({
-                    type: 'message',
-                    groupId,
-                    message: T('dash.do.messageSentLog', `Message sent to ${groupId}: "${quoted.en}"`,
-                        { team: groupId, text: quoted }),
-                    timestamp: Date.now()
-                });
+            });
+            const landed = () => this.addActivityItem({
+                type: 'message',
+                groupId,
+                message: T('dash.do.messageSentLog', `Message sent to ${groupId}: "${quoted.en}"`,
+                    { team: groupId, text: quoted }),
+                timestamp: Date.now()
+            });
+            return this._withTimeout(write, this.WRITE_TIMEOUT_MS).then(() => {
+                landed();
                 return true;
             }).catch((err) => {
                 console.warn('[Dashboard] Group message delivery failed:', err);
-                this.addActivityItem({
+                const failed = () => this.addActivityItem({
                     type: 'alert',
                     groupId,
                     message: T('dash.do.notDelivered', `Could not deliver to ${groupId} — the message was not sent. Check your connection and try again.`, { team: groupId }),
                     timestamp: Date.now()
                 });
+                if (err && err.message === 'timeout') {
+                    // Not lost: Firestore keeps the write and sends it when
+                    // the line is back. Told "not sent", the teacher sent it
+                    // again and the team read it twice.
+                    this.addActivityItem({ type: 'alert', groupId, message: this._waitsText(groupId), timestamp: Date.now() });
+                    write.then(landed, failed);
+                    return 'waiting';
+                }
+                failed();
                 return false;
             });
         }
@@ -3172,7 +3465,7 @@ const Dashboard = {
         }
         if (sent && this.selectedGroupId !== groupId) this._draftSent(groupId, 'group-message', message);
         else if (sent && textarea.value.trim() === message) textarea.value = '';
-        if (sent) this._afterSend('group-send-btn', T('dash.do.messageSent', `Message sent to ${groupId}`, { team: groupId }));
+        if (sent === true) this._afterSend('group-send-btn', T('dash.do.messageSent', `Message sent to ${groupId}`, { team: groupId }));
         else this._toastLastFailure(T('dash.do.messageFailed', `The message did not reach ${groupId}. Check your connection and try again.`, { team: groupId }));
     },
 
@@ -3231,7 +3524,8 @@ const Dashboard = {
         // one that reached nobody must not read like one that reached everyone.
         // The toast says the same as the feed, where
         // the teacher is looking.
-        const ok = results.filter(Boolean).length;
+        const ok = results.filter((r) => r === true).length;
+        const waiting = results.filter((r) => r === 'waiting').length;
         const total = groupIds.length;
         const teams = (n) => `${n} ${n === 1 ? 'team' : 'teams'}`;
         // The count in the page's language, for the words below.
@@ -3253,6 +3547,9 @@ const Dashboard = {
                 timestamp: Date.now()
             });
             this._toast(T('dash.do.broadcastToast', `Message sent to ${teams(total)}`, { teams: teamsHere(total) }));
+        } else if (waiting) {
+            this.addActivityItem({ type: 'alert', message: this._waitsText(teamsHere(waiting)), timestamp: Date.now() });
+            this._toast(this._waitsText(teamsHere(waiting)), 'error');
         } else {
             this.addActivityItem({
                 type: 'alert',
@@ -3268,7 +3565,7 @@ const Dashboard = {
         // invites a second full broadcast to the groups that already got it.
         if (box.value.trim() !== message) return;
         this.closeModal('broadcast-modal');
-        if (ok) box.value = '';
+        if (ok || waiting) box.value = '';
     },
 
     /**
@@ -3449,7 +3746,7 @@ const Dashboard = {
             this.closeModal('group-message-modal');
             if (sent) box.value = '';
         }
-        if (sent) {
+        if (sent === true) {
             this._toast(T('dash.do.messageSent', `Message sent to ${groupId}`, { team: groupId }));
         } else {
             this._toastLastFailure(T('dash.do.messageFailed', `The message did not reach ${groupId}. Check your connection and try again.`, { team: groupId }));
@@ -3536,8 +3833,8 @@ const Dashboard = {
 
     // Track/specialization resolution — trimmed-down copies of hub.html
     // mcV2InferTrack / mcV2TrackToSpecialization (the dashboard doesn't load
-    // SubjectsRegistry, so teacher-created subjects resolve via the
-    // week-match fallback in _resolveScenarioForClass instead).
+    // SubjectsRegistry, so a class of a teacher-created subject has no story
+    // here, see _resolveScenarioForClass).
     _inferTrack(className) {
         if (!className) return null;
         const lower = String(className).toLowerCase();
@@ -3559,7 +3856,8 @@ const Dashboard = {
     /**
      * Scenario for the class's current curriculum week (same resolution
      * order as hub.html: track bucket first, then any bucket whose
-     * scenario declares that week).
+     * scenario declares that week). Null for a class of a subject the
+     * teacher made.
      */
     _resolveScenarioForClass(cls) {
         const data = window.SCENARIOS_DATA;
@@ -3572,6 +3870,10 @@ const Dashboard = {
             const hit = data[specKey].scenarios.find(ofWeek);
             if (hit) return hit.id;
         }
+        // A subject the teacher made: only the hub has its stories, and the
+        // week's story of another subject is not the class's. Start says where
+        // to pick one. The training belongs to every class.
+        if (cls.track && !specKey && week !== 0) return null;
         for (const bucket of Object.values(data)) {
             if (!bucket || !Array.isArray(bucket.scenarios)) continue;
             const hit = bucket.scenarios.find(ofWeek);
@@ -3644,6 +3946,11 @@ const Dashboard = {
             if (!_ownerUid) {
                 console.warn('[Dashboard] no teacher uid — skipping the prior-session sweep rather than ending sessions we cannot attribute');
             } else {
+                try {   // the class's week on the server, as the hub's Start sends it
+                    const own = await this._withTimeout(this.db.collection('teacherClasses').doc(_ownerUid).get(), this.WRITE_TIMEOUT_MS);
+                    const week = own.metadata?.fromCache ? null : (own.data()?.classes || []).find(c => c?.specId === session.classId)?.week;
+                    if (Number.isInteger(week)) session.week = week;
+                } catch (e) { /* no answer: each phone goes by the class record it has */ }
                 try {
                     const priorSnap = await this.db.collection('classSessions')
                         .where('teacherId', '==', _ownerUid).get();
@@ -3678,7 +3985,7 @@ const Dashboard = {
                 this.updateSessionLockUI();
                 this.addActivityItem({
                     type: 'alert',
-                    message: T('dash.do.notStarted', 'The session was NOT started, so students cannot join. Check your connection and press Start again.'),
+                    message: T('dash.do.notStarted', 'The session was NOT started, so students cannot join. Check your connection and press Start session again.'),
                     timestamp: Date.now()
                 });
                 this._toastLastFailure();
@@ -3687,6 +3994,7 @@ const Dashboard = {
         }
 
         this.classSession = session;
+        this._startedHere = session.sessionId;
         this._persistLocalSessionRecord();
         if (this._lessonFeeds) this.setupRealtimeListeners();
         this._refreshClassSessionCutoff();
@@ -3849,7 +4157,7 @@ const Dashboard = {
         if (!session || !session.sessionId || session.state === 'ended') return;
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
 
-        if (!await mvConfirm(T('dash.endq.message', 'Finish the session for everyone: students can no longer send their reports. It cannot be undone.'),
+        if (!await mvConfirm(T('dash.endq.message', 'Finish the session for everyone. Reports still open are handed in as they stand. After that the students can send nothing more. It cannot be undone.'),
             { title: T('dash.endq.title', 'End the session?'), okText: T('dash.endq.ok', 'End session'), cancelText: T('dash.dialog.cancel', 'Cancel'), danger: true })) return;
 
         // The write is confirmed BEFORE the dashboard lets go of its handle
@@ -3913,18 +4221,23 @@ const Dashboard = {
             className: (session && session.className) || this._dashboardClassName() || null,
             endedMs: this._activityMs(endTime) || Date.now(),
             teams: Object.keys(this.groups || {}).length,
+            // The page lets the teams go with the session, and Export stays
+            // on it: the file still holds the lesson that has just ended.
+            lesson: { classSession: session || null, groups: this.groups, alerts: this.alerts },
         };
     },
 
     // The last lesson that ended on this page, kept in this browser so a
     // reload or Back can say how many teams took part (the classSessions doc
-    // does not record it).
+    // does not record it). It is the lesson of the teacher who was signed in:
+    // on a shared computer another teacher's class can have the same name.
     ENDED_RECORD_KEY: 'marsvet-ended-session',
 
     _loadEndedRecord() {
         try {
             const rec = JSON.parse(localStorage.getItem(this.ENDED_RECORD_KEY) || 'null');
-            return (rec && typeof rec === 'object' && rec.className) ? rec : null;
+            const uid = (this.teacherScope && this.teacherScope.uid) || null;
+            return (rec && typeof rec === 'object' && rec.className && (rec.teacherId || null) === uid) ? rec : null;
         } catch (_) { return null; }
     },
 
@@ -3986,7 +4299,7 @@ const Dashboard = {
         const prior = this._endSummary;
         if (summary && prior && prior.sessionId && prior.sessionId === summary.sessionId
             && Number.isFinite(prior.teams) && !(summary.teams >= prior.teams)) {
-            summary = Object.assign({}, summary, { teams: prior.teams });
+            summary = Object.assign({}, summary, { teams: prior.teams, lesson: prior.lesson });
         }
         this._endSummary = summary || null;
         // Kept for a reload or Back (_restoreEndedView), and the rail is
@@ -3997,6 +4310,7 @@ const Dashboard = {
                 localStorage.setItem(this.ENDED_RECORD_KEY, JSON.stringify({
                     sessionId: summary.sessionId || null, className: summary.className,
                     endedMs: summary.endedMs, teams: summary.teams,
+                    teacherId: (this.teacherScope && this.teacherScope.uid) || null,
                 }));
             } catch (_) { /* the doc is read on reload */ }
         }
@@ -4007,6 +4321,9 @@ const Dashboard = {
         if (!box) return;
         if (!summary) {
             box.hidden = true;
+            // The next lesson runs: its list waits for teams, where it said
+            // until the first of them came that the lesson had ended.
+            try { this.renderGroups(); } catch (_) { /* nothing on screen yet */ }
             return;
         }
         this._paintEndSummary(summary);
@@ -4129,7 +4446,7 @@ const Dashboard = {
             codeDisplay.title = '';
             statusBadge.textContent = T('dash.status.unknown', 'Session unknown — reload');
             statusBadge.className = 'session-status locked';
-            statusBadge.title = T('dash.status.unknownTitle', 'Could not reach Firestore to check for a live class session. ' +
+            statusBadge.title = T('dash.status.unknownTitle', 'Could not reach the database to check for a live class session. ' +
                 'Any session started elsewhere will not show here until the check succeeds.');
             startBtn.style.display = 'none';
             lockBtn.style.display = 'none';
@@ -4154,6 +4471,10 @@ const Dashboard = {
         if (conn) conn.style.display = endedView ? 'none' : '';
         const broadcastBtn = document.getElementById('broadcast-btn');
         if (broadcastBtn) broadcastBtn.style.display = endedView ? 'none' : '';
+        // Opened after the lesson ended, the page never held its teams: the
+        // file would be empty.
+        const exportBtn = document.getElementById('export-btn');
+        if (exportBtn) exportBtn.style.display = endedView && !this._endSummary.lesson ? 'none' : '';
     },
 
     /**
@@ -4229,24 +4550,35 @@ const Dashboard = {
     },
 
     /**
-     * Export session data
+     * Export session data: the running lesson, or the one that has just ended
+     * on this page. Students are in it by pseudonym: the account id
+     * (`userId`) and the team's e-mail addresses and names beside a pseudonym
+     * would name them, so they are left out.
      */
     exportSession() {
-        const sessionStartMs = (this.classSession && this.classSession.startTime)
-            ? new Date(this.classSession.startTime).getTime()
-            : null;
+        const ended = (!this.classSession && this._endSummary && this._endSummary.lesson) || null;
+        const session = ended ? ended.classSession : this.classSession;
+        const untilMs = ended ? this._endSummary.endedMs : Date.now();
+        const sessionStartMs = (session && session.startTime)
+            ? new Date(session.startTime).getTime()
+            : NaN;
         const exportData = {
             exportedAt: new Date().toISOString(),
-            classSession: this.classSession || null,
+            classSession: ended && session
+                ? { ...session, state: 'ended', endTime: new Date(untilMs).toISOString() }
+                : (session || null),
             sessionDuration: Number.isFinite(sessionStartMs)
-                ? Date.now() - sessionStartMs
+                ? untilMs - sessionStartMs
                 : Date.now() - this.pageOpenedAt,
-            groups: this.groups,
-            alerts: this.alerts,
+            groups: ended ? ended.groups : this.groups,
+            alerts: ended ? ended.alerts : this.alerts,
             activityLog: this.activityLog.slice(-200)
         };
 
-        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+        const plain = (k, v) => /^(userId|email|roster)$/.test(k) ? undefined
+            // Not every `name`: the team's own stays.
+            : k === 'members' && Array.isArray(v) ? v.map((m) => ({ ...m, name: undefined })) : v;
+        const blob = new Blob([JSON.stringify(exportData, plain, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -4323,9 +4655,10 @@ const Dashboard = {
         const receive = doc => {
             if (this._storyRead !== read || doc.metadata?.hasPendingWrites || doc.metadata?.fromCache) return;
             read.pending = false;
-            const count = this.STATIONS_PER_SESSION;
+            const counts = () => this.STATIONS_PER_SESSION + '/' + this.REPORTS_PER_SESSION;
+            const before = counts();
             this._ownStory = doc.exists ? doc.data() : null;
-            if (sessionId && count !== this.STATIONS_PER_SESSION) {
+            if (sessionId && before !== counts()) {
                 Object.keys(this.groups).forEach(id => this.renderGroupCard(id));
                 this.updateKPIs();
             }
@@ -4631,7 +4964,7 @@ const Dashboard = {
         // row with ×N) applies as events arrive, not only after a filter
         // change. The feed's cap of 50 items is renderActivityFeed's
         // .slice(-50). One repaint per burst: the events listener's first
-        // snapshot brings up to 100 events in one synchronous loop.
+        // snapshot brings the last hour's events in one synchronous loop.
         if (this._activityRepaintPending) return;
         this._activityRepaintPending = true;
         const repaint = () => {
@@ -4716,9 +5049,9 @@ const Dashboard = {
      * Rebuild the feed DOM from activityLog through the active filter —
      * called when the filter dropdown changes, and by addActivityItem.
      *
-     * Newest first by the events' own times, not by arrival: the events
-     * listener's first snapshot arrives newest first, so the feed showed the
-     * 50 oldest of the last 100 events, oldest on top. Arrival order breaks
+     * Newest first by the events' own times, not by arrival: a first snapshot
+     * that came newest first left the 50 oldest of the last 100 events in the
+     * feed, oldest on top. Arrival order breaks
      * ties and places an event with no readable time last. An event that
      * cannot be read is skipped instead of stopping every later repaint.
      * An event stamped more than a minute after it arrived (a device clock
@@ -4741,6 +5074,17 @@ const Dashboard = {
             let n;
             try { n = Dashboard._normalizeActivityEvent(e); } catch (err) { return; }
             if (!Dashboard._activityMatchesFilter(n)) return;
+            // The student app closes its session record on every page change
+            // (the AR view, the report) and the next page picks it up again:
+            // neither says that anybody finished or came back. Finishing has
+            // its own row (scenario_completion).
+            if (e && (e.eventType === 'session_end' || e.eventType === 'session_resume')) return;
+            // Logged with every report sent, a hand-in at the lesson's end
+            // too: it does not say that the team agreed.
+            if (e && e.eventType === 'location_consensus') return;
+            // Two events in three are the research log's own (a timer's
+            // warning, a guide's line). They have no words for a teacher.
+            if (n.unnamed) return;
             if (lesson && e && e.eventType) {
                 if (lessonId && e.classSessionId && e.classSessionId !== lessonId) return;
                 if (!n.groupId) return;
@@ -4871,14 +5215,18 @@ const Dashboard = {
         const idx = (idxRaw != null && idxRaw !== '' && Number.isFinite(Number(idxRaw)) && Number(idxRaw) >= 0)
             ? Number(idxRaw) : null;
         let station = (typeof data.locationName === 'string' && data.locationName) ? data.locationName : null;
-        // A Greek page names the station from the scenario in Greek even when
-        // the event carries a name: the student's device logs it in the
-        // student's language, English unless the student switched.
-        if ((!station || greek) && idx !== null) {
+        // The scenario's name comes first even when the event carries one: the
+        // student's device logs it in the student's language, not the page's.
+        if (idx !== null) {
             let title = null;
             try {
+                // With no lesson on screen the feed lists every lesson's events
+                // (_eventInLesson), so the chosen class's story says nothing of
+                // an event that names none: "Station N" then, not a station of
+                // another story.
                 const scenarioId = event.scenarioId || data.scenarioId
-                    || (typeof Dashboard._activeScenarioId === 'function' ? Dashboard._activeScenarioId() : null);
+                    || (Dashboard.classSession !== null && typeof Dashboard._activeScenarioId === 'function'
+                        ? Dashboard._activeScenarioId() : null);
                 const sc = typeof Dashboard._findScenario === 'function' ? Dashboard._findScenario(scenarioId) : null;
                 const locs = sc && Array.isArray(sc.locations)
                     ? sc.locations.slice().sort((a, b) => ((a && a.order) || 0) - ((b && b.order) || 0)) : null;
@@ -4894,6 +5242,7 @@ const Dashboard = {
         // help), worded in the page’s language.
         const word = (group, id) => (id == null || id === '') ? id : T(group + id, String(id));
         let term = null;
+        let unnamed = false;
 
         // eventType → humanised label.
         const phrase = (() => {
@@ -4982,6 +5331,13 @@ const Dashboard = {
                     }
                     return T('dash.feed.wordAny', 'Looked up a word');
                 case 'decision_made':        return T('dash.feed.decision', 'Made a team decision');
+                case 'decision_vote':
+                    return T('dash.feed.vote', `${roleName(data.role) || 'team member'} voted on the team decision`,
+                        { role: roleName(data.role) || T('dash.role.member', 'team member') });
+                case 'finding_attempt':      return T('dash.feed.finding', 'Answered a question about a clue');
+                // The second is the Undo any teammate presses while the line is up.
+                case 'writing_submission_undone':
+                case 'writing_submission_undone_by_team': return T('dash.feed.reportUndone', 'Took the report back to change it');
                 case 'content_interaction': {
                     const what = CONTENT[data.contentType] || 'a panel';
                     const whatHere = CONTENT[data.contentType]
@@ -4995,10 +5351,11 @@ const Dashboard = {
                     const whoEn = (typeof data.role_shared === 'string' && data.role_shared)
                         ? data.role_shared.charAt(0).toUpperCase() + data.role_shared.slice(1) : null;
                     return who
-                        ? T('dash.feed.perspective', `${whoEn}'s perspective added to the Story Timeline`, { role: who })
-                        : T('dash.feed.perspectiveAny', 'A perspective added to the Story Timeline');
+                        ? T('dash.feed.perspective', `${whoEn}'s perspective added to Team pieces`, { role: who })
+                        : T('dash.feed.perspectiveAny', 'A perspective added to Team pieces');
                 }
                 default:
+                    unnamed = true;
                     return T('dash.feed.other', et.replace(/_/g, ' '), { type: et.replace(/_/g, ' ') });
             }
         })();
@@ -5028,6 +5385,8 @@ const Dashboard = {
             // A word a student looked up: English content, marked so on a
             // Greek page (_activityItemHtml).
             term: term,
+            // No words of its own: left out of the feed (renderActivityFeed).
+            unnamed: unnamed,
             timestamp: event.timestamp || Date.now(),
             // "Condition: AR_ASYMMETRIC" names the study arm: shown in
             // research mode only, like the other research controls
@@ -5208,7 +5567,7 @@ const Dashboard = {
 
     /**
      * Is an event part of the lesson on screen? The events listener reads
-     * the teacher's last 100 events from any lesson, so an HVAC lesson's
+     * the teacher's last hour of events from any lesson, so an HVAC lesson's
      * feed listed the Tourism lesson's earlier events (#1068). With a class
      * session on screen, an event stamped with another class session is
      * left out; one with no stamp stays when its session belongs to one of
@@ -5229,13 +5588,17 @@ const Dashboard = {
 
     /**
      * Resolve an event to a group id: explicit teamName (top-level or in
-     * data), else via the sessionId → team map built from session docs.
+     * data), else via the sessionId → team map built from session docs, else
+     * by the team's id: the page never sees a session that was closed before
+     * it opened, and a Recorder who had sent the report and put the phone
+     * away left the team at 0 words.
      */
     _eventGroupId(ev) {
         if (!ev) return null;
         return ev.teamName ||
             (ev.data && ev.data.teamName) ||
             (ev.sessionId && this._sessionTeam[ev.sessionId]) ||
+            (ev.teamId && this._teamIdName && this._teamIdName[ev.teamId]) ||
             null;
     },
 
@@ -5250,8 +5613,10 @@ const Dashboard = {
     _recordTeamEvent(event) {
         const data = (event && event.data) || {};
         const record = {
+            eventId: (event && event.eventId) || null,
             sessionId: (event && event.sessionId) || null,
             teamName: (event && event.teamName) || data.teamName || null,
+            teamId: (event && event.teamId) || data.teamId || null,
             eventType: (event && event.eventType) || null,
             // WHO took the turn. Without it the collaboration doughnut
             // had nothing role-shaped to count and fell back to counting
@@ -5261,6 +5626,8 @@ const Dashboard = {
             role: (typeof data.role === 'string' && data.role) ? data.role : null,
             wordCount: (data.wordCount != null && Number.isFinite(Number(data.wordCount)))
                 ? Number(data.wordCount) : 0,
+            station: Number.isInteger(data.locationIndex)
+                ? `${(event && event.classSessionId) || ''}:${data.locationIndex}` : null,
             tsMs: this._eventTimestampMs(event)
         };
         // Accumulate the tiles before the buffer can evict.
@@ -5271,9 +5638,10 @@ const Dashboard = {
         // the teacher watched "Words Submitted" GO DOWN. A figure labelled as
         // a total must not shrink.
         //
-        // The buffer stays: it is the right shape for the "active" signal and
-        // the per-role turn counts, both of which are about recent activity.
-        // The tiles get their own running totals instead.
+        // The buffer stays: it is the right shape for the "active" signal,
+        // which is about recent activity. The tiles get their own running
+        // totals instead, and the turns per role the lesson's events
+        // (_lessonEvents).
         //
         // Deduped by eventId for the same reason the export is: two retries
         // for one failed write are still two deliveries, and a counter that
@@ -5286,16 +5654,17 @@ const Dashboard = {
         }
         const gidForTotals = this._eventGroupId(record);
         if (gidForTotals) {
-            if (!this._teamTotals) this._teamTotals = {};
-            const t = this._teamTotals[gidForTotals]
-                || (this._teamTotals[gidForTotals] = { wordsSubmitted: 0, hintsUsed: 0 });
-            if (record.eventType === 'writing_submission') t.wordsSubmitted += record.wordCount || 0;
-            else if (record.eventType === 'hint_usage') t.hintsUsed += 1;
+            this._countForTeam(gidForTotals, record);
+        } else if (record.eventType === 'writing_submission' || record.eventType === 'hint_usage') {
+            record.uncounted = true;   // its session is not here yet: _claimTeamEvents
         }
 
         this._teamEvents.push(record);
         if (this._teamEvents.length > 500) {
-            this._teamEvents.splice(0, this._teamEvents.length - 500);
+            // A report or a hint whose team is not known yet stays until it is:
+            // a page opened late in a lesson reads thousands of events at once.
+            const from = this._teamEvents.length - 500;
+            this._teamEvents = this._teamEvents.filter((r, i) => i >= from || r.uncounted);
         }
 
         // A logged student event is an "active" signal for its group.
@@ -5309,8 +5678,61 @@ const Dashboard = {
     },
 
     /**
-     * Aggregate the buffered events for one group.
+     * Give a team the buffered events that arrived before its session did.
+     *
+     * An event carries its session's id, and only the session document says
+     * which team that is. The two listeners answer in either order, so on a
+     * page opened in the middle of a lesson its events so far were often
+     * recorded for no team: the card read "idle", Active Teams read 0 and the
+     * team's submitted words and hints were never counted.
      */
+    _claimTeamEvents(groupId) {
+        const group = this.groups[groupId];
+        for (const record of this._teamEvents) {
+            if (this._eventGroupId(record) !== groupId) continue;
+            if (group && record.tsMs) {
+                group.lastSignalMs = Math.max(group.lastSignalMs || 0, record.tsMs);
+            }
+            if (!record.uncounted) continue;
+            delete record.uncounted;
+            this._countForTeam(groupId, record);
+        }
+    },
+
+    /**
+     * Add a report or a hint to its team's totals. Of a station's reports the
+     * newest counts, as on the Analytics page (newestReports): after a send
+     * that got no answer in time, the writer's phone and the teammate's that
+     * made the report final each log it, and its words counted twice.
+     */
+    _countForTeam(groupId, record) {
+        if (!this._teamTotals) this._teamTotals = {};
+        const t = this._teamTotals[groupId]
+            || (this._teamTotals[groupId] = { wordsSubmitted: 0, hintsUsed: 0, reports: {} });
+        if (record.eventType === 'hint_usage') t.hintsUsed += 1;
+        if (record.eventType !== 'writing_submission') return;
+        const was = record.station === null ? null : t.reports[record.station];
+        if (was && was.tsMs > record.tsMs) return;
+        t.wordsSubmitted += (record.wordCount || 0) - (was ? was.wordCount : 0);
+        if (record.station !== null) t.reports[record.station] = record;
+    },
+
+    /**
+     * One team's events of this lesson, each once. This page's own feed keeps
+     * 500 for the whole class, a few minutes of a lesson, so shares counted there alone forgot who had
+     * taken part before. The attention rail on the page reads the class's
+     * last hour (AttentionQueue.getTeamEvents).
+     */
+    _lessonEvents(groupId) {
+        const aq = window.AttentionQueue;
+        const heard = (aq && typeof aq.getTeamEvents === 'function') ? aq.getTeamEvents(this._realTeamId(groupId)) : [];
+        const known = new Set(heard.map((ev) => ev.eventId));
+        // An event without an id cannot be matched, so it counts only while
+        // the rail holds nothing from the team.
+        return heard.concat(this._teamEvents.filter((ev) => this._eventGroupId(ev) === groupId &&
+            (ev.eventId ? !known.has(ev.eventId) : !heard.length)));
+    },
+
     /**
      * Turns actually taken, per role, for one group.
      *
@@ -5327,9 +5749,8 @@ const Dashboard = {
     _teamTurnCounts(groupId) {
         const counts = { navigator: 0, narrator: 0, recorder: 0, critic: 0 };
         const CT = window.MARSVET_ContributionTypes;
-        for (const ev of this._teamEvents) {
+        for (const ev of this._lessonEvents(groupId)) {
             if (!ev.role || !Object.prototype.hasOwnProperty.call(counts, ev.role)) continue;
-            if (this._eventGroupId(ev) !== groupId) continue;
             if (CT && !CT.has(ev.eventType)) continue;
             counts[ev.role] += 1;
         }

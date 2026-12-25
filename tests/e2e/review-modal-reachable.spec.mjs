@@ -155,3 +155,25 @@ test.describe('a roomy screen', () => {
         expect(scrolls, 'a dialog that fits must not introduce a scrollbar').toBe(false);
     });
 });
+
+test.describe('a phone held upright', () => {
+    test.use({ viewport: { width: 390, height: 780 } });
+
+    test('the words found in the report do not squeeze the line they belong to', async ({ page }) => {
+        // The row app.js sends for a report that uses the word list.
+        await openReview(page, [
+            { ok: true, label: 'Used 3 vocabulary words', note: 'evaporator coils · defrost cycle · door gasket' },
+            { ok: true, label: 'All 4 roles are taken in your team', note: '' },
+        ]);
+        const boxes = await page.locator('.ms-review-checklist li').evaluateAll((rows) => rows.map((li) => {
+            const words = li.querySelector('span:not(.tick):not(.note)');
+            const lineHeight = parseFloat(getComputedStyle(words).fontSize) * 1.8;
+            return { width: words.getBoundingClientRect().width / li.getBoundingClientRect().width,
+                lines: Math.round(words.getBoundingClientRect().height / lineHeight) };
+        }));
+        for (const box of boxes) {
+            expect(box.width).toBeGreaterThan(0.8);
+            expect(box.lines).toBe(1);
+        }
+    });
+});

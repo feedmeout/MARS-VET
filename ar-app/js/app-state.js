@@ -24,6 +24,10 @@
 
     var STORAGE_KEY = 'marsvet-selected-class';
 
+    // Lessons that go on although this computer's clock says that they are
+    // over (timeLeftByTheSite), each with the end by this computer's clock.
+    var goesOnUntil = {};
+
     var AppState = {
         selectedClassName: null,
         _listeners: [],
@@ -38,10 +42,57 @@
          * @param {number} [now] ms, for tests
          */
         lessonTimeIsUp: function (session, now) {
-            if (!session) return false;
+            if (!session || goesOnUntil[session.sessionId] > (now || Date.now())) return false;
             var start = Number(session.liveStartTimeMs) || new Date(session.startTime).getTime();
             var length = Number(session.durationMs) || Number(session.autoLockAfterMinutes) * 60 * 1000;
             return start > 0 && length > 0 && (now || Date.now()) >= start + length;
+        },
+
+        /**
+         * The time a lesson still has by the site's clock, in ms, when this
+         * computer's own clock says that it is over; 0 when it is over, when
+         * the two clocks agree to five minutes, or when nothing answers.
+         *
+         * A lesson is timed by the computer that started it. Another one
+         * whose clock is hours ahead (the time set by hand, in the wrong time
+         * zone) closed the running lesson for the whole class as its hub or
+         * live page opened, and closed it again after every Unlock. The answer
+         * is kept for lessonTimeIsUp, so the page shows the lesson as it is.
+         */
+        timeLeftByTheSite: async function (session) {
+            var left = await AppState._askTheSite(session);
+            if (left > 0) goesOnUntil[session.sessionId] = Date.now() + left;
+            else delete goesOnUntil[session.sessionId];
+            return left;
+        },
+
+        /**
+         * The right time, in ms: the site's own answer carries it. Rejects
+         * without an answer in four seconds. (AbortSignal.timeout would be
+         * shorter, but Chrome 90 and Safari 15 do not have it.)
+         */
+        siteTime: async function () {
+            var stop = new AbortController();
+            var timer = setTimeout(function () { stop.abort(); }, 4000);
+            try {
+                var answer = await fetch('/version.json?_=' + Date.now(), { cache: 'no-store', signal: stop.signal });
+                return Date.parse(answer.headers.get('date')) + (Number(answer.headers.get('age')) || 0) * 1000;
+            } finally { clearTimeout(timer); }
+        },
+
+        _askTheSite: async function (session) {
+            try {
+                var asked = Date.now();
+                var right = await AppState.siteTime();
+                if (!(asked - right >= 5 * 60 * 1000)) return 0;
+                var start = Number(session.liveStartTimeMs) || new Date(session.startTime).getTime();
+                var length = Number(session.durationMs) || Number(session.autoLockAfterMinutes) * 60 * 1000;
+                // A start still to come was stamped by a computer as far ahead as this one.
+                return start <= right + 60 * 1000 ? Math.max(0, start + length - right) || 0 : 0;
+            } catch (e) {
+                // No answer now: an earlier one stands.
+                return Math.max(0, goesOnUntil[session.sessionId] - Date.now()) || 0;
+            }
         },
 
         // A research pin or a team still in an arm keeps the delivered story.

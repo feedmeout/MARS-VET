@@ -130,9 +130,10 @@
         }
     }
 
+    // The build that scripts/bump-version.mjs stamps on the page.
     function getAppVersion() {
         try {
-            return (window.MARSVET_VERSION && window.MARSVET_VERSION.sha) || 'unknown';
+            return document.querySelector('meta[name="marsvet-build"]').content || 'unknown';
         } catch (_) {
             return 'unknown';
         }

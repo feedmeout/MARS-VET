@@ -57,6 +57,31 @@ test('a class opens on Teams, on Session while its lesson runs, and a second cli
     assert.match(HUB, /\/\/ has just set its week and settings, and teams come next\.\s*mcActiveSubtab = 'teams';/);
 });
 
+// "Open grading" on the live page of a running lesson landed on Session: the
+// lesson, found a moment after the page loaded, took the teacher off the tab
+// that the link had named.
+test('a tab that the address names stays open while the lesson runs', () => {
+    const opened = (hash) => {
+        const ctx = {
+            SESSION_STATES: STATES, currentSession: null, mcInitialized: false, mcActiveSubtab: 'teams', mcTabChosen: false,
+            AppState: { restoreFromStorage() {}, onClassChange() {}, getSelectedClassName: () => 'Tourism' },
+            document: { getElementById: () => null },
+        };
+        ctx.window = { AppState: ctx.AppState, location: { hash } };
+        for (const f of ['mcRenderDetailHeader', 'mcV2ApplyMode', 'pmClassStoryVersion', 'mcRenderClassList',
+            'mcSyncAttnRail', 'mcRefreshAttnRail', 'mcV2RenderClassTabs', 'mcSwitchSubtab']) ctx[f] = () => {};
+        vm.createContext(ctx);
+        vm.runInContext([fn(HUB, 'mcDefaultTabFor'), fn(HUB, 'mcInit'), fn(HUB, 'mcUpdateSessionUI')].join('\n'), ctx);
+        ctx.mcInit();
+        ctx.currentSession = { className: 'Tourism', state: 'active' };
+        ctx.mcUpdateSessionUI();
+        return ctx.mcActiveSubtab;
+    };
+    assert.equal(opened('#class-grading'), 'grading');
+    assert.equal(opened('#class-session'), 'session');
+    assert.equal(opened(''), 'session', 'with no tab in the address the lesson opens its own');
+});
+
 test('the rail shows only while a lesson runs', () => {
     const now = Date.now();
     const ctx = { SESSION_STATES: STATES, Date, Number, currentSession: null };

@@ -19,7 +19,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appSource, method } from './source.mjs';
+import { appSource, loadMethod, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -91,6 +91,44 @@ test('and stops applying in a later week', () => {
     d.s._applyScaffoldingBump(true);
     d.setWeek(5);
     assert.equal(d.s._getScaffoldOverride(), null, 'the team is back on their condition');
+});
+
+// Found 25 Dec 2026, on a page left open from a week 3 lesson into the week 4 one: the copy in
+// memory was returned before the week of the stored one was looked at, so the team's report came
+// up with the full template while the other team had the hints of week 4.
+// Fails against the unmodified tree: the first of the two (the second holds what stays).
+/** The page, admitted to another lesson by the real live-session listener. */
+function admitted(d, liveStartTimeMs) {
+    const window = { SessionJoin: { getActive: () => ({ sessionId: 'last-week' }) } };
+    Object.assign(d.s, { _liveSession: null, _cacheActiveSession() {}, _dropIntoLiveScenario() {},
+        _endPhaseLog() {}, _clearStationClock() {} });
+    d.s._onLiveSessionSnapshot = loadMethod(APP, '_onLiveSessionSnapshot', { window });
+    d.s._onLiveSessionSnapshot([{ data: () => ({
+        sessionId: 'today', state: 'active', scenarioId: 'any', liveStartTimeMs, durationMs: 2700000
+    }) }]);
+}
+
+test('a page left open into the next week’s lesson does not take the bump along', () => {
+    const d = student({ week: 3 });
+    d.s._applyScaffoldingBump(true);
+    d.s._scaffoldOverrideAt -= 7 * 86400000;
+    d.s._weekNow = 4;                                // the class's week, as _applyClassWeek sets it
+    admitted(d, Date.now() - 60000);
+    assert.equal(d.s._getScaffoldOverride(), null, 'the team is back on their condition');
+    assert.equal(d.stored(), null);
+});
+
+test('a second lesson of the same week keeps it, and so does a late student whose week is not known yet', () => {
+    const d = student({ week: 3 });
+    d.s._applyScaffoldingBump(true);
+    d.s._scaffoldOverrideAt -= 3600000;
+    admitted(d, Date.now() - 60000);
+    assert.equal(d.s._getScaffoldOverride(), 'high', 'the same week');
+    const late = student({ week: 3 });               // last week's number, until the class record is read
+    late.s._applyScaffoldingBump(false);             // today's bump, replayed as the page opens
+    admitted(late, Date.now() - 600000);
+    late.s._weekNow = 4;
+    assert.equal(late.s._getScaffoldOverride(), 'high');
 });
 
 test('the OLD value carried no week at all — demonstrated', () => {

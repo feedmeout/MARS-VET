@@ -14,7 +14,9 @@ try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage
 // entry then seeds the sample again. A tab already in the demo (back on this
 // page during a visit) keeps its demo, so the student and the teacher side
 // still share one class. Capturing, so the flag is read before the entry
-// links' own handlers set it.
+// links' own handlers set it. The camera demo sets the same flag for its own
+// stations (js/camera-demo.js): a tab that has only been there has not entered
+// the open demo, and its first entry is a new visit too.
 (function () {
     var PREFIX = 'demo-open:';
     function freshStart() {
@@ -27,6 +29,9 @@ try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage
             if (kept === 'el' || kept === 'en') localStorage.setItem('marsvet_language', kept);
             return;
         }
+        // A demo tab still open starts again with it (js/demo-mode.js,
+        // RESTART_KEY); the key goes with the others.
+        localStorage.setItem(PREFIX + 'marsvet-demo-restart', String(Date.now()));
         var keep = localStorage.getItem(PREFIX + 'marsvet_language');
         var gone = [];
         for (var i = 0; i < localStorage.length; i++) {
@@ -39,8 +44,27 @@ try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage
     document.addEventListener('click', function (e) {
         var a = e.target && e.target.closest ? e.target.closest('a.student, a.teacher') : null;
         if (!a) return;
+        // A browser that blocks the page's storage cannot hold the demo flag:
+        // the door would open the real app, the student one on the study's
+        // consent form. The page says so and stays.
         try {
-            if (sessionStorage.getItem('marsvet-demo-mode') === '1') return;
+            sessionStorage.setItem('demo-entry-check', '1');
+            sessionStorage.removeItem('demo-entry-check');
+            void localStorage.length;
+        } catch (err) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            var note = document.getElementById('open-note');
+            note.className = 'note error';
+            note.textContent = window.MVDemoT ? window.MVDemoT('blocked') : 'The browser blocks the storage the demo needs.';
+            // Below the doors, so off the screen on a phone.
+            note.scrollIntoView({ block: 'center' });
+            return;
+        }
+        try {
+            var cameraOnly = sessionStorage.getItem('camera-demo-only') === '1';
+            sessionStorage.removeItem('camera-demo-only');
+            if (sessionStorage.getItem('marsvet-demo-mode') === '1' && !cameraOnly) return;
             freshStart();
         } catch (err) { /* storage unavailable: the demo as it is */ }
     }, true);
@@ -123,6 +147,47 @@ try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage
         busy = false;
         note.textContent = '';
     });
+})();
+
+// A door opened in a new tab. The browser starts a tab opened with Ctrl+click,
+// the middle button or the link's own menu without the session storage of the
+// tab it came from, so the demo flag stayed behind: the student door opened the
+// real app on the study's consent form, the teacher door the real hub. Each
+// door's address is therefore demo.html?enter=<door>, and a tab that starts
+// there goes through the door by itself. Ctrl+click and the middle button open
+// that address by script, which gives the new tab a copy of the session
+// storage, so it joins the visit under way instead of starting a new one.
+(function () {
+    var PAGE = { student: 'index.html', teacher: 'hub.html' };
+    function doorOf(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a.student, a.teacher') : null;
+        return a ? { link: a, name: a.classList.contains('student') ? 'student' : 'teacher' } : null;
+    }
+    ['student', 'teacher'].forEach(function (name) {
+        var a = document.querySelector('a.' + name);
+        if (a) a.setAttribute('href', 'demo.html?enter=' + name);
+    });
+    // On the way up, so the doors' own handlers have set the flags and, for a
+    // plain click on the teacher door, taken the click over.
+    document.addEventListener('click', function (e) {
+        var door = doorOf(e);
+        if (!door || e.defaultPrevented) return;
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey || e.shiftKey) window.open('demo.html?enter=' + door.name, '_blank');
+        else location.href = PAGE[door.name];
+    });
+    document.addEventListener('auxclick', function (e) {
+        var door = e.button === 1 ? doorOf(e) : null;
+        if (!door) return;
+        e.preventDefault();
+        door.link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+    });
+    var asked = new URLSearchParams(location.search).get('enter');
+    if (asked !== 'student' && asked !== 'teacher') return;
+    // The plain address, so Back and a reload show the page.
+    history.replaceState(null, '', location.pathname);
+    // Once js/pages/demo/language.js has run: the click carries the language.
+    document.addEventListener('DOMContentLoaded', function () { document.querySelector('a.' + asked).click(); });
 })();
 
 // The walkthrough: build its starting store here, before the hub loads, so

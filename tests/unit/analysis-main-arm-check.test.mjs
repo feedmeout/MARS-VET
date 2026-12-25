@@ -34,7 +34,14 @@
  *   4. a teacher's export: her own records, her paper log counts as a
  *      class record, and no row is dropped for a mismatch or a flag;
  *   5. what cannot be read is unknown: no database, teams unreadable;
- *   6. CSV and JSON spellings, and the SPSS labels.
+ *   6. CSV and JSON spellings, and the SPSS labels;
+ *   7. a student who joined the team before the S### was reserved (consent
+ *      given later in the lesson) counts as joined. The team keeps the
+ *      provisional id, so the row read never_joined_class TRUE. Fails
+ *      without the read of the reservations;
+ *   8. a student with lessons in two arms is a mismatch: the row carries the
+ *      newest arm, which matched the changed pin, and averages both. Fails
+ *      when only the newest arm is compared; case 9 passes either way.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -128,7 +135,7 @@ const TEACHER_A = { uid: 'teacherA', isAdmin: false };
  * collection; a teacher lists teams only by createdBy (hers or 'teacher'),
  * the paper log only by her own teacherUid, and reads her own class docs.
  */
-function fakeDb(data, who, { teamsFail = false } = {}) {
+function fakeDb(data, who, { teamsFail = false, idsFail = false } = {}) {
     const refuse = () => Object.assign(new Error('Missing or insufficient permissions.'),
         { code: 'permission-denied' });
     const docOf = (r) => ({ id: r.id, exists: true,
@@ -138,6 +145,7 @@ function fakeDb(data, who, { teamsFail = false } = {}) {
         const by = (field, values) => filters.some(([f, , v]) => f === field && values.includes(v));
         if (name === 'teams') return by('createdBy', [who.uid, 'teacher']);
         if (name === 'paperProgress') return by('teacherUid', [who.uid]);
+        if (name === 'pseudonymised_ids') return true;
         return false;
     };
     const query = (name, filters) => ({
@@ -146,8 +154,9 @@ function fakeDb(data, who, { teamsFail = false } = {}) {
             if (teamsFail && name === 'teams') {
                 throw Object.assign(new Error('Failed to get documents from server.'), { code: 'unavailable' });
             }
-            if (!listAllowed(name, filters)) throw refuse();
-            const rows = (data[name] || []).filter((r) => filters.every(([f, , v]) => r.data[f] === v));
+            if (!listAllowed(name, filters) || (idsFail && name === 'pseudonymised_ids')) throw refuse();
+            const rows = (data[name] || []).filter((r) => filters.every(([f, op, v]) =>
+                (op === 'in' ? v.includes(r.data[f]) : r.data[f] === v)));
             return { empty: rows.length === 0, size: rows.length, docs: rows.map(docOf) };
         },
         doc: (id) => ({
@@ -162,7 +171,7 @@ function fakeDb(data, who, { teamsFail = false } = {}) {
 }
 
 /** The real exporter, its Firestore getters given the study as `who` would read it. */
-function exporter(who, { data = DATA(), withDb = true, teamsFail = false } = {}) {
+function exporter(who, { data = DATA(), withDb = true, teamsFail = false, idsFail = false } = {}) {
     const ctx = {
         console: { log() {}, warn() {}, error() {} },
         localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
@@ -182,7 +191,7 @@ function exporter(who, { data = DATA(), withDb = true, teamsFail = false } = {})
     vm.runInContext(RAE, ctx);
     ctx.window.FirebaseService = { resolveTeacherScope: async () => ({ uid: who.uid, isAdmin: who.isAdmin }) };
     const ex = ctx.window.ResearchAnalyticsExport;
-    ex.db = withDb ? fakeDb(data, who, { teamsFail }) : null;
+    ex.db = withDb ? fakeDb(data, who, { teamsFail, idsFail }) : null;
     // Sessions are read on the teacher's uid; the waves whole, as the
     // questionnaire reader can return them, so _ownSurveyFilter trims them.
     Object.assign(ex, {
@@ -296,4 +305,62 @@ test('case 6: CSV writes TRUE/FALSE/blank, JSON booleans and null; SPSS labels b
     const spss = exporter(ADMIN).exportSpssSyntax('analysis_main');
     assert.match(spss, /arm_check "[^"]*match, mismatch or unknown[^"]*"/);
     assert.match(spss, /never_joined_class "Flag: [^"]+"/);
+});
+
+// ─── 7. A seat taken before the S### was reserved ──────────────────────────
+
+test('case 7: a member the team still holds under a provisional id has joined the class', async () => {
+    const early = () => {
+        const data = DATA();
+        data.teams[0].data.members.push({ id: 'S001-k3f9x2q', name: 'n40' });
+        data.pseudonymised_ids = [
+            { id: 'student_S040', data: { entityType: 'student', internalId: 'S001-k3f9x2q', pseudoId: 'S040' } },
+            { id: 'student_S003', data: { entityType: 'student', internalId: 'S003', pseudoId: 'S003' } },
+        ];
+        data.sessions.push(session('S040', 'teacherA'));
+        return data;
+    };
+    for (const who of [ADMIN, TEACHER_A]) {
+        const got = await checks(exporter(who, { data: early() }));
+        assert.deepEqual(got.S040, ['match', false], 'the reservation links S040 to the seat');
+        assert.equal(got.S003[1], true, 'a student no team lists is still flagged');
+    }
+    // The reservations unreadable: who sits under the provisional id cannot be told.
+    const blind = await checks(exporter(ADMIN, { data: early(), idsFail: true }));
+    assert.equal(blind.S040[1], null);
+    assert.equal(blind.S001[1], null);
+});
+
+// ─── 8-9. Lessons in two arms ──────────────────────────────────────────────
+
+test('case 8: lessons in two arms are a mismatch, whatever the pin, and no row is dropped', async () => {
+    const data = DATA();
+    const before = (id, teacherUid, over) => session(id, teacherUid, { sessionId: 'sess_before_' + id,
+        startTime: '2026-09-28T09:00:00.000Z', weekNumber: 0, ...over });
+    data.sessions.push(
+        before('S001', 'teacherA', { condition: 'AR_SYMMETRIC' }),                     // the class moved; the pin is the new arm
+        before('S003', 'teacherA', { classId: 'C03', condition: 'PAPER_SYMMETRIC' }),  // a class with no pin
+    );
+    const one = JSON.parse(await exporter(ADMIN).exportAnalysisMain({ format: 'json' }));
+    for (const who of [ADMIN, TEACHER_A]) {
+        const got = await checks(exporter(who, { data }));
+        assert.equal(got.S001[0], 'mismatch');
+        assert.equal(got.S003[0], 'mismatch');
+        assert.equal(got.S005[0], 'match', 'a classmate with lessons in the new arm alone');
+        assert.equal(got.S002[0], 'mismatch', 'as before');
+    }
+    const both = JSON.parse(await exporter(ADMIN, { data }).exportAnalysisMain({ format: 'json' }));
+    assert.deepEqual(both.map((r) => r.student_id).sort(), one.map((r) => r.student_id).sort(), 'no row dropped');
+    assert.equal(both.find((r) => r.student_id === 'S001').condition, 'AR_ASYM', 'the newest arm, as before');
+});
+
+test('case 9: a session with no arm, or outside a lesson, is no second arm', async () => {
+    const data = DATA();
+    data.sessions.push(
+        session('S001', 'teacherA', { sessionId: 'sess_none', condition: 'not_assigned', startTime: '2026-09-28T09:00:00.000Z' }),
+        session('S001', null, { sessionId: 'sess_training', condition: 'AR_SYMMETRIC', scenarioId: 'week0-ministry-01', weekNumber: 0 }),
+    );
+    const rows = JSON.parse(await exporter(ADMIN, { data }).exportAnalysisMain({ format: 'json' }));
+    const own = rows.filter((r) => r.student_id === 'S001');
+    assert.deepEqual(own.map((r) => r.arm_check), ['match']);
 });

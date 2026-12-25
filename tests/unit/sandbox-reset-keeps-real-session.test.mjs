@@ -128,3 +128,13 @@ test('the sweep is otherwise unchanged', () => {
     }
     assert.equal(r.SHOULD_REMOVE(null), false);
 });
+
+// Fails without the entries in PRESERVE: the reset deleted the paper survey answers of a real class that this computer
+// had not sent yet (the kiosk saves them here first), and a student's request to delete their data with them.
+test('answers and deletion requests that wait to be sent are not swept', () => {
+    const r = reset({ stored: null, mem: null });
+    for (const kept of ['marsvet-paper-micro-surveys', 'marsvet_questionnaire_queue', 'marsvet-erasure-queue',
+                        'marsvet-fb-offline-queue']) {
+        assert.equal(r.SHOULD_REMOVE(kept), false, kept + ' holds what no other place has');
+    }
+});

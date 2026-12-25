@@ -83,13 +83,13 @@ test('a teacher without stories is told apart from a hub without a connection, w
     const did = [], timers = [], answers = [null, null, true];
     const note = (what, value) => () => { did.push(what); return value?.(); };
     const start = loadFn(HUB, 'hubReadStories', {
-        window: { SubjectsRegistry: true }, SubjectsRegistry: { load: note('subjects') }, document: { getElementById: () => ({}) }, mcActiveSubtab: 'grading',
+        window: { SubjectsRegistry: true }, SubjectsRegistry: { load: note('subjects') }, document: { getElementById: () => ({ contentWindow: { renderFromCache: note('analytics') } }) }, mcActiveSubtab: 'grading',
         hubRefillStoryLists: note('lists'), hubOverlayCustomScenarios: note('stories', () => answers.shift()), mcLoadPendingSubmissions: note('reports'),
         setTimeout: (fn, ms, ...args) => timers.push([ms, () => fn(...args)]),
     });
     await start();
     assert.deepEqual(did.splice(0), ['subjects', 'lists', 'stories']);
-    for (const lists of [[], ['lists', 'reports']]) {
+    for (const lists of [[], ['lists', 'reports', 'analytics']]) {
         const [[ms, again]] = timers.splice(0);
         assert.equal(ms, 15000);
         await again();

@@ -8,13 +8,15 @@
  * `diagnosticQuizzes` (templates that an admin set up by hand).
  *
  * Firebase Auth users are NOT affected — that system is separate from
- * Firestore. The admin email/password account survives a wipe. After the
- * wipe, the admin signs back in via teacher-login.html, hits the PIN
- * activation screen, types the PIN, and becomes admin again (first
- * teacher to activate gets `isAdmin: true`).
+ * Firestore. After the wipe, the account holding the `admin` claim signs in
+ * at teacher-login.html and is admin again, with no PIN (check that yours
+ * holds it before the run: Actions > Admin claim). Everybody else sends the
+ * PIN and waits for that admin's approval, former admins made in the hub
+ * included.
  *
- * Authentication:
- *   GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
+ * Authentication: gcloud's application-default sign-in, no key file
+ * (docs/DEPLOY.md, "Admin scripts without a key file"). A key in
+ * GOOGLE_APPLICATION_CREDENTIALS still works.
  *
  * The project is REQUIRED (--project=<id>, or FIREBASE_PROJECT_ID) and the
  * key must belong to it: there is no default, so a run never lands on the
@@ -22,23 +24,23 @@
  *
  * Usage:
  *   # Inspect what would be deleted, no writes:
- *   GOOGLE_APPLICATION_CREDENTIALS=... node scripts/wipe-firestore.mjs --project=<id> --dry-run
+ *   node scripts/wipe-firestore.mjs --project=<id> --dry-run
  *
  *   # Actually delete (requires the confirmation phrase):
- *   GOOGLE_APPLICATION_CREDENTIALS=... node scripts/wipe-firestore.mjs --project=<id> --confirm=wipe-it
+ *   node scripts/wipe-firestore.mjs --project=<id> --confirm=wipe-it
  *
  *   # DEMO RESET — clears session / progress / team state so students see a
  *   # fresh, "unopened" set of classes, while PRESERVING teacher accounts (so
  *   # login still works), classes/schools, the teacher PIN, config/templates,
  *   # and the consents + deletionRequests compliance records:
- *   GOOGLE_APPLICATION_CREDENTIALS=... node scripts/wipe-firestore.mjs --project=<id> --preset=demo --dry-run
- *   GOOGLE_APPLICATION_CREDENTIALS=... node scripts/wipe-firestore.mjs --project=<id> --preset=demo --confirm=wipe-it
+ *   node scripts/wipe-firestore.mjs --project=<id> --preset=demo --dry-run
+ *   node scripts/wipe-firestore.mjs --project=<id> --preset=demo --confirm=wipe-it
  *
  *   # Also wipe secureSettings (you'll need to re-run set-teacher-pin.mjs):
- *   GOOGLE_APPLICATION_CREDENTIALS=... node scripts/wipe-firestore.mjs --project=<id> --confirm=wipe-it --include-secure
+ *   node scripts/wipe-firestore.mjs --project=<id> --confirm=wipe-it --include-secure
  *
  *   # Wipe just one collection:
- *   GOOGLE_APPLICATION_CREDENTIALS=... node scripts/wipe-firestore.mjs --project=<id> --only=events --confirm=wipe-it
+ *   node scripts/wipe-firestore.mjs --project=<id> --only=events --confirm=wipe-it
  *
  * The research archive survives every mode above: `researchArchive`, finished
  * studies' records written by scripts/import-research-archive.mjs, and
@@ -304,7 +306,20 @@ export function parseArgs(argv) {
     return args;
 }
 
-async function deleteCollection(db, name, batchSize = 500) {
+// A document in a kept collection that holds a wiped collection's data goes
+// with it. settings/conditionAssignments is the older copy of the classes'
+// research arms, which the hub still writes beside teacherConditions and reads
+// for a teacher with no arms of their own: left behind, it gave a new class the
+// arm that an earlier class of the same name had before the wipe.
+const COPY_OF = { teacherConditions: 'settings/conditionAssignments' };
+
+async function copyOf(db, name) {
+    if (!Object.hasOwn(COPY_OF, name)) return null;
+    const ref = db.doc(COPY_OF[name]);
+    return (await ref.get()).exists ? ref : null;
+}
+
+export async function deleteCollection(db, name, batchSize = 500) {
     let total = 0;
     while (true) {
         const snap = await db.collection(name).limit(batchSize).get();
@@ -315,15 +330,17 @@ async function deleteCollection(db, name, batchSize = 500) {
         total += snap.size;
         if (snap.size < batchSize) break;
     }
+    const copy = await copyOf(db, name);
+    if (copy) { await copy.delete(); total += 1; }
     return total;
 }
 
-async function countCollection(db, name) {
+export async function countCollection(db, name) {
     // Lightweight count: pull ids only. For very large collections the id pull is
     // still cheaper than full doc reads but you'll want the aggregation
     // count() query if available. Kept simple to avoid SDK-version pinning.
     const snap = await db.collection(name).select().get();
-    return snap.size;
+    return snap.size + (await copyOf(db, name) ? 1 : 0);
 }
 
 async function main() {

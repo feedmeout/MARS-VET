@@ -1326,8 +1326,8 @@
                                     "Το αρχείο σου δείχνει ότι το 305 δεν ήταν το μόνο δωμάτιο που παραδόθηκε εκείνη τη μέρα. Πες στην ομάδα πόσα, και γιατί έχει σημασία."),
                         recorder: L("Your log covers the breakfast the guest complained about. Share how long the buffet ran without a refill.",
                                     "Το αρχείο σου καλύπτει το πρωινό για το οποίο παραπονέθηκε η επισκέπτρια. Πες πόση ώρα έμεινε ο μπουφές χωρίς αναπλήρωση."),
-                        critic: L("You found where the dinner charge really belongs. Explain why the hotel cannot simply move it to another bill.",
-                                  "Βρήκες πού ανήκει πραγματικά η χρέωση του δείπνου. Εξήγησε γιατί το ξενοδοχείο δεν μπορεί απλώς να τη μεταφέρει σε άλλο λογαριασμό.")
+                        critic: L("You found whose dinner the charge really was. Tell the team what the hotel must do about the €46 now.",
+                                  "Βρήκες ποιανού ήταν πραγματικά το δείπνο της χρέωσης. Πες στην ομάδα τι πρέπει να κάνει τώρα το ξενοδοχείο για τα €46.")
                     },
                     team: L("Everyone sees all four records. Check each complaint against them before anyone drafts the reply.",
                             "Όλοι βλέπετε και τα τέσσερα αρχεία. Διασταυρώστε κάθε παράπονο με αυτά πριν γράψει κανείς την απάντηση.")
@@ -1349,8 +1349,8 @@
                                      "Ξέρεις ποιο μέρος της προσφοράς είναι διόρθωση και ποιο χειρονομία, και ποιος πρέπει να υπογράψει. Πες το."),
                         narrator: L("You found why no extra staff came in on the day. Tell the team what had lapsed.",
                                     "Βρήκες γιατί δεν ήρθε επιπλέον προσωπικό εκείνη τη μέρα. Πες στην ομάδα τι είχε λήξει."),
-                        recorder: L("You know why the breakfast attendant was away from the buffet. Share what was booked and who set it up.",
-                                    "Ξέρεις γιατί ο υπάλληλος του πρωινού έλειπε από τον μπουφέ. Πες τι είχε κλειστεί και ποιος το ετοίμασε."),
+                        recorder: L("You know why the breakfast attendant was away from the buffet. Share what was booked, how early, and what nobody planned.",
+                                    "Ξέρεις γιατί ο υπάλληλος του πρωινού έλειπε από τον μπουφέ. Πες τι είχε κλειστεί, πόσο νωρίτερα, και τι δεν προβλέφθηκε."),
                         critic: L("The duty log shows how often the guest complained in person. Tell the team, and where those complaints went.",
                                   "Το ημερολόγιο βάρδιας δείχνει πόσες φορές παραπονέθηκε η επισκέπτρια αυτοπροσώπως. Πες το στην ομάδα, και πού κατέληξαν τα παράπονα.")
                     },
@@ -1365,8 +1365,9 @@
     var GENERIC = {
         hints: {
             hotspot: [
-                L("Make the call on the findings card first, then complete the finding with the right word.",
-                  "Πρώτα πάρτε απόφαση στην κάρτα ευρημάτων και μετά συμπληρώστε το εύρημα με τη σωστή λέξη."),
+                // A teacher's point holds a text to read: no call to make, no word to fill in.
+                L("Read the card, then tell your team what you notice there.",
+                  "Διαβάστε την κάρτα και μετά πείτε στην ομάδα τι παρατηρείτε εκεί."),
                 L("Good. Say your finding aloud so the team can check it against what they saw.",
                   "Ωραία. Πείτε το εύρημά σας δυνατά, για να το ελέγξει η ομάδα με όσα είδε.")
             ],
@@ -1491,6 +1492,22 @@
             var st = station(scenarioId, locationId);
             var roles = st ? st.roles : GENERIC.roles;
             return has(roles, role) ? roles[role] : null;
+        },
+
+        /**
+         * Does a teacher's own station give the role something only it
+         * knows: its own information, a key detail, or a clue the others do
+         * not see? The generic role prompts say that it does.
+         */
+        holdsDetail: function (loc, role) {
+            var c = (loc && loc.content) || {};
+            var own = (c.roleExclusiveInfo || {})[role];
+            if (own && String(own.en || own.el || (typeof own === 'string' ? own : '')).trim()) return true;
+            if (Object.keys((c.narrativePerspectives || {})[role] || {}).length) return true;
+            return (Array.isArray(c.hotspots) ? c.hotspots : []).some(function (h) {
+                var seen = (h && Array.isArray(h.roleVisibility)) ? h.roleVisibility : [];
+                return seen.length > 0 && seen.length < ROLES.length && seen.indexOf(role) !== -1;
+            });
         },
 
         /** The station's invitation to the whole team ({en, el}). */

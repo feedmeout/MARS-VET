@@ -165,12 +165,20 @@
     /**
      * Is the signed-in account the designated admin (the `admin` claim), the
      * one account that may read researchStages? Asked before the read, so no
-     * one else's page tries it.
+     * one else's page tries it. The panel can open on arrival (the live
+     * dashboard's link), while the sign-in is still being restored and
+     * currentUser is null: the answer waits for it.
      */
     async function mayRead() {
         try {
             const fb = root.firebase;
-            const user = fb && fb.apps && fb.apps.length && typeof fb.auth === 'function' ? fb.auth().currentUser : null;
+            const auth = fb && fb.apps && fb.apps.length && typeof fb.auth === 'function' ? fb.auth() : null;
+            let user = auth && auth.currentUser;
+            if (auth && !user && typeof auth.onAuthStateChanged === 'function') {
+                let stop = null;
+                user = await new Promise((settled) => { stop = auth.onAuthStateChanged(settled, () => settled(null)); });
+                if (typeof stop === 'function') stop();
+            }
             if (!user || typeof user.getIdTokenResult !== 'function') return false;
             const r = await user.getIdTokenResult();
             return !!(r && r.claims && r.claims.admin === true);

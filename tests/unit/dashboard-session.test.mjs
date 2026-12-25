@@ -296,6 +296,48 @@ test('updateGroup: doc timestamps set the signal; live changes refresh it; event
     assert.equal(D._isGroupActive(D.groups['Team Evt']), true);
 });
 
+// Every phone of a team reports its own station once a minute, and the card
+// followed the last one to report: a team on its way to the second station read
+// "Station 1/2", "Station 2/2", "Station 1/2" by turns, and its trail showed
+// moves that nobody made. Found 25 Dec 2026; fails without the change.
+test('a team stands where most of its phones are, whichever of them reported last', () => {
+    const { D } = loadDashboard();
+    const startTime = new Date(Date.now() - 10 * MIN).toISOString();
+    let clock = Date.now() - 5 * MIN;
+    const beat = (who, loc, id = who) => {
+        D.updateGroup({ id, userId: who, teamName: 'Team Ida', startTime, lastActivityAt: new Date(clock += 1000).toISOString(),
+            ...(loc === undefined ? {} : { currentLocationIndex: loc, progressPercentage: 50 * (loc + 1) }) }, true);
+        const g = D.groups['Team Ida'];
+        return [g.currentLocation, g.progress];
+    };
+    beat('a', 0); beat('b', 0); beat('c', 0);
+    assert.deepEqual(beat('d', 1), [0, 50], 'one phone went ahead');
+    assert.deepEqual(beat('a', 0), [0, 50]);
+    assert.deepEqual(beat('b', 1), [1, 100], 'two and two: the station they go to');
+    assert.deepEqual(beat('a', 0), [1, 100]);
+    assert.deepEqual(Array.from(D.groups['Team Ida'].locationHistory), [0, 1], 'one move, once');
+    // A phone that has just signed in has no station yet, and a page opened
+    // again leaves the student's older session behind.
+    assert.deepEqual(beat('e'), [1, 100]);
+    assert.deepEqual(beat('a', 1, 'a-again'), [1, 100]);
+    assert.deepEqual(beat('c', 0), [1, 100]);
+});
+
+// A page that waited through the break took its next lesson, with the summary of
+// the last one gone, and went on saying "The session has ended. Teams appear here
+// when the next session starts." until the first team joined. Found 25 Dec 2026;
+// fails without the change.
+test('the next lesson: the teams list stops saying that the lesson has ended', () => {
+    const { D, ctx } = loadDashboard();
+    const els = {};
+    ctx.document.getElementById = (id) => (els[id] ||= stubElement());
+    D._showEndSummary({ sessionId: 'one', className: 'Class A', endedMs: Date.now(), teams: 2 }, { quiet: true });
+    assert.match(els['groups-grid'].innerHTML, /The session has ended/);
+    D.classSession = { sessionId: 'two', className: 'Class A', state: 'active', startTime: new Date().toISOString() };
+    D.updateSessionLockUI();
+    assert.match(els['groups-grid'].innerHTML, /Waiting for teams/);
+});
+
 // ─── m5: spatial labels come from the active scenario ─────────────────────
 
 test('renderSpatialMarkers labels stations from the active scenario, generic fallback otherwise', async () => {
@@ -471,7 +513,7 @@ function liveCards() {
     };
     const student = { teamName: 'Team Unity', teamId: 'T001', classId: 'C01', teacherUid: 'teacher',
         classCode: 'MARS-NEW1', startTime: D.classSession.startTime, currentLocationIndex: 0, progressPercentage: 50 };
-    return { D, win, field, seen, localStorage, send, student };
+    return { D, win, ctx, field, seen, localStorage, send, student };
 }
 
 test('the previous lesson in the same class cannot fill the new lesson with old cards and scores', () => {
@@ -562,6 +604,191 @@ test('the new live feeds replay members already in the second lesson and ignore 
     assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 19);
 });
 
+// A page opened in the middle of a lesson: the events listener may answer before
+// the sessions listener. The card then read "idle", Active Teams read 0 and the
+// words and hints of those events were never counted (fails against the
+// unmodified tree, with the events first).
+for (const order of ['events first', 'sessions first']) {
+    test(`opened half an hour into a lesson, a team at work is active and its words are counted (${order})`, () => {
+        const { D, field, send, student } = liveCards();
+        D.classSession.startTime = new Date(Date.now() - 30 * MIN).toISOString();
+        const mate = { ...student, startTime: D.classSession.startTime };
+        const events = () => {
+            for (const [id, eventType, data] of [['e1', 'writing_submission', { wordCount: 34, role: 'recorder' }],
+                ['e2', 'hint_usage', { hintType: 'scaffold' }]]) {
+                send('events', id, { eventId: id, sessionId: 'here', teamId: 'T001', classSessionId: 'live',
+                    timestamp: new Date(Date.now() - 20000).toISOString(), eventType, data });
+            }
+        };
+        const sessions = () => send('sessions', 'here', mate);
+        if (order === 'events first') { events(); sessions(); } else { sessions(); events(); }
+        send('sessions', 'here', mate, 'added');   // the same document again counts nothing twice
+        assert.equal(D._isGroupActive(D.groups[student.teamName]), true);
+        assert.equal(field('kpi-active-groups').textContent, 1);
+        assert.deepEqual({ ...D._teamEventStats(student.teamName) }, { wordsSubmitted: 34, hintsUsed: 1 });
+    });
+}
+
+// Late in a lesson the first answer holds thousands of events, and this page
+// keeps the class's last 500: with the events first, the reports and hints
+// before those were dropped uncounted, and every team that had written read 0
+// words (fails against the unmodified tree, with the events first).
+for (const order of ['events first', 'sessions first']) {
+    test(`a report from early in the lesson is counted on a page opened late in it (${order})`, () => {
+        const { D, seen, send, student } = liveCards();
+        D.classSession.startTime = new Date(Date.now() - 40 * MIN).toISOString();
+        const event = (n, eventType, data) => ({ type: 'added', doc: { id: 'd' + n, data: () => ({ eventId: 'e' + n, sessionId: 'here',
+            teamId: 'T001', classSessionId: 'live', timestamp: new Date(Date.now() - 30 * MIN + n * 1000).toISOString(), eventType, data }) } });
+        const docs = [event(0, 'writing_submission', { wordCount: 34, role: 'recorder' }), event(1, 'hint_usage', { hintType: 'scaffold' })];
+        for (let n = 2; n < 1200; n++) docs.push(event(n, 'hotspot_tap', { role: 'critic' }));
+        const events = () => seen.events.emit({ docChanges: () => docs });
+        const sessions = () => send('sessions', 'here', { ...student, startTime: D.classSession.startTime });
+        if (order === 'events first') { events(); sessions(); } else { sessions(); events(); }
+        assert.deepEqual({ ...D._teamEventStats(student.teamName) }, { wordsSubmitted: 34, hintsUsed: 1 });
+        send('events', 'last', { eventId: 'last', sessionId: 'here', teamId: 'T001', classSessionId: 'live',
+            timestamp: new Date().toISOString(), eventType: 'hotspot_tap', data: {} });
+        assert.equal(D._teamEvents.length, 500, 'nothing waits once the team is known');
+    });
+}
+
+// The page is told of open sessions only. A Recorder who had sent the report
+// and closed the app before the page was opened, or reloaded, left the team at
+// 0 words; the event names its team as well (fails against the unmodified tree).
+test('the report of a student who has closed the app counts for the team on a page opened after that', () => {
+    const { D, send, student } = liveCards();
+    const report = (id, teamId, wordCount) => send('events', id, { eventId: id, sessionId: 'closed-' + id, teamId, classSessionId: 'live',
+        timestamp: new Date().toISOString(), eventType: 'writing_submission', data: { wordCount, role: 'recorder' } });
+    report('before', 'T001', 60);
+    send('sessions', 'here', student);
+    report('after', 'T001', 40);
+    report('elsewhere', 'T002', 999);
+    assert.deepEqual({ ...D._teamEventStats(student.teamName) }, { wordsSubmitted: 100, hintsUsed: 0 });
+});
+
+// A phone that is unsure of an answer sends the event again, as a second
+// document. The words were counted once, and the feed read "Submitted report
+// (34 words) ×2" (fails against the unmodified tree).
+test('an event that arrives as two documents is one row in the feed', () => {
+    const { D, send, student } = liveCards();
+    send('sessions', 'here', student);
+    const report = { eventId: 'e1', sessionId: 'here', teamId: 'T001', classSessionId: 'live',
+        timestamp: new Date().toISOString(), eventType: 'writing_submission', data: { wordCount: 34, role: 'recorder' } };
+    const rows = () => D.activityLog.filter((e) => e.eventType === 'writing_submission').length;
+    send('events', 'first', report);
+    send('events', 'again', report);
+    assert.equal(rows(), 1);
+    send('events', 'next', { ...report, eventId: 'e2' });
+    assert.equal(rows(), 2, 'another report is another row');
+    assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 68);
+});
+
+// After a send that got no answer in time, the writer's phone logs the report,
+// and so does the teammate's phone that makes it final: "Words Submitted" read
+// 128 for a report of 64, and Analytics, which counts the newest report of a
+// station, 64 (fails against the unmodified tree).
+for (const order of ['in order', 'out of order', 'before their session']) {
+    test(`a station's report logged by two phones counts once, the newest (${order})`, () => {
+        const { D, send, student } = liveCards();
+        const report = (id, second, locationIndex, wordCount, over) => send('events', id, { eventId: id, sessionId: 'here', teamId: 'T001', classSessionId: 'live',
+            timestamp: new Date(Date.now() - 60000 + second * 1000).toISOString(), eventType: 'writing_submission',
+            data: { wordCount, role: 'recorder', locationIndex }, ...over });
+        const calls = [() => report('e1', 1, 0, 60), () => report('e2', 9, 0, 64), () => report('e3', 20, 1, 30)];
+        if (order === 'out of order') calls.reverse();
+        if (order !== 'before their session') send('sessions', 'here', student);
+        calls.forEach((call) => call());
+        send('sessions', 'here', student);
+        assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 94);
+    });
+}
+
+/** The timer of a session that closed for good. */
+const minuteLater = (ctx) => ctx._timers.forEach((t, i) => {
+    if (t && t.ms === 60 * 1000) { ctx._timers[i] = null; t.fn(); }
+});
+
+// Every page change closes a phone's session and the next page opens it again.
+// With all of a team's phones on the way to the AR view, the page let the team
+// go: the teacher's chosen team was dropped, with the words being written to
+// it, and its alert was ticked off, for 15 minutes at least (fails against the
+// unmodified tree).
+test('a team on its way to the AR view keeps its card, its alert and its place as the chosen team', () => {
+    const { D, ctx, field, send, student } = liveCards();
+    const phone = { ...student, userId: 'S001' };
+    send('sessions', 'a1', phone);
+    field('group-message').value = field('modal-group-message').value = '';
+    D.selectGroup('Team Unity');
+    field('group-message').value = 'Look at the lower';
+    D.createAlert({ type: 'stuck_group', groupId: 'Team Unity', message: 'stuck' });
+    const card = D.groups['Team Unity'];
+
+    send('sessions', 'a1', phone, 'removed');
+    const same = (when) => {
+        assert.equal(D.groups['Team Unity'], card, when);
+        assert.equal(D.selectedGroupId, 'Team Unity', when);
+        assert.equal(field('group-message').value, 'Look at the lower', when);
+        assert.equal(D.alerts[0].resolved, false, when);
+        assert.equal(D._memberCount(card), 1, when);
+    };
+    same('between the two pages');
+    send('sessions', 'a1', phone);
+    minuteLater(ctx);
+    same('in the AR view');
+
+    send('sessions', 'a1', phone, 'removed');           // the app is closed
+    let onMap = null;
+    D.updateSpatialVisualization = () => { onMap = Object.keys(D.groups); };
+    minuteLater(ctx);
+    assert.equal(D.groups['Team Unity'], undefined);
+    assert.deepEqual(onMap, [], 'its dot leaves the map with it, with no other news from the lesson');
+    assert.equal(D.selectedGroupId, null);
+    assert.equal(D.alerts[0].resolved, true);
+});
+
+test('a student who goes on in another team does not hold the old one for a minute', () => {
+    const { D, send, student } = liveCards();
+    const phone = { ...student, userId: 'S001' };
+    send('sessions', 'a1', phone);
+    send('sessions', 'a1', phone, 'removed');
+    send('sessions', 'a2', { ...phone, teamId: 'T002', teamName: 'Team Nova' });
+    assert.equal(Object.keys(D.groups).join(), 'Team Nova');
+    // A new session in the same team is the same student, once.
+    send('sessions', 'a2', { ...phone, teamId: 'T002', teamName: 'Team Nova' }, 'removed');
+    send('sessions', 'a3', { ...phone, teamId: 'T002', teamName: 'Team Nova' });
+    assert.equal(D.groups['Team Nova'].sessions.map((s) => s.id).join(), 'a3');
+});
+
+// It was away for longer: the feed said "joined the session"
+// again after every AR trip of a pair, and the team came back in the colour of
+// another on the map (fails against the unmodified tree).
+test('a team whose phones all go to the AR view and back is the team it was', () => {
+    const { D, ctx, send, student } = liveCards();
+    const other = { ...student, teamId: 'T002', teamName: 'Team Nova' };
+    send('sessions', 'a1', student);
+    send('sessions', 'b1', other);
+    const colour = D.groups['Team Unity'].color;
+    send('sessions', 'a1', student, 'removed');
+    minuteLater(ctx);
+    assert.equal(D.groups['Team Unity'], undefined);
+    send('sessions', 'a2', student);
+    assert.equal(D.groups['Team Unity'].color, colour);
+    assert.notEqual(D.groups['Team Unity'].color, D.groups['Team Nova'].color);
+    const joined = () => D.activityLog.filter((e) => e.type === 'group_joined').map((e) => e.groupId).join(', ');
+    assert.equal(joined(), 'Team Unity, Team Nova');
+    D.setupRealtimeListeners();             // the next lesson
+    send('sessions', 'a3', student);
+    assert.equal(joined(), 'Team Unity');
+});
+
+test('a team silent for half an hour stays idle, whichever listener answers first', () => {
+    const { D, field, send, student } = liveCards();
+    D.classSession.startTime = new Date(Date.now() - 40 * MIN).toISOString();
+    send('events', 'old', { eventId: 'old', sessionId: 'here', classSessionId: 'live', eventType: 'location_visit',
+        timestamp: new Date(Date.now() - 30 * MIN).toISOString(), data: {} });
+    send('sessions', 'here', { ...student, startTime: D.classSession.startTime });
+    assert.equal(D._isGroupActive(D.groups[student.teamName]), false);
+    assert.equal(field('kpi-active-groups').textContent, 0);
+});
+
 test('sending the only report in a one-station story gives 100% as soon as the story arrives', () => {
     const { D, win, field, seen, send, student } = liveCards();
     const id = 'custom-plant-room';
@@ -581,4 +808,10 @@ test('sending the only report in a one-station story gives 100% as soon as the s
     seen.customScenarios.emit({ exists: true, data: () => ({ id, locations: [{ id: 'a' }, { id: 'b' }] }) });
     assert.equal(field('kpi-avg-progress').textContent, '50%');
     assert.match(card, /Station 1\/2/);
+    // A story from the hub's wizard: two stations, and one report at the last.
+    // The team that had sent it stayed at 50% (fails without the change, 25 Dec 2026).
+    seen.customScenarios.emit({ exists: true, data: () => ({ id, locations: [{ id: 'a' }, { id: 'b', writingTask: {} }] }) });
+    assert.equal(field('kpi-avg-progress').textContent, '100%');
+    assert.match(card, /Station 1\/2/);
+    assert.match(card, /100%/);
 });

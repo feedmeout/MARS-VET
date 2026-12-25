@@ -59,7 +59,7 @@ test('End keeps the live lesson until the server confirms the local snapshot', (
     const ctx = {
         currentSession: { sessionId: 'one', state: 'active' }, SESSION_STATES: { ENDED: 'ended' },
         sessionDocUnsub: null, sessionAutoLockTimer: null, sessionUpdateInterval: null,
-        localStorage: { removeItem() { removed = true; } }, mcUpdateSessionUI() {},
+        localStorage: { removeItem() { removed = true; } }, mcUpdateSessionUI() {}, takeNextLesson() {},
         db: { collection: () => ({ doc: () => ref }) },
     };
     vm.runInNewContext(fn(HUB, 'watchClassSessionDoc') + '\nwatchClassSessionDoc();', ctx);
@@ -222,10 +222,10 @@ test('each failure message names what the CLASS can do right now', () => {
     // Not "the write failed" — a teacher mid-lesson needs to know whether
     // their students can submit, and what to press.
     const cases = [
-        ['hub.mc.session.startUnconfirmed', /cannot join/i, /press Start again/i],
+        ['hub.mc.session.startUnconfirmed', /cannot join/i, /press Start Session again/i],
         ['hub.mc.session.lockFailed', /can still submit/i, /try again/i],
         ['hub.mc.session.unlockFailed', /still cannot submit/i, /try again/i],
-        ['hub.mc.session.endFailed', /can still join and submit/i, /press End again/i],
+        ['hub.mc.session.endFailed', /can still join and submit/i, /press End Session again/i],
     ];
     for (const [key, state, action] of cases) {
         const at = I18N.indexOf(`'${key}':`);

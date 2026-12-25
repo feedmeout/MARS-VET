@@ -203,6 +203,38 @@ test('the report sent is the same text, character for character, for every autho
     }
 });
 
+// Found 25 Dec 2026, in the first lesson of every HVAC class: with all it asks for filled
+// in, the form of week 1's first station asked "1 blank is still empty. Send anyway?" and
+// stood flagged on the teacher's live page, for the words of "[ ] Other: ___", an option
+// nobody had ticked. Fails without the change.
+test('the words of an option nobody ticked are not a blank the team left empty', () => {
+    const line = (box, blanks) => {
+        const inputs = [...(box === null ? [] : [{ type: 'checkbox', checked: box }]), ...blanks.map((value) => ({ type: 'text', value }))];
+        const el = { querySelectorAll: () => inputs };
+        inputs.forEach((i) => { i.getAttribute = () => ''; i.closest = (s) => (s === '.tpl-line' ? el : null); });
+        return inputs;
+    };
+    const statsOf = (lines) => {
+        const all = lines.flat();
+        const tpl = { querySelectorAll: (s) => all.filter((i) => (s.startsWith('input.template-field') ? i.type === 'text' : i.type === 'checkbox')) };
+        const form = { style: {}, querySelector: () => tpl };
+        const { app } = lift(['_getWritingResponseStats'], ['_isUntickedOption'], { document: { getElementById: () => form } });
+        app._isTeacherStory = () => false;
+        const st = app._getWritingResponseStats();
+        return [st.totalFields, st.filledFields, st.optionalEmpty, st.optionalBlanks.join()];
+    };
+    assert.deepEqual(statsOf([line(null, ['6']), line(false, [''])]), [2, 1, 1, '1'], 'not ticked, no words');
+    assert.deepEqual(statsOf([line(null, ['6']), line(true, [''])]), [2, 1, 0, ''], 'ticked: the words are asked for');
+    assert.deepEqual(statsOf([line(null, ['']), line(false, ['a new fan'])]), [2, 1, 0, ''], 'an empty blank of its own counts');
+
+    const { app, ctx } = lift(['_updateFillCount']);
+    const el = { textContent: '' };
+    ctx.document = { getElementById: () => el };
+    app._getWritingResponseStats = () => ({ mode: 'structured', totalFields: 12, filledFields: 11, optionalEmpty: 1 });
+    app._updateFillCount();
+    assert.equal(el.textContent, '11 of 11 blanks filled');
+});
+
 test('the blanks keep their labels: the aria-label the student hears is the one the teacher reads', () => {
     const render = renderer();
     const ak = new Function('window', 'module', read('ar-app/js/answer-match.js') + '\n' + read('ar-app/js/answer-key.js') + '\nreturn window.AnswerKey;')({}, { exports: {} });
@@ -331,7 +363,8 @@ test('the review: no role in its title, the empty blanks asked about, a slip cou
     assert.match(MS, /escapeHtml\(options\.title \|\| t\('submit-review\.title'/);
     assert.match(MS, /escapeHtml\(options\.submitLabel \|\| t\('submit-review\.submit'/);
     const sub = methodSource(APP, 'async _submitWritingTaskInner');
-    assert.match(sub, /const emptyBlanks = isSlip \? Math\.max\(0, writingStats\.totalFields - writingStats\.filledFields\) : 0;/);
+    assert.match(sub, /const askedBlanks = writingStats\.totalFields - \(writingStats\.optionalEmpty \|\| 0\);/);
+    assert.match(sub, /const emptyBlanks = isSlip \? Math\.max\(0, askedBlanks - writingStats\.filledFields\) : 0;/);
     assert.match(sub, /tt\('submit-review\.empty-some', '\{n\} blanks are still empty\. Send anyway\?', \{ n: emptyBlanks \}\)/);
     assert.match(sub, /submitLabel: askEmpty \? tt\('submit-review\.send-anyway', 'Send anyway'\) : null,/);
     assert.match(sub, /const lengthRow = isSlip\s*\? \{/, 'a slip: its blanks, not "80 words"');
@@ -561,6 +594,26 @@ test('the report check after Submit has its styles however the lesson opened its
     };
     loadMethod(APP, 'loadScenarioById', scope).call(app, 'hvac-refrigeration-01', 0);
     assert.deepEqual(calls, ['cases', 'panels for the recorder', 'station']);
+});
+
+// A blank after nothing but a list number was called "1.", on the form, in the
+// team's checked answers and in the teacher's answer key ("10. 1."). Its name is
+// now the heading of the list with the number behind it, the same in both places.
+// Fails against the unmodified tree: 1 of 1.
+test('a blank behind a list number is named by the heading of its list', () => {
+    const ctx = { console };
+    ctx.window = ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    for (const f of ['answer-match.js', 'answer-key.js']) vm.runInContext(read('ar-app/js/' + f), ctx, { filename: f });
+    const render = renderer();
+    const onForm = (tpl) => [...render(tpl).matchAll(/class="template-field" aria-label="([^"]*)"/g)]
+        .map((m) => m[1].replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+    assert.deepEqual(onForm('NEXT STEPS:\n1. ___ because ___\n2. ___'), ['NEXT STEPS 1.', 'because', 'NEXT STEPS 2.']);
+    for (const t of TEMPLATES) {
+        const names = onForm(t.high.template);
+        assert.deepEqual(names, Array.from(ctx.AnswerKey.blankLabels(t.high.template)), t.id);
+        assert.deepEqual(names.filter((n) => /^\d+\.$/.test(n)), [], t.id);
+    }
 });
 
 // ── The new words, in both languages ────────────────────────────────────────

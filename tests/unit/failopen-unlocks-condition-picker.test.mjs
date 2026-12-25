@@ -79,3 +79,15 @@ test('case 4: the consumer still gates on the latch (the premise)', () => {
     assert.match(TMUI, /a network failure unlocks rather than blocks/,
         'the stated contract this fix restores must still be documented there');
 });
+
+test('case 5: the lesson under way is looked for on this path too', () => {
+    // Without it a hub that opened on a bad line went on saying "No active
+    // session" through the lesson, also once the line was back.
+    const run = new Function('readFailed', 'user', 'window', 'document', 'localStorage', 'watchConditionPins', 'loadActiveSession',
+        failOpenBranch());
+    const window = {};
+    let uid = null;
+    run(true, { uid: 'uid-t' }, window, { documentElement: { style: {} } }, { getItem: () => null, setItem() {}, removeItem() {} },
+        () => {}, async () => { uid = window.currentTeacher && window.currentTeacher.uid; });
+    assert.equal(uid, 'uid-t', 'asked once the teacher is known');
+});

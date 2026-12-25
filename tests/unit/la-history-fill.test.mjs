@@ -33,6 +33,14 @@
  * Case 11: an index still building must not charge its refusals to the page's
  * history budget, or a tab left open across the build never reads the history.
  *
+ * Case 12: a visit that loses the connection between the sessions and their
+ * events must not take the empty cache for the lessons. Without
+ * `source: 'server'` in _readSessionEvents the case fails: every session comes
+ * back whole with no events, is kept so on the device, and the exports and the
+ * standings hold nothing of it until the teacher signs out. Case 13: without
+ * the `rec.events.length` check in _loadFromStore a device that already kept
+ * such an empty copy goes on serving it, and the case fails.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -174,7 +182,7 @@ function visit(data, idb, { now = Date.now() } = {}) {
         where: (f, op, v) => query(name, { ...st, where: [...st.where, [f, op, v]] }),
         orderBy: (f, dir = 'asc') => query(name, { ...st, orderBy: [f, dir] }),
         limit: (n) => query(name, { ...st, limit: n }),
-        get: async () => {
+        get: async (options) => {
             if (name === 'sessions') {
                 const docs = [...data.sessions.values()]
                     .sort((a, b) => (a.startTime < b.startTime ? 1 : -1))
@@ -184,6 +192,14 @@ function visit(data, idb, { now = Date.now() } = {}) {
             if (data.indexBuilding) {
                 throw Object.assign(new Error('The query requires an index. That index is currently building.'),
                     { code: 'failed-precondition' });
+            }
+            if (data.offline) {
+                // The SDK with no connection: a plain get() answers from a
+                // cache that holds none of these events; source 'server' refuses.
+                if (options && options.source === 'server') {
+                    throw Object.assign(new Error('Failed to get documents from server.'), { code: 'unavailable' });
+                }
+                return { docs: [], metadata: { fromCache: true } };
             }
             const sid = st.where.find((w) => w[0] === 'sessionId')[2];
             let rows = (data.events.get(sid) || []).slice();
@@ -484,4 +500,33 @@ test('case 11: an index still building spends none of the page\'s history, so th
     assert.ok(v.stats.eventReads > 0, 'the open page reads the history once the index is ready');
     assert.ok(v.stats.eventReads <= 3000, `still within the page's history budget (${v.stats.eventReads})`);
     assert.ok(after.some((s) => s.eventsComplete !== false), 'sessions come back with their events');
+});
+
+test('case 12: a lesson read with no connection is not kept as an empty one', async () => {
+    const data = threeLessons();
+    data.offline = true;                        // the sessions arrived; the connection goes
+    const idb = fakeIndexedDB();
+    const v = visit(data, idb);
+    const during = await v.feed();
+    assert.equal(during.length, 90, 'the sessions are delivered');
+    assert.ok(during.every((s) => s.eventsComplete === false), 'no session passes for read in full');
+    assert.equal(idb.sessionKeys().length, 0, 'nothing is kept on the device');
+    data.offline = false;                       // the connection is back; the tab stays open
+    const after = await v.feed();
+    assert.ok(after.some((s) => s.events.length === 40 && s.eventsComplete), 'the same page reads the lessons');
+    const next = await visit(data, idb).feed();
+    assert.ok(next.every((s) => s.events.length === 40), 'and the next visit holds every one');
+});
+
+test('case 13: an empty copy kept by an earlier version is read again', async () => {
+    const data = threeLessons();
+    const idb = fakeIndexedDB();
+    const events = data.events;
+    data.events = new Map();                    // what the empty cache answered
+    await visit(data, idb).feed();
+    assert.equal(idb.sessionKeys().length, 90, 'the device holds ninety empty lessons');
+    data.events = events;
+    await visit(data, idb).feed();
+    const next = await visit(data, idb).feed();
+    assert.ok(next.every((s) => s.events.length === 40), 'every lesson comes back with its events');
 });

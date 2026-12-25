@@ -189,7 +189,7 @@ async function runGradingTab(caller) {
         MarsErasure: { keep: (docs) => docs },
     };
     withMV(vm.createContext(ctx));
-    vm.runInContext(`let _mcGradingLoadGen = 0;\nlet _mcGradingReads = null;\nconst MC_GRADING_REUSE_MS = 600000;\n${ESCAPE_FN}\n${LOAD_FN}\nthis.run = mcLoadPendingSubmissions;`, ctx);
+    vm.runInContext(`let _mcGradingLoadGen = 0;\nlet _mcGradingReads = null;\nconst MC_GRADING_REUSE_MS = 600000;\nconst _mcGradingSessions = new Map();\nconst MC_GRADING_SESSIONS_MARGIN_MS = 120000;\n${ESCAPE_FN}\n${LOAD_FN}\nthis.run = mcLoadPendingSubmissions;`, ctx);
     await ctx.run();
     return {
         pending: els['mc-pending-submissions'].innerHTML,
@@ -210,6 +210,18 @@ test('a teacher\'s Grading tab loads, with the graded report under its grade', a
     assert.match(r.pending, /Team 2/, 'the ungraded report stays pending');
     assert.match(r.pending, /Grade team report/);
     assert.ok(!/10\/100/.test(r.pending + r.graded), 'a colleague\'s decision never reaches the pane');
+});
+
+// Found 25 Dec 2026: a closed row under Graded named the team and its grade only, so the two
+// reports of one team looked alike until each was opened. Fails without the change (the story
+// and the station stood in the part that opens).
+test('a closed row under Graded names the story and the station', async () => {
+    const r = await runGradingTab({ uid: A, isAdmin: false });
+    const closed = r.graded.match(/<summary[\s\S]*?<\/summary>/)[0].replace(/<!--[\s\S]*?-->/g, '');
+    assert.match(closed, /Team 1/);
+    assert.match(closed, /Scenario: hvac-refrigeration-01 \| Station: 1 \| 2 words/);
+    assert.match(closed, /85\/100/);
+    assert.equal((r.graded.match(/Station: 1/g) || []).length, 1, 'and does not say it twice when it is opened');
 });
 
 test('refreshing offline keeps a locally echoed grade out of Graded until it lands', async () => {

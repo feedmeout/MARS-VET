@@ -178,7 +178,7 @@
                     ]
                 }
             },
-            // Materials running low (3/8" pipe + supplies) — handover note.
+            // Materials running low (3/8" unions + supplies) — handover note.
             hvac04_materials_low: {
                 anim: 'mark', anchor: { x: 454, y: 677 }, status: 'info', order: 4,
                 mark: { w: 88, h: 74, text: { en: 'MATERIALS LOW · 3/8"', el: 'ΥΛΙΚΑ ΧΑΜΗΛΑ · 3/8"' }, dx: 345, dy: -10 }, ringOff: { x: -54, y: -155 },
@@ -187,16 +187,16 @@
                 observed: { en: '3/8" stock low', el: 'απόθεμα 3/8" χαμηλό' },
                 expected: { en: 'enough to finish', el: 'αρκετά για ολοκλήρωση' },
                 judge: {
-                    q: { en: '3/8" pipe stock?', el: 'Απόθεμα σωλήνα 3/8";' },
+                    q: { en: 'Stock of 3/8" unions?', el: 'Απόθεμα ρακόρ 3/8";' },
                     opts: [
                         { label: { en: 'Running low', el: 'Χαμηλό' }, ok: true },
-                        { label: { en: 'Sufficient', el: 'Επαρκές' }, ok: false, why: { en: '“Sufficient” would mean enough 3/8" pipe to finish — but the stock is running low.', el: 'το «Επαρκές» θα σήμαινε αρκετό σωλήνα 3/8" για τη δουλειά — όμως το απόθεμα είναι χαμηλό.' } }
+                        { label: { en: 'Sufficient', el: 'Επαρκές' }, ok: false, why: { en: '“Sufficient” would mean enough 3/8" unions to finish — but the stock is running low.', el: 'το «Επαρκές» θα σήμαινε αρκετά ρακόρ 3/8" για τη δουλειά — όμως το απόθεμα είναι χαμηλό.' } }
                     ]
                 },
                 note: {
                     term: { en: 'replenished', el: 'αναπληρωθεί' },
                     gloss: { en: 'restocked back up to working levels', el: 'ανεφοδιασμός στα επίπεδα εργασίας' },
-                    pre: { en: 'The 3/8" pipe stock must be ', el: 'Το απόθεμα σωλήνα 3/8" πρέπει να ' },
+                    pre: { en: 'The stock of 3/8" unions must be ', el: 'Το απόθεμα ρακόρ 3/8" πρέπει να ' },
                     post: { en: ' before the job can finish.', el: ' πριν ολοκληρωθεί η εργασία.' },
                     hint: { en: 'Low stock must be ___ (restocked).', el: 'Το χαμηλό απόθεμα πρέπει να ___ (ανεφοδιαστεί).' },
                     options: [

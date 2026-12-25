@@ -982,6 +982,11 @@ const PseudonymisedIds = {
      */
     _adoptReservedStudentId(finalId, provisional, classroomId) {
         const mappings = this._getStoredMappings();
+        // A join that stopped waiting for the number went on under a
+        // provisional made after the reservation began: the caller does not
+        // know it, the device does. Without the link the student's own seat
+        // reads as someone else's after the next page load.
+        provisional = provisional || mappings.provisionalStudentId || null;
         mappings.reservedStudentId = finalId;
         mappings.students[finalId] = finalId;
         mappings.reverseStudents[finalId] = finalId;
@@ -1120,12 +1125,15 @@ const PseudonymisedIds = {
      * would carry two different codes and not join to each other (the paper
      * arm's within-subject analysis would read two half-people).
      *
-     * The class name is normalised HARD — case, and every run of anything
-     * that is not a letter or a digit collapsed to one separator. A teacher
-     * writing "Β2 - Τουρισμός" one wave and "Β2 — Τουρισμός" the next is not
-     * naming two classes, and a kiosk identity is re-typed at every wave.
+     * The class name is normalised HARD, to its letters and digits
+     * (typedClassKey). A teacher writing "Β2 - Τουρισμός" at the kiosk and a
+     * student writing "β2 τουρισμός" in the questionnaire are not naming two
+     * classes, and a kiosk identity is re-typed at every wave.
      *
-     * The NAME is normalised only for case and whitespace. Stripping its
+     * Accents go from both: Greek capitals carry none, so "ΜΑΡΙΑ" and "Μαρία"
+     * are one student only without them, and a phone keyboard drops them too.
+     *
+     * The NAME is otherwise normalised only for case and whitespace. Stripping its
      * punctuation too would risk merging two real students (O'Brien and
      * OBrien), and the name is the field actually doing the discriminating —
      * splitting one participant is the bug here, but merging two is worse.
@@ -1134,14 +1142,17 @@ const PseudonymisedIds = {
      *
      * @param {string} className - Free text from the class field (may be blank)
      * @param {string} name - Free text from the name/number field
+     * @param {boolean} [keepAccents] - The key as it was made before 25 Dec 2026
      * @returns {string} A canonical raw identity, or '' when there is no name
      */
-    freeTextIdentityKey(className, name) {
-        const person = String(name == null ? '' : name)
-            .trim().toLowerCase().replace(/\s+/g, ' ');
+    freeTextIdentityKey(className, name, keepAccents) {
+        const text = (v) => {
+            const s = String(v == null ? '' : v).trim();
+            return (keepAccents ? s : s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')).toLowerCase();
+        };
+        const person = text(name).replace(/\s+/g, ' ');
         if (!person) return '';
-        const klass = String(className == null ? '' : className)
-            .trim().toLowerCase()
+        const klass = !keepAccents ? this.typedClassKey(className) : text(className)
             .replace(/[^\p{L}\p{N}]+/gu, '_')
             .replace(/^_+|_+$/g, '')
             .slice(0, 40);
@@ -1165,12 +1176,13 @@ const PseudonymisedIds = {
         if (!canonical) return null;
         const rawName = String(name == null ? '' : name).trim();
         const rawClass = String(className == null ? '' : className).trim();
-        // Exactly the two derivations that shipped, so nobody already in the
+        // Exactly the derivations that shipped, so nobody already in the
         // study is re-keyed. Kept literal rather than generated: if a third
         // page ever appears, its form belongs on the list explicitly.
         const legacy = [
             rawName,                                                     // paper-survey.html
             (rawClass ? rawClass + '::' : '') + rawName.toLowerCase(),   // research-questionnaire.html
+            this.freeTextIdentityKey(className, name, true),             // both pages, accents kept
         ];
         // `#33b` — every caller of the resolver is a paper-arm kiosk
         // (paper-survey.html and research-questionnaire.html; verified by
@@ -1616,6 +1628,31 @@ const PseudonymisedIds = {
     },
 
     /**
+     * A class as somebody typed it at a paper page, by its letters and digits
+     * alone: without capitals, accents, spaces and marks, and with one letter
+     * for the Greek and the Latin capital that look the same. "Β2" from a
+     * Greek keyboard, "B2" and "B 2" are one class.
+     */
+    typedClassKey(text) {
+        const latin = { α: 'a', β: 'b', ε: 'e', ζ: 'z', η: 'h', ι: 'i', κ: 'k', μ: 'm', ν: 'n', ο: 'o', ρ: 'p', τ: 't', υ: 'y', χ: 'x', ς: 'σ' };
+        return String(text == null ? '' : text).normalize('NFD').toLowerCase()
+            .replace(/[^\p{L}\p{N}]+/gu, '')
+            .replace(/[αβεζηικμνορτυχς]/g, (c) => latin[c])
+            .slice(0, 40);
+    },
+
+    /**
+     * The C## of the class somebody typed at a paper page, or null: no class of
+     * the device is written that way, or more than one is.
+     */
+    classroomIdForTyped(text) {
+        const key = this.typedClassKey(text);
+        const found = new Set(Object.entries(this._getStoredMappings().classrooms || {})
+            .filter(([name]) => key && this.typedClassKey(name) === key).map(([, id]) => id));
+        return found.size === 1 ? [...found][0] : null;
+    },
+
+    /**
      * Assign a pseudonymised school ID.
      *
      * @param {string} internalSchoolId - The internal school identifier
@@ -1740,9 +1777,28 @@ const PseudonymisedIds = {
         const key = this.schoolKey(schoolName);
         if (!key) return null;
         const mapped = this._getStoredMappings().schools[key];
-        if (mapped && this.SCHOOL_ID_REGEX.test(mapped)) return mapped;
+        if (mapped && this.SCHOOL_ID_REGEX.test(mapped)
+            && await this._isStillReserved('school_' + mapped, key)) return mapped;
         const reserved = await this._reserveSchoolNumber(key);
         return reserved ? this.assignSchoolId(key, reserved) : null;
+    },
+
+    /**
+     * Does the shared registry hold the number the device remembers? It holds
+     * none after the live data was cleared (scripts/wipe-firebase.mjs), while
+     * the browser and a kept account go on: the remembered number was used
+     * again, unreserved, and the next teacher or school was given the same one.
+     * A registry that cannot be read (offline) leaves the device's word.
+     * @returns {Promise<boolean>}
+     */
+    async _isStillReserved(docId, internalId) {
+        try {
+            const snap = await this._getDb().collection('pseudonymised_ids').doc(docId).get();
+            if (snap.metadata && snap.metadata.fromCache) return true;
+            return snap.exists && (snap.data() || {}).internalId === internalId;
+        } catch (e) {
+            return true;
+        }
     },
 
     /**
@@ -1804,7 +1860,8 @@ const PseudonymisedIds = {
      *   1. the number stamped on the teacher's own `teachers/{uid}` doc
      *      (`pseudonymousTeacherId`) wins — it is the one the teacher already
      *      holds, on whichever device it was reserved;
-     *   2. else the local mapping, if it has one (the hub stamps it);
+     *   2. else the local mapping, if it has one and the registry still
+     *      holds the number (the hub stamps it);
      *   3. else a number is RESERVED centrally: the first `TCH#` whose
      *      `pseudonymised_ids/teacher_TCH#` doc does not exist, created in a
      *      transaction, so two teachers reserving at once cannot both win it.
@@ -1827,7 +1884,8 @@ const PseudonymisedIds = {
             return this.assignTeacherId(internalTeacherId, stampedId);
         }
         const mapped = this._getStoredMappings().teachers[internalTeacherId];
-        if (mapped && this.TEACHER_ID_REGEX.test(mapped)) return mapped;
+        if (mapped && this.TEACHER_ID_REGEX.test(mapped)
+            && await this._isStillReserved('teacher_' + mapped, mapped)) return mapped;
         const reserved = await this._reserveTeacherNumber();
         return reserved ? this.assignTeacherId(internalTeacherId, reserved) : null;
     },

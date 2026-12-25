@@ -74,7 +74,7 @@ async function press(actionId, { lang = 'en', teamId = 'team-d' } = {}) {
             add: (data) => { writes.push({ name, id: null, data }); return Promise.resolve(); },
         }),
     };
-    const parts = [lift(AQ, 'function writeHintDoc(teamId, payload) {'),
+    const parts = [lift(AQ, 'function sayWhileWaiting(write) {'), lift(AQ, 'function writeHintDoc(teamId, payload) {'),
         lift(AQ, 'function handleAction(actionId, signal) {')].join('\n');
     // eslint-disable-next-line no-new-func
     const handleAction = new Function('getDb', 'currentLang', 'toast', 'getTeams', 'getCurrentSession', 'stubbed',
@@ -135,7 +135,7 @@ function student({ teamId = 'team-d', week = 5 } = {}) {
     const firebase_ = {
         firestore: () => ({
             collection: () => {
-                const q = { where: () => q, onSnapshot: (cb) => { onSnap = cb; return () => {}; } };
+                const q = { where: () => q, onSnapshot: (options, cb) => { onSnap = cb; return () => {}; } };
                 return q;
             },
         }),

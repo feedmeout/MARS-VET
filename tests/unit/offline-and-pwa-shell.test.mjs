@@ -137,6 +137,32 @@ test('it reads the same language key the app writes', () => {
     assert.match(OFFLINE, /catch \(e\) \{\}/, 'storage access must not throw here');
 });
 
+// A demo tab keeps its language under the demo's own prefix, so the page that
+// says there is no line came up in English in a Greek demo.
+// Fails against the unmodified tree: 1 of 1.
+test('in a demo tab it speaks the language of the demo', () => {
+    const source = readFileSync(resolve(repo, 'ar-app/js/pages/offline/language.js'), 'utf8');
+    const demo = readFileSync(resolve(repo, 'ar-app/js/demo-storage.js'), 'utf8');
+    const languageOf = (local, session) => {
+        const store = (o) => ({ getItem: (k) => (k in o ? o[k] : null) });
+        const document = { documentElement: { lang: 'el' }, getElementById: () => null };
+        new Function('localStorage', 'sessionStorage', 'document', source)(store(local), store(session), document);
+        return document.documentElement.lang;
+    };
+    const tabs = {
+        'demo-open:': { 'marsvet-demo-mode': '1' },
+        'demo-walk:': { 'marsvet-demo-mode': '1', 'marsvet-demo-walkthrough': '1' },
+        'demo-cam:': { 'marsvet-demo-mode': '1', 'marsvet-camera-demo': '1' },
+    };
+    for (const [prefix, session] of Object.entries(tabs)) {
+        assert.ok(demo.includes(`'${prefix}'`), `js/demo-storage.js still uses ${prefix}`);
+        assert.equal(languageOf({ [prefix + 'marsvet_language']: 'el', marsvet_language: 'en' }, session), 'el', prefix);
+        assert.equal(languageOf({ [prefix + 'marsvet_language']: 'en', marsvet_language: 'el' }, session), 'en', prefix);
+    }
+    assert.equal(languageOf({ marsvet_language: 'el' }, {}), 'el');
+    assert.equal(languageOf({}, {}), 'en');
+});
+
 test('its claim about saved work is hedged correctly', () => {
     // "saved stays on your device" — not "your work is saved",
     // which offline.html cannot know. Same discipline as an earlier fix's deadline overlay.

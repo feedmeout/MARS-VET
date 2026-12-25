@@ -82,7 +82,10 @@ const ConditionSystem = {
             setAt: new Date().toISOString(),
             teamName: metadata.teamName || window.app?.teamName,
             setBy: metadata.setBy || 'teacher',
-            sessionId: metadata.sessionId || window.LA?.sessionId,
+            // Only a running lesson takes the new arm. LA keeps the id of the
+            // last one, and a class changed between two lessons put its new
+            // arm on the finished lesson of every phone still open.
+            sessionId: metadata.sessionId || (window.LA?.isActive && window.LA.sessionId) || null,
             ...metadata
         };
 

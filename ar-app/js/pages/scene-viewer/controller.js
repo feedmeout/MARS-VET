@@ -43,9 +43,21 @@
                 };
                 var check = function (user) {
                     var ref = firebase.firestore().collection('teams').doc(teamId);
+                    var armSeen;   // null: a team with no arm yet
                     var inspect = function (doc) {
-                        var cond = doc && doc.exists && (doc.data() || {}).condition;
-                        if (cond === 'PAPER_ASYMMETRIC' || cond === 'PAPER_SYMMETRIC') eject(cond);
+                        if (!doc || !doc.exists) return;
+                        var cond = (doc.data() || {}).condition || null;
+                        if (cond === 'PAPER_ASYMMETRIC' || cond === 'PAPER_SYMMETRIC') { eject(cond); return; }
+                        // Another AR arm from the teacher: back to the station page, which
+                        // takes the arm. Only a change seen on this page counts, so an arm
+                        // that differs from the stored one can never keep the scene shut.
+                        // The first arm of a team that had none is a change too.
+                        if (armSeen !== undefined && cond && cond !== armSeen) {
+                            leaveViewer('index.html?' + new URLSearchParams({
+                                resume: 'ar', scenario: scenarioId, location: currentLocation, lang: currentLang, role: currentRole
+                            }));
+                        }
+                        if (cond || armSeen === undefined) armSeen = cond;
                     };
                     // A change to the roster can revoke access while Confirm is open.
                     var live = MV.json.parseStored('marsvet-live-cache', null);
@@ -72,6 +84,9 @@
                 }
             } catch (e) { /* best effort — never block the viewer */ }
         })();
+
+        // Another account signed in on the browser takes the page with it.
+        if (typeof window.MARSVET_leaveOnAccountChange === 'function') window.MARSVET_leaveOnAccountChange();
 
         // ── URL params ──
         var params = new URLSearchParams(window.location.search);
@@ -245,6 +260,7 @@
                 greetingPrefix: 'Hi, I’m ',
                 findH: 'Inspection findings',
                 findEmpty: 'Tap a clue on the scene, then make the call.',
+                findEmptyRead: 'Tap a clue on the scene and read its card.',
                 cmpObs: 'observed',
                 cmpExp: 'expected',
                 logged: 'Logged',
@@ -326,6 +342,7 @@
                 greetingPrefix: 'Γεια, είμαι ο/η ',
                 findH: 'Ευρήματα ελέγχου',
                 findEmpty: 'Πάτα έναν κύκλο στη σκηνή και μετά απάντησε στην κάρτα.',
+                findEmptyRead: 'Πάτα έναν κύκλο στη σκηνή και διάβασε την κάρτα.',
                 cmpObs: 'βλέπεις',
                 cmpExp: 'κανονικά',
                 logged: 'Καταγράφηκε',
@@ -587,12 +604,13 @@
         // team: a team of three seats one student on Navigator+Narrator and
         // a team of two pairs Recorder+Critic too (TeamComposition.seatsFor),
         // and a paired seat sees the hotspots and rings of both roles, as its
-        // briefing shows both. Sized by capacity, as app.js
+        // briefing shows both. Sized by TeamSize.seats, as app.js
         // _getEffectiveRoles sizes the briefing.
         function seatRolesFor(role) {
             try {
                 var TC = window.TeamComposition;
-                var size = window.TeamSize ? window.TeamSize.capacity() : 4;
+                var TS = window.TeamSize;
+                var size = !TS ? 4 : (TS.seats ? TS.seats() : TS.capacity());
                 if (TC && typeof TC.getCombinedRoles === 'function') {
                     var roles = TC.getCombinedRoles(role, size || 4);
                     if (Array.isArray(roles) && roles.length) return roles;
@@ -894,6 +912,8 @@
             dot.style.left = x + '%';
             dot.style.top = y + '%';
             dot.classList.toggle('label-above', y > 60);
+            dot.classList.toggle('label-right', x < 34);
+            dot.classList.toggle('label-left', x > 66);
         }
 
         // ── A teacher's scene in 3D ──
@@ -1074,6 +1094,14 @@
             var btn = document.getElementById('fd-cam');
             if (btn && typeof btn.addEventListener === 'function') btn.addEventListener('click', toggleStationCamera);
         })();
+        // Back to the page with the browser's own Forward button: it comes back
+        // as it was left, without loading, and the camera view, with the rings
+        // on it, ended when it was left. The station opens as on a new entry.
+        window.addEventListener('pageshow', function (e) {
+            if (!e || !e.persisted || !camStation) return;
+            freshCameraEntry = true;
+            camStation.reactivate();
+        });
         // Set on a genuine new entry to a station (loadLocation's freshEntry),
         // so returning to a station is a new entry with the camera again.
         var freshCameraEntry = false;
@@ -1121,8 +1149,9 @@
             var total = (state && state.total) || 0;
             var marked = (state && state.markedTotal) || 0;
             textEl.textContent = t('findCount') + ' ' + marked + '/' + total;
-            if (state && state.complete && total > 0) countEl.classList.add('complete');
-            else countEl.classList.remove('complete');
+            var done = !!(state && state.complete && total > 0);
+            countEl.classList.toggle('complete', done);
+            countEl.parentElement.classList.toggle('complete', done);
         }
 
         function syncObservationUIFromState() {
@@ -1227,7 +1256,16 @@
                     // A camera notice, the collaboration nudge or the 3D
                     // view's hint coming or going in the flow under the slot.
                     if (typeof MutationObserver === 'function') new MutationObserver(refit).observe(els.band, { childList: true });
-                    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+                    // Not document.fonts.ready: the font stylesheet arrives after
+                    // this, so that promise is settled before any font is asked for.
+                    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
+                    // Safari never sends that event. The station's line and the
+                    // question change size with their fonts, and not with refit(),
+                    // so watching the two cannot go round.
+                    if (typeof ResizeObserver === 'function') {
+                        var late = new ResizeObserver(refit);
+                        [badgeEl, els.q].forEach(function (el) { if (el) late.observe(el); });
+                    }
                 } catch (e) { /* the panel scrolls as before */ }
                 // Re-render the report gate (and a focused card) on every
                 // ARHotspots change — a logged verdict marks the clue, which
@@ -1964,7 +2002,9 @@
                     } else {
                         els.empty.classList.remove('done');
                         setEmptyIcon('micon-target');
-                        els.emptyText.textContent = t('findEmpty');
+                        // The cards of a teacher's scene ask nothing: there is only a text to read.
+                        var asks = !items.length || items.some(function (it) { var c = infoFor(it.id); return hasJudge(c) || hasNote(c); });
+                        els.emptyText.textContent = t(asks ? 'findEmpty' : 'findEmptyRead');
                         if (els.reportNotes) els.reportNotes.classList.remove('show');
                         els.report.classList.remove('ready');
                         els.prefill.textContent = '';
@@ -2048,13 +2088,15 @@
                     } else {
                         target = els.build.querySelector('.fd-bhint') || els.build.querySelector('.fd-words')
                             || (els.go.classList.contains('show') ? els.go : null)
-                            || (els.opts.classList.contains('show') ? els.opts : null)
+                            || (els.opts.classList.contains('show')
+                                // …and after a wrong call, the reason under it.
+                                ? (els.nudge.classList.contains('show') ? els.nudge : els.opts) : null)
                             || (els.report.classList.contains('ready') ? els.report : null);
                         // What the step asks: the question over the calls, the
                         // sentence over the words or their hint; and the line
                         // that leads into it, the reading over the question,
                         // the definition over the sentence.
-                        if (target === els.opts) { prompt = els.q; lead = els.reading; }
+                        if (target === els.opts || target === els.nudge) { prompt = els.q; lead = els.reading; }
                         else if (target && target !== els.go && target !== els.report) {
                             prompt = els.build.querySelector('.fd-sentence'); lead = els.build.querySelector('.fd-gloss');
                         }
@@ -2115,6 +2157,13 @@
                 if (!booted) return;
                 fitPanel();
                 keepActionInView();
+                // A control reached with the keyboard stays in sight: a guide
+                // line or the web font that came late scrolled "Change" away
+                // from under the focus, at double text size.
+                try {
+                    var on = document.activeElement;
+                    if (on && els.band.contains(on) && on.matches(':focus-visible')) on.scrollIntoView({ block: 'nearest' });
+                } catch (e) { /* the step is in sight */ }
             }
             // The guide's slot changed: a line arriving, folding, or opening.
             // A line the student opens stays in sight, whole: the panel goes
@@ -2530,13 +2579,7 @@
             var ds = window.dialogueSystem;
             if (!ds || typeof ds.setGuideContext !== 'function' || !currentScenario || !loc) return;
             var raw = (currentScenario.locations || [])[currentLocation] || {};
-            var roles = [currentRole];
-            try {
-                if (window.TeamComposition && typeof window.TeamComposition.getCombinedRoles === 'function') {
-                    var held = window.TeamComposition.getCombinedRoles(currentRole);
-                    if (Array.isArray(held) && held.length) roles = held;
-                }
-            } catch (e) { /* the role the student chose */ }
+            var roles = seatRolesFor(currentRole);
             var who = String(currentRole || '');
             try {
                 var blob = JSON.parse(localStorage.getItem('marsvet-team') || 'null') || {};
@@ -2550,6 +2593,7 @@
                 characters: currentScenario.characters || [],
                 role: currentRole,
                 roles: roles,
+                bare: roles.filter(function (r) { return window.GuideLines && !window.GuideLines.holdsDetail(raw, r); }),
                 shared: String(visibilityCondition || '').indexOf('_ASYM') === -1,
                 phases: currentScenario.phases || null,
                 who: who,
@@ -3349,6 +3393,10 @@
         function armLearningAnalytics() {
             try {
                 var _team = JSON.parse(localStorage.getItem('marsvet-team') || 'null') || {};
+                // In revision nothing is recorded (app.js _unrecorded).
+                var _live = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
+                if (_team.teamId && sessionStorage.getItem('marsvet-revision') === _team.teamId &&
+                    !(_live && _live.endMs > Date.now())) return;
                 if (window.LA && _team.teamName && (_team.role || currentRole) &&
                     (!window.LA.isActive || !window.LA.sessionData ||
                      window.LA.sessionData.scenarioId !== scenarioId)) {

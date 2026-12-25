@@ -27,7 +27,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appSource, method } from './source.mjs';
+import { appSource, method, loadMethod, loadUmd } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -393,4 +393,51 @@ test('the fallback order is snapshot, then cache, then per-device', () => {
     assert.ok(iLive !== -1 && iCache !== -1 && iLocal !== -1);
     assert.ok(iLive < iCache, 'the session doc must be checked first');
     assert.ok(iCache < iLocal, 'the cache must be checked before a fresh clock');
+});
+
+// ---------------------------------------------------------------------------
+// No lesson open (the demo): the phone's own clock.
+// ---------------------------------------------------------------------------
+
+/**
+ * The page a phone comes back to from the AR view: the real SessionTimer over
+ * the saved clock, and the app's clock start, which runs before the timer's
+ * own DOMContentLoaded.
+ */
+function ownClock(savedMinutesAgo) {
+    const store = {}, running = new Set(), ready = [];
+    if (savedMinutesAgo !== null) {
+        store['marsvet-session-timer'] = JSON.stringify({ startTime: Date.now() - savedMinutesAgo * 60000, warnings: {} });
+    }
+    const localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
+    let id = 0;
+    const page = loadUmd('ar-app/js/session-timer.js', { localStorage,
+        document: { addEventListener: (type, cb) => { if (type === 'DOMContentLoaded') ready.push(cb); }, getElementById: () => ({ style: {}, classList: { add() {}, remove() {} } }), querySelector: () => null },
+        setInterval: () => { id += 1; running.add(id); return id; }, clearInterval: (n) => running.delete(n) });
+    page.SessionTimer.handleStaleSessionOnLoad = () => { page.asked = true; };
+    const app = { _isDemoMode: () => true, _cachedSharedClock: () => null, _liveWindowSpent: () => false, _liveSessionEnded: () => false,
+        _localSessionEnded: () => false, _recordLocalSessionWindow() {} };
+    app._isSessionActive = loadMethod(APP, '_isSessionActive', { window: page, localStorage });
+    loadMethod(APP, '_startSessionClock', { window: page, localStorage }).call(app);
+    ready.forEach((cb) => cb());
+    return { minutes: Math.round(page.SessionTimer.getElapsed() / 60000), running, page };
+}
+
+test('with no lesson open, a phone back from the AR view goes on with its own clock', () => {
+    // Found 25 Dec 2026: in the demo the clock went from 44:30 back to 45:00 at every
+    // return, and a second interval was left running. Fails without the change (0 minutes).
+    const back = ownClock(10);
+    assert.equal(back.minutes, 10);
+    assert.equal(back.running.size, 1, 'one interval');
+    back.page.SessionTimer.stop();
+    assert.equal(back.running.size, 0, 'and stop() clears it');
+});
+
+test('a first start and a clock that has run out are as before', () => {
+    const first = ownClock(null);
+    assert.equal(first.minutes, 0);
+    assert.equal(first.running.size, 1);
+    const spent = ownClock(60);
+    assert.equal(spent.minutes, 0, 'a new lesson, which the demo may always start');
+    assert.equal(spent.page.asked, undefined);
 });

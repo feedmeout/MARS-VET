@@ -235,12 +235,12 @@
                     term: { en: 'slumped', el: 'κατρακύλησε' },
                     gloss: { en: 'fell to a very low level', el: 'έπεσε σε πολύ χαμηλό επίπεδο' },
                     pre: { en: 'Day-1 satisfaction ', el: 'Η ικανοποίηση της ημέρας 1 ' },
-                    post: { en: ' to just 2.1 out of 10.', el: ' στο μόλις 2.1 στα 10.' },
+                    post: { en: ' to just 2.1 out of 10.', el: ' σε μόλις 2.1 στα 10.' },
                     hint: { en: 'It fell to a very low level — satisfaction ___ to 2.1.', el: 'Έπεσε σε πολύ χαμηλό επίπεδο — η ικανοποίηση ___ στο 2.1.' },
                     options: [
                         { word: { en: 'slumped', el: 'κατρακύλησε' }, ok: true },
                         { word: { en: 'soared', el: 'εκτοξεύτηκε' }, ok: false, why: { en: 'soared means rose high and fast — but 2.1 out of 10 is very low.', el: 'το «εκτοξεύτηκε» σημαίνει ανέβηκε ψηλά και γρήγορα — όμως το 2.1 στα 10 είναι πολύ χαμηλή βαθμολογία.' } },
-                        { word: { en: 'held', el: 'κρατήθηκε' }, ok: false, why: { en: 'held means stayed steady — but satisfaction fell to just 2.1 out of 10.', el: 'το «κρατήθηκε» σημαίνει έμεινε σταθερή στο ίδιο επίπεδο — όμως η ικανοποίηση έπεσε στο μόλις 2.1 στα 10.' } }
+                        { word: { en: 'held', el: 'κρατήθηκε' }, ok: false, why: { en: 'held means stayed steady — but satisfaction fell to just 2.1 out of 10.', el: 'το «κρατήθηκε» σημαίνει έμεινε σταθερή στο ίδιο επίπεδο — όμως η ικανοποίηση έπεσε σε μόλις 2.1 στα 10.' } }
                     ]
                 }
             }

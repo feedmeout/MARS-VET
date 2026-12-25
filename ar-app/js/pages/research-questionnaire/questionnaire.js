@@ -662,6 +662,30 @@
         if (window.MarsvetLangSwitch) window.MarsvetLangSwitch.paint(lang);
         document.title = lang === 'el' ? 'MARS-VET — Ερωτηματολόγιο έρευνας' : 'MARS-VET — Research questionnaire';
         renderForm();
+        if (consentWithdrawn()) showNotInResearch();
+    }
+
+    /**
+     * A refusal is on the device: say so in place of the form. The submit gate
+     * (submitQuestionnaire) refuses the answers, and a student who declined met
+     * it only after filling in the whole questionnaire.
+     */
+    function showNotInResearch() {
+        hideDraftOffer();
+        const host = document.getElementById('form-host');
+        host.innerHTML = '<div class="card" style="text-align:center; padding:28px 20px;"><div id="not-in-research" style="font-weight:600;"></div></div>';
+        document.getElementById('not-in-research').textContent = AUTO_ID
+            ? (lang === 'el'
+                ? 'Δεν συμμετέχεις στην έρευνα, οπότε δεν έχεις ερωτηματολόγιο να συμπληρώσεις. Αν άλλαξες γνώμη, πάτησε «Παροχή Συγκατάθεσης» στην εφαρμογή, στη σελίδα «Η ομάδα σου».'
+                : 'You are not taking part in the research, so you have no questionnaire to fill in. If you have changed your mind, choose “Give Consent” in the app, on the Team Setup page.')
+            : withdrawnText();
+        document.getElementById('setup-card').style.display = 'none';
+        document.getElementById('submit-btn').parentElement.style.display = 'none';
+    }
+    function withdrawnText() {
+        return lang === 'el'
+            ? 'Αυτή η συσκευή έχει καταγεγραμμένη απόσυρση από την έρευνα. Μίλησε με τον εκπαιδευτικό σου.'
+            : 'A withdrawal from the study is recorded on the device. Please speak to your teacher.';
     }
     function toggleLang(target) {
         // The option already in use changes nothing.
@@ -831,6 +855,9 @@
         // my data" branch of withdrawal already clears it, and a device that
         // is merely holding it has not published anything.
         if (consentWithdrawn()) return;
+        // At the teacher's kiosk only the answers of the student who used the
+        // app on the device (an S### code) stay; a kiosk answer has a P_ code.
+        const refusal = consentWithdrawn(true);
         let q = [];
         try { q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return; }
         if (!q.length) return;
@@ -844,7 +871,7 @@
         // Did any of the signed-in student's own waves finally land?
         let landed = false;
         for (const doc of q) {
-            if (networkDown) { remaining.push(doc); continue; }
+            if (networkDown || (refusal && !/^P_/.test(String(doc && doc.studentId)))) { remaining.push(doc); continue; }
             let sent = false;
             try {
                 await saveDoc(doc);
@@ -944,9 +971,7 @@
         // not refused.
         if (consentWithdrawn()) {
             status.className = 'status err';
-            status.textContent = lang === 'el'
-                ? 'Αυτή η συσκευή έχει καταγεγραμμένη απόσυρση από την έρευνα. Μίλησε με τον καθηγητή σου.'
-                : 'A withdrawal from the study is recorded on the device. Please speak to your teacher.';
+            status.textContent = withdrawnText();
             return;
         }
         // The check reads owningTeacherUid itself; showOwner only repaints
@@ -955,7 +980,7 @@
             if (typeof showOwner === 'function') showOwner();
             status.className = 'status err';
             status.textContent = lang === 'el'
-                ? 'Δεν έχει συνδεθεί εκπαιδευτικός σε αυτή τη συσκευή. Συνδεθείτε πρώτα στη σελίδα εκπαιδευτικού (Teacher Hub) και πατήστε ξανά «Υποβολή απαντήσεων»· οι απαντήσεις παραμένουν στη φόρμα.'
+                ? 'Δεν έχει συνδεθεί εκπαιδευτικός σε αυτή τη συσκευή. Συνδεθείτε πρώτα στον χώρο εκπαιδευτικού (Teacher Hub) και πατήστε ξανά «Υποβολή απαντήσεων»· οι απαντήσεις παραμένουν στη φόρμα.'
                 : 'No teacher is signed in on this device. Sign in to the Teacher Hub first, then press Submit answers again; the answers stay in the form.';
             return;
         }
@@ -1164,9 +1189,15 @@
      * ConsentManager.isGuestMode() reads, and answers false on anything it
      * cannot read — a paper-arm student on a kiosk has no app consent record
      * and must not be turned away.
+     *
+     * At the teacher's kiosk (the hub's owner marker on the device, and no
+     * student of the app) the record is of a student who used the app there
+     * before, a guest for one, not of the class that answers now: it closed
+     * the kiosk to all of them. `onDevice` asks for the record itself.
      */
-    function consentWithdrawn() {
+    function consentWithdrawn(onDevice) {
         try {
+            if (!onDevice && !AUTO_ID && localStorage.getItem('marsvet-classes-owner-uid')) return false;
             if (localStorage.getItem('marsvet_guest_mode') === 'true') return true;
             const raw = localStorage.getItem('marsvet_research_consent');
             if (!raw) return false;

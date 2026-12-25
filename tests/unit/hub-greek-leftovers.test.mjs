@@ -29,6 +29,14 @@ test('why a save failed is said in the teacher’s language', () => {
     assert.equal(text(undefined), '');
 });
 
+// The reasons begin with a small letter. A story that could not be published was
+// answered by "…«My story». δεν υπάρχει σύνδεση." Fails without the change (25 Dec 2026).
+test('the words in front of the reason end in a colon', () => {
+    const leads = [...HUB.matchAll(/hubT\('([^']+)'[^\n]* \+ hubErrorText\(/g), ...HUB.matchAll(/T\('([^']+)', '[^']*'\) \+ hubErrorText\(/g)].map((m) => m[1]);
+    assert.ok(leads.includes('hub.ce.pub.fail') && leads.length >= 6, leads.join());
+    for (const key of leads) for (const lang of ['en', 'el']) assert.match(HubI18n.map[key][lang], /: ?$/, key + ' ' + lang);
+});
+
 test('the editor of a ready story lists its stations in Greek, unless their English was changed', () => {
     const editTranslations = new WeakMap();
     const name = loadFn(HUB, 'editStationName', {

@@ -231,9 +231,12 @@ test('switching languages keeps the speaker and translates the open line without
         window.LA = { logEvent: name => window.visits.push(name) };
     });
     await openLine(page, 1);
-    const speaker = page.getByRole('region', { name: 'Nikos Stavros' });
+    // The one speaker, by the name of the page's language.
+    const speaker = page.getByRole('region', { name: /^(?:Nikos Stavros|Νίκος Σταύρου)$/ });
+    await expect(speaker).toHaveAccessibleName('Νίκος Σταύρου');
     await expect(speaker).toContainText('Η θερμοκρασία ανεβαίνει');
     await page.locator('.mv-lang-opt[data-lang=en]').press('Enter');
+    await expect(speaker).toHaveAccessibleName('Nikos Stavros');
     await expect(speaker).toContainText('Restaurant Manager');
     await expect(speaker).toContainText('Lunch service cannot stop.');
     await expect(speaker.getByRole('button', { name: /Continue/ })).toBeVisible();
@@ -338,6 +341,23 @@ test('a Greek report entry leaves Change inside the card at double text size', a
     await expect(change).toBeFocused();
     const row = page.locator('.fd-built-done');
     expect(await row.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await expect(change).toBeInViewport({ ratio: 0.99 });
+});
+
+test('a control reached with the keyboard stays in sight when the panel is laid out again', async ({ page }) => {
+    // A guide line in its slot, the web font or a resize lays the panel out
+    // again and brings the next step into sight. When it came just after the
+    // student had gone back to Change, Change left the screen (found 25 Dec
+    // 2026, on a loaded machine). Fails without the change.
+    await cooler(page);
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await page.locator('.arov-hotspot').first().press('Enter');
+    await page.getByRole('button', { name: 'Εκτός ορίων' }).press('Enter');
+    await page.getByRole('button', { name: 'exceeds' }).press('Enter');
+    await page.keyboard.press('Shift+Tab');
+    const change = page.locator('.fd-change');
+    await expect(change).toBeFocused();
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
     await expect(change).toBeInViewport({ ratio: 0.99 });
 });
 

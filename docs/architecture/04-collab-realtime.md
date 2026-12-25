@@ -93,7 +93,11 @@ isConfigured, isFull, updatedAt` — the same set the non-teacher rule
 `hasOnly()`-locks in the `/teams` update rule of `firestore.rules`. Fallback to local `joinTeam` fires
 **only** on genuine unreachability (`navigator.onLine === false`, error codes
 `unavailable` / `deadline-exceeded`); contention failures surface as a
-retryable error instead. A cloud doc that vanished mid-transaction is reported
+retryable error instead. The phones of a team that "Form teams" places join in
+the same second: the rules refuse a member list made from an older copy
+(`permission-denied`) before the version check a transaction retries, so
+`_runOnFreshTeam` starts over from a fresh copy, up to four times, each phone
+after a wait of its own. A cloud doc that vanished mid-transaction is reported
 as "team no longer exists" unless the team was only ever local.
 
 ### Teacher-side removal and deletion
@@ -223,6 +227,7 @@ series of documents and the newest one is the truth of the class.
   startTime,                        // ISO
   liveStartTimeMs,                  // Date.now() — the shared clock epoch
   durationMs,                       // durationMinutes * 60_000, default 45 min
+  week,                             // the class week on the server; absent without an answer
   endTime: null, autoLockAfterMinutes,
   state: 'active', submissions: [] }
 ```
@@ -317,7 +322,9 @@ slow read is in, and ten seconds after one that failed.
 
 Re-arm paths for the one live-session listener: `enterAfterTeamSetup` (explicit
 entry, tears down any seeded follow first), `_rearmLiveFollowAfterNavigation`
-(after the AR round trip, seeds `_liveSession` from
+(after the AR round trip, and on a boot that opens the scenario list: Back from
+the leaderboard once the story is done, or the progress page's "Pick a scenario";
+seeds `_liveSession` from
 `marsvet-live-cache` so the handler takes the lock-out branch; follow only), and
 `_followClassAfterLockout` (nothing seeded, so re-entry uses the
 admission branch). The last covers the boots where the lock goes up with no
@@ -358,7 +365,10 @@ is already held. Teardown is `_teardownLiveSession`.
   it (`marsvet-live-session-ended`) or after the record's own `endTime` /
   `lockedAt` (the banner's snapshot can arrive before the marker), when the
   Session Complete page holds the next step; later "Continue independently"
-  is offered as before; `_watchedSessionId` is released on action so a same-id
+  is offered as before; once the linked lesson has ended, a second listener looks
+  for an active lesson of the same teacher's class and the banner goes when there is
+  one (a phone brings last week's link to the Role screen, until Start admits it);
+  `_watchedSessionId` is released on action so a same-id
   re-admission can re-arm.
 - **`ar-app/js/ar-session-guard.js`** — the scene-viewer's guard, since that page
   loads no `app.js`. It polls `liveWindowSpent()` / `localWindowSpent()` /
@@ -469,8 +479,8 @@ Document id `{teamId}_{scenarioId}_loc{N}` (`app.js _teamShareDocRef`), holding 
 
 Writer: `app.js _publishTeamShares(roles)` — `set(..., {merge:true})`
 of the device's own roles, called from `markInfoShared()` which computes
-`_getEffectiveRoles()` from team capacity, so dyad role-pairs share both roles and
-an absent teammate's role is never handed over.
+`_getEffectiveRoles()` from the team's places (`TeamSize.seats`), so role pairs
+share both roles and an absent teammate's role is never handed over.
 
 Readers: `app.js _armTeamShareSync`, one `onSnapshot` per current
 location, re-keyed by `renderCurrentLocation` on every station change; and the
@@ -506,14 +516,18 @@ retraction hole). Teachers may correct or clear anything.
   post-join listener on `teams/{teamId}`, and email users only — an anonymous
   read would only ever be denied. It treats `doc.exists === false` as
   team-deleted and a missing member or roster entry as removed-mid-lesson (both
-  → `_onTeamMembershipLost`); treats a `permission-denied` stream error as the
+  → `_onTeamMembershipLost`, which also takes down the "Session Complete" page
+  of a lesson just over, so new teams can start the next one); treats a `permission-denied` stream error as the
   removal signal (rules key the read on roster membership and
   Firestore cancels a denied listener); refreshes the device's team mirror so
   late-joining teammates become visible to size-dependent gates, and Team
   Setup's "Members: n/m" with it (`_refreshTeamMembersCount`; it was written
   once at join, so four teammates read four different counts); and applies
   teacher condition corrections live via `ConditionSystem.setCondition`, which
-  can eject a paper-arm student to their profile mid-session.
+  can eject a paper-arm student to their profile mid-session. An arm that comes
+  from the phone's own copy of the doc is not applied: the server is asked
+  (`_resolveConditionAuthoritative`), or a class put back from paper would send
+  the phone to the paper page and back without end.
 
 ### `roleRotationHistory` — weekly role claims
 
@@ -530,7 +544,15 @@ is a transaction: it fails with a toast if the role is held by someone else,
 releases any prior claim of the student in the same write, and on transport
 failure keeps the pick provisionally so the Start button's `_finalizeRoleClaim`
 can retry. Retro-claims are refused into past-week documents, mid-run, and across
-week changes. A successful claim is mirrored onto `team.members[].role` via a
+week changes. A lesson does not open on a role claimed in another week: the
+student is asked for one (`showRoleRequiredPrompt`), also when the class's week
+arrives after the lesson opened. A lesson keeps the class week of its Start
+(`classSessions.week`; without it, the week the device entered it in;
+`marsvet-live-cache.week`, `_roleWeek`), so a class moved on before the bell
+changes no role until the lesson ends. A pause drops the cache, and the lock's own
+note holds the week for as long (`marsvet-live-session-ended`, `week` and `endMs`).
+Start waits for a class save that is
+still on its way. A successful claim is mirrored onto `team.members[].role` via a
 transaction on the team document (`_syncMemberRole`).
 
 Rules (`firestore.rules`, `match /roleRotationHistory`): read and create for any signed-in caller; student
@@ -815,6 +837,8 @@ app hands it on by itself, and nothing on the screen asks the team to.
   The Recorder's device also checks in every 30 s, wherever it is in the
   scenario, while the page is on screen (and again when it comes back on
   screen). The shell stops checking in on leaving the scenario's screens.
+  A check-in under a role the device does not hold also tells the completion
+  page that the student had company (`company`, read by `app.js _hadCompanyThisRun`).
 - **The rule** (`decide`, pure). With `RECORDER_QUIET_MS` (90 s, read off
   `DecisionSystem`), measured in the server's times: the Recorder holds a
   station's seat while their last check-in, from any station, is within the
@@ -843,13 +867,28 @@ app hands it on by itself, and nothing on the screen asks the team to.
   form opens with the Recorder's last broadcast carried over
   (`_seedFallbackFromRecorder`) and its Decide options open, everyone else's
   banner and cue name the heir, and a Recorder whose phone comes back watches and
-  suggests there and holds the seat again at the next station. The heir's device
-  logs `recorder_seat_handover`. Nothing is decided from a snapshot served from
+  suggests there and holds the seat again at the next station. A report they sent
+  while offline is refused: they are told so once (`_tellSeatPassed`), the check
+  of it, the mark that opens Next and a finished story are taken back
+  (`_sendTurnedDown`), and their writing page lists what they wrote that the heir's report does not have, to be
+  read out (`_showOwnAnswers`), until the heir sends it. Their own copy stays on
+  the phone: it takes no teammate's draft over it before it knows who writes
+  (`_recoverDraftFromTeam`), and an answer that holds its own kept check-in alone,
+  with no `firstAt`, is not taken for the record (`look`). A tap on the language
+  draws the page again and leaves the watch on the record as it is. The heir's
+  device logs `recorder_seat_handover`. Nothing is decided from a snapshot served from
   the cache or carrying the device's own pending write, and a device off screen
   takes no seat, so an offline phone or one in a pocket hands nothing on. None
   passes once the lesson is over or paused (`over`, asked as the seat is taken),
   and a phone takes none in its first 5 s back on screen (`WAKE_MS`): one that
   slept through a pause or an End learns of it a moment after it wakes.
+  After 30 s or more without the server (`cutAt`: the followed record comes from
+  the cache, or a takeover fails for want of a connection or is answered only
+  after 5 s) the device counts the
+  90 s from its return, because a router without internet cuts the Recorder off
+  with the rest of the team (seam `SEAT-TEAM-OFFLINE`). At the database's daily
+  limit (`resource-exhausted`) it does the same and tries no second time before
+  the next record arrives.
 - **What a page knows** (seam `SEAT-KNOWN-AT-END`). The station page does not
   follow the record: its check-in reads it, and a seat once read stays on the
   device for its next page (`marsvet-seats`), as a written seat never changes.
@@ -897,8 +936,11 @@ Written by teacher surfaces: `ar-app/teacher-dashboard/attention-queue.js`
 `_initTeacherInterventionsListener` — all
 `where('teamId','==',teamId)` with `docChanges()` handling and per-id dedupe.
 
-- Hints and nudges share one handler: documents whose `createdAt` predates the
-  listener are skipped (no backlog replay); the Greek variant
+- Hints and nudges share one handler. The first answer of the server is judged by
+  `createdAt` (a first page shows nothing older than itself; one back from the AR
+  view or a reload shows the last 15 minutes the tab has not had, by
+  sessionStorage `marsvet-hints-seen`); whatever arrives later is shown, whatever
+  the two clocks say. The Greek variant
   (`textEl`) is honoured when the UI language is `el`; `data.sound` triggers an
   optional chime, best-effort against autoplay policy.
 - Interventions carry `scaffolding-bump` / `scaffolding-reset`, the reset being
@@ -980,6 +1022,10 @@ completion screen.
   (`decision-made`, `decision-vote-recorded`, `decision-triggered`,
   `dialogue-option-selected`, `rashomon-location-changed`,
   `rashomon-completeness-changed`) plus the public `noteActivity()`.
+  The score is the team's sharing at one station: `rashomon-location-changed`
+  sets it back to its first value and takes the bar off the page until the new
+  station has a figure of its own, and a share ends the idle time at once, so
+  it never lowers the bar.
 - Every tick logs `living_story_health` to LA — the adaptive-coaching
   record must survive the tab. A large swing dispatches `living-story-update`,
   consumed by `collaboration-ui.js`'s health bar.
@@ -1268,7 +1314,8 @@ quality per scenario; its channel key mirrors `marsvetTeamChannelKey`.
 `firestore.rules` (public read; teacher-only key-locked writes that require
 the doc id's `__`-prefix to equal the caller's uid and pin `publishedBy` to it),
 throttled by `PUBLISH_THROTTLE_MS`
-(5 min), `demo_`-prefixed sessions filtered out, and paper-arm teams
+(5 min), `demo_`-prefixed sessions and, for an admin, who reads them all, other
+teachers' sessions filtered out (`_ownLessons`), and paper-arm teams
 overlaid from the hub's `paperProgress` log (`_fetchPaperTeamEntries`;
 the `W0` training week is skipped, as `isPracticeScenario` skips the AR arm's)
 so an all-paper class still gets a snapshot. The mean uses percentage marks.
@@ -1323,6 +1370,7 @@ only among the owning teacher's documents, never cross-teacher by class name.
 | Recorder's seat | `teamSeats/{team}__{scen}__{sessionId}` doc | `recorder-seat.js enter` with `listen`, from `app.js _enterSeat` (`showWritingTask`; the station page checks in without following) | `enter` without `listen`; `leave` (a new lesson or scenario, the scenario's screens left, page unload) |
 | Submit backstop | `classSessions/{adopted sessionId}` doc | `session-lock.js setupSessionListener`; re-pointed by `adoptSession` | replaced on re-subscribe |
 | Resume banner | `classSessions/{sessionId}` doc | `session-resume.js` init / `adoptSession` | Leave/Continue action; doc deleted |
+| The class's next lesson | `classSessions` where `classId` + `teacherId` + `state == 'active'` | `session-resume.js`, once the linked lesson has ended | `adoptSession`; Leave/Continue action |
 
 ### AR page (`ar-app/scene-viewer.html`)
 

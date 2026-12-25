@@ -51,7 +51,9 @@
  *     the promise enablePersistence returned, or a rejected promise carrying
  *     what enablePersistence threw at once (the SDK throws failed-precondition
  *     when Firestore has already started), or null when the Firestore in hand
- *     has no enablePersistence at all (a modular build).
+ *     has no enablePersistence at all (a modular build). Where the page's
+ *     storage is full or refused, the cache is not asked for and the promise
+ *     is rejected: the page works online, without it (noRoom below).
  *
  *     onMissingConfig says what happens when Firebase cannot be started here:
  *     there is no window.firebase, or there is no app yet and the page is not
@@ -103,6 +105,22 @@
         };
     }
 
+    /**
+     * Is the page's storage full, or refused by the browser? Between tabs the
+     * offline cache keeps its state there, and a write that fails stops
+     * Firestore for as long as the page is open: nothing is read, nothing
+     * sent. The room asked for leaves some for the page itself.
+     */
+    function noRoom() {
+        const key = 'marsvet-room';
+        try {
+            const store = global.localStorage;
+            if (!store) return false;
+            try { store.setItem(key, new Array(50001).join('0')); } finally { store.removeItem(key); }
+            return false;
+        } catch (e) { return true; }
+    }
+
     function ensure(opts) {
         const o = opts || {};
         const appCheck = option(o, 'appCheck', APP_CHECK, true);
@@ -143,6 +161,7 @@
             const db = fb.firestore();
             if (db && typeof db.enablePersistence === 'function') {
                 try {
+                    if (noRoom()) throw new Error('No room in the page\'s storage for the offline cache');
                     h.persistence = db.enablePersistence({ synchronizeTabs: true });
                 } catch (e) {
                     h.persistence = Promise.reject(e);

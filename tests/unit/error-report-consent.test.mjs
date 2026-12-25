@@ -54,7 +54,6 @@ function loadReporter({ storage = {} } = {}) {
         // A signed-in page: the rules take a report only from one.
         firebase: { apps: [{}], firestore, auth: () => ({ currentUser: { uid: 'u1' }, onAuthStateChanged() {} }) },
         addEventListener: (evt, fn) => { (listeners[evt] = listeners[evt] || []).push(fn); },
-        MARSVET_VERSION: { sha: 'test' },
     };
     const ctx = {
         window,

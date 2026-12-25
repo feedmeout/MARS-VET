@@ -217,3 +217,20 @@ test('lines authored (reported for the record)', () => {
     assert.ok(counted.mood >= scenarios.size * 8, 'mood ' + counted.mood);
     console.log('guide lines authored: ' + JSON.stringify(counted));
 });
+
+// Fails against the unmodified tree: 1 of 1.
+test('the hotel review guide asks the Critic and the Recorder only for what their cards hold', () => {
+    const [desk, meeting] = scenarios.get('tourism-x1').locations;
+    const critic = GL.rolePrompt('tourism-x1', desk.id, 'critic');
+    const recorder = GL.rolePrompt('tourism-x1', meeting.id, 'recorder');
+    // The Critic's card: Room 350's €46 dinner, so the hotel refunds it. It
+    // gives no reason against moving the charge.
+    assert.match(critic.en, /€46/);
+    assert.match(critic.el, /€46/);
+    assert.doesNotMatch(critic.en + critic.el, /another bill|άλλο λογαριασμό/);
+    // The Recorder's card: booked two weeks ahead, no cover planned. It names
+    // nobody.
+    assert.match(recorder.en, /how early/);
+    assert.match(recorder.el, /πόσο νωρίτερα/);
+    assert.doesNotMatch(recorder.en + recorder.el, /\bwho\b|ποιος/);
+});

@@ -31,6 +31,12 @@ const appState = (() => {
 
 const MIN = 60 * 1000;
 
+/** The subscription's own reading of a teamDrafts document. */
+const draftRow = () => {
+    const at = code.indexOf('function (doc) {', code.indexOf("subscribeByTeam(db, 'teamDrafts'"));
+    return new Function(`return (${code.slice(at, code.indexOf('}, function (rows)', at) + 1)});`)();
+};
+
 /**
  * Load attention-queue.js in an isolated realm with stubbed host objects.
  * `storage` seeds localStorage (shared object returned for persistence
@@ -114,6 +120,18 @@ function teamFixture(overrides = {}) {
         ...overrides,
     };
 }
+
+// One student of four absent: the card said "Team Nova hasn't joined the session
+// yet" beside the same team at work. Found 25 Dec 2026; fails without the change.
+test('a team with one member away is called incomplete, not absent', () => {
+    const now = Date.now();
+    const storage = { 'marsvet-active-session': JSON.stringify(sessionFixture(now)) };
+    const text = (members) => draw(loadQueue({ storage, teams: [teamFixture({ name: 'Team Nova', members })] }).api)();
+    const three = text(['a', 'b', 'c']);
+    assert.match(three, /Team Nova is not complete yet .*Students joined: 3 of 4\./);
+    assert.doesNotMatch(three, /joined the session yet/);
+    assert.match(text([]), /Team Nova hasn(&#39;|')t joined the session yet .*Students joined: 0 of 4\./);
+});
 
 // ── Staleness gate (the reported bug) ───────────────────────────────────────
 
@@ -298,7 +316,7 @@ test('after the lesson\'s time there is nothing to unlock, and the panel says so
     const timeUp = sessionFixture(now, { state: 'locked', ...cases['locked by the clock'] });
     const { api, win } = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify(timeUp) }, teams: [teamFixture()] });
     const text = draw(api);
-    assert.match(text(), /Time is up The app tries to send unfinished reports\. Check which reports you received, then select End to close the session\. The session time is up/);
+    assert.match(text(), /Time is up The app tries to send unfinished reports\. Check which reports you received, then end the session\. The session time is up/);
     assert.doesNotMatch(text(), /making progress|Unlock|Live/);
 
     // The card was on screen when the time ran out: the press writes nothing.
@@ -352,6 +370,30 @@ test('without a connection no team is judged, and a card can still be put away',
     assert.equal(api._state.signals.length, 0);
 });
 
+// Found 25 Dec 2026: beside "Start unconfirmed", and after a reload with the Wi-Fi
+// out, the rail said "No active session … alerts paused". Fails without the change.
+test('a lesson started or a page opened without a connection is not called idle', () => {
+    const now = Date.now();
+    const { win, api } = loadQueue({});
+    win.MARSVET_Connection = { offlineSince: now - MIN, backAt: 0 };
+    const text = draw(api);
+    assert.match(text(), /No active session/, 'no lesson yet');
+    win.currentSession = sessionFixture(now);
+    api.refresh();
+    assert.match(text(), /No news from the teams/);
+    assert.match(text(), /No connection since/);
+    assert.doesNotMatch(text(), /No active session|idle/);
+    win.MARSVET_Connection = { offlineSince: null, backAt: now - 5000 };
+    api.refresh();
+    assert.match(text(), /No current alerts.*Live/);
+    // Yesterday's lesson, never ended, is still nobody's.
+    win.MARSVET_Connection = { offlineSince: now - MIN, backAt: 0 };
+    api._state.sessionCurrent = false;
+    win.currentSession = sessionFixture(now, { startTime: new Date(now - 24 * 60 * MIN).toISOString() });
+    api.refresh();
+    assert.match(text(), /No active session/);
+});
+
 test('team-stuck still fires for a team that has actually gone quiet', () => {
     const now = Date.now();
     const { api } = loadQueue({});
@@ -396,6 +438,56 @@ test('team-stuck reads any activity: a team at work at one station is not stuck 
     const out = api._test.evalTeamStuck(session, [team], now);
     assert.equal(out.length, 1);
     assert.equal(out[0].agoMin, 6);
+});
+
+// Fails against the unmodified tree: a team that had sent the reports of both
+// stations was called stuck five minutes later ("They may need help"), in every
+// lesson with a team that finishes before the others.
+test('a team that has finished the story is not stuck; one that takes its report back is at work again', () => {
+    const now = Date.now();
+    const at = (min) => new Date(now - min * MIN).toISOString();
+    const team = teamFixture({ members: ['a', 'b', 'c', 'd'] });
+    const session = sessionFixture(now, { startTime: at(30) });
+    const load = (scenarioId) => {
+        const q = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify({ ...session, scenarioId }) }, teams: [team] });
+        q.win.SCENARIOS_DATA = { hvac: { scenarios: [{ id: 'hvac-01', locations: [{}, {}] }] } };
+        draw(q.api);
+        q.api._state.eventsLoaded = true;
+        q.api._caches.recentEvents.push({ teamId: 'team_1', eventType: 'location_visit', timestamp: at(12) });
+        return q.api;
+    };
+    const cards = (api) => { api.dismiss('nothing'); return Array.from(api._state.signals, (x) => x.signal); };
+    const finished = (api) => Array.from(api.finishedTeams?.() || []);
+    const draft = (n, submitted, min, over = {}) =>
+        ({ id: 'd' + n, teamKey: 'team_1', locationIndex: n, submitted, updatedAtMs: now - min * MIN, ...over });
+
+    // One report of two sent, then nothing for eight minutes: stuck.
+    const api = load('hvac-01');
+    api._caches.teamDrafts.push(draft(0, true, 14), draft(1, false, 8));
+    assert.deepEqual(cards(api), ['team-stuck', 'idle-writer']);
+    assert.deepEqual(Array.from(api.stuckTeams(), (t) => t.teamId), ['team_1']);
+    assert.deepEqual(finished(api), []);
+    // Both sent: finished, whatever key the phone wrote its draft under.
+    api._caches.teamDrafts[1] = draft(1, true, 8, { teamKey: 'code_MARS-1234' });
+    assert.deepEqual(cards(api), []);
+    assert.deepEqual(Array.from(api.stuckTeams()), []);
+    assert.deepEqual(finished(api), ['team_1']);
+    // Reports of an earlier lesson do not finish this one.
+    api._caches.teamDrafts[0] = draft(0, true, 90);
+    assert.deepEqual(finished(api), []);
+
+    // A story of the teacher's own, whose stations the page does not hold: the
+    // phones log its end once every report is sent.
+    const own = load('custom-1');
+    own._caches.teamDrafts.push(draft(0, true, 8));
+    assert.deepEqual(cards(own), ['team-stuck']);
+    own._caches.recentEvents.push({ teamId: 'team_1', eventType: 'scenario_completion', timestamp: at(7) });
+    assert.deepEqual(cards(own), []);
+    assert.deepEqual(finished(own), ['team_1']);
+    // Undo opens the report again: the team is at work, and can stall.
+    own._caches.teamDrafts[0] = draft(0, false, 6);
+    assert.deepEqual(cards(own), ['team-stuck', 'idle-writer']);
+    assert.deepEqual(finished(own), []);
 });
 
 // ── idle-writer now reads the live draft channel ────────────────────────────
@@ -452,6 +544,44 @@ test('submission-flagged: scoped to this session window and this class', () => {
     const out = api._test.evalSubmissionFlagged(session, [team], now);
     assert.equal(out.length, 1);
     assert.equal(out[0].meta.submissionId, 'flag-me');
+});
+
+// A form (the template of weeks 1 to 4) has no word target: its blanks are short,
+// and one with all twelve filled in stood in the panel as "low word count (25)"
+// while the Recorder's own review had just said "All blanks filled: 12". Found
+// 25 Dec 2026; the first and the third assertion fail without the change.
+test('submission-flagged: a form is flagged for an empty blank, never for few words', () => {
+    const now = Date.now();
+    const session = sessionFixture(now);
+    const row = draftRow();
+    const flagged = (fields, wordCount) => {
+        const { api } = loadQueue({});
+        api._caches.submissions.push({ id: 'd', teamId: 'team_1', status: 'final', wordCount, finalizedAtMs: now - MIN });
+        api._caches.teamDrafts.push(row({ id: 'd', data: () => ({ teamId: 'team_1', text: 'Date: ___', submitted: true, updatedAt: now, fields }) }));
+        return Array.from(api._test.evalSubmissionFlagged(session, [teamFixture()], now), (c) => c.tokens.reason.en);
+    };
+    assert.deepEqual(flagged(['6', 'worn', 'iced over'], 4), [], 'every blank has its answer');
+    assert.deepEqual(flagged(undefined, 4), ['low word count (4)'], 'free writing keeps its target');
+    assert.deepEqual(flagged(['6', ' ', ''], 1), ['blanks filled: 1 of 3']);
+    assert.deepEqual(flagged(['6', 'worn', 'a long answer'], 300), ['unusually long (300 words)']);
+});
+
+// Week 1's first station ends its actions with "[ ] Other: ___": every team that had
+// filled in the rest stood flagged, "blanks filled: 11 of 12". Found 25 Dec 2026;
+// the first assertion fails without the change.
+test('submission-flagged: the words of an option nobody ticked are not an empty blank', () => {
+    const now = Date.now();
+    const row = draftRow();
+    const flagged = (text, fields) => {
+        const { api } = loadQueue({});
+        api._caches.submissions.push({ id: 'd', teamId: 'team_1', status: 'final', wordCount: 2, finalizedAtMs: now - MIN });
+        api._caches.teamDrafts.push(row({ id: 'd', data: () => ({ teamId: 'team_1', text, submitted: true, updatedAt: now, fields }) }));
+        return Array.from(api._test.evalSubmissionFlagged(sessionFixture(now), [teamFixture()], now), (c) => c.tokens.reason.en);
+    };
+    assert.deepEqual(flagged('Fan: slow\n[X] Manual defrost needed\n[ ] Other: ___\n\nNEXT', ['slow', '']), []);
+    assert.deepEqual(flagged('Fan: slow\n[X] Other: ___', ['slow', '']), ['blanks filled: 1 of 2']);
+    assert.deepEqual(flagged('Fan: ___\n[ ] Other: ___', ['', '']), ['blanks filled: 0 of 1']);
+    assert.deepEqual(flagged('| 108 | [ ] | [ ] | ___ |', ['']), ['blanks filled: 0 of 1'], 'a row of a table keeps its blank');
 });
 
 // ── Persistent dismissal ────────────────────────────────────────────────────

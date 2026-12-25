@@ -79,6 +79,7 @@
                                           el: 'Γράψε το email σου και θα σου στείλουμε σύνδεσμο για νέο κωδικό.' },
         'student.pleaseWait':           { en: 'Please wait…',                  el: 'Περίμενε λίγο…' },
         'student.auth.err.tooManyRequests': { en: 'Too many attempts. Try again later.', el: 'Πάρα πολλές προσπάθειες. Δοκίμασε ξανά αργότερα.' },
+        'student.auth.err.userDisabled': { en: 'Your account is switched off. Ask your teacher.', el: 'Ο λογαριασμός σου είναι απενεργοποιημένος. Ρώτησε τον/την εκπαιδευτικό σου.' },
         'student.auth.err.network':     { en: 'Network error. Check your connection.', el: 'Πρόβλημα δικτύου. Έλεγξε τη σύνδεσή σου.' },
         'student.auth.err.generic':     { en: 'Sign in failed. Please try again.', el: 'Η σύνδεση απέτυχε. Δοκίμασε ξανά.' },
 
@@ -107,7 +108,7 @@
         sessionJoinSuccess:     { en: 'Joined class:',                                                 el: 'Μπήκες στην τάξη:' },
         sessionJoinErrInvalidFormat: { en: 'Class code looks like MARS-ABCD (4 letters or numbers after the dash).', el: 'Ο κωδικός τάξης έχει τη μορφή MARS-ABCD (4 γράμματα ή αριθμοί μετά την παύλα).' },
         sessionJoinErrNotFound: { en: 'No active session with that code. Check the code with your teacher.',           el: 'Δεν υπάρχει ενεργό μάθημα με αυτόν τον κωδικό. Έλεγξε τον κωδικό με τον/την εκπαιδευτικό σου.' },
-        sessionJoinErrInactive: { en: 'That session is no longer active.',                              el: 'Αυτή η συνεδρία δεν είναι πλέον ενεργή.' },
+        sessionJoinErrInactive: { en: 'That session is no longer active.',                              el: 'Αυτό το μάθημα δεν είναι πλέον ενεργό.' },
         sessionJoinErrFirebase: { en: 'Could not reach the server. Check your connection and try again.', el: 'Δεν ήταν δυνατή η σύνδεση με τον διακομιστή. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.' },
         sessionJoinErrAuth:     { en: 'Sign-in failed. Try again or continue without joining.',          el: 'Η σύνδεση απέτυχε. Δοκίμασε ξανά ή συνέχισε χωρίς να μπεις στην τάξη.' },
 
@@ -290,7 +291,7 @@
         'grading.header-allmatch':    { en: 'Report check: all checked answers match',
                                         el: 'Έλεγχος αναφοράς: όλες οι ελεγμένες απαντήσεις ταιριάζουν' },
         'grading.sub-allmatch':       { en: "Every checked answer matches the scene evidence — the report just uses little of your teammates' information.",
-                                        el: 'Κάθε ελεγμένη απάντηση ταιριάζει με τα στοιχεία της σκηνής — η αναφορά όμως αξιοποιεί λίγες από τις πληροφορίες των συμπαικτών σας.' },
+                                        el: 'Κάθε ελεγμένη απάντηση ταιριάζει με τα στοιχεία της σκηνής — η αναφορά όμως αξιοποιεί λίγες από τις πληροφορίες των συμπαικτών σου.' },
         'grading.header-low':         { en: 'Report check: few answers match',
                                         el: 'Έλεγχος αναφοράς: λίγες απαντήσεις ταιριάζουν' },
         'grading.sub-low':            { en: 'Few answers could be confirmed against the scene evidence.',
@@ -298,7 +299,7 @@
         'grading.header-unvalidated': { en: 'Report sent: not checked automatically',
                                         el: 'Η αναφορά στάλθηκε: δεν ελέγχθηκε αυτόματα' },
         'grading.sub-unvalidated':    { en: 'The response could not be checked automatically. Your teacher will review it.',
-                                        el: 'Αυτή η απάντηση δεν ήταν δυνατό να ελεγχθεί αυτόματα. Ο εκπαιδευτικός σας θα την αξιολογήσει.' },
+                                        el: 'Αυτή η απάντηση δεν ήταν δυνατό να ελεγχθεί αυτόματα. Ο εκπαιδευτικός σου θα την αξιολογήσει.' },
         // A report graded against its answer key: the count in so many words,
         // the blanks with no fixed answer that go to the teacher, and each
         // checked blank, matching, not matching or empty; beside a wrong or
@@ -571,6 +572,7 @@
         'auth.err.wrongPassword':     { en: 'Incorrect password.',                                         el: 'Λανθασμένος κωδικός πρόσβασης.' },
         'auth.err.invalidEmail':      { en: 'Invalid email address.',                                      el: 'Μη έγκυρη διεύθυνση email.' },
         'auth.err.tooManyRequests':   { en: 'Too many attempts. Try again later.',                         el: 'Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά αργότερα.' },
+        'auth.err.userDisabled':      { en: 'Your account is switched off. Contact the administrator.', el: 'Ο λογαριασμός σας είναι απενεργοποιημένος. Επικοινωνήστε με τον διαχειριστή.' },
         'auth.err.emailExists':       { en: 'An account with the email you entered already exists.',       el: 'Υπάρχει ήδη λογαριασμός με αυτό το email.' },
         'auth.err.emailExistsHint':   { en: 'The email you entered is already registered. Sign in below — or tap “Forgot password?” if you don’t remember it.', el: 'Αυτό το email έχει ήδη λογαριασμό. Συνδέσου παρακάτω — ή πάτα «Ξέχασες τον κωδικό;» αν δεν τον θυμάσαι.' },
         'auth.err.weakPassword':      { en: 'Password should be at least 6 characters.',                   el: 'Ο κωδικός πρέπει να είναι τουλάχιστον 6 χαρακτήρες.' },
@@ -697,7 +699,7 @@
         'leaderboard.stat.warning':     { en: 'Warning', el: 'Προσοχή' },
         'leaderboard.notScored': { en: 'Not scored', el: 'Δεν βαθμολογείται' },
         'leaderboard.scoring.shared': { en: 'For teams with a shared brief, the points for sharing go to word count and turn balance in proportion to their weights.',
-            el: 'Όταν όλα τα μέλη της ομάδας παίρνουν τις ίδιες πληροφορίες, οι μονάδες για το μοίρασμα κατανέμονται αναλογικά στον αριθμό λέξεων και στην ισότιμη συμμετοχή.' },
+            el: 'Όταν όλα τα μέλη της ομάδας παίρνουν τις ίδιες πληροφορίες, οι μονάδες για το μοίρασμα κατανέμονται αναλογικά στον αριθμό λέξεων και στην ισορροπία συμμετοχής.' },
         'leaderboard.writing': { en: 'Writing', el: 'Γραπτό' },
         'leaderboard.participation': { en: 'Participation', el: 'Συμμετοχή' },
         'leaderboard.paperScoring': { en: 'The average and top score include only teams with writing grades. Participation counts attendance and stations completed.',
@@ -749,10 +751,10 @@
         // The leaderboard's sample teams (Demo Mode) come scored with the standard weights.
         'leaderboard.scoring.demoNote': { en: '— the sample teams always use the weights shown; your class’s choice applies to its real teams.', el: '— οι ομάδες-δείγματα βαθμολογούνται πάντα έτσι· η επιλογή της τάξης ισχύει για τις πραγματικές της ομάδες.' },
         'leaderboard.scoring.default':  { en: 'Standard', el: 'Τυπική' },
-        'leaderboard.scoring.writing':  { en: 'Writing first', el: 'Πρώτα η γραφή' },
+        'leaderboard.scoring.writing':  { en: 'Writing first', el: 'Πρώτα το γράψιμο' },
         'leaderboard.scoring.collaboration': { en: 'Collaboration first', el: 'Πρώτα η συνεργασία' },
-        'leaderboard.scoring.mixed':    { en: "Teams with a research arm always score with Standard; Export CSV lists each team's weights.",
-                                          el: 'Οι ομάδες με ερευνητικό σκέλος βαθμολογούνται πάντα με την Τυπική· η Εξαγωγή CSV δείχνει τα βάρη κάθε ομάδας.' },
+        'leaderboard.scoring.mixed':    { en: "Teams with a research condition always score with Standard; Export CSV lists each team's weights.",
+                                          el: 'Οι ομάδες με ερευνητική συνθήκη βαθμολογούνται πάντα με την Τυπική· η Εξαγωγή CSV δείχνει τα βάρη κάθε ομάδας.' },
         'leaderboard.scoring.published': { en: 'Standings last published with {published}; the next publish uses {preset}.',
                                           el: 'Η κατάταξη δημοσιεύτηκε τελευταία με τη ρύθμιση «{published}»· η επόμενη δημοσίευση θα χρησιμοποιήσει τη ρύθμιση «{preset}».' },
         // Above the teacher's table while runs are still loading on the local
@@ -828,14 +830,14 @@
         'leaderboard.summary.yes':      { en: 'Yes', el: 'Ναι' },
         'leaderboard.summary.no':       { en: 'No', el: 'Όχι' },
         'leaderboard.summary.newAchievements':{ en: 'New Achievements!', el: 'Νέα επιτεύγματα!' },
-        'leaderboard.summary.highlights':{ en: 'Team Highlights', el: 'Σημεία ομάδας' },
+        'leaderboard.summary.highlights':{ en: 'Team Highlights', el: 'Τι ξεχώρισε στην ομάδα' },
         'leaderboard.summary.continue': { en: 'Continue', el: 'Συνέχεια' },
         'leaderboard.hl.teamwork':      { en: 'Great teamwork! You shared the work well.', el: 'Μπράβο! Μοιραστήκατε καλά τη δουλειά.' },
         'leaderboard.hl.sharing':       { en: 'Great information sharing between team members!', el: 'Εξαιρετικό μοίρασμα πληροφοριών μεταξύ των μελών!' },
         'leaderboard.hl.decision':      { en: 'Strong decision-making as a team!', el: 'Δυνατή λήψη αποφάσεων ως ομάδα!' },
         'leaderboard.hl.tipRoles':      { en: 'Tip: Try rotating roles next time for more balanced participation.', el: 'Συμβουλή: Δοκιμάστε να εναλλάσσετε ρόλους την επόμενη φορά για πιο ισορροπημένη συμμετοχή.' },
         'leaderboard.hl.tipShare':      { en: 'Tip: Tell your teammates what you found!', el: 'Συμβουλή: Πείτε στην ομάδα τι βρήκατε!' },
-        'leaderboard.hl.default':       { en: 'Good session! Keep practicing together.', el: 'Καλή συνεδρία! Συνεχίστε να εξασκείστε μαζί.' },
+        'leaderboard.hl.default':       { en: 'Good session! Keep practising together.', el: 'Καλή συνεδρία! Συνεχίστε να εξασκείστε μαζί.' },
         // AR experience screen (index.html) — panel headers, nav, week label,
         // camera controls. The labels were static English until now; wiring them via
         // data-i18n / i18nT makes the in-scenario UI follow the language switch.
@@ -849,9 +851,9 @@
         'ar.nav.arView':                { en: 'AR View', el: 'Προβολή AR' },
         'ar.nav.writingTask':           { en: 'Writing Task', el: 'Εργασία γραφής' },
         'ar.nav.finishScenario':      { en: 'Finish scenario →',                                          el: 'Ολοκλήρωση σεναρίου →' },
-        'a11y.finishScenario':        { en: 'Finish the scenario and see your summary',                  el: 'Ολοκλήρωση σεναρίου και προβολή της σύνοψης' },
+        'a11y.finishScenario':        { en: 'Finish scenario and see your summary',                      el: 'Ολοκλήρωση σεναρίου και προβολή της σύνοψης' },
         'ar.nav.next':                  { en: 'Next →', el: 'Επόμενο →' },
-        'ar.nav.finishWritingFirst':    { en: 'Finish the current location’s writing task to move on.', el: 'Τελείωσε την εργασία γραφής αυτού του σταθμού για να συνεχίσεις.' },
+        'ar.nav.finishWritingFirst':    { en: 'Finish the current station’s writing task to move on.', el: 'Τελείωσε την εργασία γραφής αυτού του σταθμού για να συνεχίσεις.' },
         'ar.locationBadge':             { en: 'Station {n}/{total}', el: 'Σταθμός {n}/{total}' },
         // arcam.* and the ar.camControls / ar.scanBtn / ar.closeCam labels
         // below belong to the hidden #ar-camera-screen, which nothing shows.
@@ -864,8 +866,8 @@
         'arcam.close':                  { en: 'Close', el: 'Κλείσιμο' },
         'arcam.keyVocabulary':          { en: 'Key Vocabulary', el: 'Βασικό λεξιλόγιο' },
         // Consent-withdrawal dialog (app.js handleRevokeConsent).
-        'consent.withdraw.body':        { en: 'You are withdrawing your consent for data collection.\n\nYour data collection will stop immediately.\n\nDo you also want to DELETE all previously collected data?\n\n“Delete my data”: data on your device is deleted now, and a deletion request is filed for the research copy — the server data is erased when the research team processes the request.\n“Keep my data”: keep existing data but stop new collection.', el: 'Αποσύρεις τη συγκατάθεσή σου για τη συλλογή δεδομένων.\n\nΗ συλλογή δεδομένων θα σταματήσει αμέσως.\n\nΘέλεις επίσης να ΔΙΑΓΡΑΨΕΙΣ όλα τα δεδομένα που έχουν συλλεχθεί;\n\n«Διαγραφή των δεδομένων μου»: τα δεδομένα σε αυτή τη συσκευή διαγράφονται τώρα και υποβάλλεται αίτημα διαγραφής για το ερευνητικό αντίγραφο — τα δεδομένα στον διακομιστή διαγράφονται όταν η ερευνητική ομάδα επεξεργαστεί το αίτημα.\n«Διατήρηση των δεδομένων μου»: διατήρησε τα υπάρχοντα δεδομένα αλλά σταμάτησε τη νέα συλλογή.' },
-        'consent.withdraw.title':       { en: 'Withdraw consent', el: 'Απόσυρση συγκατάθεσης' },
+        'consent.withdraw.body':        { en: 'You are withdrawing your consent for data collection.\n\nYour data collection will stop immediately.\n\nDo you also want to DELETE all previously collected data?\n\n“Delete my data”: data on your device is deleted now, and a deletion request is filed for the research copy — the server data is erased when the research team processes the request.\n“Keep my data”: keep existing data but stop new collection.', el: 'Ανακαλείς τη συγκατάθεσή σου για τη συλλογή δεδομένων.\n\nΗ συλλογή δεδομένων θα σταματήσει αμέσως.\n\nΘέλεις επίσης να ΔΙΑΓΡΑΨΕΙΣ όλα τα δεδομένα που έχουν συλλεχθεί;\n\n«Διαγραφή των δεδομένων μου»: τα δεδομένα σε αυτή τη συσκευή διαγράφονται τώρα και υποβάλλεται αίτημα διαγραφής για το ερευνητικό αντίγραφο — τα δεδομένα στον διακομιστή διαγράφονται όταν η ερευνητική ομάδα επεξεργαστεί το αίτημα.\n«Διατήρηση των δεδομένων μου»: διατήρησε τα υπάρχοντα δεδομένα αλλά σταμάτησε τη νέα συλλογή.' },
+        'consent.withdraw.title':       { en: 'Withdraw consent', el: 'Ανάκληση συγκατάθεσης' },
         'consent.withdraw.delete':      { en: 'Delete my data', el: 'Διαγραφή των δεδομένων μου' },
         'consent.withdraw.keep':        { en: 'Keep my data', el: 'Διατήρηση των δεδομένων μου' },
         // Observation submit-gate alert (app.js submitWritingTask).
@@ -909,6 +911,10 @@
         'studentLogin.teacherNotice':   { en: "You're signed in as a teacher", el: 'Έχετε συνδεθεί ως εκπαιδευτικός' },
         'studentLogin.goToHub':         { en: 'Go to your hub', el: 'Μετάβαση στον πίνακά σας' },
         'studentLogin.signOutToStudent':{ en: 'Sign out to use the student app', el: 'Αποσυνδεθείτε για να χρησιμοποιήσετε την εφαρμογή μαθητή' },
+        'studentLogin.unsent':          { en: 'Your latest work has not been sent yet. If you log out now, it is lost. Check your connection first.', el: 'Η τελευταία δουλειά σου δεν έχει σταλεί ακόμα. Αν αποσυνδεθείς τώρα, θα χαθεί. Έλεγξε πρώτα τη σύνδεσή σου.' },
+        'studentLogin.unsentTitle':     { en: 'Log out now?', el: 'Αποσύνδεση τώρα;' },
+        'studentLogin.unsentOk':        { en: 'Log out anyway', el: 'Αποσύνδεση παρ’ όλα αυτά' },
+        'studentLogin.unsentCancel':    { en: 'Cancel', el: 'Ακύρωση' },
         'studentLogin.storage':         { en: 'Allow MARS-VET to save data and check that you have free space. Then try again.', el: 'Επίτρεψε στη σελίδα να αποθηκεύει δεδομένα και έλεγξε αν έχεις ελεύθερο χώρο. Μετά ξαναδοκίμασε.' },
 
         // Misc student-facing strings rendered from JS (app.js, decision-system.js,
@@ -957,7 +963,7 @@
         'progress.impact.good':       { en: '"Good work! The situation was handled well and trust was maintained."',
                                         el: '«Μπράβο! Η κατάσταση αντιμετωπίστηκε σωστά και διατηρήθηκε η εμπιστοσύνη.»' },
         'progress.impact.adequate':   { en: '"Task completed. Some areas noted for follow-up."',
-                                        el: '«Η εργασία ολοκληρώθηκε. Σημειώθηκαν σημεία για επόμενο βήμα.»' },
+                                        el: '«Η εργασία ολοκληρώθηκε. Κάποια σημεία θέλουν ακόμη δουλειά.»' },
         'progress.impact.needs_work': { en: '"Your mentor provided guidance: Every challenge is a learning opportunity."',
                                         el: '«Ο μέντοράς σου σου έδωσε καθοδήγηση: κάθε πρόκληση είναι ευκαιρία μάθησης.»' },
         // Team-code verify flow (app.js verifyTeamCode). Errors render
@@ -969,7 +975,7 @@
         'team-code.err.inactive':     { en: 'The team is no longer active.',                               el: 'Αυτή η ομάδα δεν είναι πλέον ενεργή.' },
         'team-code.err.full':         { en: 'The team is already full.',                                   el: 'Αυτή η ομάδα είναι ήδη πλήρης.' },
         'team-code.err.busy':         { en: 'Could not join just now — please try again.',                 el: 'Δεν ήταν δυνατή η συμμετοχή αυτή τη στιγμή — δοκίμασε ξανά.' },
-        'team-code.err.gone':         { en: 'The team no longer exists — ask your teacher for a new code.', el: 'Αυτή η ομάδα δεν υπάρχει πια — ζήτησε νέο κωδικό από τον καθηγητή σου.' },
+        'team-code.err.gone':         { en: 'The team no longer exists — ask your teacher for a new code.', el: 'Αυτή η ομάδα δεν υπάρχει πια — ζήτησε νέο κωδικό από τον εκπαιδευτικό σου.' },
         'team-code.err.sessionCodeGiven': { en: 'That is the class session code, not a team code. Ask your teacher to open "Manage teams" and share the team code with you.',
                                             el: 'Αυτός είναι ο κωδικός του μαθήματος της τάξης, όχι ομάδας. Ζήτησε από τον/την εκπαιδευτικό να ανοίξει τη «Διαχείριση ομάδων» και να σου δώσει τον κωδικό ομάδας.' },
 
@@ -982,7 +988,7 @@
         'onboard.subject.tourism':    { en: 'Tourism & Hospitality',                                   el: 'Τουρισμός & Φιλοξενία' },
         'onboard.role.label':         { en: 'Select Your Role:',                                          el: 'Επίλεξε τον ρόλο σου:' },
         'onboard.role.placeholder':   { en: '-- Choose Role --',                                          el: '-- Επίλεξε ρόλο --' },
-        'onboard.role.navigator':     { en: 'Navigator - Guides the team through locations',           el: 'Πλοηγός - Οδηγεί την ομάδα στους σταθμούς' },
+        'onboard.role.navigator':     { en: 'Navigator - Guides the team through stations',           el: 'Πλοηγός - Οδηγεί την ομάδα στους σταθμούς' },
         'onboard.role.narrator':      { en: 'Narrator - Reads aloud to the team',                  el: 'Αφηγητής - Διαβάζει το περιεχόμενο φωναχτά στην ομάδα' },
         'onboard.role.recorder':      { en: 'Recorder - Documents team responses',                     el: 'Καταγραφέας - Γράφει τις απαντήσεις της ομάδας' },
         'onboard.role.critic':        { en: 'Critic - Questions and improves ideas',                   el: 'Κριτικός - Ελέγχει τις ιδέες και τις κάνει καλύτερες' },
@@ -1178,7 +1184,7 @@
         'phaseTimer.warning':         { en: 'About {n} seconds left in {phase}. Next: {next}. Move on when your team is ready.',
                                           el: 'Απομένουν περίπου {n} δευτερόλεπτα για τη φάση «{phase}». Ακολουθεί: «{next}». Προχώρα όταν είναι έτοιμη η ομάδα σου.' },
         'phaseTimer.enter':           { en: 'Now: {phase}, about {n} min. The timing is a guide, not a lock.',
-                                          el: 'Τώρα: «{phase}», περίπου {n} λεπ. Ο χρόνος είναι οδηγός, όχι κλείδωμα.' },
+                                          el: 'Τώρα: «{phase}», περίπου {n} λεπ. Ο χρόνος είναι ενδεικτικός, τίποτα δεν κλειδώνει.' },
         'phaseTimer.dismiss':         { en: 'Dismiss the timing notice',                                  el: 'Απόκρυψη της ειδοποίησης χρόνου' },
         // Teacher-lock modal (submissions blocked after the session ends).
         'sessionLock.title':          { en: 'Submissions unavailable',                                              el: 'Δεν γίνονται δεκτές υποβολές' },
@@ -1265,9 +1271,9 @@
         'writing.timer.draftOnly':    { en: 'Your work is saved on the device, but it was not sent as your team response.',
                                           el: 'Η εργασία σου αποθηκεύτηκε σε αυτή τη συσκευή, αλλά δεν εστάλη ως απάντηση της ομάδας.' },
         'writing.timer.failed':       { en: 'Your response could NOT be sent. Tell your teacher before you continue.',
-                                          el: 'Η απάντησή σου ΔΕΝ εστάλη. Ενημέρωσε τον καθηγητή σου πριν συνεχίσεις.' },
+                                          el: 'Η απάντησή σου ΔΕΝ εστάλη. Ενημέρωσε τον εκπαιδευτικό σου πριν συνεχίσεις.' },
         'writing.timer.unknown':      { en: 'We could not confirm your response was sent. Tell your teacher before you continue.',
-                                          el: 'Δεν μπορέσαμε να επιβεβαιώσουμε ότι στάλθηκε η απάντησή σου. Ενημέρωσε τον καθηγητή σου πριν συνεχίσεις.' },
+                                          el: 'Δεν μπορέσαμε να επιβεβαιώσουμε ότι στάλθηκε η απάντησή σου. Ενημέρωσε τον εκπαιδευτικό σου πριν συνεχίσεις.' },
         'writing.timer.dismiss':      { en: 'OK',                                                              el: 'Εντάξει' },
         'writing.timer.autosaved':    { en: 'Your work has been saved automatically.',                     el: 'Η δουλειά σου αποθηκεύτηκε αυτόματα.' },
         // Team-join result messages (js/team-manager.js TM_T)
@@ -1289,8 +1295,8 @@
         'a11y.sizeNormal':            { en: 'Normal text size (100%)',                                     el: 'Κανονικό μέγεθος κειμένου (100%)' },
         'a11y.sizeLarge':             { en: 'Large text size (125%)',                                      el: 'Μεγάλο μέγεθος κειμένου (125%)' },
         'a11y.sizeXL':                { en: 'Extra large text size (150%)',                                el: 'Πολύ μεγάλο μέγεθος κειμένου (150%)' },
-        'a11y.prevLocation':          { en: 'Previous location',                                           el: 'Προηγούμενος σταθμός' },
-        'a11y.nextLocation':          { en: 'Next location',                                               el: 'Επόμενος σταθμός' },
+        'a11y.prevLocation':          { en: 'Previous station',                                            el: 'Προηγούμενος σταθμός' },
+        'a11y.nextLocation':          { en: 'Next station',                                                el: 'Επόμενος σταθμός' },
         // The same nav mixed both conventions: prev/next carried
         // data-i18n-aria-label, the two buttons that drive every lesson did
         // not. aria-label wins over content, so a Greek student heard "Open
@@ -1303,7 +1309,7 @@
         'a11y.needHelp':              { en: 'Need help?',                                                  el: 'Χρειάζεσαι βοήθεια;' },
         'a11y.profile':               { en: 'Your profile',                                                el: 'Το προφίλ σου' },
         'a11y.progressSections':      { en: 'Progress sections',                                           el: 'Ενότητες προόδου' },
-        'ar.nav.region':              { en: 'Location navigation',                                         el: 'Πλοήγηση σταθμών' },
+        'ar.nav.region':              { en: 'Station navigation',                                          el: 'Πλοήγηση σταθμών' },
         'ar.storyGuide.region':       { en: 'Story guide narration',                                       el: 'Αφήγηση οδηγού ιστορίας' },
         'ar.camControls.region':      { en: 'AR view controls',                                            el: 'Χειριστήρια προβολής AR' },
         'ar.scanBtn':                 { en: 'Open the AR scene',                                           el: 'Άνοιγμα της σκηνής AR' },
@@ -1346,10 +1352,10 @@
         // script, and a scripted value change fires nothing a screen reader
         // reports. Debounced by ~1.5s so a typing Recorder does not produce a
         // running commentary.
-        'watch.live.form':            { en: 'Your Recorder updated the form.',
-                                          el: 'Ο Καταγραφέας ενημέρωσε τη φόρμα.' },
-        'watch.live.text':            { en: 'Your Recorder updated the response.',
-                                          el: 'Ο Καταγραφέας ενημέρωσε την απάντηση.' },
+        'watch.live.form':            { en: 'The {role} updated the form.',
+                                          el: 'Ο {role} ενημέρωσε τη φόρμα.' },
+        'watch.live.text':            { en: 'The {role} updated the response.',
+                                          el: 'Ο {role} ενημέρωσε την απάντηση.' },
         // Shown while a student waits for a place on a full team.
         'roster.teamFullWait':        { en: 'Your team is currently full. Stay on the page — you will join automatically as soon as your teacher frees a spot.',
                                           el: 'Η ομάδα σου είναι αυτή τη στιγμή πλήρης. Μείνε σε αυτή την οθόνη — θα μπεις αυτόματα μόλις ο/η εκπαιδευτικός ελευθερώσει μια θέση.' },
@@ -1378,9 +1384,9 @@
         // error: they have completed the course and are reading it back, so
         // the wording states what IS true (answers visible, nothing recorded)
         // rather than apologising for a refusal.
-        'app.revision.readOnly':      { en: 'You have finished the course — you are in review mode. Your answers are shown, but nothing you type here is submitted or marked.', el: 'Έχεις ολοκληρώσει αυτό το μάθημα — εδώ κάνεις επανάληψη. Οι απαντήσεις εμφανίζονται, αλλά ό,τι γράφεις δεν υποβάλλεται ούτε βαθμολογείται.' },
+        'app.revision.readOnly':      { en: 'You have finished the course — you are in review mode. Your answers are shown, but nothing you type here is submitted or marked.', el: 'Έχεις ολοκληρώσει το πρόγραμμα — εδώ κάνεις επανάληψη. Οι απαντήσεις εμφανίζονται, αλλά ό,τι γράφεις δεν υποβάλλεται ούτε βαθμολογείται.' },
         'app.revision.answersTitle': { en: 'Model answers',                                              el: 'Ενδεικτικές απαντήσεις' },
-        'app.revision.banner':        { en: 'Review mode — the course is complete. Nothing here is recorded.', el: 'Λειτουργία επανάληψης — το μάθημα ολοκληρώθηκε. Τίποτα εδώ δεν καταγράφεται.' },
+        'app.revision.banner':        { en: 'Review mode — the course is complete. Nothing here is recorded.', el: 'Λειτουργία επανάληψης — το πρόγραμμα ολοκληρώθηκε. Τίποτα εδώ δεν καταγράφεται.' },
         'app.scenarioAlreadyComplete': { en: 'The scenario is already complete. Returning to the scenarios list so you don\'t overwrite your team\'s work.',
                                           el: 'Αυτό το σενάριο έχει ήδη ολοκληρωθεί. Επιστροφή στη λίστα σεναρίων για να μην αντικαταστήσεις τη δουλειά της ομάδας σου.' },
         // Shown when the last station is finished but an earlier
@@ -1388,7 +1394,7 @@
         // than allowed to lock the scenario with an unwritable gap.
         'app.reportStillMissingTitle': { en: 'One report left',
                                           el: 'Μία αναφορά ακόμη' },
-        'app.reportStillMissing':     { en: 'One location still needs its report. You have been taken back to it — finish it and the scenario will complete.',
+        'app.reportStillMissing':     { en: 'One station still needs its report. You have been taken back to it — finish it and the scenario will complete.',
                                           el: 'Ένας σταθμός θέλει ακόμα την αναφορά του. Σε φέραμε πίσω σε αυτόν — τελείωσέ τον και το σενάριο θα ολοκληρωθεί.' },
         // More than one report missing, and the message for a teammate who
         // does not write the report (proceedAfterWriting).
@@ -1401,6 +1407,11 @@
         'writing.reportNotSent': { en: 'Your report is not sent.', el: 'Η αναφορά σου δεν στάλθηκε.' },
         // On the report's page, once the team has sent it (_applyWritingRoleGate).
         'writing.reportSent': { en: 'Your team has sent the report.', el: 'Η ομάδα σου έστειλε την αναφορά.' },
+        // A Recorder who was offline while the seat passed to a teammate (_showOwnAnswers, _tellSeatPassed).
+        'writing.ownAnswers': { en: 'You wrote the lines below, but the report does not have them. Read them to your team.', el: 'Αυτά τα έγραψες εσύ, αλλά η αναφορά δεν τα έχει. Διάβασέ τα στην ομάδα σου.' },
+        'writing.seatPassedTitle': { en: 'The {role} now writes the report', el: 'Την αναφορά τη γράφει τώρα ο {role}' },
+        'writing.seatPassed': { en: "Your device was offline, so your report did not reach your team. The report's page still shows what you wrote. Read it to your team.",
+                                          el: 'Η συσκευή σου ήταν εκτός σύνδεσης, οπότε η αναφορά σου δεν έφτασε στην ομάδα σου. Στη σελίδα της αναφοράς βλέπεις ακόμα όσα έγραψες. Διάβασέ τα στην ομάδα σου.' },
         'app.reportStillMissingTeam': { en: 'Your team still has to send the station\'s report, so you are back at the station. The {role} writes it: tell them what your role found.',
                                           el: 'Η ομάδα σου πρέπει ακόμα να στείλει την αναφορά του σταθμού, γι\' αυτό επέστρεψες στον σταθμό. Τη γράφει ο {role}: πες του τι βρήκε ο ρόλος σου.' },
         'app.reportsStillMissingTeam': { en: 'Your team still has {n} reports to send. You are back at the first station without one. The {role} writes them: tell them what your role found.',
@@ -1414,10 +1425,10 @@
         'app.draftSaveQuotaFull':     { en: 'Could not save your draft — your device storage may be full. Free up some space or copy your response somewhere safe.',
                                           el: 'Δεν ήταν δυνατή η αποθήκευση του προχείρου — ο αποθηκευτικός χώρος της συσκευής σου ίσως είναι γεμάτος. Ελευθέρωσε χώρο ή αντίγραψε την απάντησή σου κάπου ασφαλές.' },
         'app.consentWithdrawn':       { en: 'Your consent has been withdrawn. You can keep using the app and working with your team, and nothing more is saved from you for the research.',
-                                          el: 'Η συγκατάθεσή σου αποσύρθηκε. Μπορείς να συνεχίσεις να χρησιμοποιείς την εφαρμογή και να δουλεύεις με την ομάδα σου, και δεν αποθηκεύεται τίποτα άλλο από εσένα για την έρευνα.' },
+                                          el: 'Η συγκατάθεσή σου ανακλήθηκε. Μπορείς να συνεχίσεις να χρησιμοποιείς την εφαρμογή και να δουλεύεις με την ομάδα σου, και δεν αποθηκεύεται τίποτα άλλο από εσένα για την έρευνα.' },
         'app.erasureSaveFailed':      { en: 'Your deletion request could not be saved. Please try again with an internet connection.',
                                           el: 'Το αίτημα διαγραφής σου δεν αποθηκεύτηκε. Δοκίμασε ξανά με σύνδεση στο διαδίκτυο.' },
-        'app.noWritingTask':          { en: 'No writing task for the current location',                       el: 'Δεν υπάρχει εργασία γραφής για αυτόν τον σταθμό.' },
+        'app.noWritingTask':          { en: 'No writing task for the current station',                       el: 'Δεν υπάρχει εργασία γραφής για αυτόν τον σταθμό.' },
         'app.scenarioNotFound':       { en: 'Scenario not found',                                             el: 'Το σενάριο δεν βρέθηκε.' },
         'app.arMomentCaptured':       { en: 'AR moment captured! (Screenshot saved to your device)',          el: 'Η στιγμή AR αποτυπώθηκε! (Το στιγμιότυπο αποθηκεύτηκε στη συσκευή σου)' },
 
@@ -1521,7 +1532,7 @@
         'comp.writtenWork':           { en: 'Your Written Work',                                           el: 'Η γραπτή σου εργασία' },
         'comp.notCompleted':          { en: 'Not completed',                                                  el: 'Δεν ολοκληρώθηκε' },
         // Why a watcher who finished early sees a column of those.
-        'comp.watcherEmptyNote':      { en: "Your Recorder writes and submits your team's response. Any location they had not submitted yet shows as not completed here — it is not a mark against you.",
+        'comp.watcherEmptyNote':      { en: "Your Recorder writes and submits your team's response. Any station they had not submitted yet shows as not completed here — it is not a mark against you.",
                                         el: 'Ο Καταγραφέας γράφει και στέλνει την απάντηση της ομάδας σου. Όποιον σταθμό δεν είχε στείλει ακόμα, τον βλέπεις εδώ ως μη ολοκληρωμένο — δεν μετράει εναντίον σου.' },
         'comp.locationFmt':           { en: 'Station {n}',                                                    el: 'Σταθμός {n}' },
         // Team-truth completion summary (app.js showCompletion): the shared
@@ -1534,7 +1545,7 @@
                                         el: 'Δεν φόρτωσε όλη η δουλειά της ομάδας σου — έλεγξε τη σύνδεσή σου.' },
         'app.alreadyCompletedScenario':{ en: 'You\'ve already completed "{scenario}". Your teacher will unlock the next week when ready.',
                                         el: 'Έχεις ήδη ολοκληρώσει το «{scenario}». Ο/Η εκπαιδευτικός σου θα ξεκλειδώσει την επόμενη εβδομάδα όταν έρθει η ώρα.' },
-        'app.noVocabForLocation':     { en: 'No vocabulary for the current location.',                        el: 'Δεν υπάρχει λεξιλόγιο για αυτόν τον σταθμό.' },
+        'app.noVocabForLocation':     { en: 'No vocabulary for the current station.',                        el: 'Δεν υπάρχει λεξιλόγιο για αυτόν τον σταθμό.' },
 
         // ---- Demo fix for partners ----
         // Kept in one block so these keys stay together.

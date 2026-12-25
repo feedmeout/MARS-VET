@@ -11,7 +11,9 @@ depends on. Deployment, database resets and account administration are in
 ## Test rig
 
 ```bash
-cd ar-app && python3 -m http.server 8085          # static server
+# static server: serve the copy with the API key disabled (GETTING_STARTED.md),
+# not ar-app/ itself, whose pages talk to the live project
+cd /tmp/marsvet-site && python3 -m http.server 8085 --bind 127.0.0.1
 # emulators, FROM REPO ROOT:
 PATH="$PWD/tests/node_modules/.bin:$PATH" \
   firebase emulators:start --only firestore,auth --project=demo-test
@@ -25,8 +27,8 @@ client app reaches the emulators only when a page on `127.0.0.1` or
 `localhost` is opted in (`window.MARSVET_USE_EMULATOR` set before
 `firebase-config.js` runs, or `sessionStorage['px-emulator']`), and then
 always as project `demo-ar-vet-px`; nothing else selects them. Without the
-opt-in, e2e drives the real project, and its
-probes use reserved `"E2E "` name prefixes. The LA dashboard
+opt-in, and with the key left in the served files, e2e drives the real project:
+never run it so. Its probes use reserved `"E2E "` name prefixes. The LA dashboard
 (`FirebaseService._isE2eProbe`, applied on every service read) and the hub's
 Admin export drop them; the hub's and orchestration dashboard's other reads
 are scoped `where('teacherUid','==',uid)` for non-admins, and the probes
@@ -45,7 +47,7 @@ cd tests && npm run test:copy
 cd tests && npm run test:adversarial
 node scripts/build-scenarios.mjs --check       # from repo root
 cd tests && npm run test:rules        # spawns its own emulator
-# e2e (~45 min): BASE_URL=http://localhost:8085 \
+# e2e (~45 min), against the copy with the key disabled: BASE_URL=http://localhost:8085 \
 #   PW_CHROMIUM_PATH=<chromium> npx playwright test e2e/
 ```
 
@@ -92,8 +94,8 @@ the default run). After a target SVG changes, recompile its camera target:
   in with a `!path` line once the tests that read it no longer depend on its layout.
 - **Class spec ids are device-local** (`C01` collides across devices) —
   never scope a query by classId alone; scope by `teacherUid`.
-- `ConsentManager`, `SessionLock`, `MSStates`, `TeamComposition` are object
-  literals; `LAModule`, `RashomonNarrative`, `LivingStory` are classes.
+- `ConsentManager`, `SessionLock`, `TeamComposition` are object literals;
+  `LearningAnalytics`, `RashomonNarrative`, `LivingStory` are classes.
 - Success toasts live 3.2 s, error toasts 7 s.
 - No dead code presented as live, no comment describing behaviour the code
   does not have, no test that cannot fail.

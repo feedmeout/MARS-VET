@@ -907,9 +907,22 @@
                 sessionStorage.removeItem('marsvet-demo-walkthrough');
                 sessionStorage.removeItem('marsvet-teacher-entered');
                 sessionStorage.removeItem('marsvet-entered');
+                // The lesson's own records in the tab go too: the station's
+                // phase clock, the analytics session, the Guide's lines already
+                // said, the view chosen. They are not in the demo's namespace,
+                // so a real lesson, or a second visit, in the same tab would
+                // carry on from them. The chosen language stays.
+                for (var i = sessionStorage.length - 1; i >= 0; i--) {
+                    var key = sessionStorage.key(i);
+                    if (key && key.indexOf('marsvet-') === 0 && key !== 'marsvet-demo-lang') sessionStorage.removeItem(key);
+                }
                 // With its own namespace (js/demo-storage.js) the demo wrote
                 // nothing anywhere else, so emptying the namespace is the
                 // whole clean-up. Without it, sweep the shared keys.
+                // Another open-demo tab starts again with it (RESTART_KEY,
+                // below): its team went with the namespace, and the student
+                // app there said the teacher had changed the team.
+                if (isolated) { try { localStorage.setItem(RESTART_KEY, String(Date.now())); } catch (err) { /* the other tab stays as it is */ } }
                 if (isolated) window.MARSVET_DEMO_STORAGE.wipe();
                 else if (window.MARSVET_clearDemoResidue) window.MARSVET_clearDemoResidue();
             } catch (e) {}
@@ -981,7 +994,8 @@
             localStorage.setItem(RESTART_KEY, String(Date.now()));
         });
     }
-    // Another open-demo tab restarted the demo: start again here too.
+    // Another open-demo tab restarted the demo, left it, or a new visit began
+    // (demo.html): start again here too.
     if (isolated && !walkthrough && window.MARSVET_DEMO_STORAGE && window.MARSVET_DEMO_STORAGE.prefix === 'demo-open:'
         && typeof window.addEventListener === 'function') {
         window.addEventListener('storage', function (e) {
@@ -1948,7 +1962,9 @@
             });
             Object.keys(events).forEach(function (id) {
                 var e = events[id];
-                if (id.indexOf('_hv') === -1 || !e) return;
+                // This class's simulated events only (evt_<time>_hv<n>, below):
+                // the sample report's ids hold "_hvac" and stay.
+                if (!/_hv\d+$/.test(id) || !e) return;
                 var t = Date.parse(e.timestamp);
                 if (Number.isFinite(t) && nowMs - t > KEEP_MS) delete events[id];
             });
@@ -2323,10 +2339,10 @@
             // into the suggested grade. The numbers are what
             // cases-framework.js gives for the text above.
             store.events[REPORT_EVENT + '_check'] = envelope(REPORT_EVENT + '_check', 'cases_info_integration_validation', {
-                locationIndex: 0, score: 0.7910714285714285, graded: 'answers', answerMatchVersion: 23,
+                locationIndex: 0, score: 0.8535714285714285, graded: 'answers', answerMatchVersion: 25,
                 factualCorrect: 5, factualTotal: 5, openEarned: 6, openTotal: 7,
-                integrationMatched: 1, integrationTotal: 4,
-                missingElements: ['narrator', 'recorder', 'critic'].map(function (role) {
+                integrationMatched: 2, integrationTotal: 4,
+                missingElements: ['narrator', 'critic'].map(function (role) {
                     return { role: role, element: 'key_information' };
                 })
             });

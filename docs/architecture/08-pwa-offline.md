@@ -291,6 +291,10 @@ comment is explicit that `waiting` is always null today and the reload is what
 actually delivers the update; the postMessage is kept only in case a browser
 ever defers the skip. Pinned by `tests/unit/sw-update-prompt.test.mjs`.
 
+The notice is a box in the page's lower corner. On the AR page it stands at the top
+of the findings panel, in the page's flow, so that it never lies over More, Decide
+or an open clue.
+
 **A second, independent update signal** exists for the pages that carry a build
 stamp. `ar-app/hub.html` (`checkForUpdate()`) polls `version.json?_=<timestamp>` with
 `{cache:'no-store'}` every 2 minutes, compares `data.v` with the page's own
@@ -374,8 +378,8 @@ Language handling is inverted relative to the rest of the app and deliberately
 so: the markup ships **Greek**, and the page's script (`/js/pages/offline/language.js`) swaps to English unless
 `localStorage.getItem('marsvet_language') === 'el'`. That mirrors `app.js` /
 `scene-viewer.html`, which read `… || 'en'`, so the fallback never speaks a
-different language from the page the student was trying to reach. The storage
-read is wrapped in `try`/`catch` — "a fallback page that throws is no fallback at
+different language from the page the student was trying to reach. In a demo tab
+it reads the demo's own copy of the key (`js/demo-storage.js`). The storage read is wrapped in `try`/`catch` — "a fallback page that throws is no fallback at
 all".
 
 ---
@@ -399,7 +403,8 @@ not under `vendor/`) fails to load while the page is starting: Codex QA of
 18 Dec 2026 saw "MVActions is not defined" on one start in eleven, a page whose
 `js/event-actions.js` had not run and whose controls answered nothing. A
 session flag (`mv-boot-script-retry`), cleared once a load completes, allows
-one reload, so a file that is really missing never loops.
+one reload, so a file that is really missing never loops. The load event of the
+page being left does not count: Safari fires it after the reload is asked for.
 
 Mechanism:
 
@@ -557,6 +562,17 @@ synchronous throw, such as "already started", as a rejection).
 - `ar-app/teacher-dashboard/dashboard.js` `init()`:
   `await fb.persistence.catch(() => {})`.
 
+- `ar-app/js/pages/student-login/login.js`: what a student wrote without a
+  connection goes out from the login page too, and its "Sign out" waits for it
+  and asks when it cannot be sent, as the app's Log out does, since signing out
+  clears the cache.
+
+Between tabs the cache keeps its state in `localStorage`, and a write that fails
+there stops Firestore for as long as the page is open: nothing is read, nothing
+sent. So `ensure` first tries the room (`noRoom`, the key `marsvet-room`, removed
+at once): where the storage is full, or refused by the browser, it does not ask
+for the cache and rejects `fb.persistence`, and the page works online without it.
+
 The comment above the student-app call is worth reading before touching it:
 the previous code used the **modular** v9 factories (`persistentLocalCache`,
 `persistentMultipleTabManager`) which do not exist on the `firebase.firestore`
@@ -655,11 +671,12 @@ still-open session is re-synced on the next load.
   actually reached the device**, so a full or corrupt store is not reported as
   saved. `flushQueue()` runs once on load, returns early if
   `consentWithdrawn()` (a withdrawal must stop the queue, or answers given
-  before it are transmitted after it), stops at the first timeout rather than
+  before it are transmitted after it; at a teacher's kiosk only the `S###`
+  answers stay), stops at the first timeout rather than
   serially timing out on ten items, sets the per-wave completion lock only for
   responses that actually landed, and re-reads the queue before writing
   back so a response queued *during* the flush is not erased. Doc ids are
-  deterministic per submission (`q_<wave>_<pseudo>_<ts>`), so a late-landing
+  deterministic (`q_<wave>_<teacherUid or none>_<pseudo>`), so a late-landing
   original plus the queued copy re-set the same document.
 - `ar-app/components/paper-micro-survey.js`: `saveResponse()` treats
   **localStorage as the record** — it writes to `marsvet-paper-micro-surveys` with
@@ -669,7 +686,8 @@ still-open session is re-synced on the next load.
   `PMS_SYNC_TIMEOUT_MS`, and stamps `_synced` on success or increments `_tries` on
   failure. `flushUnsynced()` retries entries with `_synced === false` and
   `_tries < PMS_MAX_SYNC_TRIES`, stopping at the first timeout (a rejected write
-  is a verdict on that one document — the rest are still attempted); it is wired
+  is a verdict on that one document — the rest are still attempted) and leaving
+  in place what a refusal on the device holds back (`pmsHeld()`); it is wired
   to a module-level `window.addEventListener('online', …)`.
 
 **Student writing submissions** are a fifth path, and not a queue at all: the
@@ -757,13 +775,15 @@ rather than as drift.
 |---|---|---|
 | `**` | — | `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Content-Security-Policy-Report-Only: …`, `Content-Security-Policy: script-src …; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'` (the script policy enforced, without `'unsafe-inline'`) |
 | `**/*.html` | `no-cache, must-revalidate` | — |
+| `/scene-viewer.html`, `/test-3d-cooler.html` | — | `Permissions-Policy` with `camera=(self)` |
 | `**/*.js` | `no-cache, must-revalidate` | — |
+| `/assets/models/stations/*.glb`, `/assets/models/stock/*.glb` | `public, max-age=31536000, immutable` | — |
 | `**/*.css` | `no-cache, must-revalidate` | — |
 | `**/*.json` | `no-cache, must-revalidate` | — |
 | `/vendor/firebase/**`, `/vendor/three/**`, `/vendor/mindar/**`, `/vendor/chart.js/**`, `/vendor/lucide/**` | `public, max-age=31536000, immutable` | — (after the `.js` and `.json` rules, so it wins; the version is in the path) |
 | `/sw.js` | `no-cache, no-store, max-age=0, must-revalidate` | — |
 | `/version.json` | `no-cache, no-store, max-age=0, must-revalidate` | — |
-| `/` | `no-cache, must-revalidate` | the same security set as `**/*.html` — the root URL does not match that glob, and it is the front door |
+| `/` | `no-cache, must-revalidate` | — (`**` gives it the security set; the root URL does not match `**/*.html`) |
 
 How the headers interact with the worker:
 

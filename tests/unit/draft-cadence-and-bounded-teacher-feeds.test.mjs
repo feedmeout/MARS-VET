@@ -316,7 +316,7 @@ function channelDb(docs = {}) {
             const q = {
                 wheres: [],
                 where(f, op, v) { q.wheres.push([f, op, v]); return q; },
-                onSnapshot(cb, err) {
+                onSnapshot(options, cb, err) {
                     const l = { c, wheres: q.wheres.slice(), cb, err, detached: false };
                     listens.push(l);
                     // The server's answer: only the docs the query matches.

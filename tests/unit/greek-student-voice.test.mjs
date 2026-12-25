@@ -134,14 +134,14 @@ const KEEPS_PLURAL = new Set([
     // student page reads the student.* keys instead
     'common.pleaseWait', 'passwordPlaceholder', 'forgotPassword', 'rememberPassword', 'fullNamePlaceholder',
     'alreadyHaveAccount', 'resetWelcome', 'areYouTeacher', 'areYouStudent', 'noPinHelp', 'pinWelcome',
-    'pendingBody', 'auth.err.tooManyRequests', 'auth.err.network', 'auth.err.generic',
+    'pendingBody', 'auth.err.tooManyRequests', 'auth.err.userDisabled', 'auth.err.network', 'auth.err.generic',
     'auth.err.studentForTeacher', 'auth.err.teacherForStudent',
     // A teacher opening the student page with a teacher session.
     'studentLogin.teacherNotice', 'studentLogin.goToHub', 'studentLogin.signOutToStudent',
     // Team creation and session loading address the teacher. The teamwork
     // highlight addresses the whole team.
     'team.createdPartial', 'leaderboard.loading.runs', 'leaderboard.hl.teamwork',
-    'grading.sub-allmatch', 'grading.sub-unvalidated', 'leaderboard.empty.teacher', 'leaderboard.enc.up',
+    'leaderboard.empty.teacher', 'leaderboard.enc.up',
     'leaderboard.enc.down', 'leaderboard.enc.flat', 'leaderboard.rec.rotation', 'leaderboard.rec.sharing',
     'leaderboard.rec.consensus', 'leaderboard.rec.plateau', 'leaderboard.rec.monitor', 'leaderboard.hl.tipRoles',
     'leaderboard.hl.tipShare', 'leaderboard.hl.default',
@@ -169,7 +169,7 @@ test('the student sign-in page uses its own singular keys', () => {
     const page = read('ar-app/student-login.html');
     for (const key of ['student.passwordPlaceholder', 'student.forgotPassword', 'student.rememberPassword',
                        'student.alreadyHaveAccount', 'student.fullNamePlaceholder', 'student.resetWelcome',
-                       'student.pleaseWait', 'student.auth.err.tooManyRequests', 'student.auth.err.network',
+                       'student.pleaseWait', 'student.auth.err.tooManyRequests', 'student.auth.err.userDisabled', 'student.auth.err.network',
                        'student.auth.err.generic']) {
         assert.ok(page.includes(`'${key}'`) || page.includes(`"${key}"`), `${key} is used on the page`);
     }
@@ -449,4 +449,13 @@ test('a Greek browser opens the demo in Greek; a real class keeps English until 
     vm.createContext(ctx);
     vm.runInContext(LOGIN, ctx);
     assert.equal(ctx.window.LoginI18n.getLanguage(), 'en');
+});
+
+// "Need help?" said «ο δάσκαλος» in its answers, a man of a primary school, where every
+// other page says «ο/η εκπαιδευτικός».
+// Fails against the unmodified tree: 1 of 1.
+test('the answers of "Need help?" name the teacher as the rest of the app does', () => {
+    const help = read('ar-app/js/pages/index/help-request.js');
+    assert.doesNotMatch(help, /δάσκαλ/i);
+    assert.equal((help.match(/ο\/η εκπαιδευτικός σου/gi) || []).length, 3);
 });

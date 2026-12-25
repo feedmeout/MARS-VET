@@ -61,7 +61,7 @@ function world() {
         ctx.mcV2FillScenarioSelect(select, 'Class A');
         return { select, pick(id) { select.value = id; select.onchange(); }, fill: () => ctx.mcV2FillScenarioSelect(select, 'Class A') };
     };
-    return { cls, draw, full, stories: ctx.SCENARIOS_DATA };
+    return { cls, draw, full, stories: ctx.SCENARIOS_DATA, ctx };
 }
 
 test('a pick is kept across redraws for the week it was made in', () => {
@@ -111,4 +111,69 @@ test('the line under the field names the whole choice', () => {
     // Week 0 reads "Training"; the fixture's scenario is itself
     // titled "Training".
     assert.equal(w.full.textContent, 'Training · Training', 'training has no sector');
+});
+
+// Found 25 Dec 2026, following one class through six weeks: a teacher who only picks the
+// next story here and presses Start leaves the class on its week. The roles belong to the
+// week, so every student was put back in last week's role (the others read "taken by a
+// teammate"), and the session documents of all six lessons said week 1, which the export
+// reads as full writing support. The Session tab now says so, and moves the class.
+// Fails against the unmodified tree: 3 of 3.
+function noteWorld() {
+    const w = world();
+    const p = { textContent: '' }, button = { textContent: '' };
+    const note = { hidden: true, dataset: {}, querySelector: (q) => (q === 'p' ? p : button) };
+    const get = w.ctx.document.getElementById;
+    w.ctx.document.getElementById = (id) => (id === 'mc-session-week-note' ? note : get(id));
+    return Object.assign(w, { note, p, button });
+}
+
+test('a story of a later week says that the class is still on its own, and offers the move', () => {
+    const w = noteWorld();
+    const tab = w.draw();
+    assert.equal(w.note.hidden, true, 'the class’s own week needs no line');
+    tab.pick('t2');
+    assert.equal(w.note.hidden, false);
+    assert.match(w.p.textContent, /on Week 1, .*their roles of Week 1\. Move the class to Week 2/);
+    assert.equal(w.button.textContent, 'Move the class to Week 2');
+    tab.pick('h1');
+    assert.equal(w.note.hidden, true);
+});
+
+test('a repeat of an earlier week and the training story stay without the line', () => {
+    const w = noteWorld();
+    w.cls.week = 2;
+    const tab = w.draw();
+    for (const id of ['h1', 'w0', 'h2', '']) { tab.pick(id); assert.equal(w.note.hidden, true, id); }
+    w.cls.week = 0;
+    w.draw().pick('h1');
+    assert.equal(w.note.hidden, false, 'from the training to Week 1');
+    assert.match(w.p.textContent, /on Training, .*Week 1 first/);
+});
+
+test('the button moves the class and keeps the story of another sector and the timer', async () => {
+    const w = noteWorld();
+    const said = [], els = {
+        'mc-session-scenario-select': { value: 't2' }, 'mc-session-autolock': { value: '90' },
+        'mc-start-session-btn': { focus: () => said.push('focus') },
+    };
+    const get = w.ctx.document.getElementById;
+    w.ctx.document.getElementById = (id) => els[id] || get(id);
+    Object.assign(w.ctx, {
+        AppState: { getSelectedClassName: () => 'Class A' },
+        mcSettingsUpdateWeek: async (n) => { if (n !== 6) w.cls.week = n; },
+        mcRenderSessionSubtab: () => { els['mc-session-autolock'] = { value: '45' }; w.tab = w.draw(); },
+        mcShowSessionMessage: (m) => said.push(m),
+    });
+    vm.runInContext(fn(HUB, 'mcSessionMoveWeek'), w.ctx);
+    w.draw().pick('t2');
+    await w.ctx.mcSessionMoveWeek();
+    assert.equal(w.cls.week, 2);
+    assert.equal(w.tab.select.value, 't2', 'not the class’s own sector’s story of that week');
+    assert.equal(w.note.hidden, true);
+    assert.equal(els['mc-session-autolock'].value, '90');
+    assert.deepEqual(said, ['Set to Week 2', 'focus']);
+    w.note.dataset.week = '6';                       // the save fails: nothing is redrawn
+    await w.ctx.mcSessionMoveWeek();
+    assert.equal(said.length, 2);
 });

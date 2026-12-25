@@ -276,7 +276,7 @@
                         <label for="role-select" data-i18n="onboard.role.label">Select Your Role:</label>
                         <select id="role-select">
                             <option value="" data-i18n="onboard.role.placeholder">-- Choose Role --</option>
-                            <option value="navigator" data-i18n="onboard.role.navigator">Navigator - Guides the team through locations</option>
+                            <option value="navigator" data-i18n="onboard.role.navigator">Navigator - Guides the team through stations</option>
                             <option value="narrator" data-i18n="onboard.role.narrator">Narrator - Reads aloud to the team</option>
                             <option value="recorder" data-i18n="onboard.role.recorder">Recorder - Documents team responses</option>
                             <option value="critic" data-i18n="onboard.role.critic">Critic - Questions and improves ideas</option>
@@ -347,7 +347,7 @@
                          MarsTour.start(). -->
                     <button id="replay-tour-btn"
                             data-i18n="tour.replay"
-                            style="margin-left: 8px; background: none; border: 1px solid #121A24; color: #121A24; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;"
+                            style="margin: 8px 0 0 8px; background: none; border: 1px solid #121A24; color: #121A24; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;"
                             data-on-click="replayTour()">
                         Show tutorial again
                     </button>
@@ -546,10 +546,10 @@
                          page). No bar at the foot of the screen, no station
                          dots and no second AR View button: the scene doorway
                          above is the way into the AR view. -->
-                    <nav class="ar-navigation" role="navigation" aria-label="Location navigation" data-i18n-aria-label="ar.nav.region">
+                    <nav class="ar-navigation" role="navigation" aria-label="Station navigation" data-i18n-aria-label="ar.nav.region">
                         <button id="writing-task-btn" class="nav-btn primary" aria-label="Open writing task" data-i18n-aria-label="a11y.writingTask"><span class="micon micon-square-pen" aria-hidden="true"></span> <span data-i18n="ar.nav.writingTask">Writing Task</span></button>
-                        <button id="prev-location-btn" class="nav-btn" disabled aria-label="Previous location" data-i18n-aria-label="a11y.prevLocation" data-i18n="ar.nav.previous">← Previous</button>
-                        <button id="next-location-btn" class="nav-btn" aria-label="Next location" data-i18n-aria-label="a11y.nextLocation" data-i18n="ar.nav.next">Next →</button>
+                        <button id="prev-location-btn" class="nav-btn" disabled aria-label="Previous station" data-i18n-aria-label="a11y.prevLocation" data-i18n="ar.nav.previous">← Previous</button>
+                        <button id="next-location-btn" class="nav-btn" aria-label="Next station" data-i18n-aria-label="a11y.nextLocation" data-i18n="ar.nav.next">Next →</button>
                     </nav>
                     <!-- Why "Next" is greyed out. It is disabled until the location's
                          writing task has a saved response, which is deliberate — but a

@@ -69,7 +69,7 @@ function survey({ saveOk = true } = {}) {
 
     const obj = new Function(
         'document', 'window', 'CustomEvent', 'FormData', 'setTimeout', 'clearTimeout',
-        'pmsOwningTeacherUid',
+        'pmsOwningTeacherUid', 'pmsConsentWithdrawn',
         'return ({\n'
         + '  currentStationId: null, currentStudentId: null, isVisible: false,\n'
         + '  _pendingComplete: null, _completeTimer: null, responses: [],\n'
@@ -85,6 +85,7 @@ function survey({ saveOk = true } = {}) {
         (fn, ms) => { timers.push(fn); return timers.length; },
         (id) => { if (id) timers[id - 1] = null; },
         owner,
+        () => false,   // no refusal on the device (paper-survey-refusal.test.mjs has that)
     );
     obj.__saveOk = saveOk;
     const answer = (v) => { node('paper-micro-survey-form')._values = v; };

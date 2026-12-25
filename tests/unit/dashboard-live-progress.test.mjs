@@ -171,7 +171,7 @@ test('the stamp is actually wired into the heartbeat', () => {
  * source so the test cannot drift from what ships.
  */
 function derive(sessionData) {
-    const start = DASH.indexOf('const reportedLocation = sessionData.currentLocationIndex;');
+    const start = DASH.indexOf('const place = this._teamPlace(group.sessions) || sessionData;');
     assert.notEqual(start, -1, 'the derivation must still exist');
     const end = DASH.indexOf('// Check for alerts', start);
     assert.notEqual(end, -1);
@@ -181,7 +181,7 @@ function derive(sessionData) {
     // eslint-disable-next-line no-new-func
     new Function('sessionData', 'group', 'prevLocation', 'self', 'Date', 'Math', 'isFinite',
         body.replace(/this\./g, 'self.'))(
-        sessionData, group, 0, { STATIONS_PER_SESSION: 2 }, Date, Math, isFinite);
+        sessionData, group, 0, { STATIONS_PER_SESSION: 2, _teamPlace: () => null }, Date, Math, isFinite);
     return group;
 }
 

@@ -53,7 +53,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource, fnBody } from './source.mjs';
+import { readSource, hubSource, fnBody, loadFn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -112,6 +112,27 @@ test('a first assignment on a quiet class stays silent', () => {
     const guard = fn.slice(at, fn.indexOf('assignments[selected] = {', at));
     assert.match(guard, /if \(\(_prevPin && _prevPin !== conditionValue\) \|\| _movers\.length \|\| _liveHere\)/,
         'the condition must be a disjunction of the three, not an unconditional ask');
+});
+
+// In a live lesson the first condition of a class changes every team in it. The
+// question said "Teams that will change condition: 0", and then all of them did.
+// Found 25 Dec 2026; fails without the change.
+test('the confirm counts the teams that have no condition yet', async () => {
+    const asked = [];
+    const ask = loadFn(HUB, 'mcSettingsAssignCondition', {
+        window: { AppState: { getSelectedClassName: () => 'A1', getClassSpecId: () => 'C01' },
+            TeamManager: { getAllTeams: () => teams } },
+        AppState: { getSelectedClassName: () => 'A1', getClassSpecId: () => 'C01' },
+        TeamManager: { getAllTeams: () => teams },
+        CONDITION_LABELS: { AR_SYMMETRIC: 'AR + Symmetric' }, mcConditionLabel: () => 'AR + Symmetric',
+        SESSION_STATES: { ACTIVE: 'active' }, currentSession: { className: 'A1', state: 'active' },
+        getConditionAssignments: () => ({}), hubT: (key, english) => english,
+        mvConfirm: async (message) => { asked.push(message); return false; },
+        mcRenderSettingsSubtab() {}, mcSettingsShowStatus() {},
+    });
+    const teams = [{ id: 'T1' }, { id: 'T2', condition: null }, { id: 'T3', condition: 'AR_ASYMMETRIC' }, { id: 'T4', condition: 'AR_SYMMETRIC' }];
+    await ask('AR_SYMMETRIC');
+    assert.match(asked[0], /Teams that will change condition: 3\./);
 });
 
 test('the confirm names the scope, in both languages', () => {

@@ -125,7 +125,7 @@ class DialogueSystem {
                             {
                                 trigger: 'condenser_inspection',
                                 text: {
-                                    en: "Look at the condenser coils through the grille. What color should they be? And what color are they now? That layer you see is reducing heat transfer efficiency.",
+                                    en: "Look at the condenser coils through the grille. What colour should they be? And what colour are they now? That layer you see is reducing heat transfer efficiency.",
                                     el: "Κοιτάξτε τα πηνία συμπυκνωτή μέσα από τη σχάρα. Τι χρώμα θα έπρεπε να είναι; Και τι χρώμα είναι τώρα; Αυτό το στρώμα που βλέπετε μειώνει την απόδοση μεταφοράς θερμότητας."
                                 }
                             },
@@ -525,8 +525,8 @@ class DialogueSystem {
             // Bilingual like the greetings — follow-ups render on every revisit.
             const followUpMessages = {
                 'walk_in_cooler': {
-                    en: "Ready to continue our inspection? Use the Decide button to answer diagnostic questions, or check the Info panel for equipment details.",
-                    el: "Έτοιμοι να συνεχίσουμε την επιθεώρηση; Χρησιμοποιήστε το κουμπί «Απόφαση» για τις διαγνωστικές ερωτήσεις ή το πλαίσιο «Πληροφορίες» για στοιχεία του εξοπλισμού."
+                    en: "Ready to continue our inspection? Use the Decide button to answer diagnostic questions, or open Station Info for equipment details.",
+                    el: "Έτοιμοι να συνεχίσουμε την επιθεώρηση; Χρησιμοποιήστε το κουμπί «Απόφαση» για τις διαγνωστικές ερωτήσεις ή ανοίξτε τις «Πληροφορίες σταθμού» για στοιχεία του εξοπλισμού."
                 },
                 'condenser_unit': {
                     en: "Let's continue examining the condenser. Use the Decide button for diagnostic questions about what you observe.",
@@ -534,8 +534,8 @@ class DialogueSystem {
                 }
             };
             const followUp = followUpMessages[locationId] || {
-                en: "Use the Decide button to answer questions, or Info for equipment details.",
-                el: "Χρησιμοποιήστε το κουμπί «Απόφαση» για τις ερωτήσεις ή το «Πληροφορίες» για στοιχεία του εξοπλισμού."
+                en: "Use the Decide button to answer questions, or Station Info for equipment details.",
+                el: "Χρησιμοποιήστε το κουμπί «Απόφαση» για τις ερωτήσεις ή τις «Πληροφορίες σταθμού» για στοιχεία του εξοπλισμού."
             };
             this.showInstantMessage(this.getText(followUp));
         } else {
@@ -889,7 +889,8 @@ class DialogueSystem {
      * every loadLocation (a language redraw included).
      * @param {Object|null} ctx - { scenarioId, locationId, locationIndex,
      *   locationCharacterId, characters, role, roles (held in the current week),
-     *   shared (every role sees the whole scene), phases, who (a per-student
+     *   shared (every role sees the whole scene), bare (the held roles the
+     *   station gives nothing of their own), phases, who (a per-student
      *   prefix for the shown-once memory), host (returns the bubble's
      *   container) }
      */
@@ -924,8 +925,12 @@ class DialogueSystem {
             role = 'team';
         } else {
             const held = (Array.isArray(c.roles) && c.roles.length ? c.roles : [c.role]).filter(Boolean);
-            lines = held.map((r) => GL.rolePrompt(c.scenarioId, c.locationId, r)).filter(Boolean);
-            role = held.join('+');
+            // A teacher may leave a role's own information empty. Its generic
+            // line ("you hold a detail of your own") would not be true.
+            const told = held.filter((r) => !((c.bare || []).includes(r)
+                && GL.rolePrompt(c.scenarioId, c.locationId, r) === GL.GENERIC.roles[r]));
+            lines = told.map((r) => GL.rolePrompt(c.scenarioId, c.locationId, r)).filter(Boolean);
+            role = told.join('+');
         }
         if (!lines.length || !lines[0]) return false;
         const key = this._guideKey(c.scenarioId + '|' + c.locationId + '|prompt:' + role);

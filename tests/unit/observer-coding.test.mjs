@@ -405,7 +405,7 @@ test('one school, one SCH#, on every device; the registry holds the salted key, 
     assert.equal(doc.entityType, 'school');
     assert.match(doc.internalId, /^k_[0-9a-f]{8}$/);
     assert.ok(![...db.docs.values()].some((d) => JSON.stringify(d).includes('ΕΠΑΛ') || JSON.stringify(d).includes('Chania')));
-    // A device that has it records it locally, and asks the registry no more.
+    // A device that has it records it locally, and reserves nothing again.
     const d = device(db);
     await d.ensureSchoolId('EPAL Chania');
     const before = db.transactions;

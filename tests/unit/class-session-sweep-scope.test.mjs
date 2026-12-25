@@ -26,7 +26,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, loadFn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -71,12 +71,13 @@ async function sweep({ uid = 'teacher-1', classId = 'C01', docs = [] } = {}) {
     // The sweep now queues the matching updates in the publish batch.
     // eslint-disable-next-line no-new-func
     const fn = new Function('db', 'classId', 'session', 'window', 'console',
-        'SESSION_STATES', 'batch', 'priorId',
+        'SESSION_STATES', 'batch', 'priorId', 'hubWithTimeout', 'HUB_SAVE_TIMEOUT_MS', 'noneShown', 'currentSession', 'lessonRuns',
         `return (async function () { ${body} })();`);
     await fn(db, classId, { sessionId: 'sess-new' },
         { currentTeacher: uid ? { uid } : null },
         { warn() {}, error() {} },
-        { ACTIVE: 'ACTIVE', ENDED: 'ENDED' }, { update: (ref, data) => ref.update(data) }, null);
+        { ACTIVE: 'ACTIVE', ENDED: 'ENDED' }, { update: (ref, data) => ref.update(data) }, null, (read) => read, 0,
+        true, null, loadFn(HUB, 'lessonRuns', { SESSION_STATES: { ACTIVE: 'ACTIVE' } }));
     return { queries, ended: ended.map(e => e.id), patches: ended };
 }
 

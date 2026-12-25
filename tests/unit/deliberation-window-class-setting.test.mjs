@@ -440,7 +440,7 @@ test('case 16: the locked row shows what research students get, 30 seconds, and 
     // cleared): the row says those students keep 30.
     r = renderSettings({ cls, teams: [{ id: 'a', condition: 'AR_ASYMMETRIC' }, { id: 'b' }] });
     assert.equal(r.disabled, false);
-    assert.match(r.help, /Some teams in the class already carry a research arm, so their students keep the study's 30 seconds\.$/);
+    assert.match(r.help, /Some teams in the class already carry a research condition, so their students keep the study's 30 seconds\.$/);
 });
 
 test('case 17: while locked the handler saves nothing, whatever is picked', () => {

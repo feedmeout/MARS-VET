@@ -106,11 +106,11 @@
                 // Ring right of the PMS screen with phone-scale clearance (a ±58/±64 scene-
                 // unit ring at x 830 still grazed the screen's keep-clear on Pixel-7).
                 mark: { w: 154, h: 128 }, ringOff: { x: 230, y: -28 },
-                reading: { en: 'SUMMER session', el: 'session ΚΑΛΟΚΑΙΡΙ' },
-                observed: { en: 'still on summer session', el: 'ακόμη σε καλοκ. session' },
+                reading: { en: 'SUMMER session', el: 'ΘΕΡΙΝΗ περίοδος' },
+                observed: { en: 'still on summer session', el: 'ακόμη σε θερινή περίοδο' },
                 expected: { en: 'rolled to winter', el: 'αλλαγή σε χειμ.' },
                 judge: {
-                    q: { en: 'Reservation system session?', el: 'Session συστήματος κρατήσεων;' },
+                    q: { en: 'Reservation system session?', el: 'Περίοδος στο σύστημα κρατήσεων;' },
                     opts: [
                         { label: { en: 'Still on summer', el: 'Ακόμη καλοκαίρι' }, ok: true },
                         { label: { en: 'Rolled to winter', el: 'Άλλαξε σε χειμώνα' }, ok: false, why: { en: '“Rolled to winter” would mean a winter session — but the screen still shows summer.', el: 'το «Άλλαξε σε χειμώνα» θα σήμαινε χειμερινή λειτουργία — όμως η οθόνη δείχνει ακόμη τη θερινή.' } }
@@ -120,7 +120,7 @@
                     term: { en: 'configured', el: 'ρυθμισμένο' },
                     gloss: { en: 'set up for a particular mode', el: 'ρυθμισμένο για συγκεκριμένη λειτουργία' },
                     pre: { en: 'The reservation system is still ', el: 'Το σύστημα κρατήσεων είναι ακόμη ' },
-                    post: { en: ' to the summer session, not rolled over to winter.', el: ' στη θερινή session, χωρίς αλλαγή σε χειμερινή.' },
+                    post: { en: ' to the summer session, not rolled over to winter.', el: ' στη θερινή περίοδο, χωρίς αλλαγή σε χειμερινή.' },
                     hint: { en: 'Still set up for summer mode — the system is ___ to it.', el: 'Ακόμη ρυθμισμένο σε θερινή λειτουργία — το σύστημα είναι ___ σε αυτήν.' },
                     options: [
                         { word: { en: 'configured', el: 'ρυθμισμένο' }, ok: true },

@@ -15,13 +15,14 @@
  * OLD uid, and they remain the audit record of the removal.
  *
  * Authentication:
- *   Requires a service-account JSON keyfile via GOOGLE_APPLICATION_CREDENTIALS
- *   (same as the other scripts in scripts/).
+ *   gcloud's application-default sign-in, no key file (docs/DEPLOY.md, "Admin
+ *   scripts without a key file"). A key in GOOGLE_APPLICATION_CREDENTIALS
+ *   still works.
  *
  * Usage (the project is REQUIRED and the key must belong to it; a live run
  * repeats it as --confirm=<id> — scripts/project-guard.mjs):
  *   # DRY RUN (default) — list the Auth accounts that WOULD be deleted:
- *   GOOGLE_APPLICATION_CREDENTIALS=/path/to/sa.json node scripts/purge-auth-accounts.mjs --project=<id>
+ *   node scripts/purge-auth-accounts.mjs --project=<id>
  *
  *   # Delete the Auth accounts of ALL tombstoned (removed) students:
  *   ... node scripts/purge-auth-accounts.mjs --project=<id> --confirm=<id>

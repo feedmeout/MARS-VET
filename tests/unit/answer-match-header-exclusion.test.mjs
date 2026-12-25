@@ -85,7 +85,8 @@ function measure() {
     const mixed = [];
     for (const spec of acceptSpecs()) {
         for (const alt of AM.acceptAlternatives(spec)) {
-            const a = AM.normalizeAnswerText(alt);
+            // The marks for the start and the end of a clause are no characters of the wording.
+            const a = AM.normalizeAnswerText(alt).replace(/^\^|\$$/g, '');
             if (!a) continue;
             total++;
             const short = a.length >= 2 && a.length <= 4;
@@ -132,7 +133,7 @@ test('case 4: the two definitions really differ, and the mixed entries take the 
     const real = measure();
     assert.ok(real.purelyExcluded > real.startsDigitExcluded,
         'if these ever coincide the distinction in the header is moot');
-    assert.deepEqual(real.mixed.sort(), ['0 a', '0a', '1 km', '15 m', '1km', '28°c', '28°c', '3 of', '35%', '5th', '5ο', '9 am', '9am']);
+    assert.deepEqual(real.mixed.sort(), ['0 a', '0a', '1 km', '12h', '15 m', '1km', '28°c', '28°c', '3 of', '35 %', '35%', '40th', '5th', '5ο', '9 am', '9am']);
     // "5th" is not purely numeric: whole-word text rule, no digit boundary.
     assert.equal(AM.gradeAgainstSpec({ accept: { en: ['5th'] } }, 'the 5th floor'), 'correct');
     assert.equal(AM.gradeAgainstSpec({ accept: { en: ['5th'] } }, 'the 15th floor'), 'wrong');

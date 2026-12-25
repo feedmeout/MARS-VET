@@ -13,7 +13,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { appSource, hubSource, fn, loadMethod, loadUmd, MV_CORE, repoSource } from './source.mjs';
+import { appSource, hubSource, fn, loadMethod, loadUmd, methodBody, MV_CORE, repoSource } from './source.mjs';
 
 const APP = appSource();
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -87,6 +87,39 @@ test('with the original to fall back on, a slow network holds the student up for
     const mine = device({ lands: 'custom-x', pointer: { scenarioId: 'custom-x', teacherCopy: true }, delays: none });
     await new Promise((ok) => mine.when('custom-x', ok));
     assert.deepEqual(none, []);
+});
+
+// The rest of a lesson showed the original after such a wait: the station, the report and "Scenario Complete" with the title
+// the teacher had changed. Fails with app.js as it was before the copy took the original's place.
+test('a copy that comes after the five seconds takes the original’s place, and never a report in hand', () => {
+    const copy = { id: 'tourism-01', ownerUid: 't', name: 'Mine', locations: [{}, {}] };
+    const late = ({ screen, edited = false, submitted = '', here = [copy], open = { id: 'tourism-01', locations: [{}, {}] } }) => {
+        const done = [];
+        const scope = {
+            SCENARIOS_DATA: { tourism: { scenarios: here } },
+            document: { querySelector: () => ({ id: screen }), getElementById: () => ({ dataset: { submitted } }) },
+        };
+        const app = {
+            currentScenario: open, currentLocationIndex: 1, _editedSinceOpen: edited,
+            _normalizeScenarioShape: (x) => x, _initCasesForScenario() {},
+            renderCurrentLocation() { done.push('station' + (this._retranslating ? '' : ' entered anew')); },
+            showWritingTask() { done.push('form' + (this._openingForCapture ? '' : ' logged')); },
+            _takeTeachersCopy: loadMethod(APP, '_takeTeachersCopy', scope),
+            _showTeachersCopy: loadMethod(APP, '_showTeachersCopy', scope),
+        };
+        app._showTeachersCopy();
+        return [app.currentScenario.name || 'original', ...done];
+    };
+    assert.deepEqual(late({ screen: 'ar-screen' }), ['Mine', 'station']);
+    assert.deepEqual(late({ screen: 'writing-screen' }), ['Mine', 'station', 'form']);
+    assert.deepEqual(late({ screen: 'writing-screen', edited: true }), ['original']);
+    assert.deepEqual(late({ screen: 'writing-screen', submitted: 'true' }), ['original']);
+    assert.deepEqual(late({ screen: 'completion-screen' }), ['original']);
+    assert.deepEqual(late({ screen: 'ar-screen', here: [{ id: 'tourism-01' }] }), ['original'], 'no copy, nothing drawn');
+    assert.deepEqual(late({ screen: 'ar-screen', open: copy }), ['Mine'], 'already the copy, nothing drawn');
+    // It is asked for when the stories are in, and at the next station.
+    assert.match(methodBody(APP, 'loadCustomScenarios'), /restore\(\);[\s\S]*this\._showTeachersCopy\?\.\(\);/);
+    assert.match(methodBody(APP, 'renderCurrentLocation'), /if \(!this\._retranslating\) this\._takeTeachersCopy\?\.\(\);/);
 });
 
 test('the pointer says when the device shows a teacher’s copy, and is unchanged for a story as shipped', () => {
@@ -427,6 +460,31 @@ test('only a teacher’s own story without answers is marked as having no key', 
     assert.equal(stats(story('custom-x')).noAnswerKey, true);
     assert.equal(stats(story('custom-x', ['x'])).noAnswerKey, undefined, 'a key, if it has one, is used');
     assert.equal(stats(story('tourism-01')).noAnswerKey, undefined);
+});
+
+// Fails against the unmodified tree: 1 of 1.
+test('Scenario Complete gives no verdict and no percentage for a report that was not checked', () => {
+    const page = (id, integrationScore) => {
+        const box = { innerHTML: '' };
+        const window = { AnswerKey: null, NarrativeBranch: { getNarrativeSummary: () => ({}) }, i18nT: (k) => k,
+            CASES: { exportResearchData: () => ({ summary: { interdependenceScore: 3, integrationScore: 5 } }) } };
+        const scope = { window, document: { getElementById: () => box } };
+        const app = { casesEnabled: true, currentScenario: { id, locations: [{ writingTask: {} }] }, responses: {}, _readCasesTileSnapshot: () => null,
+            _hadCompanyThisRun: () => true, _renderClosingLine: () => 'structured', _resolveLocationResponse: () => null, _isDesignatedWriter: () => false, escapeHTML: (t) => t,
+            getText: () => '' };
+        for (const name of ['_isTeacherStory', '_safeTeamDrafts', '_completionTileMetrics', '_reportOutcomeTier', '_renderCompletionSummary']) app[name] = loadMethod(APP, name, scope);
+        app._renderCompletionSummary({ drafts: [{ submitted: true, integrationScore, text: 'The plug is broken', teamMetrics: { interdependenceScore: 3, integrationScore: 5 } }] });
+        return box.innerHTML;
+    };
+    const own = page('custom-x', null);
+    assert.match(own, /comp\.outcome\.teacherReview/);
+    assert.doesNotMatch(own, /comp\.outcome\.challenging/, '"Most of the report does not match the scene evidence"');
+    assert.match(own, />–<\/div>\s*<div[^>]*>comp\.integration</);
+    assert.match(own, />3%<\/div>\s*<div[^>]*>comp\.interdependence</, 'what the team did is still counted');
+    const checked = page('custom-x', 0.9);
+    assert.match(checked, /comp\.outcome\.exceptional/, 'a key, if the story has one, is used');
+    assert.match(checked, />90%<\/div>\s*<div[^>]*>comp\.integration</);
+    assert.match(page('tourism-01', null), /comp\.outcome\.challenging/, 'a built-in story keeps its rule');
 });
 
 test('a station without a report offers no Writing Task, and one with a report does', () => {

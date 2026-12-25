@@ -182,6 +182,22 @@ test('MV-X-16 AR and ordinary classes open the camera cards with the lesson sele
     }
 });
 
+/**
+ * A lesson with a story of the teacher's own: it has no station cards, so the
+ * list of cards does not hold it, and "press Station cards to print" led to
+ * "Choose a scenario first".
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('the print page says that a lesson\'s story has no station cards, and does not ask to print them', () => {
+    for (const [value, says] of [['', /has no station cards/], ['story', /press Station cards/]]) {
+        const cards = { dataset: { preset: value || 'custom-mine' }, value, options: [{}, {}] }, note = { dataset: {} };
+        const document = { getElementById: id => ({ 'station-cards-scenario': cards, 'station-cards-preset-note': note })[id] };
+        loadFn(hub, 'pmShowPreset', { document, hubT: t, mcShownClassName: name => name })('station-cards-preset-note', 'K');
+        assert.match(note.textContent, says);
+        assert.equal(note.hidden, false);
+    }
+});
+
 const scenarios = { sector: { scenarios: [{ id: 'custom-mine', week: 2 }, { id: 'story', week: 2 }] } };
 test('MV-X-05 study classes cannot select a teacher story, including a remembered choice', () => {
     for (const condition of ['AR_SYMMETRIC', 'AR_ASYMMETRIC', 'PAPER_SYMMETRIC', null]) {
@@ -288,7 +304,7 @@ async function feedback(data) {
     return list.textContent || list.innerHTML;
 }
 
-test('MV-X-19 keep grade-only marks and count each scenario and station once before taking three', async () => {
+test('MV-X-19 keep grade-only marks and count each scenario and station once', async () => {
     const report = { locationIndex: 0, grade: '90/100', feedback: 'latest', gradedAt: { toMillis: () => 10 } };
     const html = await feedback([report, { locationIndex: 0, feedback: 'old' }, { locationIndex: 1, grade: '75/100' },
         { locationIndex: 0, scenarioId: 'another', grade: '70/100' }, report, report]);
@@ -320,6 +336,32 @@ test('MV-X-20 a fresh device reads submitted team text only, and the local copy 
     assert.deepEqual(reports('s'), [{ loc: 0, text: 'first' }, { loc: 2, text: 'last' }]);
     local.s = { 's-loc0': 'local' };
     assert.deepEqual(reports('s'), [{ loc: 0, text: 'local' }, { loc: 2, text: 'last' }]);
+});
+
+// Found 25 Dec 2026: a lesson that ended before the second station told every student
+// "See my work" lists the reports that were saved, and the page then named the story "In
+// Progress" with no report at all. Fails without the change (no report under the story).
+test('an unfinished story lists the reports the team has sent, and the end of a lesson opens them', () => {
+    const list = { innerHTML: '' }, t = (k, f) => f;
+    const sent = new Map([['s', { reports: [{ loc: 0, text: 'the sent report' }] }]]);
+    const window = { LeaderboardSystem: { getTeamSubmissionTruth: () => sent } };
+    const local = { s: { 's-loc0': 'the copy here', 's-loc1': 'never sent' } };
+    const scope = { document: { getElementById: () => list }, window, tProg: t, escHtml: x => x, safeParseStored: () => local,
+        scenarioTitleForId: x => x, sceneIdForChapterScenario: () => null };
+    scope.reportsForScenario = loadFn(progress, 'reportsForScenario', scope);
+    const render = loadFn(progress, 'renderChapters', scope);
+    render([{ scenario: 's', completed: false, timestamp: null }], []);
+    assert.match(list.innerHTML, /In Progress/);
+    assert.match(list.innerHTML, /Read your reports \(1\)/);
+    assert.match(list.innerHTML, /the sent report/);
+    assert.doesNotMatch(list.innerHTML, /never sent|the copy here/, 'only what reached the team\'s record');
+    render([{ scenario: 's', completed: true, timestamp: null }], []);
+    assert.match(list.innerHTML, /Read your reports \(2\)/, 'a finished story as before');
+    render([{ scenario: 'none', completed: false, timestamp: null }], []);
+    assert.doesNotMatch(list.innerHTML, /Read your reports/);
+
+    const timer = repoSource('ar-app/js/session-timer.js');
+    assert.equal(timer.split("window.open('student-progress.html?tab=journey','_blank')").length, 4, 'the button, its handler and the call in it');
 });
 
 test('MV-X-24 a late failure rolls back only the team the teacher left', async () => {
@@ -358,11 +400,12 @@ test('MV-C-24 hub batches both supersedes with Start and clears a previous auto-
     for (const className of ['K', 'Other']) {
         const { db, commits, direct } = sessions(), cleared = [];
         const scope = { db, window: { currentTeacher: user }, currentSession: { className, state: 'active', sessionId: 'prior' },
-            SESSION_STATES: { ACTIVE: 'active', ENDED: 'ended' }, mcShowSessionMessage: noop, hubT: t,
+            SESSION_STATES: { ACTIVE: 'active', ENDED: 'ended' }, mcShowSessionMessage: noop, saveClasses: noop, hubT: t,
             mcShownClassName: name => name, getClasses: () => [], generateSessionCode: () => 'code', mvConfirm: async () => true,
             ...bounded, _sessionWrite: loadFn(hub, '_sessionWrite', { db, ...bounded }), localStorage: storage(),
             sessionAutoLockTimer: 'earlier', clearTimeout: id => cleared.push(id), setTimeout: noop,
             mcUpdateSessionUI: noop, startSessionUpdateInterval: noop, watchClassSessionDoc: noop };
+        scope.lessonRuns = loadFn(hub, 'lessonRuns', scope);
         await loadFn(hub, 'startClassSession', scope)({ className: 'K', classId: 'C01', scenarioId: 's' });
         assert.deepEqual(cleared, ['earlier']);
         assert.deepEqual(direct, []);

@@ -22,7 +22,10 @@
  *
  * The two exports treat duplicates differently on purpose, and the tests
  * below pin that split: the RAW archive keeps every response and labels it;
- * the ANALYSIS-READY tables collapse to one and carry the count.
+ * the ANALYSIS-READY tables collapse to one and carry the count. A pre-test
+ * answered at home (no lesson, so no teacher on it) and again in class was two
+ * single answers in the raw file and one with two in analysis_main; the case
+ * "an answer that names no teacher" fails without the change and passes with it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -188,6 +191,21 @@ test('the raw ranking is deterministic and behaves', () => {
     const reversed = call([otherWave, other, early, late]);
     assert.deepEqual(reversed.get(early), { count: 2, rank: 1 });
     assert.deepEqual(reversed.get(late), { count: 2, rank: 2 });
+});
+
+test('an answer that names no teacher counts with the same student\'s answers that do', () => {
+    const { DataExport } = loadUmd([MV_CORE, 'ar-app/analytics/data-export.js']);
+    const marks = (rows) => Object.fromEntries(DataExport.flattenQuestionnaires(rows.map(([id, studentId, teacherUid], i) =>
+        ({ id, studentId, teacherUid, timepoint: 'T1', timestamp: `2026-10-0${i + 1}T08:00:00.000Z` })))
+        .map((r) => [r.response_id, [r.duplicate_wave_count, r.duplicate_wave_rank]]));
+
+    // The pre-test at home, before the first lesson, then again in class.
+    assert.deepEqual(marks([['home', 'S009'], ['class', 'S009', 'uidA']]), { home: [2, 1], class: [2, 2] });
+    // Two teachers hold the code: nobody can tell whose student answered.
+    assert.deepEqual(marks([['none', 'S009'], ['a', 'S009', 'uidA'], ['b', 'S009', 'uidB']]),
+        { none: [1, 1], a: [1, 1], b: [1, 1] });
+    // A kiosk code can be another child's with another teacher.
+    assert.deepEqual(marks([['none', 'P_11223344'], ['a', 'P_11223344', 'uidA']]), { none: [1, 1], a: [1, 1] });
 });
 
 test('unattributable rows are never merged into a fake duplicate', () => {

@@ -236,6 +236,55 @@ test('phone, in Greek: every control of the Content Library stays on the page', 
     expect((await box(la.locator('#submissions-list .story-cell').first())).width, 'room for a story\'s name').toBeGreaterThanOrEqual(180);
 });
 
+/**
+ * The attendance and grades of a paper class. The list was wider than a
+ * phone: the whole page scrolled sideways, and the note was a few letters wide.
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('phone, in Greek: the list of a paper class scrolls inside its card', async ({ page }) => {
+    await enterAsTeacher(page);
+    await page.locator('.mv-lang-opt[data-lang="el"]:visible').click();
+    await page.evaluate(() => {
+        const pins = getConditionAssignments();
+        getClasses().forEach((c) => { pins[c.name] = { condition: 'PAPER_ASYMMETRIC' }; });
+        localStorage.setItem('marsvet-condition-assignments', JSON.stringify(pins));
+    });
+    await page.locator('.mc-class-btn', { hasText: 'Tourism' }).click();
+    await page.locator('.mc-class-tab', { hasText: 'Βαθμολόγηση' }).click();
+    const row = page.locator('#pp-grid tr[data-pp-id]').first();
+    await expect(row).toBeVisible();
+    await page.setViewportSize(PHONE);
+    await settled(page);
+    await noSidewaysScroll(page);
+    const note = row.locator('.pp-note');
+    await note.scrollIntoViewIfNeeded();
+    const { x, width } = await box(note);
+    expect(width, 'room for a note').toBeGreaterThan(150);
+    expect(x + width, 'it can be reached').toBeLessThanOrEqual(PHONE.width);
+});
+
+/**
+ * A new story's media and words on a tablet held upright. The text fields of a
+ * row kept their own width, so at 601 to 779 px the × beside a word stood past
+ * the edge and the page scrolled sideways.
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('tablet: a new story\'s media and words stay on the page', async ({ page }) => {
+    await enterAsTeacher(page);
+    await openTab(page, 'content-library');
+    await page.locator('.cl-subtabs [data-cl-tab="content-editor"]').click();
+    await page.locator('.wizard-step[data-step="6"]').click();
+    for (const width of [620, 700, 768]) {
+        await page.setViewportSize({ width, height: 1024 });
+        await settled(page);
+        for (const remove of await page.locator('.ce-media-row > button:visible, .ce-vocab-grid > button:visible').all()) {
+            const { x, width: w } = await box(remove);
+            expect(x + w, `the × at ${width} px`).toBeLessThanOrEqual(width);
+        }
+        await noSidewaysScroll(page);
+    }
+});
+
 test('phone: the live dashboard\'s header in four short rows, the stuck team said once', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await enterAsTeacher(page);

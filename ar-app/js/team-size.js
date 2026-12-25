@@ -20,6 +20,9 @@
  *
  *     CAPACITY FOR SCORING.  PRESENCE FOR GATING.
  *
+ * The role cards ask a third question, answered from the two by seats():
+ * over how many places are the four roles shared?
+ *
  * Scoring must use capacity, because an absent teammate has to count against
  * the team. A four-person team where one never spoke is not "perfectly
  * balanced", and re-normalising to whoever showed up would flatter exactly the
@@ -220,6 +223,43 @@
     }
 
     /**
+     * How many places the four roles are shared over: the size that the role
+     * cards, the clues and the shares follow.
+     *
+     * The declared size, unless the teacher's list is shorter. A team formed
+     * as four that has lost a student for good is a team of three: its role
+     * list offers three places, the Navigator's together with the Narrator's,
+     * and the role history credits both. The cards counted the declared four,
+     * so the student got the Navigator's card alone and nobody on the team
+     * could reach the Narrator's.
+     *
+     * A student on the list who is away still holds a place, so an absent
+     * teammate's piece is never handed over. And the declared size stands
+     * where the roles were given out in the bigger team: the Navigator and the
+     * Narrator on two students, or a Critic in a team that has come down to
+     * two (the pair would open the team's report for the Critic too).
+     *
+     * @param {string} [teamId]
+     * @param {Object} [claims] role -> student id, from the week's record.
+     *   index.html has it and stores the answer with the team (teamSeats) for
+     *   the pages that do not: without claims the stored answer is given.
+     * @returns {number} 2..4
+     */
+    function seats(teamId, claims) {
+        var declared = capacity(teamId);
+        if (!claims) {
+            var b = blob() || {};
+            var stored = (!teamId || b.teamId === teamId) ? clamp(b.teamSeats) : null;
+            return stored ? Math.min(stored, declared) : declared;
+        }
+        if (assigned(teamId) === null) return declared;
+        var size = forGating(null, teamId);
+        if (size < MIN_TEAM || size >= declared) return declared;
+        var fromBiggerTeam = (claims.navigator && claims.narrator) || (size === 2 && claims.critic);
+        return fromBiggerTeam ? declared : size;
+    }
+
+    /**
      * Does the team give the Critic a seat of its own?
      *
      * app.js asked `_getTeamSize() === 3`, which is wrong twice over:
@@ -251,6 +291,7 @@
         present: present,
         assigned: assigned,
         forGating: forGating,
+        seats: seats,
         usesStandaloneCritic: usesStandaloneCritic
     };
 

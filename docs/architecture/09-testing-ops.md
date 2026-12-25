@@ -49,10 +49,10 @@ suites import them.
 
 Some are held below their latest release; check these before bumping them:
 
-- `@playwright/test` stays on 1.62.x. Its Chromium (151) has no
-  `DeviceOrientationEvent.requestPermission`; Chromium 152 and later have it,
-  so `js/ar-depth.js` treats the browser like an iPhone and waits for a tap
-  before it reads the tilt, and two `e2e/camera-depth.spec.mjs` tests fail.
+- `@playwright/test` stays on 1.62.x (Chromium 151). Chromium 152 and later
+  have `DeviceOrientationEvent.requestPermission`, as Safari does; the
+  `e2e/camera-depth*.spec.mjs` tests pass on both, so run them on both
+  (`PW_CHROMIUM_PATH`) when you bump it.
 - `@axe-core/playwright` stays on 4.13.x. axe 4.14 turns on
   `label-content-name-mismatch`, which flags the language buttons (visible
   "ΕΛ", accessible name "Ελληνικά") and fails the `a11y/` specs.
@@ -91,7 +91,7 @@ the word `depth` (`grep -lw`, the brace-matcher's counter):
 |---|---|---|
 | Read source text and assert on its shape | Nearly all | `read('ar-app/js/role-compliance.js')` then regex/structural assertions |
 | Execute a module for real inside `node:vm` against fakes | About half | `unit/role-compliance-erasure-and-stream.test.mjs` runs `role-compliance.js` over a fake `localStorage` |
-| `new Function(...)` to lift a module and return its global | About a quarter | `unit/aggregator-erasure-filter.test.mjs`; `tests/adversarial-mirror.mjs` uses the same trick for `AnswerKey` |
+| `new Function(...)` to lift a module and return its global | About a quarter | `unit/attention-queue-erasure.test.mjs`; `tests/adversarial-mirror.mjs` uses the same trick for `AnswerKey` |
 | Brace-matched extraction of one function/method body | About a third | a per-file depth counter (`methodBody`, `lift`, `extractFunction`, …) pulls one body out of a large file without byte offsets |
 
 **One source reader.** `tests/unit/source.mjs` is where a test reads the app:
@@ -577,12 +577,13 @@ Functions, so `scripts/process-deletion-requests.mjs`, run by
 `.github/workflows/erasure-processor.yml`, is the erasure processor.
 
 Hosting headers set `Cache-Control: no-cache, must-revalidate` on
-`**/*.html|js|css|json`, and `no-cache, no-store, max-age=0, must-revalidate` on
-`/sw.js`, `/version.json`, `/index.html`, `/hub.html` and `/`. Security headers
-on `**/*.html` and on `/` (the root URL matches no `*.html` glob):
+`**/*.html|js|css|json` and on `/`, and `no-cache, no-store, max-age=0, must-revalidate`
+on `/sw.js` and `/version.json`; the versioned libraries and the 3D models are
+`immutable`. Security headers on every path (`**`):
 `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`,
 `Referrer-Policy: strict-origin-when-cross-origin`,
-`Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`,
+`Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`
+(`camera=(self)` on `scene-viewer.html` and `test-3d-cooler.html`),
 `Strict-Transport-Security: max-age=31536000; includeSubDomains`, and an
 enforced `Content-Security-Policy` (`script-src` without `'unsafe-inline'`,
 `worker-src`, `object-src`, `base-uri`, `form-action`, `frame-ancestors`) beside the
@@ -608,7 +609,7 @@ on a `workflow_run` event, `actions/checkout` otherwise takes default-branch HEA
 so a later merge could ride to live on an earlier commit's green run.
 
 Then: `node scripts/build-scenarios.mjs --check` → deploy to the `staging`
-channel (`FirebaseExtended/action-hosting-deploy@v0`, `expires: 30d`) →
+channel (`firebase hosting:channel:deploy staging --expires 30d`, the CLI at a pinned version) →
 `firebase hosting:clone ar-vet:staging ar-vet:live` → **"Verify the live site is
 this commit"**, which runs `audit-deployment-drift.mjs` with `REF` set to the
 tested SHA, retrying three times 20 s apart before failing. The comment is the
@@ -617,7 +618,7 @@ from the REF rather than the working tree because a dirty tree was deployed once
 and a check that trusted the tree would have agreed with it.
 
 The promote and verify steps also run when the staging step *failed*
-(`!cancelled() && (success() || steps.stage.outcome == 'failure')`): the hosting action retries a
+(`!cancelled() && (success() || steps.stage.outcome == 'failure')`): the CLI retries a
 dropped connection and the retry dies with 400 "supplied version is the current
 active version" while staging is in fact on the new build. Cloning staging→live
 is safe in every branch of that race. The job still reports failure.
@@ -747,12 +748,12 @@ scripts (the `px-*.mjs` sandbox tools follow the table):
 | `restore-stamps.mjs` | Puts the pristine stamped files back. Postdeploy hook. | No | Exits quietly if `.stamp-backup/` is absent. |
 | `compile-mind-targets.mjs` | Compiles the camera AR mode's MindAR targets, one `ar-app/assets/mind/<scenarioId>_<locationId>.mind` per station, from each scene's `targetImg`, in a local headless Chromium (Playwright from `tests/`), and writes `assets/mind/manifest.json` with each art's and target's SHA-256 and feature counts. `--only=<key>` for one station, `--check` to verify without compiling (`mind-targets-lib.mjs` `checkTargets`, which `tests/unit/camera-ar-targets.test.mjs` runs on every pull request). | No (overwrites its own output) | Serves `ar-app/` on a loopback port only; writes nothing outside `ar-app/assets/mind/`; touches no Firebase project. |
 | `build-scenarios.mjs` | Splits canonical `ar-app/scenarios-data.js` into `scenarios-shared.js`, `scenarios-hvac.js`, `scenarios-tourism.js`. | No (overwrites generated files) | `--check` writes nothing and exits 1 on drift; throws if a split marker cannot be located, or if a sector's end line is not `  },`/`  }`; exits 2 if the source is missing. |
-| `prescene-lint.mjs` | Checks the texts a student reads at a station before the AR scene: a candidate `scenarios-data.js` against a base (`--candidate`; only the allowed fields may differ), or the catalogue as it stands (`--catalogue`); the owner's limits (at most 90 words before the scene, 150 in the shared brief, no sentence past 15 words, at most two numbers in a piece, the frames "My record shows" and "It does not show", short options), word budgets, sentence and line limits, the role marker, numbers in EN and EL, copy rules (Week 0's pinned frame, as `app.js` `_teamWordedPiece` words it, is exempt), the printed kit's handling, the grading terms `app.js` mines (unique to a role by the grader's own `hasTerm`; weak terms do not count; a number counts once in EN and EL), a fact ledger (`--facts`) and whether the writing-task answers can still be found (`--write-answerability` records a baseline). The app's own code is read from source by `prescene-sources.mjs`. Usage in its header; `unit/prescene-lint.test.mjs`, and `unit/prescene-budgets.test.mjs` holds the whole catalogue and every finding card text to the limits. | No (reads only) | Writes nothing unless `--json` or `--write-answerability` names a file; exits 1 on any error, 2 on a usage error (a `--scenario` that names no scenario included). |
+| `prescene-lint.mjs` | Checks the texts a student reads at a station before the AR scene: a candidate `scenarios-data.js` against a base (`--candidate`; only the allowed fields may differ), or the catalogue as it stands (`--catalogue`); the owner's limits (at most 90 words before the scene, 150 in the shared brief, no sentence past 15 words, at most two numbers in a piece, the frames "My record shows" and "It does not show", short options), word budgets, sentence and line limits, the role marker, numbers in EN and EL, copy rules (Week 0's pinned frame, as `app.js` `_teamWordedPiece` words it, is exempt), the printed kit's handling, the grading terms `app.js` mines (unique to a role by the report check's own `usesDetail`; weak terms do not count; a number counts once in EN and EL), a fact ledger (`--facts`) and whether the writing-task answers can still be found (`--write-answerability` records a baseline). The app's own code is read from source by `prescene-sources.mjs`. Usage in its header; `unit/prescene-lint.test.mjs`, and `unit/prescene-budgets.test.mjs` holds the whole catalogue and every finding card text to the limits. | No (reads only) | Writes nothing unless `--json` or `--write-answerability` names a file; exits 1 on any error, 2 on a usage error (a `--scenario` that names no scenario included). |
 | `set-admin-claim.mjs` | Grants or removes the `admin` custom claim that `isDesignatedAdmin()` checks, on one account named by uid. Run by the "Admin claim" workflow (keyless, from main). | Changes who is the designated admin | `--uid` is required (the workflow refuses an empty one); `--from-rules` is refused, since the rules name no address; prints neither an address nor a uid. |
-| `set-teacher-pin.mjs` | SHA-256s a teacher activation PIN. Print mode gives console paste instructions; `--write` writes `secureSettings/teacherActivation`, signing in through gcloud (`--write=<key.json>` with a key). | No (a merge write of one field) | Rejects a PIN under 4 chars, warns under 8; `--dry-run` in write mode; rejects unknown flags and extra positionals; the plaintext PIN is never stored or transmitted. |
-| `wipe-firestore.mjs` | **The standard reset.** Clears the study/ops collections listed in `WIPE_COLLECTIONS`; preserves `secureSettings`, `diagnosticQuizzes`, `customScenarios`, `settings`, `sessionControl`, `subjects`, `assets`, `researchArchive`, `researchStages`. Never touches Auth. | **Yes** | Requires `--confirm=wipe-it`; never deletes the research archive: an `--only=` naming `researchArchive` or `researchStages` or a path inside one, and `--include-archive`, are refused; `--dry-run` counts only; requires `GOOGLE_APPLICATION_CREDENTIALS`; an empty `--only=` is refused rather than falling back to a full wipe; `--preset` and `--only` are mutually exclusive; an unknown preset or argument exits 2; per-collection failures are collected and the process exits **1** so a half-finished wipe cannot read as a clean one. Deletes only when it is the process entry point, so importing it for tests is safe. |
-| `wipe-firebase.mjs` | **The scorched-earth option.** `--firestore` recursively deletes *every* root collection; `--auth` deletes *every* Auth user; `--all` both; `--collections a,b` targets specific ones. Keeps `researchArchive` and `researchStages` unless `--include-archive` is passed. | **Yes, maximally** | Dry run is the default — `--confirm` is required to delete anything. Requires a service-account key (`--key` or `GOOGLE_APPLICATION_CREDENTIALS`). Refuses to run with no target flag. `--collections` naming either or a path inside one is refused without `--include-archive`, before a key is read; every reference is built before anything is deleted, so an invalid path stops the run first. Importing it runs nothing. |
-| `import-research-archive.mjs` | Writes a finished study's records into `researchArchive/{study}` from a folder outside the repository, then reads every document back and compares counts and hashes. | Writes, never deletes | Dry run by default; `--confirm=archive-<study>` to write. Stops at the first file whose SHA-256, header or row count differs from the manifest, and writes nothing while any row breaks the codebook or the study's protocol. Accepts only `ar-vet` with a key whose own `project_id` is `ar-vet`, or the loopback emulator under a `demo-` project with no key; refuses a folder inside the repository and a stale `FIREBASE_PROJECT_ID`. |
+| `set-teacher-pin.mjs` | SHA-256s a teacher activation PIN. Print mode gives console paste instructions; `--write` writes `secureSettings/teacherActivation`, signing in through gcloud (`--write=<key.json>` with a key). | No (a merge write of one field) | Rejects a PIN under 8 characters; `--dry-run` in write mode; rejects unknown flags and extra positionals; the plaintext PIN is never stored or transmitted. |
+| `wipe-firestore.mjs` | **The standard reset.** Clears the study/ops collections listed in `WIPE_COLLECTIONS`; preserves `secureSettings`, `diagnosticQuizzes`, `customScenarios`, `settings` (but not its `conditionAssignments`, the copy of the wiped research arms), `sessionControl`, `subjects`, `assets`, `researchArchive`, `researchStages`. Never touches Auth. | **Yes** | Requires `--confirm=wipe-it`; never deletes the research archive: an `--only=` naming `researchArchive` or `researchStages` or a path inside one, and `--include-archive`, are refused; `--dry-run` counts only; signs in through gcloud, or with a key of the named project; an empty `--only=` is refused rather than falling back to a full wipe; `--preset` and `--only` are mutually exclusive; an unknown preset or argument exits 2; per-collection failures are collected and the process exits **1** so a half-finished wipe cannot read as a clean one. Deletes only when it is the process entry point, so importing it for tests is safe. |
+| `wipe-firebase.mjs` | **The scorched-earth option.** `--firestore` recursively deletes *every* root collection; `--auth` deletes *every* Auth user; `--all` both; `--collections a,b` targets specific ones. Keeps `researchArchive` and `researchStages` unless `--include-archive` is passed, and with `--keep-admin` (always passed by the "Wipe live data" workflow) the accounts holding the `admin` claim. | **Yes, maximally** | Dry run is the default — `--confirm=<id>`, repeating the project, is required to delete anything. Signs in through gcloud, or with a key of the named project (`--key` or `GOOGLE_APPLICATION_CREDENTIALS`). Refuses to run with no target flag, and with `--keep-admin` when no account holds the claim. Exits 1 when an account could not be deleted. `--collections` naming either or a path inside one is refused without `--include-archive`, before a key is read; every reference is built before anything is deleted, so an invalid path stops the run first. Importing it runs nothing. |
+| `import-research-archive.mjs` | Writes a finished study's records into `researchArchive/{study}` from a folder outside the repository, then reads every document back and compares counts and hashes. | Writes, never deletes | Dry run by default; `--confirm=archive-<study>` to write. Stops at the first file whose SHA-256, header or row count differs from the manifest, and writes nothing while any row breaks the codebook or the study's protocol. Accepts only `ar-vet`, signed in through gcloud (`--keyless`) or with a key whose own `project_id` is `ar-vet`, or the loopback emulator under a `demo-` project with no key; refuses a folder inside the repository and a stale `FIREBASE_PROJECT_ID`. |
 | `backup-firestore.mjs` | **The monthly backup** (docs/DEPLOY.md, "Monthly backup"), run on the owner's computer: every collection but `secureSettings`, as AES-256-GCM-sealed JSONL in a folder outside the repository, identity data in separate files; `events` read once in full, then by server time. Re-applies every finished erasure to the backups kept; `--restore` writes a backup into the emulator to test it. | No for Firestore (reads only; restore writes only to the emulator). `--prune` deletes backups past 92 days. | The project is named (`--project`, no default); a read budget (default 20,000) with a saved cursor; the passphrase is typed at a terminal and never stored; a folder inside the repository is refused; restore accepts only a `demo-` project on a loopback `FIRESTORE_EMULATOR_HOST` and refuses a non-empty target; a count check reports events the time queries missed. `unit/backup-firestore.test.mjs`. |
 | `adopt-legacy-teams.mjs` | Gives each team with no real owner (`createdBy` missing or the legacy `'teacher'`, which every teacher can read, and the admin or a teacher whose class list holds its class can write) to the teacher whose class sessions its analytics sessions name, when exactly one activated teacher does; lists the rest for a decision in the hub. | Writes `createdBy` only | Dry run by default; `--confirm=<project>` to write; the project is always named; each team is re-read in a transaction and changed only if still unowned; prints ids and counts, never a student's name or e-mail. `unit/legacy-team-owner-adoption.test.mjs`. |
 | `purge-auth-accounts.mjs` | Deletes the Firebase **Auth** accounts behind `deletedStudents` tombstones, freeing removed students' emails for re-registration. The tombstones are kept as the audit record. | **Yes** | Dry run by default; `--confirm` required. Accepts both `--email addr` and `--email=addr` (the sibling scripts use `=`, and typing the wrong form silently meant "every tombstoned student"); an `--email` flag that resolves to nothing is refused; unknown arguments exit 2; deleting an email with no tombstone requires `--force`; a failed deletion exits 1. |
@@ -766,7 +767,9 @@ gcloud's application-default credentials, best as the deploy service account by
 impersonation (`docs/DEPLOY.md`, "Admin scripts without a key file"). A key in
 `GOOGLE_APPLICATION_CREDENTIALS` still works and must belong to the named
 project. The guarded scripts have no default project: name it with
-`--project=<id>` (or `FIREBASE_PROJECT_ID`).
+`--project=<id>` (or `FIREBASE_PROJECT_ID`). `process-deletion-requests.mjs`,
+`set-admin-claim.mjs` and `app-check.mjs` take only `FIREBASE_PROJECT_ID` and
+act on `ar-vet` without it.
 
 **The PX usability sandbox tools** (`px-provision.mjs`, `px-reset.mjs`,
 `px-teardown.mjs`, `px-sim.mjs`, sharing `px-lib.mjs`, `px-fixtures.mjs` and
@@ -825,8 +828,9 @@ recorded in the file:
   `deletionRequests` (both keyed by pseudonym) survive would cascade a pending
   erasure filed against the old S001 onto whoever the new S001 turned out to be.
 
-Wiping `teachers` removes teacher activation — everyone re-activates via the PIN
-on next login. That is expected. With `--include-secure`, re-run
+Wiping `teachers` removes teacher activation — every teacher sends the PIN again
+on next login and waits for the admin's approval, and the account with the
+`admin` claim is admin again at its own sign-in. That is expected. With `--include-secure`, re-run
 `set-teacher-pin.mjs` afterwards or activation fails entirely.
 
 ### The erasure cron

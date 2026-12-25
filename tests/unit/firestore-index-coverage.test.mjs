@@ -137,10 +137,17 @@ const SITES = [
         shapes: [{ collection: 'events', eq: ['teacherUid'], order: ['timestamp', DESC] }] },
 
     // ── ar-app/teacher-dashboard/dashboard.js ─────────────────────────────
+    // The events feed asks as attention-queue.js does; the newest 100 without it.
     { file: 'ar-app/teacher-dashboard/dashboard.js', site: 'setupRealtimeListeners() {',
-        calls: { orderBy: 1 },
-        shapes: [{ collection: 'events', eq: ['teacherUid'], order: ['timestamp', DESC] }] },
+        calls: { orderBy: 1, range: 1 },
+        shapes: [
+            { collection: 'events', eq: ['teacherUid'], order: ['timestamp', ASC] },
+            { collection: 'events', eq: ['teacherUid'], order: ['timestamp', DESC] },
+        ] },
     { file: 'ar-app/teacher-dashboard/dashboard.js', site: 'async _initClassSession() {',
+        calls: { orderBy: 1 },
+        shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },
+    { file: 'ar-app/teacher-dashboard/dashboard.js', site: '_watchForNextLesson() {',
         calls: { orderBy: 1 },
         shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },
     // The class's newest ended lesson (state == 'ended'), on the same index.
@@ -162,6 +169,13 @@ const SITES = [
     { file: 'ar-app/hub.html', site: 'async function loadActiveSession() {',
         calls: { orderBy: 1 },
         shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },
+    { file: 'ar-app/hub.html', site: 'function watchForNextLesson() {',
+        calls: { orderBy: 1 },
+        shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },
+    // Grading reads the sessions saved since its last load, and the newest one.
+    { file: 'ar-app/hub.html', site: 'async function mcLoadPendingSubmissions() {',
+        calls: { orderBy: 2, range: 1 },
+        shapes: [{ collection: 'sessions', eq: ['teacherUid'], order: ['savedAt', DESC] }] },
     // array-contains with nothing else: single-field. The unclaimed students
     // are asked for while recently seen: teacherUids == [] and a lastSeen range.
     { file: 'ar-app/hub.html', site: '_queries(db, uid) {', calls: { range: 2 },

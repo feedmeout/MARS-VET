@@ -19,7 +19,51 @@
                 var lbl = document.getElementById('me-btn-label'); if (lbl) lbl.textContent = t('Me', 'Εγώ');
                 var ti = document.getElementById('me-title'); if (ti) ti.textContent = t('Your profile', 'Το προφίλ σου');
             }
+            // Wait until the server has everything the phone wrote. False when
+            // it has not within `ms`: no connection, or a very slow one.
+            function allSent(ms) {
+                try {
+                    if (!window.firebase || !firebase.apps || !firebase.apps.length) return Promise.resolve(true);
+                    var db = firebase.firestore();
+                    if (typeof db.waitForPendingWrites !== 'function') return Promise.resolve(true);
+                    return Promise.race([
+                        db.waitForPendingWrites().then(function () { return true; }, function () { return false; }),
+                        new Promise(function (resolve) { setTimeout(function () { resolve(false); }, ms); })
+                    ]);
+                } catch (_) { return Promise.resolve(true); }
+            }
+            var loggingOut = false;
             window.logoutStudent = function () {
+                if (loggingOut) return Promise.resolve();
+                loggingOut = true;
+                var btn = document.querySelector('#me-body [data-on-click*="logoutStudent"]');
+                if (btn) btn.disabled = true;
+                // The sign-out below deletes the drafts and Firestore's queue,
+                // so what was typed or sent a moment ago goes out first. With
+                // no connection it cannot, and the student decides.
+                var app = window.app;
+                try { if (app) { app._flushDraftAutosave(); app._flushDraftPublish(); } } catch (_) {}
+                return allSent(5000).then(function (sent) {
+                    if (sent || typeof window.mvConfirm !== 'function') return true;
+                    if (window.closeMePanel) window.closeMePanel();
+                    return window.mvConfirm(
+                        t('Your latest work has not been sent yet. If you log out now, it is lost. Check your connection first.',
+                            'Η τελευταία δουλειά σου δεν έχει σταλεί ακόμα. Αν αποσυνδεθείς τώρα, θα χαθεί. Έλεγξε πρώτα τη σύνδεσή σου.'),
+                        { title: t('Log out now?', 'Αποσύνδεση τώρα;'), okText: t('Log out anyway', 'Αποσύνδεση παρ’ όλα αυτά'),
+                          cancelText: t('Cancel', 'Ακύρωση'), danger: true })
+                        .then(function (yes) { return yes && 'unsent'; });
+                }).then(function (leave) {
+                    if (!leave) { loggingOut = false; if (btn) btn.disabled = false; return; }
+                    // The lesson session closes under its own student: the
+                    // rules refuse its end from the next one on the phone.
+                    try { if (window.LA && window.LA.isActive) window.LA.endSession(); } catch (_) {}
+                    // The analytics writes start a tick after endSession.
+                    return new Promise(function (resolve) { setTimeout(resolve, 50); })
+                        .then(function () { return leave === 'unsent' || allSent(2000); })
+                        .then(signOutAndGo);
+                });
+            };
+            function signOutAndGo() {
                 var go = function () {
                     try { sessionStorage.removeItem('marsvet-entered'); } catch (_) {}
                     // Shared classroom device: drop the departing student's team, S###
@@ -38,12 +82,13 @@
                         ? window.MARSVET_clearFirestoreCache() : Promise.resolve());
                     Promise.resolve(clear).catch(function () {}).then(go);
                 };
+                window.MARSVET_SIGNING_OUT = true;   // MARSVET_leaveOnAccountChange
                 try {
                     if (window.firebase && firebase.auth && firebase.auth().currentUser) {
                         firebase.auth().signOut().then(goCleared).catch(goCleared);
                     } else { goCleared(); }
                 } catch (_) { goCleared(); }
-            };
+            }
             window.renderMePanel = function () {
                 var app = window.app || {};
                 var team = {}; try { team = JSON.parse(localStorage.getItem('marsvet-team') || '{}'); } catch (_) {}

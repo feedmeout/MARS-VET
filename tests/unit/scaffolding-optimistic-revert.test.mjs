@@ -57,7 +57,7 @@ function dash({ writeFails = false, noDb = false, teamId = 'T1', start = 'high' 
         method(DASH, '_withTimeout'),
     ].join(',\n');
     const C = new Function('document', 'console', 'mvAlert', 'return ({\n'
-        + '  db: null, _scaffoldSet: {}, selectedGroupId: "Group A", _team: null, __feed: null, WRITE_TIMEOUT_MS: 10000,\n'
+        + '  db: null, _scaffoldSet: {}, selectedGroupId: "Group A", _team: null, __feed: null, WRITE_TIMEOUT_MS: 10000, SEND_HOLD_MS: 2000,\n'
         + '  addActivityItem(i) { this.__feed.push(i); },\n'
         + '  _realTeamId() { return this._team; },\n'
         + src + '\n})')(document_, { warn: () => {} }, () => {});
@@ -185,6 +185,43 @@ test('setScaffolding resolves whether it applied', async () => {
     // So a caller (or a future queue) can react rather than guess.
     assert.equal(await dash().d.setScaffolding('high'), true);
     assert.equal(await dash({ writeFails: true }).d.setScaffolding('high'), false);
+});
+
+// ---------------------------------------------------------------------------
+// A double tap. Fails against the unmodified tree: 1 of 2 (two changes for one tap,
+// in the feed and in the research file).
+// ---------------------------------------------------------------------------
+
+test('a double tap on the same button writes one change', async () => {
+    const { d, feed, lit } = dash({ start: 'low' });
+    let writes = 0;
+    d.db = { collection: () => ({ add: () => { writes++; return Promise.resolve({}); } }) };
+    await Promise.all([d.setScaffolding('high'), d.setScaffolding('high')]);
+    await d.setScaffolding('high');
+    assert.equal(writes, 1);
+    assert.equal(feed.length, 1);
+    assert.equal(lit(), 'high');
+});
+
+test('the other button, another team, a later tap and a new try after a failure still write', async () => {
+    const { d } = dash({ start: 'low' });
+    let writes = 0;
+    let fail = false;
+    d.db = { collection: () => ({ add: () => { writes++; return fail ? Promise.reject(new Error('denied')) : Promise.resolve({}); } }) };
+    await d.setScaffolding('high');
+    await d.setScaffolding('low');
+    await d.setScaffolding('high');
+    assert.equal(writes, 3, 'the other button is a change of its own');
+    d.groups['Group B'] = { currentLocation: 0 };
+    d.selectedGroupId = 'Group B';
+    await d.setScaffolding('high');
+    assert.equal(writes, 4);
+    if (d._scaffoldTap) d._scaffoldTap.at -= 5000;
+    fail = true;
+    assert.equal(await d.setScaffolding('high'), false);
+    fail = false;
+    assert.equal(await d.setScaffolding('high'), true);
+    assert.equal(writes, 6);
 });
 
 // ---------------------------------------------------------------------------

@@ -444,20 +444,32 @@ const OfflineManager = {
                 data-on-click="this.parentElement.remove()"
                 style="background: transparent; color: #B6C0CA; border: none; font-size: 1.1em; cursor: pointer; padding: 4px 6px;">✕</button>
         `;
+        // On the AR page it stands at the top of the findings panel, in the
+        // page's flow, like the camera's notice: in the corner it lay over
+        // More, Decide and, on a small phone, the open clue's answers.
+        const findings = document.getElementById('inspection-findings');
         notification.style.cssText = `
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
             background: #121A24;
             color: white;
             padding: 16px 20px;
             border-radius: 6px;
-            box-shadow: 0 4px 20px rgba(18, 26, 36, 0.4);
-            z-index: 10000;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 12px;
-        `;
+            box-sizing: border-box;
+        ` + (findings ? `
+            flex: none;
+            margin: 0 0 8px;
+            border: 1px solid rgba(247, 249, 251, 0.16);
+        ` : `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            max-width: calc(100vw - 40px);
+            box-shadow: 0 4px 20px rgba(18, 26, 36, 0.4);
+            z-index: 10000;
+        `);
 
         const button = notification.querySelector('button');
         button.style.cssText = `
@@ -470,7 +482,12 @@ const OfflineManager = {
             cursor: pointer;
         `;
 
-        document.body.appendChild(notification);
+        if (findings) {
+            const guide = document.getElementById('cam-guide-dock');
+            findings.insertBefore(notification, guide && guide.parentNode === findings ? guide.nextSibling : findings.firstChild);
+        } else {
+            document.body.appendChild(notification);
+        }
     },
 
     /**

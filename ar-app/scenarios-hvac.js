@@ -379,7 +379,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   ],
                   "expectedDiagnosis": {
                     "en": "The display reads error code TEAMWORK-REQUIRED. The machine restarts only when the progress board shows 4/4 perspectives shared.",
-                    "el": "Η οθόνη δείχνει κωδικό σφάλματος ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ. Η μηχανή επανεκκινεί μόνο όταν ο πίνακας προόδου δείξει 4/4 κοινοποιημένες οπτικές."
+                    "el": "Η οθόνη δείχνει κωδικό σφάλματος ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ. Η μηχανή επανεκκινεί μόνο όταν ο πίνακας προόδου δείξει 4/4 οπτικές."
                   },
                   "reportFieldKey": "error_code",
                   "required": true,
@@ -705,7 +705,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 ],
                         "el": [
                   "ομαδ"
-                ]
+                ],
+                        "also":["us"]
                       },
                       "hint": {
                         "en": "Read the engraving in the empty frame again (the Narrator saw it).",
@@ -781,7 +782,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "content": {
                     "en": "NOW SERVING: Teams where all four voices have been heard\nAll others: please return to calibration",
-                    "el": "ΕΞΥΠΗΡΕΤΟΥΝΤΑΙ: Ομάδες με 4/4 κοινοποιημένες οπτικές\nΟι υπόλοιποι: παρακαλώ επιστρέψτε στη βαθμονόμηση"
+                    "el": "ΕΞΥΠΗΡΕΤΟΥΝΤΑΙ: Ομάδες όπου ακούστηκαν και οι τέσσερις φωνές\nΟι υπόλοιποι: παρακαλώ επιστρέψτε στη βαθμονόμηση"
                   },
                   "position": {
                     "x": 0.4,
@@ -1160,7 +1161,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "ma45",
                   "μα-45",
                   "μα45"
-                ]
+                ],
+                        "also":["ma 45"]
                       },
                       "hint": {
                         "en": "The route code is in the Navigator's record — copy it exactly.",
@@ -1389,6 +1391,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "tech_maria",
             "name": "Maria Papadopoulos",
+            "nameEl": "Μαρία Παπαδοπούλου",
             "role": {
               "en": "Senior HVAC Technician",
               "el": "Ανώτερη Τεχνικός HVAC"
@@ -1423,6 +1426,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "manager_nikos",
             "name": "Nikos Stavros",
+            "nameEl": "Νίκος Σταύρου",
             "role": {
               "en": "Restaurant Manager",
               "el": "Διευθυντής Εστιατορίου"
@@ -1457,6 +1461,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "owner_elena",
             "name": "Elena Dimitriou",
+            "nameEl": "Έλενα Δημητρίου",
             "role": {
               "en": "Restaurant Owner",
               "el": "Ιδιοκτήτρια Εστιατορίου"
@@ -2075,9 +2080,9 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     null,
                     {"num":{"value":6,"tol":0.5},"unit":"°C","hint":{"en":"Re-read the temperature display panel in the scene — record the current reading, not the target.","el":"Ξαναδείτε τον πίνακα ένδειξης θερμοκρασίας στη σκηνή — καταγράψτε την τρέχουσα ένδειξη, όχι τον στόχο."}},
                     {"accept":{"en":["ice","iced","icy","frost","frozen"],"el":["παγο","παγωμ","παγετ","παχν"]},"hint":{"en":"Look again at the evaporator coils overlay — what has built up on them?","el":"Κοιτάξτε ξανά την επισήμανση για τα πηνία εξατμιστή — τι έχει συσσωρευτεί πάνω τους;"}},
-                    {"accept":{"en":["reduced","slow","weak","low","not working properly","below normal"],"el":["μειωμεν","αργ","χαμηλ","αδυναμ"]},"hint":{"en":"The evaporator panel reports the fan speed — what does it say?","el":"Ο πίνακας εξατμιστή αναφέρει την ταχύτητα του ανεμιστήρα — τι γράφει;"}},
-                    {"accept":{"en":["worn","cracked","damaged","degraded","torn","perish","split","not flush"],"el":["φθαρμ","φθορ","ραγισμ","σκασμ","χαλασμ","σκισ","αποσαθρ","χαλαρ"]},"hint":{"en":"Check the door seal overlay — what condition is the gasket in?","el":"Ελέγξτε την επισήμανση του λάστιχου πόρτας — σε τι κατάσταση είναι;"}},
-                    {"accept":{"en":["bottom","lower edge"],"el":["κατω"]},"hint":{"en":"Which edge of the door gasket shows the damage? Re-check the door seal hotspot.","el":"Ποια άκρη του λάστιχου πόρτας παρουσιάζει τη φθορά; Ξαναελέγξτε το σχετικό σημείο."}},
+                    {"accept":{"en":["reduced","slow","weak","low","not working properly","below normal"],"el":["μειωμεν","αργ","χαμηλ","αδυναμ"],"also":["poor","struggling","not normal"]},"hint":{"en":"The evaporator panel reports the fan speed — what does it say?","el":"Ο πίνακας εξατμιστή αναφέρει την ταχύτητα του ανεμιστήρα — τι γράφει;"}},
+                    {"accept":{"en":["worn","cracked","damaged","degraded","torn","perish","split","not flush"],"el":["φθαρμ","φθορ","ραγισμ","σκασμ","χαλασμ","σκισ","αποσαθρ","χαλαρ"],"also":["broken","loose","brittle","poor","bad condition","bad shape","^leaking","gasket is leaking","it is leaking","leaking air","leaks air","not seal","no longer seal","not close"]},"hint":{"en":"Check the door seal overlay — what condition is the gasket in?","el":"Ελέγξτε την επισήμανση του λάστιχου πόρτας — σε τι κατάσταση είναι;"}},
+                    {"accept":{"en":["bottom","lower edge"],"el":["κατω"],"also":["lower part","lower side","lower section","lower end","lower corner","at the lower","^lower$","low part","underneath"]},"hint":{"en":"Which edge of the door gasket shows the damage? Re-check the door seal hotspot.","el":"Ποια άκρη του λάστιχου πόρτας παρουσιάζει τη φθορά; Ξαναελέγξτε το σχετικό σημείο."}},
                     null,
                     null,
                     null,
@@ -2339,7 +2344,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "en": "The pump that circulates refrigerant through the system by compressing it",
                     "el": "Η αντλία που κυκλοφορεί το ψυκτικό μέσο στο σύστημα συμπιέζοντάς το"
                   },
-                  "example": "A laboring compressor is working harder than it should due to high head pressure.",
+                  "example": "A labouring compressor is working harder than it should due to high head pressure.",
                   "pronunciation": "/kəmˈpresər/"
                 },
                 {
@@ -2550,11 +2555,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "example": "EXPLANATION FOR CUSTOMER\n\nDear Ms Karra,\n\nDuring my inspection of your outdoor cooling unit, I found:\n\nCONDITION OF CONDENSER:\nThe coils are clean, but stacked crates block the fan. System pressure: 21 bar (normal: 16-18 bar).\n\nWHY THIS MATTERS:\nWithout free airflow, the unit cannot move warm air away, so the compressor runs longer and uses more electricity.\n\nCONNECTION TO INDOOR PROBLEM:\nLess heat leaves outside, so your cold room cools more slowly.\n\nWHAT I RECOMMEND:\nKeep one metre clear around the unit and book maintenance every 3 months.\n\nBest regards,\nMaria Papadopoulos, CoolTech Services",
                   "template": "EXPLANATION FOR CUSTOMER\n\nDear Mr. Stavros,\n\nDuring my inspection of your outdoor cooling unit, I found:\n\nCONDITION OF CONDENSER:\n• The cooling coils are _______________\n• Debris blocking airflow: _______________\n• System pressure: ___ bar (normal: 16-18 bar)\n\nWHY THIS MATTERS:\nWhen the outdoor coils are dirty, the system cannot _______________.\nThis causes the compressor to _______________, which:\n- Increases your electricity costs\n- _______________\n- _______________\n\nCONNECTION TO INDOOR PROBLEM:\nThe dirty outdoor unit is connected to your indoor temperature problem because:\n_______________________________________________\n_______________________________________________\n\nWHAT I RECOMMEND:\n1. Clean the condenser coils today: _______________\n2. Remove debris from the unit base: _______________\n3. Schedule regular maintenance every ___ months\n\nBENEFITS OF REGULAR CLEANING:\n- Lower electricity bills (estimated ___% savings)\n- Longer equipment life\n- Consistent food storage temperatures\n- Reduced risk of expensive compressor failure\n\nDo you have any questions about these findings?\n\nBest regards,\n_______________\nCoolTech Services",
                   "answers": [
-                    {"accept":{"en":["dirty","dusty","covered in dust","covered with dust","covered in dirt","clogged","full of dust","fouled"],"el":["βρωμικ","βρομικ","σκον","φραγμεν","λερωμεν","βουλωμένα"]},"hint":{"en":"Look again at the condition of the condenser coils in the scene.","el":"Κοιτάξτε ξανά την κατάσταση των πηνίων του συμπυκνωτή στη σκηνή."}},
-                    {"accept":{"en":["leaves","dirt","debris","mulch","yes","blocked","obstruct","restricted"],"el":["φυλλα","βρωμια","υπολειμμα","ναι","φλοιος","φραγμεν","εμποδ","περιορισμεν","φλοιό","ακαθαρσίες"]},"hint":{"en":"Inspect the bottom air intake of the unit — what is blocking it?","el":"Επιθεωρήστε την κάτω εισαγωγή αέρα της μονάδας — τι την εμποδίζει;"}},
+                    {"accept":{"en":["dirty","dusty","covered in dust","covered with dust","covered in dirt","clogged","full of dust","fouled"],"el":["βρωμικ","βρομικ","σκον","φραγμεν","λερωμεν","βουλωμένα"],"also":["not clean","filthy","with dust","with dirt","have dust","has dust","have dirt","has dirt","full of dirt","a lot of dust","a lot of dirt","lots of dust","lots of dirt","layer of dust","layer of dirt","there is dust","there is dirt","dirt covered","dust covered","covered by dust","covered by dirt","^blocked$","blocked with dust","blocked by dust","blocked with dirt","blocked by dirt"]},"hint":{"en":"Look again at the condition of the condenser coils in the scene.","el":"Κοιτάξτε ξανά την κατάσταση των πηνίων του συμπυκνωτή στη σκηνή."}},
+                    {"accept":{"en":["leaves","dirt","debris","mulch","yes","blocked","obstruct","restricted"],"el":["φυλλα","βρωμια","υπολειμμα","ναι","φλοιος","φραγμεν","εμποδ","περιορισμεν","φλοιό","ακαθαρσίες"],"also":["leaf","rubbish","trash"]},"hint":{"en":"Inspect the bottom air intake of the unit — what is blocking it?","el":"Επιθεωρήστε την κάτω εισαγωγή αέρα της μονάδας — τι την εμποδίζει;"}},
                     {"num":{"value":22,"tol":1},"unit":"bar","hint":{"en":"Read the high-pressure gauge in the scene again and compare it with the normal range.","el":"Διαβάστε ξανά το μανόμετρο υψηλής πίεσης στη σκηνή και συγκρίνετε την ένδειξη με το κανονικό εύρος."}},
-                    {"accept":{"en":["reject heat","release heat","release the heat","get rid of heat","expel heat","remove heat","release enough heat","reject enough heat","remove enough heat","expel enough heat","get rid of enough heat","discharge heat","transfer heat","lose heat","dissipate","cool"],"el":["αποβαλ","απορριψ","απορριπτ","θερμοτητα","ζεστη","κρυωσ"]},"hint":{"en":"What job do the outdoor coils do with the heat from inside the cooler?","el":"Τι κάνουν τα εξωτερικά πηνία με τη θερμότητα από το εσωτερικό του θαλάμου;"}},
-                    {"accept":{"en":["work harder","overwork","work too hard","strain","labor","labour","run constantly","work much harder","run longer","work longer","run more","work more","non-stop","nonstop","all the time"],"el":["πιο σκληρα","σκληροτερα","υπερλειτουργ","καταπον","υπερκοπωσ","συνεχεια","με κοπο","κοπιαζ","περισσοτερ","ασταματητα","ζορι"]},"hint":{"en":"What happens to the compressor when the pressure stays too high?","el":"Τι παθαίνει ο συμπιεστής όταν η πίεση παραμένει πολύ υψηλή;"}},
+                    {"accept":{"en":["reject heat","release heat","release the heat","get rid of heat","expel heat","remove heat","release enough heat","reject enough heat","remove enough heat","expel enough heat","get rid of enough heat","discharge heat","transfer heat","lose heat","dissipate","cool"],"el":["αποβαλ","απορριψ","απορριπτ","θερμοτητα","ζεστη","κρυωσ"],"also":["give off heat","give out heat","let heat out","release hot air","send heat out","send out heat","send heat away","push the heat out","push heat out"]},"hint":{"en":"What job do the outdoor coils do with the heat from inside the cooler?","el":"Τι κάνουν τα εξωτερικά πηνία με τη θερμότητα από το εσωτερικό του θαλάμου;"}},
+                    {"accept":{"en":["work harder","overwork","work too hard","strain","labor","labour","run constantly","work much harder","run longer","work longer","run more","work more","non-stop","nonstop","all the time"],"el":["πιο σκληρα","σκληροτερα","υπερλειτουργ","καταπον","υπερκοπωσ","συνεχεια","με κοπο","κοπιαζ","περισσοτερ","ασταματητα","ζορι"],"also":["work too much","work very hard","run harder","run for longer","run continuously","use more energy","use more electricity","use more power"]},"hint":{"en":"What happens to the compressor when the pressure stays too high?","el":"Τι παθαίνει ο συμπιεστής όταν η πίεση παραμένει πολύ υψηλή;"}},
                     null,
                     null,
                     null,
@@ -2818,6 +2823,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "tech_dimitris",
             "name": "Dimitris Konstantinidis",
+            "nameEl": "Δημήτρης Κωνσταντινίδης",
             "role": {
               "en": "Senior Refrigeration Engineer",
               "el": "Ανώτερος Μηχανικός Ψύξης"
@@ -2852,6 +2858,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "manager_anna",
             "name": "Anna Georgiadis",
+            "nameEl": "Άννα Γεωργιάδη",
             "role": {
               "en": "Supermarket Store Manager",
               "el": "Διευθύντρια Καταστήματος Σούπερ Μάρκετ"
@@ -2886,6 +2893,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "adjuster_kostas",
             "name": "Kostas Papadimitriou",
+            "nameEl": "Κώστας Παπαδημητρίου",
             "role": {
               "en": "Insurance Adjuster",
               "el": "Πραγματογνώμονας Ασφαλιστικής"
@@ -2920,6 +2928,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "night_guard",
             "name": "Yiannis Alexiou",
+            "nameEl": "Γιάννης Αλεξίου",
             "role": {
               "en": "Night Security Guard",
               "el": "Νυχτερινός Φύλακας Ασφαλείας"
@@ -2942,7 +2951,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Δεν εκπαιδεύτηκε ποτέ σε έκτακτες ανάγκες ψύξης και ο αριθμός επικοινωνίας έκτακτης ανάγκης που παρασχέθηκε ήταν λάθος ή δεν απαντούσε."
             },
             "keyInfo": {
-              "en": "Provides the exact alarm time (2:47 AM), confirms he tried calling the emergency number three times with no answer, and mentions he noticed the compressor room was unusually quiet when he did his 1 AM rounds.",
+              "en": "Provides the exact alarm time (2:47 AM), confirms he tried calling the emergency number three times with no answer, and mentions he noticed the machinery room was unusually quiet when he did his 1 AM rounds.",
               "el": "Παρέχει την ακριβή ώρα συναγερμού (2:47 π.μ.), επιβεβαιώνει ότι προσπάθησε να καλέσει τον αριθμό έκτακτης ανάγκης τρεις φορές χωρίς απάντηση, και αναφέρει πως πρόσεξε ότι το μηχανοστάσιο ήταν ασυνήθιστα ήσυχο όταν έκανε τον γύρο ελέγχου στη 1 π.μ."
             },
             "line": {
@@ -3462,22 +3471,22 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     null,
                     null,
                     {"num":{"value":8,"tol":0},"unit":"°C","hint":{"en":"Check the current-conditions panel — what temperature is the freezer at now?","el":"Ελέγξτε τον πίνακα τρεχουσών συνθηκών — σε ποια θερμοκρασία βρίσκεται τώρα ο θάλαμος;"}},
-                    {"accept":{"en":["wet","water","flooded","standing water","covered in water","meltwater","pooled"],"el":["νερ","βρεγμεν","πλημμυρισ","λιωμεν"]},"hint":{"en":"What did you observe on the freezer floor?","el":"Τι παρατηρήσατε στο πάτωμα του θαλάμου;"}},
-                    {"accept":{"en":["thawed","spoiled","ruined","defrosted","melted","damaged","bulging","15,000","15.000","15000","soften"],"el":["ξεπαγωμ","χαλασμ","λιωμ","κατεστραμμ","φουσκωμ","15.000","15,000","15000","μαλακ"]},"hint":{"en":"Describe the state of the stored food — the damage panel summarises it.","el":"Περιγράψτε την κατάσταση των αποθηκευμένων τροφίμων — ο πίνακας ζημιών τη συνοψίζει."}},
-                    {"accept":{"en":["dry","no frost","frost-free","without frost","not frosted","no ice","bare"],"el":["στεγν","ξηρ","χωρις παγο","γυμν","χωρίς καθόλου πάγο","κατάξερος"]},"hint":{"en":"Look at the evaporator coils — is there any frost on them?","el":"Κοιτάξτε τα πηνία εξατμιστή — υπάρχει πάγος πάνω τους;"}},
-                    {"accept":{"en":["rattling","grinding","strange noise","noise","loud","bang"],"el":["θορυβ","τριξιμ","κροταλισμ","δυνατ","κρότο"]},"hint":{"en":"What did the guard hear near the freezer around midnight? Ask the teammate who has the witness statement.","el":"Τι άκουσε ο φύλακας κοντά στον θάλαμο γύρω στα μεσάνυχτα; Ρωτήστε το μέλος της ομάδας με την κατάθεση του μάρτυρα."}},
+                    {"accept":{"en":["wet","water","flooded","standing water","covered in water","meltwater","pooled"],"el":["νερ","βρεγμεν","πλημμυρισ","λιωμεν"],"also":["puddle","soaked"]},"hint":{"en":"What did you observe on the freezer floor?","el":"Τι παρατηρήσατε στο πάτωμα του θαλάμου;"}},
+                    {"accept":{"en":["thawed","spoiled","ruined","defrosted","melted","damaged","bulging","15,000","15.000","15000","soften"],"el":["ξεπαγωμ","χαλασμ","λιωμ","κατεστραμμ","φουσκωμ","15.000","15,000","15000","μαλακ"],"also":["thaw","defrost","melting","spoilt","soft","destroyed","lost","warm","gone bad","went bad","bad condition"]},"hint":{"en":"Describe the state of the stored food — the damage panel summarises it.","el":"Περιγράψτε την κατάσταση των αποθηκευμένων τροφίμων — ο πίνακας ζημιών τη συνοψίζει."}},
+                    {"accept":{"en":["dry","no frost","frost-free","without frost","not frosted","no ice","bare"],"el":["στεγν","ξηρ","χωρις παγο","γυμν","χωρίς καθόλου πάγο","κατάξερος"],"also":["ice-free","not frozen","without ice","without any ice"]},"hint":{"en":"Look at the evaporator coils — is there any frost on them?","el":"Κοιτάξτε τα πηνία εξατμιστή — υπάρχει πάγος πάνω τους;"}},
+                    {"accept":{"en":["rattling","grinding","strange noise","noise","loud","bang"],"el":["θορυβ","τριξιμ","κροταλισμ","δυνατ","κρότο"],"also":["rattle","strange sound","heard a sound","heard sounds"]},"hint":{"en":"What did the guard hear near the freezer around midnight? Ask the teammate who has the witness statement.","el":"Τι άκουσε ο φύλακας κοντά στον θάλαμο γύρω στα μεσάνυχτα; Ρωτήστε το μέλος της ομάδας με την κατάθεση του μάρτυρα."}},
                     {"accept":{"en":["2:47","02:47","2.47"],"el":["2:47","02:47","2.47"]},"hint":{"en":"At what exact time did the high-temperature alarm go off?","el":"Ποια ακριβώς ώρα χτύπησε ο συναγερμός υψηλής θερμοκρασίας;"}},
-                    {"accept":{"en":["alarm","called the manager","called","voicemail","phone","tried calling"],"el":["συναγερμ","καλεσε","τηλεφων","ειδοποιησε","κάλεσα","κλήση του φύλακα"]},"hint":{"en":"What did the guard do when the alarm sounded?","el":"Τι έκανε ο φύλακας όταν χτύπησε ο συναγερμός;"}},
-                    {"accept":{"en":["-17","normal","last normal"],"el":["-17","κανονικ","φυσιολογικ"]},"hint":{"en":"The timeline placard shows what was logged at 9:45 PM.","el":"Η πινακίδα χρονολογίου δείχνει τι καταγράφηκε στις 9:45 μ.μ."}},
-                    {"accept":{"en":["closed","store closed","closing"],"el":["εκλεισε","κλειστ","κλεισιμο"]},"hint":{"en":"What happened at the store at 10:00 PM according to the timeline?","el":"Τι έγινε στο κατάστημα στις 10:00 μ.μ. σύμφωνα με το χρονολόγιο;"}},
+                    {"accept":{"en":["alarm","called the manager","called","voicemail","phone","tried calling"],"el":["συναγερμ","καλεσε","τηλεφων","ειδοποιησε","κάλεσα","κλήση του φύλακα"],"also":["rang","telephoned","left a message"]},"hint":{"en":"What did the guard do when the alarm sounded?","el":"Τι έκανε ο φύλακας όταν χτύπησε ο συναγερμός;"}},
+                    {"accept":{"en":["-17","normal","last normal"],"el":["-17","κανονικ","φυσιολογικ"],"also":["temperature was fine","temperature was ok","freezer was fine","freezer was ok","it was fine","it was ok","everything was fine","everything was ok","still fine","still ok","everything ok","everything fine","^ok$","^fine$"]},"hint":{"en":"The timeline placard shows what was logged at 9:45 PM.","el":"Η πινακίδα χρονολογίου δείχνει τι καταγράφηκε στις 9:45 μ.μ."}},
+                    {"accept":{"en":["closed","store closed","closing"],"el":["εκλεισε","κλειστ","κλεισιμο"],"also":["closes"]},"hint":{"en":"What happened at the store at 10:00 PM according to the timeline?","el":"Τι έγινε στο κατάστημα στις 10:00 μ.μ. σύμφωνα με το χρονολόγιο;"}},
                     {"accept":{"en":["alarm","high temp"],"el":["συναγερμ"]},"hint":{"en":"The timeline shows which event was triggered at 2:47 AM.","el":"Το χρονολόγιο δείχνει ποιο συμβάν ενεργοποιήθηκε στις 2:47 π.μ."}},
-                    {"accept":{"en":["discovered","found","discovery"],"el":["ανακαλυ","εντοπισ","βρεθηκε","βρηκαν","βρήκε"]},"hint":{"en":"What happened at 6:00 AM according to the timeline evidence?","el":"Τι έγινε στις 6:00 π.μ. σύμφωνα με τα στοιχεία του χρονολογίου;"}},
+                    {"accept":{"en":["discovered","found","discovery"],"el":["ανακαλυ","εντοπισ","βρεθηκε","βρηκαν","βρήκε"],"also":["discover","finds","^noticed","was noticed","were noticed","manager noticed","anna noticed","she noticed","manager arrived","anna arrived"]},"hint":{"en":"What happened at 6:00 AM according to the timeline evidence?","el":"Τι έγινε στις 6:00 π.μ. σύμφωνα με τα στοιχεία του χρονολογίου;"}},
                     null,
                     null,
                     null,
                     null,
-                    {"accept":{"en":["stopped","failed","no refrigerant","not running","quit","shut down","compressor failure"],"el":["σταματησ","χαλασ","επαψε","αστοχ","δεν λειτουργουσε","δεν κυκλοφορουσε","δεν έρεε"]},"hint":{"en":"Dry coils prove something about the refrigerant flow — what had the compressor done?","el":"Τα στεγνά πηνία αποδεικνύουν κάτι για τη ροή του ψυκτικού — τι είχε κάνει ο συμπιεστής;"}},
-                    {"accept":{"en":["thaw","refreeze","refroze","refrozen","melted","partial","temperature cycling"],"el":["ξεπαγωσ","ξαναπαγωσ","λιωσ","ελιωσ","μερικ"]},"hint":{"en":"What does bulging packaging tell you about what happened to the ice cream before it was found?","el":"Τι δείχνει η φουσκωμένη συσκευασία για το τι έπαθε το παγωτό πριν βρεθεί;"}},
+                    {"accept":{"en":["stopped","failed","no refrigerant","not running","quit","shut down","compressor failure"],"el":["σταματησ","χαλασ","επαψε","αστοχ","δεν λειτουργουσε","δεν κυκλοφορουσε","δεν έρεε"],"also":["stops","broke down","no cooling","not cooling","not flowing","no flow","compressor problem","compressor is broken","compressor was broken","compressor broken","compressor had broken","broken compressor","compressor was not working","compressor is not working","compressor not working","compressor did not work","compressor does not work","system was not working","system is not working","system not working","system did not work","system does not work","cooling system was not working","cooling system is not working","cooling system not working","cooling system did not work","cooling system does not work","unit was not working","unit is not working","unit not working","unit did not work","unit does not work","cooling was not working","cooling is not working","cooling not working","cooling did not work","cooling does not work","refrigerant did not flow","refrigerant was not moving"]},"hint":{"en":"Dry coils prove something about the refrigerant flow — what had the compressor done?","el":"Τα στεγνά πηνία αποδεικνύουν κάτι για τη ροή του ψυκτικού — τι είχε κάνει ο συμπιεστής;"}},
+                    {"accept":{"en":["thaw","refreeze","refroze","refrozen","melted","partial","temperature cycling"],"el":["ξεπαγωσ","ξαναπαγωσ","λιωσ","ελιωσ","μερικ"],"also":["defrosted","defrosting","melting","temperature rose","temperature went up","temperature rise","warmed up","got warm","became warm","was warm"]},"hint":{"en":"What does bulging packaging tell you about what happened to the ice cream before it was found?","el":"Τι δείχνει η φουσκωμένη συσκευασία για το τι έπαθε το παγωτό πριν βρεθεί;"}},
                     {"accept":{"en":["compressor","machinery room","machine room","plant room"],"el":["συμπιεστ","μηχανοστασ"]},"hint":{"en":"Where does senior engineer Dimitris suggest looking for the cause?","el":"Πού προτείνει ο ανώτερος μηχανικός Δημήτρης να αναζητήσετε την αιτία;"}}
                   ],
                   "hints": [
@@ -3499,8 +3508,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Τα ξηρά πηνία εξατμιστή και η καθυστέρηση 5 ωρών μεταξύ κανονικής θερμοκρασίας και συναγερμού υποδεικνύουν ότι ο συμπιεστής σταμάτησε να λειτουργεί ώρες πριν ενεργοποιηθεί ο συναγερμός - η θερμική μάζα του θαλάμου διατήρησε χαμηλές θερμοκρασίες προσωρινά."
             },
             "transitionHook": {
-              "en": "The evidence here tells us what happened, but not why. Senior technician Dimitris suggests examining the compressor room to find the root cause: 'The freezer shows the result. The machinery room will show the cause.'",
-              "el": "Τα στοιχεία εδώ μας λένε τι συνέβη, αλλά όχι γιατί. Ο ανώτερος τεχνικός Δημήτρης προτείνει να εξετάσουμε το μηχανοστάσιο για να βρούμε τη βασική αιτία: 'Ο θάλαμος δείχνει το αποτέλεσμα. Το μηχανοστάσιο θα δείξει την αιτία.'"
+              "en": "The evidence here tells us what happened, but not why. Senior engineer Dimitris suggests examining the machinery room to find the root cause: 'The freezer shows the result. The machinery room will show the cause.'",
+              "el": "Τα στοιχεία εδώ μας λένε τι συνέβη, αλλά όχι γιατί. Ο ανώτερος μηχανικός Δημήτρης προτείνει να εξετάσουμε το μηχανοστάσιο για να βρούμε τη βασική αιτία: 'Ο θάλαμος δείχνει το αποτέλεσμα. Το μηχανοστάσιο θα δείξει την αιτία.'"
             },
             "timelineOrder": [
               "navigator",
@@ -3518,8 +3527,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "type": "interior",
             "description": {
-              "en": "The compressor room where the refrigeration machinery is located. Here you will find critical evidence about what component actually failed and gather technical data to support your investigation.",
-              "el": "Ο χώρος συμπιεστή όπου βρίσκεται ο εξοπλισμός ψύξης. Εδώ θα βρείτε κρίσιμα στοιχεία για το ποιο εξάρτημα πραγματικά χάλασε και θα συλλέξετε τεχνικά δεδομένα για να υποστηρίξετε την έρευνά σας."
+              "en": "The room where the refrigeration machinery is located. Here you will find critical evidence about what component actually failed and gather technical data to support your investigation.",
+              "el": "Ο χώρος όπου βρίσκεται ο εξοπλισμός ψύξης. Εδώ θα βρείτε κρίσιμα στοιχεία για το ποιο εξάρτημα πραγματικά χάλασε και θα συλλέξετε τεχνικά δεδομένα για να υποστηρίξετε την έρευνά σας."
             },
             "markerId": "marker_compressor_01",
             "sceneImage": "images/scenes/hvac-refrigeration-02_compressor_unit.svg",
@@ -3953,7 +3962,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "genre": "Technical failure analysis",
               "genreFamily": "report",
               "instruction": {
-                "en": "Document your technical findings from the compressor room. Explain what the evidence shows about the cause of the failure. Connect the maintenance history to the equipment failure using cause-and-effect language.",
+                "en": "Document your technical findings from the machinery room. Explain what the evidence shows about the cause of the failure. Connect the maintenance history to the equipment failure using cause-and-effect language.",
                 "el": "Τεκμηριώστε τα τεχνικά ευρήματά σας από το μηχανοστάσιο. Εξηγήστε τι δείχνουν τα στοιχεία για την αιτία της αστοχίας. Συνδέστε το ιστορικό συντήρησης με την αστοχία εξοπλισμού χρησιμοποιώντας γλώσσα αιτίου-αποτελέσματος."
               },
               "languageAim": {
@@ -3965,26 +3974,26 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "example": "TECHNICAL ANALYSIS - ROOT CAUSE INVESTIGATION\n\nCOMPRESSOR ROOM FINDINGS:\nThe condenser fan was seized and the compressor was very hot.\nError Code Analysis: E03 (high pressure), logged at 01:40.\n\nMAINTENANCE HISTORY REVIEW:\nThe fan bearings were last greased 20 months ago; the plan says every 6 months.\n\nCHAIN OF EVENTS (Cause → Effect):\nFirst, the dry bearings wore out. The worn bearings stopped the fan. As a result, the pressure rose. Eventually, the system shut down.\n\nTIMELINE UPDATE:\n• 01:40: E03 logged. • 03:15: Temperature alarm.\n\nCONCLUSION:\nThe evidence indicates that the failure was caused by missed lubrication. It was preventable.",
                   "template": "TECHNICAL ANALYSIS - ROOT CAUSE INVESTIGATION\n\nCOMPRESSOR ROOM FINDINGS:\n\nEquipment Condition:\n• Compressor status: _______________ (not running)\n• Compressor temperature: _______________ (unusual for a stopped unit)\n• Oil level: _______________\n• Contactor condition: _______________\n\nError Code Analysis:\n• Code: E07 - _______________\n• Time logged: _______________\n• This indicates that: _______________\n\nMAINTENANCE HISTORY REVIEW:\n• Last service was performed: _______________\n• Service was overdue by: _______________\n• Previous technician noted: _______________\n• This warning was: _______________ (followed/ignored)\n\nCHAIN OF EVENTS (Cause → Effect):\n1. First, _______________\n2. This caused _______________\n3. As a result, _______________\n4. Eventually, _______________\n5. Finally, the freezer _______________\n\nTIMELINE UPDATE:\n• 00:23 AM: Compressor _______________ (E07 logged)\n• 00:23 - 2:47 AM: Freezer maintained cold due to _______________\n• 2:47 AM: Temperature rose above alarm threshold because _______________\n\nCONCLUSION:\nThe evidence indicates that the failure was caused by _______________\nThis failure was / was not preventable because _______________",
                   "answers": [
-                    {"accept":{"en":["stopped","not running","off","silent","shut down","0 a","0a","inert"],"el":["σταματημεν","εκτος λειτουργιας","σταματησ","σβηστ","σε στάση","αδρανής","ανενεργός"]},"hint":{"en":"Check the compressor's running state in the machinery-room scene.","el":"Ελέγξτε την κατάσταση λειτουργίας του συμπιεστή στη σκηνή του μηχανοστασίου."}},
-                    {"accept":{"en":["hot","warm","high","elevated"],"el":["ζεστ","καυτ","υψηλ","θερμ"]},"hint":{"en":"A stopped unit should be cool — what did the team notice about the compressor housing?","el":"Μια σταματημένη μονάδα θα έπρεπε να είναι κρύα — τι παρατήρησε η ομάδα για το σώμα του συμπιεστή;"}},
-                    {"accept":{"en":["low","critically low","insufficient","below","depleted","depletion"],"el":["χαμηλ","λιγο","ανεπαρκ","εξαντλ","κατω απο"]},"hint":{"en":"Read the oil sight glass again.","el":"Διαβάστε ξανά τον δείκτη στάθμης λαδιού."}},
-                    {"accept":{"en":["burnt","burned","melted","pitted","damaged","burn","charred","scorch","blacken"],"el":["καμεν","λιωμεν","κατεστραμμ","απανθρακωμ","καψαλισμ","μαυρισμ","φαγωμένες"]},"hint":{"en":"Look at the electrical contactor — what state are its contacts in?","el":"Κοιτάξτε το ρελέ ισχύος (contactor) — σε τι κατάσταση είναι οι επαφές του;"}},
-                    {"accept":{"en":["overload","overcurrent"],"el":["υπερφορτωσ","υπερφορτισ","υπερενταση"]},"hint":{"en":"The control panel names error E07 — what protection tripped?","el":"Ο πίνακας ελέγχου ονομάζει το σφάλμα E07 — ποια προστασία ενεργοποιήθηκε;"}},
+                    {"accept":{"en":["stopped","not running","off","silent","shut down","0 a","0a","inert"],"el":["σταματημεν","εκτος λειτουργιας","σταματησ","σβηστ","σε στάση","αδρανής","ανενεργός"],"also":["not working","failed","tripped","broken","out of order"]},"hint":{"en":"Check the compressor's running state in the machinery-room scene.","el":"Ελέγξτε την κατάσταση λειτουργίας του συμπιεστή στη σκηνή του μηχανοστασίου."}},
+                    {"accept":{"en":["hot","warm","high","elevated"],"el":["ζεστ","καυτ","υψηλ","θερμ"],"also":["hotter","overheated","heated"]},"hint":{"en":"A stopped unit should be cool — what did the team notice about the compressor housing?","el":"Μια σταματημένη μονάδα θα έπρεπε να είναι κρύα — τι παρατήρησε η ομάδα για το σώμα του συμπιεστή;"}},
+                    {"accept":{"en":["low","critically low","insufficient","below","depleted","depletion"],"el":["χαμηλ","λιγο","ανεπαρκ","εξαντλ","κατω απο"],"also":["lower than","under minimum","not enough","almost empty","nearly empty"]},"hint":{"en":"Read the oil sight glass again.","el":"Διαβάστε ξανά τον δείκτη στάθμης λαδιού."}},
+                    {"accept":{"en":["burnt","burned","melted","pitted","damaged","burn","charred","scorch","blacken"],"el":["καμεν","λιωμεν","κατεστραμμ","απανθρακωμ","καψαλισμ","μαυρισμ","φαγωμένες"],"also":["black","destroyed"]},"hint":{"en":"Look at the electrical contactor — what state are its contacts in?","el":"Κοιτάξτε το ρελέ ισχύος (contactor) — σε τι κατάσταση είναι οι επαφές του;"}},
+                    {"accept":{"en":["overload","overcurrent"],"el":["υπερφορτωσ","υπερφορτισ","υπερενταση"],"also":["over load","over-load"]},"hint":{"en":"The control panel names error E07 — what protection tripped?","el":"Ο πίνακας ελέγχου ονομάζει το σφάλμα E07 — ποια προστασία ενεργοποιήθηκε;"}},
                     {"accept":{"en":["00:23","0:23","12:23"],"el":["00:23","0:23","12:23"]},"hint":{"en":"What time does the control panel show for the E07 error?","el":"Ποια ώρα δείχνει ο πίνακας ελέγχου για το σφάλμα E07;"}},
-                    {"accept":{"en":["before the alarm","hours before","before","stopped","failed","earlier"],"el":["πριν","νωριτερα","σταματησ","χαλασ"]},"hint":{"en":"Compare the E07 time with the 02:47 temperature alarm — what does the gap tell you?","el":"Συγκρίνετε την ώρα του E07 με τον συναγερμό θερμοκρασίας στις 02:47 — τι δείχνει η διαφορά;"}},
+                    {"accept":{"en":["before the alarm","hours before","before","stopped","failed","earlier"],"el":["πριν","νωριτερα","σταματησ","χαλασ"],"also":["tripped","broke down","shut down","too much current","too much electrical current"]},"hint":{"en":"Compare the E07 time with the 02:47 temperature alarm — what does the gap tell you?","el":"Συγκρίνετε την ώρα του E07 με τον συναγερμό θερμοκρασίας στις 02:47 — τι δείχνει η διαφορά;"}},
                     {"num":{"value":14,"tol":0},"unit":"months","hint":{"en":"The maintenance history panel shows how long ago the last service was.","el":"Ο πίνακας ιστορικού συντήρησης δείχνει πριν από πόσο καιρό έγινε το τελευταίο σέρβις."}},
                     {"num":{"value":8,"tol":0},"unit":"months","hint":{"en":"Required interval is 6 months and the last service was 14 months ago — by how much is it overdue?","el":"Το απαιτούμενο διάστημα είναι 6 μήνες και το τελευταίο σέρβις έγινε πριν 14 μήνες — πόσο έχει καθυστερήσει;"}},
-                    {"accept":{"en":["running hot","hot","oil change","oil analysis","oil"],"el":["ζεστ","λαδι","υπερθερμ","αλλαγη λαδιου"]},"hint":{"en":"What warning did the previous technician write in the maintenance history?","el":"Ποια προειδοποίηση έγραψε ο προηγούμενος τεχνικός στο ιστορικό συντήρησης;"}},
-                    {"accept":{"en":["ignored","not followed","declined","never"],"el":["αγνοηθηκε","δεν ακολουθηθηκε","απορριφθηκε","ποτε"]},"hint":{"en":"Was the warning acted on? Check the maintenance record.","el":"Ακολουθήθηκε η προειδοποίηση; Ελέγξτε το αρχείο συντήρησης."}},
+                    {"accept":{"en":["running hot","hot","oil change","oil analysis","oil"],"el":["ζεστ","λαδι","υπερθερμ","αλλαγη λαδιου"],"also":["overheating","high temperature","running warm","too warm"]},"hint":{"en":"What warning did the previous technician write in the maintenance history?","el":"Ποια προειδοποίηση έγραψε ο προηγούμενος τεχνικός στο ιστορικό συντήρησης;"}},
+                    {"accept":{"en":["ignored","not followed","declined","never"],"el":["αγνοηθηκε","δεν ακολουθηθηκε","απορριφθηκε","ποτε"],"also":["rejected","refused","dismissed"]},"hint":{"en":"Was the warning acted on? Check the maintenance record.","el":"Ακολουθήθηκε η προειδοποίηση; Ελέγξτε το αρχείο συντήρησης."}},
                     null,
                     null,
                     null,
                     null,
                     null,
-                    {"accept":{"en":["stopped","tripped","shut down","failed"],"el":["σταματησ","επεσε","χαλασ","διεκοψε"]},"hint":{"en":"What did the compressor do at 00:23 when E07 was logged?","el":"Τι έκανε ο συμπιεστής στις 00:23 όταν καταγράφηκε το E07;"}},
-                    {"accept":{"en":["thermal mass","frozen inventory","frozen products","frozen goods","ice"],"el":["θερμικη μαζα","θερμικης μαζας","κατεψυγμεν"]},"hint":{"en":"What kept the freezer cold for two hours after the compressor stopped?","el":"Τι κράτησε τον θάλαμο κρύο για δύο ώρες αφού σταμάτησε ο συμπιεστής;"}},
+                    {"accept":{"en":["stopped","tripped","shut down","failed"],"el":["σταματησ","επεσε","χαλασ","διεκοψε"],"also":["stops","trips","fails","shuts down","broke down","switched off"]},"hint":{"en":"What did the compressor do at 00:23 when E07 was logged?","el":"Τι έκανε ο συμπιεστής στις 00:23 όταν καταγράφηκε το E07;"}},
+                    {"accept":{"en":["thermal mass","frozen inventory","frozen products","frozen goods","ice"],"el":["θερμικη μαζα","θερμικης μαζας","κατεψυγμεν"],"also":["frozen food","frozen stock","frozen items","frozen mass","cold products","cold stock","frozen meat","products were frozen","goods were frozen","food was frozen"]},"hint":{"en":"What kept the freezer cold for two hours after the compressor stopped?","el":"Τι κράτησε τον θάλαμο κρύο για δύο ώρες αφού σταμάτησε ο συμπιεστής;"}},
                     null,
-                    {"accept":{"en":["oil","lubrication","overheat","maintenance","neglect"],"el":["λαδι","λιπανσ","υπερθερμ","συντηρησ","αμελεια"]},"hint":{"en":"Combine the oil level, the heat, and the service history into one root cause.","el":"Συνδυάστε τη στάθμη λαδιού, τη θερμότητα και το ιστορικό σέρβις σε μία βασική αιτία."}},
+                    {"accept":{"en":["oil","lubrication","overheat","maintenance","neglect"],"el":["λαδι","λιπανσ","υπερθερμ","συντηρησ","αμελεια"],"also":["late service","missed service","overdue service","service was overdue","no service","skipped"]},"hint":{"en":"Combine the oil level, the heat, and the service history into one root cause.","el":"Συνδυάστε τη στάθμη λαδιού, τη θερμότητα και το ιστορικό σέρβις σε μία βασική αιτία."}},
                     null
                   ],
                   "hints": [
@@ -4097,7 +4106,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "el": "Αστοχία συμπιεστή: τα ξηρά πηνία εξατμιστή δείχνουν ότι σταμάτησε η ροή ψυκτικού."
                 },
                 "consequence": {
-                  "en": "This hypothesis is supported by evidence. Proceeding to the compressor room will likely confirm or refine this theory.",
+                  "en": "This hypothesis is supported by evidence. Proceeding to the machinery room will likely confirm or refine this theory.",
                   "el": "Αυτή η υπόθεση υποστηρίζεται από στοιχεία. Η μετάβαση στο μηχανοστάσιο πιθανότατα θα επιβεβαιώσει ή θα βελτιώσει αυτή τη θεωρία."
                 },
                 "isOptimal": true
@@ -4133,7 +4142,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "feedbackByOptionId": {
               "opt_compressor_failure": {
-                "en": "Adjuster Kostas nods. 'That fits the evidence — dry evaporator coils are telling you refrigerant stopped circulating, which points straight at the compressor. We will confirm it in the plant room; I want the specific failure mode documented before we write a word of the claim.'",
+                "en": "Adjuster Kostas nods. 'That fits the evidence — dry evaporator coils are telling you refrigerant stopped circulating, which points straight at the compressor. We will confirm it in the machinery room; I want the specific failure mode documented before we write a word of the claim.'",
                 "el": "Ο πραγματογνώμονας Κώστας γνέφει. 'Ταιριάζει με τα στοιχεία — τα ξερά πηνία εξατμιστή σου λένε ότι το ψυκτικό σταμάτησε να κυκλοφορεί, κάτι που δείχνει κατευθείαν προς τον συμπιεστή. Πάμε να το επιβεβαιώσουμε στο μηχανοστάσιο· θέλω την ακριβή μορφή αστοχίας τεκμηριωμένη πριν γράψουμε λέξη στην απαίτηση.'"
               },
               "opt_power_failure": {
@@ -4261,6 +4270,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "tech_andreas",
             "name": "Andreas Vlachos",
+            "nameEl": "Ανδρέας Βλάχος",
             "role": {
               "en": "Installation Technician",
               "el": "Τεχνικός Εγκατάστασης"
@@ -4295,6 +4305,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "customer_sofia",
             "name": "Sofia Michailidou",
+            "nameEl": "Σοφία Μιχαηλίδου",
             "role": {
               "en": "Homeowner / Customer",
               "el": "Ιδιοκτήτρια Κατοικίας / Πελάτισσα"
@@ -4329,6 +4340,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "manager_petros",
             "name": "Petros Nikolaou",
+            "nameEl": "Πέτρος Νικολάου",
             "role": {
               "en": "CoolTech Service Manager",
               "el": "Υπεύθυνος Σέρβις CoolTech"
@@ -4363,6 +4375,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "mediator_eirini",
             "name": "Eirini Christodoulou",
+            "nameEl": "Ειρήνη Χριστοδούλου",
             "role": {
               "en": "Customer Relations Specialist",
               "el": "Υπεύθυνη Σχέσεων με Πελάτες"
@@ -4499,7 +4512,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "content": {
                     "en": "Date: March 15\nUnit: 3.5kW Split AC\nRoom: 45m² + south windows\nTest result: 32°C→24°C in 40min\nCustomer signed: YES",
-                    "el": "Ημερομηνία: 15 Μαρτίου\nΜονάδα: Split AC 3,5kW\nΔωμάτιο: 45m² + νότια παράθυρα\nΑποτέλεσμα δοκιμής: 32°C→24°C σε 40λεπτά\nΥπέγραψε πελάτης: ΝΑΙ"
+                    "el": "Ημερομηνία: 15 Μαρτίου\nΜονάδα: Split AC 3,5kW\nΔωμάτιο: 45m² + νότια παράθυρα\nΑποτέλεσμα δοκιμής: 32°C→24°C σε 40 λεπτά\nΥπέγραψε πελάτης: ΝΑΙ"
                   },
                   "position": {
                     "x": 0.3,
@@ -4517,7 +4530,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "content": {
                     "en": "Issues identified:\n• Unit at capacity limit\n• Outdoor unit in direct sun\n• Poor window insulation\n• Customer informed: YES\n• Written record: NO",
-                    "el": "Ζητήματα που εντοπίστηκαν:\n• Μονάδα στο όριο της ισχύος της\n• Εξωτερική μονάδα σε άμεσο ήλιο\n• Κακή μόνωση παραθύρων\n• Ενημερώθηκε πελάτης: ΝΑΙ\n• Γραπτό αρχείο: ΟΧΙ"
+                    "el": "Ζητήματα που εντοπίστηκαν:\n• Μονάδα στο όριο της ισχύος της\n• Εξωτερική μονάδα σε άμεσο ήλιο\n• Κακή μόνωση παραθύρων\n• Ενημερώθηκε η πελάτισσα: ΝΑΙ\n• Γραπτό αρχείο: ΟΧΙ"
                   },
                   "position": {
                     "x": -0.2,
@@ -4901,24 +4914,24 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "example": "TECHNICIAN'S PERSPECTIVE SUMMARY\n\nGiorgos Petrou, the installation technician, provided the following account:\n\nWHAT GIORGOS CLAIMS HAPPENED:\nGiorgos stated that he had installed a ceiling unit in a bakery on 2 June. He explained that the ovens added a lot of heat. He claimed that the unit was the right size for the shop.\n\nEVIDENCE SUPPORTING HIS ACCOUNT:\nThe test results show that the shop cooled to 22 °C with the ovens off.\n\nGAPS OR LIMITATIONS IN HIS ACCOUNT:\nGiorgos did not measure the shop before the installation.\n\nKEY QUESTION FOR RESOLUTION:\nGiorgos believes the problem is the oven heat, not the unit.",
                   "template": "TECHNICIAN'S PERSPECTIVE SUMMARY\n\nAndreas Vlachos, the installation technician, provided the following account:\n\nWHAT ANDREAS CLAIMS HAPPENED:\n\nRegarding the installation:\n• Andreas stated that he installed the unit on _______________\n• He explained that the apartment was _______________\n• According to Andreas, he informed the customer that _______________\n\nRegarding the limitations:\n• The technician claimed that _______________\n• He pointed out that the outdoor unit location _______________\n• Andreas mentioned that the window insulation _______________\n\nRegarding the follow-up visit:\n• According to his account, when he returned _______________\n• He reported that the system was _______________\n• Andreas said that he observed _______________\n• He stated that he advised the customer to _______________\n\nEVIDENCE SUPPORTING HIS ACCOUNT:\n• Installation records show _______________\n• Test results indicate _______________\n• Customer signature confirms _______________\n\nGAPS OR LIMITATIONS IN HIS ACCOUNT:\n• Andreas did not document _______________\n• There is no written record of _______________\n• His account does not address _______________\n\nKEY QUESTION FOR RESOLUTION:\nAndreas believes the problem is _______________, not _______________",
                   "answers": [
-                    {"accept":{"en":["march 15","15 march","15/3","3/15","15.3","2024-03-15"],"el":["15 μαρτιου","μαρτιου","15/3","15.3"]},"hint":{"en":"The installation record panel shows the date.","el":"Ο πίνακας αρχείων εγκατάστασης δείχνει την ημερομηνία."}},
+                    {"accept":{"en":["march 15","15 march","15/3","3/15","15.3","2024-03-15"],"el":["15 μαρτιου","δεκαπεντε μαρτιου","15/3","15.3"],"also":["δεκα πέντε Μαρτίου","δεκάτη πέμπτη Μαρτίου","15 Μάρτη"]},"hint":{"en":"The installation record panel shows the date.","el":"Ο πίνακας αρχείων εγκατάστασης δείχνει την ημερομηνία."}},
                     {"accept":{"en":["45","south"],"el":["45","νοτι"]},"hint":{"en":"The site survey notes the room size and the window orientation.","el":"Οι σημειώσεις αυτοψίας αναφέρουν το μέγεθος του χώρου και τον προσανατολισμό των παραθύρων."}},
-                    {"accept":{"en":["limit","hottest days","hot days","capacity","struggle"],"el":["ορι","περιορισμ","ζεστες","καυσωνα","δυσκολ"]},"hint":{"en":"What verbal warning does Andreas claim he gave about performance?","el":"Ποια προφορική προειδοποίηση ισχυρίζεται ο Ανδρέας ότι έδωσε για την απόδοση;"}},
-                    {"accept":{"en":["working correctly","within its capacity","capacity","limit","correctly","normal"],"el":["σωστα","κανονικα","ορι","εντος","δυναμικοτητ"]},"hint":{"en":"What does Andreas say about how the unit performs?","el":"Τι λέει ο Ανδρέας για το πώς αποδίδει η μονάδα;"}},
-                    {"accept":{"en":["direct sun","sun","south"],"el":["ηλιο","ηλι","νοτι"]},"hint":{"en":"Where does the afternoon sun hit the outdoor unit? Check the concerns panel.","el":"Πού χτυπά ο απογευματινός ήλιος την εξωτερική μονάδα; Δείτε τον πίνακα παρατηρήσεων."}},
-                    {"accept":{"en":["poor","bad","inadequate","weak","insufficient"],"el":["κακ","ανεπαρκ","φτωχ","ελλιπ"]},"hint":{"en":"What did Andreas note about the window insulation?","el":"Τι σημείωσε ο Ανδρέας για τη μόνωση των παραθύρων;"}},
-                    {"accept":{"en":["march 29","29 march","two weeks","2 weeks","29/3","29.3"],"el":["29 μαρτιου","δυο εβδομαδ","δύο εβδομαδ","29/3"]},"hint":{"en":"The follow-up visit panel shows when he returned.","el":"Ο πίνακας της επανεπίσκεψης δείχνει πότε επέστρεψε."}},
-                    {"accept":{"en":["normal","working","functioning","fine"],"el":["κανονικ","φυσιολογικ","λειτουργουσε"]},"hint":{"en":"What did the follow-up system test show?","el":"Τι έδειξε ο έλεγχος συστήματος στην επανεπίσκεψη;"}},
+                    {"accept":{"en":["limit","hottest days","hot days","capacity","struggle"],"el":["ορι","περιορισμ","ζεστες","καυσωνα","δυσκολ"],"also":["hot weather","extreme heat","heatwave","too small","very hot days","very hot day","very hot weather","very hot summer","when it is very hot","if it is very hot","when it was very hot","when very hot","in very hot","on very hot"]},"hint":{"en":"What verbal warning does Andreas claim he gave about performance?","el":"Ποια προφορική προειδοποίηση ισχυρίζεται ο Ανδρέας ότι έδωσε για την απόδοση;"}},
+                    {"accept":{"en":["working correctly","within its capacity","capacity","limit","correctly","normal"],"el":["σωστα","κανονικα","ορι","εντος","δυναμικοτητ"],"also":["too small","it works$","it works well","it works fine","it works ok","it works properly","unit works$","unit works well","unit works fine","unit works ok","unit works properly","system works$","system works well","system works fine","system works ok","system works properly","everything works$","everything works well","everything works fine","everything works ok","everything works properly","ac works$","ac works well","ac works fine","ac works ok","ac works properly","air conditioning works$","air conditioning works well","air conditioning works fine","air conditioning works ok","air conditioning works properly","^works$","^works well","^works fine","^works ok","^works properly","it worked$","it worked well","it worked fine","it worked ok","it worked properly","unit worked$","unit worked well","unit worked fine","unit worked ok","unit worked properly","system worked$","system worked well","system worked fine","system worked ok","system worked properly","everything worked$","everything worked well","everything worked fine","everything worked ok","everything worked properly","ac worked$","ac worked well","ac worked fine","ac worked ok","ac worked properly","air conditioning worked$","air conditioning worked well","air conditioning worked fine","air conditioning worked ok","air conditioning worked properly","had worked$","^worked$","^worked well","^worked fine","^worked ok","^worked properly","it was working$","it is working$","unit was working$","unit is working$","system was working$","system is working$","everything was working$","everything is working$","ac was working$","ac is working$","air conditioning was working$","air conditioning is working$","was working well","is working well","was working fine","is working fine","was working ok","is working ok","was working properly","is working properly","^working$","^working well","^working fine","^working ok","^working properly","it was fine","it was ok","it is fine","it is ok","unit was fine","unit was ok","unit is fine","unit is ok","system was fine","system was ok","system is fine","system is ok","everything was fine","everything was ok","everything is fine","everything is ok"]},"hint":{"en":"What does Andreas say about how the unit performs?","el":"Τι λέει ο Ανδρέας για το πώς αποδίδει η μονάδα;"}},
+                    {"accept":{"en":["direct sun","sun","south"],"el":["ηλιο","ηλι","νοτι"],"also":["sunlight","sunny","behind a wall","by a wall","wall blocks","wall built"]},"hint":{"en":"Where does the afternoon sun hit the outdoor unit? Check the concerns panel.","el":"Πού χτυπά ο απογευματινός ήλιος την εξωτερική μονάδα; Δείτε τον πίνακα παρατηρήσεων."}},
+                    {"accept":{"en":["poor","bad","inadequate","weak","insufficient"],"el":["κακ","ανεπαρκ","φτωχ","ελλιπ"],"also":["not good","not enough","low"]},"hint":{"en":"What did Andreas note about the window insulation?","el":"Τι σημείωσε ο Ανδρέας για τη μόνωση των παραθύρων;"}},
+                    {"accept":{"en":["march 29","29 march","two weeks","2 weeks","29/3","29.3"],"el":["29 μαρτιου","δυο εβδομαδ","δύο εβδομαδ","29/3"],"also":["14 days","fortnight"]},"hint":{"en":"The follow-up visit panel shows when he returned.","el":"Ο πίνακας της επανεπίσκεψης δείχνει πότε επέστρεψε."}},
+                    {"accept":{"en":["normal","working","functioning","fine"],"el":["κανονικ","φυσιολογικ","λειτουργουσε"],"also":["was ok","was good","^ok$","^good$","ran well","ran correctly","ran properly","cooled well","it worked$","it worked well","it worked fine","it worked ok","it worked properly","unit worked$","unit worked well","unit worked fine","unit worked ok","unit worked properly","system worked$","system worked well","system worked fine","system worked ok","system worked properly","everything worked$","everything worked well","everything worked fine","everything worked ok","everything worked properly","ac worked$","ac worked well","ac worked fine","ac worked ok","ac worked properly","air conditioning worked$","air conditioning worked well","air conditioning worked fine","air conditioning worked ok","air conditioning worked properly","had worked$","^worked$","^worked well","^worked fine","^worked ok","^worked properly"]},"hint":{"en":"What did the follow-up system test show?","el":"Τι έδειξε ο έλεγχος συστήματος στην επανεπίσκεψη;"}},
                     {"accept":{"en":["windows open","open windows","windows were open","window","18"],"el":["παραθυρ","ανοιχτ","18"]},"hint":{"en":"What did Andreas observe in the apartment during the follow-up visit?","el":"Τι παρατήρησε ο Ανδρέας στο διαμέρισμα κατά την επανεπίσκεψη;"}},
-                    {"accept":{"en":["close"],"el":["κλεισ","κλειστ"]},"hint":{"en":"What advice did he give the customer about the windows?","el":"Τι συμβουλή έδωσε στην πελάτισσα για τα παράθυρα;"}},
-                    {"accept":{"en":["32","24","40","signed"],"el":["32","24","40","υπεγραψε","υπογραφ","υπογεγρ"]},"hint":{"en":"The installation record includes the cooling test figures and the signature.","el":"Το αρχείο εγκατάστασης περιλαμβάνει τις τιμές της δοκιμής ψύξης και την υπογραφή."}},
-                    {"accept":{"en":["pass","passed","within","spec","24","normal"],"el":["περασε","εντος","προδιαγραφ","24","κανονικ"]},"hint":{"en":"Did the commissioning tests meet the manufacturer specification?","el":"Πληρούσαν οι δοκιμές θέσης σε λειτουργία τις προδιαγραφές του κατασκευαστή;"}},
-                    {"accept":{"en":["signed","signature","acceptance","accepted","completion","agreed"],"el":["υπεγραψε","υπογραφ","αποδοχ","αποδεχτηκε","ολοκληρωσ"]},"hint":{"en":"What does the customer's signature on the commissioning form confirm?","el":"Τι επιβεβαιώνει η υπογραφή της πελάτισσας στο πρωτόκολλο θέσης σε λειτουργία;"}},
-                    {"accept":{"en":["warning","limitation","verbal","capacity limits","additional measures","expected warm-day temp"],"el":["προειδοποι","περιορισμ","προφορικ","πρόσθετα μέτρα"]},"hint":{"en":"Which fields on the checklist were left blank?","el":"Ποια πεδία της λίστας ελέγχου έμειναν κενά;"}},
-                    {"accept":{"en":["verbal","warning","limitation","agreement","recommended","capacity limits","additional measures","expected warm-day temp"],"el":["προφορικ","προειδοποι","περιορισμ","συμφων","συστασ","πρόσθετα μέτρα"]},"hint":{"en":"What did Andreas say without writing it down?","el":"Τι είπε ο Ανδρέας χωρίς να το καταγράψει;"}},
-                    {"accept":{"en":["salesperson","sales","promise"],"el":["πωλητ","υποσχεσ"]},"hint":{"en":"Whose promises to the customer are missing from the signed form?","el":"Ποιανού οι υποσχέσεις λείπουν από το υπογεγραμμένο έντυπο;"}},
-                    {"accept":{"en":["expectation","usage","capacity","undersized","customer","communication","the salesperson promised more"],"el":["προσδοκ","χρησ","ορι","δυναμικοτητ","πελατ","επικοινων","ο πωλητής υποσχέθηκε περισσότερα"]},"hint":{"en":"In Andreas's view, where does the real problem come from?","el":"Κατά τον Ανδρέα, από πού προέρχεται το πραγματικό πρόβλημα;"}},
-                    {"accept":{"en":["installation","equipment","fault","unit","defect","his work","technical"],"el":["εγκαταστασ","εξοπλισμ","βλαβ","ελαττωμ","μοναδ","τεχνικ"]},"hint":{"en":"And what does he insist the problem is NOT?","el":"Και τι επιμένει ότι ΔΕΝ είναι το πρόβλημα;"}}
+                    {"accept":{"en":["close"],"el":["κλεισ","κλειστ"],"also":["closing","not open","not to open","shut the windows","shut the window","shut all the windows","shut them","windows shut","window shut"]},"hint":{"en":"What advice did he give the customer about the windows?","el":"Τι συμβουλή έδωσε στην πελάτισσα για τα παράθυρα;"}},
+                    {"accept":{"en":["32","24","40","signed"],"el":["32","24","40","υπεγραψε","υπογραφ","υπογεγρ"],"also":["test passed","test was ok","test ok","test was good","test was fine","test was successful","test was done","tests passed","tests were ok","tests ok","tests were good","tests were fine","tests were successful","tests were done","passed the test","passed the tests","passed the cooling test","successful test","successful cooling test","was tested","were tested","^test result$","^test results$","^test readings$","^cooling test$","^test temperatures$","^test reading$","^test temperature$","^signature$","^customer signature$","^customer's signature$","^sofia's signature$","^signature of the customer$","^signature of sofia$","with signature","with customer signature","with customer's signature","with sofia's signature","60 cm","clearance was ok"]},"hint":{"en":"The installation record includes the cooling test figures and the signature.","el":"Το αρχείο εγκατάστασης περιλαμβάνει τις τιμές της δοκιμής ψύξης και την υπογραφή."}},
+                    {"accept":{"en":["pass","passed","within","spec","24","normal"],"el":["περασε","εντος","προδιαγραφ","24","κανονικ"],"also":["was successful","were successful","is successful","are successful","successful test","successful installation","successful operation","a success","cooling correctly","cools correctly","cooled correctly","cools properly","cooled properly","cools well","cooled well","it works$","it works well","it works fine","it works ok","it works properly","unit works$","unit works well","unit works fine","unit works ok","unit works properly","system works$","system works well","system works fine","system works ok","system works properly","everything works$","everything works well","everything works fine","everything works ok","everything works properly","ac works$","ac works well","ac works fine","ac works ok","ac works properly","air conditioning works$","air conditioning works well","air conditioning works fine","air conditioning works ok","air conditioning works properly","^works$","^works well","^works fine","^works ok","^works properly","it was working$","it is working$","unit was working$","unit is working$","system was working$","system is working$","everything was working$","everything is working$","ac was working$","ac is working$","air conditioning was working$","air conditioning is working$","was working well","is working well","was working fine","is working fine","was working ok","is working ok","was working properly","is working properly","^working$","^working well","^working fine","^working ok","^working properly","unit cooled the room","ac cooled the room","it cooled the room","^cooled the room","unit is ok","unit was ok"]},"hint":{"en":"Did the commissioning tests meet the manufacturer specification?","el":"Πληρούσαν οι δοκιμές θέσης σε λειτουργία τις προδιαγραφές του κατασκευαστή;"}},
+                    {"accept":{"en":["signed","signature","acceptance","accepted","completion","agreed"],"el":["υπεγραψε","υπογραφ","αποδοχ","αποδεχτηκε","ολοκληρωσ"],"also":["work completed","job completed","installation completed","completed work","completed installation","work finished","job finished","installation finished","finished work","finished installation","work done","job done","installation done","installation was completed","installation is completed","installation was finished","installation is finished","installation was done","installation is done","work was completed","work is completed","work was finished","work is finished","work was done","work is done","job was completed","job is completed","job was finished","job is finished","job was done","job is done","it was completed","it is completed","it was finished","it is finished","it was done","it is done"]},"hint":{"en":"What does the customer's signature on the commissioning form confirm?","el":"Τι επιβεβαιώνει η υπογραφή της πελάτισσας στο πρωτόκολλο θέσης σε λειτουργία;"}},
+                    {"accept":{"en":["warning","limitation","verbal","capacity limits","additional measures","expected warm-day temp"],"el":["προειδοποι","περιορισμ","προφορικ","πρόσθετα μέτρα"],"also":["limits","warned","advice","conversation","what he said","what he told"]},"hint":{"en":"Which fields on the checklist were left blank?","el":"Ποια πεδία της λίστας ελέγχου έμειναν κενά;"}},
+                    {"accept":{"en":["verbal","warning","limitation","agreement","recommended","capacity limits","additional measures","expected warm-day temp"],"el":["προφορικ","προειδοποι","περιορισμ","συμφων","συστασ","πρόσθετα μέτρα"],"also":["limits","advice","conversation","what he said","what he told","oral"]},"hint":{"en":"What did Andreas say without writing it down?","el":"Τι είπε ο Ανδρέας χωρίς να το καταγράψει;"}},
+                    {"accept":{"en":["salesperson","sales","promise"],"el":["πωλητ","υποσχεσ"],"also":["seller","vendor"]},"hint":{"en":"Whose promises to the customer are missing from the signed form?","el":"Ποιανού οι υποσχέσεις λείπουν από το υπογεγραμμένο έντυπο;"}},
+                    {"accept":{"en":["expectation","usage","capacity","undersized","customer","communication","the salesperson promised more"],"el":["προσδοκ","χρησ","ορι","δυναμικοτητ","πελατ","επικοινων","ο πωλητής υποσχέθηκε περισσότερα"],"also":["use","uses","windows","misunderstanding","miscommunication","salesperson","salesman","seller","promise","too small"]},"hint":{"en":"In Andreas's view, where does the real problem come from?","el":"Κατά τον Ανδρέα, από πού προέρχεται το πραγματικό πρόβλημα;"}},
+                    {"accept":{"en":["installation","equipment","fault","unit","defect","his work","technical"],"el":["εγκαταστασ","εξοπλισμ","βλαβ","ελαττωμ","μοναδ","τεχνικ"],"also":["machine","ac","air conditioner","air conditioning","system","device"]},"hint":{"en":"And what does he insist the problem is NOT?","el":"Και τι επιμένει ότι ΔΕΝ είναι το πρόβλημα;"}}
                   ],
                   "hints": [
                     {"en": "Use reported speech verbs: stated, claimed, explained, mentioned, pointed out", "el": "Χρησιμοποιήστε ρήματα πλάγιου λόγου: δήλωσε, ισχυρίστηκε, εξήγησε, ανέφερε, επισήμανε"},
@@ -5091,8 +5104,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "visualStyle": "info",
                   "roleVisibility": ["critic"],
                   "expectedDiagnosis": {
-                    "en": "Greek Consumer Protection Law Article 534 requires products to be 'fit for purpose as described by the seller.' The salesperson's promise creates legal liability for CoolTech.",
-                    "el": "Ο ελληνικός Νόμος περί Προστασίας Καταναλωτή, Άρθρο 534, απαιτεί τα προϊόντα να είναι 'κατάλληλα για τον σκοπό όπως περιγράφεται από τον πωλητή.' Η υπόσχεση του πωλητή δημιουργεί νομική ευθύνη για την CoolTech."
+                    "en": "Article 534 of the Greek Civil Code requires products to be 'fit for purpose as described by the seller.' The salesperson's promise creates legal liability for CoolTech.",
+                    "el": "Το Άρθρο 534 του ελληνικού Αστικού Κώδικα απαιτεί τα προϊόντα να είναι 'κατάλληλα για τον σκοπό όπως περιγράφεται από τον πωλητή.' Η υπόσχεση του πωλητή δημιουργεί νομική ευθύνη για την CoolTech."
                   },
                   "reportFieldKey": "legal_framework",
                   "required": true,
@@ -5405,25 +5418,25 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "example": "CUSTOMER'S PERSPECTIVE SUMMARY\n\nEleni Daskalaki, the bakery owner, provided the following account:\n\nWHAT ELENI CLAIMS HAPPENED:\nEleni stated that she had asked for a unit for the whole shop. She explained that she expected 24 °C on summer mornings. She said that the shop reached 30 °C in July.\n\nCOMPARISON WITH TECHNICIAN'S ACCOUNT:\nBoth agree that the unit works with the ovens off. Giorgos claimed the size was right, but Eleni said the shop never cooled down.\n\nTHIRD PARTY INVOLVEMENT:\nThe supplier's brochure promised cooling for 60 m².\n\nCUSTOMER'S DESIRED OUTCOME:\nEleni is requesting a second unit at cost price because she believes the size was wrong.",
                   "template": "CUSTOMER'S PERSPECTIVE SUMMARY\n\nSofia Michailidou, the customer, provided the following account:\n\nWHAT SOFIA CLAIMS HAPPENED:\n\nBefore installation:\n• Sofia stated that she told the salesperson _______________\n• According to Sofia, the salesperson said the unit would be _______________\n• She explained that she expected _______________\n\nDuring installation:\n• The customer reported that the technician mentioned _______________\n• She said she understood this to mean _______________\n• Sofia claimed she was not told _______________\n\nAfter installation:\n• According to her account, the apartment temperature _______________\n• She stated that when she called for help _______________\n• Sofia felt that the technician _______________\n\nCOMPARISON WITH TECHNICIAN'S ACCOUNT:\n\nPoints of agreement:\n• Both parties agree that _______________\n• The records confirm _______________\n\nPoints of conflict:\n• Andreas claimed _______________, but Sofia said _______________\n• The technician stated _______________, however the customer experienced _______________\n\nTHIRD PARTY INVOLVEMENT:\nThe salesperson (not Andreas) told Sofia _______________\nThis created an expectation that _______________\n\nCUSTOMER'S DESIRED OUTCOME:\nSofia is requesting _______________ because she believes _______________",
                   "answers": [
-                    {"accept":{"en":["whole apartment","entire apartment","cool the whole","cool the entire","ολο","ολοκληρ"],"el":["ολο το διαμερισμα","ολοκληρο","ολο"]},"hint":{"en":"What did Sofia say she wanted the unit to cool?","el":"Τι είπε η Σοφία ότι ήθελε να ψύχει η μονάδα;"}},
-                    {"accept":{"en":["perfect"],"el":["τελει"]},"hint":{"en":"One specific word appears in the salesperson's promise — check the expectations panel.","el":"Μία συγκεκριμένη λέξη υπάρχει στην υπόσχεση του πωλητή — δείτε τον πίνακα προσδοκιών."}},
-                    {"accept":{"en":["cool","cooling","comfortable"],"el":["δροσερ","ψυξ","κρυο","ανετ"]},"hint":{"en":"What experience did Sofia expect on hot days?","el":"Τι εμπειρία περίμενε η Σοφία τις ζεστές μέρες;"}},
-                    {"accept":{"en":["hot days","hottest days","limitation","struggle"],"el":["ζεστες","καυσωνα","περιορισμ","δυσκολ"]},"hint":{"en":"What topic does she remember the technician mentioning?","el":"Ποιο θέμα θυμάται ότι ανέφερε ο τεχνικός;"}},
-                    {"accept":{"en":["normal"],"el":["κανονικ","φυσιολογικ"]},"hint":{"en":"The communication panel shows what the customer understood.","el":"Ο πίνακας επικοινωνίας δείχνει τι κατάλαβε η πελάτισσα."}},
-                    {"accept":{"en":["limitation","writing","written","filter","maintenance","capacity limits"],"el":["περιορισμ","γραπτ","φιλτρο","συντηρησ"]},"hint":{"en":"What information was never given to her in writing?","el":"Ποια πληροφορία δεν της δόθηκε ποτέ γραπτώς;"}},
-                    {"accept":{"en":["28","29","30","hot","stayed high"],"el":["28","29","30","ζεστ","υψηλ"]},"hint":{"en":"Her temperature diary shows what the apartment reached on hot days.","el":"Το ημερολόγιο θερμοκρασίας δείχνει πού έφτανε το διαμέρισμα τις ζεστές μέρες."}},
-                    {"accept":{"en":["working correctly","working fine","correctly","five","5 calls","no one","nothing","no reply","unanswered","unacknowledged","none of them answered"],"el":["σωστα","κανονικα","πεντε","5","κανεις","τιποτα","καμία απάντηση","αναπάντητες","χωρίς ανταπόκριση","καμία δεν απαντήθηκε","λειτουργεί καλά"]},"hint":{"en":"What answer did she get each time she called for help?","el":"Τι απάντηση έπαιρνε κάθε φορά που τηλεφωνούσε για βοήθεια;"}},
-                    {"accept":{"en":["blame","dismiss","ignored","did not listen","not believe"],"el":["κατηγορ","αδιαφορ","απερριψε","αγνοησ","δεν την ακουσε","δεν την πιστεψε"]},"hint":{"en":"How did the technician's responses make her feel? Check the experience panel.","el":"Πώς την έκαναν να νιώθει οι απαντήσεις του τεχνικού; Δείτε τον πίνακα εμπειρίας."}},
+                    {"accept":{"en":["whole apartment","entire apartment","cool the whole","cool the entire","ολο","ολοκληρ"],"el":["ολο το διαμερισμα","ολοκληρο","ολο"],"also":["all the apartment","whole flat","entire flat","whole house","whole home","all rooms","every room","cool everything"]},"hint":{"en":"What did Sofia say she wanted the unit to cool?","el":"Τι είπε η Σοφία ότι ήθελε να ψύχει η μονάδα;"}},
+                    {"accept":{"en":["perfect"],"el":["τελει"],"also":["ideal","excellent","be enough","be suitable","be great","great for","more than enough"]},"hint":{"en":"One specific word appears in the salesperson's promise — check the expectations panel.","el":"Μία συγκεκριμένη λέξη υπάρχει στην υπόσχεση του πωλητή — δείτε τον πίνακα προσδοκιών."}},
+                    {"accept":{"en":["cool","cooling","comfortable"],"el":["δροσερ","ψυξ","κρυο","ανετ"],"also":["comfort","cold","low temperature","work well"]},"hint":{"en":"What experience did Sofia expect on hot days?","el":"Τι εμπειρία περίμενε η Σοφία τις ζεστές μέρες;"}},
+                    {"accept":{"en":["hot days","hottest days","limitation","struggle"],"el":["ζεστες","καυσωνα","περιορισμ","δυσκολ"],"also":["limits","hot weather","heat","high temperature","very hot"]},"hint":{"en":"What topic does she remember the technician mentioning?","el":"Ποιο θέμα θυμάται ότι ανέφερε ο τεχνικός;"}},
+                    {"accept":{"en":["normal"],"el":["κανονικ","φυσιολογικ"],"also":["usual","would be fine","will be fine","would be ok","will be ok","would not be a problem","will not be a problem","no problem with","no problem for","no problem in"]},"hint":{"en":"The communication panel shows what the customer understood.","el":"Ο πίνακας επικοινωνίας δείχνει τι κατάλαβε η πελάτισσα."}},
+                    {"accept":{"en":["limitation","writing","written","filter","maintenance","capacity limits"],"el":["περιορισμ","γραπτ","φιλτρο","συντηρησ"],"also":["limits","capacity","too small","undersized"]},"hint":{"en":"What information was never given to her in writing?","el":"Ποια πληροφορία δεν της δόθηκε ποτέ γραπτώς;"}},
+                    {"accept":{"en":["28","29","30","hot","stayed high"],"el":["28","29","30","ζεστ","υψηλ"],"also":["high","warm","did not drop","did not fall","did not go down"]},"hint":{"en":"Her temperature diary shows what the apartment reached on hot days.","el":"Το ημερολόγιο θερμοκρασίας δείχνει πού έφτανε το διαμέρισμα τις ζεστές μέρες."}},
+                    {"accept":{"en":["working correctly","working fine","correctly","five","5 calls","no one","nothing","no reply","unanswered","unacknowledged","none of them answered"],"el":["σωστα","κανονικα","πεντε","5","κανεις","τιποτα","καμία απάντηση","αναπάντητες","χωρίς ανταπόκριση","καμία δεν απαντήθηκε","λειτουργεί καλά"],"also":["nobody","no answer","no response","no help","not answer","never answered","not reply","not respond","ignored","not help","it works$","it works well","it works fine","it works ok","it works properly","unit works$","unit works well","unit works fine","unit works ok","unit works properly","system works$","system works well","system works fine","system works ok","system works properly","everything works$","everything works well","everything works fine","everything works ok","everything works properly","ac works$","ac works well","ac works fine","ac works ok","ac works properly","air conditioning works$","air conditioning works well","air conditioning works fine","air conditioning works ok","air conditioning works properly","^works$","^works well","^works fine","^works ok","^works properly","it was working$","it is working$","unit was working$","unit is working$","system was working$","system is working$","everything was working$","everything is working$","ac was working$","ac is working$","air conditioning was working$","air conditioning is working$","was working well","is working well","was working fine","is working fine","was working ok","is working ok","was working properly","is working properly","^working$","^working well","^working fine","^working ok","^working properly"]},"hint":{"en":"What answer did she get each time she called for help?","el":"Τι απάντηση έπαιρνε κάθε φορά που τηλεφωνούσε για βοήθεια;"}},
+                    {"accept":{"en":["blame","dismiss","ignored","did not listen","not believe"],"el":["κατηγορ","αδιαφορ","απερριψε","αγνοησ","δεν την ακουσε","δεν την πιστεψε"],"also":["blaming","accused","unfair","not listen","not help","not care"]},"hint":{"en":"How did the technician's responses make her feel? Check the experience panel.","el":"Πώς την έκαναν να νιώθει οι απαντήσεις του τεχνικού; Δείτε τον πίνακα εμπειρίας."}},
                     null,
-                    {"accept":{"en":["test","signed","signature","pass","installation","32","24"],"el":["δοκιμ","υπεγραψε","υπογραφ","περασε","εγκαταστασ","32","24"]},"hint":{"en":"What do the installation records objectively confirm?","el":"Τι επιβεβαιώνουν αντικειμενικά τα αρχεία εγκατάστασης;"}},
-                    {"accept":{"en":["verbal","explained","limitation","mentioned","warned","hot days"],"el":["προφορικ","εξηγησ","περιορισμ","αναφερ","προειδοποίησε","ζεστές μέρες"]},"hint":{"en":"What does Andreas claim he told her during installation?","el":"Τι ισχυρίζεται ο Ανδρέας ότι της είπε κατά την εγκατάσταση;"}},
-                    {"accept":{"en":["never","normal use OK","no written information about system limitations"],"el":["ποτε","δεν της ειπε","δεν το ειπε","κανονική χρήση ΟΚ","δεν έλαβε γραπτές πληροφορίες για τους περιορισμούς του συστήματος"]},"hint":{"en":"What is Sofia's exact objection to that claim?","el":"Ποια είναι η ακριβής αντίρρηση της Σοφίας σε αυτόν τον ισχυρισμό;"}},
-                    {"accept":{"en":["working","capacity","correctly","normal"],"el":["λειτουργ","ορι","σωστα","κανονικ","δυναμικοτητ"]},"hint":{"en":"What did the technician state about the system's performance?","el":"Τι δήλωσε ο τεχνικός για την απόδοση του συστήματος;"}},
-                    {"accept":{"en":["28","29","30","hot","heat","high"],"el":["28","29","30","ζεστ","μεγιστ"]},"hint":{"en":"And what did the customer actually experience at home?","el":"Και τι βίωνε στην πραγματικότητα η πελάτισσα στο σπίτι;"}},
-                    {"accept":{"en":["perfect"],"el":["τελει"]},"hint":{"en":"What exact promise did the salesperson make?","el":"Ποια ακριβώς υπόσχεση έδωσε ο πωλητής;"}},
-                    {"accept":{"en":["cool","perfect","whole apartment","entire"],"el":["δροσερ","τελει","ολο το διαμερισμα","ολοκληρ","ψυξ"]},"hint":{"en":"What expectation did that promise create for the whole apartment?","el":"Ποια προσδοκία δημιούργησε αυτή η υπόσχεση για όλο το διαμέρισμα;"}},
-                    {"accept":{"en":["refund","money back","fix","repair","replace","proper solution"],"el":["επιστροφ","χρηματα","επισκευ","αντικαταστασ","να φτιαχτει","λυση","διόρθωση"]},"hint":{"en":"What outcome is Sofia asking for? Check the experience panel.","el":"Τι ζητά η Σοφία ως λύση; Δείτε τον πίνακα εμπειρίας."}},
-                    {"accept":{"en":["1,800","1800","1.800","does not work","doesn't work","not work","promised","misled","never worked properly","felt cheated"],"el":["1.800","1800","δεν λειτουργει","δεν δουλευει","υποσχεθηκ","παραπλαν","δεν λειτούργησε ποτέ σωστά","εξαπατημένη"]},"hint":{"en":"What is her core belief about what she paid for?","el":"Ποια είναι η βασική της πεποίθηση για αυτό που πλήρωσε;"}}
+                    {"accept":{"en":["test","signed","signature","pass","installation","32","24"],"el":["δοκιμ","υπεγραψε","υπογραφ","περασε","εγκαταστασ","32","24"],"also":["installed"]},"hint":{"en":"What do the installation records objectively confirm?","el":"Τι επιβεβαιώνουν αντικειμενικά τα αρχεία εγκατάστασης;"}},
+                    {"accept":{"en":["verbal","explained","limitation","mentioned","warned","hot days"],"el":["προφορικ","εξηγησ","περιορισμ","αναφερ","προειδοποίησε","ζεστές μέρες"],"also":["limits","gave a warning","gave her a warning","gave warning","warning was given","told her about","told sofia about","told the customer about","he informed her","he informed sofia","he informed the customer","he informed the client","andreas informed her","andreas informed sofia","andreas informed the customer","andreas informed the client","had informed her","had informed sofia","had informed the customer","had informed the client"]},"hint":{"en":"What does Andreas claim he told her during installation?","el":"Τι ισχυρίζεται ο Ανδρέας ότι της είπε κατά την εγκατάσταση;"}},
+                    {"accept":{"en":["never","normal use OK","no written information about system limitations"],"el":["ποτε","δεν της ειπε","δεν το ειπε","κανονική χρήση ΟΚ","δεν έλαβε γραπτές πληροφορίες για τους περιορισμούς του συστήματος"],"also":["not told","not tell","not inform","not warn","not explain","not mention","nobody told","nobody said","nobody explained","nobody warned","nobody informed","nobody mentioned","nobody spoke","nobody gave","no one told","no one said","no one explained","no one warned","no one informed","no one mentioned","no one spoke","no one gave","she did not know","did not know about","did not know that","did not know the","knew nothing","she did not understand","was not clear","were not clear","not clearly","told her nothing","told nothing","said nothing","heard nothing","explained nothing","nothing about","nothing in writing","nothing written"]},"hint":{"en":"What is Sofia's exact objection to that claim?","el":"Ποια είναι η ακριβής αντίρρηση της Σοφίας σε αυτόν τον ισχυρισμό;"}},
+                    {"accept":{"en":["working","capacity","correctly","normal"],"el":["λειτουργ","ορι","σωστα","κανονικ","δυναμικοτητ"],"also":["it works$","it works well","it works fine","it works ok","it works properly","unit works$","unit works well","unit works fine","unit works ok","unit works properly","system works$","system works well","system works fine","system works ok","system works properly","everything works$","everything works well","everything works fine","everything works ok","everything works properly","ac works$","ac works well","ac works fine","ac works ok","ac works properly","air conditioning works$","air conditioning works well","air conditioning works fine","air conditioning works ok","air conditioning works properly","^works$","^works well","^works fine","^works ok","^works properly","it worked$","it worked well","it worked fine","it worked ok","it worked properly","unit worked$","unit worked well","unit worked fine","unit worked ok","unit worked properly","system worked$","system worked well","system worked fine","system worked ok","system worked properly","everything worked$","everything worked well","everything worked fine","everything worked ok","everything worked properly","ac worked$","ac worked well","ac worked fine","ac worked ok","ac worked properly","air conditioning worked$","air conditioning worked well","air conditioning worked fine","air conditioning worked ok","air conditioning worked properly","had worked$","^worked$","^worked well","^worked fine","^worked ok","^worked properly","it was fine","it was ok","it is fine","it is ok","unit was fine","unit was ok","unit is fine","unit is ok","system was fine","system was ok","system is fine","system is ok","everything was fine","everything was ok","everything is fine","everything is ok"]},"hint":{"en":"What did the technician state about the system's performance?","el":"Τι δήλωσε ο τεχνικός για την απόδοση του συστήματος;"}},
+                    {"accept":{"en":["28","29","30","hot","heat","high"],"el":["28","29","30","ζεστ","μεγιστ"],"also":["warm","no cooling","not cool"]},"hint":{"en":"And what did the customer actually experience at home?","el":"Και τι βίωνε στην πραγματικότητα η πελάτισσα στο σπίτι;"}},
+                    {"accept":{"en":["perfect"],"el":["τελει"],"also":["ideal","whole apartment","entire apartment","whole flat","excellent","be enough","be suitable","be great","great for","more than enough"]},"hint":{"en":"What exact promise did the salesperson make?","el":"Ποια ακριβώς υπόσχεση έδωσε ο πωλητής;"}},
+                    {"accept":{"en":["cool","perfect","whole apartment","entire"],"el":["δροσερ","τελει","ολο το διαμερισμα","ολοκληρ","ψυξ"],"also":["cold","all the apartment","whole flat","all rooms","would be enough","will be enough","was enough","is enough","big enough","strong enough","powerful enough","would work well","will work well","works well","worked well"]},"hint":{"en":"What expectation did that promise create for the whole apartment?","el":"Ποια προσδοκία δημιούργησε αυτή η υπόσχεση για όλο το διαμέρισμα;"}},
+                    {"accept":{"en":["refund","money back","fix","repair","replace","proper solution"],"el":["επιστροφ","χρηματα","επισκευ","αντικαταστασ","να φτιαχτει","λυση","διόρθωση"],"also":["money","solution","solve","new unit","bigger unit","working unit","compensation"]},"hint":{"en":"What outcome is Sofia asking for? Check the experience panel.","el":"Τι ζητά η Σοφία ως λύση; Δείτε τον πίνακα εμπειρίας."}},
+                    {"accept":{"en":["1,800","1800","1.800","does not work","doesn't work","not work","promised","misled","never worked properly","felt cheated"],"el":["1.800","1800","δεν λειτουργει","δεν δουλευει","υποσχεθηκ","παραπλαν","δεν λειτούργησε ποτέ σωστά","εξαπατημένη"],"also":["never worked","not cool","lied","cheated","not enough","too small","still hot","told it was perfect","is not good","was not good"]},"hint":{"en":"What is her core belief about what she paid for?","el":"Ποια είναι η βασική της πεποίθηση για αυτό που πλήρωσε;"}}
                   ],
                   "hints": [
                     {"en": "Use reported speech verbs appropriate for the customer: said, explained, felt, believed", "el": "Χρησιμοποιήστε ρήματα πλάγιου λόγου κατάλληλα για την πελάτισσα: είπε, εξήγησε, ένιωσε, πίστευε"},
@@ -5445,7 +5458,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "transitionHook": {
               "en": "With both perspectives now documented, it is time for the resolution meeting. Can the manager find a solution that acknowledges everyone's valid concerns while addressing the root cause?",
-              "el": "Τώρα που έχουν καταγραφεί και οι δύο οπτικές, ήρθε η ώρα για τη συνάντηση επίλυσης. Μπορεί ο διευθυντής να βρει μια λύση που να αναγνωρίζει τις έγκυρες ανησυχίες όλων και ταυτόχρονα να αντιμετωπίζει τη βασική αιτία;"
+              "el": "Τώρα που έχουν καταγραφεί και οι δύο οπτικές, ήρθε η ώρα για τη συνάντηση επίλυσης. Μπορεί ο υπεύθυνος να βρει μια λύση που να αναγνωρίζει τις έγκυρες ανησυχίες όλων και ταυτόχρονα να αντιμετωπίζει τη βασική αιτία;"
             },
             "timelineOrder": [
               "navigator",
@@ -5561,8 +5574,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "votingEnabled": true,
             "feedbackByOptionId": {
               "technician_fault": {
-                "en": "Mediator Eirini raises her pen. 'Careful — pinning it on Andreas alone means ignoring the salesperson's written promise of a 'perfect' fit. If your report only names the technician, you will retrain him and still sell the next customer the same oversized dream.'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη σηκώνει το στυλό της. 'Προσοχή — να το φορτώσεις μόνο στον Ανδρέα σημαίνει να αγνοήσεις τη γραπτή υπόσχεση του πωλητή για 'τέλειο' ταίριασμα. Αν η αναφορά σου κατονομάζει μόνο τον τεχνικό, θα τον επανεκπαιδεύσεις και θα πουλήσεις πάλι στον επόμενο πελάτη το ίδιο υπερμέγεθες όνειρο.'"
+                "en": "Mediator Eirini raises her pen. 'Careful — pinning it on Andreas alone means ignoring the salesperson's written promise of a 'perfect' fit. If your report only names the technician, you will retrain him and still sell the next customer a unit that is too small.'",
+                "el": "Η διαμεσολαβήτρια Ειρήνη σηκώνει το στυλό της. 'Προσοχή — να το φορτώσεις μόνο στον Ανδρέα σημαίνει να αγνοήσεις τη γραπτή υπόσχεση του πωλητή για 'τέλειο' ταίριασμα. Αν η αναφορά σου κατονομάζει μόνο τον τεχνικό, θα τον επανεκπαιδεύσεις και θα πουλήσεις πάλι στον επόμενο πελάτη μια μονάδα πολύ μικρή για το σπίτι του.'"
               },
               "sales_fault": {
                 "en": "Mediator Eirini makes a note. 'The salesperson's 'perfect' email is damning, yes — but the technician walked into that apartment, took the measurements, and left the limitations checklist blank. One-sided blame here invites a formal complaint from the sales side. Your evidence shows more than one failure.'",
@@ -5714,7 +5727,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           "el": "Η Παράδοση: Πολυήμερη Εγκατάσταση VRF"
         },
         "description": {
-          "en": "At the Aegean Hotel, a VRF installation takes three days. Team A (day shift) hands over to Team B (night shift). Practice clear handover notes and status reports.",
+          "en": "At the Aegean Hotel, a VRF installation takes three days. Team A (day shift) hands over to Team B (night shift). Practise clear handover notes and status reports.",
           "el": "Στο Aegean Hotel, μια εγκατάσταση VRF διαρκεί τρεις ημέρες. Η Ομάδα Α (ημερήσια βάρδια) παραδίδει στην Ομάδα Β (νυχτερινή βάρδια). Εξασκήσου σε σαφείς σημειώσεις παράδοσης και αναφορές κατάστασης."
         },
         "narrativeFlow": "async-handover",
@@ -5742,6 +5755,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "outgoing_lead_giorgos",
             "name": "Giorgos Antonopoulos",
+            "nameEl": "Γιώργος Αντωνόπουλος",
             "role": {
               "en": "Day Shift Team Lead (Outgoing)",
               "el": "Επικεφαλής Ημερήσιας Βάρδιας (παραδίδει)"
@@ -5776,6 +5790,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "outgoing_support_katerina",
             "name": "Katerina Maniatis",
+            "nameEl": "Κατερίνα Μανιάτη",
             "role": {
               "en": "Day Shift Technician (Outgoing)",
               "el": "Τεχνικός Ημερήσιας Βάρδιας (παραδίδει)"
@@ -5810,6 +5825,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "incoming_lead_stavros",
             "name": "Stavros Economou",
+            "nameEl": "Σταύρος Οικονόμου",
             "role": {
               "en": "Night Shift Team Lead (Incoming)",
               "el": "Επικεφαλής Νυχτερινής Βάρδιας (παραλαμβάνει)"
@@ -5844,6 +5860,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "incoming_support_eleni",
             "name": "Eleni Theodorou",
+            "nameEl": "Ελένη Θεοδώρου",
             "role": {
               "en": "Night Shift Technician (Incoming)",
               "el": "Τεχνικός Νυχτερινής Βάρδιας (παραλαμβάνει)"
@@ -6066,8 +6083,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "visualStyle": "alert",
                   "roleVisibility": ["navigator", "narrator"],
                   "expectedDiagnosis": {
-                    "en": "63A breaker arriving around 8 PM. Night shift cannot pressure-test ODU-2 until electrical work is complete.",
-                    "el": "Ο αυτόματος 63A φτάνει περίπου στις 8 μ.μ. Η νυχτερινή βάρδια δεν μπορεί να κάνει δοκιμή πίεσης στην ODU-2 μέχρι να ολοκληρωθούν τα ηλεκτρολογικά."
+                    "en": "63A breaker arriving around 8 PM. Night shift cannot start up ODU-2 until electrical work is complete.",
+                    "el": "Ο αυτόματος 63A φτάνει περίπου στις 8 μ.μ. Η νυχτερινή βάρδια δεν μπορεί να θέσει σε λειτουργία την ODU-2 μέχρι να ολοκληρωθούν τα ηλεκτρολογικά."
                   },
                   "reportFieldKey": "odu2_blocker_handover",
                   "required": true,
@@ -6126,7 +6143,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "cefr": "B2",
                   "definition": {
                     "en": "Variable Refrigerant Flow - a multi-zone air conditioning system with one outdoor unit serving multiple indoor units",
-                    "el": "Μεταβλητής Ροής Ψυκτικού - σύστημα κλιματισμού πολλαπλών ζωνών με μία εξωτερική μονάδα που εξυπηρετεί πολλές εσωτερικές"
+                    "el": "Μεταβλητή ροή ψυκτικού: σύστημα κλιματισμού πολλαπλών ζωνών με μία εξωτερική μονάδα που εξυπηρετεί πολλές εσωτερικές"
                   },
                   "example": "The VRF system allows independent temperature control in each hotel room.",
                   "pronunciation": "/viː ɑːr ef ˈsɪstəm/"
@@ -6360,19 +6377,19 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "answers": [
                     null,
                     {"accept":{"en":["pressure test","test","28 bar","nitrogen"],"el":["δοκιμη πιεσης","τεστ πιεσης","28 bar","αζωτο"]},"hint":{"en":"The ODU-1 status panel says what the night shift can begin immediately.","el":"Ο πίνακας κατάστασης ODU-1 λέει τι μπορεί να ξεκινήσει αμέσως η νυχτερινή βάρδια."}},
-                    {"accept":{"en":["harness","edge","fall","safety"],"el":["ιμαντ","ζωνη","ακρη","πτωσ","ασφαλει","σημεία αγκύρωσης"]},"hint":{"en":"Working near ODU-1 means working near which rooftop hazard? Check the safety protocol in your team's information.","el":"Η εργασία κοντά στην ODU-1 σημαίνει εργασία κοντά σε ποιον κίνδυνο της ταράτσας; Δείτε το πρωτόκολλο ασφαλείας στις πληροφορίες της ομάδας."}},
-                    {"accept":{"en":["8","20:00","tonight","8:00"],"el":["8","20:00","αποψε"]},"hint":{"en":"When is the 63A breaker expected on site?","el":"Πότε αναμένεται ο διακόπτης 63A στο εργοτάξιο;"}},
-                    {"accept":{"en":["electrical","install","connect","mcb","check","wire","fit","fitted","electrics"],"el":["ηλεκτρ","εγκαταστ","συνδεσ","ελεγ","καλωδ","τοποθετ"]},"hint":{"en":"What work is ODU-2 waiting on before it can be tested?","el":"Ποια εργασία περιμένει η ODU-2 πριν μπορέσει να δοκιμαστεί;"}},
-                    {"accept":{"en":["comm","communication"],"el":["επικοινων"]},"hint":{"en":"The form shows which ODU-2 wiring is in progress.","el":"Το έντυπο δείχνει ποια καλωδίωση προχωρά στην ODU-2."}},
+                    {"accept":{"en":["harness","edge","fall","safety"],"el":["ιμαντ","ζωνη","ακρη","πτωσ","ασφαλει","σημεία αγκύρωσης"],"also":["rail","guardrail","height","barrier"]},"hint":{"en":"Working near ODU-1 means working near which rooftop hazard? Check the safety protocol in your team's information.","el":"Η εργασία κοντά στην ODU-1 σημαίνει εργασία κοντά σε ποιον κίνδυνο της ταράτσας; Δείτε το πρωτόκολλο ασφαλείας στις πληροφορίες της ομάδας."}},
+                    {"accept":{"en":["8","20:00","tonight","8:00"],"el":["8","20:00","αποψε"],"also":["this evening","in the evening"]},"hint":{"en":"When is the 63A breaker expected on site?","el":"Πότε αναμένεται ο διακόπτης 63A στο εργοτάξιο;"}},
+                    {"accept":{"en":["electrical","install","connect","mcb","check","wire","fit","fitted","electrics"],"el":["ηλεκτρ","εγκαταστ","συνδεσ","ελεγ","καλωδ","τοποθετ"],"also":["put the breaker","put it in","replace the breaker","mount the breaker","mount it","power up","power on","turn on the power","switch on the power"]},"hint":{"en":"What work is ODU-2 waiting on before it can be tested?","el":"Ποια εργασία περιμένει η ODU-2 πριν μπορέσει να δοκιμαστεί;"}},
+                    {"accept":{"en":["comm","communication"],"el":["επικοινων"],"also":["control wiring","signal"]},"hint":{"en":"The form shows which ODU-2 wiring is in progress.","el":"Το έντυπο δείχνει ποια καλωδίωση προχωρά στην ODU-2."}},
                     {"accept":{"en":["piping","pipe","lines 3","line 3","lines","2/4"],"el":["σωλην","γραμμ","2/4"]},"hint":{"en":"ODU-3 is 2/4 done on which task?","el":"Η ODU-3 είναι στα 2/4 σε ποια εργασία;"}},
-                    {"accept":{"en":["wiring","comm","communication"],"el":["καλωδι","επικοινων"]},"hint":{"en":"Which ODU-3 task has not started at all?","el":"Ποια εργασία της ODU-3 δεν έχει ξεκινήσει καθόλου;"}},
-                    {"accept":{"en":["bend","kink","line 3","radius","spring bender"],"el":["καμπ","καμψ","τσακισ","γραμμη 3","ακτινα","κουρμπαδορ"]},"hint":{"en":"Line 3 of ODU-3 carries a specific hazard — check the warning hotspot.","el":"Η γραμμή 3 της ODU-3 έχει έναν συγκεκριμένο κίνδυνο — δείτε το σημείο προειδοποίησης."}},
-                    {"accept":{"en":["75","cylinder"],"el":["75","φιαλ"]},"hint":{"en":"How much nitrogen remains? Check the materials hotspot and the inventory notes.","el":"Πόσο άζωτο απομένει; Δείτε το σημείο υλικών και τις σημειώσεις αποθέματος."}},
+                    {"accept":{"en":["wiring","comm","communication"],"el":["καλωδι","επικοινων"],"also":["cable"]},"hint":{"en":"Which ODU-3 task has not started at all?","el":"Ποια εργασία της ODU-3 δεν έχει ξεκινήσει καθόλου;"}},
+                    {"accept":{"en":["bend","kink","line 3","radius","spring bender"],"el":["καμπ","καμψ","τσακισ","γραμμη 3","ακτινα","κουρμπαδορ"],"also":["too tight"]},"hint":{"en":"Line 3 of ODU-3 carries a specific hazard — check the warning hotspot.","el":"Η γραμμή 3 της ODU-3 έχει έναν συγκεκριμένο κίνδυνο — δείτε το σημείο προειδοποίησης."}},
+                    {"accept":{"en":["75","cylinder"],"el":["75","φιαλ"],"also":["3/4","three quarters"]},"hint":{"en":"How much nitrogen remains? Check the materials hotspot and the inventory notes.","el":"Πόσο άζωτο απομένει; Δείτε το σημείο υλικών και τις σημειώσεις αποθέματος."}},
                     null,
                     {"num":{"value":18,"tol":0},"unit":"m","hint":{"en":"The inventory lists the remaining metres of 3/8-inch copper pipe.","el":"Το απόθεμα αναφέρει τα μέτρα σωλήνα χαλκού 3/8\" που απομένουν."}},
                     {"num":{"value":2,"tol":0},"unit":"rolls","hint":{"en":"The inventory lists how many rolls of insulation remain.","el":"Το απόθεμα αναφέρει πόσα ρολά μόνωσης απομένουν."}},
                     {"accept":{"en":["6","4","nuts","coupling","unions"],"el":["6","4","παξιμαδ","ρακορ","συνδεσμ"]},"hint":{"en":"The inventory counts the flare nuts and couplings on site.","el":"Το απόθεμα μετρά τα παξιμάδια ρακόρ και τους συνδέσμους στο εργοτάξιο."}},
-                    {"accept":{"en":["5/8","7","copper","suction"],"el":["5/8","7","χαλκ","αναρροφησ"]},"hint":{"en":"One pipe size is short for ODU-3 — which, and how much more is needed?","el":"Ένα μέγεθος σωλήνα δεν επαρκεί για την ODU-3 — ποιο, και πόσο ακόμη χρειάζεται;"}},
+                    {"accept":{"en":["5/8","7","copper","suction"],"el":["5/8","7","χαλκ","αναρροφησ","ρακορ"],"also":["unions"]},"hint":{"en":"One pipe size is short for ODU-3 — which, and how much more is needed?","el":"Ένα μέγεθος σωλήνα δεν επαρκεί για την ODU-3 — ποιο, και πόσο ακόμη χρειάζεται;"}},
                     null,
                     null,
                     null
@@ -6648,8 +6665,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει καλώδιο 1,5mm² στον πρώτο όροφο, όχι 2,5mm².\nΔεν δείχνει την καλωδίωση του ελεγκτή."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows rooms 201 to 204 chained, not star-wired.\nIt does not show the power cable size.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τα δωμάτια 201 έως 204 σε αλυσίδα, όχι σε αστέρα.\nΔεν δείχνει τη διατομή των καλωδίων ρεύματος."
+                  "en": "CRITIC ONLY: My record shows rooms 201 to 204 star-wired, not chained.\nIt does not show the power cable size.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τα δωμάτια 201 έως 204 σε αστέρα, όχι σε αλυσίδα.\nΔεν δείχνει τη διατομή των καλωδίων ρεύματος."
                 }
               },
               "narrativePerspectives": {
@@ -6767,12 +6784,12 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Ελένη Θεοδώρου, τεχνικός νυχτερινής βάρδιας."
                   },
                   "scene": {
-                    "en": "My record shows rooms 201 to 204 chained, not star-wired.",
-              "el": "Το αρχείο μου δείχνει τα δωμάτια 201 έως 204 σε αλυσίδα, όχι σε αστέρα."
+                    "en": "My record shows rooms 201 to 204 star-wired, not chained.",
+              "el": "Το αρχείο μου δείχνει τα δωμάτια 201 έως 204 σε αστέρα, όχι σε αλυσίδα."
                   },
                   "keyDetail": {
-                    "en": "At full load, the chain loses communication.",
-              "el": "Σε πλήρες φορτίο, η αλυσίδα χάνει επικοινωνία."
+                    "en": "At full load, the star wiring loses communication.",
+              "el": "Σε πλήρες φορτίο, ο αστέρας χάνει επικοινωνία."
                   },
                   "emotionalTone": "analytical_critical",
                   "arVisuals": {
@@ -6813,30 +6830,30 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "template": "INDOOR UNIT INSTALLATION STATUS\n═══════════════════════════════════════\n\nTechnician: Katerina Maniatis\nDate: _______________\nHandover To: Eleni Theodorou\n\n═══════════════════════════════════════\nFLOOR 1 (Rooms 101-108)\n═══════════════════════════════════════\n\n| Room | Mounted | Piped | Wired | Tested | Notes |\n|------|---------|-------|-------|--------|-------|\n| 101  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 102  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 103  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 104  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 105  | [X]     | [X]   | [X]   | [X]    | ⚠️ ___ |\n| 106  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 107  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 108  | [ ]     | [ ]   | [ ]   | [ ]    | ⛔ ___ |\n\nFloor 1 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOOR 2 (Rooms 201-208)\n═══════════════════════════════════════\n\n| Room | Status      | Notes                      |\n|------|-------------|----------------------------|\n| 201  | COMPLETE    |                            |\n| 202  | COMPLETE    |                            |\n| 203  | COMPLETE    |                            |\n| 204  | COMPLETE    |                            |\n| 205  | COMPLETE    |                            |\n| 206  | COMPLETE    |                            |\n| 207  | PARTIAL     | _______________            |\n| 208  | NO ACCESS   | _______________            |\n\nFloor 2 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOORS 3-4 STATUS\n═══════════════════════════════════════\n\nFloor 3: Rooms 301-303 COMPLETE, 304-308 _______________\nFloor 4: All rooms _______________, keys at _______________\n\n═══════════════════════════════════════\nPROBLEM ROOMS - DETAILED\n═══════════════════════════════════════\n\nRoom 105 Issue:\n• Problem: _______________\n• Temporary Fix: _______________\n• Permanent Fix Needed: _______________\n• Action for Night Shift: _______________\n\nRoom 207 Issue:\n• Problem: _______________\n• Parts Needed: _______________\n• When Available: _______________\n\nRoom 108 Issue:\n• Problem: _______________\n• Resolution: _______________\n• When Accessible: _______________\n\n═══════════════════════════════════════\nTOOL LOCATIONS\n═══════════════════════════════════════\n\nFloor 3 corridor: _______________\nFloor 4 storage: _______________\n\n═══════════════════════════════════════\nRECOMMENDED WORK ORDER FOR NIGHT SHIFT\n═══════════════════════════════════════\n\n1. _______________\n2. _______________\n3. _______________",
                   "answers": [
                     null,
-                    {"accept":{"en":["drain","condensate","drip tray","tray","standing water","stagnating"],"el":["αποστραγγισ","συμπυκνωμ","δισκ","λεκαν","αποχετ","αποχ.","λιμνάζον νερό","λιμνάζει"]},"hint":{"en":"The Floor 1 status panel flags Room 105 with a specific issue.","el":"Ο πίνακας κατάστασης 1ου ορόφου επισημαίνει το Δωμάτιο 105 με συγκεκριμένο πρόβλημα."}},
-                    {"accept":{"en":["blocked","furniture","no access","access"],"el":["μπλοκαρισμ","επιπλα","χωρις προσβαση","προσβασ"]},"hint":{"en":"Why can nobody work in Room 108 right now?","el":"Γιατί δεν μπορεί κανείς να εργαστεί στο Δωμάτιο 108 αυτή τη στιγμή;"}},
+                    {"accept":{"en":["drain","condensate","drip tray","tray","standing water","stagnating"],"el":["αποστραγγισ","συμπυκνωμ","δισκ","λεκαν","αποχετ","αποχ.","λιμνάζον νερό","λιμνάζει"],"also":["water","condensation","slope","leaking","a leak"]},"hint":{"en":"The Floor 1 status panel flags Room 105 with a specific issue.","el":"Ο πίνακας κατάστασης 1ου ορόφου επισημαίνει το Δωμάτιο 105 με συγκεκριμένο πρόβλημα."}},
+                    {"accept":{"en":["blocked","furniture","no access","access"],"el":["μπλοκαρισμ","επιπλα","χωρις προσβαση","προσβασ"],"also":["inaccessible","cannot enter","can not enter"]},"hint":{"en":"Why can nobody work in Room 108 right now?","el":"Γιατί δεν μπορεί κανείς να εργαστεί στο Δωμάτιο 108 αυτή τη στιγμή;"}},
                     {"num":{"value":6,"tol":0},"unit":"/8","hint":{"en":"Count the completed rooms on the Floor 1 status panel.","el":"Μετρήστε τα ολοκληρωμένα δωμάτια στον πίνακα κατάστασης του 1ου ορόφου."}},
-                    {"accept":{"en":["fitting","flare","mounted only","parts","1/4"],"el":["ρακορ","εξαρτημ","μονο τοποθετ","ανταλλακτικ","1/4"]},"hint":{"en":"Room 207 is PARTIAL for a specific reason — check the parts hotspot.","el":"Το Δωμάτιο 207 είναι ΜΕΡΙΚΩΣ ολοκληρωμένο για συγκεκριμένο λόγο — δείτε το σημείο εξαρτημάτων."}},
-                    {"accept":{"en":["guest","vip","occupied","11","11:00"],"el":["επισκεπτ","πελατ","vip","κατειλημμ","11"]},"hint":{"en":"Who is in Room 208, and until when? Ask the teammate with the access schedule.","el":"Ποιος βρίσκεται στο Δωμάτιο 208 και μέχρι πότε; Ρωτήστε το μέλος με το πρόγραμμα πρόσβασης."}},
+                    {"accept":{"en":["fitting","flare","mounted only","parts","1/4"],"el":["ρακορ","εξαρτημ","μονο τοποθετ","ανταλλακτικ","1/4"],"also":["only mounted","not piped","not connected","missing part","missing connect","missing piping","missing pipe","missing union"]},"hint":{"en":"Room 207 is PARTIAL for a specific reason — check the parts hotspot.","el":"Το Δωμάτιο 207 είναι ΜΕΡΙΚΩΣ ολοκληρωμένο για συγκεκριμένο λόγο — δείτε το σημείο εξαρτημάτων."}},
+                    {"accept":{"en":["guest","vip","occupied","11","11:00"],"el":["επισκεπτ","πελατ","vip","κατειλημμ","11"],"also":["client","customer"]},"hint":{"en":"Who is in Room 208, and until when? Ask the teammate with the access schedule.","el":"Ποιος βρίσκεται στο Δωμάτιο 208 και μέχρι πότε; Ρωτήστε το μέλος με το πρόγραμμα πρόσβασης."}},
                     {"num":{"value":6,"tol":0},"unit":"/8","hint":{"en":"Count the completed rooms on the Floor 2 status panel.","el":"Μετρήστε τα ολοκληρωμένα δωμάτια στον πίνακα κατάστασης του 2ου ορόφου."}},
-                    {"accept":{"en":["not started","pending","remaining","available","incomplete","not done","to do","open","released","accessible"],"el":["δεν ξεκινησ","εκκρεμ","διαθεσιμ","υπολοιπ","ανολοκληρωτ","ανοιχτ","ελευθερω","προσβάσιμα"]},"hint":{"en":"What state are rooms 304-308 in, according to the floors panel?","el":"Σε τι κατάσταση είναι τα δωμάτια 304-308 σύμφωνα με τον πίνακα ορόφων;"}},
-                    {"accept":{"en":["not started","0","available","pending","not done","open","released","accessible"],"el":["δεν ξεκινησ","0","διαθεσιμ","εκκρεμ","ανοιχτοί","ελευθερωθεί","προσβάσιμα"]},"hint":{"en":"How much of Floor 4 has been done?","el":"Πόσο από τον 4ο όροφο έχει ολοκληρωθεί;"}},
+                    {"accept":{"en":["not started","pending","remaining","available","incomplete","not done","to do","open","released","accessible"],"el":["δεν ξεκινησ","εκκρεμ","διαθεσιμ","υπολοιπ","ανολοκληρωτ","ανοιχτ","ελευθερω","προσβάσιμα"],"also":["can be done","not finished","not complete","not ready$","^ready to start","are ready to start","^ready for work","are ready for work","not yet started","not yet done","not yet complete","not yet finished","not yet ready$","not yet begun"]},"hint":{"en":"What state are rooms 304-308 in, according to the floors panel?","el":"Σε τι κατάσταση είναι τα δωμάτια 304-308 σύμφωνα με τον πίνακα ορόφων;"}},
+                    {"accept":{"en":["not started","0","available","pending","not done","open","released","accessible"],"el":["δεν ξεκινησ","0","διαθεσιμ","εκκρεμ","ανοιχτοί","ελευθερωθεί","προσβάσιμα"],"also":["incomplete","not finished","not complete","not ready$","^ready to start","are ready to start","^ready for work","are ready for work","not yet started","not yet done","not yet complete","not yet finished","not yet ready$","not yet begun"]},"hint":{"en":"How much of Floor 4 has been done?","el":"Πόσο από τον 4ο όροφο έχει ολοκληρωθεί;"}},
                     {"accept":{"en":["reception","front desk"],"el":["ρεσεψιον","υποδοχ"]},"hint":{"en":"Who holds the master keycards, and where must they be collected?","el":"Ποιος κρατά τις κύριες κάρτες-κλειδιά και από πού πρέπει να παραληφθούν;"}},
-                    {"accept":{"en":["drain","slope","uphill","condensate","beam"],"el":["αποστραγγισ","κλισ","ανηφορ","συμπυκνωμ","δοκος"]},"hint":{"en":"What exactly is wrong with Room 105's drain pipe?","el":"Τι ακριβώς πάει στραβά με τον σωλήνα αποστράγγισης του Δωματίου 105;"}},
+                    {"accept":{"en":["drain","slope","uphill","condensate","beam"],"el":["αποστραγγισ","κλισ","ανηφορ","συμπυκνωμ","δοκος"],"also":["water"]},"hint":{"en":"What exactly is wrong with Room 105's drain pipe?","el":"Τι ακριβώς πάει στραβά με τον σωλήνα αποστράγγισης του Δωματίου 105;"}},
                     {"accept":{"en":["tray","drip"],"el":["δισκ","λεκαν"]},"hint":{"en":"What temporary measure did Katerina install under the unit?","el":"Ποιο προσωρινό μέτρο τοποθέτησε η Κατερίνα κάτω από τη μονάδα;"}},
-                    {"accept":{"en":["drill","reroute","re-route","new drain","core"],"el":["διατρησ","τρυπ","νεα διαδρομ","επαναδρομολογ","αλλάξει διαδρομή αποστράγγισης"]},"hint":{"en":"What does the permanent fix for the drain require?","el":"Τι απαιτεί η μόνιμη επισκευή της αποστράγγισης;"}},
-                    {"accept":{"en":["empty","turn off","switch off","re-route"],"el":["αδειασ","απενεργοποι","κλεισ","σβησ","αλλάξει διαδρομή αποστράγγισης"]},"hint":{"en":"What must the night shift do so the Room 105 tray does not overflow?","el":"Τι πρέπει να κάνει η νυχτερινή βάρδια ώστε ο δίσκος του 105 να μην ξεχειλίσει;"}},
-                    {"accept":{"en":["fitting","flare","1/4","piping"],"el":["ρακορ","εξαρτημ","1/4","σωληνωσ"]},"hint":{"en":"What is Room 207 waiting for before piping can finish?","el":"Τι περιμένει το Δωμάτιο 207 για να ολοκληρωθούν οι σωληνώσεις;"}},
+                    {"accept":{"en":["drill","reroute","re-route","new drain","core"],"el":["διατρησ","τρυπ","νεα διαδρομ","επαναδρομολογ","αλλάξει διαδρομή αποστράγγισης"],"also":["correct the slope","change the slope","fix the slope","new slope","right slope","better slope","slope must","slope should","more slope","slope down","downhill","new route","another route","different route","change the route","change the drain","move the drain","correct the drain"]},"hint":{"en":"What does the permanent fix for the drain require?","el":"Τι απαιτεί η μόνιμη επισκευή της αποστράγγισης;"}},
+                    {"accept":{"en":["empty","turn off","switch off","re-route"],"el":["αδειασ","απενεργοποι","κλεισ","σβησ","αλλάξει διαδρομή αποστράγγισης"],"also":["not turn","not use","keep it off","turn it off","switch it off","check the tray","check the drip tray","check the level","check the water level","remove the water","throw out the water","throw away the water","pour out the water","take out the water"]},"hint":{"en":"What must the night shift do so the Room 105 tray does not overflow?","el":"Τι πρέπει να κάνει η νυχτερινή βάρδια ώστε ο δίσκος του 105 να μην ξεχειλίσει;"}},
+                    {"accept":{"en":["fitting","flare","1/4","piping"],"el":["ρακορ","εξαρτημ","1/4","σωληνωσ"],"also":["parts","not piped","not connected","no pipe","missing part","missing connect","missing union"]},"hint":{"en":"What is Room 207 waiting for before piping can finish?","el":"Τι περιμένει το Δωμάτιο 207 για να ολοκληρωθούν οι σωληνώσεις;"}},
                     {"accept":{"en":["1/4","flare","fitting"],"el":["1/4","ρακορ","εξαρτημ"]},"hint":{"en":"Which exact parts are at zero stock for Room 207?","el":"Ποια ακριβώς εξαρτήματα έχουν μηδενικό απόθεμα για το Δωμάτιο 207;"}},
                     {"accept":{"en":["7","morning","warehouse","7:00"],"el":["7","πρωι","αποθηκ"]},"hint":{"en":"When does the warehouse with the missing fittings open?","el":"Πότε ανοίγει η αποθήκη με τα εξαρτήματα που λείπουν;"}},
-                    {"accept":{"en":["furniture","blocked","access"],"el":["επιπλα","μπλοκαρ","προσβασ"]},"hint":{"en":"What physically prevents work in Room 108?","el":"Τι εμποδίζει φυσικά την εργασία στο Δωμάτιο 108;"}},
+                    {"accept":{"en":["furniture","blocked","access"],"el":["επιπλα","μπλοκαρ","προσβασ"],"also":["inaccessible","cannot enter","can not enter"]},"hint":{"en":"What physically prevents work in Room 108?","el":"Τι εμποδίζει φυσικά την εργασία στο Δωμάτιο 108;"}},
                     null,
                     null,
                     {"accept":{"en":["pipe bender","bender","flaring","vacuum pump","tool"],"el":["κουρμπαδορ","εργαλει","αντλια κενου","εκχειλωσ"]},"hint":{"en":"Which tools are stored in the Floor 3 corridor?","el":"Ποια εργαλεία είναι αποθηκευμένα στον διάδρομο του 3ου ορόφου;"}},
                     {"accept":{"en":["brazing","torch","bracket","fitting","400"],"el":["συγκολλησ","φλογιστρ","βασ","εξαρτημ","400"]},"hint":{"en":"What equipment is kept in the Floor 4 storage room?","el":"Ποιος εξοπλισμός φυλάσσεται στην αποθήκη του 4ου ορόφου;"}},
-                    {"accept":{"en":["floor 3","3rd floor","304-308","304","305","306","307","308","third floor"],"el":["οροφο 3","3ο οροφο","3ου οροφου","τριτο","3ος οροφος"]},"hint":{"en":"The hotel manager named a priority area for the night shift — which floor comes first?","el":"Ο διευθυντής του ξενοδοχείου όρισε προτεραιότητα για τη νυχτερινή βάρδια — ποιος όροφος προηγείται;"}},
-                    {"accept":{"en":["208","floor 4","4th floor","401-408","401"],"el":["208","οροφο 4","4ο οροφο","τεταρτ","4ος όροφος"]},"hint":{"en":"What comes next in the recommended order, once Floor 3 is under way?","el":"Τι ακολουθεί στη συνιστώμενη σειρά, μόλις προχωρήσει ο 3ος όροφος;"}},
-                    {"accept":{"en":["floor 4","4th floor","208","401-408","401"],"el":["οροφο 4","4ο οροφο","τεταρτ","208","4ος όροφος"]},"hint":{"en":"And which area closes out the recommended work order?","el":"Και ποια περιοχή κλείνει τη συνιστώμενη σειρά εργασιών;"}}
+                    {"accept":{"en":["floor 3","3rd floor","304-308","304","305","306","307","308","third floor"],"el":["οροφο 3","3ο οροφο","3ου οροφου","τριτο","3ος οροφος"],"also":["floor three","level 3"]},"hint":{"en":"The hotel manager named a priority area for the night shift — which floor comes first?","el":"Ο διευθυντής του ξενοδοχείου όρισε προτεραιότητα για τη νυχτερινή βάρδια — ποιος όροφος προηγείται;"}},
+                    {"accept":{"en":["208","floor 4","4th floor","401-408","401"],"el":["208","οροφο 4","4ο οροφο","τεταρτ","4ος όροφος"],"also":["fourth floor","floor four","level 4"]},"hint":{"en":"What comes next in the recommended order, once Floor 3 is under way?","el":"Τι ακολουθεί στη συνιστώμενη σειρά, μόλις προχωρήσει ο 3ος όροφος;"}},
+                    {"accept":{"en":["floor 4","4th floor","208","401-408","401"],"el":["οροφο 4","4ο οροφο","τεταρτ","208","4ος όροφος"],"also":["fourth floor","floor four","level 4"]},"hint":{"en":"And which area closes out the recommended work order?","el":"Και ποια περιοχή κλείνει τη συνιστώμενη σειρά εργασιών;"}}
                   ],
                   "hints": [
                     {"en": "Use checkboxes and tables for quick scanning", "el": "Χρησιμοποιήστε κουτάκια επιλογής και πίνακες για γρήγορη ανάγνωση"},
@@ -7061,7 +7078,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               },
               "inline_mentions": {
                 "en": "Outgoing lead Giorgos hesitates. 'Scattering the warnings through the normal status lines means the incoming tech is reading about materials and stumbling onto a de-energised breaker in the same paragraph. One missed bullet at 3 AM and somebody closes a live circuit. Pull safety out and put it first.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. 'Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Ένα bullet που θα χαθεί στις 3 π.μ. και κάποιος κλείνει ζωντανό κύκλωμα. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.'"
+                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. 'Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Μία σημείωση να χαθεί στις 3 π.μ. και κάποιος δίνει ρεύμα στο κύκλωμα. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.'"
               },
               "verbal_only": {
                 "en": "Outgoing lead Giorgos stops the pen mid-air. 'No — not for breaker status. If there is no signature, there is no handover. Six months from now an insurance investigator is going to ask who was told what, and 'I said it at the meeting' is not an answer. Write it down or we do not sign off.'",
@@ -7090,6 +7107,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "michalis",
             "name": "Michalis Karagiannis",
+            "nameEl": "Μιχάλης Καραγιάννης",
             "role": {
               "en": "Senior HVAC Technician",
               "el": "Ανώτερος Τεχνικός HVAC"
@@ -7124,6 +7142,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "chrysa",
             "name": "Chrysa Papadaki",
+            "nameEl": "Χρύσα Παπαδάκη",
             "role": {
               "en": "Restaurant Owner",
               "el": "Ιδιοκτήτρια Εστιατορίου"
@@ -7158,6 +7177,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "thanasis",
             "name": "Thanasis Filippou",
+            "nameEl": "Θανάσης Φιλίππου",
             "role": {
               "en": "CoolTech Dispatcher",
               "el": "Συντονιστής Συνεργείων CoolTech"
@@ -7192,6 +7212,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "vasia",
             "name": "Vasia Economou",
+            "nameEl": "Βάσια Οικονόμου",
             "role": {
               "en": "Health Inspector",
               "el": "Υγειονομική Επιθεωρήτρια"
@@ -7640,7 +7661,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               {
                 "term": "superheat",
                 "cefr": "B2",
-                "definition": {"en": "Temperature of refrigerant vapor above its saturation temperature", "el": "Θερμοκρασία των ατμών ψυκτικού πάνω από τη θερμοκρασία κορεσμού"},
+                "definition": {"en": "Temperature of refrigerant vapour above its saturation temperature", "el": "Θερμοκρασία των ατμών ψυκτικού πάνω από τη θερμοκρασία κορεσμού"},
                 "greekTranslation": "υπερθέρμανση"
               },
               {
@@ -8238,8 +8259,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "el": "Ο συντονιστής Θανάσης αναστενάζει. «Τρία χιλιάρικα σε προϊόντα και κλειστό Σαββατοκύριακο είναι σκληρό, αλλά είναι επισκευή που θα αντέξει πραγματικά και μια συζήτηση με τη Χρύσα που μπορούμε να υπερασπιστούμε μπροστά στην επιθεωρήτρια. Πάρ' την τώρα — πρέπει να ακούσει τη λογική από εμάς πριν τηλεφωνήσει η ασφαλιστική.»"
               },
               "option-c": {
-                "en": "Dispatcher Thanasis goes quiet. 'Michalis — a capillary bypass on a TEV system is how compressors die. One liquid slug and we are buying Chrysa a new unit on top of the spoilage. I will not sign off on that call. Pick again.'",
-                "el": "Ο συντονιστής Θανάσης σωπαίνει. «Μιχάλη — με παράκαμψη μέσω τριχοειδούς σωλήνα σε σύστημα με TEV πεθαίνουν οι συμπιεστές. Ένα υγρό πλήγμα και αγοράζουμε στη Χρύσα καινούργια μονάδα πάνω από την αλλοίωση. Δεν το υπογράφω. Διάλεξε ξανά.»"
+                "en": "Dispatcher Thanasis goes quiet. 'Michalis — a capillary bypass on a TEV system is how compressors die. One liquid slug and we are buying Chrysa a new unit on top of the spoilage. I will not sign off on that call.'",
+                "el": "Ο συντονιστής Θανάσης σωπαίνει. «Μιχάλη — με παράκαμψη μέσω τριχοειδούς σωλήνα σε σύστημα με TEV πεθαίνουν οι συμπιεστές. Ένα υγρό πλήγμα και αγοράζουμε στη Χρύσα καινούργια μονάδα πάνω από την αλλοίωση. Δεν το υπογράφω.»"
               }
             }
           },
@@ -8411,24 +8432,25 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
         "specialization": "HVAC & Refrigeration",
         "templateType": "multi-team-convergence",
         "name": {
-          "en": "The Confluence: Data Center Coordination",
+          "en": "The Confluence: Data Centre Coordination",
           "el": "Η Συρροή: Συντονισμός Κέντρου Δεδομένων"
         },
         "description": {
-          "en": "Coordinate a data center installation where the HVAC and electrical teams must work together. Resolve their conflicts and combine both views into one solution.",
+          "en": "Coordinate a data centre installation where the HVAC and electrical teams must work together. Resolve their conflicts and combine both views into one solution.",
           "el": "Συντόνισε την εγκατάσταση ενός κέντρου δεδομένων όπου οι ομάδες HVAC και ηλεκτρολόγων πρέπει να συνεργαστούν. Λύσε τις συγκρούσεις τους και συνδύασε τις δύο οπτικές σε μία λύση."
         },
         "characters": [
           {
             "id": "alexis",
             "name": "Alexis Papadimitriou",
+            "nameEl": "Αλέξης Παπαδημητρίου",
             "role": {
               "en": "HVAC Team Lead",
               "el": "Επικεφαλής Συνεργείου HVAC"
             },
             "type": "specialist",
             "description": {
-              "en": "Senior HVAC engineer from CoolTech Services with 12 years' experience in data center cooling. Responsible for the precision cooling system installation. Methodical and detail-oriented.",
+              "en": "Senior HVAC engineer from CoolTech Services with 12 years' experience in data centre cooling. Responsible for the precision cooling system installation. Methodical and detail-oriented.",
               "el": "Ανώτερος μηχανικός HVAC από την CoolTech Services με 12 χρόνια εμπειρίας σε ψύξη κέντρων δεδομένων. Υπεύθυνος για την εγκατάσταση συστήματος ψύξης ακριβείας. Μεθοδικός και προσανατολισμένος στη λεπτομέρεια."
             },
             "personality": {
@@ -8456,13 +8478,14 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "maria",
             "name": "Maria Stefanidou",
+            "nameEl": "Μαρία Στεφανίδου",
             "role": {
               "en": "Electrical Team Lead",
               "el": "Επικεφαλής Συνεργείου Ηλεκτρολόγων"
             },
             "type": "specialist",
             "description": {
-              "en": "Lead electrician from PowerGrid Systems, specializing in data center power distribution. 10 years' experience. Direct communicator who values efficiency. Sometimes clashes with other trades over scheduling.",
+              "en": "Lead electrician from PowerGrid Systems, specializing in data centre power distribution. 10 years' experience. Direct communicator who values efficiency. Sometimes clashes with other trades over scheduling.",
               "el": "Επικεφαλής ηλεκτρολόγος από την PowerGrid Systems, εξειδικευμένη σε διανομή ισχύος κέντρων δεδομένων. 10 χρόνια εμπειρίας. Μιλάει ευθέως και εκτιμά την αποδοτικότητα. Μερικές φορές συγκρούεται με άλλες ειδικότητες για το πρόγραμμα των εργασιών."
             },
             "personality": {
@@ -8490,6 +8513,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "christos",
             "name": "Christos Angelopoulos",
+            "nameEl": "Χρήστος Αγγελόπουλος",
             "role": {
               "en": "Project Manager",
               "el": "Υπεύθυνος Έργου"
@@ -8504,7 +8528,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Διπλωματικός αλλά σταθερός συντονιστής που εστιάζει στα αποτελέσματα αντί για κατηγορίες. Επιδέξιος στην εύρεση κοινού εδάφους αλλά γίνεται τεταμένος όταν εμφανίζονται κίνδυνοι προγράμματος. Χρησιμοποιεί χιούμορ για να εκτονώσει τη σύγκρουση."
             },
             "goal": {
-              "en": "Deliver the data center on time and within budget while maintaining positive relationships with all contractor teams.",
+              "en": "Deliver the data centre on time and within budget while maintaining positive relationships with all contractor teams.",
               "el": "Παράδοση του κέντρου δεδομένων έγκαιρα και εντός προϋπολογισμού διατηρώντας θετικές σχέσεις με όλες τις ομάδες εργολάβων."
             },
             "obstacle": {
@@ -8524,6 +8548,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "ioanna",
             "name": "Ioanna Nikolaou",
+            "nameEl": "Ιωάννα Νικολάου",
             "role": {
               "en": "Client Technical Director",
               "el": "Τεχνική Διευθύντρια του Πελάτη"
@@ -8538,7 +8563,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Αναλυτική, αποφεύγει τα ρίσκα όταν παίρνει αποφάσεις και κάνει διεισδυτικές ερωτήσεις. Εκτιμά τη διαφάνεια και αντιπαθεί τις εκπλήξεις. Θα υποστηρίξει δημιουργικές λύσεις αν οι κίνδυνοι τεκμηριώνονται σαφώς."
             },
             "goal": {
-              "en": "Ensure the completed data center achieves Tier III reliability standards with PUE below 1.4 and full redundancy on all critical systems.",
+              "en": "Ensure the completed data centre achieves Tier III reliability standards with PUE below 1.4 and full redundancy on all critical systems.",
               "el": "Διασφάλιση ότι το ολοκληρωμένο κέντρο δεδομένων επιτυγχάνει πρότυπα αξιοπιστίας Tier III με PUE κάτω από 1,4 και πλήρη εφεδρεία σε όλα τα κρίσιμα συστήματα."
             },
             "obstacle": {
@@ -8634,7 +8659,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "id": "server-room",
             "order": 1,
             "name": {
-              "en": "Data Center Server Room",
+              "en": "Data Centre Server Room",
               "el": "Αίθουσα Διακομιστών Κέντρου Δεδομένων"
             },
             "description": {
@@ -8649,7 +8674,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "sceneImage": "images/scenes/hvac-refrigeration-06_server-room.svg",
             "content": {
               "introduction": {
-                "en": "DataVault's new 500 kW data center is three weeks from commissioning. The HVAC team's CRAC units need clear airflow. But the electrical team's cable tray crosses the cold aisle. Both teams followed approved plans, and neither will move.",
+                "en": "DataVault's new 500 kW data centre is three weeks from commissioning. The HVAC team's CRAC units need clear airflow. But the electrical team's cable tray crosses the cold aisle. Both teams followed approved plans, and neither will move.",
                 "el": "Το κέντρο δεδομένων 500 kW της DataVault απέχει τρεις εβδομάδες από τη θέση σε λειτουργία. Οι μονάδες CRAC της ομάδας HVAC χρειάζονται ελεύθερη ροή αέρα. Όμως η καλωδιοσκάλα των ηλεκτρολόγων διασχίζει τον ψυχρό διάδρομο. Και οι δύο ομάδες ακολούθησαν εγκεκριμένα σχέδια· καμία δεν υποχωρεί."
               },
               "scenario": {
@@ -8965,7 +8990,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               {
                 "term": "CRAC unit",
                 "cefr": "B2",
-                "definition": {"en": "Computer Room Air Conditioning - precision cooling for data centers", "el": "Κλιματισμός αίθουσας υπολογιστών (CRAC) - ψύξη ακριβείας για κέντρα δεδομένων"},
+                "definition": {"en": "Computer Room Air Conditioning - precision cooling for data centres", "el": "Κλιματισμός αίθουσας υπολογιστών (CRAC) - ψύξη ακριβείας για κέντρα δεδομένων"},
                 "greekTranslation": "μονάδα CRAC"
               },
               {
@@ -9236,7 +9261,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows PUE 1.41 against a 1.42 target.\nIt does not show the airflow.",
-              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει PUE 1.41, με στόχο 1.42.\nΔεν δείχνει τη ροή αέρα."
+              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει PUE 1,41, με στόχο 1,42.\nΔεν δείχνει τη ροή αέρα."
                 }
               },
               "narrativePerspectives": {
@@ -9289,8 +9314,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Το αρχείο μου δείχνει: με 4.500 €, το 60% των καλωδίων περνά κάτω από το δάπεδο."
                   },
                   "keyDetail": {
-                    "en": "Only the high-voltage feeds stay overhead.",
-                    "el": "Μόνο οι τροφοδοσίες υψηλής τάσης μένουν εναέριες."
+                    "en": "Only the main power feeds stay overhead.",
+                    "el": "Μόνο οι κύριες τροφοδοσίες ισχύος μένουν εναέριες."
                   },
                   "emotionalTone": "confident_constructive",
                   "arVisuals": {
@@ -9361,7 +9386,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows PUE 1.41 against a 1.42 target.",
-                    "el": "Το αρχείο μου δείχνει PUE 1.41, με στόχο 1.42."
+                    "el": "Το αρχείο μου δείχνει PUE 1,41, με στόχο 1,42."
                   },
                   "keyDetail": {
                     "en": "The combined solution meets the target narrowly.",
@@ -9590,7 +9615,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               },
               "ceiling-plenum-route": {
                 "en": "Project manager Christos frowns at the schedule. 'Twelve extra metres is nothing, but the fire suppression team needs a design review and we do not have a slot for that this week. Good solution, wrong moment — we would burn our contingency on waiting for approvals. Pitch it if we can afford the float.'",
-                "el": "Ο υπεύθυνος έργου Χρήστος κοιτάζει συνοφρυωμένος το χρονοδιάγραμμα. «Δώδεκα επιπλέον μέτρα δεν είναι τίποτα, αλλά η ομάδα πυρόσβεσης χρειάζεται επανεξέταση σχεδιασμού και δεν έχουμε κενό για αυτό αυτή την εβδομάδα. Καλή λύση, λάθος στιγμή — θα κάψουμε το αποθεματικό περιμένοντας εγκρίσεις. Πρότεινέ το αν μας επιτρέπει το περιθώριο.»"
+                "el": "Ο υπεύθυνος έργου Χρήστος κοιτάζει συνοφρυωμένος το χρονοδιάγραμμα. «Δώδεκα επιπλέον μέτρα δεν είναι τίποτα, αλλά η ομάδα πυρόσβεσης χρειάζεται επανεξέταση σχεδιασμού και δεν έχουμε κενό για αυτό αυτή την εβδομάδα. Καλή λύση, λάθος στιγμή — θα κάψουμε το αποθεματικό περιμένοντας εγκρίσεις. Πρότεινέ το αν μας το επιτρέπει το περιθώριο.»"
               },
               "split-cable-routes": {
                 "en": "Project manager Christos weighs it up. 'Splitting the runs compromises both systems a little — the CRAC loses a couple of percent on cooling efficiency and Maria's crew manages two routes instead of one. It works, but it is the answer you pick when neither of the clean options is feasible, not on day one.'",
@@ -9795,6 +9820,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "eng_kostas",
             "name": "Kostas Raptis",
+            "nameEl": "Κώστας Ράπτης",
             "role": {
               "en": "Commissioning Engineer",
               "el": "Μηχανικός Θέσης σε Λειτουργία"
@@ -9829,6 +9855,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "lead_eleni",
             "name": "Eleni Markou",
+            "nameEl": "Ελένη Μάρκου",
             "role": {
               "en": "Installation Team Leader",
               "el": "Επικεφαλής Συνεργείου Εγκατάστασης"
@@ -9863,6 +9890,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
           {
             "id": "client_andreas",
             "name": "Andreas Petridis",
+            "nameEl": "Ανδρέας Πετρίδης",
             "role": {
               "en": "Depot Manager",
               "el": "Διευθυντής Αποθήκης"
@@ -10370,8 +10398,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει το σχέδιο M-03: στήριγμα ανά 1,5 m.\nΔεν δείχνει πώς έγιναν οι συγκολλήσεις."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows J7 to J9 brazed without nitrogen.\nIt does not show the clip spacing.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τις συγκολλήσεις J7 έως J9 χωρίς άζωτο.\nΔεν δείχνει την απόσταση των στηριγμάτων."
+                  "en": "CRITIC ONLY: My record shows J7 brazed without nitrogen, J9 with it.\nIt does not show the clip spacing.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει συγκόλληση J7 χωρίς άζωτο, J9 με άζωτο.\nΔεν δείχνει την απόσταση των στηριγμάτων."
                 }
               },
               "narrativePerspectives": {
@@ -10491,8 +10519,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Ελένη Μάρκου, επικεφαλής συνεργείου."
                   },
                   "scene": {
-                    "en": "My record shows J7 to J9 brazed without nitrogen.",
-                    "el": "Το αρχείο μου δείχνει τις συγκολλήσεις J7 έως J9 χωρίς άζωτο."
+                    "en": "My record shows J7 brazed without nitrogen, J9 with it.",
+                    "el": "Το αρχείο μου δείχνει συγκόλληση J7 χωρίς άζωτο, J9 με άζωτο."
                   },
                   "keyDetail": {
                     "en": "Oxide scale inside can block the expansion valve.",
@@ -10583,7 +10611,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                         "el": [
                           "J4",
                           "ταφ"
-                        ]
+                        ],
+                        "also":["joint 4","j 4","j-4"]
                       },
                       "hint": {
                         "en": "Which joint near the cold-room wall showed the leak?",
@@ -10634,7 +10663,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                           "ξεφλουδίζει",
                           "χωρίς άζωτο",
                           "χωρίς ροή αζώτου"
-                        ]
+                        ],
+                        "also":["oxidised","burnt","burned","dirty","no nitrogen","not purged","discolouration","discoloration"]
                       },
                       "hint": {
                         "en": "Look again at the colour of joint J7 compared with the joints beside it.",
@@ -10662,7 +10692,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                           "δεν τοποθετ",
                           "κρεμ",
                           "δεν έχουν στήριξη"
-                        ]
+                        ],
+                        "also":["sags","not supported","without clips","without supports","not enough clips","hanging","hangs","not installed"]
                       },
                       "hint": {
                         "en": "Look at the long span between two clips: is the run supported every 1.5 m, as on drawing M-03?",
@@ -10684,7 +10715,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                           "κενο",
                           "δεν ειναι σφραγ",
                           "δεν σφραγ"
-                        ]
+                        ],
+                        "also":["not closed","no seal","without seal","needs seal","must be sealed","hole"]
                       },
                       "hint": {
                         "en": "Look at the space around the pipes where they enter the cold room.",
@@ -11297,7 +11329,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                           "βάση κάτω",
                           "βάνα πάνω",
                           "με την κορυφή προς τα πάνω"
-                        ]
+                        ],
+                        "also":["straight up","right way up","valve at the top"]
                       },
                       "hint": {
                         "en": "How does the single-valve cylinder stand on the scale?",
@@ -11327,7 +11360,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                           "στο τσιμεντο",
                           "χωρίς λαστιχένια πέλματα",
                           "δεν έχει πέλματα"
-                        ]
+                        ],
+                        "also":["no rubber","not on rubber","without rubber","without anti-vibration","no antivibration","without pads","mounts missing","missing mounts","without vibration mounts","without vibration pads","in the van"]
                       },
                       "hint": {
                         "en": "Look at the feet of the unit on the plinth: is there anything between steel and concrete?",
@@ -11353,7 +11387,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                           "επισκευ",
                           "στεγαν",
                           "διορθ"
-                        ]
+                        ],
+                        "also":["fix","repair","no leak","less than 500","vacuum is good","passes","remade","made again","is sealed","are sealed","be sealed","been sealed","fully sealed","is stable","stays stable","be stable"]
                       },
                       "hint": {
                         "en": "What must the vacuum do before any refrigerant goes in?",

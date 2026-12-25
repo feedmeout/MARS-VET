@@ -148,6 +148,30 @@ test('an answer that was saved but whose reply got lost is still this phone\'s o
     }
 });
 
+test('a page opened after the Confirm knows the answer that was saved as this phone\'s own', async () => {
+    // The Recorder pressed Confirm and left the page (or loaded it again)
+    // before the reply came. Fails against the unmodified tree.
+    const confirmedAt = 1000;
+    for (const land of [{}, { 'classSessions/sess-1': { state: 'ended' } }]) {
+        const r = scripted({ lesson: 'active' });
+        assert.equal((await r.d.claim({ id: 'opt_av_failure' }, { confirmedAt })).written, true);
+        Object.assign(r.docs, land);
+        const again = await r.d.claim({ id: 'opt_av_failure' }, { confirmedAt, resumed: true });
+        assert.deepEqual(again, { written: true }, 'its decision_made is logged by the page that resumes it');
+    }
+    // Not saved yet: it is sent now. A teammate's answer, or the other tab's, stays theirs.
+    const late = scripted({ lesson: 'active' });
+    assert.equal((await late.d.claim({ id: 'opt_av_failure' }, { confirmedAt, resumed: true })).written, true);
+    assert.equal(late.docs[DOC].optionId, 'opt_av_failure');
+    for (const other of [{ submittedByRole: 'critic', updatedAt: 1000 }, { submittedByRole: 'recorder', updatedAt: 1001 }]) {
+        const r = scripted({ lesson: 'active', docs: { [DOC]: { decisionId: 'dp_primary_failure', optionId: 'opt_av_failure', ...other } } });
+        assert.equal((await r.d.claim({ id: 'opt_av_failure' }, { confirmedAt, resumed: true })).taken, true);
+    }
+    // The two pages give the same time.
+    assert.match(DEC, /await this\._claimOfficialAnswer\(option, \{[\s\S]{0,700}?\bconfirmedAt,\n/);
+    assert.match(DEC, /confirmedAt: rec\.confirmedAt, resumed: true/);
+});
+
 test('the same option from another tab, before anything was sent here, is still the other tab\'s', async () => {
     const r = scripted({ failures: [{ error: err('unavailable'), land: { [DOC]: {
         decisionId: 'dp_primary_failure', optionId: 'opt_av_failure', submittedByRole: 'recorder', updatedAt: 5 } } }] });
@@ -290,6 +314,87 @@ test('a reload in the same lesson: the waiting answer goes through the same chec
     assert.deepEqual(r.claims, [['opt_av_failure', 'dp_primary_failure', 0]]);
     assert.deepEqual(r.logged, [[1000, 'dp_primary_failure', 'opt_av_failure']]);
     assert.equal(r.store.has('marsvet-pending-team-answer'), false);
+});
+
+test('the page of the Confirm is still open and has logged the answer: the second tab does not log it again', async () => {
+    const r = resumer({ rec: REC });
+    const claim = r.d._claimOfficialAnswer;
+    r.d._claimOfficialAnswer = (...a) => { r.store.delete('marsvet-pending-team-answer'); return claim(...a); };
+    await r.d.resume();
+    assert.equal(r.claims.length, 1);
+    assert.deepEqual(r.logged, []);
+});
+
+/**
+ * Two tabs of one Recorder on one phone, over one storage and one record: the
+ * first has pressed Confirm and waits, the second opens and resumes the answer.
+ * Each transaction runs again when the other tab's commit came first. The
+ * first case below fails against the unmodified tree: both tabs logged.
+ */
+async function twoTabs({ firstCommits, storageFull = false, other = null, dropped = false }) {
+    const store = new Map([['marsvet-live-cache', JSON.stringify({ endMs: Date.now() + 60000, sessionId: 'sess-1' })]]);
+    const localStorage = { getItem: (k) => store.get(k) ?? null, removeItem: (k) => store.delete(k),
+        setItem: (k, v) => { if (storageFull) throw new Error('QuotaExceededError'); store.set(k, String(v)); } };
+    const docs = {}, logged = [];
+    let commits = 0;
+    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    const refOf = (path) => ({ path, get: async () => ({ exists: !!docs[path], data: () => docs[path] }) });
+    const tab = (name, commitMs) => {
+        const db = { collection: (c) => ({ doc: (id) => refOf(c + '/' + id) }), runTransaction: async (fn) => {
+            for (;;) {
+                const writes = [], seen = commits;
+                const out = await fn({ get: async (r) => { await wait(5); return { exists: !!docs[r.path], data: () => docs[r.path] }; }, set: (r, p) => writes.push([r.path, p]) });
+                if (!writes.length) return out;
+                await wait(commitMs);
+                if (seen !== commits) continue;
+                commits++;
+                for (const [path, p] of writes) docs[path] = { ...(docs[path] || {}), ...p };
+                await wait(20);   // the reply on a slow line
+                return out;
+            }
+        } };
+        const DecisionSystem = { PENDING_ANSWER_KEY: 'marsvet-pending-team-answer', _liveLessonRef: () => null, _roleClaimRef: () => null, _lessonPausesSeen: () => 0 };
+        const window = { LA: { trackDecisionWithConsensus: (e) => logged.push([name, e.selectedOption]) }, dispatchEvent() {} };
+        const point = { id: 'dp_primary_failure', options: [{ id: 'opt_av_failure', points: 10 }, { id: 'opt_x', points: 0 }] };
+        const d = {
+            teamId: 'T001', scenarioId: 'tourism-02', currentRole: 'recorder', locationIndex: 0, currentDecision: point, decisionPoints: { [point.id]: point },
+            decisionHistory: [{ decisionId: point.id, triggered: 400 }], optionsElement: { querySelectorAll: () => [] }, shown: [],
+            _getDb: () => db, _heldRoles: () => ['recorder'], _teamDecisionDocId: (id) => `T001__tourism-02__${id}`,
+            _researchWithdrawn: () => false, _discussHoldActive: () => false, _styledConfirm: async () => true, getText: (t) => t, stopTimer() {},
+            _finalizeGateNote() {}, showFeedback(o) { this.shown.push(o.id); }, recordVote() {}, getVotingPattern: () => null, checkConsensus: () => ({}),
+            _applyRemoteAnswer(data) { this.shown.push(data.optionId); }, _logResumedAnswer: (r, dec, o) => logged.push([name, o.id]),
+        };
+        for (const m of ['selectOption', '_claimOfficialAnswer', '_pendingAnswers', '_keepPendingAnswers', '_savePendingAnswer', '_clearPendingAnswer', '_resumePendingAnswer']) {
+            d[m] = loadMethod(DEC, m, { localStorage, DecisionSystem, window, CustomEvent: class {}, DISCUSSION_WINDOW_SECONDS: 30 });
+        }
+        return d;
+    };
+    const first = tab('first', firstCommits ? 1 : 15), second = tab('second', firstCommits ? 15 : 1);
+    if (other) store.set('marsvet-pending-team-answer', JSON.stringify({ ...REC, optionId: other }));
+    const button = { classList: { add() {} }, setAttribute() {}, style: {} };
+    await Promise.all([first.selectOption(first.currentDecision.options[0], button), 
+        // Dropped: the app's page in the other tab, as the lesson stops (app.js), sends and logs nothing.
+        wait(1).then(() => (dropped ? localStorage.removeItem('marsvet-pending-team-answer') : second._resumePendingAnswer()))]);
+    return { logged, shown: first.shown, answer: docs[DOC]?.optionId, left: store.has('marsvet-pending-team-answer') };
+}
+
+test('two tabs that both send the waiting answer log it once, whichever reaches the record first', async () => {
+    for (const firstCommits of [true, false]) {
+        const r = await twoTabs({ firstCommits });
+        assert.equal(r.answer, 'opt_av_failure');
+        assert.equal(r.logged.length, 1, JSON.stringify(r.logged));
+        assert.deepEqual(r.shown, ['opt_av_failure'], 'the tab of the Confirm shows the answer');
+        assert.equal(r.left, false);
+    }
+});
+
+test('an answer that no other tab logged is logged by its own page', async () => {
+    // The phone's storage is full: the second tab knows nothing of the answer.
+    assert.deepEqual((await twoTabs({ firstCommits: true, storageFull: true })).logged, [['first', 'opt_av_failure']]);
+    // Lock or End, right after the answer was saved.
+    assert.deepEqual((await twoTabs({ firstCommits: true, dropped: true })).logged, [['first', 'opt_av_failure']]);
+    // An earlier Confirm of another option still waits when this one is sent.
+    assert.deepEqual((await twoTabs({ firstCommits: true, other: 'opt_x' })).logged, [['first', 'opt_av_failure']]);
 });
 
 test('the team\'s answer there, a pause, the end or a moved role by then: nothing is logged', async () => {

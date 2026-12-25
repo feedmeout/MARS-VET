@@ -367,7 +367,8 @@ test('each station\'s writing task has HIGH and LOW scaffolding, an aligned key 
                 assert.equal(['accept', 'num', 'range'].filter((k) => a[k] !== undefined).length, 1, `${where} [${i}]`);
                 assert.ok(isPair(a.hint), `${where} [${i}]: bilingual hint`);
                 if (a.accept) {
-                    for (const alt of AM.acceptAlternatives(a)) {
+                    // ^ and $ mark where a wording has to stand and are no part of the answer.
+                    for (const alt of AM.acceptAlternatives(a).map(alt => alt.replace(/^\^|\$$/g, ''))) {
                         assert.equal(AM.gradeAgainstSpec(a, alt), 'correct', `${where} [${i}]: "${alt}" grades itself correct`);
                     }
                 }
@@ -505,12 +506,13 @@ test('the extension scenes are registered wherever the built-in scenes are', () 
 const HUB = hubSource();
 
 /** The hub's Session tab, run against the real catalogue for a class on `week`. */
-function sessionTab(week, track = 'tourism') {
+function sessionTab(week, track = 'tourism', before = () => {}) {
     const el = () => ({ value: '', textContent: '', label: '', children: [], appendChild(c) { this.children.push(c); } });
     const select = el();
     Object.defineProperty(select, 'innerHTML', { set() { select.children = []; }, get() { return ''; } });
     const pane = { innerHTML: '' };
     const ctx = loadWorld(['ar-app/js/subjects-registry.js']);
+    before(ctx.window);
     Object.assign(ctx, {
         localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
         document: {
@@ -598,6 +600,40 @@ test('a teacher can start a session on an extension scenario from the Session ta
             assert.ok(!extIds.has(hub) && !extIds.has(live), `${track} week ${week}: ${hub} / ${live}`);
         }
     }
+});
+
+// The wizard tells a teacher "Start a lesson in its class, and the students who
+// join get your story", but with the class on another week the field held Week 1
+// of a ready subject. Fails with the hub as it was before that fix.
+test('a class of a subject the teacher made pre-selects one of its own stories, whatever the week', () => {
+    const own = 'subj-electricians';
+    const story = (id, week) => ({ id, week, ownerUid: 't1', specialization: own, name: { en: id }, locations: [{}, {}] });
+    const pick = (week, stories) => sessionTab(week, own, (w) => {
+        w.SCENARIOS_DATA[own] = { name: { en: 'Electricians' }, scenarios: stories };
+    }).select.value;
+    assert.equal(pick(2, [story('custom-2', 2), story('custom-4', 4)]), 'custom-2', 'the week\'s own story');
+    assert.equal(pick(1, [story('custom-2', 2), story('custom-4', 4)]), 'custom-2', 'none for the week: the next');
+    assert.equal(pick(3, [story('custom-2', 2), story('custom-4', 4)]), 'custom-4');
+    assert.equal(pick(6, [story('custom-2', 2), story('custom-4', 4)]), 'custom-4', 'past the last: the last');
+    // None written, or not read yet on a slow line: the field held Week 1 of HVAC.
+    for (const week of [1, 4]) assert.equal(pick(week, []), '', `no story of the subject in week ${week}`);
+    assert.equal(pick(0, []), 'week0-ministry-01', 'the training is every class\u2019s');
+});
+
+// Start on the live page asks nothing about the story: for such a class it started
+// Week 1 of a ready subject, and the map named that story's stations beforehand.
+// Fails against the live page as it was before (hvac-refrigeration-01).
+test('the live page starts no story of another subject for a class of a subject the teacher made', () => {
+    const { ctx } = sessionTab(1);
+    const DASH = read('ar-app/teacher-dashboard/dashboard.js');
+    const dash = vm.runInContext('({' + [
+        fn(DASH, '    _inferTrack(className) {'), fn(DASH, '    _trackToSpecialization(track) {'),
+        fn(DASH, '    _resolveScenarioForClass(cls) {')].join(',\n') + '})', ctx);
+    const story = (cls) => dash._resolveScenarioForClass({ name: 'Class A', ...cls });
+    for (const week of [undefined, 1, 4, 6]) assert.equal(story({ track: 'subj-electricians', week }), null, `week ${week}`);
+    assert.equal(story({ track: 'subj-electricians', week: 0 }), 'week0-ministry-01', 'the training is every class\u2019s');
+    assert.equal(story({ track: 'tourism', week: 3 }), 'tourism-03');
+    assert.ok(story({ week: 1 }), 'a class with no subject on record keeps the week\u2019s story');
 });
 
 test('the print kit lists an extension scenario under the library and labels its sheets', async () => {

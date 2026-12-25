@@ -331,7 +331,7 @@ class DecisionSystem {
                         },
                         consequence: 'damaging_procedure',
                         npcResponse: {
-                            en: "High pressure can damage the delicate aluminum fins on the coils - they'll bend and block airflow even worse than the dirt! Use a garden hose with moderate pressure, not a pressure washer. What's the proper tool for this job?",
+                            en: "High pressure can damage the delicate aluminium fins on the coils - they'll bend and block airflow even worse than the dirt! Use a garden hose with moderate pressure, not a pressure washer. What's the proper tool for this job?",
                             el: "Η υψηλή πίεση μπορεί να καταστρέψει τα λεπτά πτερύγια αλουμινίου στα πηνία - θα λυγίσουν και θα μπλοκάρουν τη ροή αέρα χειρότερα από τη βρωμιά! Χρησιμοποιήστε λάστιχο κήπου με μέτρια πίεση."
                         },
                         points: 2,
@@ -876,11 +876,21 @@ class DecisionSystem {
                         "No connection. The team's answer is sent when you are back online.",
                         'Χωρίς σύνδεση. Η απάντηση της ομάδας θα σταλεί μόλις επανέλθει η σύνδεση.'));
                 },
+                confirmedAt,
             }) : null;
         this._clearPendingAnswer(waiting);
         if (claim && claim.taken) {
             this.answerSelected = false;   // _applyRemoteAnswer takes it
             this._applyRemoteAnswer(claim.data);
+            return;
+        }
+        // Another tab of this phone resumed this very Confirm while it waited
+        // here, and has logged it (_resumePendingAnswer).
+        let loggedAt = null;
+        try { loggedAt = localStorage.getItem('marsvet-answer-logged'); } catch (e) { /* no other tab */ }
+        if (claim && claim.written && loggedAt === String(confirmedAt)) {
+            this.answerSelected = false;
+            this._applyRemoteAnswer({ decisionId: this.currentDecision?.id, optionId: option.id, submittedByRole: this.currentRole });
             return;
         }
         if (claim && (claim.stopped || claim.roleMoved)) {
@@ -1598,11 +1608,16 @@ class DecisionSystem {
                 const option = decision && (decision.options || []).find((o) => o.id === rec.optionId);
                 if (!option) continue;   // one the teacher added: their story comes after the page's own start
                 const claim = await this._claimOfficialAnswer(option, {
-                    decision, locationIndex: rec.locationIndex,
+                    decision, locationIndex: rec.locationIndex, confirmedAt: rec.confirmedAt, resumed: true,
                     pausesSeen: (typeof rec.pausesSeen === 'number') ? rec.pausesSeen : undefined,
                 });
+                // Gone meanwhile: the page of the Confirm is still open, and logged it.
+                const kept = this._pendingAnswers().some((r) => r.confirmedAt === rec.confirmedAt && r.decisionId === rec.decisionId);
                 this._clearPendingAnswer(rec);
-                if (claim && claim.written) this._logResumedAnswer(rec, decision, option);
+                if (!kept || !claim || !claim.written) continue;
+                // For that page, should its own reply still be on its way.
+                try { localStorage.setItem('marsvet-answer-logged', String(rec.confirmedAt)); } catch (e) { /* storage full */ }
+                this._logResumedAnswer(rec, decision, option);
             }
         } finally {
             this._resumingPending = false;
@@ -1795,6 +1810,7 @@ class DecisionSystem {
     /** #43 — team size for combined-role resolution; null lets TC decide. */
     _teamSizeForRoles() {
         // Seats match the role card even while teammates are joining.
+        if (window.TeamSize?.seats) return window.TeamSize.seats(this.teamId);
         if (window.TeamSize?.capacity) return window.TeamSize.capacity(this.teamId);
         if (Array.isArray(this.teamMembers) && this.teamMembers.length > 0) {
             return this.teamMembers.length;
@@ -2175,7 +2191,8 @@ class DecisionSystem {
             decisionId,
             optionId: String(option.id),
             submittedByRole: String(this.currentRole || 'recorder'),
-            updatedAt: Date.now()
+            // The Confirm's time: a page opened after it knows its own answer by it.
+            updatedAt: opts.confirmedAt || Date.now()
         };
         let ref;
         try { ref = db.collection('teamDecisions').doc(this._teamDecisionDocId(decisionId)); } catch (e) { return Promise.resolve({ local: true }); }
@@ -2183,8 +2200,10 @@ class DecisionSystem {
         const claimRec = DecisionSystem._roleClaimRef(db);
         const myRole = this.currentRole || null;
         // Sent, and the reply got lost: the next attempt finds this very
-        // answer in the record, and it is this phone's, not another's.
-        let sent = false;
+        // answer in the record, and it is this phone's, not another's. So it
+        // is for a resumed answer: the page may have been left between the
+        // two, and the team's answer then stood without its decision_made.
+        let sent = opts.resumed === true;
         const own = (d) => sent && !!d && d.optionId === payload.optionId
             && d.submittedByRole === payload.submittedByRole && d.updatedAt === payload.updatedAt;
         const answerIn = (d) => (d && d.optionId && (!d.decisionId || d.decisionId === decisionId))
@@ -2234,6 +2253,7 @@ class DecisionSystem {
             let denied = 0;
             let told = false;
             for (let tries = 0; ; tries++) {
+                let atLimit = false;
                 if (window.MARSVET_SESSION_OVER === true) return { stopped: 'closed' };
                 try {
                     return await attempt();
@@ -2247,12 +2267,16 @@ class DecisionSystem {
                     if (e && e.code === 'permission-denied' && ++denied >= 3) {
                         return lesson ? { stopped: 'denied' } : { written: false };
                     }
+                    // The database's daily limit for writes: every try reads
+                    // about 65 documents, and one try after another used up
+                    // the limit for reads too.
+                    atLimit = !!(e && e.code === 'resource-exhausted');
                     if (!told && typeof opts.onWait === 'function') {
                         told = true;
                         try { opts.onWait(); } catch (_) { /* the wait goes on */ }
                     }
                 }
-                await new Promise((resolve) => setTimeout(resolve, Math.min(3000, 250 * Math.pow(2, tries))));
+                await new Promise((resolve) => setTimeout(resolve, atLimit ? 120000 : Math.min(3000, 250 * Math.pow(2, tries))));
             }
         })();
     }

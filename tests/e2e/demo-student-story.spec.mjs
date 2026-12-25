@@ -225,6 +225,13 @@ test('Scenario Complete counts the simulated team, says what happened, and the l
     await expect(done).not.toContainText('on your own');
     await expect(page.locator('#completion-message')).toHaveText(/^You completed "The Ministry of Augmentation"\. Report scores: Station 1: \d+% · Station 2: \d+%\.$/);
     await expect(page.locator('#completion-message')).not.toContainText('Great work');
+    // The end card has no buttons, so no empty footer with its dotted line,
+    // and the closing line keeps a gap from the card's edge.
+    await expect(done.locator('.ms-completion')).toBeVisible();
+    await expect(done.locator('.ms-completion footer')).toHaveCount(0);
+    const gap = await page.evaluate(() => document.getElementById('completion-message').getBoundingClientRect().top
+        - document.querySelector('.ms-completion').getBoundingClientRect().bottom);
+    expect(gap, 'the closing line stands clear of the end card').toBeGreaterThanOrEqual(12);
     const team = page.locator('#completion-screen .ms-completion-roles li');
     await expect(team).toHaveCount(4);
     await expect(team.filter({ hasText: 'Recorder' })).toContainText('You');

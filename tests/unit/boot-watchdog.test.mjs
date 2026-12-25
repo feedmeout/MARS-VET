@@ -50,6 +50,7 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
+import vm from 'node:vm';
 import { readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -347,4 +348,42 @@ test('the retry reload is guarded too', () => {
     const at = CODE.indexOf('btn.onclick');
     assert.notEqual(at, -1, 'the retry handler is gone');
     assert.match(CODE.slice(at, at + 120), /try \{/, 'unguarded reload');
+});
+
+test('a file that stays missing reloads the page once, on Safari too', () => {
+    // Safari fires the load event of the page it is leaving after the reload is
+    // asked for; Chrome does not. Seven reloads in a row were measured.
+    const store = new Map();
+    let reloads = 0;
+    const open = () => {
+        const on = {};
+        const noop = () => {};
+        const document = {
+            readyState: 'loading', documentElement: { lang: 'en' }, addEventListener: noop, removeEventListener: noop,
+            getElementById: () => null, querySelector: () => null, body: null,
+        };
+        const window = {
+            document, setTimeout: () => 0, clearTimeout: noop, navigator: {},
+            location: { href: 'https://site.test/index.html', origin: 'https://site.test', reload: () => { reloads++; } },
+            sessionStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) },
+            addEventListener: (type, fn) => (on[type] ||= []).push(fn), removeEventListener: noop,
+        };
+        window.window = window;
+        vm.runInNewContext(WD, Object.assign(window, { URL, console }));
+        return {
+            scriptFails: () => (on.error || []).forEach((fn) => fn({ target: { tagName: 'SCRIPT', src: 'https://site.test/js/event-actions.js' } })),
+            loads: () => { document.readyState = 'complete'; (on.load || []).forEach((fn) => fn({})); },
+        };
+    };
+    const first = open();
+    first.scriptFails();
+    assert.equal(reloads, 1, 'the page did not reload');
+    first.loads();
+    const second = open();
+    second.scriptFails();
+    assert.equal(reloads, 1, 'the missing file reloads the page again');
+    // The page has started as far as it can: the next visit may reload once again.
+    second.loads();
+    open().scriptFails();
+    assert.equal(reloads, 2);
 });

@@ -143,9 +143,16 @@
             userAgent: cut(navigator.userAgent, 400),
             timestamp: new Date().toISOString(),
             language: cut(document.documentElement.lang || 'en', 16),
-            appVersion: cut((window.MARSVET_VERSION && window.MARSVET_VERSION.sha) || 'unknown', 64)
+            appVersion: build()
         };
         return payload;
+    }
+
+    // The build that scripts/bump-version.mjs stamps on the page.
+    function build() {
+        try {
+            return cut(document.querySelector('meta[name="marsvet-build"]').content || 'unknown', 64);
+        } catch (e) { return 'unknown'; }
     }
 
     function consentedForBuffer() {

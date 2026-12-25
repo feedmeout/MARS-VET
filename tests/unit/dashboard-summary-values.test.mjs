@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { repoSource, fn, loadMV, loadUmd } from './source.mjs';
+import { repoSource, hubSource, fn, loadFn, loadMV, loadUmd } from './source.mjs';
 
 const src = repoSource('ar-app/analytics/teacher-dashboard.html');
 
@@ -199,6 +199,69 @@ test('the submission still shows the hub grade after a replay changes the first 
     }
 });
 
+// Fails against the unmodified tree: the test below.
+test('a team that has sent every report is complete, whoever ended the lesson', () => {
+    // End, or the clock, records no scenario_completion; the reports can come from two phones.
+    const ended = [session('T001', 'B2', [report(0)], { role: 'recorder' }), session('T001', 'B2', [report(1)], { role: 'critic' })];
+    const rate = (data) => { const d = dashboard(data); d.updateStats(data); return d.get('stat-completion').textContent; };
+    assert.equal(rate(ended), '100%');
+    assert.equal(rate([...ended, paired[1]]), '50%', 'one report of two is not all of them');
+    const twice = [session('T001', 'B2', [report(0), report(0)]), session('T001', 'B2', [report(1)], { scenarioId: 'hvac-02' })];
+    assert.equal(rate(twice), '0%', 'neither one station twice nor one station of each story');
+});
+
+// Fails against the unmodified tree: the test below.
+test('vocabulary variety has a decimal comma on the Greek page, and two decimals in both languages', () => {
+    const data = [session('T001', 'B2', [report(0, 40, { typeTokenRatio: 0.8 })])];
+    const shown = (TD_LANG) => {
+        const d = dashboard(data);
+        Object.assign(d, { TD_LANG, Date });
+        d.window.MarsI18n = { locale: () => 'en', formatNumber: (n, extra) => Number(n).toLocaleString('el-GR', extra) };
+        vm.runInContext(['tdLocale', 'tdNumber'].map(n => fn(src, n)).join('\n'), d);
+        d.updateLanguageLearningMetrics(data);
+        return d.get('stat-type-token-ratio').textContent;
+    };
+    assert.equal(shown('el'), '0,80');
+    assert.equal(shown('en'), '0.80');
+});
+
+// Fails against the unmodified tree: the test below.
+test('the Support column gives the level the team had at the station', async () => {
+    const chose = (level, locationIndex, timestamp) => ({ eventType: 'scaffolding_selection', timestamp, data: { level, locationIndex } });
+    const rows = [
+        session('T001', 'B2', [report(0, 90, {}, '2026-12-01T09:20:00Z'), report(1, 90, {}, '2026-12-01T09:40:00Z')]),
+        // Every device of the team logs it; "Add scaffolding" raised station 2 before the report, station 1 after it.
+        session('T001', 'B2', [chose('low', 0, '2026-12-01T09:10:00Z'), chose('low', 1, '2026-12-01T09:25:00Z'),
+            chose('high', 1, '2026-12-01T09:30:00Z'), chose('high', 0, '2026-12-01T09:50:00Z')], { role: 'critic' }),
+        session('T002', 'B9', [report(0, 90, {}, '2026-12-01T09:15:00Z')]),
+        session('T002', 'B9', [chose('high', 0, '2026-12-01T09:00:00Z')], { scenarioId: 'hvac-02' }),
+    ];
+    const d = dashboard(rows);
+    d.renderSubmissions = data => { d.submissions = data; };
+    vm.runInContext(fn(src, 'loadSubmissions'), d);
+    await d.loadSubmissions();
+    const level = Object.fromEntries(d.submissions.map(s => [s.timestamp.slice(11, 16), s.scaffoldingLevel]));
+    assert.deepEqual(level, { '09:20': 'low', '09:40': 'high', '09:15': 'unknown' }, 'another story of a team says nothing of the report');
+});
+
+// Without the credit in loadSubmissions the role reads 'narrator': the phone
+// that logged the report, not the Recorder who sent it.
+test('the submissions list names the role of the student who sent the report', async () => {
+    const sent = { ...report(0, 90, { recorderStudentId: 'S001', pendingSubmissionId: 'T001__hvac-01__loc0' },
+        '2026-12-01T09:20:00Z'), sessionId: 'theirs', participantId: 'S003' };
+    const at = { startTime: '2026-12-01T09:00:00Z', scenarioId: 'hvac-01' };
+    const rows = [
+        session('T001', 'B2', [sent], { ...at, sessionId: 'theirs', participantId: 'S003', role: 'narrator' }),
+        session('T001', 'B2', [], { ...at, sessionId: 'own', participantId: 'S001', role: 'recorder' }),
+    ];
+    const d = dashboard(rows);
+    d.window.MARSVET_ReportCredit = loadUmd('ar-app/analytics/report-credit.js').MARSVET_ReportCredit;
+    d.renderSubmissions = data => { d.submissions = data; };
+    vm.runInContext(fn(src, 'loadSubmissions'), d);
+    await d.loadSubmissions();
+    assert.deepEqual(Array.from(d.submissions, s => s.role + ' ' + s.wordCount), ['recorder 90']);
+});
+
 test('unread activity is not a failing grade on screen or in a fresh CSV', async () => {
     const unloaded = { ...session('T001', 'B2', [], { sessionId: 'old', scenarioId: 'hvac-02' }), eventsComplete: false };
     const rows = [unloaded, { ...paired[1], session: { ...paired[1].session, sessionId: 'other' } }];
@@ -301,6 +364,25 @@ test('a demo-only dashboard keeps sample rows out of both the bundle and the stu
     assert.equal(bundle({ from: '2026-04-01', to: '2026-04-02' }).session_log.length, 0);
 });
 
+// Fails against the unmodified tree: the test below.
+test('Demo lists the sample reports with the level of each, and the gradebook leaves them out', async () => {
+    const d = dashboard([]);
+    d.LA_DEMO_IDS_KEY = 'la_demo_session_ids';
+    d.localStorage = { getItem: () => '["demo_1"]' };
+    d.readLocalSessionData = () => [session('T001', 'B2',
+        [{ eventType: 'scaffolding_selection', timestamp: now, data: { level: 'high', locationIndex: 0 } }, report(0)], { sessionId: 'demo_1' })];
+    d.renderSubmissions = data => { d.submissions = data; };
+    for (const name of ['stripDemoSessions', 'mergeEventArrays', 'gatherAllSessionData', 'loadSubmissions']) vm.runInContext(fn(src, name), d);
+    for (const remote of [undefined, { getAllSessionsWithEvents: async () => [session('T002', 'B9', [report(1)], { sessionId: 'real' })] }]) {
+        d.window.FirebaseService = remote;
+        await d.loadSubmissions();
+        assert.equal(d.submissions.length, remote ? 2 : 1);
+        assert.equal(d.submissions.find(s => s.sessionId === 'demo_1').scaffoldingLevel, 'high');
+        await d.exportGrades();
+        assert.equal(d.csv.trim().split('\n').length, remote ? 2 : 1, 'no sample team among the grades');
+    }
+});
+
 test('sharing once leaves the two roles that opened their own evidence at one view apiece', () => {
     const d = dashboard([]);
     const read = role => ({ eventId: role, eventType: 'cases_exclusive_info_viewed', data: { role, locationIndex: 0 } });
@@ -314,4 +396,76 @@ test('sharing once leaves the two roles that opened their own evidence at one vi
     d.updateCollaborativeMetrics([session('T001', 'B2', [shared, story])]);
     assert.equal(d.get('role-access-navigator-pct').textContent, '—');
     assert.equal(d.get('stat-info-shares').textContent, 1);
+});
+
+test('the lesson the window cuts part way is in no grade, and the merges keep its mark', async () => {
+    const whole = session('T001', 'B2', [report(0), report(1), { eventType: 'scenario_completion', timestamp: now }]);
+    // Station 1 of this story was reported in a session outside the window.
+    const rest = { ...session('T001', 'B2', [report(1, 30)], { scenarioId: 'hvac-02' }), cut: true };
+    const d = dashboard([whole, rest]);
+    const grade = (rows) => Array.from(d.computeTeamGradeMetrics(d.scoredSessions(rows)), (m) => [m.completionPct, m.grade]);
+    assert.deepEqual(grade([whole, rest]), grade([whole]));
+    assert.equal(grade([whole, rest])[0][0], 100);
+    d.updateTeamTable([whole, rest]);
+    assert.match(d.get('team-table-body').innerHTML, /2\/2/);
+    d.updateStats([whole, rest]);
+    assert.equal(d.get('stat-words-written').textContent, '300');
+    assert.equal(d.get('stat-total-sessions').textContent, 2, 'the sessions loaded are still all counted');
+
+    const ctx = vm.createContext({ console, readLocalSessionData: () => [], stripDemoSessions: (x) => x,
+        localStorage: { getItem: () => null, removeItem() {} },
+        window: { FirebaseService: { getAllSessionsWithEvents: async () => [{ session: { sessionId: 'a' }, events: [], cut: true }] } } });
+    vm.runInContext(['mergeEventArrays', 'gatherAllSessionData', 'mergeLocalAndRemote'].map((n) => fn(src, n)).join('\n'), ctx);
+    assert.equal((await ctx.gatherAllSessionData())[0].cut, true, 'the gradebook file');
+    assert.equal(ctx.mergeLocalAndRemote([], [{ session: { sessionId: 'a' }, events: [], cut: true }])[0].cut, true, 'the page');
+});
+
+// A story from the hub's wizard has two stations and one report, at the last.
+// Analytics expected two, so a team that had sent everything stood at 50% and
+// lost 4 of the 20 points of its calculated grade. With the page's old code the
+// first test fails and the second passes (25 Dec 2026).
+const { SCENARIOS_DATA } = loadUmd(['ar-app/scenarios-shared.js', 'ar-app/scenarios-hvac.js', 'ar-app/scenarios-tourism.js']);
+const hub = (own = []) => {
+    const scope = { SCENARIOS_DATA: { ...SCENARIOS_DATA, 'subj-lab': { scenarios: own } } };
+    scope.sbFindScenario = loadFn(hubSource(), 'sbFindScenario', scope);
+    return { hubStoryReports: loadFn(hubSource(), 'hubStoryReports', scope) };
+};
+async function figures(data, parent) {
+    const d = dashboard(data);
+    d.window.parent = parent;
+    d.updateStats(data);
+    d.updateTeamTable(data);
+    d.updateGradesTable(data);
+    await d.exportGrades();
+    return { done: d.get('stat-completion').textContent, table: d.get('team-table-body').innerHTML,
+        grades: d.get('grades-table-body').innerHTML, csv: d.csv, marks: Array.from(d.computeTeamGradeMetrics(data), m => [m.completionPct, m.grade]) };
+}
+
+test('a team that sent the one report of its teacher’s story has finished, on the page and in the gradebook', async () => {
+    const lab = { id: 'custom-lab', locations: [{ id: 'a' }, { id: 'b', writingTask: {} }] };
+    const played = (scenarioId, ...stations) => session('T001', 'B2', stations.map(n => report(n)), { scenarioId });
+    const own = await figures([played('custom-lab', 1)], hub([lab]));
+    assert.equal(own.done, '100%');
+    assert.match(own.table, /100% \(1\/1 /);
+    assert.deepEqual(own.marks, [[100, 15]]);
+    assert.match(own.csv, /,1,100,100,0,15,/);
+    const both = await figures([played('custom-lab', 1), played('hvac-refrigeration-01', 0)], hub([lab]));
+    assert.match(both.table, /67% \(2\/3 /, 'one report of the lab and two of the ready story');
+    assert.deepEqual(both.marks, [[67, 13]]);
+    const deleted = await figures([played('custom-lab', 1)], hub());
+    assert.deepEqual([deleted.done, deleted.marks], ['0%', [[50, 11]]], 'a story the hub no longer holds counts as before');
+});
+
+test('no figure of a ready story depends on who answers', async () => {
+    const ids = [...new Set(Object.values(SCENARIOS_DATA).flatMap(b => b.scenarios.map(s => s.id)))];
+    assert.equal(ids.length, 15);
+    const rows = ids.flatMap((scenarioId, i) => [[], [0], [1], [0, 1]].map((sent, k) =>
+        session('T' + i + k, 'B2', sent.map(n => report(n, 40 + 30 * n)), { scenarioId, teamName: 'Team ' + i + k })));
+    const oneTeam = ids.map((scenarioId, i) => session('T001', 'B2', [report(0), ...(i % 2 ? [report(1)] : [])], { scenarioId }));
+    for (const data of [...rows.map(r => [r]), rows, oneTeam]) {
+        const before = await figures(data, undefined);
+        assert.deepEqual(await figures(data, hub()), before, data[0].session.scenarioId);
+        assert.ok(before.marks.length);
+    }
+    assert.deepEqual((await figures(rows.slice(0, 4), hub())).marks.map(m => m[0]).sort(), [0, 100, 50, 50]);
 });

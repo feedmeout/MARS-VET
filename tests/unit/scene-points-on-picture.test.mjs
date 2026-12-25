@@ -80,6 +80,22 @@ test('a dot moves to its place once the scene is in, and a ready scene’s dot s
     assert.deepEqual([other.style.left, other.style.top], ['50%', '50%'], 'a point without a place stands in the middle, as before');
 });
 
+// On a phone the label of a point near a side of the picture lost its first or
+// last letters: it was centred on the point, half of it off the screen.
+// Fails against the unmodified tree: 1 of 1.
+test('the label of a dot near a side opens towards the middle of the picture', () => {
+    const placeDot = loadFn(repoSource('ar-app/js/pages/scene-viewer/controller.js'), 'placeDot', {});
+    const side = (x) => {
+        const on = new Set();
+        placeDot({ dataset: { hotspotId: 'p' }, style: {}, classList: { toggle: (c, yes) => (yes ? on.add(c) : on.delete(c)) } }, {}, { sceneX: x, sceneY: 20 });
+        return [...on].join();
+    };
+    assert.deepEqual([5, 33, 50, 67, 95].map(side), ['label-right', 'label-right', '', 'label-left', 'label-left']);
+    const css = repoSource('ar-app/scene-viewer.html');
+    assert.match(css, /\.label-right::after \{ left: 0; transform: none; \}/);
+    assert.match(css, /\.label-left::after \{ left: auto; right: 0; transform: none; \}/);
+});
+
 test('the question before a scene is deleted says what the station shows afterwards', async () => {
     for (const [sceneImage, says] of [['images/scenes/ready.svg', /ready picture and points back/], ['', /keep the text content/]]) {
         const asked = [], ctx = { window: { CustomScenes: {} }, sbState: { existing: true, scenarioId: 's', locationId: 'l' }, sbT: (key, en) => en,

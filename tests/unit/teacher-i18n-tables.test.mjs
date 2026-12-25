@@ -106,6 +106,7 @@ function latinLeft(el) {
         .replace(/https?:\/\/\S+/g, ' ')
         .replace(/[\w./-]+\.(html|js|mjs|json|csv|svg|png|yml|md)\b/g, ' ')
         .replace(/`[^`]*`/g, ' ')
+        .replace(/Google Cloud/g, ' ')   // the service's name; "cloud" alone is an English word
         // A name quoted as it is typed: «Default Class».
         .replace(/«[A-Za-z0-9 &.-]+»/g, ' ');
     const words = s.match(/[A-Za-z][A-Za-z0-9&'’_-]*/g) || [];
@@ -127,7 +128,9 @@ const SHARED = new Set(Object.keys(HUB).filter((k) => k in LOGIN && LOGIN[k].en 
 // editor's placeholders): written to a student on purpose.
 const STUDENT_EXAMPLES = new Set(['hub.ce.ph.scaffHighHints', 'hub.ce.ph.scaffLow', 'hub.ce.ph.scaffLowHints',
     'hub.ce.ph.decisionQuestion', 'hub.ce.ph.instructions', 'hub.ce.edit.ph.nav',
-    'hub.ce.ph.any.scaffHighHints', 'hub.ce.ph.any.scaffLow', 'hub.ce.ph.any.instructions']);
+    'hub.ce.ph.any.scaffHighHints', 'hub.ce.ph.any.scaffLow', 'hub.ce.ph.any.instructions',
+    // These two name the student's screen by its title, «Η ομάδα σου».
+    'team.confirm.removeMemberMsg', 'hub.roster.unassignConfirm']);
 
 // The singular "you" in Greek: imperatives and verbs of the second person
 // singular, and the possessive «σου». Plural forms (Επιλέξτε, σας) pass.

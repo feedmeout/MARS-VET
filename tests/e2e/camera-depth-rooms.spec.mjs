@@ -35,6 +35,9 @@ test('an iPhone is asked for motion once per page, not at every station', async 
     await page.addInitScript(() => {
         window.__asked = 0;
         window.DeviceOrientationEvent.requestPermission = () => { window.__asked++; return Promise.resolve('granted'); };
+        // Chrome's own answer (sensors allowed, nothing to ask) is not an iPhone's: Safari does not know the name.
+        const query = navigator.permissions.query.bind(navigator.permissions);
+        navigator.permissions.query = (d) => (d && d.name === 'accelerometer' ? Promise.reject(new TypeError('not a permission name')) : query(d));
         window.MARSVET_DEPTH_TEST_FAST = true;
     });
     await page.goto((baseURL || '') + '/offline.html');
@@ -66,6 +69,74 @@ test('an iPhone is asked for motion once per page, not at every station', async 
     expect(next.motion, 'it listens at once').toBe(true);
     expect(await page.evaluate(() => window.__asked)).toBe(1);
     expect(await page.locator('.cam-3d-hint').count(), 'the hint once').toBeLessThanOrEqual(1);
+});
+
+// In Greek, on a phone 360 px wide, the button is over half the picture wide:
+// at the walk-in cooler it lay on two of the three clues' rings, which could
+// not be tapped until the button was gone. The rings below stand where they
+// do there, on a picture of that phone's size.
+// Fails against the unmodified tree: 1 of 1.
+test('the 3D button leaves every clue\'s ring free on a narrow phone', async ({ page, baseURL }) => {
+    await page.addInitScript(() => { window.MARSVET_DEPTH_TEST_FAST = true; });
+    await page.goto((baseURL || '') + '/offline.html');
+    for (const f of ['js/camera-ar-config.js', 'js/ar-depth.js', ...SCENE_FILES.map((n) => 'js/ar-scenes/' + n)]) {
+        await page.addScriptTag({ url: '/' + f });
+    }
+    // This page's own buttons are as wide as it is; the AR page's are not.
+    await page.addStyleTag({ content: 'button { width: auto; }' });
+    const corner = (rings, front = false) => page.evaluate(async ({ rings, front }) => {
+        document.querySelectorAll('.t-stage').forEach((n) => n.remove());
+        const stage = document.createElement('div'), host = document.createElement('div'), chrome = document.createElement('div');
+        stage.className = 't-stage';
+        stage.style.cssText = 'position:fixed;left:8px;top:116px;width:344px;height:240px;z-index:99';
+        host.style.cssText = 'position:absolute;inset:0';
+        chrome.className = 'cam-chrome';
+        chrome.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2';
+        rings.forEach(([x, y]) => {
+            const r = document.createElement('button');
+            r.className = 'arov-hotspot';
+            r.style.cssText = `position:absolute;left:${x - 20}px;top:${y - 20}px;width:40px;height:40px;padding:0;border:0`;
+            host.appendChild(r);
+        });
+        stage.append(host, chrome); document.body.appendChild(stage);
+        const ctl = window.ARDepth.attach({ host, chrome, scene: window.AR_SCENES['hvac-refrigeration-01'].walk_in_cooler, lang: 'el', reduced: false, models: true });
+        const until = performance.now() + 20000;
+        for (let more = 6; more && performance.now() < until;) {
+            ctl.frame(performance.now(), { show: true, pose: null, front, scale: 0.57 });
+            await new Promise((ok) => setTimeout(ok, 60));
+            if (ctl.state().button) more -= 1;
+        }
+        const b = chrome.querySelector('.cam-3d-btn'), at = b.getBoundingClientRect(), box = stage.getBoundingClientRect();
+        const free = [...host.querySelectorAll('.arov-hotspot')].map((r) => {
+            const q = r.getBoundingClientRect();
+            return document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2) === r;
+        });
+        const out = { text: b.textContent, width: at.width, left: at.left - box.left, top: at.top - box.top, below: box.bottom - at.bottom, beside: box.right - at.right, free };
+        ctl.destroy();
+        return { ...out, left_behind: chrome.className };
+    }, { rings, front });
+
+    const cooler = await corner([[191, 19], [84, 25], [266, 91]]);
+    expect(cooler.text).toBe('Πάτησε για να δεις σε 3D');
+    expect(cooler.width, 'over half the picture').toBeGreaterThan(172);
+    expect(cooler.free, 'every ring takes a tap').toEqual([true, true, true]);
+    expect([cooler.left, cooler.below], 'the bottom left corner').toEqual([8, 8]);
+    expect(cooler.left_behind, 'the next station starts afresh').toBe('cam-chrome');
+    const clear = await corner([[251, 135], [176, 128], [30, 200]]);
+    expect([clear.left, clear.top], 'no ring under it: its own corner').toEqual([8, 8]);
+    // Another role's third clue there, at the foot of the shelves.
+    const shelves = await corner([[191, 19], [84, 25], [17, 188]]);
+    expect(shelves.free).toEqual([true, true, true]);
+    expect([shelves.beside, shelves.below], 'the bottom right corner').toEqual([8, 8]);
+    // The Recorder's clues at the condensing unit: a ring reaches into each
+    // corner, the second one 12 px beside the button at the bottom left.
+    const unit = await corner([[270, 163], [cooler.width + 20, 185], [84, 50]]);
+    expect(unit.free, 'the middle of every ring takes a tap').toEqual([true, true, true]);
+    expect([unit.left, unit.below], 'the corner that leaves the rings most room').toEqual([8, 8]);
+    const all = await corner([[84, 25], [84, 210], [300, 210]]);
+    expect([all.left, all.top], 'a ring in every corner: its own').toEqual([8, 8]);
+    const open = await corner([[84, 25], [266, 91]], true);
+    expect([open.left, open.top], 'while a clue is open the picture is zoomed, and the button stays').toEqual([8, 8]);
 });
 
 test('every station\'s 3D room builds, is its printed card straight on, and shows its depth from its rest view', async ({ page, baseURL }) => {

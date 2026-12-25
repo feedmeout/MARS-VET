@@ -583,9 +583,9 @@
     function cancelDetail(row, detailId) {
         const ms = Date.parse(row.becomes_final || '');
         const how = (isFinite(ms) && !row.becomes_final_is_estimate)
-            ? fill(_t('hub.er.cancelHowBy', 'Cancelling runs on the erasure processor, which un-marks the data and closes the request; the hub has no write access to either. Before {date}, run the command below from the repository, with the service-account key:'),
+            ? fill(_t('hub.er.cancelHowBy', 'Cancelling runs on the erasure processor, which un-marks the data and closes the request; the hub has no write access to either. Before {date}, run the command below from the repository, signed in to Google Cloud:'),
                 { date: formatWhen(ms) })
-            : _t('hub.er.cancelHow', 'Cancelling runs on the erasure processor, which un-marks the data and closes the request; the hub has no write access to either. Before the grace window ends, run the command below from the repository, with the service-account key:');
+            : _t('hub.er.cancelHow', 'Cancelling runs on the erasure processor, which un-marks the data and closes the request; the hub has no write access to either. Before the grace window ends, run the command below from the repository, signed in to Google Cloud:');
         const command = cancelCommand(row.request_id);
         return h('tr', { id: detailId, class: 'er-cancel-detail' },
             h('td', { colspan: '6' },

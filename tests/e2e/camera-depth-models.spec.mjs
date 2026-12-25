@@ -47,12 +47,20 @@ async function cardFile(page, baseURL, key) {
     return (await renderStationCardY4m(page, MANIFEST.targets[key].art)).file;
 }
 
-async function open(baseURL, file, loc, extra = '', noAsk = false) {
+async function open(baseURL, file, loc, extra = '', noAsk = false, iphone = false) {
     const browser = await chromium.launch({ args: fakeCameraArgs(file) });
     const context = await browser.newContext({ viewport: PHONE });
     // The backend is the in-page fake, with nobody signed in, as on a student's phone.
     await installFakeFirebase(context, { user: null });
     await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; window.MARSVET_DEPTH_TEST_FAST = true; });
+    // An iPhone: motion access is asked for, and Safari does not know the
+    // sensors' permission by its name.
+    if (iphone) {
+        await context.addInitScript(() => {
+            DeviceOrientationEvent.requestPermission = () => Promise.resolve('granted');
+            navigator.permissions.query = () => Promise.reject(new TypeError('not a permission name'));
+        });
+    }
     // A browser that never asks for motion access (as Chrome did before it
     // learnt to). The test sends the phone's orientation itself: the
     // browser's own readings (a test machine's sensor stand-in, if it has
@@ -210,25 +218,28 @@ test('a browser that never asks for motion access still waits for the tap, and t
     } finally { await browser.close(); }
 });
 
-test('with ?models=off the room loads neither the models nor three.js, even after the tap', async ({ page, baseURL }) => {
-    test.setTimeout(120000);
-    const st = STATIONS[1];
-    const file = await cardFile(page, baseURL, st.key);
-    const { browser, page: p, errors, asked } = await open(baseURL, file, st.loc, '&models=off');
-    try {
-        // A fixed wait on purpose: time for the models or three.js to load,
-        // were they going to. Neither must.
-        await p.waitForTimeout(3000);
-        const s = await p.evaluate(() => window.CameraAR.state().depth);
-        expect(s.models.want).toBe(false);
-        expect(s.models.on).toBe(false);
-        // A browser that asks for motion access (an iPhone, recent Chrome) still has the button, for that alone.
-        const asks = await p.evaluate(() => typeof window.DeviceOrientationEvent?.requestPermission === 'function' || typeof window.DeviceMotionEvent?.requestPermission === 'function');
-        expect(s.button).toBe(asks);
-        // After a tap too (a fixed wait on purpose: nothing must load).
-        if (s.button) { await p.locator('.cam-3d-btn').click(); await p.waitForTimeout(1500); }
-        expect((await p.evaluate(() => window.CameraAR.state().depth.models)).tapped, 'no models to tap for').toBe(false);
-        expect(asked.filter((u) => u.startsWith('/assets/models/') || u.startsWith('/vendor/three/') || u.endsWith('/js/ar-models.js'))).toEqual([]);
-        expect(errors).toEqual([]);
-    } finally { await browser.close(); }
-});
+for (const phone of ['Chrome', 'an iPhone']) {
+    test(`with ?models=off the room loads neither the models nor three.js, even after the tap (${phone})`, async ({ page, baseURL }) => {
+        test.setTimeout(120000);
+        const st = STATIONS[1];
+        const file = await cardFile(page, baseURL, st.key);
+        const { browser, page: p, errors, asked } = await open(baseURL, file, st.loc, '&models=off', false, phone === 'an iPhone');
+        try {
+            // A fixed wait on purpose: time for the models or three.js to load,
+            // were they going to. Neither must.
+            await p.waitForTimeout(3000);
+            const s = await p.evaluate(() => window.CameraAR.state().depth);
+            expect(s.models.want).toBe(false);
+            expect(s.models.on).toBe(false);
+            // An iPhone still has the button, for motion access alone. Chrome
+            // with its sensors allowed has nothing to ask, and listens at once.
+            expect(s.button).toBe(phone === 'an iPhone');
+            expect(s.motion).toBe(phone === 'Chrome');
+            // After a tap too (a fixed wait on purpose: nothing must load).
+            if (s.button) { await p.locator('.cam-3d-btn').click(); await p.waitForTimeout(1500); }
+            expect((await p.evaluate(() => window.CameraAR.state().depth.models)).tapped, 'no models to tap for').toBe(false);
+            expect(asked.filter((u) => u.startsWith('/assets/models/') || u.startsWith('/vendor/three/') || u.endsWith('/js/ar-models.js'))).toEqual([]);
+            expect(errors).toEqual([]);
+        } finally { await browser.close(); }
+    });
+}

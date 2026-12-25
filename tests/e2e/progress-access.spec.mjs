@@ -75,3 +75,43 @@ for (const lang of ['en', 'el']) {
         }
     });
 }
+
+for (const lang of ['en', 'el']) {
+    // The demo's standings are sample teams, without the breakdown, so a real
+    // class's published board is put in place here.
+    test(`the standings and the marks keep their words whole on a phone in ${lang}`, async ({ page }) => {
+        await page.addInitScript(l => localStorage.setItem('marsvet_language', l), lang);
+        await page.goto('/student-progress.html?tab=standings');
+        await page.evaluate(() => {
+            window.LeaderboardSystem.fetchPublishedClassTeams = async () => ({
+                updatedAt: '2026-12-24T10:00:00.000Z',
+                teams: [{
+                    teamId: 'Team 1', teamName: 'Team 1', compositeScore: 58, progressDelta: 0, sessionCount: 1, rank: 1,
+                    breakdown: {
+                        wordCount: 43, turnBalance: 37, infoSharing: 75, infoSharingMeasurable: true,
+                        consensusReached: true, hintsUsed: 0, timeToFirstInput: 16
+                    }
+                }]
+            });
+            window.LeaderboardUI.renderStudentDashboard('student-leaderboard-container', { teamId: 'Team 1', weeklySnapshot: true });
+        });
+        const rows = page.locator('.lb8-metric--raw');
+        await expect(rows).toHaveCount(2);
+        // One line for the label and the value, and at most two for the note.
+        for (const row of await rows.all()) expect((await row.boundingBox()).height).toBeLessThan(90);
+        for (const label of await page.locator('.lb8-metric-head > span:first-child').all()) {
+            expect((await label.boundingBox()).width).toBeGreaterThan(60);
+        }
+
+        await page.locator('[data-tab="feedback"]').click();
+        await page.evaluate(() => window.renderFeedback([
+            { scenario: 'hvac-refrigeration-01', locationIndex: 0, letterGrade: '70/100', feedback: 'Good.' },
+            { scenario: 'hvac-refrigeration-01', locationIndex: 1, letterGrade: '100/100', feedback: '' }
+        ]));
+        const marks = page.locator('.feedback-grade');
+        await expect(marks).toHaveText(['100/100', '70/100']);
+        for (const mark of await marks.all()) expect((await mark.boundingBox()).height).toBeLessThan(34);
+        await expect(page.locator('.feedback-station')).toHaveText(lang === 'el' ? ['Σταθμός 2', 'Σταθμός 1'] : ['Station 2', 'Station 1']);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    });
+}

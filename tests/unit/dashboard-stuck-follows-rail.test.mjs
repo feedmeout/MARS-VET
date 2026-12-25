@@ -31,6 +31,7 @@ const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const AQ_SRC = read('ar-app/teacher-dashboard/attention-queue.js');
 const DASH_SRC = read('ar-app/teacher-dashboard/dashboard.js');
+const TREND_SRC = read('ar-app/js/collab-trend.js');
 
 const MIN = 60 * 1000;
 const T0 = Date.UTC(2026, 11, 2, 9, 0, 0);          // the page opens
@@ -91,6 +92,7 @@ function loadPage({ teams = [team('A'), team('C')], rail = 'delivered' } = {}) {
     ctx.globalThis = ctx;
     vm.createContext(ctx);
     vm.runInContext(AQ_SRC, ctx);
+    vm.runInContext(TREND_SRC, ctx);
     vm.runInContext(DASH_SRC, ctx);
 
     const AQ = win.AttentionQueue;
@@ -249,4 +251,93 @@ test('case 8: two teams that stall together get banners of their own', () => {
     p.D.dismissAlert();
     assert.equal(p.open('Team C').length, 1, 'Team C\'s banner stays');
     assert.deepEqual(p.open('Team D'), []);
+});
+
+// Fails against the unmodified tree: the "collaboration dropping" banner had no
+// clearing rule, so a team whose quiet role came back kept its banner and its
+// "needs help" mark for the rest of the lesson while the rail's card had gone.
+test('case 5: "collaboration dropping" clears when the quiet role is back, and a later drop is raised again', () => {
+    const p = loadPage();
+    let n = 0;
+    const turn = (role, atMs) => p.D._recordTeamEvent({ eventId: 'turn' + (++n), teamName: 'Team A',
+        eventType: 'cases_collaborative_contribution', timestamp: iso(atMs), data: { role } });
+    const drops = () => p.D.alerts.filter((a) => a.type === 'collaboration_dropping' && !a.resolved).length;
+    p.beat('A');
+    turn('critic', T0);
+    for (let m = 1; m <= 11; m += 2) turn('recorder', T0 + m * MIN);
+    p.at(T0 + 11 * MIN);
+    p.D.checkAlerts();
+    assert.equal(drops(), 1, 'precondition: the Critic has been silent for 11 minutes');
+    turn('critic', T0 + 12 * MIN);
+    p.at(T0 + 12 * MIN);
+    assert.deepEqual([...p.D.checkAlerts()], ['Team A'], 'the card is redrawn without its mark');
+    assert.equal(drops(), 0);
+    for (let m = 13; m <= 23; m += 2) turn('recorder', T0 + m * MIN);
+    p.at(T0 + 23 * MIN);
+    p.D.checkAlerts();
+    assert.equal(drops(), 1, 'silent again for 11 minutes: a new fact');
+});
+
+// Fails against the unmodified tree: nothing marked a team as finished, so its
+// card stayed "active", then "needs help", and the Completed filter was empty.
+test('case 9: a team that has finished its story reads "completed", in no alert and under its filter', () => {
+    const p = loadPage();
+    const shown = (filter) => { p.D.groupFilter = filter; return Object.keys(p.D.groups).filter((id) => p.D._groupMatchesFilter(id)); };
+    p.ev('A', 'location_visit', T0 - 12 * MIN);
+    p.ev('C', 'location_visit', T0 - 12 * MIN);
+    p.beat('A');
+    p.beat('C');
+    p.D.checkAlerts();
+    assert.equal(p.open('Team A').length, 1, 'precondition: nothing from the team for 12 minutes');
+    p.ev('A', 'scenario_completion', T0 - 11 * MIN);
+    p.D.checkAlerts();
+    assert.deepEqual(p.open('Team A'), [], 'its banner goes');
+    assert.equal(p.open('Team C').length, 1, 'the other team is still stuck');
+    assert.equal(p.D._groupStatusClass(p.D.groups['Team A']), 'completed');
+    assert.equal(p.D._groupStatusClass(p.D.groups['Team C']), 'active');
+    assert.deepEqual(shown('completed'), ['Team A']);
+    assert.deepEqual(shown('active'), ['Team C']);
+});
+
+// Fails against the unmodified tree: the page counted the shares in its own
+// feed, the last few minutes of the class, so a team whose Recorder was writing
+// read "Recorder 100%", with a turn balance of 0%, after everyone had shared
+// and voted.
+test('case 10: the shares per role count the lesson, and an event in both feeds once', () => {
+    const p = loadPage();
+    p.beat('A');
+    p.beat('C');
+    const heard = (n, letter, role, atMs) => p.AQ._caches.recentEvents.push({ eventId: 'e' + n,
+        teamId: teamId(letter), eventType: 'cases_info_sharing', role, timestamp: iso(atMs) });
+    heard(1, 'A', 'navigator', T0 - 30 * MIN);      // before the lesson began
+    ['navigator', 'narrator', 'recorder', 'critic'].forEach((role, i) => heard(2 + i, 'A', role, T0 - (15 - i) * MIN));
+    heard(6, 'C', 'critic', T0 - 14 * MIN);
+    const own = (n, role) => p.D._recordTeamEvent({ eventId: 'e' + n, teamName: 'Team A', sessionId: 'sess_A1',
+        eventType: 'cases_info_sharing', timestamp: iso(T0 - 12 * MIN), data: { role } });
+    own(4, 'recorder');                             // the rail has it as well
+    own(7, 'recorder');                             // only this page has it yet
+    const counts = (id) => ({ ...p.D._teamTurnCounts(id) });
+    assert.deepEqual(counts('Team A'), { navigator: 1, narrator: 1, recorder: 2, critic: 1 });
+    assert.deepEqual(counts('Team C'), { navigator: 0, narrator: 0, recorder: 0, critic: 1 });
+});
+
+// Fails against the unmodified tree: "Last active" was read from this page's
+// last 500 events, seven minutes of a full class. After those the time of the
+// last heartbeat stood in, and the card said "now" beside "needs help".
+test('case 11: a team silent for twelve minutes reads 12m in a class that has logged 600 events since', () => {
+    const p = loadPage();
+    p.beat('A');
+    p.beat('C');
+    p.at(T0 + 12 * MIN);
+    p.ev('C', 'hotspot_tap', T0);
+    p.D._recordTeamEvent({ eventId: 'tap', sessionId: 'sess_C1', eventType: 'hotspot_tap', timestamp: iso(T0), data: {} });
+    for (let n = 0; n < 600; n++) {
+        p.D._recordTeamEvent({ eventId: 'a' + n, sessionId: 'sess_A1', eventType: 'hotspot_tap', timestamp: iso(T0 + n * 1200), data: {} });
+    }
+    p.beat('A');
+    p.beat('C');                                    // its phones are on, and nobody does anything
+    p.D.checkAlerts();
+    assert.equal(p.open('Team C').length, 1, 'precondition: the rule names the team');
+    assert.equal(p.D.getTimeSinceActivity(p.D._teamLastActivityMs(p.D.groups['Team C'])), '12m');
+    assert.equal(p.D.getTimeSinceActivity(p.D._teamLastActivityMs(p.D.groups['Team A'])), 'now');
 });

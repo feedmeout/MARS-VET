@@ -493,6 +493,7 @@ class FirebaseService {
         } catch (error) {
             console.error('Firebase: Session save error:', error);
             if (opts.requeue !== false) this._enqueueOffline({ type: 'session', data: sessionData });
+            return false;
         }
     }
 
@@ -688,15 +689,19 @@ class FirebaseService {
             for (const sessionId of sessionIds) {
                 // Skip if already synced
                 if (syncedSessions.includes(sessionId)) continue;
+                // The analytics page keeps its sample sessions in the same
+                // list. They are made up, and none of them is study data.
+                if (String(sessionId).startsWith('demo_')) continue;
 
                 const data = localStorage.getItem(`la_session_${sessionId}`);
                 if (data) {
                     const parsed = JSON.parse(data);
 
-                    // Save session
-                    if (parsed.session) {
-                        await this.saveSession({ ...parsed.session, teacherUid: parsed.session.teacherUid ?? null });
-                    }
+                    // Save session. Not queued when it fails: the copy here is
+                    // sent again on the next load, and the queue outlives the
+                    // student, so a row the rules refuse was tried for ever.
+                    const sessionOk = !parsed.session || await this.saveSession(
+                        { ...parsed.session, teacherUid: parsed.session.teacherUid ?? null }, { requeue: false }) !== false;
 
                     // Both writers mark confirmed events on the object so truncation cannot shift the mark.
                     const countKey = `la_synced_count_${sessionId}`;
@@ -745,11 +750,12 @@ class FirebaseService {
                     // never land). Checked again on the copy as it is NOW,
                     // after the awaits above: the page may have resumed it
                     // meanwhile (which clears its endTime).
-                    // A failed batch must not mark the session synced
-                    // either: doing so retires a session whose events never
-                    // arrived, and nothing would ever look at it again.
+                    // A failed batch, or a failed session row, must not mark
+                    // the session synced either: doing so retires a session
+                    // whose data never arrived, and nothing would ever look at
+                    // it again.
                     if (parsed.session && batchOk && this._localSessionFinished(parsed) &&
-                            this._localSessionFinished(this._readLocalSession(sessionId))) {
+                            this._localSessionFinished(this._readLocalSession(sessionId)) && sessionOk) {
                         // Re-read, not the list read before the awaits: a
                         // session la-module un-retired meanwhile must stay so.
                         const retired = JSON.parse(localStorage.getItem('la_synced_sessions') || '[]');
@@ -1138,6 +1144,7 @@ class FirebaseService {
         if (!this.db) return [];
 
         let sessionDocs = [];
+        let full = false;
         try {
             // "All" means all the caller may read: a teacher's own stamped
             // sessions, or everything for an admin. Students resolve a null
@@ -1150,6 +1157,7 @@ class FirebaseService {
                 .orderBy('startTime', 'desc')
                 .limit(limit)
                 .get();
+            full = snap.size >= limit;
             sessionDocs = this._visibleDocs(snap);
         } catch (err) {
             // The class-scoped shape needs its composite index; if that (or a
@@ -1164,6 +1172,7 @@ class FirebaseService {
                         .orderBy('startTime', 'desc')
                         .limit(limit)
                         .get();
+                    full = snap.size >= limit;
                     sessionDocs = this._visibleDocs(snap);
                 } catch (err2) {
                     console.warn('[Firebase] getAllSessionsWithEvents sessions query failed:', err2);
@@ -1180,7 +1189,27 @@ class FirebaseService {
         // read bound (_windowEvents); a per-session failure still degrades to
         // an empty list rather than killing the batch, and is retried.
         const sessions = sessionDocs.map(doc => ({ id: doc.id, ...doc.data() }));
-        return this._windowEvents(sessions);
+        return this._markCut(await this._windowEvents(sessions), full);
+    }
+
+    /**
+     * A full window ends at its limit, part way through a lesson: the reports
+     * and completions of that lesson's earlier sessions are not in it. Its
+     * entries carry `cut: true`, so a page that scores teams can leave the
+     * lesson out instead of counting its stations as not done. The lesson is
+     * the oldest session's class and story, within half a day of it.
+     * @private
+     */
+    _markCut(entries, full) {
+        const oldest = full && entries.length ? entries[entries.length - 1].session : null;
+        if (!oldest) return entries;
+        const story = (s) => JSON.stringify([s.teacherUid || null, s.classId || s.className || s.classCode || null, s.scenarioId || null]);
+        const end = Date.parse(oldest.startTime) + 12 * 60 * 60 * 1000;
+        const isCut = (entry) => story(entry.session) === story(oldest) && !(Date.parse(entry.session.startTime) > end);
+        // One lesson that fills the window is all there is to show.
+        if (entries.every(isCut)) return entries;
+        entries.filter(isCut).forEach((entry) => { entry.cut = true; });
+        return entries;
     }
 
     /**
@@ -1417,9 +1446,11 @@ class FirebaseService {
             // is charged to the current pass only and handed back to the page's
             // history budget: a tab left open while a new index builds reads
             // the history once the index is ready, instead of having spent its
-            // whole allowance on refusals.
+            // whole allowance on refusals. A read that found no connection
+            // (unavailable) bills nothing either.
             console.warn('[Firebase] events read failed for one session; retrying on the next pass:', err);
-            return { cost: EVENT_READ_PAGE, ok: false, unbilled: !!(err && err.code === 'failed-precondition') };
+            return { cost: EVENT_READ_PAGE, ok: false,
+                unbilled: !!(err && (err.code === 'failed-precondition' || err.code === 'unavailable')) };
         }
     }
 
@@ -1478,7 +1509,9 @@ class FirebaseService {
         const got = await this._storeGet([...want.keys()]);
         for (const [storeKey, rec] of got) {
             const { key, version } = want.get(storeKey);
-            if (!rec || rec.v !== version || !Array.isArray(rec.events)) continue;
+            // An empty copy may be one kept while the connection was down
+            // (see _readSessionEvents): one read settles it.
+            if (!rec || rec.v !== version || !Array.isArray(rec.events) || !rec.events.length) continue;
             this._eventsCache.delete(key);
             this._eventsCache.set(key, { version, events: rec.events, older: false, fresh: true, stored: true });
         }
@@ -1648,6 +1681,7 @@ class FirebaseService {
             // Unsubscribed while the fetches were in flight: the caller has
             // gone, so do not render into it.
             if (disposed) return;
+            this._markCut(out, snap.size >= limit);
 
             try {
                 onChange(out);
@@ -1757,7 +1791,10 @@ class FirebaseService {
         else if (since) query = bySession.where('timestamp', '>', since).orderBy('timestamp', 'asc');
         else if (before) query = bySession.where('timestamp', '<=', before).orderBy('timestamp', 'desc');
         else query = bySession.orderBy('timestamp', 'desc');
-        const snapshot = await query.limit(limit).get();
+        // From the server, or not at all: with no connection a plain get()
+        // answers from the Firestore cache, an empty list for a lesson the
+        // device never read, and that list was kept as the whole of it.
+        const snapshot = await query.limit(limit).get({ source: 'server' });
 
         const events = this._visibleDocs(snapshot)
             .map(doc => ({ id: doc.id, ...doc.data() }));

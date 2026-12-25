@@ -492,6 +492,10 @@
             bottom: calc(100% + 6px);
         }
 
+        /* Near a side of the picture the label opens towards the middle. */
+        .scene-hotspot.label-right::after { left: 0; transform: none; }
+        .scene-hotspot.label-left::after { left: auto; right: 0; transform: none; }
+
         .scene-hotspot.tapped {
             border-color: #38f090;
             background: rgba(8,48,27,0.85);
@@ -561,13 +565,16 @@
            and «ΕΛ | EN». In one row on a phone; with large text the language
            switch goes below, so that nothing is cut off. */
         .ar-head-mid { position: relative; flex: 1 1 7rem; min-width: 0; overflow-wrap: anywhere; }
-        .ar-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin: 0 0 1px; font-size: 0.75rem; line-height: 1.35; color: #C9D3DE; }
-        .ar-meta-sep { color: #6B7787; }
-        .ar-header .obs-count { display: inline-flex; align-items: center; gap: 3px; }
-        .ar-header .obs-count .micon { display: none; font-size: 0.875rem; }
-        /* Every finding logged: the count turns green, with a tick. */
-        .ar-header .obs-count.complete { color: #5FCB99; font-weight: 700; }
-        .ar-header .obs-count.complete .micon { display: inline-flex; }
+        .ar-meta { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 1px; font-size: 0.75rem; line-height: 1.35; color: #C9D3DE; }
+        .ar-meta-sep { flex: none; display: flex; align-items: center; justify-content: center; width: 1rem; color: #6B7787; }
+        .ar-meta-sep .micon { display: none; font-size: 0.75rem; }
+        .ar-header .obs-count { font-variant-numeric: tabular-nums; }
+        /* Every finding logged: the count turns green and a tick takes the
+           place of the dot. The line keeps its length, so on no phone does the
+           last finding send the count to a second row and the scene down. */
+        .ar-meta.complete .ar-meta-dot { display: none; }
+        .ar-meta.complete .ar-meta-sep, .ar-header .obs-count.complete { color: #5FCB99; }
+        .ar-meta.complete .ar-meta-sep .micon { display: inline-block; }
         .ar-header h1 {
             font-size: 1rem;
             font-weight: 700;
@@ -1120,7 +1127,9 @@
         .fd-verdict { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; color: #dbe0ee; }
         .fd-verdict .micon { font-size: 1.125rem; color: var(--fd-ok); flex: none; }
         .fd-verdict b { color: #fbfaf6; }
-        .fd-change { flex: none; background: transparent; border: none; color: #8b93a8; font-family: 'Commissioner', sans-serif; font-size: 0.78125rem; text-decoration: underline; cursor: pointer; }
+        .fd-change { flex: none; background: transparent; border: none; color: #8b93a8; font-family: 'Commissioner', sans-serif; font-size: 0.78125rem; text-decoration: underline; cursor: pointer;
+            /* Room for a finger above and below the word; the margin takes it back, so the line keeps its height. */
+            padding: 8px 6px; margin: -8px 0; }
         /* gentle nudge — only when the non-anomalous option is logged. Never the cause. */
         .fd-nudge { display: none; margin-top: 11px; font-size: 0.78125rem; line-height: 1.4; color: var(--fd-beacon-300); font-style: italic; }
         .fd-nudge.show { display: block; }
@@ -1316,8 +1325,8 @@
         <div class="ar-head-mid" id="ar-head-mid">
             <p class="ar-meta">
                 <span class="location-badge" id="location-badge">Station 1/2</span>
-                <span class="ar-meta-sep" aria-hidden="true">·</span>
-                <span class="obs-count" id="obs-count"><span class="micon micon-check" aria-hidden="true"></span><span id="obs-count-text">Findings</span></span>
+                <span class="ar-meta-sep" aria-hidden="true"><span class="ar-meta-dot">·</span><span class="micon micon-check"></span></span>
+                <span class="obs-count" id="obs-count"><span id="obs-count-text">Findings</span></span>
             </p>
             <h1 id="location-title">Loading...</h1>
             <div class="sv-share-chip" id="sv-share-chip" role="status" aria-live="polite"></div>

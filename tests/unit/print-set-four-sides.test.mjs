@@ -622,6 +622,34 @@ test('a photo scene: a numbered dot for each point, and a private point only on 
     }
 });
 
+// The teacher's sheet said "the picture and the points to check" and "Each role has
+// evidence that the others do not have" for every story, also for one of the
+// teacher's own with no photo, no points and nothing on the role cards, so a
+// teacher looked for a page that was never there.
+// Fails against the unmodified tree; the ready stories' sheets are as they were.
+test('the teacher\'s sheet names only what the team\'s sheets hold: no picture, no points, no evidence that is not there', async () => {
+    const story = (content) => ({ id: 'custom-plain', name: 'Plain', week: 1, locations: [{ id: 'k', name: 'Kitchen', ...content, writingTask: { instruction: 'Write.' } }] });
+    const told = { roleExclusiveInfo: { navigator: 'The door was open.', narrator: 'The lamp was red.', recorder: 'It was 6 °C.', critic: 'No one signed.' } };
+    const photo = (hotspots) => ({ 'custom-plain/k': { image: 'data:image/png;base64,AAAA', imageW: 400, imageH: 600, hotspots } });
+    const lamp = { n: 1, id: 'a', x: 10, y: 20, label: 'The lamp', observation: 'Read it.' };
+    const cases = [
+        ['words alone', story({ content: told }), {}, 'tGetsCaseText', 'tGetsCards', 'symGetsRead'],
+        ['nothing for the roles', story({ content: { scenario: 'It is warm.' } }), {}, 'tGetsCaseText', 'tGetsRoles', 'symGetsRoles'],
+        ['a photo with no points', story({ content: told, customSceneId: 'x' }), photo([]), 'tGetsCasePicture', 'tGetsCards', 'symGetsRead'],
+        ['a photo with a point', story({ content: told, customSceneId: 'x' }), photo([lamp]), 'tGetsCase', 'tGetsCards', 'symGetsRead'],
+        ['points with no picture', story({ content: { ...told, hotspots: [{ id: 'a', label: 'The lamp', observationPrompt: 'Read it.' }] } }), {}, 'tGetsCasePoints', 'tGetsCards', 'symGetsRead'],
+    ];
+    const lines = Object.keys(LABEL).filter((key) => /^(tGets(Case|Cards|Roles)|symGets)/.test(key));
+    for (const lang of LANGS) {
+        const printed = (set) => lines.filter((key) => sheetOf(set, 'teacher', '', 'front').text.includes(textOf(LABEL[key][lang])));
+        for (const [name, scenario, customScenes, first, cards, shared] of cases) {
+            assert.deepEqual(printed(await printSet(scenario, { lang, customScenes })), [first, cards], `${lang}, per role: ${name}`);
+            assert.deepEqual(printed(await printSet(scenario, { lang, customScenes, mechanism: 'SYMMETRIC' })), [first, shared], `${lang}, the same for all: ${name}`);
+        }
+        for (const s of SETS.filter((x) => x.lang === lang)) assert.deepEqual(printed(s.set), ['tGetsCase', s.mechanism === 'SYMMETRIC' ? 'symGetsSame' : 'tGetsCards'], s.where);
+    }
+});
+
 test('what a teacher types prints as typed: no tag of theirs reaches a sheet', async () => {
     const bad = (x) => ({ en: `${x} <b>1</b> & "2" <img src=x onerror=y>`, el: `${x} <i>α</i> & «β» <script>z</script>` });
     const roles = (f) => Object.fromEntries(ROLES.map((r) => [r, f(r)]));

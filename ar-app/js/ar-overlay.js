@@ -1359,7 +1359,15 @@
             });
         }
         fit();
-        try { S._ro = new ResizeObserver(fit); S._ro.observe(ctx.wrapperEl); } catch (e) { }
+        try {
+            S._ro = new ResizeObserver(fit); S._ro.observe(ctx.wrapperEl);
+            // The labels too: their web font can arrive after this layout and
+            // change their width (Safari has no event for a late font). A
+            // label that counts while it plays is left out.
+            Array.prototype.forEach.call(S.root.querySelectorAll('.arov-tag'), function (n) {
+                if (n._i18n || n.classList.contains('arov-data')) S._ro.observe(n);
+            });
+        } catch (e) { }
         global.addEventListener('resize', fit);
         // view: which view the station opened in. 'camera' is the camera AR
         // mode (its fallback to the screen view logs ar_camera_fallback and a
@@ -1505,6 +1513,7 @@
             placeNudge();        // nudge next — rings deconflict against its REAL box below
             deconflictTags();
             deconflictRings();
+            clearTagsOfRings();
         } finally {
             plxMoved.forEach(function (n, i) { n.style.translate = plxKept[i]; });
         }
@@ -1543,6 +1552,7 @@
             placeNudge();
             deconflictTags();
             deconflictRings();
+            clearTagsOfRings();
             measureFocus();
         } finally {
             cam.host.style.transform = saved;
@@ -2215,6 +2225,50 @@
         });
     }
 
+    // A label a ring still covers goes to the nearest free place. The ring pass
+    // moves rings off the labels, but on a phone's frame, with all of a
+    // station's clues shown, its later steps (rings off the art, rings off each
+    // other) can bring a ring back onto one, and the label then could not be
+    // read. Free means inside the frame, off every ring and off the report
+    // button; near the label, a place off the scene's keep-clear art comes
+    // first. A label no ring covers is not touched.
+    function clearTagsOfRings() {
+        if (!S.root || !S.faults || !S.faults.length) return;
+        var rr = S.root.getBoundingClientRect(), W = rr.width, H = rr.height;
+        if (!W || !H) return;
+        var sx = W / SCENE.width, sy = H / SCENE.height, RH = 20, M = 4, NEAR = 60, FAR = 110;
+        var rings = S.faults.filter(function (f) { return f.ringX != null && f.dom.hotspot; })
+            .map(function (f) { return { l: f.ringX * sx - RH, t: f.ringY * sy - RH, r: f.ringX * sx + RH, b: f.ringY * sy + RH }; });
+        var art = KEEPCLEAR.filter(function (z) { return z && z.w && z.h; })
+            .map(function (z) { return { l: z.x * sx, t: z.y * sy, r: (z.x + z.w) * sx, b: (z.y + z.h) * sy }; });
+        var cb = S.dom.cta ? S.dom.cta.getBoundingClientRect() : null;
+        var cta = cb && cb.width && cb.height ? [{ l: cb.left - rr.left, t: cb.top - rr.top, r: cb.right - rr.left, b: cb.bottom - rr.top }] : [];
+        function hits(boxes, l, t, w, h, gap) {
+            for (var i = 0; i < boxes.length; i++) {
+                var o = boxes[i];
+                if (Math.min(l + w, o.r) - Math.max(l, o.l) > -gap && Math.min(t + h, o.b) - Math.max(t, o.t) > -gap) return true;
+            }
+            return false;
+        }
+        var tags = S.root.querySelectorAll('.arov-tag');
+        for (var j = 0; j < tags.length; j++) {
+            var b = tags[j].getBoundingClientRect(), l = b.left - rr.left, t = b.top - rr.top;
+            // Touching is fine (≤2px), as in the passes above.
+            if (!b.width || !b.height || !hits(rings, l, t, b.width, b.height, -2)) continue;
+            var best = null, bestAt = Infinity;
+            for (var dy = -FAR; dy <= FAR; dy += 5) for (var dx = -FAR; dx <= FAR; dx += 5) {
+                var d = Math.hypot(dx, dy), nl = l + dx, nt = t + dy;
+                if (d > FAR || nl < M || nt < M || nl + b.width > W - M || nt + b.height > H - M) continue;
+                if (hits(rings, nl, nt, b.width, b.height, 2) || hits(cta, nl, nt, b.width, b.height, 0)) continue;
+                var at = d + (d <= NEAR && !hits(art, nl, nt, b.width, b.height, 0) ? 0 : FAR);
+                if (at < bestAt) { bestAt = at; best = { x: dx, y: dy }; }
+            }
+            if (!best) continue;
+            tags[j].style.marginLeft = Math.round((parseFloat(tags[j].style.marginLeft) || 0) + best.x) + 'px';
+            tags[j].style.marginTop = Math.round((parseFloat(tags[j].style.marginTop) || 0) + best.y) + 'px';
+        }
+    }
+
     function ensureTarget(ctx) {
         // A scene config may omit targetImg (teacher-authored custom
         // scenes keep their uploaded photo — there is no neutral redraw to
@@ -2283,9 +2337,11 @@
                 S.dom.collab.querySelector('.c1').textContent = tr(COLLAB);
                 placeNudge();
             }
-            // Camera frame: the readings in the new language; the chips changed
-            // width, so lay the frame out again (the zoom regions come from it).
-            if (S.cam) { S.faults.forEach(paintDataTag); fitCameraFrame(); }
+            // The labels changed width, so the frame is laid out again; the
+            // camera's has its readings to put in the new language first (the
+            // zoom regions come from the layout).
+            if (S.cam) S.faults.forEach(paintDataTag);
+            fit();
             if (S.lively) S.lively.setLang(S.lang);
         }
         // Close buttons live outside S.root (the callout is body-parented).

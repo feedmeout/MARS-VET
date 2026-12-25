@@ -242,18 +242,18 @@ body {
     color: var(--primary-text);
 }
 
-.role-selection, .team-input {
+.specialization-selection, .role-selection, .team-input {
     margin-bottom: 20px;
 }
 
-.role-selection label, .team-input label {
+.specialization-selection label, .role-selection label, .team-input label {
     display: block;
     margin-bottom: 8px;
     font-weight: 600;
     color: var(--text);
 }
 
-.role-selection select, .team-input input {
+.specialization-selection select, .role-selection select, .team-input input {
     width: 100%;
     padding: 12px 15px;
     border: 2px solid var(--border);
@@ -263,7 +263,7 @@ body {
 }
 
 /* Let the selected role and its pairing wrap before the arrow. */
-.role-selection select {
+.specialization-selection select, .role-selection select {
     -webkit-appearance: none;
     appearance: none;
     white-space: normal;
@@ -273,7 +273,7 @@ body {
     background-repeat: no-repeat;
 }
 
-.role-selection select:focus, .team-input input:focus {
+.specialization-selection select:focus, .role-selection select:focus, .team-input input:focus {
     outline: none;
     border-color: var(--primary-text);
     /* Keyboard focus ring — a border-colour change alone is too subtle a
@@ -1277,6 +1277,7 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
 
 /* Completion Screen */
 .completion-content {
+    overflow-wrap: anywhere;
     max-width: 500px;
     margin: 0 auto;
     text-align: center;
@@ -1291,6 +1292,11 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
 .completion-content h2 {
     color: var(--secondary);
     margin-bottom: 10px;
+}
+
+/* The line under the end card touched the card's edge. */
+#completion-message {
+    margin-top: 20px;
 }
 
 .completion-summary {
@@ -2793,8 +2799,9 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
 }
 .lb8-score-ring {
     position: relative;
-    width: 100px;
-    height: 100px;
+    /* Grows with the student's text size, as the number inside it does. */
+    width: calc(100px * var(--font-scale, 1));
+    height: calc(100px * var(--font-scale, 1));
     flex-shrink: 0;
 }
 .lb8-score-ring svg {
@@ -2820,6 +2827,7 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     left: 50%;
     transform: translate(-50%, -50%);
     text-align: center;
+    white-space: nowrap;
 }
 .lb8-ring-num {
     font-size: 1.8rem;
@@ -2963,10 +2971,19 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     letter-spacing: 0.5px;
     margin-bottom: 6px;
 }
+/* The note goes under its label: beside it, on a phone, the note took the row
+   and left the label one letter wide. */
+.lb8-metric--raw {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+}
+.lb8-metric--raw + .lb8-metric--raw { margin-top: 10px; }
 .lb8-metric--raw .lb8-metric-head {
     justify-content: space-between;
+    gap: 12px;
 }
 .lb8-metric-val-raw {
+    flex: none;
     font-size: 0.85rem;
     font-weight: 600;
     color: #475569;
@@ -5489,8 +5506,8 @@ h1,
 }
 .ms-review-checklist li {
     display: grid;
-    grid-template-columns: 22px 1fr auto;
-    gap: 12px;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 2px 12px;
     align-items: center;
     font-family: var(--font-ui);
     font-size: 0.92rem;
@@ -5509,11 +5526,16 @@ h1,
     color: var(--story-700, #7E1C46);
     border-color: var(--story-300, #E8BB99);
 }
+/* Under its row's words: beside them, the report's own words ("door gasket ·
+   airflow · perished") left them one syllable to a line on a phone. */
 .ms-review-checklist .note {
+    grid-column: 2;
     font-size: 0.78rem;
     font-family: var(--font-mono);
     color: var(--fg-3, var(--text-muted, #57626E));
 }
+
+.ms-review-checklist .note:empty { display: none; }
 
 .ms-review-meta {
     margin: 0 20px 14px;
@@ -5739,18 +5761,24 @@ h1,
     letter-spacing: 0.02em;
 }
 
+/* One card per role, centred for a team of any size. In four fixed columns
+   the fourth card of a Greek team ran off the stamp on a phone, so there
+   they sit two a row. */
 .ms-completion-roles {
     list-style: none;
     margin: 0 0 22px;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 10px;
 }
 .ms-completion-roles li {
+    flex: 0 1 calc(25% - 8px);
     display: grid;
     place-items: center;
-    padding: 12px 8px 10px;
+    /* «Καταγραφέας» has to fit on one line of a quarter of the card. */
+    padding: 12px 3px 10px;
     background: var(--bg-card-raised, #FFFFFF);
     border: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
     border-radius: 6px;
@@ -5779,13 +5807,8 @@ h1,
     font-weight: 700;
     font-size: max(0.75rem, 0.66rem);
 }
-/* The open demo's team card (app.js _renderCompletionStamp adds the class):
-   four cards, three of them "simulated", wider than a student's S-number.
-   At 390 px the fourth ran off the stamp; on a phone they sit two a row. */
 @media (max-width: 480px) {
-    .ms-completion-roles.ms-completion-roles--demo {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .ms-completion-roles li { flex-basis: calc(50% - 5px); }
 }
 
 .ms-completion-route {

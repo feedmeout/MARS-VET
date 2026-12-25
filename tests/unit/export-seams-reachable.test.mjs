@@ -273,8 +273,76 @@ test('every seam is published, including the two that were stranded', () => {
     // RECORDER-NOT-IN-RESEARCH: a Recorder who is not in the research keeps
     // no seat, so a teammate in the research writes and sends; dated by the
     // deploy, and recorder_seat_handover marks each station.
+    // NEW-WEEK-ROLE: a lesson no longer opens on a role of an earlier week;
+    // dated by the deploy.
+    // RELOAD-KEEPS-STATION: a reload after the AR view opens the station the
+    // student is at, not the one of that return; dated by the deploy.
+    // STORY-TOTAL-TIME: scenario_completion counts the whole story, across
+    // page loads; dated by the deploy.
+    // TILT-CHROME-152: the 3D room turns with the tilt before any tap on
+    // Android phones with Chrome 152 or later; dated by the deploy.
+    // DEMO-EXIT-TAB: the demo's Exit takes its phase clock and session record
+    // out of the tab, so a real station there starts its own; dated by the deploy.
+    // ARM-ON-REOPEN: a scene opened again after the AR view or a reload keeps
+    // its team's arm; dated by the deploy.
+    // REPORT-KEYS-CARD-WORDS: blanks also take what the station's own cards say;
+    // dated by the deploy and by version 25 of the check.
+    // CONSENT-CLOCKS: a consent given in the middle of a lesson starts the
+    // story's, the station's and the phase's clock; dated by the deploy.
+    // REPORT-USES-CARDS: a role card's fact counts however a student writes it;
+    // dated by the deploy and by version 25 of the check.
+    // SEAT-TEAM-OFFLINE: a team back from a time without internet keeps its
+    // Recorder; dated by the deploy.
+    // DECISION-PAGE-LEFT: the answer of a Recorder who left the page right after
+    // Confirm keeps its decision_made; dated by the deploy.
+    // ARM-CHANGE-REDRAWS: a station open when the arm changes is drawn again; dated by the deploy.
+    // ARM-AFTER-END: a finished session keeps its arm when the class changes later; dated by the deploy.
+    // CRITIC-KEEPS-ROLE: a Critic whose team comes down to two keeps the role; dated by the deploy.
+    // SEATS-FOLLOW-LIST: a team that has lost a student shares its roles as the smaller team; dated by the deploy.
+    // EARLY-SEAT-JOINED: never_joined_class follows a provisional seat to its S###.
+    // ANSWER-OUTSIDE-LESSON: a questionnaire answered outside a live lesson
+    // joins its student's row; dated by the deploy.
+    // TRAINING-OUTSIDE-LESSON: a training mission played before the first lesson
+    // joins its student's row; dated by the deploy.
+    // CHANGE-SCORE-DECIMALS: the change scores keep the decimals of the means; dated by the deploy.
+    // ARM-CHECK-TWO-ARMS: lessons in two arms read mismatch in arm_check; dated by the deploy.
+    // KIOSK-NAME-ACCENTS: a name typed at a kiosk gives one code with and
+    // without its accents; dated by the deploy.
+    // REVISION-NOT-RECORDED: a story opened in review mode starts no session; dated by the deploy.
+    // OWN-CLOCK-AFTER-AR: the clock of a phone with no lesson open goes on after the AR view; dated by the deploy.
+    // SHARE-OF-TWO-ROLES: the second share of a student who holds two roles is recorded; dated by the deploy.
+    // SHARED-DEVICE-ACCOUNT: consent, clocks and open pages follow the account
+    // on a shared device; dated by the deploy.
+    // SURVEY-REFUSAL-DEVICE: a refusal on a device speaks for its own student
+    // on the two survey pages; dated by the deploy.
+    // GRADEBOOK-CUT-LESSON: the lesson the 500-session window cuts is in no calculated grade; dated by the deploy.
+    // OWN-STORY-REPORTS: a teacher's own story counts the reports it asks for; dated by the deploy.
+    // LESSON-END-RIGHT-CLOCK: a wrong clock no longer ends a running lesson; dated by the deploy.
+    // LESSON-SAYS-WEEK: a lesson's roles are those of the class week at its Start; dated by the deploy.
+    // STATION-TIME-NEW-TEAM: the station's clock starts anew with a new team; dated by the deploy.
+    // STORY-WORDS-TRADE: a few words of trade and law in the stories, two of
+    // them on role cards; dated by the deploy.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
-        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,ARM-OF-OWN-TEAM,ATHENS-STUDY-DAYS,ATTENDANCE-CLASS-WEEKS,BOARD-VOCABULARY-HELP,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-CLASS-FIXED,CAMERA-HOLD,CARD-PICTURES,CLASS-CSV-SCORES,CLASS-FIRST-INPUT,CLASS-FIRST-RESULT,CLASS-GRADEBOOK-TEAMS,CLASS-INFO-SHARED,CLASS-LOCAL-STANDINGS,CLASS-PAPER-PARTICIPATION,CLASS-PENDING-TEAMS,CLASS-RANK-TIES,CLASS-SHARED-WEIGHTS,CLASS-VOCAB-COVERAGE,CONSENT-FOLLOWS-ACCOUNT,DASHBOARD-EMPTY-STUDY,DASHBOARD-ROLE-VIEWS,DECIDE-AT-ITS-STATION,DECIDE-CLOSES,DECIDE-PAGE,DECISION-LOST-REPLY,DECISION-ONE-ANSWER,DECISION-SENDER-SEATS,DEMO-CONSENT-INLINE,DEPTH-ALL,DEPTH-WEEK0,DEVICE-INFO-MINIMAL,EDIT-LENGTH-RESTORED,END-CAPTURE-ANY-PAGE,END-STAYS-AT-STATION,EVENT-ORDER-STATION,FIRST-INPUT-ZERO,GENERIC-JOBS-GONE,GRADE-REAL-ACTIONS,GRADE-REPLAY-COPIES,INFO-PAGES,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,KIOSK-OWNER-REQUIRED,LANGUAGE-AIM,LAST-REPORT-VOCAB,LATER-LESSON-REPORT,LESSON-SCENARIO-ONLY,LIVE-TEAM-MEMBER,LIVELY-ALL,LIVELY-WEEK0,LOCK-IS-A-PAUSE,MATCH-ONLY-UNIQUE-RENAMED-CLASS,MODELS-3D,O-07,ONE-LAYER,PAPER-FOUR-SIDES,PAPER-GRADE-SCALE,PAPER-KIT-LOUPE,PAPER-WEEK-ARM,PAUSE-ONE-VISIT,PRESCENE-TEXT-V2,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-NOT-IN-RESEARCH,RECORDER-SEAT,REPORT-CALENDAR-DATE,REPORT-CLOCK-NOTATION,REPORT-CREDIT-LESSON,REPORT-CREDIT-RECORDER,REPORT-DECIMAL-TOLERANCE,REPORT-DEGREE-KEYBOARDS,REPORT-ELAPSED-MINUTES,REPORT-EQUIVALENT-WORDING,REPORT-EVERYDAY-ANSWERS,REPORT-KEYBOARDS,REPORT-KEYS-REVIEWED,REPORT-LESSON-KEPT,REPORT-MEASUREMENT-AM-PM,REPORT-MEASUREMENT-SCALE,REPORT-MIXED-MASS,REPORT-NUMBER-GROUPS,REPORT-NUMBER-SEPARATORS,REPORT-NUMERIC-TOKENS,REPORT-READING-DIFFERENCE,REPORT-READINGS,REPORT-RECORDED-ONCE,REPORT-REFERENCE-NUMBERS,REPORT-STAFFING-PERCENT,REPORT-TARGET-READING,REPORT-TIME-LABELS,REPORT-UNTIMED,REPORT-WRITTEN-COUNTS,REPORT-WRITTEN-SCALES,ROLE-HELD-ONE,ROLE-WEEK-FROM-ID,ROOM-DRAWN,SAID-ONCE,SCENE-3D,SCENE-PICTURES-REVIEWED,SEAT-KNOWN-AT-END,SESSION-DECISION-FIRST,SESSION-ISSUE-STATUS,SESSION-ONE-TEAM,SHARES-PER-WEEK,SIMULTANEOUS-TEAM-SHARES,STARTERS-BY-GENRE,STATION-RETURN-TIME,STATION-TEAM-BALANCE,STATION-TEAM-DECISION,STORY-FACTS,STORY-WORDS-REVIEWED,STRUCTURED-TYPING-TURNS,STUDENT-DIALOGS-INLINE,SUBMIT-REVIEW-INLINE,SURVEY-INSTANT,TEACHER-COPY-FIRST-LESSON,TEAM-PROGRESS-STORIES,TEAM-STORY-RESOLUTION,TRAINING-WEEK-ZERO,UNMEASURED-DASHBOARD,UNMEASURED-LONGITUDINAL,UNREAD-ATTENDANCE,UNREAD-GRADEBOOK,WORD-BANK-B1');
+        '33b-paper-id-namespace,ANSWER-OUTSIDE-LESSON,AR-VIEW-TIDY,AR-VOCAB-GONE,ARM-AFTER-END,ARM-CHANGE-REDRAWS,ARM-CHECK-TWO-ARMS,ARM-OF-OWN-TEAM,ARM-ON-REOPEN,ATHENS-STUDY-DAYS,ATTENDANCE-CLASS-WEEKS,BOARD-VOCABULARY-HELP,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-CLASS-FIXED,CAMERA-HOLD,CARD-BRAZING-LOG,CARD-PICTURES,CARD-UNIONS,CHANGE-SCORE-DECIMALS,CLASS-CSV-SCORES,CLASS-FIRST-INPUT,CLASS-FIRST-RESULT,CLASS-GRADEBOOK-TEAMS,CLASS-INFO-SHARED,CLASS-LOCAL-STANDINGS,CLASS-PAPER-PARTICIPATION,CLASS-PENDING-TEAMS,CLASS-RANK-TIES,CLASS-SHARED-WEIGHTS,CLASS-VOCAB-COVERAGE,CONSENT-CLOCKS,CONSENT-FOLLOWS-ACCOUNT,CRITIC-KEEPS-ROLE,DASHBOARD-EMPTY-STUDY,DASHBOARD-ROLE-VIEWS,DECIDE-AT-ITS-STATION,DECIDE-CLOSES,DECIDE-PAGE,DECISION-LOST-REPLY,DECISION-ONE-ANSWER,DECISION-PAGE-LEFT,DECISION-SENDER-SEATS,DEMO-CONSENT-INLINE,DEMO-EXIT-TAB,DEPTH-ALL,DEPTH-WEEK0,DEVICE-INFO-MINIMAL,EARLY-SEAT-JOINED,EDIT-LENGTH-RESTORED,END-CAPTURE-ANY-PAGE,END-STAYS-AT-STATION,EVENT-ORDER-STATION,FIRST-INPUT-ZERO,GENERIC-JOBS-GONE,GRADE-REAL-ACTIONS,GRADE-REPLAY-COPIES,GRADEBOOK-CUT-LESSON,INFO-PAGES,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,KIOSK-NAME-ACCENTS,KIOSK-OWNER-REQUIRED,LANGUAGE-AIM,LAST-REPORT-VOCAB,LATER-LESSON-REPORT,LESSON-END-RIGHT-CLOCK,LESSON-SAYS-WEEK,LESSON-SCENARIO-ONLY,LIVE-TEAM-MEMBER,LIVELY-ALL,LIVELY-WEEK0,LOCK-IS-A-PAUSE,MATCH-ONLY-UNIQUE-RENAMED-CLASS,MODELS-3D,NEW-WEEK-ROLE,O-07,ONE-LAYER,OWN-CLOCK-AFTER-AR,OWN-STORY-REPORTS,PAPER-FOUR-SIDES,PAPER-GRADE-SCALE,PAPER-KIT-LOUPE,PAPER-WEEK-ARM,PAUSE-ONE-VISIT,PRESCENE-TEXT-V2,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-NOT-IN-RESEARCH,RECORDER-SEAT,RELOAD-KEEPS-STATION,REPORT-CALENDAR-DATE,REPORT-CLOCK-NOTATION,REPORT-CREDIT-LESSON,REPORT-CREDIT-RECORDER,REPORT-DATES-TIMES-WORDS,REPORT-DECIMAL-TOLERANCE,REPORT-DEGREE-KEYBOARDS,REPORT-ELAPSED-MINUTES,REPORT-EQUIVALENT-WORDING,REPORT-EVERYDAY-ANSWERS,REPORT-KEYBOARDS,REPORT-KEYS-CARD-WORDS,REPORT-KEYS-EVERYDAY-ENGLISH,REPORT-KEYS-REVIEWED,REPORT-LESSON-KEPT,REPORT-MEASUREMENT-AM-PM,REPORT-MEASUREMENT-SCALE,REPORT-MIXED-MASS,REPORT-NUMBER-GROUPS,REPORT-NUMBER-SEPARATORS,REPORT-NUMERIC-TOKENS,REPORT-READING-DIFFERENCE,REPORT-READINGS,REPORT-RECORDED-ONCE,REPORT-REFERENCE-NUMBERS,REPORT-STAFFING-PERCENT,REPORT-TARGET-READING,REPORT-TIME-LABELS,REPORT-UNTIMED,REPORT-USES-CARDS,REPORT-WRITTEN-COUNTS,REPORT-WRITTEN-SCALES,REVISION-NOT-RECORDED,ROLE-HELD-ONE,ROLE-WEEK-FROM-ID,ROOM-DRAWN,SAID-ONCE,SCENE-3D,SCENE-PICTURES-REVIEWED,SEAT-KNOWN-AT-END,SEAT-TEAM-OFFLINE,SEATS-FOLLOW-LIST,SESSION-DECISION-FIRST,SESSION-ISSUE-STATUS,SESSION-ONE-TEAM,SHARE-OF-TWO-ROLES,SHARED-DEVICE-ACCOUNT,SHARES-PER-WEEK,SIMULTANEOUS-TEAM-SHARES,STARTERS-BY-GENRE,STATION-RETURN-TIME,STATION-TEAM-BALANCE,STATION-TEAM-DECISION,STATION-TIME-NEW-TEAM,STORY-FACTS,STORY-TOTAL-TIME,STORY-WORDS-FEEDBACK,STORY-WORDS-REVIEWED,STORY-WORDS-TRADE,STRUCTURED-TYPING-TURNS,STUDENT-DIALOGS-INLINE,SUBMIT-REVIEW-INLINE,SURVEY-INSTANT,SURVEY-REFUSAL-DEVICE,TEACHER-COPY-FIRST-LESSON,TEAM-PROGRESS-STORIES,TEAM-STORY-RESOLUTION,TILT-CHROME-152,TRAINING-OUTSIDE-LESSON,TRAINING-WEEK-ZERO,UNMEASURED-DASHBOARD,UNMEASURED-LONGITUDINAL,UNREAD-ATTENDANCE,UNREAD-GRADEBOOK,WORD-BANK-B1');
+});
+
+// Fails without the two fields that ARM-ON-REOPEN lacked, and passes with them.
+test('every entry says which columns it touches and what is not corrected', () => {
+    for (const s of loadForReal().MARSVET_exportSeams().knownDiscontinuities) {
+        if (s.id === '33b-paper-id-namespace') continue;   // a note of another shape
+        assert.deepEqual(Object.keys(s.columns || {}).sort(), ['corrected', 'flag', 'raw'], s.id);
+        assert.ok(s.notFolded && s.detection, s.id);
+    }
+});
+
+// Fails without the condition that each of the three lacked: without it, the
+// rule also caught a class given its arm in the middle of a lesson, an arm that
+// arrived before the first station, and a Recorder who had just left.
+test('three rules to find affected rows leave the ordinary rows out', () => {
+    const rule = (id) => loadForReal().MARSVET_exportSeams().knownDiscontinuities.find((s) => s.id === id).detection;
+    assert.match(rule('ARM-ON-REOPEN'), /after an earlier one of the same session that carries an arm/);
+    assert.match(rule('ARM-CHANGE-REDRAWS'), /after a location_visit, to AR_SYMMETRIC or from it to AR_ASYMMETRIC/);
+    assert.match(rule('SEAT-TEAM-OFFLINE'), /more than 30 seconds after they began/);
 });
 
 test('demo consent placement has an approximate boundary without changing logged values', () => {

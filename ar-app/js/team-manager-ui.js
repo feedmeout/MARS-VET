@@ -64,7 +64,12 @@ const TeamManagerUI = {
         // same id they were stored under (teams persist classId = "C##"). Passing the
         // raw name made getAllTeams(rawName) match nothing → "No teams" on a class
         // whose carousel clearly shows teams.
-        const panelHtml = teams.length === 0
+        // While the hub still reads the class's teams (mcRenderTeamsSubtab), an
+        // empty cache does not mean that the class has none.
+        const reading = teams.length === 0 && filterId && window.__mcTeamsHydrating === filterId;
+        const panelHtml = reading
+            ? `<div class="tm8-empty" role="status"><p>${this._t('hub.mc.loading', 'Loading…')}</p></div>`
+            : teams.length === 0
             ? this._renderEmptyState(filterId)
             : this._renderTeamsView(teams, stats, filterId);
         container.innerHTML = (isPaper ? this._renderPaperBanner() : '') + panelHtml;
@@ -384,7 +389,7 @@ const TeamManagerUI = {
         const cancelBtn = card.querySelector('#tm-confirm-cancel');
         const actionBtn = card.querySelector('#tm-confirm-action');
         const host = this._lastContainerId && document.getElementById(this._lastContainerId);
-        const row = opener && opener.closest('.tm8-card-footer, .tm8-card-members, .tm8-toolbar');
+        const row = opener && opener.closest('.tm8-card-footer, .tm8-card-members, .tm8-roster, .tm8-toolbar');
         if (row) row.after(card);
         else if (opener && opener !== document.body) opener.after(card);
         else (host || document.body).prepend(card);
@@ -431,7 +436,7 @@ const TeamManagerUI = {
             this._t('team.confirm.removeMemberTitle', 'Remove from team?'),
             this._t('team.confirm.removeMemberMsg',
                 'Remove <strong>{name}</strong> from the team? Their device returns to Team Setup, and you can re-assign them from “Logged-in students”.')
-                .replace('{name}', TeamManagerUI._esc(name || email)),
+                .replace('{name}', () => TeamManagerUI._esc(name || email)),
             () => { TeamManagerUI.removeMember(teamId, email); },
             this._t('team.roster.remove', 'Remove')
         );
@@ -619,6 +624,28 @@ const TeamManagerUI = {
     // (MCStudentRoster.assign → TeamManager.addToRoster).
 
     async removeRoster(code, email) {
+        // The next student moves up under the finger: the second tap of a
+        // double tap on × took them off too.
+        if (Date.now() - (this._rosterTapAt || 0) < 500) return;
+        this._rosterTapAt = Date.now();
+        // A student who has joined holds a seat and a role as well: the ×
+        // beside the e-mail does what the × beside the name does. Taking the
+        // e-mail alone sent the phone away and left the seat and the role
+        // taken: nobody could follow, and the list still said "joined".
+        const e = String(email || '').trim().toLowerCase();
+        const find = () => (TeamManager.getAllTeams() || []).find((t) => t && t.code === code);
+        const seatIn = (t) => ((t && t.members) || []).find((m) => m && String(m.email || '').trim().toLowerCase() === e);
+        let team = find();
+        if (team && !seatIn(team)) {
+            // The card may be older than the student's arrival. Without an
+            // answer it stands, as in the student list's own menu.
+            try {
+                await Promise.race([TeamManager.refreshClassTeamsFromCloud(team.classId),
+                    new Promise((done) => setTimeout(done, 5000))]);
+            } catch (_) { /* offline */ }
+            team = find();
+        }
+        if (seatIn(team)) { this.confirmRemoveMember(team.id, e, email); return; }
         const res = TeamManager.removeFromRoster(code, email);
         this._rerenderLast();
         if (!res || !res.success) return;

@@ -177,6 +177,11 @@ class ResearchAnalyticsExport {
         return this._study;
     }
 
+    /** A stored creation time: ISO text for a Firestore Timestamp (the registration writes one), other values as stored. @private */
+    _instant(t) {
+        return typeof t?.toDate === 'function' ? t.toDate().toISOString() : (t ?? null);
+    }
+
     /** The rows whose `field` falls in the chosen study's days; every row for all dates. @private */
     _cutToStudy(rows, field) {
         return this._study ? this._windows.cut(rows, this._study, field) : rows;
@@ -1160,7 +1165,7 @@ class ResearchAnalyticsExport {
     async exportManipulationCheck(options = {}) {
         const { conditionFilter, dateRange } = options;
         const events = await this.getEvents(dateRange);
-        const sessions = await this.getSessions({ dateRange });
+        const sessions = await this._ownedSessions({ dateRange });
         const posttests = await this.getPosttestSurveys(options);
         const delayeds = await this.getDelayedSurveys(options);
         const rows = this.buildManipulationCheckRows({
@@ -1196,7 +1201,7 @@ class ResearchAnalyticsExport {
             String(b.startTime || '').localeCompare(String(a.startTime || '')));
         for (const session of latestFirst) {
             const team = teamKeyOf(session);
-            if (!team) continue;
+            if (!team || session.outsideLesson) continue;   // training alone is no team's week (_ownedSessions)
             const teamKey = JSON.stringify([session.teacherUid || '', team]);
             const pkey = this._participantKey(session.participantId, session.teacherUid);
             // The newest session names the student's team.
@@ -1378,7 +1383,7 @@ class ResearchAnalyticsExport {
      * silently excluded a whole condition from the analysis file.
      */
     async exportAnalysisMain(options = {}) {
-        const sessions = await this.getSessions(options);
+        const sessions = await this._ownedSessions(options);
         const stations = await this.getStationMetrics(options);
         let pretests = await this.getPretestSurveys(options);
         let posttests = await this.getPosttestSurveys(options);
@@ -1449,7 +1454,7 @@ class ResearchAnalyticsExport {
         };
         for (const s of sessions) {
             const w = weekOf(s);
-            if (w === null) continue;
+            if (w === null || s.outsideLesson) continue;
             weeksOverall.add(w);
             if (s.teacherUid) {
                 if (!weeksByTeacher.has(s.teacherUid)) weeksByTeacher.set(s.teacherUid, new Set());
@@ -1485,8 +1490,10 @@ class ResearchAnalyticsExport {
 
             // Most recent session first — the source for the roster columns
             // and CEFR below. The read order carries no recency information.
+            // One played outside a lesson comes last: it speaks only for a
+            // student who has no other.
             const byRecency = studentSessions.slice().sort((a, b) =>
-                String(b.startTime || '').localeCompare(String(a.startTime || '')));
+                (a.outsideLesson ? 1 : 0) - (b.outsideLesson ? 1 : 0) || String(b.startTime || '').localeCompare(String(a.startTime || '')));
             const latest = byRecency[0] || null;
             const teacherUid = latest?.teacherUid || pretest?.teacherUid || posttest?.teacherUid || delayed?.teacherUid;
 
@@ -1496,7 +1503,7 @@ class ResearchAnalyticsExport {
             const cls = latest && latest.classId;
             const weeksAttended = new Set();
             for (const s of studentSessions) {
-                if (cls && s.classId !== cls) continue;
+                if (s.outsideLesson || (cls && s.classId !== cls)) continue;
                 const w = weekOf(s);
                 if (w !== null) weeksAttended.add(w);
             }
@@ -1535,16 +1542,18 @@ class ResearchAnalyticsExport {
             const avgProfessionalVocabRatio = this.calculateMean(studentStations.map(s => s.professional_vocab_ratio));
 
             // Calculate pre-post change scores (per-item means, no
-            // reverse-coding — see _scoreWave)
+            // reverse-coding — see _scoreWave), to the three decimals of the
+            // means: a mean of eight items moves in steps of 0.125.
+            // Seam CHANGE-SCORE-DECIMALS.
             const preScore = pretest ? this._scoreWave(pretest) : null;
             const postScore = posttest ? this._scoreWave(posttest) : null;
             const flcasChange = preScore && postScore &&
                 preScore.sflcas_total !== null && postScore.sflcas_total !== null
-                ? Math.round((postScore.sflcas_total - preScore.sflcas_total) * 100) / 100
+                ? Math.round((postScore.sflcas_total - preScore.sflcas_total) * 1000) / 1000
                 : null;
             const wtcChange = preScore && postScore &&
                 preScore.wtc_total !== null && postScore.wtc_total !== null
-                ? Math.round((postScore.wtc_total - preScore.wtc_total) * 100) / 100
+                ? Math.round((postScore.wtc_total - preScore.wtc_total) * 1000) / 1000
                 : null;
             // T3, the delayed post-test. Retention is measured against
             // the PRE-test, not against T2: the question is what survived from
@@ -1555,11 +1564,11 @@ class ResearchAnalyticsExport {
             const delayedScore = delayed ? this._scoreWave(delayed) : null;
             const flcasChangeDelayed = preScore && delayedScore &&
                 preScore.sflcas_total !== null && delayedScore.sflcas_total !== null
-                ? Math.round((delayedScore.sflcas_total - preScore.sflcas_total) * 100) / 100
+                ? Math.round((delayedScore.sflcas_total - preScore.sflcas_total) * 1000) / 1000
                 : null;
             const wtcChangeDelayed = preScore && delayedScore &&
                 preScore.wtc_total !== null && delayedScore.wtc_total !== null
-                ? Math.round((delayedScore.wtc_total - preScore.wtc_total) * 100) / 100
+                ? Math.round((delayedScore.wtc_total - preScore.wtc_total) * 1000) / 1000
                 : null;
 
             // Condition. The old code took studentSessions[0]?.condition, and
@@ -1621,8 +1630,8 @@ class ResearchAnalyticsExport {
                 student_id: this.anonymizeId(latest?.participantId || pretest?.studentId || posttest?.studentId || delayed?.studentId),
                 // Questionnaires also carry the class and owner for survey-only rows.
                 team_id: this.teamIdOf(latest),
-                class_id: this.anonymizeId(latest?.classId ||
-                                           pretest?.classId || posttest?.classId || delayed?.classId),
+                class_id: this._typedClassId(latest?.classId ||
+                                             pretest?.classId || posttest?.classId || delayed?.classId),
                 // The teacher's TCH#. It was empty on every row: a Firebase
                 // uid only translates through PseudonymisedIds' teacher map,
                 // and nothing called assignTeacherId to fill it. The hub now
@@ -1832,7 +1841,10 @@ class ResearchAnalyticsExport {
         }
 
         const members = new Set();
+        const early = [];   // members a team holds under a provisional id
         const note = (id, owner, classId) => {
+            const P = window.PseudonymisedIds;
+            if (P && P.isProvisionalStudentId && P.isProvisionalStudentId(id)) early.push({ id, owner, classId });
             const key = (typeof id === 'string' && id) ? this._participantKey(id, owner) : null;
             if (!key) return;
             members.add(key);
@@ -1854,6 +1866,25 @@ class ResearchAnalyticsExport {
         } catch (e) {
             this._readErrors.add('teams');
             console.warn('analysis_main: the teams could not be read; never_joined_class is empty', e);
+        }
+        // A student who took a seat before their S### was reserved (consent
+        // given later, a slow network) stays in the team under the provisional
+        // id, while their rows carry the S###. The reservation links the two.
+        try {
+            const ids = Array.from(new Set(early.map((m) => m.id)));
+            for (let i = 0; i < ids.length; i += 30) {
+                const some = ids.slice(i, i + 30);
+                const links = await this._memoRead(['pseudonymised_ids', [['where', 'internalId', 'in', some]]],
+                    () => this.db.collection('pseudonymised_ids').where('internalId', 'in', some).get());
+                for (const link of links.docs) {
+                    const { internalId, pseudoId } = link.data() || {};
+                    early.filter((m) => m.id === internalId).forEach((m) => note(pseudoId, m.owner, m.classId));
+                }
+            }
+        } catch (e) {
+            this._readErrors.add('pseudonymised_ids');
+            teamsComplete = false;
+            console.warn('analysis_main: the id reservations could not be read; never_joined_class is empty', e);
         }
         // The reader's own log only: the rules list it by owner, admin or not.
         const paperLogs = await this._getPaperProgressDocs();
@@ -1878,6 +1909,9 @@ class ResearchAnalyticsExport {
      * (a session's class id or class name, a questionnaire's class) on the
      * owning teacher's class list, newest session first, else the class of
      * the one team or paper log that lists the student.
+     * A student whose lessons were played in more than one of the four arms
+     * is a 'mismatch', pinned class or not: the row carries the newest arm
+     * and averages the lessons of both. Seam ARM-CHECK-TWO-ARMS.
      *
      * neverJoined: false when a class record lists the student, true when
      * none does, null when that cannot be told: the teams could not all be
@@ -1890,7 +1924,10 @@ class ResearchAnalyticsExport {
         const nameOf = (t, ref, bySpec) => {
             if (typeof ref !== 'string' || !ref) return null;
             if (bySpec && t.bySpec.has(ref)) return t.bySpec.get(ref);
-            return t.arms.has(ref) ? ref : null;
+            if (t.arms.has(ref)) return ref;
+            const key = window.PseudonymisedIds?.typedClassKey?.(ref);   // typed at a paper page
+            const same = key ? [...t.arms.keys()].filter((n) => window.PseudonymisedIds.typedClassKey(n) === key) : [];
+            return same.length === 1 ? same[0] : null;
         };
         let found = null;
         for (const r of sessions.concat(waves)) {
@@ -1908,8 +1945,11 @@ class ResearchAnalyticsExport {
             if (listed.size === 1) found = listed.values().next().value;
         }
         const pinned = found ? found.t.arms.get(found.name) : null;
-        const known = this.deriveFactors(condition).medium !== 'UNKNOWN';
-        const arm = (pinned && known) ? (pinned === condition ? 'match' : 'mismatch') : 'unknown';
+        const isArm = (c) => this.deriveFactors(c).medium !== 'UNKNOWN';
+        const played = new Set(sessions.filter((s) => s && !s.outsideLesson)
+            .map((s) => this.mapCondition(s.condition)).filter(isArm));
+        const arm = played.size > 1 ? 'mismatch'
+            : (pinned && isArm(condition)) ? (pinned === condition ? 'match' : 'mismatch') : 'unknown';
 
         let neverJoined = null;
         if (records.members) {
@@ -2477,7 +2517,7 @@ class ResearchAnalyticsExport {
                     role: d.role ?? null,
                     activated: d.activated ?? null,
                     isAdmin: d.isAdmin ?? null,
-                    createdAt: d.createdAt ?? null,
+                    createdAt: this._instant(d.createdAt),
                     // The teacher level's join key: the TCH# analysis_main's
                     // teacher_id carries. Appended (column order is a contract).
                     teacher_id: (typeof d.pseudonymousTeacherId === 'string' &&
@@ -2733,7 +2773,7 @@ class ResearchAnalyticsExport {
             isConfigured: d.isConfigured ?? null,
             isFull: d.isFull ?? null,
             isActive: d.isActive ?? null,
-            createdAt: d.createdAt ?? null,
+            createdAt: this._instant(d.createdAt),
         };
     }
 
@@ -2761,7 +2801,11 @@ class ResearchAnalyticsExport {
                     const st = await this.db.collection('students').doc(uid).get();
                     const email = st && st.exists ? (st.data() || {}).email : null;
                     if (typeof email === 'string' && email.trim()) out.add(email.trim().toLowerCase());
-                } catch (e) { /* that account's address stays unknown */ }
+                } catch (e) {
+                    // Without the connection the count would come out too low.
+                    if (e && e.code === 'unavailable') throw e;
+                    /* that account's address stays unknown */
+                }
             }));
             return out;
         } catch (e) {
@@ -2981,7 +3025,10 @@ class ResearchAnalyticsExport {
             for (;;) {
                 let q = base.limit(PAGE);
                 if (cursor) q = q.startAfter(cursor);
-                const snap = await q.get();
+                // From the server, or not at all: with the line cut, a plain
+                // get() answers from the Firestore cache, often with nothing,
+                // and an empty page reads as the end of the collection.
+                const snap = await q.get({ source: 'server' });
                 if (snap.empty) break;
                 out.push(...snap.docs);
                 cursor = snap.docs[snap.docs.length - 1];
@@ -3021,9 +3068,19 @@ class ResearchAnalyticsExport {
      * that the next click reads fresh data. A failed read is forgotten at
      * once so the next caller retries, except a rules refusal
      * (permission-denied), which is the same answer for the same account.
+     * An answer from the Firestore cache is a failed read: the connection is
+     * gone, and the cache holds only what this device has read before.
      * @private
      */
     _memoRead(parts, read) {
+        const ask = read;
+        read = async () => {
+            const value = await ask();
+            if (value && value.metadata && value.metadata.fromCache) {
+                throw Object.assign(new Error('Answered from the cache, not by the server.'), { code: 'unavailable' });
+            }
+            return value;
+        };
         if (parts.some((p) => p === undefined)) return Promise.resolve().then(read);
         const uid = this._readerUid();
         if (!this._readMemo || this._readMemoUid !== uid) {
@@ -3333,8 +3390,90 @@ class ResearchAnalyticsExport {
             ['survey', 'questionnaires', await this._readScopeKey(), [['where', 'timepoint', '==', timepoint]]],
             async () => (await this._surveyCollection('questionnaires'))
                 .where('timepoint', '==', timepoint).get());
-        return window.MarsErasure.keep(snapshot.docs)
-            .map(doc => ({ ...doc.data(), id: doc.id }));
+        return this._withOwner(window.MarsErasure.keep(snapshot.docs)
+            .map(doc => ({ ...doc.data(), id: doc.id })));
+    }
+
+    /**
+     * A signed-in student who answers outside a live lesson leaves an answer
+     * with no teacher: the questionnaire knows the teacher from the lesson the
+     * device joined. That is every student on paper and every pre-test given
+     * before the first lesson. Rows are joined per teacher, so each such
+     * student came out twice, the scores in a row of their own that said the
+     * student had never joined a class.
+     *
+     * An S### is one student wherever it stands, so the answer goes to the one
+     * teacher whose answers, sessions, teams or paper log hold it, and a class
+     * left blank or typed in words ("Paper A", as the page asks a student on
+     * paper) to the one class that lists it. With no such teacher, or two, the
+     * row stays as it was written; so does a kiosk's P_ code, which can repeat
+     * across teachers. Seam ANSWER-OUTSIDE-LESSON.
+     * @private
+     */
+    async _withOwner(rows) {
+        const lost = (r) => !!r && !r.teacherUid && /^S\d{3,}$/.test(String(r.studentId || ''));
+        if (!rows.some(lost)) return rows;
+        const holders = await this._holdersOf(rows);
+        return rows.map((r) => {
+            const by = lost(r) ? holders.get(r.studentId) : null;
+            if (!by || by.size !== 1) return r;
+            const [[teacherUid, classes]] = by;
+            const typed = !/^C\d{2,}$/.test(String(r.classId || ''));
+            return { ...r, teacherUid, classId: typed && classes.size === 1 ? [...classes][0] : r.classId };
+        });
+    }
+
+    /**
+     * S### -> teacher uid -> the class ids that list the student: from the
+     * answers given, every session, the teams and the paper log.
+     * @private
+     */
+    async _holdersOf(answers = []) {
+        const holders = new Map();
+        const note = (id, uid, classId) => {
+            if (typeof id !== 'string' || !id || !uid || uid === 'teacher') return;
+            if (!holders.has(id)) holders.set(id, new Map());
+            const by = holders.get(id);
+            if (!by.has(uid)) by.set(uid, new Set());
+            if (classId) by.get(uid).add(classId);
+        };
+        answers.forEach((r) => note(r && r.studentId, r && r.teacherUid));
+        for (const s of await this.getSessions()) note(s.participantId, s.teacherUid);
+        try {
+            for (const doc of window.MarsErasure.keep((await this._teamDocs()).docs)) {
+                const d = doc.data() || {};
+                (Array.isArray(d.members) ? d.members : []).forEach((m) => note(m && m.id, d.createdBy, d.classId));
+            }
+        } catch (e) {
+            this._readErrors.add('teams');
+        }
+        for (const log of await this._getPaperProgressDocs()) {
+            (Array.isArray(log.students) ? log.students : []).forEach((id) => note(id, log.teacherUid, log.classId));
+        }
+        return holders;
+    }
+
+    /**
+     * getSessions(), a session played outside a lesson joined to its student's
+     * teacher. The waiting room offers the training mission before the teacher
+     * starts the lesson, and a device that has joined no lesson yet writes that
+     * session without a teacher: the student then had a second row in
+     * analysis_main, and the team a row of its own in the manipulation check.
+     * Same rule as _withOwner. `outsideLesson` marks the session: it keeps its
+     * rows in the session and station tables, and adds nothing to the student's
+     * averages and attendance or to the team's week, as in the teacher's own
+     * export, which does not read it. Seam TRAINING-OUTSIDE-LESSON.
+     * @private
+     */
+    async _ownedSessions(options = {}) {
+        const sessions = await this.getSessions(options);
+        const lost = (s) => !!s && !s.teacherUid && /^S\d{3,}$/.test(String(s.participantId || ''));
+        if (!sessions.some(lost)) return sessions;
+        const holders = await this._holdersOf();
+        return sessions.map((s) => {
+            const by = lost(s) ? holders.get(s.participantId) : null;
+            return by && by.size === 1 ? { ...s, teacherUid: [...by.keys()][0], outsideLesson: true } : s;
+        });
     }
 
     /**
@@ -3612,10 +3751,20 @@ class ResearchAnalyticsExport {
         return m ? { classToken: m[1], week: Number(m[2]), station: Number(m[3]) } : null;
     }
 
+    /**
+     * The C## of a class typed at a paper page, whose text may differ from the
+     * hub's in a space or a capital. "p 7" reaches the export as "p_7", which
+     * has the form of a student's id and must not be given a student's code.
+     */
+    _typedClassId(text) {
+        const exact = /^(p|student|team)_/.test(String(text || '')) ? null : this.anonymizeId(text);
+        return exact || window.PseudonymisedIds?.classroomIdForTyped?.(text) || null;
+    }
+
     _paperStationId(stationId) {
         const p = this._parsePaperStationId(stationId);
         if (!p) return null;
-        const cls = this.anonymizeId(p.classToken);
+        const cls = this._typedClassId(p.classToken);
         return `paper_${cls ? cls + '_' : ''}W${p.week}_S${p.station}`;
     }
 
@@ -3995,11 +4144,11 @@ class ResearchAnalyticsExport {
             sessions_expected: 'Distinct weeks for the class, then the teacher, then all sessions, or weeks recorded for the student in the paper log',
             attendance_rate: 'Attendance rate (attended / expected)',
             attendance_source: 'Where attendance was read from (AR sessions vs paper log)',
-            avg_word_count: 'Mean words of student-authored content per session — AR ARMS ONLY',
-            avg_turn_balance: 'Mean turn-taking balance 0-1 — AR ARMS ONLY',
-            avg_info_sharing: 'Mean information-sharing acts — AR ARMS ONLY',
+            avg_word_count: 'Mean words of the team report per station, credited to the Recorder (0 for teammates) — AR ARMS ONLY',
+            avg_turn_balance: 'Mean turn-taking balance 0-1 per station — AR ARMS ONLY',
+            avg_info_sharing: 'Mean information-sharing acts per station — AR ARMS ONLY',
             avg_info_sharing_deduped: 'As above, dedupe-seam duplicates collapsed — AR ARMS ONLY',
-            avg_hints_used: 'Mean scaffolding hints opened — AR ARMS ONLY',
+            avg_hints_used: 'Mean scaffolding hints opened per station — AR ARMS ONLY',
             avg_professional_vocab_ratio: 'Mean professional-vocabulary ratio — AR ARMS ONLY',
             info_sharing_double_counted: 'Flag: row affected by the dedupe seam double count',
             // The delayed wave. Change scores are measured against the
@@ -4012,19 +4161,19 @@ class ResearchAnalyticsExport {
             duplicate_waves_pre: 'Responses filed at T1 (1 = clean; >1 collapsed to earliest)',
             duplicate_waves_post: 'Responses filed at T2 (1 = clean; >1 collapsed to earliest)',
             duplicate_waves_delayed: 'Responses filed at T3 (1 = clean; >1 collapsed to earliest)',
-            arm_check: 'Condition against the arm the teacher pinned on the class: match, mismatch or unknown',
+            arm_check: 'Condition against the arm the teacher pinned on the class: match, mismatch or unknown (mismatch also for lessons in more than one arm)',
             never_joined_class: 'Flag: no team or paper progress log lists the student (empty = could not be checked)',
         };
         const LONGITUDINAL = {
             week_number: 'Study week (0 = training, 1-6 = intervention)',
             scaffolding_level: 'Scaffolding for that week (1-3 HIGH, 4-6 LOW)',
-            word_count: 'Words of student-authored content that week — AR ARMS ONLY',
-            turn_balance: 'Turn-taking balance 0-1 — AR ARMS ONLY',
-            info_sharing_events: 'Information-sharing acts — AR ARMS ONLY',
+            word_count: 'Mean words of the team report per station in the session, credited to the Recorder (0 for teammates) — AR ARMS ONLY',
+            turn_balance: 'Mean turn-taking balance 0-1 per station in the session — AR ARMS ONLY',
+            info_sharing_events: 'Information-sharing acts in the session — AR ARMS ONLY',
             info_sharing_events_deduped: 'As above, dedupe-seam duplicates collapsed — AR ARMS ONLY',
-            hints_used: 'Scaffolding hints opened — AR ARMS ONLY',
+            hints_used: 'Scaffolding hints opened in the session — AR ARMS ONLY',
             consensus_reached: 'Agreement on all decisions at any station, or a report if no decisions — AR ARMS ONLY',
-            professional_vocab_ratio: 'Professional-vocabulary ratio — AR ARMS ONLY',
+            professional_vocab_ratio: 'Mean professional-vocabulary ratio per station in the session — AR ARMS ONLY',
             speaking_amount: 'SELF-REPORTED speaking amount, 1-5 — PAPER ARMS ONLY',
             team_discussed: 'SELF-REPORTED "the team discussed it" — PAPER ARMS ONLY',
             info_sharing_double_counted: 'Flag: row affected by the dedupe seam double count',
@@ -4034,7 +4183,8 @@ class ResearchAnalyticsExport {
             tableName === 'analysis_longitudinal' ? LONGITUDINAL : MAIN);
 
         const variableLabels = Object.entries(labels)
-            .map(([k, v]) => k + ' "' + v + '"')
+            // SPSS ends a label at a double quote; one inside it is written twice.
+            .map(([k, v]) => k + ' "' + v.replace(/"/g, '""') + '"')
             .join('\n    ');
 
         return [
@@ -4135,7 +4285,11 @@ class ResearchAnalyticsExport {
 
     downloadFile(content, filename) {
         const mimeType = filename.endsWith('.json') ? 'application/json' : 'text/csv';
-        const blob = new Blob([content], { type: mimeType });
+        // The stations table holds the reports as the students wrote them, and
+        // Excel shows Greek as mojibake without the mark every other CSV of
+        // the page starts with (DataExport.downloadFile). JSON stays without.
+        const body = (mimeType === 'text/csv' && !String(content).startsWith('\uFEFF')) ? '\uFEFF' + content : content;
+        const blob = new Blob([body], { type: mimeType });
         const url = URL.createObjectURL(blob);
 
         const link = document.createElement('a');

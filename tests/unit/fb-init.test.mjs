@@ -225,6 +225,35 @@ test('persistence: a Firestore with no enablePersistence (a modular build) gives
     assert.deepEqual(names(log), ['initializeApp', 'firestore']);
 });
 
+test('persistence: with the storage full or refused the cache is not asked for, and Firestore goes on without it', async () => {
+    // Firestore keeps its state between tabs in localStorage. With no room
+    // there its first write failed inside the SDK, and from then on the page
+    // read nothing from the server and sent nothing.
+    const full = { setItem() { throw new Error('QuotaExceededError'); }, removeItem() {} };
+    // A window of its own: vm keeps back what a getter of its global throws.
+    const refusing = { IS_FIREBASE_CONFIGURED: true, FIREBASE_CONFIG: CONFIG, get localStorage() { throw new Error('SecurityError'); } };
+    for (const [name, globals] of [['full', { localStorage: full }], ['refused', { window: refusing }]]) {
+        const sdk = stubSdk();
+        const { log, db } = sdk;
+        const { ensure } = page({ firebase: sdk.fb, __log: log, ...globals }).window.MV.fb;
+        const h = ensure({ persistence: 'multiTab', appCheck: false });
+        assert.ok(!names(log).includes('enablePersistence'), name);
+        await assert.rejects(h.persistence, /No room/, name);
+        assert.equal(h.db, db, name + ': the Firestore still comes back');
+    }
+});
+
+test('persistence: with room in the storage the cache is asked for, and nothing is left there', () => {
+    const kept = new Map(); let most = 0;
+    const { ensure, log } = withSdk({}, { localStorage: {
+        setItem: (k, v) => { kept.set(k, v); most = Math.max(most, v.length); }, removeItem: (k) => kept.delete(k),
+    } });
+    ensure({ persistence: 'multiTab', appCheck: false });
+    assert.ok(names(log).includes('enablePersistence'));
+    assert.equal(most, 50000, 'room for more than the one key');
+    assert.equal(kept.size, 0);
+});
+
 test("persistence: 'none' (the default) never makes the Firestore or asks for the cache", () => {
     const { ensure, log } = withSdk();
     ensure({ persistence: 'none', appCheck: false });

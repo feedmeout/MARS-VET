@@ -247,7 +247,8 @@ const SessionTimer = {
      *
      * Measured ONCE, when the shared clock is adopted, so the countdown stays
      * monotonic afterwards — re-measuring each tick would let a device that
-     * drifts mid-session jump backwards.
+     * drifts mid-session jump backwards. The one exception is a clock that is
+     * put right in the middle of the lesson (_noticeClockSet).
      *
      * Two corrections, for the two ways a wrong clock breaks the session:
      *
@@ -310,6 +311,7 @@ const SessionTimer = {
     tick() {
         if (!this.isRunning || !this.startTime) return;
 
+        this._noticeClockSet();
         const elapsed = this.getElapsed();
         const remaining = Math.max(0, this.config.totalDuration - elapsed);
 
@@ -319,6 +321,26 @@ const SessionTimer = {
         // Auto-submit at 45 minutes
         if (elapsed >= this.config.autoSubmitAt && !this.warnings.expiredShown) {
             this.handleExpiration();
+        }
+    },
+
+    /**
+     * A phone that was behind at the start (clockSkewMs below 0) can get the
+     * right time in the middle of the lesson, from the network or from its
+     * student. The correction on top of the right time read as hours of
+     * lesson: the report went out half written and the lesson closed on that
+     * phone while the class went on. A jump between two ticks as long as the
+     * correction itself says the clock is right now, and it is measured anew.
+     * (A phone asleep for that long looks the same; it then ends later by its
+     * own error at most, or with the teacher's lock.)
+     * @private
+     */
+    _noticeClockSet() {
+        const now = Date.now();
+        const jump = now - this._lastTickAt;    // NaN on the first tick
+        this._lastTickAt = now;
+        if (this.clockSkewMs < 0 && jump > 60000 && jump >= -this.clockSkewMs - 60000) {
+            this.clockSkewMs = this._detectClockSkew(this.startTime);
         }
     },
 
@@ -732,23 +754,23 @@ const SessionTimer = {
         } else if (recoverable) {
             modal.innerHTML = `
                 <div class="session-locked-content">
-                    <h2 id="session-screen-heading">⏰ ${this._t('Session ended', 'Η συνεδρία έληξε')}</h2>
+                    <h2 id="session-screen-heading">⏰ ${this._t('Session ended', 'Το μάθημα έληξε')}</h2>
                     <p>${this._t('Your previous session has already ended.', 'Το προηγούμενο μάθημά σου έχει ήδη τελειώσει.')}</p>
                     <p>${this._t('Any saved work is kept.', 'Ό,τι έχει αποθηκευτεί διατηρείται.')}</p>
                     <button class="primary-btn" style="margin-top: 20px;" data-on-click="window.SessionTimer.startNewSession()">
-                        ${this._t('Start a new session', 'Έναρξη νέας συνεδρίας')}
+                        ${this._t('Start a new session', 'Έναρξη νέου μαθήματος')}
                     </button>
                 </div>
             `;
         } else {
             modal.innerHTML = `
                 <div class="session-locked-content">
-                    <h2 id="session-screen-heading">⏰ ${this._t('Session Complete', 'Η συνεδρία ολοκληρώθηκε')}</h2>
+                    <h2 id="session-screen-heading">⏰ ${this._t('Session Complete', 'Το μάθημα ολοκληρώθηκε')}</h2>
                     <p>${this._t('Your session has ended.', 'Το μάθημά σου τελείωσε.')}</p>
                     <p>${this._t('Choose “See my work” to check which reports were saved. If a report is missing, tell your teacher.', 'Πάτησε «Δες την εργασία μου» για να ελέγξεις ποιες αναφορές αποθηκεύτηκαν. Αν λείπει κάποια, ενημέρωσε τον εκπαιδευτικό σου.')}</p>
                     <p style="margin-top: 20px; font-weight: 500;">${this._t("Please wait for your teacher's instructions.", 'Περίμενε τις οδηγίες του/της εκπαιδευτικού σου.')}</p>
                     <button class="secondary-btn" style="margin-top: 18px;"
-                        data-on-click="window.open('student-progress.html','_blank')">
+                        data-on-click="window.open('student-progress.html?tab=journey','_blank')">
                         ${this._t('See my work', 'Δες την εργασία μου')}
                     </button>
                 </div>
@@ -811,6 +833,9 @@ const SessionTimer = {
      * Load saved timer state
      */
     loadSavedState() {
+        // The app may have read it already (_startSessionClock): a second read
+        // would leave a second interval running, which stop() cannot clear.
+        if (this.isRunning) return;
         const saved = localStorage.getItem('marsvet-session-timer');
         if (saved) {
             try {
@@ -885,7 +910,7 @@ if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
     "window.SessionTimer.startNewSession()": function (event) {
         window.SessionTimer.startNewSession()
     },
-    "window.open('student-progress.html','_blank')": function (event) {
-        window.open('student-progress.html','_blank')
+    "window.open('student-progress.html?tab=journey','_blank')": function (event) {
+        window.open('student-progress.html?tab=journey','_blank')
     },
 });

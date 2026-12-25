@@ -93,6 +93,9 @@
     'use strict';
 
     var NO_LOCK_MS = 10000;
+    // The camera and the tracker have START_MS to start; the browser's
+    // question, whether the page may use the camera, waits PROMPT_MS.
+    var START_MS = 20000, PROMPT_MS = 120000;
     // The overlay's layout frame: the frame the screen view has in a 600 px
     // window, where every ring sits at its 600 px place (ar-overlay.js
     // fitCameraFrame). The card's art is 1200 x 800, twice the frame.
@@ -313,7 +316,8 @@
     /**
      * One station's camera run. `fx` carries every effect:
      *   hasCamera()                    is getUserMedia there at all
-     *   openCamera()                   -> Promise<stream>
+     *   openCamera(asking)             -> Promise<stream>; asking() says that the
+     *                                     browser's permission question is on the screen
      *   startTracking(stream, events)  -> Promise<{stop()}>; events.found(),
      *                                     events.lost(), events.failed(err),
      *                                     events.other(key), events.otherLost(key)
@@ -335,6 +339,8 @@
             done = true; release(); state = 'fallback';
             fx.onFallback(reason, stream);
         }
+        // A camera or a tracker that does not start.
+        function armStart(ms) { clearTimer(); timer = fx.setTimeout(function () { fail('error'); }, ms); }
         // The 10-s rule: no lock this long after the camera went live (or
         // after another station's card left the view) is a fallback.
         function armNoLock() {
@@ -384,16 +390,24 @@
                 if (state !== 'idle') return;
                 if (!fx.hasCamera()) { fail('unavailable'); return; }
                 state = 'starting';
-                timer = fx.setTimeout(function () { fail('error'); }, 20000);
+                armStart(START_MS);
                 fx.onPrompt();
-                var opened;
-                try { opened = Promise.resolve(fx.openCamera()); } catch (e) { opened = Promise.reject(e); }
+                // The browser's own question is on the screen: nothing stalls
+                // while the student reads it, so its answer gets PROMPT_MS and
+                // the camera's own time to start runs from the answer.
+                var opened, asked = false;
+                try {
+                    opened = Promise.resolve(fx.openCamera(function () {
+                        if (!done && state === 'starting') { asked = true; armStart(PROMPT_MS); }
+                    }));
+                } catch (e) { opened = Promise.reject(e); }
                 opened.then(function (s) {
                     if (done) {
                         if (s !== liveStream) s.getTracks().forEach(function (t) { t.stop(); });
                         return null;
                     }
                     stream = s;
+                    if (asked) armStart(START_MS);
                     fx.onStarting(s);
                     return track(s);
                 }, function (err) { fail(reasonForCameraError(err)); })
@@ -678,13 +692,13 @@
         });
     }
 
-    /** Whether the browser will ask (so the pre-prompt line is worth showing). */
+    /** Whether the browser will ask (so the pre-prompt line is worth showing): 'prompt' where it says so, true where it cannot say. */
     function permissionMayPrompt() {
         try {
             if (!global.navigator.permissions || !global.navigator.permissions.query) return Promise.resolve(true);
             var q = global.navigator.permissions.query({ name: 'camera' });
             var timeout = new Promise(function (ok) { global.setTimeout(function () { ok(null); }, 300); });
-            return Promise.race([q, timeout]).then(function (st) { return !(st && st.state === 'granted'); }, function () { return true; });
+            return Promise.race([q, timeout]).then(function (st) { return st && st.state === 'prompt' ? 'prompt' : !(st && st.state === 'granted'); }, function () { return true; });
         } catch (e) { return Promise.resolve(true); }
     }
 
@@ -1642,9 +1656,10 @@
                 });
             },
             hasCamera: function () { return deps.hasCamera(); },
-            openCamera: function () {
+            openCamera: function (asking) {
                 return deps.permissionMayPrompt().then(function (ask) {
                     if (cur === c) setCaption(ask ? copy(lang, 'prePrompt') : copy(lang, 'starting'));
+                    if (ask === 'prompt') asking();
                     return deps.openCamera();
                 });
             },

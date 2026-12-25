@@ -325,7 +325,7 @@ test('case 4: an offline Start settles, adopts nothing, and says students cannot
     const last = D.activityLog[D.activityLog.length - 1];
     assert.equal(last.type, 'alert');
     assert.match(last.message, /cannot join/i);
-    assert.match(last.message, /press Start again/i);
+    assert.match(last.message, /press Start session again/i);
     assert.ok(!feed(D).some((m) => /Session started for/.test(m)));
 });
 

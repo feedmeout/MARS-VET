@@ -180,7 +180,7 @@ test('the review before sending counts the demo’s simulated seats; Team Setup 
 test('the Teams tab counts joined students under "Joined", with a tooltip, not "Students"', () => {
     assert.match(TMUI, /<span class="tm8-stat-num">\$\{stats\.totalStudents\}<\/span>\s*<span class="tm8-stat-label">\$\{this\._t\('team\.stat\.joined', 'Joined'\)\}<\/span>/);
     assert.match(TMUI, /title="\$\{TeamManagerUI\._esc\(this\._t\('team\.stat\.joinedTitle', 'Students who have joined their team on their own device'\)\)\}"/);
-    assert.match(HUB_I18N, /'team\.stat\.joined':\s*\{ en: 'Joined', el: 'Συνδέθηκαν' \}/);
+    assert.match(HUB_I18N, /'team\.stat\.joined':\s*\{ en: 'Joined', el: 'Μπήκαν' \}/);
     assert.doesNotMatch(TMUI, /team\.stat\.students/);
 });
 

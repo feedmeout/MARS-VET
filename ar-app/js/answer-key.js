@@ -69,6 +69,7 @@
     function blankLabels(template) {
         const labels = [];
         let lastLabel = '';
+        let lastHeading = '';
         let ordinal = 0;
         String(template == null ? '' : template).split('\n').forEach((rawLine) => {
             // The RAW line, as app.js parses it: a '═' rule on a
@@ -86,8 +87,12 @@
                         .replace(/^[\s"'«»„“”]+|[\s"'«»„“”]+$/g, '')
                         .replace(/\s+/g, ' ')
                         .trim();
-                    labels.push(labelSrc || lastLabel || ('Fill in the blank ' + (ordinal + 1)));
-                    if (labelSrc) lastLabel = labelSrc;
+                    // A list number alone ("1.") names nothing: it goes behind
+                    // the heading of its list.
+                    const onlyNumber = !!lastHeading && /^\d+\.$/.test(labelSrc);
+                    const label = onlyNumber ? lastHeading + ' ' + labelSrc : labelSrc;
+                    labels.push(label || lastLabel || ('Fill in the blank ' + (ordinal + 1)));
+                    if (label) lastLabel = label;
                     ordinal++;
                 }
                 cursor = m.index + m[1].length;
@@ -103,7 +108,7 @@
                     .replace(/[:\-–—]\s*$/, '')
                     .replace(/\s+/g, ' ')
                     .trim();
-                if (proseLabel) lastLabel = proseLabel;
+                if (proseLabel) lastLabel = lastHeading = proseLabel;
             }
         });
         return labels;
@@ -297,18 +302,23 @@
      * English, as the report is written in every class: the number with its
      * unit, the range, or the key's first wording, and the whole word when
      * that first wording is a stem of the second ("comm", "communication").
+     * With the station it is written as the station writes it, like the
+     * teacher's key: "Harrington", and "oxidised" for the stem "oxid".
      * '' for an open blank.
      */
-    function firstAnswer(spec) {
+    function firstAnswer(spec, location) {
         if (spec === null || spec === undefined) return '';
-        const unit = spec.unit ? ' ' + spec.unit : '';
+        // "6 °C", but "15%" and "4/10", as in expectedText.
+        const unit = spec.unit ? (/^[%/]/.test(String(spec.unit)) ? '' : ' ') + spec.unit : '';
         if (spec.num) return String(spec.num.value) + unit;
         if (spec.range) return spec.range.min + '–' + spec.range.max + unit;
         const acc = spec.accept || {};
         const list = (acc.en && acc.en.length) ? acc.en : (acc.el || []);
         const first = String(list[0] == null ? '' : list[0]);
         const second = String(list[1] == null ? '' : list[1]);
-        return first && second.length > first.length && second.startsWith(first) ? second : first;
+        const word = first && second.length > first.length && second.startsWith(first) ? second : first;
+        const words = location ? locationWords(location) : '';
+        return spellOut(word, words) || asWritten(word, words);
     }
 
     /** The authored hint for one blank in `lang`, or ''. */

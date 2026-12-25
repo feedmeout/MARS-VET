@@ -8,7 +8,8 @@
  * copied into each of them, and the copies drifted. This file holds one copy
  * of each, and every page loads it near the top, right after its CSP reporter
  * and its handlers file, before any script that uses it. Nothing here runs at
- * load beyond defining the functions and one click listener (MV.html.opener),
+ * load beyond defining the functions, one click listener (MV.html.opener) and,
+ * in a browser that does not know `inert`, what stands in for it,
  * and nothing here reads another script's global except at call time.
  *
  *   MV.html.opener()
@@ -186,6 +187,17 @@
         const active = doc.activeElement;
         if (active && active !== doc.body) return active;
         return pressed && pressed.isConnected && Date.now() - pressedAt < 3000 ? pressed : active;
+    }
+
+    // Chrome before 102 and Safari before 15.5 do not know `inert`, and the
+    // page behind an open card went on answering taps and the Tab key there.
+    if (global.document && global.HTMLElement && !('inert' in global.HTMLElement.prototype)) {
+        const rule = global.document.createElement('style');
+        rule.textContent = '[inert], [inert] * { pointer-events: none !important; user-select: none !important; -webkit-user-select: none !important; }';
+        global.document.head.appendChild(rule);
+        global.document.addEventListener('focusin', (e) => {
+            if (e.target.closest && e.target.closest('[inert]')) e.target.blur();
+        }, true);
     }
 
     // Only undo inert attributes added by the card, including on siblings of its ancestors.

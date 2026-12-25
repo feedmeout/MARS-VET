@@ -41,21 +41,24 @@ const app = (() => {
     return new Function(`return ({ ${body} });`)();
 })();
 
-function landing({ cacheActive, paused = false, missed = null }) {
-    const calls = { rearm: 0, cleared: 0, load: 0 };
+function landing({ cacheActive, paused = false, missed = null, address = null, view = null }) {
+    const calls = { rearm: 0, cleared: 0, load: 0, shown: [] };
     const ctx = {
         ...app,
-        _pendingView: null,
-        pendingScenario: null,
+        _pendingView: view,
+        pendingScenario: address,
+        _liveSessionEnded: () => false,
+        _whenScenarioHere: (id, go) => go(),
         _readActiveScenario: () => ({ scenarioId: 'week-1', locationIndex: 1 }),
         _isSessionActive: () => false,          // shared clocks never persist here
         _liveCacheStillActive: () => cacheActive,
         _restoredLockIsPause: () => paused,
         _lessonEndMissed: () => missed,
+        _liveWindowSpent: () => false,           // list-follows-after-the-lesson.test.mjs
         _clearActiveScenario: () => { calls.cleared++; },
         _rearmLiveFollowAfterNavigation: () => { calls.rearm++; },
         _mayRunScenario: () => true,
-        showScreen: () => {},
+        showScreen: (id) => { calls.shown.push(id); },
         loadScenarioById: () => { calls.load++; },
     };
     ctx.maybeResumeARScene();
@@ -87,6 +90,28 @@ test('case 2a: a page loaded again in the teacher\'s pause keeps its station', (
 
 test('case 2a: and so does a page opened after a lesson whose end the device missed', () => {
     assert.equal(landing({ cacheActive: false, missed: { sessionId: 'session_1' } }).cleared, 0);
+});
+
+// The completion page sends the student to the leaderboard, and Back from there
+// opens the list, where nothing followed the class. The teacher's next Start
+// never came (Week 0, then Week 1 in one sitting), and a story tapped in the
+// list was filed under the lesson that had ended, on its clock and in last
+// week's role. Fails against the unmodified tree: 2 of 2.
+test('case 2c: Back from the leaderboard after the last station follows the class', () => {
+    const had = globalThis.localStorage;
+    globalThis.localStorage = { getItem: (k) => (k === 'marsvet-completed-scenarios' ? '["week-0"]' : null) };
+    try {
+        const calls = landing({ cacheActive: true, address: { resume: 'ar', scenarioId: 'week-0', locationIndex: 1 } });
+        assert.deepEqual(calls.shown, ['scenario-screen'], 'a finished story opens the list');
+        assert.equal(calls.load, 0);
+        assert.equal(calls.rearm, 1, 'and the teacher\'s next Start has a listener to arrive on');
+    } finally { globalThis.localStorage = had; }
+});
+
+test('case 2c: and so does "Pick a scenario" on the progress page', () => {
+    const calls = landing({ cacheActive: true, view: 'scenarios' });
+    assert.deepEqual(calls.shown, ['scenario-screen']);
+    assert.equal(calls.rearm, 1);
 });
 
 test('case 2b: explicit entry RESETS the seeded follow, so Continue still admits', () => {

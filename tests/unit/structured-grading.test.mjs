@@ -156,6 +156,27 @@ test('wrong-but-filled never outscores correct', () => {
     assert.equal(wrong.breakdown.factualCorrect, 0, 'wrong-but-filled factual blanks earn 0');
 });
 
+// Found 25 Dec 2026: with every blank it asks for filled in ("11 of 11"), the report of week
+// 1's first station got 7 open answers and lost marks for the words of "[ ] Other: ___", an
+// option nobody had ticked. Fails without the change (7 open answers, 98 of 100).
+test('a complete report gets full marks without the words of an option nobody ticked', () => {
+    const cooler = DATA['hvac-refrigeration'].scenarios.find((s) => s.id === 'hvac-refrigeration-01').locations[0];
+    const { answers } = cooler.writingTask.scaffolding.high, other = answers.length - 1;
+    assert.equal(answers[other], null);
+    CASES.initializeScenario('hvac-refrigeration-01', { currentRole: 'recorder', teamName: 't' });
+    const req = app.extractRequiredInfoElements(cooler);
+    CASES.setRequiredInfoElements(0, req);
+    const cards = Object.values(req).flat().map((item) => item.terms[0]).join('; ');
+    const values = answers.map((spec, i) => (spec === null ? `The whole team agreed on this part together: ${cards}` : spec.num ? String(spec.num.value) : spec.accept.en[0]))
+        .map((v, i) => (i === other ? '' : v));
+    const check = (optionalBlanks) => CASES.validateInfoIntegration(0, 'x', { ...statsFor(values), answers, optionalBlanks });
+    const unticked = check([other]), ticked = check([]);
+    assert.deepEqual([unticked.breakdown.openEarned, unticked.breakdown.openTotal, unticked.score], [other - 5, other - 5, 1]);
+    assert.equal(ticked.breakdown.openTotal, other - 4, 'ticked: its words are asked for');
+    assert.ok(ticked.score < 1);
+    assert.equal(CASES.validateInfoIntegration(0, 'x', { ...statsFor(values), answers }).score, ticked.score, 'a form read without its boxes, as before');
+});
+
 test('empty template stays at score 0 (guard preserved)', () => {
     initCondenser();
     const values = ANSWERS.map(() => '');

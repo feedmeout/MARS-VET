@@ -83,7 +83,7 @@ function device({ teamId = 'T007', week = 5, seed = null } = {}) {
                 collection: () => {
                     const q = {
                         where: () => q,
-                        onSnapshot: (cb) => { onSnap = cb; return () => { unsubscribed++; }; },
+                        onSnapshot: (options, cb) => { onSnap = cb; return () => { unsubscribed++; }; },
                     };
                     return q;
                 },
@@ -290,7 +290,7 @@ test('the listener is what orders the batch, not the caller', () => {
     // attaches it to whichever query (bounded or whole-channel) it arms.
     assert.match(
         APP,
-        /_listenTeacherChannel\(db, 'interventions', this\.teamId, dayIso,\s*\(snap\) => this\._orderInterventions\(snap\.docChanges\(\)\)\.forEach\(handle\), onErr\)/,
+        /_listenTeacherChannel\(db, 'interventions', this\.teamId, dayIso,\s*\(snap, isNew\) => this\._orderInterventions\(snap\.docChanges\(\)\)\.forEach\(\(c\) => handle\(c, isNew\)\), onErr\)/,
         'the interventions snapshot must be ordered before it is applied'
     );
 });

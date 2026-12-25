@@ -7,7 +7,8 @@
  * differently. Everything here is taken from the source files at run time:
  *
  *   ar-app/js/role-marker.js        loaded in a sandbox as the page loads it
- *   ar-app/js/answer-match.js       the answer matcher both graders share
+ *   ar-app/js/answer-match.js       the answer matcher both graders share, with
+ *                                   usesDetail, the report check's term match
  *   ar-app/js/answer-key.js         blank labels, for readable answer ids
  *   ar-app/js/scenario-normalize.js the legacy-shape repair the app runs
  *   ar-app/js/ar-scenes/*.js        the scene configs, self-registering
@@ -15,7 +16,6 @@
  *                                   extractRequiredInfoElements, lifted by
  *                                   brace matching (the grading terms), and
  *                                   _teamWordedPiece (Week 0's pinned lines)
- *   ar-app/js/cases-framework.js    hasTerm, the grader's term match
  *   ar-app/hub.html                 deAR of the printed set's generator, which
  *                                   words AR texts for paper teams
  *   ar-app/js/brief-model.js        jobSteps, the split of a role's job into
@@ -262,7 +262,6 @@ export function repoPaths(repo) {
         // hub.html's own code, which the page loads from js/pages/hub/ (the
         // Content-Security-Policy refuses inline script).
         hub: join(arApp, 'js', 'pages', 'hub', 'controller.js'),
-        cases: join(arApp, 'js', 'cases-framework.js'),
         roleMarker: join(arApp, 'js', 'role-marker.js'),
         briefModel: join(arApp, 'js', 'brief-model.js'),
         answerMatch: join(arApp, 'js', 'answer-match.js'),
@@ -332,38 +331,6 @@ export function loadTermExtractor(paths) {
 export function loadTeamWorded(paths) {
     const m = liftMethod(readFileSync(paths.app, 'utf8'), '_teamWordedPiece');
     return new Function(m.params, m.body);
-}
-
-/**
- * The grader's own term match (js/cases-framework.js hasTerm): a term counts
- * when it stands in the text between non-letters/digits, case-insensitive.
- * The framework holds it twice, as closures over the text it grades, each
- * after its own escapeRe; every copy is lifted, with the escapeRe declared
- * before it, and they must agree (the text variable aside), or the lift
- * throws. Returns hasTerm(term, text).
- */
-export function loadGraderHasTerm(paths) {
-    const src = readFileSync(paths.cases, 'utf8');
-    const decl = 'const hasTerm = (term) => {';
-    const found = [];
-    let at = src.indexOf(decl);
-    while (at >= 0) {
-        const open = at + decl.length - 1;
-        const close = matchBracket(src, open);
-        const body = src.slice(open + 1, close);
-        const v = /\.test\((\w+)\)/.exec(body);
-        if (!v) throw new Error('cases-framework.js hasTerm: no .test(<text>) in its body');
-        const escAt = src.lastIndexOf('const escapeRe = ', at);
-        if (escAt < 0) throw new Error('cases-framework.js hasTerm: no escapeRe declared before it');
-        found.push({ body, textVar: v[1], escape: liftConstExpression(src, 'escapeRe', escAt) });
-        at = src.indexOf(decl, close);
-    }
-    if (!found.length) throw new Error('cases-framework.js: hasTerm not found');
-    const same = (f) => f.escape + '\n' + f.body.replace(new RegExp('\\b' + f.textVar + '\\b', 'g'), 'TEXT').replace(/\s+/g, ' ');
-    if (new Set(found.map(same)).size !== 1) throw new Error('cases-framework.js: the copies of hasTerm (or their escapeRe) differ');
-    const f = found[0];
-    const make = new Function(f.textVar, 'const escapeRe = ' + f.escape + ';\nreturn (term) => {' + f.body + '};');
-    return (term, text) => make(String(text == null ? '' : text))(term);
 }
 
 /**

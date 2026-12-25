@@ -471,6 +471,14 @@
                             // connection is back, instead of restamping teams
                             // with whatever the browser held until a reload.
                             watchConditionPins();
+                            // So does the class list.
+                            if (typeof mcWatchClassList === 'function') mcWatchClassList(user.uid);
+                            // So does the lesson under way (see the second
+                            // pass of loadActiveSession, below).
+                            if (typeof loadActiveSession === 'function') {
+                                Promise.resolve(loadActiveSession()).catch((err) =>
+                                    console.warn('[hub] session recovery failed:', err));
+                            }
                             return;
                         }
 
@@ -575,6 +583,13 @@
                                         typeof window.AppState.setSelectedClass === 'function') {
                                         try { window.AppState.setSelectedClass(null); } catch (_) { /* no-op */ }
                                     }
+                                    // The page's first drawing can show that
+                                    // teacher's list already. A teacher without
+                                    // a class yet has no list to replace it.
+                                    if (typeof mcRenderClassList === 'function') mcRenderClassList();
+                                    if (typeof mcRenderSettingsSubtab === 'function') {
+                                        try { mcRenderSettingsSubtab(); } catch (_) {}
+                                    }
                                 }
                             } catch (_) { /* storage unavailable */ }
 
@@ -608,9 +623,16 @@
 
                             const localEmpty = localClasses.length === 0;
 
+                            // The hub is already on screen while the list is read, and
+                            // a class saved in that time is kept here as the
+                            // server confirmed it (saveClasses): an answer asked
+                            // for before the save is older than that list.
+                            const listBefore = localStorage.getItem('marsvet-classes');
                             const ownDoc = await db.collection('teacherClasses').doc(user.uid).get();
+                            const listNow = localStorage.getItem('marsvet-classes');
+                            const savedMeanwhile = !!listNow && listNow !== listBefore;
                             if (ownDoc.exists) {
-                                const remote = ownDoc.data().classes;
+                                const remote = savedMeanwhile ? null : ownDoc.data().classes;
                                 // Adopted whether or not the local browser already holds a
                                 // list. "Local non-empty state wins" made a teacher's
                                 // second signed-in browser keep the copy it cached at its
@@ -623,6 +645,12 @@
                                 // An empty cloud list is still never adopted over a local one.
                                 if (Array.isArray(remote) && remote.length > 0) {
                                     localStorage.setItem('marsvet-classes', JSON.stringify(remote));
+                                    // The class left open can be gone from the list. Its number
+                                    // may be another class's now, and teams made on its
+                                    // screen would join that class.
+                                    const appState = typeof window !== 'undefined' && window.AppState;
+                                    const open = appState && appState.getSelectedClassName();
+                                    if (open && !remote.some(c => c && c.name === open)) appState.setSelectedClass(null);
                                     if (typeof mcRenderClassList === 'function') mcRenderClassList();
                                     if (typeof mcRenderSettingsSubtab === 'function') {
                                         try { mcRenderSettingsSubtab(); } catch (_) {}
@@ -633,7 +661,7 @@
                                         try { mcRenderDetailHeader(); } catch (_) {}
                                     }
                                 }
-                            } else {
+                            } else if (!savedMeanwhile) {
                                 // One-time migration from the legacy global doc.
                                 let migrated = localClasses;
                                 if (localEmpty) {
@@ -825,6 +853,7 @@
                         // listener catches up once the connection is back.
                         if (typeof window.mcRefreshClassStories === 'function') window.mcRefreshClassStories();
                         watchConditionPins();
+                        if (typeof mcWatchClassList === 'function') mcWatchClassList(user.uid);
 
                         // Admin is the designated admin, or a teacher an admin
                         // promoted via the Admin tab (teachers/{uid}.isAdmin) —

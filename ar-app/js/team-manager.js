@@ -762,20 +762,21 @@ const TeamManager = {
         }
 
         // Add member
-        team.members.push({
+        const joined = {
             id: student.id,
             name: student.name,
             email: student.email,
             joinedAt: new Date().toISOString(),
             role: null // Assigned per session
-        });
+        };
+        team.members.push(joined);
 
         // Check if now full
         if (team.members.length >= maxSize) {
             team.isFull = true;
         }
 
-        this.updateTeam(team);
+        this.updateTeam(team, joined);
 
         const isCaptain = team.captainId === student.id;
         return {
@@ -794,8 +795,8 @@ const TeamManager = {
      *
      * No caller in the app: the student path is joinTeamTransactional
      * below (the cloud doc is the arbiter there). Kept as API; it still
-     * decides against the LOCAL cache and blind-writes membership, so it
-     * must not be reintroduced on a concurrent join path.
+     * decides against the LOCAL cache, so it must not be reintroduced on a
+     * concurrent join path.
      */
     async joinTeamAsync(code, student, teamSize = null) {
         // First try sync (localStorage)
@@ -866,7 +867,7 @@ const TeamManager = {
         const ref = db.collection('teams').doc(team.id);
         let result;
         try {
-            result = await db.runTransaction(async (tx) => {
+            result = await this._runOnFreshTeam(db, async (tx) => {
                 const snap = await tx.get(ref);
                 if (!snap.exists) {
                     // Created locally but never synced (offline teacher device):
@@ -985,9 +986,9 @@ const TeamManager = {
             });
         } catch (error) {
             // Only genuine unreachability justifies the LOCAL
-            // fallback: joinTeam's blind whole-members write overwrites
-            // teammates' transactionally-committed joins, which is the exact
-            // race the transaction exists to arbitrate. A transaction that
+            // fallback: joinTeam decides on the device's own copy of the team,
+            // which may miss a teammate's join, and the size and the captain
+            // are what the transaction exists to arbitrate. A transaction that
             // still failed on contention (aborted/failed-precondition after
             // the SDK's internal retries) means Firestore is healthy and
             // busy — surface a retryable failure; nobody's join is erased.
@@ -1037,6 +1038,29 @@ const TeamManager = {
             this.setStoredData(stored);
         }
         return result;
+    },
+
+    /**
+     * A student's transaction on the team's record, run again when a teammate
+     * was faster. "Form teams" places a whole team at once, so its phones join
+     * in the same second: the first join lands, and firestore.rules judge the
+     * others' member lists, made from the older copy, against the new one and
+     * refuse them before the version check. A transaction does not retry a
+     * refusal, so it starts over here from a fresh copy, each phone after a
+     * wait of its own. Four more tries: at most three teammates are ahead, and
+     * the waits stay under the six seconds a paper student's page holds for
+     * the join (app.js _routeToPaperLanding).
+     * @private
+     */
+    async _runOnFreshTeam(db, body) {
+        for (let left = 4, wait = 150; ; left--, wait *= 2) {
+            try {
+                return await db.runTransaction(body);
+            } catch (error) {
+                if (!error || error.code !== 'permission-denied' || left === 0) throw error;
+                await new Promise((done) => setTimeout(done, wait + Math.random() * wait));
+            }
+        }
     },
 
     /**
@@ -1093,14 +1117,14 @@ const TeamManager = {
     // syncs ONLY the membership fields to Firebase — never the roster or other
     // teacher-owned fields — so it passes the non-teacher `teams` update rule.
     // (The only callers are joinTeam and leaveTeam, both student actions.)
-    updateTeam(team) {
+    updateTeam(team, joined = null) {
         const stored = this.getStoredData();
         const index = stored.teams.findIndex(t => t.id === team.id);
         if (index !== -1) {
             stored.teams[index] = team;
             this.setStoredData(stored);
         }
-        this.syncMembershipToFirebase(team);
+        this.syncMembershipToFirebase(team, joined);
     },
 
     /**
@@ -1121,7 +1145,18 @@ const TeamManager = {
         // can never be left without its mark. A mark on a team whose delete
         // then fails costs nothing: a live team holds its number anyway.
         return this._retireTeamIdIfPlayed(teamId, localTeam)
-            .then(() => this.deleteFromFirebase(teamId));
+            .then(() => this.deleteFromFirebase(teamId))
+            .then((ok) => {
+                // The rail reads the class's teams once a minute in a lesson,
+                // here and on the live page. A read that came back before the
+                // delete landed had put the team in the copy again.
+                if (ok !== false) {
+                    const now = this.getStoredData();
+                    const left = now.teams.filter(t => t.id !== teamId);
+                    if (left.length !== now.teams.length) this.setStoredData({ ...now, teams: left });
+                }
+                return ok;
+            });
     },
 
     /**
@@ -1272,7 +1307,11 @@ const TeamManager = {
 
     setStoredData(data) {
         try {
-            if (!(window.currentTeacher && window.currentTeacher.uid)) {
+            // A student's device keeps no classmate's address. The teacher's
+            // copy stays whole on the hub (currentTeacher) and on the live
+            // lesson page (MARSVET_TEACHER_SCOPE), which share this storage.
+            const teacher = window.currentTeacher || window.MARSVET_TEACHER_SCOPE;
+            if (!(teacher && teacher.uid)) {
                 data = { ...data, teams: data.teams.map(team => {
                     if (!team) return team;
                     const { roster, ...copy } = team;
@@ -1568,6 +1607,9 @@ const TeamManager = {
                 roster: JSON.parse(JSON.stringify(team.roster || [])),
                 updatedAt: new Date().toISOString()
             };
+            // A copy stored without its roster (setStoredData) does not know
+            // who is on the team: [] would take every student out of it.
+            if (!Array.isArray(team.roster)) delete payload.roster;
             // Only send the fields the edit actually owns. `condition` is
             // undefined on a pure roster edit and Firestore rejects undefined,
             // so it is added conditionally rather than nulled — a null would
@@ -1582,7 +1624,7 @@ const TeamManager = {
         }
     },
 
-    async syncMembershipToFirebase(team) {
+    async syncMembershipToFirebase(team, joined = null) {
         const db = this._getDb();
         if (!db) return;
         if (window.FirebaseService && window.FirebaseService.ensureAuth) {
@@ -1597,10 +1639,28 @@ const TeamManager = {
                 isFull: !!team.isFull,
                 updatedAt: new Date().toISOString()
             };
+            // A join adds the student's own entry and no more. A student's
+            // device keeps no teammate's address (setStoredData), so its list
+            // is not the record's, and the rules refuse a join that changes
+            // another entry. The team's settings are the first student's.
+            const fv = window.firebase && window.firebase.firestore
+                && window.firebase.firestore.FieldValue;
+            if (joined && fv && fv.arrayUnion) {
+                payload.members = fv.arrayUnion(JSON.parse(JSON.stringify(joined)));
+                delete payload.isFull;
+                if (team.captainId !== joined.id) {
+                    ['captainId', 'maxSize', 'isConfigured'].forEach((k) => delete payload[k]);
+                }
+            }
             // update() (not set) — the team doc already exists (a teacher created
             // it); the update never creates a team and never rewrites another field.
             await db.collection('teams').doc(team.id).update(payload);
         } catch (error) {
+            // A teammate was first after all and set the size: this student
+            // joins as a member.
+            if (joined && team.captainId === joined.id && error && error.code === 'permission-denied') {
+                return this.syncMembershipToFirebase({ ...team, captainId: null }, joined);
+            }
             console.warn('[TeamManager] Membership sync failed:', error);
         }
     },

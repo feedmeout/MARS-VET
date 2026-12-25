@@ -21,7 +21,7 @@
  * Both copies previously accepted an alternative if it appeared ANYWHERE in
  * the student's text:  a.length >= 2 && value.indexOf(a) !== -1
  *
- * The authored catalogue contains 3013 accept alternatives; 368 of the
+ * The authored catalogue contains 5467 accept alternatives; 451 of the
  * non-numeric ones are two to four characters long after normalisation
  * ("non-numeric" meaning not PURELY numeric — the /^\d+([.,:/]\d+)*$/ test
  * below — because only those keep their own digit-boundary rule; a mixed
@@ -55,8 +55,15 @@
  *     none is a stem, because English does not need one that short.
  *   - Anything else -> must match at a WORD START. Prefix matching survives,
  *     in both scripts, which is what the stems rely on.
+ *   - A hyphen between two letters reads as a space, in the key and in the
+ *     answer: "wake-up" is "wake up". A hyphenated key also takes its words
+ *     joined ("wakeup").
  *   - Purely numeric alternatives match a complete number, so
- *     "4" still does not match "45".
+ *     "4" still does not match "45". A wording that ends in a digit ends the
+ *     number too: "joint 4" is not "joint 40".
+ *   - An everyday wording (accept.also) may ask for its place in the answer:
+ *     "^planning" opens a clause, "it works$" closes one, so that "good
+ *     planning" and "it works badly" do not count.
  *
  * Measured over the whole authored corpus when the rule landed:
  *   2505 alternatives still grade themselves correct  (0 regressions)
@@ -128,9 +135,10 @@
             .replace(/^(?:forty[- ]six|σαραντα εξι)(?= |$)/, '46')
             .replace(/\p{L}+/gu, word =>
                 Object.prototype.hasOwnProperty.call(COUNTS, word) ? String(COUNTS[word]) : word);
-        const match = /^(?:every |καθε )?\d+(?:\s*(?:to|εωσ|με|[-–])\s*\d+)?\s*(.*)$/.exec(digits);
+        const match = /^(?:(?:every|about|over|only|just|καθε|περιπου) )?\d+(?:\s*(?:to|εωσ|με|[-–])\s*\d+)?\s*(.*)$/.exec(digits);
         if (!match) return v;
-        const rest = match[1].replace(/[.!]$/, '');
+        const rest = match[1].replace(/[.!]$/, '')
+            .replace(/^(\S+) (?:ago|late|overdue|left|remaining|πριν)$/, '$1');
         return !rest || /^(?:rooms?|complete|δωματια)$/.test(rest) ||
             UNITS.some(pair => pair[1].exec(rest)?.[0] === rest) ? digits : v;
     }
@@ -224,10 +232,15 @@
         return first && first.length ? first : null;
     }
 
-    /** Every accept alternative, EN + EL — students may mix languages. */
+    /**
+     * Every accept alternative, EN + EL — students may mix languages — and
+     * `also`, the everyday wordings of the same fact that the teacher's key and
+     * the hub's editor leave out. A wording of that list may start with ^ or end
+     * with $, see anchoredMatches.
+     */
     function acceptAlternatives(spec) {
         const acc = (spec && spec.accept) || {};
-        return [].concat(acc.en || [], acc.el || []);
+        return [].concat(acc.en || [], acc.el || [], acc.also || []);
     }
 
     function escapeRe(s) {
@@ -286,6 +299,12 @@
         return false;
     }
 
+    // A hyphen inside words. Ranges, minus signs and codes such as MA-45 have a
+    // digit beside it and stay as they are.
+    function replaceWordHyphens(text, by) {
+        return String(text == null ? '' : text).replace(/(\p{L})[-‐‑](?=\p{L})/gu, '$1' + by);
+    }
+
     // "ή" (or) loses its accent and would look like the article "η".
     const ARTICLES = new Set(('the a an its their his her our your ' +
         'ο οι το τον την τη του τησ των τα τουσ τισ').split(' '));
@@ -294,12 +313,32 @@
         return text.split(' ').filter(word => !ARTICLES.has(word)).join(' ');
     }
 
+    const CLAUSE_START = '(?:(?:^|[.,;:!?()"«»“”])\\s?|(?:^|\\s)(?:and|but|that|because|so|και|αλλα|οτι|[-–—])\\s)';
+    const CLAUSE_END = '(?=\\s?(?:$|[.,;:!?()"«»“”])|\\s(?:[-–—]|(?:and|but|because|as|so|yet|now|too|also|again|already|' +
+        'there|here|then|και|αλλα|γιατι|επειδη|τωρα|πια)(?!\\p{L})))';
+
+    function withoutAnchors(alt) {
+        return alt.replace(/^\^|\$$/g, '');
+    }
+
+    // ^ asks that the wording opens a clause of the answer, $ that it closes one.
+    // "it works$" does not take "it works badly", "^planning$" not "good planning".
+    function anchoredMatches(a, v) {
+        const phrase = withoutArticles(replaceWordHyphens(withoutAnchors(a), ' '));
+        return new RegExp((a[0] === '^' ? CLAUSE_START : '(?:^|[^\\p{L}\\p{N}])') + escapeRe(phrase) +
+            (a.endsWith('$') ? CLAUSE_END : ''), 'u').test(withoutArticles(replaceWordHyphens(v, ' ')));
+    }
+
     /**
      * Does one already-normalised alternative match an already-normalised
      * student value? See the rule in the file header. "Reject the heat" also
      * gives the phrase "reject heat".
      */
     function alternativeMatches(a, v) {
+        if (/^\^|.\$$/.test(a)) return anchoredMatches(a, v);
+        const authored = a;
+        a = replaceWordHyphens(a, ' ');
+        v = replaceWordHyphens(v, ' ');
         if (!a || a.length < 1) return false;
         if (v === a) return true;
         if (/^\d+([.,:/]\d+)*$/.test(a)) {
@@ -316,7 +355,7 @@
             // Greek letter as a boundary, making every Greek stem match
             // mid-word again — the exact bug, inverted.
             if (new RegExp(
-                '(^|[^\\p{L}\\p{N}])' + escapeRe(a) + (wholeWordOnly ? '($|[^\\p{L}\\p{N}])' : ''),
+                '(^|[^\\p{L}\\p{N}])' + escapeRe(a) + (wholeWordOnly ? '($|[^\\p{L}\\p{N}])' : /\d$/.test(a) ? '(?!\\d)' : ''),
                 'u'
             ).test(v)) return true;
         } catch (e) {
@@ -325,7 +364,9 @@
             return v.indexOf(a) !== -1;
         }
         const phrase = withoutArticles(a), answer = withoutArticles(v);
-        return phrase.includes(' ') && (phrase !== a || answer !== v) && alternativeMatches(phrase, answer);
+        if (phrase.includes(' ') && (phrase !== a || answer !== v) && alternativeMatches(phrase, answer)) return true;
+        const joined = replaceWordHyphens(authored, '');
+        return joined !== authored && alternativeMatches(joined, v);
     }
 
     // A Greek keyboard can leave identical-looking capitals in an English answer.
@@ -336,6 +377,103 @@
             .replace(/[‐‑]/g, '-').replace(/₂/g, '2'));
     }
 
+    const MONTHS = ('january february march april may june july august september october november december ' +
+        'ιανουαριου φεβρουαριου μαρτιου απριλιου μαιου ιουνιου ιουλιου αυγουστου σεπτεμβριου οκτωβριου ' +
+        'νοεμβριου δεκεμβριου').split(' ');
+    const MONTH = '(' + MONTHS.concat('jan feb mar apr jun jul aug sept sep oct nov dec'.split(' ')).join('|') + ')';
+    // No lookbehind: iPads before iOS 16.4 cannot read it. The first group holds what stands before.
+    const DAY = "(^|[^\\d.,:/])(\\d{1,2})(?: ?(?:st|nd|rd|th|ησ?)(?!\\p{L}))?";
+    const DAY_MONTH = new RegExp(DAY + '[ -](?:(?:of|the|month|του|μηνοσ|στισ) )*' + MONTH + '(?!\\p{L})\\.?', 'gu');
+    // "15. March", "15/March", "15 (March)": read after "March 15", so that visit 2, March 15 stays the 15th.
+    const DAY_MARK_MONTH = new RegExp(DAY + ' ?[.,/(-] ?' + MONTH + '(?!\\p{L})\\.?', 'gu');
+    const MONTH_DAY = new RegExp('(^|\\P{L})' + MONTH + '[.,]?[ -](?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?![\\d.,:/]*\\d)', 'gu');
+    const HOURS = 'one two three four five six seven eight nine ten eleven twelve'.split(' ');
+    const HOUR = '(\\d{1,2}|' + HOURS.join('|') + ')';
+    const HALF = '([ap]\\.? ?m|[πμ]\\.? ?μ)(?!\\p{L})';
+    const PAST_TO = new RegExp('\\b(half|quarter) (past|to) ' + HOUR + '\\b', 'g');
+    const OCLOCK = new RegExp('\\b' + HOUR + " ?o'?clock\\b", 'g');
+    // "At 3" is an hour before a stop or a word that no quantity takes. "At 3 metres" is not.
+    const AT_HOUR = new RegExp('\\bat ' + HOUR + '(?=$|[.,;!?)](?!\\d)| (?:in the|at night|on|and|or|but|because|when|while|after|before|' +
+        'until|as|so|then|sharp|exactly|today|tonight|tomorrow|yesterday|every|he|she|it|we|they|the)\\b)', 'g');
+    const BARE_TIME = new RegExp('(^|[^\\d.,:/€$£-])([1-9]|1[01]):([0-5]\\d)(?![\\d:]| ?' + HALF + ')', 'gu');
+    const HALF_DAY_TIME = new RegExp('(^|[^\\p{L}\\d.,:/€$£-])' + HOUR + '(?:[:.]([0-5]\\d))? ?' + HALF + '\\.?', 'gu');
+    // From one time to another. No single time answers for it.
+    const TIME_SPAN = new RegExp('\\d\\d:\\d\\d ?(?:to|till|until|[-–—]) ?\\d\\d:\\d\\d|' +
+        '\\b(?:from|between) ' + HOUR + '(?::\\d\\d)?(?: \\d\\d:\\d\\d)? ?(?:to|till|until|and|[-–—]) ?\\d\\d:\\d\\d');
+
+    /**
+     * The same answer with its dates, clock times and short forms written as the
+     * keys write them: "the 15th of March" is 15 march, "3.50 p.m." and "3:50" are
+     * 15:50, "wasn't" is was not. Only an answer that failed as typed is read so.
+     * "Between 2 and 3 p.m." stays as typed, unless `bothEnds` asks for its two times.
+     */
+    function plainForm(value, bothEnds) {
+        const month = name => MONTHS.find(m => m.startsWith(name));
+        const hour = h => HOURS.indexOf(h) + 1 || Number(h);
+        const clock = (h, minute) => String(h).padStart(2, '0') + ':' + (minute || '00');
+        const words = replaceWordHyphens(value, ' ').replace(/[’‘´`]/g, "'")
+            .replace(/\bcan(?:'?t| not)\b/g, 'cannot').replace(/\bwon'?t\b/g, 'will not')
+            .replace(/\b(did|does|do|was|were|is|are|has|have|had|could|would|should)n'?t\b/g, '$1 not')
+            .replace(/(?:minus|μειον) (?=\d)/g, '-').replace(/^[-−–] (?=\d)/, '-')
+            .replace(DAY_MONTH, (_, before, day, name) => before + Number(day) + ' ' + month(name))
+            .replace(MONTH_DAY, (_, before, name, day) => before + Number(day) + ' ' + month(name))
+            .replace(DAY_MARK_MONTH, (_, before, day, name) => before + Number(day) + ' ' + month(name));
+        const timed = words
+            .replace(PAST_TO, (_, part, side, h) => side === 'past' ? hour(h) + (part === 'half' ? ':30' : ':15')
+                : (hour(h) + 10) % 12 + 1 + ':45')
+            .replace(OCLOCK, (_, h) => hour(h) + ':00')
+            .replace(AT_HOUR, (_, h) => 'at ' + hour(h) + ':00')
+            // Six to eleven at night is before midnight, the other hours after it.
+            .replace(/\b(\d{1,2})((?:[:.][0-5]\d)?) (?:in the (morning|afternoon|evening)|at night)\b/g, (_, h, minute, part) =>
+                h + minute + (part === 'morning' || (!part && (Number(h) < 6 || h === '12')) ? ' am' : ' pm'))
+            // Without a.m. or p.m. an hour up to 11 can name the afternoon too.
+            .replace(BARE_TIME, (_, before, h, minute) => before + clock(h, minute) + ' ' + clock(Number(h) + 12, minute))
+            .replace(HALF_DAY_TIME, (full, before, h, minute, half) => Number(h) > 12 ? full
+                : before + clock(hour(h) % 12 + (/[pμ]/.test(half[0]) ? 12 : 0), minute));
+        return !bothEnds && TIME_SPAN.test(timed) ? words : timed;
+    }
+
+    // "I do not know if it works" gives no answer. The phrase goes, and with it the
+    // clause that it opens (if, whether, about, what, the …), up to a full stop, a
+    // comma, a dash or a "but". A guess after it stays ("not sure, 22 bar"), and so does
+    // what comes with "why": who asks why it stopped says that it stopped. What a
+    // guest or the staff did not know is an answer and stays.
+    const NOT = '(?: ?not| ?n? ?[\'’‘´`]? ?t)(?!\\p{L})';
+    const HOW = '(?: (?:\\p{L}+ly|still|just|also|even|quite|very|so|too|that|100 ?%|yet|now|at all))*';
+    const WE = '(?:i|we|(?:my|our) (?:team|group))';
+    const MAYBE = '(?: (?:το|τα|τον|την|τισ|και|τοσο|πολυ|ακομα|ακομη|καθολου|μπορω|μπορουμε|να|\\p{L}+(?:ωσ|υτα)))*';
+    const NO_ANSWER = [
+        WE + HOW + ' (?:do|does|can|could|will|would|wo|ca)' + NOT + HOW +
+            ' (?:know|remember|recall|say|tell|understand|find (?:it|out|the answer)|have (?:an?|any|the) (?:\\p{L}+ )?(?:idea|clue|answer))',
+        WE + '(?: (?:am|are|is)|[\'’‘´`]?m|[\'’‘´`]?re)' + HOW + ' (?:not' + HOW + ' (?:sure|certain)|unsure|uncertain)',
+        WE + '(?: have|[\'’‘´`]ve)?' + HOW + '(?: got)? no (?:idea|clue)',
+        WE + ' have' + NOT + '(?: got)? (?:an?|any|the) (?:\\p{L}+ )?(?:idea|clue|answer)',
+        '(?:δεν|δε)' + MAYBE + ' (?:ξερω|ξερουμε|γνωριζω|γνωριζουμε|θυμαμαι|θυμομαστε|θυμηθω|θυμηθουμε|καταλαβαινω|καταλαβαινουμε|πω|πουμε)',
+        '(?:δεν|δε) (?:ειμαι|ειμαστε)' + MAYBE + ' (?:σιγουρ|βεβαι)\\p{L}+',
+        '(?:δεν|δε) (?:εχω|εχουμε)(?: καμια| καμμια| την παραμικρη| την)? (?:ιδεα|απαντηση)',
+        'ιδεα δεν (?:εχω|εχουμε)'
+    ].join('|');
+    // The same without its subject, at the start of a clause.
+    const NO_ANSWER_START = '(?:(?:do|can|could)' + NOT + HOW + ' (?:know|remember|say|tell|understand)|dunno|idk|' +
+        'not' + HOW + ' sure|unsure|no[ -](?:idea|clue)|καμια ιδεα)';
+    const CLAUSE = '(?: (?:exactly|for sure|for certain|really|yet|at all|ακριβωσ|σιγουρα|ακομα|ακομη|καθολου)(?!\\p{L}))?(?:(?: ?[,(:])? ?(?:if|whether|αν|εαν|μηπωσ)|' +
+        ' (?:about|of|what|which|who|whose|when|where|how|that|the|this|these|those|it|its|his|her|their|our|any\\p{L}*|because|since|' +
+        'για|τι|ποι\\p{L}+|που|ποτε|πωσ|ποσ\\p{L}+|οτι|το|τη|την|τον|τα|τισ|τουσ|η|ο|οι|επειδη|διοτι))(?!\\p{L})' +
+        '(?:(?! (?:but|however|αλλα|ομωσ|ωστοσο) | [-–—] |,(?! (?:if|or|whether|αν|εαν|η) )|[;!?)]|[.:](?!\\d)).)*';
+    const noAnswer = clause => [
+        new RegExp('(^|[^\\p{L}\\p{N}\'’])(?:' + NO_ANSWER + ')(?!\\p{L})' + clause, 'gu'),
+        new RegExp('((?:^|[.,;:!?(]|\\s[-–—]) ?)' + NO_ANSWER_START + '(?!\\p{L})' + clause, 'gu')
+    ];
+    const OPEN_CLAUSE = noAnswer('(?:' + CLAUSE + ')?');
+    const OPEN_PHRASE = noAnswer('');
+
+    // A key with asksUnknown belongs to a blank for what is not known yet. There only
+    // the phrase goes: "we do not know what happened to the Wi-Fi" names the Wi-Fi.
+    function withoutOpenClauses(v, spec) {
+        return (spec && spec.asksUnknown ? OPEN_PHRASE : OPEN_CLAUSE)
+            .reduce((text, pattern) => text.replace(pattern, '$1'), v).trim();
+    }
+
     /**
      * Grade a blank whose spec is present.
      * Returns 'empty' | 'correct' | 'wrong', or null when the spec carries
@@ -344,6 +482,7 @@
     function gradeAgainstSpec(spec, rawValue) {
         let v = normalizeAnswerText(rawValue).replace(/(\d)(?:[oο]|[˚⁰◦]\s*)(?=[cf]\b)/g, '$1°');
         if (!v) return 'empty';
+        v = withoutOpenClauses(v, spec);
         if (spec && (spec.num || spec.range)) {
             // Mark the hour as a clock before looking for a measurement.
             v = v.replace(/\b(1[0-2]|0?[1-9])(?:[:.]([0-5]\d))?\s*([apπμ])\.?\s*[mμ]\.?(?!\p{L})/gu,
@@ -365,22 +504,83 @@
         }
         if (spec && spec.accept) {
             const alternatives = acceptAlternatives(spec);
-            const found = alternatives.some((alt) => {
-                const a = normalizeAnswerText(alt);
+            const matches = (text, asTyped) => alternatives.some((alt) => {
+                const a = normalizeAnswerText(alt).replace(/\bcan not\b/g, 'cannot');
+                // A key of the bare word "not" takes the word itself, not every "wasn't".
+                if (!asTyped && (a === 'not' || a === 'δεν')) return false;
                 // A key with a negative reading may also allow an unsigned shorthand.
-                if (alternatives.includes('-' + a) && (/\+\s*\d/.test(v) || v.includes('above zero'))) return false;
-                return alternativeMatches(a, v);
+                if (alternatives.includes('-' + a) && (/\+\s*\d/.test(text) || text.includes('above zero'))) return false;
+                // "The staff had no idea" is not the answer "no".
+                return alternativeMatches(a, a === 'no' ? text.replace(/\bno[ -](?:idea|clue)\b/g, '') : text);
             });
-            if (found) return 'correct';
+            if (matches(v, true)) return 'correct';
+            const plain = plainForm(v);
+            if (plain !== v && matches(plain, false)) return 'correct';
             // Answers of the key side by side, as in rooms 301/302.
             const row = /(?:^|[^\d.,:\/])(\d+(?:\/\d+)+)(?![\d.,:\/])(.*)$/.exec(v);
             if (row && !OTHER_TEMPERATURE.test(row[2].trimStart()) &&
                 row[1].split('/').every(n => alternatives.includes(n))) return 'correct';
             const variant = latinVariant(rawValue);
-            return variant !== v && alternatives.some(alt => normalizeAnswerText(alt) === variant)
+            return variant !== v && alternatives.some(alt => withoutAnchors(normalizeAnswerText(alt)) === variant)
                 ? 'correct' : 'wrong';
         }
         return null;
+    }
+
+    // The word beside a number on a role card (6°C, 18m, 3-month, 5-night) by its unit on the forms,
+    // and the other ways to write a noun that no form asks for.
+    const CARD_UNITS = { '°c': '°C', m: 'm', month: 'months', night: 'nights' };
+    const CARD_NOUNS = { minute: 'min|λεπτ\\p{L}*', mm: 'millimet\\p{L}*|χιλιοστ\\p{L}*', km: 'kilomet\\p{L}*|χλμ|χιλιομετρ\\p{L}*' };
+
+    function isCounted(noun, rest) {
+        if (CARD_UNITS[noun]) {
+            return UNITS.some(([unit, words, factor]) => unit === CARD_UNITS[noun] && !factor && words.test(rest));
+        }
+        return new RegExp('^(?:' + escapeRe(noun) + '(?:e?s)?' + (CARD_NOUNS[noun] ? '|' + CARD_NOUNS[noun] : '') +
+            ')(?!\\p{L})', 'u').test(rest);
+    }
+
+    // A second number before the unit that both share: "28/36 °C", "1.5 and 2.5 mm".
+    const NEXT_NUMBER = /^(?:\s*(?:[-–—/,]|(?:and|or|to|not|και|η|εωσ|με)\s)\s*\d+(?:[.,]\d+)?)+/;
+    // Not inside a longer number, a code or a clock time.
+    const NUMBER_START = '(?:^|[^\\p{L}\\p{N}.,:]|(?:^|[^\\p{N}])[.,:])';
+    const NUMBER_END = '(?!\\p{N}|[.,:]\\d| ?(?:[ap]\\.? ?m|[πμ]\\.? ?μ)(?!\\p{L}))';
+
+    /**
+     * Does a report use one detail of a role card? A name or a code counts whole
+     * ("TES 12" is TES-12). A number counts in every form that the keys accept: "6 °C"
+     * and "six degrees" for 6°C, "8 minutes" for 8-minute, "9:15" and "9.15 am" for
+     * 09:15, "4700" and "4.700" for 4,700.
+     */
+    function usesDetail(detail, text) {
+        const d = normalizeAnswerText(detail).replace(/\/10$/, ''), v = normalizeAnswerText(text);
+        if (d.length < 2 || !v) return false;
+        if (/^\d\d?:\d\d$/.test(d)) return numericTokenMatches(d, v) || numericTokenMatches(d, plainForm(v, true));
+        const inDigits = v.replace(/\p{L}+/gu, word =>
+            Object.prototype.hasOwnProperty.call(COUNTS, word) ? String(COUNTS[word]) : word);
+        const range = /^(\d+)-(\d+)$/.exec(d);
+        if (range) {
+            return new RegExp(NUMBER_START + range[1] + ' ?(?:%|\\p{L}+)? ?(?:[-–—]|to|and|εωσ|με|και) ?' + range[2] +
+                NUMBER_END, 'u').test(inDigits);
+        }
+        const counted = /^(\d+(?:[.,]\d+)?)-?(°c|\p{L}+)$/u.exec(d);
+        if (counted) {
+            const same = counted[1].replace(',', '.'), numbers = /\d+(?:[.,]\d+)?/g;
+            let m;
+            while ((m = numbers.exec(inDigits))) {
+                const rest = inDigits.slice(numbers.lastIndex).replace(NEXT_NUMBER, '').replace(/^[\s-]+/, '');
+                if (m[0].replace(',', '.') === same && isCounted(counted[2], rest)) return true;
+            }
+            return false;
+        }
+        if (/^\d+(?:[.,]\d+)*$/.test(d)) {
+            // 4,700 is 4700 and 4.700, and 1.5 is 1,5.
+            const thousands = /^(\d{1,3})[.,]?(\d{3})$/.exec(d);
+            return new RegExp(NUMBER_START + (thousands ? thousands[1] + '[., ]?' + thousands[2] : d.replace(/[.,]/g, '[.,]')) +
+                '(?:[.,]0+)?' + NUMBER_END, 'u').test(inDigits);
+        }
+        const words = d.split(/[^\p{L}\p{N}]+/u).filter(Boolean).join('[^\\p{L}\\p{N}]{0,3}');
+        return !!words && new RegExp('(?:^|[^\\p{L}\\p{N}])' + words + '(?:e?s)?(?![\\p{L}\\p{N}])', 'u').test(v);
     }
 
     /**
@@ -391,6 +591,7 @@
     function mentionsAnyTerm(terms, normalizedValue) {
         return (terms || []).some(t => {
             const term = normalizeAnswerText(t);
+            if (usesDetail(term, normalizedValue)) return true;
             // Open explanations can list several room numbers or parts of an amount.
             if (/^\d+([.,:/]\d+)*$/.test(term)) {
                 return new RegExp('(^|[^\\d])' + escapeRe(term) + '($|[^\\d])').test(normalizedValue);
@@ -400,12 +601,13 @@
     }
 
     global.MARSVET_AnswerMatch = {
-        version: 23,
+        version: 25,
         normalizeAnswerText,
         firstNumber,
         acceptAlternatives,
         alternativeMatches,
         gradeAgainstSpec,
+        usesDetail,
         mentionsAnyTerm,
     };
 

@@ -273,6 +273,7 @@
         /* The graded and ungraded grading views render the same report
            and must look the same. One class, no height clamp, line breaks
            preserved. */
+        .mc-grading-report, .mc-session-name { overflow-wrap: anywhere; }
         .mc-grading-report {
             background: #F7F9FB;
             padding: 10px;
@@ -812,7 +813,8 @@
         /* Session workflow steps */
         .tp-workflow {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            /* Wide enough for the whole of «45 λεπτά (προεπιλογή)». */
+            grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
             gap: 12px;
             margin-bottom: 16px;
         }
@@ -987,8 +989,18 @@
             .tab-nav, .main-header, .qr-controls, .btn, .section-card > h2,
             .section-card > p, #base-url, label,
             .app-link-card, .tm-page, .lb-page,
-            .materials-sub-tabs, .materials-label {
+            .materials-sub-tabs, .materials-label,
+            #content-library > .section-card {
                 display: none !important;
+            }
+            /* No frames around the QR card and the station cards: with them a
+               station card was wider and higher than its paper. */
+            #content-library, #instructional-materials > .section-card {
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: none !important;
+                border: 0 !important;
+                box-shadow: none !important;
             }
             /* Scope the force-show to what is on screen. Unscoped, the rules
                overrode the base `display: none` for EVERY tab and every
@@ -1057,6 +1069,14 @@
             #cards-section label { display: flex !important; flex-wrap: wrap; white-space: normal !important; max-width: 100%; }
             #cards-section select { min-width: 0; max-width: 100%; }
         }
+        /* The paper class's list keeps its columns readable and scrolls inside
+           its card on a phone: the grade and the note stood past the edge. */
+        #pp-grid { overflow-x: auto; }
+        #pp-grid .pp-note { min-width: 180px; }
+        /* A media row and a word's row stay inside the page on a tablet too:
+           left to itself a text field keeps its own width, and between 600 and
+           780 px the × ended past the edge. */
+        .ce-media-row > input, .ce-vocab-grid > input { min-width: 0; }
         /* The Story & Content Editor at 390 px: its three mode buttons and six
            steps kept one row each and the page scrolled sideways (445 px; 759
            px at Media & Vocab, whose media rows and vocabulary grid kept four
@@ -2540,7 +2560,8 @@
         /* The × that takes a student off a team or its roster: a 44 px target
            (it was about 10 px), the cross itself unchanged. A joined member and
            a roster entry are each a row of their own, 44 px tall, so no two
-           targets overlap (a roster × removes at once, without a dialog). */
+           targets overlap (a roster × removes at once, unless the student has
+           joined: then it asks, like the × beside the name). */
         .tm8-card-members { display: flex; flex-direction: column; gap: 4px; }
         .tm8-x {
             flex: none; display: inline-flex; align-items: center; justify-content: center;
@@ -2756,7 +2777,9 @@
         .mc-grade-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 12px; }
         .mc-grade-row label { flex: 1 1 16rem; min-width: 0; text-align: justify; white-space: pre-line; }
         .mc-grade-row label:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
-        .mc-grade-row input, .mc-grade-row textarea { display: block; width: 100%; padding: 8px; font: inherit; }
+        /* The feedback has a line of its own, not the place that the buttons leave. */
+        .mc-grade-row label + label { flex-basis: 100%; }
+        .mc-grade-row input, .mc-grade-row textarea { display: block; width: 100%; padding: 8px; border: 1px solid #767676; border-radius: 6px; font: inherit; resize: vertical; }
 
         /* Running text is justified, at the owner's request ("Text
            should be fully justified where possible"), the rule the student
@@ -2773,7 +2796,7 @@
         .help-lead, .help-list li, .help-note, .help-roles td + td, .wizard-panel p,
         #scene-builder .section-card p, .materials-label, #mc-session-status-content :is(p, div),
         .mc-grade-card > div, .mc-roster-sub, .mc-key-note, .mc-key-tally, .mc-key-wrote, .mc-key-expected,
-        .data-category-header p, .lb8-scoring, #mc-session-scenario-full {
+        .data-category-header p, .lb8-scoring, #mc-session-scenario-full, #mc-session-week-note p {
             text-align: justify;
         }
         :is(.section-card > p, .mc-hint, .mc-grading-note, .mc-grading-report, .mc-set-help,
@@ -2781,7 +2804,7 @@
         .help-lead, .help-list li, .help-note, .help-roles td + td, .wizard-panel p,
         #scene-builder .section-card p, .materials-label, #mc-session-status-content :is(p, div),
         .mc-grade-card > div, .mc-roster-sub, .mc-key-note, .mc-key-tally, .mc-key-wrote, .mc-key-expected,
-        .data-category-header p, .lb8-scoring, #mc-session-scenario-full):lang(el) {
+        .data-category-header p, .lb8-scoring, #mc-session-scenario-full, #mc-session-week-note p):lang(el) {
             -webkit-hyphens: auto; hyphens: auto;
         }
         /* The Help tab's role table: each role's icon and name on one line, as
@@ -3022,6 +3045,7 @@
             style="display: none; justify-content: center;"
             role="form"
             aria-labelledby="mc-v2-create-class-title"
+            data-on-keydown="if (event.key === 'Escape') mcV2CloseCreateClassModal()"
         >
             <div class="section-card" style="max-width: 460px; width: 100%;">
                 <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; gap: 10px;">
@@ -3233,7 +3257,7 @@
                                     <label for="story-specialization" style="display: block; margin-bottom: 8px; font-weight: 600;" data-i18n="hub.ce.f.specialization">Subject</label>
                                     <select id="story-specialization" data-on-change="handleOtherOption(this, 'story-specialization-other')" style="width: 100%; padding: 12px; border: 2px solid #D0D7DE; border-radius: 8px;">
                                     </select>
-                                    <input type="text" id="story-specialization-other" placeholder="Enter custom specialization..." data-i18n-placeholder="hub.ce.ph.specOther" style="display: none; width: 100%; padding: 12px; border: 2px solid #D0D7DE; border-radius: 8px; margin-top: 8px;">
+                                    <input type="text" id="story-specialization-other" placeholder="Enter custom specialisation..." data-i18n-placeholder="hub.ce.ph.specOther" style="display: none; width: 100%; padding: 12px; border: 2px solid #D0D7DE; border-radius: 8px; margin-top: 8px;">
                                 </div>
                                 <div>
                                     <label for="story-week" style="display: block; margin-bottom: 8px; font-weight: 600;" data-i18n="hub.ce.f.weekDiff">Week / Difficulty</label>
@@ -4159,8 +4183,8 @@ Remember to:
                         <input type="text" id="subject-short-code" maxlength="6" placeholder="AUTO" data-i18n-placeholder="hub.subj.ph.auto" style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #B6C0CA; border-radius: 6px; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em;">
                     </div>
                     <div>
-                        <span style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px;" data-i18n="hub.subj.f.trackColor">Subject color</span>
-                        <div id="subject-color-swatches" role="radiogroup" aria-label="Track color" data-i18n-aria-label="hub.subj.trackColorAria" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <span style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px;" data-i18n="hub.subj.f.trackColor">Subject colour</span>
+                        <div id="subject-color-swatches" role="radiogroup" aria-label="Subject colour" data-i18n-aria-label="hub.subj.trackColorAria" style="display: flex; gap: 8px; flex-wrap: wrap;">
                             <!-- swatches rendered by renderSubjectColorSwatches() -->
                         </div>
                     </div>
@@ -4214,6 +4238,8 @@ Remember to:
             .sb-mode button { border: 0; background: #fff; padding: 7px 16px; font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; color: #1A2233; }
             .sb-mode button[aria-checked="true"] { background: #0D5DC1; color: #fff; }
             .sb-mode button:focus-visible { box-shadow: inset 0 0 0 3px #F6C516; outline: none; }
+            /* The file field itself is out of sight: its label shows the focus. */
+            #sb-upload-row label:has(:focus-visible) { outline: 3px solid #0D5DC1; outline-offset: 2px; }
             .sb-pool-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; }
             .sbo-tile { flex: 0 0 auto; width: 100px; border: 1px solid #DDE3EA; border-radius: 8px; background: #fff; padding: 6px 4px; cursor: grab;
                 display: flex; flex-direction: column; align-items: center; gap: 4px; font: inherit; font-size: 0.75rem; line-height: 1.2; color: #1A2233;
@@ -4369,7 +4395,7 @@ Remember to:
     <!-- Instructional Materials Tab -->
     <div id="instructional-materials" class="cl-subtab-content" style="display: none;">
         <div class="section-card">
-            <h2><span class="micon micon-package" aria-hidden="true"></span> <span data-i18n="hub.pm.title">Instructional Materials</span></h2>
+            <h2><span class="micon micon-package" aria-hidden="true"></span> <span data-i18n="hub.pm.title">Print Materials</span></h2>
 
             <!-- Sub-tabs -->
             <div class="materials-sub-tabs">
@@ -4564,12 +4590,12 @@ Remember to:
                     <div class="data-card">
                         <div class="data-card-icon"><span class="micon micon-clock" aria-hidden="true"></span></div>
                         <h4 data-i18n="hub.an.data.c.sessionMeta.h">Session Metadata</h4>
-                        <p data-i18n="hub.an.data.c.sessionMeta.p">Start/end times, duration, device info, browser, screen size</p>
+                        <p data-i18n="hub.an.data.c.sessionMeta.p">Start/end times, duration, device type, language setting, screen size</p>
                     </div>
                     <div class="data-card">
                         <div class="data-card-icon"><span class="micon micon-users" aria-hidden="true"></span></div>
                         <h4 data-i18n="hub.an.data.c.teamConfig.h">Team Configuration</h4>
-                        <p data-i18n="hub.an.data.c.teamConfig.p">Team name, size, specialization, current week/scaffolding level</p>
+                        <p data-i18n="hub.an.data.c.teamConfig.p">Team name, size, specialisation, current week/scaffolding level</p>
                     </div>
                     <div class="data-card">
                         <div class="data-card-icon"><span class="micon micon-clapperboard" aria-hidden="true"></span></div>
@@ -4590,7 +4616,7 @@ Remember to:
                     <span class="data-category-icon"><span class="micon micon-handshake" aria-hidden="true"></span></span>
                     <div>
                         <h3 data-i18n="hub.an.data.collab.h">Collaborative Learning Metrics</h3>
-                        <p data-i18n="hub.an.data.collab.p">Indicators of collaborative language learning behaviors</p>
+                        <p data-i18n="hub.an.data.collab.p">Indicators of collaborative language learning behaviours</p>
                     </div>
                 </div>
                 <div class="data-grid">
@@ -4719,7 +4745,7 @@ Remember to:
                     <div class="data-card" style="border-top-color: #B3261E;">
                         <div class="data-card-icon"><span class="micon micon-ruler" aria-hidden="true"></span></div>
                         <h4 data-i18n="hub.an.data.c.output.h">Output Metrics</h4>
-                        <p data-i18n="hub.an.data.c.output.p">Word count, sentence count, vocabulary diversity</p>
+                        <p data-i18n="hub.an.data.c.output.p">Word count, vocabulary diversity</p>
                     </div>
                     <div class="data-card" style="border-top-color: #B3261E;">
                         <div class="data-card-icon"><span class="micon micon-clipboard-list" aria-hidden="true"></span></div>
@@ -4757,7 +4783,7 @@ Remember to:
                     <div class="data-card">
                         <div class="data-card-icon"><span class="micon micon-mouse-pointer-click" aria-hidden="true"></span></div>
                         <h4 data-i18n="hub.an.data.c.panel.h">Panel Interactions</h4>
-                        <p data-i18n="hub.an.data.c.panel.p">Expand/collapse events, scroll depth</p>
+                        <p data-i18n="hub.an.data.c.panel.p">Expand/collapse events</p>
                     </div>
                     <div class="data-card">
                         <div class="data-card-icon"><span class="micon micon-flag" aria-hidden="true"></span></div>

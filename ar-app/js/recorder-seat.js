@@ -35,7 +35,9 @@
  * been in the scenario for those 90 s in the running lesson. After a pause
  * the Recorder has the same 90 s to check in again. A phone
  * that slept through the pause learns of it a moment after it wakes, so it
- * takes no seat in its first 5 s back on screen. The heir's own phone writes
+ * takes no seat in its first 5 s back on screen. And after a time without the
+ * server the 90 s start again: a router without internet cuts off the whole
+ * team, the Recorder's phone too. The heir's own phone writes
  * `seats.<station>` in a transaction. The rules let each station's seat be
  * written once, and only when the record shows the Recorder's silence by the
  * server's clock. From then on every phone reads the same holder for the rest
@@ -219,13 +221,15 @@
      * page and the AR view are two documents of one tab, so it is kept in the
      * tab's storage; null where nothing can be kept. The app counts the pauses
      * in its lesson cache, the AR page for itself (js/ar-session-guard.js).
+     * With `anew` it counts from now: the phone is back from a time without
+     * the server (takeIn).
      */
-    function entryAt(key) {
+    function entryAt(key, anew) {
         try {
             var live = JSON.parse(global.localStorage.getItem('marsvet-live-cache') || 'null');
             var pauses = Math.max(Number(live && live.pausedCount) || 0, Number(global.MARSVET_LESSON_PAUSES) || 0);
             var was = JSON.parse(global.sessionStorage.getItem(ENTRY_KEY) || 'null');
-            if (was && was.key === key && was.pauses === pauses && typeof was.at === 'number') return was.at;
+            if (!anew && was && was.key === key && was.pauses === pauses && typeof was.at === 'number') return was.at;
             var at = Date.now();
             global.sessionStorage.setItem(ENTRY_KEY, JSON.stringify({ key: key, pauses: pauses, at: at }));
             return at;
@@ -404,6 +408,7 @@
         if (!c || !snap) return;
         // Never on a cached record or one with this device's write pending:
         // only what the server has confirmed may hand the seat on.
+        if (snap.metadata && snap.metadata.fromCache && c.cutAt === null) c.cutAt = clock();
         if (snap.metadata && (snap.metadata.fromCache || snap.metadata.hasPendingWrites)) return;
         takeIn(snap);
     }
@@ -412,6 +417,13 @@
     function takeIn(snap) {
         var c = cur;
         c.data = (snap && snap.exists) ? (snap.data() || null) : null;
+        // Back in touch after a check-in's time or longer: the Recorder may
+        // have been cut off with the rest of the team, so their check-ins get
+        // the 90 s to arrive.
+        if (c.cutAt !== null) {
+            if (clock() - c.cutAt >= BEAT_MS) c.entered = entryAt(c.key, true);
+            c.cutAt = null;
+        }
         keepSeats(c.key, c.data);
         var t = newest(c.data);
         if (t !== null && (!c.anchor || t > c.anchor.server)) c.anchor = { server: t, local: clock() };
@@ -438,7 +450,15 @@
             if (cur === c && c.waiting.length) setTimeout(function () { if (cur === c && c.waiting.length) look(); }, ASK_AGAIN_MS);
         };
         try {
-            c.ref.get({ source: 'server' }).then(function (snap) { if (cur === c) takeIn(snap); }).catch(failed);
+            c.ref.get({ source: 'server' }).then(function (snap) {
+                if (cur !== c) return;
+                // Back from a time offline, the first answer may be this
+                // phone's own kept check-in and nothing else: every record
+                // has `firstAt`, so the record itself is still to come.
+                var data = (snap && snap.exists) ? snap.data() : null;
+                if (data && !('firstAt' in data)) setTimeout(function () { if (cur === c) look(); }, ASK_AGAIN_MS);
+                else takeIn(snap);
+            }).catch(failed);
         } catch (e) { failed(); }
     }
 
@@ -520,6 +540,7 @@
         var store = db();
         if (!c || !store || !c.heir || !c.unsub || c.taking) return;
         if (!onScreen()) return;                 // a phone in a pocket takes no seat; back on screen, evaluate() again
+        if (c.cutAt !== null) return;            // nor one without the server; back in touch, evaluate() again
         if (c.litAt !== null && clock() - c.litAt < WAKE_MS) {
             clearTake(c);
             c.takeTimer = setTimeout(function () {
@@ -538,9 +559,13 @@
         var loc = c.loc;
         var key = String(loc);
         var heir = c.heir;
+        var asked = clock();
         c.taking = true;
         store.runTransaction(function (tx) {
             return tx.get(c.ref).then(function (snap) {
+                // Asked on a connection that hung: the answer comes as the
+                // network is back, before the Recorder's own check-ins.
+                if (clock() - asked >= WAKE_MS) throw Object.assign(new Error('late'), { code: 'unavailable' });
                 var data = (snap && snap.exists) ? snap.data() : null;
                 var now = judge(data, loc);
                 if (!data || now.reason !== 'due') return null;
@@ -566,19 +591,22 @@
                     });
                 }
             } catch (e) { /* the research log never blocks the seat */ }
-        }).catch(function () {
+        }).catch(function (err) {
             // Refused (the server's clock says not yet, or a teammate took
             // the seat first) or offline: try again shortly; the next record
-            // that arrives starts the count again.
+            // that arrives starts the count again. At the database's daily
+            // limit no check-in gets through either: wait for that record.
             if (cur !== c) return;
             c.taking = false;
-            if (c.tries >= RETRIES) return;
+            var code = err && err.code;
+            if (['unavailable', 'deadline-exceeded', 'resource-exhausted'].indexOf(code) !== -1) c.cutAt = -Infinity;
+            if (code === 'resource-exhausted' || c.tries >= RETRIES) return;
             c.tries++;
             clearTake(c);
             c.takeTimer = setTimeout(function () {
                 if (cur !== c) return;
                 c.takeTimer = null;
-                attempt();
+                if (c.cutAt !== null) look(); else attempt();
             }, RETRY_MS);
         });
     }
@@ -653,7 +681,7 @@
                 roles: roles,
                 heir: heirOf(roles),
                 unsub: null, data: keptSeats(key), anchor: null,
-                beatTimer: null, takeTimer: null, tries: 0, taking: false,
+                beatTimer: null, takeTimer: null, tries: 0, taking: false, cutAt: null,
                 known: false, checking: false, lastCheckIn: null, seenAt: null, entered: null, litAt: null, wake: null,
                 read: false, waiting: [], over: null,
                 state: { holder: 'recorder', reason: 'unknown' }
@@ -705,6 +733,12 @@
         return { holder: s.holder, reason: s.reason, key: cur.key + '__loc' + at };
     }
 
+    /** Has a role this device does not hold checked in to the scenario in the running lesson, as far as it knows? */
+    function company() {
+        var beats = cur && cur.data && cur.data.beats;
+        return !!beats && Object.keys(beats).some(function (r) { return cur.roles.indexOf(r) === -1; });
+    }
+
     if (global.document && typeof global.document.addEventListener === 'function') {
         global.document.addEventListener('visibilitychange', onVisibility);
     }
@@ -723,6 +757,7 @@
         enter: enter,
         leave: leave,
         state: state,
+        company: company,
         unsure: unsure,
         whenRead: whenRead
     };

@@ -10,6 +10,15 @@ const body = source.slice(source.indexOf('const CASCADE ='), source.indexOf('asy
 const removed = Symbol('delete');
 const FieldValue = { delete: () => removed, serverTimestamp: () => 'now', increment: () => 1 };
 
+// A dotted field reaches into a map, as in Firestore.
+const walk = (row, path, step) => {
+    const keys = path.split('.');
+    const last = keys.pop();
+    const map = keys.reduce((m, k) => m?.[k], row);
+    return map ? step(map, last) : undefined;
+};
+const field = (row, path) => walk(row, path, (m, k) => m[k]);
+
 function processor(request, docs, dryRun = false, beforeWrite = () => {}) {
     const logs = [];
     const deleted = [];
@@ -22,14 +31,13 @@ function processor(request, docs, dryRun = false, beforeWrite = () => {}) {
             function doc(id) {
                 const ref = {
                     get: async () => ({
-                        id, ref, exists: !!rows[id], data: () => ({ ...rows[id] }), get: (k) => rows[id]?.[k],
+                        id, ref, exists: !!rows[id], data: () => ({ ...rows[id] }), get: (k) => field(rows[id], k),
                     }),
                     update(data) {
                         beforeWrite(name, id, data);
                         assert.ok(rows[id]);
                         for (const [k, v] of Object.entries(data)) {
-                            if (v === removed) delete rows[id][k];
-                            else rows[id][k] = v;
+                            walk(rows[id], k, (m, at) => { if (v === removed) delete m[at]; else m[at] = v; });
                         }
                     },
                     set(data, opts) {
@@ -46,7 +54,7 @@ function processor(request, docs, dryRun = false, beforeWrite = () => {}) {
                 doc,
                 where(k, op, v) {
                     assert.ok(['==', '<='].includes(op));
-                    filters.push((id) => op === '==' ? rows[id][k] === v : rows[id][k] <= v);
+                    filters.push((id) => op === '==' ? field(rows[id], k) === v : field(rows[id], k) <= v);
                     return this;
                 },
                 orderBy() { return this; },
@@ -246,6 +254,55 @@ test('shared reports stay visible through mark and lose only matching authors at
     });
 });
 
+// The teammate whose device records a report, or takes it back, logs an event
+// of their own that names the student who sent it. Those events outlive the
+// student's erasure, and kept their code (2 of 2 fail without the fix).
+const reportEvents = () => ({
+    sent: { eventType: 'writing_submission', participantId: 'S002', data: { recorderStudentId: 'S001', userText: 'ours' } },
+    undone: { eventType: 'writing_submission_undone_by_team', participantId: 'S003', data: { recorderStudentId: 'S001' } },
+    own: { eventType: 'writing_submission', participantId: 'S001', data: { recorderStudentId: 'S001' } },
+    other: { eventType: 'writing_submission', participantId: 'S002', data: { recorderStudentId: 'S003' } },
+    none: { eventType: 'writing_submission', participantId: 'S002', data: { recorderStudentId: null } },
+});
+const reportEventsAfter = () => {
+    const { own, ...left } = reportEvents();
+    left.sent.data.recorderStudentId = left.undone.data.recorderStudentId = 'erased';
+    return left;
+};
+
+test('a report recorded on a teammate’s device forgets who sent it, and keeps the rest', async () => {
+    const docs = { events: reportEvents() };
+    const h = processor({ pseudonym: 'S001', authUid: 'u' }, docs);
+    await h.mark();
+    assert.equal(docs.events.sent.data.recorderStudentId, 'S001', 'the week in which it can be cancelled');
+    await h.purge();
+    assert.deepEqual(docs.events, reportEventsAfter());
+    assert.equal(docs.erasureAudit.req.purgeCounts.reportEventsRedacted, 2);
+});
+
+// The app writes a member's e-mail as the account spells it and the roster in
+// lower case, so a capital letter kept the address (fails without the fix).
+test('an e-mail with capital letters leaves the team’s roster too, and the backups', async () => {
+    const team = () => ({
+        roster: ['maria@school.gr', 'nikos@school.gr'],
+        members: [{ id: 'S001', email: 'Maria@School.gr' }, { id: 'S002', email: 'nikos@school.gr' }],
+    });
+    const after = { roster: ['nikos@school.gr'], members: [{ id: 'S002', email: 'nikos@school.gr' }] };
+    const docs = { teams: { a: team() } };
+    const h = processor({ pseudonym: 'S001', authUid: 'u' }, docs);
+    await h.mark();
+    await h.purge();
+    assert.deepEqual(docs.teams.a, after);
+    assert.deepEqual(eraseRecord({ p: 'teams/a', d: team() }, [{ requestId: 'req', pseudonym: 'S001' }]).d, after);
+});
+
+test('the backups forget who sent a report the same way', () => {
+    const erasures = [{ requestId: 'req', pseudonym: 'S001', authUid: 'u' }];
+    const left = Object.entries(reportEvents())
+        .map(([id, d]) => eraseRecord({ p: 'events/' + id, d }, erasures)).filter(Boolean);
+    assert.deepEqual(Object.fromEntries(left.map((r) => [r.p.split('/')[1], r.d])), reportEventsAfter());
+});
+
 const tagged = { _erasurePending: true, _erasureRequestId: 'req', _erasureMarkedAt: 'then' };
 for (const action of ['cancel', 'purge']) {
     test(`${action} clears old submission tags and keeps the text`, async () => {
@@ -265,6 +322,43 @@ test('backups preserve both report copies without the author or old tags', () =>
     assert.deepEqual(eraseRecord(report, done).d, { responseText: 'ours', finalizedBy: 'S002' });
     assert.deepEqual(eraseRecord({ p: report.p, d: { recorderStudentId: 'u', finalizedBy: 'u', status: 'final' } }, done).d,
         { status: 'final' });
+});
+
+// A second phone of the learner, offline until the erasure was over, still sent
+// what it held under the old number, and it stayed for good (fails without the fix).
+test('rows a second phone sends after the purge go with the next daily run', async () => {
+    const mate = { participantId: 'S002' };
+    const docs = { events: { own: { participantId: 'S001' }, mate }, studentIdClaims: { u: { pseudoId: 'S001' } } };
+    const h = processor({ pseudonym: 'S001', authUid: 'u' }, docs);
+    await h.mark();
+    await h.purge();
+    assert.equal(h.req.status, 'done');
+    const late = () => {
+        docs.events.late = { participantId: 'S001', userId: 'new', data: { text: 'mine' } };
+        docs.sessions = { late: { participantId: 'S001' } };
+        docs.questionnaires = { late: { studentId: 'S001' }, mate: { studentId: 'S002' } };
+    };
+    late();
+    await h.purge();
+    assert.deepEqual([docs.events, docs.sessions, docs.questionnaires], [{ mate }, {}, { mate: { studentId: 'S002' } }]);
+    assert.doesNotMatch(h.logs.join(' '), /S001|"u"/, 'the log is public');
+
+    // A number that an account holds now belongs to that account.
+    late();
+    docs.studentIdClaims.other = { pseudoId: 'S001' };
+    await h.purge();
+    assert.ok(docs.events.late && docs.sessions.late && docs.questionnaires.late);
+});
+
+test('a paper code’s later answers are not taken by an erasure that is over', async () => {
+    const docs = { questionnaires: { a: { studentId: 'P_12ab34cd', teacherUid: 't' } } };
+    const h = processor({ pseudonym: 'P_12ab34cd' }, docs);
+    await h.mark();
+    await h.purge();
+    assert.deepEqual(docs.questionnaires, {});
+    docs.questionnaires.b = { studentId: 'P_12ab34cd', teacherUid: 't' };
+    await h.purge();
+    assert.ok(docs.questionnaires.b);
 });
 
 test('purge catches late rows past a page of marks, new uid docs and a late submission', async () => {

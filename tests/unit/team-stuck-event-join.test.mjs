@@ -146,6 +146,18 @@ test('a real location_visit event now reaches the cache', () => {
     assert.equal(caches.recentEvents[0].eventType, 'location_visit');
 });
 
+// Fails against the unmodified tree: a phone that sends an event again after a
+// slow answer leaves a second document of it, and three copies of one share
+// read as three contributions beside a "quiet" teammate.
+test('an event that arrived in three copies is read once; one without an id always counts', () => {
+    const [vote, share] = realEvents([['decision_vote', { role: 'critic' }], ['cases_info_sharing', { role: 'narrator' }]]);
+    assert.ok(vote.eventId && share.eventId, 'precondition: la-module gives every event an id');
+    const { eventId, ...old } = vote;
+    const caches = mapSnapshot([share, vote, share, { ...share }, old, old]);
+    assert.deepEqual(caches.recentEvents.map((e) => e.role), ['narrator', 'critic', 'critic', 'critic']);
+    assert.equal(caches.recentEvents[1].eventId, eventId);
+});
+
 test('the OLD read really did drop every event — demonstrated', () => {
     // Run the old expression against the events la-module actually produces.
     const docs = realEvents([
@@ -297,4 +309,28 @@ test('firestore.rules imposes no key set on events, so the new field writes', ()
     const fn = RULES.slice(fnAt, RULES.indexOf('\n    }', fnAt));
     assert.ok(!/hasOnly/.test(fn), 'isValidEvent must not enumerate the event keys');
     assert.match(fn, /d\.keys\(\)\.size\(\) <= 24/);
+});
+
+// The cards count each role's share in these events. Drawn before they came,
+// a card read "Recorder 100%" until the next heartbeat, up to 30 seconds.
+test('the first delivery has the dashboard draw its cards again; later events reach them by its own feed', () => {
+    const from = AQ.indexOf('.onSnapshot(function (snap) {', AQ.indexOf('var evtQuery'));
+    const body = AQ.slice(AQ.indexOf('{', from) + 1, AQ.indexOf('}, function (err) {', from));
+    assert.match(body, /caches\.recentEvents = \[\];/, 'the events listener');
+    let drawn = 0;
+    const listeners = [];
+    const state = { unsubFns: listeners, eventsLoaded: false };
+    // eslint-disable-next-line no-new-func
+    const run = new Function('snap', 'listeners', 'state', 'caches', 'keepVisible', 'session', 'refresh', 'drawCards', body);
+    const deliver = () => run({ docs: [] }, listeners, state, {}, (s) => s.docs, {}, () => {}, () => { drawn += 1; });
+    deliver();
+    assert.equal(drawn, 1);
+    deliver();
+    assert.equal(drawn, 1);
+
+    const sent = [];
+    const win = { CustomEvent: class { constructor(type) { this.type = type; } }, dispatchEvent: (e) => sent.push(e.type) };
+    // eslint-disable-next-line no-new-func
+    new Function('window', 'CustomEvent', `${fnOf(AQ, 'drawCards')}; drawCards();`)(win, win.CustomEvent);
+    assert.deepEqual(sent, ['mv:team-drafts'], 'the signal that dashboard.js draws its cards on');
 });

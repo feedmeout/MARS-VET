@@ -57,8 +57,9 @@ field. **No runtime code reads either.** The two `markerId` hits outside the
 data files are `cases-framework.js trackMarkerInteraction(markerId, ...)` (a
 parameter; it has no caller in `ar-app/`) and the dialogue mapping above.
 
-`firebase.json` sends `Permissions-Policy: camera=(), microphone=(), ...`:
-the camera is refused at the header level, since nothing uses it.
+`firebase.json` sends `Permissions-Policy: camera=(), microphone=(), ...`, so
+the camera is refused at the header level on every page but the AR page and the
+3D test page (`camera=(self)`).
 
 ## Entering the AR view
 
@@ -102,7 +103,7 @@ openARCameraView, which navigates to scene-viewer.html".
    for the measurement.
    Then a short script (`js/pages/scene-viewer/font-scale.js`) that applies the student's stored text size
    (`marsvet-font-scale`, `'1'|'1.25'|'1.5'`) to `<html data-font-scale>`,
-   read-only, the way index.html applies it.
+   read-only, the way index.html applies it (`student-progress.html` loads the same script).
 2. `scenarios-shared.js`, `scenarios-hvac.js`, `scenarios-tourism.js`.
 3. Firebase compat SDKs (app, app-check, firestore, auth) then
    `firebase-config.js`.
@@ -139,7 +140,8 @@ Body regions (ids as rendered):
 
 - `#back-btn`, `#ar-head-mid`, `#lang-toggle` — header. `#ar-head-mid` holds
   the station line (`#location-badge` and `#obs-count`, "Station 1/2 ·
-  Findings 0/3", green with a tick once every finding is logged) over
+  Findings 0/3"; once every finding is logged the count is green and a tick
+  takes the place of the dot, so the line keeps its length) over
   `#location-title`; a teammate's share shows over it for a few seconds
   (`#sv-share-chip`, see the Rashomon notes below).
 - `#scene-container` → `#scene-image-wrapper` → `#scene-image` plus injected
@@ -607,8 +609,9 @@ AROverlay.maybeActivate({
    observations show as done without re-firing marks, and — in `deferMark` mode
    — subscribes to `ARHotspots` so a ring greens on the logged **verdict**, not
    on the tap.
-10. `fit()`, a `ResizeObserver` on the wrapper, a window `resize` listener, then
-    `logEvent('ar_overlay_activated', {scenario, location, role, faults, hasRoot,
+10. `fit()`, a `ResizeObserver` on the wrapper and on the labels (their web font
+    often arrives after the first layout and changes their width), a window
+    `resize` listener, then `logEvent('ar_overlay_activated', {scenario, location, role, faults, hasRoot,
     direction, reduced})`.
 
 `deactivate()` removes the root, the body-parented callout, the wrapper class
@@ -661,11 +664,15 @@ the same settled frame is rendered directly.
 ### Layout passes
 
 `fit()` scales the overlay root to `min(w/SCENE.width, h/SCENE.height)`,
-top-aligns it (matching the image's `object-position: top`), then runs four
+top-aligns it (matching the image's `object-position: top`), then runs five
 passes in order: `placeCTA()`, `placeNudge()`, `deconflictTags()`,
-`deconflictRings()`. They score candidate positions against `faultExtents(f)`
-(per-primitive content boxes) and the scene's authored `keepClear` rectangles —
-background art (device panels, memos, signage) the passes cannot otherwise see.
+`deconflictRings()`, `clearTagsOfRings()`. They score candidate positions
+against `faultExtents(f)` (per-primitive content boxes) and the scene's authored
+`keepClear` rectangles — background art (device panels, memos, signage) the
+passes cannot otherwise see. The last pass moves a label that a ring still
+covers to the nearest free place; on a phone, with all of a station's clues
+shown, the ring pass alone cannot always keep the two apart. `setLang()` runs
+the passes again, since the labels change width.
 
 `scene-viewer.html`'s `setCalloutDock()` publishes the bottom bar's real height
 as `--arov-dock-bottom` on `:root`, refreshed on `resize`/`orientationchange`,
@@ -935,8 +942,9 @@ and `body.cam-active` is set only while the camera stage is up.
 **Fallback to the screen view.** With a short notice and a "Try camera again"
 button, for four reasons: `unavailable` (no `getUserMedia`), `denied` (the
 permission is refused: `NotAllowedError`, `SecurityError`), `error` (the camera
-or MindAR fails to start, no WebGL, the target does not load, or the camera
-stops), and `no_lock` (the card not found within 10 s of the camera going
+or MindAR fails to start within 20 s, no WebGL, the target does not load, or
+the camera stops; while the browser's own question is on the screen the 20 s
+wait for its answer, for two minutes at most), and `no_lock` (the card not found within 10 s of the camera going
 live, which here means tracking running on the camera image; only before the
 first lock at a station). Every new station entry starts with the camera again.
 Each fallback logs `ar_camera_fallback` {scenario, location, role, reason}.
@@ -1150,7 +1158,13 @@ art is never changed.
   and a tilt still moves it a little. A late reading (a busy page) is still a
   turn; only a leap of more than a radian (the browser re-basing its heading)
   is not. iPhones ask
-  once for motion access, from a button on the stage ("Tap to see in 3D");
+  once for motion access, from a button on the stage ("Tap to see in 3D"),
+  which stands in the first corner with no clue's ring under it, or the one that
+  leaves the rings most room (`placeButton`).
+  Chrome 152 and later have the same question, but send the readings without it
+  while the site's sensor setting is allowed (the default), so the room reads
+  that setting (`navigator.permissions`, `accelerometer`, a name Safari does not
+  know) and asks only where it says `prompt`;
   without the sensors or the permission the view holds its rest view, and the
   hint to tilt the phone waits for the sensors' first reading. The tracker's
   angle never turns the view (owner's iPhone video of 10 December 2026: a view
@@ -1481,7 +1495,8 @@ which the AR page still loads (`initVocabForScene`).
 **Answer keys** are on the writing task, not the AR data:
 `location.writingTask.scaffolding.{high,low}` where `high.answers[]` is one
 entry per `___` blank in template order, each either `null` or
-`{num:{value,tol}, unit, hint{en,el}}` / `{accept:{en:[...],el:[...]}, hint}`.
+`{num:{value,tol}, unit, hint{en,el}}` / `{accept:{en:[...],el:[...],also:[...]}, hint}`
+(`also`: everyday wordings that only the check takes, see 10-i18n-content.md).
 `ar-app/js/answer-key.js` derives the teacher-facing key from the template +
 the submitted report — no new data is collected, and it works retroactively.
 `docs/OPERATIONS.md` records the accepted trade-off that answer keys ship to the

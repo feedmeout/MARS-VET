@@ -71,6 +71,25 @@ function pmsOwnerSource() {
     return hub === owner ? 'hub' : 'link';
 }
 
+// Does the device carry the refusal of the student whose phone it is? The
+// rule is the app's own (js/guest-mode.js): only a recorded refusal counts,
+// so a paper-class student, who has no app consent record, is not turned away.
+// On the teacher's device the record is of a student who used the app there
+// before, not of the students who answer now, so it closes nothing.
+function pmsRefusalOnDevice() {
+    return typeof window !== 'undefined' && typeof window.MARSVET_isGuestMode === 'function' &&
+        window.MARSVET_isGuestMode();
+}
+function pmsConsentWithdrawn() {
+    return pmsRefusalOnDevice() && pmsOwnerSource() !== 'hub';
+}
+
+// Does a waiting answer stay on the device? With a refusal on it, the answers
+// given on the student's own phone do, a teacher signing in there included.
+function pmsHeld(r) {
+    return pmsConsentWithdrawn() || (!!(r && r._ownPhone) && pmsRefusalOnDevice());
+}
+
 class PaperMicroSurvey {
     constructor() {
         this.currentStationId = null;
@@ -151,7 +170,8 @@ class PaperMicroSurvey {
                 thanks: 'Thanks! Continue to the next station.',
                 required: 'Please answer all questions.',
                 saveFailed: 'The device is out of storage, so your answers were not saved. Tell your teacher before moving on.',
-                close: 'Close without answering'
+                close: 'Close without answering',
+                withdrawn: 'A withdrawal from the study is recorded on the device. Please speak to your teacher.'
             },
             el: {
                 title: 'Γρήγορος Έλεγχος',
@@ -174,8 +194,9 @@ class PaperMicroSurvey {
                 submit: 'Υποβολή',
                 thanks: 'Ευχαριστούμε! Συνέχισε στον επόμενο σταθμό.',
                 required: 'Παρακαλώ απάντησε σε όλες τις ερωτήσεις.',
-                saveFailed: 'Η συσκευή δεν έχει άλλο χώρο, οπότε οι απαντήσεις σου δεν αποθηκεύτηκαν. Ενημέρωσε τον καθηγητή σου πριν συνεχίσεις.',
-                close: 'Κλείσιμο χωρίς απάντηση'
+                saveFailed: 'Η συσκευή δεν έχει άλλο χώρο, οπότε οι απαντήσεις σου δεν αποθηκεύτηκαν. Ενημέρωσε τον εκπαιδευτικό σου πριν συνεχίσεις.',
+                close: 'Κλείσιμο χωρίς απάντηση',
+                withdrawn: 'Αυτή η συσκευή έχει καταγεγραμμένη απόσυρση από την έρευνα. Μίλησε με τον εκπαιδευτικό σου.'
             }
         };
 
@@ -756,6 +777,14 @@ class PaperMicroSurvey {
         const formData = new FormData(form);
         const error = document.getElementById('survey-error');
 
+        // The page does not open the questions on such a device; a withdrawal
+        // in another tab can come while they are open.
+        if (pmsConsentWithdrawn()) {
+            error.textContent = this.t('withdrawn');
+            error.style.display = 'block';
+            return;
+        }
+
         // Validate all questions answered
         const selfSharedInfo = formData.get('selfSharedInfo');
         const speakingAmount = formData.get('speakingAmount');
@@ -835,7 +864,9 @@ class PaperMicroSurvey {
     saveResponse(response) {
         // The local record decides whether the answer exists at all.
         const stored = safeParseStored(PMS_LOCAL_KEY, []);
-        stored.push(Object.assign({}, response, { _synced: false, _tries: 0 }));
+        const entry = Object.assign({}, response, { _synced: false, _tries: 0 });
+        if (pmsOwnerSource() !== 'hub') entry._ownPhone = true;
+        stored.push(entry);
         try {
             localStorage.setItem(PMS_LOCAL_KEY, JSON.stringify(stored));
         } catch (e) {
@@ -977,6 +1008,10 @@ class PaperMicroSurvey {
 
         let sent = 0;
         for (const r of pending) {
+            // A withdrawal stops the queue too, or answers given before it
+            // are sent after it. They are left in place, as the questionnaire
+            // page leaves its own.
+            if (pmsHeld(r)) continue;
             const outcome = await this._syncToCloud(r);
             if (outcome === 'synced') { sent++; continue; }
             // A timeout pauses the queue. A rejection concerns one answer.

@@ -163,6 +163,8 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
     // Where the scene viewer went: a station of the scenario (goToLocation)
     // or another page (location.replace).
     const went = [], replaced = [];
+    // The window's own listeners (pagehide, pageshow), fired by fire().
+    const heard = [];
     const win = {
         document, console: { log() {}, warn() {}, error() {} },
         location: { hostname: host, href: `http://${host}/scene-viewer.html`, search: '', replace: (u) => { replaced.push(u); } },
@@ -173,7 +175,7 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
         requestAnimationFrame: () => 0, cancelAnimationFrame() {},
         performance: { now: () => now },
         matchMedia: () => ({ matches: false }),
-        addEventListener() {}, removeEventListener() {},
+        addEventListener: (type, fn) => { heard.push({ type, fn }); }, removeEventListener() {},
         ResizeObserver: class { observe() {} disconnect() {} },
         navigator: {},
         LA: { events: [], logEvent(n, d) { this.events.push({ n, d: JSON.parse(JSON.stringify(d)) }); } },
@@ -266,6 +268,7 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
         caption: () => { const st = container.querySelector('.cam-stage'); return st ? st.querySelector('.cam-caption').textContent : null; },
         otherEvents: () => win.LA.events.filter((e) => e.n === 'ar_camera_other_card').map((e) => e.d),
         went, replaced,
+        fire: async (type, e) => { heard.filter((h) => h.type === type).forEach((h) => h.fn(e)); await flush(); },
     };
 }
 
@@ -340,6 +343,99 @@ test('MV-C-41: a tracker that never starts falls back once after 20 seconds', as
     assert.equal(p.notice().dataset.reason, 'error');
     await p.advance(20000);
     assert.equal(p.fallbackEvents().length, 1);
+});
+
+// The 20 seconds ran while the browser's question was still on the screen: a
+// student who read it before tapping Allow got the picture and "The camera
+// could not start", and the camera they had allowed was let go.
+// Fails against the unmodified tree: 1 of 1.
+test('the browser\'s camera question can be read: the 20 seconds start with its answer', async () => {
+    const p = page();
+    let opened;
+    p.win.CameraAR._deps.permissionMayPrompt = () => Promise.resolve('prompt');
+    p.win.CameraAR._deps.openCamera = () => new Promise(resolve => { opened = resolve; });
+    await p.enter('hvac-refrigeration-01', 0);
+    await p.advance(45000);
+    assert.equal(p.win.CameraAR.state().session, 'starting', 'still asking');
+    assert.equal(p.fallbackEvents().length, 0);
+    opened(p.cam.stream);
+    await p.flush();
+    assert.equal(p.win.CameraAR.state().session, 'searching', 'allowed late: the camera runs');
+
+    // Allowed, but the tracker never starts: 20 seconds, as without a question.
+    const q = page();
+    q.win.CameraAR._deps.permissionMayPrompt = () => Promise.resolve('prompt');
+    q.win.CameraAR._deps.openCamera = () => new Promise(resolve => { opened = resolve; });
+    q.win.CameraAR._deps.startTracking = () => new Promise(() => {});
+    await q.enter('hvac-refrigeration-01', 0);
+    await q.advance(45000);
+    opened(q.cam.stream);
+    await q.flush();
+    await q.advance(19999);
+    assert.equal(q.win.CameraAR.state().session, 'starting');
+    await q.advance(1);
+    onScreen(q);
+
+    // Never answered: the scene is shown in the end.
+    const r = page();
+    r.win.CameraAR._deps.permissionMayPrompt = () => Promise.resolve('prompt');
+    r.win.CameraAR._deps.openCamera = () => new Promise(() => {});
+    await r.enter('hvac-refrigeration-01', 0);
+    await r.advance(119999);
+    assert.equal(r.win.CameraAR.state().session, 'starting');
+    await r.advance(1);
+    onScreen(r);
+    assert.equal(r.notice().dataset.reason, 'error');
+});
+
+test('whether the browser asks for the camera: it says so, it will not, or it cannot say', async () => {
+    const ask = (navigator) => {
+        const p = page();
+        p.win.navigator = navigator;
+        const src = read('ar-app/js/camera-mode.js');
+        vm.runInContext(src, p.win);
+        return p.win.CameraAR._deps.permissionMayPrompt();
+    };
+    const says = (state) => ({ permissions: { query: () => Promise.resolve({ state }) } });
+    assert.equal(await ask(says('prompt')), 'prompt');
+    assert.equal(await ask(says('granted')), false);
+    assert.equal(await ask({ permissions: { query: () => Promise.reject(new TypeError('camera')) } }), true);
+    assert.equal(await ask({}), true);
+});
+
+// Left with the phone's Back button and opened again with Forward, the page
+// comes back as the browser kept it. The camera view had ended when the page
+// was left and took the rings with it: a scene with nothing to tap, or, in the
+// screen view, a "Try camera again" that did nothing.
+// Fails against the unmodified tree: 1 of 1.
+test('a page the browser kept opens its station again', async () => {
+    const p = page();
+    await p.enter('hvac-refrigeration-01', 0);
+    inCamera(p);
+    await p.fire('pagehide', { persisted: true });
+    assert.equal(p.stage(), null, 'left: the camera view ends');
+    await p.fire('pageshow', { persisted: true });
+    inCamera(p);
+    assert.equal(p.cam.opened, 2);
+    assert.equal(p.win.CameraAR.state().session, 'searching');
+
+    // In the screen view, with a camera that has come free since.
+    const q = page();
+    q.cam.open = Object.assign(new Error('busy'), { name: 'NotReadableError' });
+    await q.enter('hvac-refrigeration-01', 0);
+    await q.advance(1);
+    onScreen(q);
+    q.cam.open = null;
+    await q.fire('pagehide', { persisted: true });
+    await q.fire('pageshow', { persisted: true });
+    inCamera(q);
+    assert.equal(q.notice(), null);
+
+    // An ordinary load also fires pageshow: the station is opened once.
+    const r = page();
+    await r.enter('hvac-refrigeration-01', 0);
+    await r.fire('pageshow', { persisted: false });
+    assert.equal(r.cam.opened, 1);
 });
 
 test('fallback "error" also covers MindAR failing to start, and the camera stopping', async () => {

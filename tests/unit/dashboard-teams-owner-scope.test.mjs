@@ -141,3 +141,21 @@ test('case 5: the classId clause is still in the query, beside the owner filter'
     assert.deepEqual(unscoped, [ownerQuery('teacher-A', null), ownerQuery('teacher', null)],
         'and stays class-unscoped with no class, as the class-scope pin says — still owner-scoped');
 });
+
+test('case 6: teams that are read before their students\' sessions keep their size', () => {
+    // Found 25 Dec 2026: on the first opening of the live page in a lesson the
+    // teams came first and attached to nothing, so a team of three counted as
+    // four and its Narrator's place stood empty. Fails without the change.
+    const { D, feed } = armed();
+    for (const m of ['addActivityItem', 'checkGroupAlerts', '_claimTeamEvents']) D[m] = () => {};
+    feed([{ id: 'T002', name: 'Team Beta', maxSize: 3, createdBy: 'teacher-A' }]);
+    D.updateGroup({ id: 's-2', teamName: 'Team Beta', teamId: 'T002', role: 'navigator' });
+    assert.equal(D._teamSizeForGroup(D.groups['Team Beta']), 3);
+    assert.equal(D._realTeamId('Team Beta'), 'T002');
+
+    // By the id: another class can have a team of the same name.
+    D.groups = {};
+    D.updateGroup({ id: 's-3', teamName: 'Team Beta', teamId: 'T009', role: 'navigator' });
+    assert.equal(D.groups['Team Beta'].teamData, undefined);
+    assert.equal(D._realTeamId('Team Beta'), 'T009');
+});

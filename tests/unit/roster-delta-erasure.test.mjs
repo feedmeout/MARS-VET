@@ -11,7 +11,7 @@
  * What lifts that from a lost update to a compliance failure: the erasure
  * cascade strips a leaver's address out of `teams.roster` server-side
  * (process-deletion-requests.mjs, redactTeams — `roster.filter(e =>
- * !emails.includes(e))`). A teacher whose hub has been open since before that
+ * !emails.includes(plain(e)))`). A teacher whose hub has been open since before that
  * ran still holds the pre-erasure array in localStorage, so the very next
  * roster edit — on any team, for any student, hours later — wrote the erased
  * address back into Firestore. The learner was told their data was gone.
@@ -68,7 +68,7 @@ function method(src, name) {
 test('the premise — erasure really does strip the address from teams.roster', () => {
     // If it ever stops stripping the address there is nothing to resurrect,
     // and the reasoning behind the fix below needs revisiting rather than assuming.
-    assert.match(ERASE, /roster\.filter\(\(e\) => !emails\.includes\(e\)\)/,
+    assert.match(ERASE, /roster\.filter\(\(e\) => !emails\.includes\(plain\(e\)\)\)/,
         'redactTeams must still remove the leaver from the roster array');
     assert.match(ERASE, /update\.roster = keptRoster/);
 });

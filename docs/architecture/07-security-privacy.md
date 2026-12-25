@@ -541,10 +541,13 @@ Safari's back-forward cache restores ticked boxes without firing `change`
 `FirebaseService.guestMode = false`, mints the participant's `S###` at the moment
 of first consent, and persists the pseudonym mapping to Firestore **after**
 ensuring an auth session — the `pseudonymised_ids` rules require
-`request.auth != null`.
+`request.auth != null`. It first restarts the clocks of the story, the station
+and its phase (`_restartClocks`), so a consent given in the middle of a lesson
+records no time from before it.
 
-`declineConsent()` (`app.js`) asks for confirmation (saying that a guest
-practises outside the class team), then stores
+`declineConsent()` (`app.js`) asks for confirmation (saying that the
+student can still work with the class team, and that nothing is collected for
+research), then stores
 `{ dataCollection:false, anonymizedPublication:false, declined:true }`, sets
 `LA.isActive = false` and `FirebaseService.guestMode = true`, and lets the
 student into the app.
@@ -559,7 +562,9 @@ the same stored state a decline or withdrawal leaves, and collection stops
 Consent itself is not adopted; it is given on each device, because giving it also
 mints the device's pseudonymised id. A change made offline stays pending
 (`marsvet_consent_sync`, kept by the withdrawal sweep) and is pushed later, so an
-older account record never overwrites it.
+older account record never overwrites it. "Delete my data" waits up to three seconds
+for this write before it clears Firestore's copy on the device, which would cut the
+write off.
 
 ### Guest mode
 
@@ -581,11 +586,18 @@ recorded three research events.
 What guest mode stops: `FirebaseService._isWriteBlocked()`
 (`ar-app/analytics/firebase-service.js`) short-circuits `saveSession`,
 `saveEvent` and `saveEventsBatch`, and
-`ensureAuth()` returns `null` outright. `LA.isActive` is set false. It
-does **not** stop the student's own work — `pendingSubmissions`, `teamDrafts` and
-`teamDecisions` are written directly by `session-lock.js` and `app.js` and never
-pass through that module, which is also why Do Not Track is honoured on the
-same gate and nowhere else (the `MARSVET_doNotTrack` check in `firebase-service.js`).
+`ensureAuth()` returns `null` outright. `LA.isActive` is set false.
+
+The team's records are written directly by `session-lock.js`, `app.js` and
+`decision-system.js` and never pass through that module, so each asks for itself:
+the device of a student who declined or withdrew sends no report or draft
+(`_collectionWithdrawn` in `app.js`, `_consentWithdrawn` in `session-lock.js`) and
+no team answer, vote or suggestion (`_researchWithdrawn` in `decision-system.js`).
+The Recorder's seat passes to a teammate who takes part, so a team where nobody
+takes part sends no report. What the student shares for the team is published
+without their code (`by: null` in `_publishTeamShares`). Do Not Track is honoured
+on the `FirebaseService` gate only (the `MARSVET_doNotTrack` check): it leaves the
+student's own work alone.
 
 A guest is not signed in at all: `continueAsGuest()` signs the browser out, runs
 `MARSVET_clearStudentState()`, calls `MARSVET_setGuestMode()` to store the guest
@@ -598,11 +610,28 @@ copy and the tour's last step swap to guest variants
 (`app.js`, `tour.s5.body.guest`).
 
 The questionnaire kiosk carries its own copy of the rule because it loads no
-`app.js`: `consentWithdrawn()` in `ar-app/research-questionnaire.html`
+`app.js`: `consentWithdrawn()` in
+`ar-app/js/pages/research-questionnaire/questionnaire.js`
 reads the same two keys directly, and answers `false` on anything it cannot
 read, because a paper-arm student has no app consent record and must not be
-turned away. `ar-app/paper-survey.html` has no such check — it references
-neither `marsvet_guest_mode` nor `marsvet_research_consent`.
+turned away. A refusal shows its reason in place of the questions
+(`showNotInResearch()`), and `submitQuestionnaire()` refuses too.
+`ar-app/paper-survey.html` loads `js/guest-mode.js` and asks it
+(`pmsConsentWithdrawn()` in `ar-app/components/paper-micro-survey.js`): the page
+says why and does not open the questions, and Submit refuses too.
+
+On both pages the refusal speaks for the student whose device it is. On a device
+where a teacher is signed in to the hub (`marsvet-classes-owner-uid`; on the
+questionnaire page also with no research code of a student on it) it was left by
+a student who used the app there before, so the kiosk stays open to the class.
+A kiosk knows a student only by the class and name they type. That code is not
+linked to an account, so neither page can tell that a student who types their
+name on the teacher's device has refused in the app.
+
+Waiting answers stay on the device while the refusal is there, and are neither
+sent nor deleted. At a teacher's kiosk that holds for the answers given in the
+app or on the student's own phone (an `S###` code in the questionnaire queue,
+`_ownPhone` in the micro-survey queue), and the kiosk's own are sent.
 
 ### Withdrawal
 
@@ -629,16 +658,21 @@ button is chosen.
    The filter keeps only rows with a different participant ID.
 6. The localStorage sweep keeps the consent record and its sync marker, the
    guest flag, `marsvet-erasure-queue`, the two answer queues and any filtered
-   analytics queue with classmates' work. It then clears sessionStorage.
+   analytics queue with classmates' work. It keeps `marsvet-owner-uid` too: the
+   student stays signed in and on their team, so the reload reads the pseudonym
+   and the team's report again, and the next account to sign in on the device
+   clears them only if the mark names somebody else. It then clears
+   sessionStorage.
 7. Calls `RoleCompliance.clearState()`, because a module
    holding an in-memory copy writes it straight back on the next save.
 
 **What withdrawal stops:** all analytics collection (LA and every
 `FirebaseService` write path), immediately and before the erasure request is
-even filed. **What it does not stop:** the app keeps working normally, and the
-student's collaborative work in `pendingSubmissions` / `teamDrafts` /
-`teamDecisions` continues to be written — those never pass through the guest
-gate. Server-side data is not removed by withdrawal alone; it is removed by the
+even filed, and the team's report, draft, answer, votes and suggestions from this
+device (see Guest mode). **What it does not stop:** the student keeps working with
+the team, and the teammates who take part send the team's work. A help request
+and the claim of a role are still written, since the lesson needs them.
+Server-side data is not removed by withdrawal alone; it is removed by the
 erasure pipeline, and only if the student chose "Delete my data".
 
 `handleGrantConsent()` (`app.js`) is the reverse: clear both keys, clear
@@ -708,7 +742,7 @@ Three modes, all idempotent, all needing Google credentials (keyless federation 
 | Mode | Command | Effect |
 |---|---|---|
 | MARK (default) | `node scripts/process-deletion-requests.mjs` | tag matching docs `_erasurePending` / `_erasureRequestId` / `_erasureMarkedAt`, write an `erasureAudit` record, move the request to `status:'marked'` with a `purgeAfter` deadline |
-| PURGE | `… --purge` | `purgeExpired` repeats `markRequest` for each expired request using its original id and deadline. It redacts shared documents, deletes tagged records and the learner's account, then sets `status:'done'` and drops the request's identifiers. The audit loses them after `ERASURE_KEEP_PAIR_DAYS` (35 days by default). |
+| PURGE | `… --purge` | `purgeExpired` repeats `markRequest` for each expired request using its original id and deadline. It redacts shared documents, deletes tagged records and the learner's account, then sets `status:'done'` and drops the request's identifiers. The audit loses them after `ERASURE_KEEP_PAIR_DAYS` (35 days by default). Until then `purgeLateRows` deletes, on every run, what a second phone of the learner still sends under the old pseudonym; never for a paper code, or for a number that an account holds now. |
 | CANCEL | `… --cancel <requestId>` | strip the three tags from every doc marked for that request, `status:'cancelled'` |
 
 `--dry-run` works in all three. `ERASURE_GRACE_DAYS` defaults to 7.
@@ -777,6 +811,7 @@ documents are **never marked**, only redacted at purge, and the document is kept
 | `redactTeamShares` | `teamShares` | `shares.<role>` entries whose `by` is the pseudonym |
 | `redactReportField` | `teamDrafts` | only `writerUid` matching the account. The team keeps the text. |
 | `redactReportField` | `events`, `sessions` | After the participant's rows are deleted, purge removes their `userId` from any remaining rows they uploaded for a classmate on a shared device. |
+| `redactReportEvents` | `events` | In reports recorded, or taken back, on a teammate's device, the value of `data.recorderStudentId` becomes `erased`. The event stays the teammate's; the Grading card then names nobody as the sender. |
 | `redactReportField` and `redactFinalizedBy` | `pendingSubmissions` | only `recorderStudentId` and `finalizedBy` values matching the pseudonym or uid. The team keeps the text and any other teammate's attribution. Purge and cancel also clear tags left by earlier processor versions. |
 | `scrubDeletedStudentTombstone` | `deletedStudents` | `name` and `email`. The doc itself must survive — it is what blocks a re-registration. |
 
@@ -784,6 +819,14 @@ The `teams` cost is stated rather than hidden: for the seven-day grace window
 the withdrawing learner stays visible in their team, because tagging the
 document would make the team disappear for the three teammates who did not
 withdraw.
+
+A second cost falls on the teammates' marks. Grading and the grade file count a
+report by the `writing_submission` event of the device that sent it, as a rule
+the Recorder's, and that event is hidden from the mark step on and deleted at the
+purge. The team keeps the text in `pendingSubmissions` and `teamDrafts`, but the
+report leaves Grading, and the automatic columns of the grade file fall for the
+whole team. A grade that the teacher entered stays in the file's Teacher Grade
+column (`fetchManualTeamGrades`).
 
 **Deliberately excluded:** `learnerProfiles` — keyed by sanitised email, which
 erasure-by-pseudonym cannot reach, and resolving pseudonym→email here would
@@ -948,17 +991,20 @@ archive and its stage layout (`researchArchive`, `researchStages`) answer to
 `isDesignatedAdmin()` alone, the owner's account with the claim, so an admin
 the owner promotes cannot read them; and no client writes the archive at all.
 
-**Outside all three — the Admin SDK.** Seven scripts that can reach the
+**Outside all three — the Admin SDK.** The scripts that can reach the
 research project import `firebase-admin` and so **bypass rules entirely**:
 `scripts/process-deletion-requests.mjs`, `purge-auth-accounts.mjs`,
 `repair-pseudonym-ids.mjs`, `set-teacher-pin.mjs` (the `--write` path),
+`set-admin-claim.mjs`, `adopt-legacy-teams.mjs`, `backup-firestore.mjs`,
 `wipe-firebase.mjs`, `wipe-firestore.mjs` and `import-research-archive.mjs`,
 the only writer of the research archive, which no client writes and only the
 designated admin reads. The PX sandbox tools that
 connect (`px-provision`, `px-reset`, `px-teardown`, `px-sim`) import it too,
 through `px-lib.mjs`, which refuses every project except `ar-vet-px` and the
-emulators. Their access control is possession
-of the service-account keyfile.
+emulators. Their access control is who may sign in
+as the deploy service account: the workflows on `main`, and the Google accounts
+granted Service Account Token Creator on it (docs/DEPLOY.md, "Admin scripts
+without a key file").
 
 **Where enforcement is missing, and what stands in for it.** Anonymous and
 shape-only writes on `pendingSubmissions`, `teamDrafts`, `teamDecisions`,

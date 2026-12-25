@@ -140,6 +140,13 @@ test('every high-scaffold template has an answers array aligned with its blanks'
             if (entry.accept) {
                 assert.ok(isLangList(entry.accept),
                     `${sid} loc[${li}] answers[${i}].accept needs en[] and el[]`);
+                // The everyday wordings that only the check takes, each once.
+                const { en, el, also = ['-'], ...rest } = entry.accept;
+                assert.deepEqual(Object.keys(rest), [], `${sid} loc[${li}] answers[${i}].accept holds en, el and also`);
+                assert.ok(Array.isArray(also) && also.length > 0 && also.every(v => typeof v === 'string' && v.trim() === v && v),
+                    `${sid} loc[${li}] answers[${i}].accept.also must be a list of words`);
+                assert.equal(new Set([...en, ...also]).size, new Set(en).size + also.length,
+                    `${sid} loc[${li}] answers[${i}].accept.also repeats a wording`);
             }
             if (entry.num) {
                 assert.equal(typeof entry.num.value, 'number',

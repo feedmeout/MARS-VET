@@ -24,6 +24,9 @@
  * judgement and a three-word bank).
  *
  * MV-C-46/MV-X-46. Fails against the unmodified tree: 1 of 1.
+ * A teacher's own scene has points with a text and no question, so nothing on
+ * its page may ask for a call or a word: the last test fails with
+ * js/guide-lines.js and the scene viewer as they were before that fix.
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -33,6 +36,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
+import { loadUmd } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -463,4 +467,16 @@ test('every shipped clue pairs a two-option judgement with a three-word cloze', 
         }
     }
     assert.equal(n, 124, 'the manuscript counts 124 observation tasks');
+});
+
+test('a scene whose cards ask nothing is not told to make a call', () => {
+    const none = (vis) => { for (const v of Object.values(vis)) { delete v.judge; delete v.note; } };
+    const said = (opts) => world(opts).$('fd-empty-text').textContent;
+    assert.equal(said({ mutate: none }), 'Tap a clue on the scene and read its card.');
+    assert.equal(said({ mutate: none, lang: 'el' }), 'Πάτα έναν κύκλο στη σκηνή και διάβασε την κάρτα.');
+    assert.equal(said({}), 'Tap a clue on the scene, then make the call.', 'a ready scene keeps its line');
+    // The guide's first line there, for a story of the teacher's own.
+    const [first] = loadUmd(['ar-app/js/guide-lines.js']).GuideLines.GENERIC.hints.hotspot;
+    assert.doesNotMatch(first.en, /call|word/i);
+    assert.doesNotMatch(first.el, /απόφαση|λέξη/i);
 });

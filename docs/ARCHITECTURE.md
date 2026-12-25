@@ -96,7 +96,9 @@ Rules that hold on every page:
 - No page holds inline script: the Content-Security-Policy in `firebase.json`
   refuses it. Each page's own code is in `js/pages/<page>/`, one file per block
   it used to hold, loaded by a tag where the block stood; the large ones are
-  the page's controller (`hub.html`, `scene-viewer.html`). The one exception
+  the page's controller (`hub.html`, `scene-viewer.html`). Where these
+  documents name a function "in `hub.html`" or another page, look for it in
+  that page's folder too. The one exception
   is an import map (`scene-viewer.html`, `test-3d-cooler.html`), which a
   browser takes only inline; the policy lets each in by its hash.
 - Right after the watchdog (or first, on a page without it) come
@@ -279,7 +281,7 @@ then their own modules.
 |---|---|
 | `student-login.html` | `js/lang-switch.js`, `firebase-config.js`, `js/fb/fb-init.js`, `js/error-reporting.js`, `js/login-i18n.js`, `js/session-join.js`, `js/ms-states.js`, then `js/pages/student-login/login.js`, which sets `__marsvetIsNewUser` and drives the sign-in form |
 | `teacher-login.html` | `firebase-config.js`, `js/fb/fb-init.js`, `js/error-reporting.js`, `js/lang-switch.js`, `js/i18n-core.js`, `js/login-i18n.js`, then `js/pages/teacher-login/login.js`, with the sign-in, registration and activation flow |
-| `research-questionnaire.html`, `paper-survey.html` | `js/lang-switch.js`, `firebase-config.js`, `js/fb/fb-init.js`, `js/kiosk-auth.js` (`MARSVET_ensureKioskAuth`), `js/pseudonymised-ids.js`, then the page's own file (`js/pages/<page>/`) or, for the paper survey, `js/paper-kiosk-setup.js` before the SDK and `components/paper-micro-survey.js` after it; the questionnaire ends with `js/offline-manager.js` |
+| `research-questionnaire.html`, `paper-survey.html` | `js/lang-switch.js`, `firebase-config.js`, `js/fb/fb-init.js`, `js/kiosk-auth.js` (`MARSVET_ensureKioskAuth`), `js/pseudonymised-ids.js`, then the page's own file (`js/pages/<page>/`) or, for the paper survey, `js/paper-kiosk-setup.js` before the SDK and `js/guest-mode.js` and `components/paper-micro-survey.js` after it; the questionnaire ends with `js/offline-manager.js` |
 | `camera-demo.html` | `vendor/qrcode.min.js`, the three scenario tags, `js/camera-ar-config.js`, `js/station-cards.js`, `js/camera-demo.js` (no Firebase) |
 
 `student-progress.html` loads, after `firebase-config.js` and `js/fb/fb-init.js`, the three scenario

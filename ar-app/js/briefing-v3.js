@@ -92,7 +92,7 @@
                       el: 'Δοκιμή: πάτησε έναν συμπαίκτη για να δεις τι είπε.' },
         words:      { en: 'Words', el: 'Λέξεις' },
         wordsHint:  { en: 'Tap a word to see what it means.', el: 'Πάτησε μια λέξη για να δεις τι σημαίνει.' },
-        noWords:    { en: 'No vocabulary for the current location.', el: 'Δεν υπάρχει λεξιλόγιο για τη στάση.' }
+        noWords:    { en: 'No vocabulary for the current station.', el: 'Δεν υπάρχει λεξιλόγιο για αυτόν τον σταθμό.' }
     };
 
     function L(lang, key) {

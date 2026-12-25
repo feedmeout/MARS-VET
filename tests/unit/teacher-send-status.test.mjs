@@ -179,7 +179,8 @@ test('exactly ONE feed entry per send, whatever happens', async () => {
 
 test('a partial broadcast says how many it reached', () => {
     const src = member('async sendBroadcast()');
-    assert.match(src, /const ok = results\.filter\(Boolean\)\.length;/);
+    // Only what the server took: a send resolves 'waiting' while it has no answer.
+    assert.match(src, /const ok = results\.filter\(\(r\) => r === true\)\.length;/);
     // "teams", the dashboard's word everywhere else; the
     // count is still the number the writes reached.
     assert.match(src, /Broadcast reached \$\{ok\} of \$\{teams\(total\)\}/);

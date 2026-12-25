@@ -134,7 +134,10 @@
     var ORIENTATION_TIME_SPENT_SEC = 540;
     var ORIENTATION_AGO_MS = 2 * 60000;
     var PENDING_WINDOW_MS = 30000;
-    var ORIENTATION_EVENT_TYPES = ['writing_submission', 'location_consensus'];
+    // What a finished report is made of: the report, the team's agreement, and
+    // the app's own check of it, which the Grading tab turns into a suggested
+    // grade (the open demo's sample report, js/demo-mode.js).
+    var REPORT_EVENT_TYPES = ['writing_submission', 'location_consensus', 'cases_info_integration_validation'];
     var ORIENTATION_TEXT = [
         'Handover notes for Front Desk and Reservations.',
         'Status: the summer reservation system at reception is still active, but bookings have dropped every week since September.',
@@ -662,13 +665,13 @@
         return true;
     }
 
-    /** Old events leave; the finished report's two stay for the Grading tab. */
+    /** Old events leave; a finished report's own stay for the Grading tab. */
     function prune(store, nowMs) {
         var events = store.events || {};
         var cut = nowMs - EVENT_KEEP_MS;
         Object.keys(events).forEach(function (id) {
             var e = events[id];
-            if (ORIENTATION_EVENT_TYPES.indexOf(e.eventType) !== -1) return;
+            if (REPORT_EVENT_TYPES.indexOf(e.eventType) !== -1) return;
             var t = Date.parse(e.timestamp);
             if (Number.isFinite(t) && t < cut) delete events[id];
         });

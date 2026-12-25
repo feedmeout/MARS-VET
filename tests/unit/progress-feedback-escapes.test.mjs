@@ -21,8 +21,8 @@
  * saved feedback without a mark must not hand the student a badge reading "undefined/16".
  * The comment beside the grade mapping describes the badge the code prints.
  *
- * Unchanged: which grades are fetched (own team only, graded === true), the "last three,
- * newest first" ordering, the empty-state copy, and the escHtml helper itself. escHtml
+ * Unchanged: which grades are fetched (own team only, graded === true), the newest first
+ * ordering, the empty-state copy, and the escHtml helper itself. escHtml
  * contains regex literals with quotes, so it is not lifted here; the test supplies an
  * equivalent one.
  *
@@ -105,4 +105,20 @@ test('case 8: the grade mapping comment does not describe a /16 branch', () => {
     const above = SRC.slice(Math.max(0, at - 600), at);
     assert.ok(!above.includes("total + '/16'"),
         'the comment must not describe a branch the code does not have');
+});
+
+test('two marks of one story say which station each is for', () => {
+    const html = renderFeedback([
+        { scenario: 'tourism-01', locationIndex: 0, letterGrade: '70/100', feedback: '', timestamp: 1 },
+        { scenario: 'tourism-01', locationIndex: 1, letterGrade: '46/100', feedback: '', timestamp: 2 },
+    ]);
+    assert.match(html, /Station 2<\/span>[\s\S]*46\/100[\s\S]*Station 1<\/span>[\s\S]*70\/100/);
+    const whole = renderFeedback([{ scenario: 'tourism-01', letterGrade: 'A', feedback: 'ok', timestamp: 1 }]);
+    assert.ok(!whole.includes('Station'), 'a mark for no station names none');
+});
+
+test('the line breaks a teacher typed in a comment are kept on the page', () => {
+    const html = renderFeedback([{ scenario: 'x', letterGrade: 'A', feedback: 'Δείτε:\n1. ένα\n2. δύο', timestamp: 1 }]);
+    assert.ok(html.includes('Δείτε:\n1. ένα\n2. δύο'));
+    assert.match(/\.feedback-text \{([^}]*)\}/.exec(SRC)[1], /white-space:\s*pre-line/);
 });

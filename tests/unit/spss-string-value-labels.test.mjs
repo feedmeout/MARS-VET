@@ -15,6 +15,14 @@
  * The tests are behavioural: the syntax is generated and its values checked against what the mapping functions in the same
  * module emit. The reachability case's page checks hold regardless; it pins that the docblock says the generator is unwired.
  *
+ * The word-count labels named a total ("per session", "that week"), and both columns hold the mean over the student's stations:
+ * a report of 10 words and one of 30 read 20. The case "the word-count labels say what the columns hold" fails without the change
+ * and passes with it.
+ *
+ * The label of team_discussed quotes the answer, and SPSS ends a label at a double quote: the command stopped there, and none of
+ * the longitudinal table's variables got its label. The case "every variable label is one string to SPSS" fails without the
+ * doubled quotes and passes with them.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -121,6 +129,36 @@ test('word count is not presented as a four-cell comparison', () => {
     const at = RAE.indexOf('const wordCount = isAR');
     assert.notEqual(at, -1);
     assert.match(RAE.slice(at, at + 200), /: null;/, 'buildStationRecord nulls word_count off the AR arm');
+});
+
+test('the word-count labels say what the columns hold: a mean over stations', async () => {
+    const ex = loadExporter();
+    const session = { sessionId: 's1', participantId: 'S001', teacherUid: 't', teamId: 'T001', classId: 'C01',
+        condition: 'AR_ASYMMETRIC', weekNumber: 1, startTime: '2026-10-05T09:00:00.000Z' };
+    Object.assign(ex, {
+        anonymizeId: (id) => id,   // the page's id module is not loaded here
+        getSessions: async () => [session],
+        getStationMetrics: async () => [10, 30].map((word_count) => ({ session_id: 's1', participantKey: 't|S001', word_count })),
+        _teacherPseudonymsByUid: async () => new Map(), _schoolPseudonymsByUid: async () => new Map(),
+        _paperAttendanceByStudent: async () => new Map(), _ownSurveyFilter: async () => null,
+    });
+    for (const f of ['getPretestSurveys', 'getPosttestSurveys', 'getDelayedSurveys', 'getPaperMicroSurveys']) ex[f] = async () => [];
+    const [main] = JSON.parse(await ex.exportAnalysisMain({ format: 'json' }));
+    const [week] = JSON.parse(await ex.exportAnalysisLongitudinal({ format: 'json' }));
+    assert.deepEqual([main.avg_word_count, week.word_count], [20, 20]);
+    assert.match(ex.exportSpssSyntax('analysis_main'), /avg_word_count "Mean words [^"]*per station/);
+    assert.match(ex.exportSpssSyntax('analysis_longitudinal'), /\bword_count "Mean words [^"]*per station/);
+});
+
+test('every variable label is one string to SPSS: a double quote inside it is written twice', () => {
+    const ex = loadExporter();
+    for (const table of ['analysis_main', 'analysis_longitudinal']) {
+        const syntax = ex.exportSpssSyntax(table);
+        const block = syntax.slice(syntax.indexOf('VARIABLE LABELS\n') + 16, syntax.indexOf('\n\nVALUE LABELS'));
+        const lines = block.split('\n');
+        assert.ok(lines.length > 15, `${table}: the labels were found`);
+        for (const line of lines) assert.match(line, /^ +\w+ "(?:[^"]|"")+"\.?$/, `${table}: ${line.trim()}`);
+    }
 });
 
 test('reachability is stated honestly — console only, no page calls it', () => {

@@ -207,6 +207,7 @@ class CollaborationUI {
                syllables where the browser can, English never. */
             .integration-details > div, .integration-blanks .blank-text { text-align: justify; }
             .integration-details > div:lang(el), .integration-blanks .blank-text:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
+            .integration-blanks [lang="en"] { -webkit-hyphens: manual; hyphens: manual; }
             /* The headline ("Report check: 1 of 3 checked answers match") is
                a heading, set left: justified in the narrow column beside the
                score it opened gaps wider than its words. */
@@ -614,13 +615,13 @@ class CollaborationUI {
                     ? t('grading.header-unvalidated', 'Report sent: not checked automatically', 'Η αναφορά στάλθηκε: δεν ελέγχθηκε αυτόματα')
                     : t('grading.header-low', 'Report check: few answers match', 'Έλεγχος αναφοράς: λίγες απαντήσεις ταιριάζουν');
         const tierSubline = roleMixDeduction
-            ? t('grading.sub-allmatch', "Every checked answer matches the scene evidence — the report just uses little of your teammates' information.", 'Κάθε ελεγμένη απάντηση ταιριάζει με τα στοιχεία της σκηνής — η αναφορά όμως αξιοποιεί λίγες από τις πληροφορίες των συμπαικτών σας.')
+            ? t('grading.sub-allmatch', "Every checked answer matches the scene evidence — the report just uses little of your teammates' information.", 'Κάθε ελεγμένη απάντηση ταιριάζει με τα στοιχεία της σκηνής — η αναφορά όμως αξιοποιεί λίγες από τις πληροφορίες των συμπαικτών σου.')
             : tier === 'strong'
             ? t('grading.sub-strong', "Most checked answers match the scene evidence, and the report uses the team's shared information.", 'Οι περισσότερες ελεγμένες απαντήσεις ταιριάζουν με τα στοιχεία της σκηνής και η αναφορά αξιοποιεί τις κοινές πληροφορίες της ομάδας.')
             : tier === 'mixed'
                 ? t('grading.sub-mixed', 'Some answers match the scene evidence; several others could not be confirmed.', 'Ορισμένες απαντήσεις ταιριάζουν με τα στοιχεία της σκηνής· αρκετές άλλες δεν επιβεβαιώθηκαν.')
                 : tier === 'unvalidated'
-                    ? t('grading.sub-unvalidated', 'The response could not be checked automatically. Your teacher will review it.', 'Αυτή η απάντηση δεν ήταν δυνατό να ελεγχθεί αυτόματα. Ο εκπαιδευτικός σας θα την αξιολογήσει.')
+                    ? t('grading.sub-unvalidated', 'The response could not be checked automatically. Your teacher will review it.', 'Αυτή η απάντηση δεν ήταν δυνατό να ελεγχθεί αυτόματα. Ο εκπαιδευτικός σου θα την αξιολογήσει.')
                     : t('grading.sub-low', 'Few answers could be confirmed against the scene evidence.', 'Λίγες απαντήσεις επιβεβαιώθηκαν από τα στοιχεία της σκηνής.');
 
         // A report graded against its answer key says how many checked
@@ -1047,9 +1048,12 @@ class CollaborationUI {
      * and the call returns false, so the caller does not count it as
      * delivered (the AR view's rule for its own nudge, PR #12).
      *
+     * `opts.follow` (a teacher's message): the notice goes along when the
+     * screen changes, see carryNotice.
+     *
      * @param {string} nudgeText - The nudge message to display
      * @param {string} type - Type: 'encouragement', 'suggestion', 'concern', 'intervention'
-     * @param {{onlyInView?: boolean}} [opts]
+     * @param {{onlyInView?: boolean, follow?: boolean}} [opts]
      * @returns {boolean} whether the notice was shown
      */
     showNudge(nudgeText, type, opts) {
@@ -1066,15 +1070,10 @@ class CollaborationUI {
         // MV.html.escape, & < > only, as it always has been.
         const esc = (s) => MV.html.escape(s, { quote: false, apostrophe: false });
 
-        // Where it stands: right under the active screen's header (its
-        // role="banner" row, or the top row of a screen without one), or at
-        // the top of the screen when it has neither.
-        const screen = document.querySelector('.screen.active');
-        const banner = screen ? screen.querySelector(':scope > [role="banner"], :scope > .screen-topbar') : null;
+        const { banner } = this._noticePlace();
         // A change in the page above what the student is reading leaves it
         // where it is (window.mvKeepView, js/ui-dialogs.js).
         const keep = (change) => (typeof window.mvKeepView === 'function' ? window.mvKeepView(change) : change());
-        const viewH = (typeof window !== 'undefined' && window.innerHeight) || 0;
         if (opts && opts.onlyInView && banner && typeof banner.getBoundingClientRect === 'function'
             && banner.getBoundingClientRect().bottom < 0) {
             // The student has scrolled past the header: the place is out of
@@ -1115,8 +1114,8 @@ class CollaborationUI {
 
         nudge.innerHTML = `
             <span style="font-size: 1.2em; flex-shrink: 0;">${style.icon}</span>
-            <div style="flex: 1;">
-                <div style="font-size: 0.85em; color: ${style.color}; line-height: 1.5; text-align: justify;">${esc(nudgeText)}</div>
+            <div style="flex: 1; min-width: 0;">
+                <div style="font-size: 0.85em; color: ${style.color}; overflow-wrap: anywhere; white-space: pre-line; line-height: 1.5; text-align: justify;">${esc(nudgeText)}</div>
             </div>
             <button style="
                 background: none; border: none; cursor: pointer; font-size: 1.1em;
@@ -1130,6 +1129,40 @@ class CollaborationUI {
             closeBtn.addEventListener('click', () => keep(() => nudge.remove()));
         }
 
+        // Auto-dismiss for positive types, stay for negative
+        const autoDismiss = (type === 'encouragement' || type === 'suggestion');
+        let leaving;
+        const show = () => {
+            this._placeNotice(nudge, keep);
+            if (autoDismiss) {
+                leaving = setTimeout(() => {
+                    if (nudge.parentNode) {
+                        nudge.style.animation = 'rashomon-nudge-slide-out 0.3s ease forwards';
+                        setTimeout(() => keep(() => nudge.remove()), 300);
+                    }
+                }, 8000);
+            }
+        };
+        show();
+        if (opts && opts.follow) nudge.mvFollow = () => { clearTimeout(leaving); show(); };
+        return true;
+    }
+
+    /**
+     * Where a notice stands: right under the active screen's header (its
+     * role="banner" row, or the top row of a screen without one), or at the
+     * top of the screen when it has neither.
+     * @private
+     */
+    _noticePlace() {
+        const screen = document.querySelector('.screen.active');
+        const banner = screen ? screen.querySelector(':scope > [role="banner"], :scope > .screen-topbar') : null;
+        return { screen, banner };
+    }
+
+    /** @private */
+    _placeNotice(nudge, keep) {
+        const { screen, banner } = this._noticePlace();
         keep(() => {
             if (banner && typeof banner.insertAdjacentElement === 'function') {
                 banner.insertAdjacentElement('afterend', nudge);
@@ -1140,6 +1173,7 @@ class CollaborationUI {
             }
         });
         // Further down the page, the notice is brought into view.
+        const viewH = (typeof window !== 'undefined' && window.innerHeight) || 0;
         if (typeof nudge.getBoundingClientRect === 'function' && typeof nudge.scrollIntoView === 'function') {
             const r = nudge.getBoundingClientRect();
             if (r.top < 0 || (viewH && r.bottom > viewH)) {
@@ -1147,18 +1181,17 @@ class CollaborationUI {
                 nudge.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
             }
         }
+    }
 
-        // Auto-dismiss for positive types, stay for negative
-        const autoDismiss = (type === 'encouragement' || type === 'suggestion');
-        if (autoDismiss) {
-            setTimeout(() => {
-                if (nudge.parentNode) {
-                    nudge.style.animation = 'rashomon-nudge-slide-out 0.3s ease forwards';
-                    setTimeout(() => keep(() => nudge.remove()), 300);
-                }
-            }, 8000);
-        }
-        return true;
+    /**
+     * The screen has changed (app.js showScreen): a teacher's message that
+     * stands on the one just left comes along, for its full time. One that
+     * arrives while the page opens, as after the AR view, is drawn on a
+     * screen that is left a moment later, and nobody would see it.
+     */
+    carryNotice() {
+        const nudge = document.getElementById('living-story-nudge-notification');
+        if (nudge && nudge.mvFollow && !nudge.closest('.screen.active')) nudge.mvFollow();
     }
 
     // ==========================================
@@ -1225,6 +1258,12 @@ class CollaborationUI {
             if (host && typeof host.insertAdjacentElement === 'function') {
                 host.insertAdjacentElement('afterend', newIndicator);
             }
+        });
+
+        // The readout speaks of the station on the page: at another one it waits
+        // for that station's first figure, as at the start of the story.
+        document.addEventListener('rashomon-location-changed', () => {
+            document.getElementById('living-story-health-indicator')?.remove();
         });
 
         // Living Story nudge → show nudge notification (ONLY for AR_ASYMMETRIC)

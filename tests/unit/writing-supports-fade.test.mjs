@@ -137,7 +137,7 @@ function field(value = '') {
 const SCAFFOLD_IDS = ['scaffolding-level-label', 'scaffolding-level-desc', 'scaffolding-level-indicator',
     'scaffold-content', 'structured-response', 'guided-freeform', 'sentence-starters', 'checklist-items',
     'writing-checklist', 'writing-supports', 'ws-toggles', 'ws-word-bank', 'ws-word-bank-terms',
-    'starter-buttons', 'ws-example', 'ws-example-text'];
+    'starter-buttons', 'ws-example', 'ws-example-text', 'writing-help-list'];
 
 function catalogue() {
     const ctx = { console: { log() {}, warn() {}, error() {} } };
@@ -252,6 +252,14 @@ test('case 1: HIGH week, a class left at B1 — template, visible word bank, exa
         hintsCount: loc.writingTask.scaffolding.high.hints.length, wordBankTermsCount: atB1.length,
         sentenceStartersCount: 8, fadeLevel: 'HIGH', cefrLevel: 'B1',
     });
+});
+
+// On a phone the list wraps under "Help me write", and its line began with a
+// loose "·". Fails against the unmodified tree: 1 of 1.
+test('case 1b: the fold names its supports, with no dot in front', () => {
+    const s = screen();
+    s.app.switchScaffoldLevel('high');
+    assert.equal(s.els['writing-help-list'].textContent, 'Word bank, Sentence starters, Worked example, Hints');
 });
 
 test('case 2: HIGH week, an A1 class — the example and the starters open too, the easiest words', () => {

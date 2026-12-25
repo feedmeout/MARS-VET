@@ -80,6 +80,7 @@ function runSubscribeAll(docsByCollection, { window: win = { MarsErasure: loadFi
         fnOf(AQ, 'chunkTeamIds'),
         fnOf(AQ, 'keepVisible'),
         fnOf(AQ, 'subscribeByTeam'),
+        fnOf(AQ, 'eventsSince'),
         fnOf(AQ, 'subscribeAll'),
     ].join('\n');
 

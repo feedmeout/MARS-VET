@@ -179,13 +179,13 @@ function purgeHarness({ authUid = 'uid-7', dryRun = false, failSecond = false } 
     const none = async () => ({});
     const params = ['db', 'FieldValue', 'dryRun', 'console', 'auth', 'redactTeamMembership', 'redactPaperProgress',
         'redactRoleRotation', 'redactFinalizedBy', 'redactTeamShares', 'scrubDeletedStudentTombstone',
-        'purgeByRequestId', 'deleteAuthAccount', 'markRequest', 'redactReportField', 'unmarkRequest', 'reportPurged'];
+        'purgeByRequestId', 'deleteAuthAccount', 'markRequest', 'redactReportField', 'unmarkRequest', 'reportPurged', 'redactReportEvents', 'purgeLateRows'];
     const fn = new Function(...params, `return (async () => {${bodyOf('async function purgeExpired() {')}})();`);
     const run = () => fn(db, FieldValue, dryRun, quiet, {}, none, none, none, none, none, none,
         async () => ({ events: 2 }), async ({ authUid: uid }) => {
             if (uid === 'uid-8') throw new Error('account service unavailable');
             return uid ? 'deleted' : 'no-account';
-        }, async () => true, async () => 0, none, (n) => reports.push(n));
+        }, async () => true, async () => 0, none, (n) => reports.push(n), async () => 0, none);
     return { run, writes, reports };
 }
 

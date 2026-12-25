@@ -166,7 +166,7 @@
       "el": "μονάδα CRAC",
       "ipa": "/kræk ˈjuː.nɪt/",
       "def": {
-        "en": "Computer Room Air Conditioning - precision cooling for data centers",
+        "en": "Computer Room Air Conditioning - precision cooling for data centres",
         "el": "Κλιματισμός αίθουσας υπολογιστών (CRAC) - ψύξη ακριβείας για κέντρα δεδομένων"
       }
     },
@@ -248,7 +248,7 @@
       "ipa": "/ækˌsɛs.əˈbɪl.ɪ.ti/",
       "def": {
         "en": "The degree to which a building or service can be easily used by people with disabilities.",
-        "el": "Ο βαθμός στον οποίο ένα κτίριο ή υπηρεσία μπορεί εύκολα να χρησιμοποιηθεί από άτομα με ειδικές ανάγκες."
+        "el": "Ο βαθμός στον οποίο ένα κτίριο ή υπηρεσία μπορεί εύκολα να χρησιμοποιηθεί από άτομα με αναπηρία."
       }
     },
     "action-plan": {
@@ -1279,7 +1279,7 @@
     },
     "night-manager": {
       "en": "night manager",
-      "el": "νυχτερινός διευθυντής",
+      "el": "υπεύθυνος νύχτας",
       "ipa": "/naɪt ˈmæn.ɪ.dʒə/",
       "def": {
         "en": "A senior staff member who is responsible for hotel operations during evening and night hours.",
@@ -1705,7 +1705,7 @@
       "el": "υπερθέρμανση",
       "ipa": "/ˈsuː.pə.hiːt/",
       "def": {
-        "en": "Temperature of refrigerant vapor above its saturation temperature",
+        "en": "Temperature of refrigerant vapour above its saturation temperature",
         "el": "Θερμοκρασία των ατμών ψυκτικού πάνω από τη θερμοκρασία κορεσμού"
       }
     },

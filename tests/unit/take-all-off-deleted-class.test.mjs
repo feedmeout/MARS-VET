@@ -18,7 +18,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { hubSource } from './source.mjs';
+import { hubSource, repoSource } from './source.mjs';
 
 const HUB = hubSource();
 
@@ -157,4 +157,12 @@ test('the offer is in sight outside the folded group, and the delete confirmatio
     assert.match(paint, /\$\{newGroup\}\s*\$\{takeAll\}\s*\$\{elsewhere\.length \? `<details/);
     assert.match(paint, /data-on-click="MCStudentRoster\.takeAllOff\(\)"/);
     assert.match(HUB, /'hub\.mc\.settings\.confirmDeleteKept',\s*'[^']*press "Take all off", or "Take off the team" for one student\.'\)/);
+});
+
+test('the delete confirmation says that the Grading tab goes with the class, in both languages', () => {
+    // Found 25 Dec 2026, over a term of lessons: nine reports that waited for a
+    // grade left Grading with their class, and the question had not said so.
+    const row = repoSource('ar-app/js/hub-i18n.js').split('\n').find((l) => l.includes("'hub.mc.settings.confirmDeleteKept'"));
+    for (const text of [HUB, row]) assert.match(text, /Grading tab goes with it, so grade its reports first\./);
+    assert.match(row, /φεύγει και η καρτέλα «Βαθμολόγηση», γι’ αυτό βαθμολογήστε πρώτα τις αναφορές της/);
 });

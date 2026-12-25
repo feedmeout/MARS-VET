@@ -144,6 +144,22 @@ test('the delete confirmation for a subject cannot delete its replacement', asyn
     assert.match(field('subjects-status').textContent, /changed/i);
 });
 
+// A class keeps the subject it was made with. With the subject gone its lessons
+// opened on the refrigeration scenario of week 1, and the confirmation had not
+// said that any class used it. Found 25 Dec 2026; fails without the change.
+test('the delete confirmation names the teacher’s classes with the subject', async () => {
+    const { ctx } = subjectsPage([subject('subj-lab')]);
+    const asked = [];
+    ctx.mvConfirm = async (message) => { asked.push(message); return false; };
+    ctx.rows = [{ name: 'B2 morning', track: 'subj-lab' }, { name: 'C1', track: 'tourism' }, { name: 'B3', track: 'subj-lab' }];
+    vm.runInContext('getClasses = () => rows', ctx);
+    await ctx.deleteSubject('subj-lab');
+    vm.runInContext('rows = [rows[1]]', ctx);
+    await ctx.deleteSubject('subj-lab');
+    assert.match(asked[0], /^Delete the subject\?\n\nClasses with the subject: B2 morning, B3\. /);
+    assert.equal(asked[1], 'Delete the subject?', 'no class of theirs: the question as it was');
+});
+
 test('teachers can still edit and delete another teacher’s unchanged shared subject', async () => {
     const { ctx, data, enter } = subjectsPage([{ ...subject('subj-lab'), createdBy: 'colleague' }]);
     ctx.openSubjectEditor('subj-lab');

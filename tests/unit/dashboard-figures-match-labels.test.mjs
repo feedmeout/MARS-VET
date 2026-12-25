@@ -60,9 +60,11 @@ function board() {
     vm.createContext(ctx);
     vm.runInContext(CT, ctx, { filename: 'contribution-types.js' });
     const src = [
+        method(DASH, '_lessonEvents(groupId) {'),
         method(DASH, '_teamTurnCounts(groupId) {'),
         method(DASH, '_teamEventStats(groupId) {'),
         method(DASH, '_recordTeamEvent(event) {'),
+        method(DASH, '_countForTeam(groupId, record) {'),
     ].join('\n');
     // Parenthesised: a class DECLARATION evaluates to undefined, so
     // runInContext would hand back nothing to construct.

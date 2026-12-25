@@ -102,9 +102,14 @@ const LeaderboardUI = {
                 // but no performance data was recorded (guest mode collects
                 // nothing), say that — "complete sessions" would be misleading
                 // advice to a student who already completed one.
+                // Reports sent, standings not published yet: say that first.
+                const sent = typeof LeaderboardSystem.hasSentReports === 'function' &&
+                    LeaderboardSystem.hasSentReports();
                 const untracked = typeof LeaderboardSystem.hasUntrackedCompletions === 'function' &&
                     LeaderboardSystem.hasUntrackedCompletions();
-                container.innerHTML = this._renderEmpty(untracked
+                container.innerHTML = this._renderEmpty(sent
+                    ? this._t('leaderboard.notYetCounted', 'Your newest work is not in the standings yet — your teacher publishes them after the lesson.')
+                    : untracked
                     ? this._t('progress.empty.leaderboard.untracked', 'Your completed scenarios have no recorded performance data — sessions played as a guest are not tracked. Complete a new session with data collection enabled to see your standing.')
                     : this._t('progress.empty.leaderboard', "Complete sessions to see your team's performance!"));
                 return;
@@ -429,7 +434,7 @@ const LeaderboardUI = {
         }
         if (armed) {
             out += ' ' + this._esc(this._t('leaderboard.scoring.mixed',
-                "Teams with a research arm always score with Standard; Export CSV lists each team's weights."));
+                "Teams with a research condition always score with Standard; Export CSV lists each team's weights."));
         }
         return out;
     },
@@ -484,15 +489,16 @@ const LeaderboardUI = {
     /**
      * The locale to hand toLocaleDateString / toLocaleTimeString, from
      * the app's language rather than the device's. `undefined` means "the
-     * browser's default", which is not the same question.
+     * browser's default", which is not the same question: on a Greek phone
+     * the English page read "last updated 19 Αυγ".
      */
     _dateLocale() {
         // A teacher page answers through the teacher layer (js/i18n-core.js).
         if (window.MarsI18n && typeof window.MarsI18n.lang === 'function') {
-            return window.MarsI18n.lang() === 'el' ? 'el-GR' : undefined;
+            return window.MarsI18n.lang() === 'el' ? 'el-GR' : 'en-GB';
         }
         return (window.LoginI18n && typeof window.LoginI18n.getLanguage === 'function'
-            && window.LoginI18n.getLanguage() === 'el') ? 'el-GR' : undefined;
+            && window.LoginI18n.getLanguage() === 'el') ? 'el-GR' : 'en-GB';
     },
 
     /**
@@ -946,7 +952,7 @@ const LeaderboardUI = {
             highlights.push(`<div class="lb-highlight tip">${this._t('leaderboard.hl.tipRoles', 'Tip: Try rotating roles next time for more balanced participation.')}</div>`);
         if (metrics.breakdown.infoSharing < 60)
             highlights.push(`<div class="lb-highlight tip">${this._t('leaderboard.hl.tipShare', 'Tip: Tell your teammates what you found!')}</div>`);
-        return highlights.join('') || `<div class="lb-highlight good">${this._t('leaderboard.hl.default', 'Good session! Keep practicing together.')}</div>`;
+        return highlights.join('') || `<div class="lb-highlight good">${this._t('leaderboard.hl.default', 'Good session! Keep practising together.')}</div>`;
     },
 
     closeModal(element) {

@@ -9,12 +9,9 @@
  * ──────────────────────────────────────────────────────────────────────────
  * SETUP (one-time)
  *   1. cd scripts && npm ci
- *   2. Get a service-account key:
- *        Firebase console → Project settings → Service accounts →
- *        "Generate new private key" → save the JSON somewhere private.
- *   3. Point the script at it (either is fine):
- *        export GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json
- *      …or pass  --key /path/to/key.json
+ *   2. Sign in through gcloud, with no key file (docs/DEPLOY.md, "Admin
+ *      scripts without a key file"). An existing key still works, with
+ *      GOOGLE_APPLICATION_CREDENTIALS or --key; do not make a new one.
  *
  * USAGE
  *   # Dry run (DEFAULT — shows what WOULD be deleted, deletes nothing):
@@ -46,16 +43,18 @@
  *                          it or any path in it
  *   --keep-admin           with --auth: keep every account holding the `admin`
  *                          custom claim (scripts/set-admin-claim.mjs), so the
- *                          owner is not locked out. The "Wipe live data"
- *                          workflow always passes it.
+ *                          owner is not locked out. Refused, before anything is
+ *                          deleted, when no account holds the claim. The "Wipe
+ *                          live data" workflow always passes it.
  *
  * The research archive holds finished studies' records, written by
  * scripts/import-research-archive.mjs, and how the hub's Admin tab lays them
  * out. A clean slate for the platform keeps it.
  *
  * NOTE: wiping the `teachers` collection signs nobody out, but it DOES remove
- * teacher activation — every teacher (you included) must re-activate via the
- * PIN on teacher-login.html on next visit. That's expected.
+ * teacher activation: every teacher sends the PIN again on teacher-login.html
+ * and waits for an admin's approval. Only an account holding the `admin` claim
+ * is admin again by itself, so check that yours does before the wipe.
  * ──────────────────────────────────────────────────────────────────────────
  */
 
@@ -112,7 +111,9 @@ export function firestoreTargets(rootIds, { only = [], includeArchive = false } 
 }
 
 // Which Auth accounts a wipe deletes. With keepAdmin, an account holding the
-// `admin` custom claim stays, and only how many is said, never which.
+// `admin` custom claim stays, and only how many is said, never which. When no
+// account holds the claim it throws: the owner's would go with the rest. An
+// admin made in the hub is one by their `teachers` document and holds none.
 export function authTargets(users, { keepAdmin = false } = {}) {
     const uids = [];
     let kept = 0;
@@ -120,7 +121,44 @@ export function authTargets(users, { keepAdmin = false } = {}) {
         if (keepAdmin && u.customClaims && u.customClaims.admin === true) kept++;
         else uids.push(u.uid);
     }
+    if (keepAdmin && kept === 0 && uids.length > 0) {
+        throw new Error('No account holds the admin claim, so --keep-admin would keep none and the owner\'s ' +
+            'would be deleted too. Nothing was deleted. Grant the claim first (Actions > Admin claim), then run it again.');
+    }
     return { uids, kept };
+}
+
+// Delete accounts, up to 1000 uids per call, and return how many were refused.
+export async function deleteAccounts(auth, uids) {
+    let failed = 0;
+    for (let i = 0; i < uids.length; i += 1000) {
+        const batch = uids.slice(i, i + 1000);
+        const r = await auth.deleteUsers(batch);
+        console.log(`  deleted ${r.successCount}, failed ${r.failureCount}`);
+        // The workflow's log is public: the reason, never which account.
+        r.errors.forEach(e => console.warn('  not deleted:', e.error.code || 'no reason given'));
+        failed += r.failureCount;
+    }
+    return failed;
+}
+
+// What Firestore holds once a wipe of every collection is over: the archive it
+// kept, and what is there again. A page of the app that is still open writes
+// its lesson back while the wipe runs.
+export async function leftAfterWipe(db, { includeArchive = false } = {}) {
+    const { targets, kept } = firestoreTargets((await db.listCollections()).map((c) => c.id), { includeArchive });
+    return { back: targets, kept };
+}
+
+// Why a run stopped. Firestore's own words after a delete that failed end in
+// "The last delete failed with:" and nothing more; the code has the reason.
+export function stopReason(err) {
+    const text = String((err && err.message) || err).trim();
+    const code = err && err.code;
+    if (code === undefined) return text;
+    return code === 8
+        ? `${text} the free quota of the day is used up. Run it again after 10:00 Athens time, when the next one starts.`
+        : `${text} (code ${code}). Run it again: what is left goes then.`;
 }
 
 async function main() {
@@ -199,7 +237,7 @@ async function main() {
     }
 
     // ── Auth ──────────────────────────────────────────────────────────────
-    async function wipeAuth() {
+    async function listAccounts() {
         const users = [];
         let pageToken;
         do {
@@ -207,26 +245,38 @@ async function main() {
             res.users.forEach(u => users.push(u));
             pageToken = res.pageToken;
         } while (pageToken);
+        return users;
+    }
+    async function wipeAuth() {
+        const users = await listAccounts();
         const { uids, kept } = authTargets(users, { keepAdmin: opts.keepAdmin });
 
         if (opts.keepAdmin) console.log(`kept ${kept} Auth account(s) holding the admin claim`);
         console.log(`${tag} ${uids.length} Auth user account(s)`);
-        if (DRY || uids.length === 0) return;
-
-        // deleteUsers handles up to 1000 uids per call.
-        for (let i = 0; i < uids.length; i += 1000) {
-            const batch = uids.slice(i, i + 1000);
-            const r = await auth.deleteUsers(batch);
-            console.log(`  deleted ${r.successCount}, failed ${r.failureCount}`);
-            r.errors.forEach(e => console.warn('  failed uid:', batch[e.index], e.error.message));
-        }
+        return DRY ? 0 : deleteAccounts(auth, uids);
     }
 
     // ── Run ───────────────────────────────────────────────────────────────
     console.log(`\nProject: ${project}  ·  mode: ${DRY ? `DRY RUN (no deletes — add --confirm=${project})` : 'LIVE WIPE'}\n`);
+    // The accounts are looked at first: a refusal comes before the data goes.
+    if (opts.doAuth && opts.keepAdmin) authTargets(await listAccounts(), { keepAdmin: true });
     if (opts.doFirestore || ONLY.length > 0) await wipeFirestore();
-    if (opts.doAuth) await wipeAuth();
-    console.log(`\n${DRY ? `Dry run complete — re-run with --confirm=${project} to actually delete.` : 'Wipe complete.'}\n`);
+    const failed = opts.doAuth ? await wipeAuth() : 0;
+    if (failed > 0) {
+        console.error(`\nWipe not complete: ${failed} account(s) were not deleted. Run it again.\n`);
+        process.exit(1);
+    }
+    let holds = '';
+    if (!DRY && opts.doFirestore && ONLY.length === 0) {
+        const { back, kept } = await leftAfterWipe(db, { includeArchive: opts.includeArchive });
+        if (back.length > 0) {
+            console.error(`\nWipe not complete: Firestore holds ${back.join(', ')} again. A page of the app is still open ` +
+                'somewhere and writes. Close it, then run it again.\n');
+            process.exit(1);
+        }
+        holds = ` Firestore holds ${kept.length ? kept.join(' and ') : 'nothing'}.`;
+    }
+    console.log(`\n${DRY ? `Dry run complete — re-run with --confirm=${project} to actually delete.` : `Wipe complete.${holds}`}\n`);
     process.exit(0);
 }
 
@@ -240,7 +290,7 @@ function runDirectly() {
 }
 if (runDirectly()) {
     main().catch(err => {
-        console.error('\nWipe failed:', err && err.message || err);
+        console.error('\nWipe failed:', stopReason(err));
         process.exit(1);
     });
 }

@@ -84,7 +84,7 @@ function runAction(actionId, signal, teams) {
             add: (data) => { writes.push({ name, id: null, data }); return Promise.resolve(); },
         }),
     };
-    const parts = [fn(AQ, 'writeHintDoc'),
+    const parts = [fn(AQ, 'sayWhileWaiting'), fn(AQ, 'writeHintDoc'),
         fn(AQ, 'handleAction')].join('\n');
     // eslint-disable-next-line no-new-func
     const handleAction = new Function('getDb', 'currentLang', 'toast', 'getTeams', 'getCurrentSession', 'stubbed',
@@ -136,7 +136,7 @@ test('case 3: writeHintDoc carries textEl, and a hint without one stores null ra
         set: (data) => { writes.push({ name, id, data }); return Promise.resolve(); } }) }) };
     // eslint-disable-next-line no-new-func
     const writeHintDoc = new Function('getDb',
-        `${fn(AQ, 'writeHintDoc')}; return writeHintDoc;`)(() => fakeDb);
+        `${fn(AQ, 'sayWhileWaiting')}\n${fn(AQ, 'writeHintDoc')}; return writeHintDoc;`)(() => fakeDb);
     assert.equal(await writeHintDoc('t1', { text: 'a', textEl: 'α', kind: 'hint' }), true);
     assert.equal(await writeHintDoc('t2', { text: 'b' }), true);
     assert.equal(writes[0].data.textEl, 'α');
@@ -338,7 +338,7 @@ test('case 9: the copy linter carries the no-markers rule and reaches every surf
 test('case 10: the student app reads textEl for Greek, and the hints rule accepts it', () => {
     const listener = method(APP, '_initTeacherHintsListener');
     assert.match(listener,
-        /const hintText = \(this\.currentLanguage === 'el' && data\.textEl\) \? data\.textEl : data\.text;/);
+        /const texts = this\._hintNews\.map\(\(d\) => \(\(this\.currentLanguage === 'el' && d\.textEl\) \? d\.textEl : d\.text\)\);/);
     assert.match(listener, /_listenTeacherChannel\(db, 'hints'/);
     // No key allowlist on hints: textEl (and the dashboard's own textEl)
     // write without a rules change. A future allowlist must list it.
@@ -365,7 +365,9 @@ test('case 11: Send nudge writes English and Greek, whatever the teacher\'s chro
     // The student app reads nudges docs through the same handler, and the
     // nudges rule has no key lock that would refuse textEl.
     const listener = method(APP, '_initTeacherHintsListener');
-    assert.match(listener, /_listenTeacherChannel\(db, 'nudges'[\s\S]*?forEach\(handle\)/);
+    for (const channel of ['hints', 'nudges']) {
+        assert.match(listener, new RegExp(`_listenTeacherChannel\\(db, '${channel}', this\\.teamId, dayIso, take, onErr\\)`));
+    }
     const at = RULES.indexOf('match /nudges/{');
     assert.notEqual(at, -1);
     const block = RULES.slice(at, RULES.indexOf('\n    }', at));

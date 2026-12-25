@@ -637,3 +637,41 @@ test('selectors: exact sections, the nth of sections that share a comment; a flo
     near(L.floorFactor(800, flat.wall), L.factor(-430), 1e-12, 'no floor: the wall\'s factor, never NaN');
     assert.ok(L.plan(art, { wall: { y: 600, z: -430 }, floor: [], parts: [] }).problems.includes('no floor'), 'a wall with its foot above the edge needs a floor');
 });
+
+// Chrome 152 and later have DeviceOrientationEvent.requestPermission, as an
+// iPhone does, but send the readings without it while the site's sensor setting
+// is allowed (its default). Taken for an iPhone, such a phone got a room that
+// stood still, and no hint, until "Tap to see in 3D" was tapped.
+// Fails against the unmodified tree: 1 of 1.
+test('only a browser with something left to ask waits for the tap: an iPhone does, Chrome with the sensors allowed or blocked does not', async () => {
+    const load = async (win) => {
+        const c = { console: { log() {}, warn() {} }, ...win };
+        c.window = c;
+        vm.createContext(c);
+        vm.runInContext(read('ar-app/js/ar-depth.js'), c);
+        await new Promise((ok) => setTimeout(ok, 0));
+        return c.ARDepth.kit;
+    };
+    const asked = [];
+    const asks = { requestPermission: () => Promise.resolve('granted') };
+    const permissions = (answer) => ({ permissions: { query: (d) => { asked.push(d.name); return answer(); } } });
+    const chrome = (state) => ({ DeviceOrientationEvent: asks, navigator: permissions(() => Promise.resolve({ state })) });
+
+    const old = await load({ DeviceOrientationEvent: {}, navigator: {} });
+    assert.equal(old.needsMotion(), false, 'no question to ask (Android before Chrome 152, Firefox)');
+    for (const state of ['granted', 'denied']) {
+        const k = await load(chrome(state));
+        assert.equal(k.needsMotion(), false, `Chrome, sensors ${state}: nothing to ask`);
+        assert.equal(k.motionAllowed(), true, `Chrome, sensors ${state}: the room listens at once`);
+    }
+    assert.deepEqual([...new Set(asked)], ['accelerometer']);
+    const prompt = await load(chrome('prompt'));
+    assert.equal(prompt.needsMotion(), true, 'a Chrome set to ask: the tap asks');
+    for (const navigator of [permissions(() => Promise.reject(new TypeError('not a permission name'))), permissions(() => { throw new TypeError('no'); }), {}]) {
+        const iphone = await load({ DeviceOrientationEvent: asks, navigator });
+        assert.equal(iphone.needsMotion(), true, 'an iPhone: the tap asks');
+        assert.equal(iphone.motionAllowed(), false);
+        assert.equal(await iphone.askMotion(), true);
+        assert.equal(iphone.motionAllowed(), true, 'and the answer holds for the page');
+    }
+});

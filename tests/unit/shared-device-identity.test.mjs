@@ -38,6 +38,7 @@ function makeStorage(seed = {}) {
 // A's device state, plus everything that must survive a sweep.
 const SEED = () => ({
     // ---- student A's identity / progress (MUST be cleared) ----
+    'marsvet-owner-uid': 'uid-a',   // stamped by every sign-in; state without it is a guest's
     'marsvet-team': JSON.stringify({ teamId: 'T001', teamName: 'Rovers', isCaptain: true }),
     'marsvet-student-id': 'S007',
     'marsvet-completed-scenarios': JSON.stringify(['week1-hvac-01']),
@@ -133,11 +134,48 @@ test('a handover discards the tab questionnaire draft', () => {
     assert.equal(sessionStorage.getItem('marsvet_questionnaire_draft'), null);
 });
 
+// Fails before the fix: the next student's stage clock started before they had logged in.
+test('a handover in the same tab leaves no clock, seat or message of the lesson before', () => {
+    const { win, sessionStorage } = loadConfig();
+    const kept = ['marsvet-camera-choice', 'px-emulator'];
+    const lesson = ['marsvet-phase-timer', 'marsvet-writing-deadline', 'marsvet-la-session', 'marsvet-seat-entry',
+        'marsvet-hints-seen', 'marsvet-guide-shown',
+        'marsvet-revision'];   // a teammate's review mode: the next student of the team was in it too
+    [...kept, ...lesson].forEach((k) => sessionStorage.setItem(k, '{}'));
+    win.MARSVET_clearStudentState();
+    assert.deepEqual(sessionStorage._keys(), kept);
+    // The names are the ones the modules write.
+    const js = (f) => readSource(resolve(repo, 'ar-app', f), 'utf8');
+    for (const [file, key] of [['js/phase-timer.js', lesson[0]], ['js/writing-task-timer.js', lesson[1]],
+        ['analytics/la-module.js', lesson[2]], ['js/recorder-seat.js', lesson[3]], ['app.js', lesson[4]],
+        ['js/dialogue-system.js', lesson[5]], ['app.js', lesson[6]]]) {
+        assert.ok(js(file).includes("'" + key + "'"), file + ' keeps ' + key);
+    }
+});
+
 test('a handover preserves the class owner alongside the classes', () => {
     const { win, localStorage } = loadConfig();
     localStorage.setItem('marsvet-classes-owner-uid', 'teacher-A');
     win.MARSVET_clearStudentState();
     assert.equal(localStorage.getItem('marsvet-classes-owner-uid'), 'teacher-A');
+});
+
+// Fails before the fix: the names of the whole team stayed on the phone for whoever came next.
+test('a handover leaves no teammate\'s name in the kept teams, except on a teacher\'s browser', () => {
+    const teams = { teams: [{ id: 'T001', code: 'T001', name: 'Rovers', maxSize: 3, teamRosterSize: 3, members: [
+        { id: 'S007', name: 'Student A', role: 'recorder' },
+        { id: 'S008', name: 'second@example.invalid', role: null },   // an account without a name is called by its address
+    ] }, null, { id: 'T002' }], nextTeamNum: 3 };
+    const { win, localStorage } = loadConfig({ ...SEED(), 'marsvet_teams': JSON.stringify(teams) });
+    win.MARSVET_clearStudentState();
+    const after = JSON.parse(localStorage.getItem('marsvet_teams'));
+    assert.deepEqual(after.teams[0].members, [{ id: 'S007', role: 'recorder' }, { id: 'S008', role: null }]);
+    after.teams[0].members = teams.teams[0].members;
+    assert.deepEqual(after, teams, 'the teams themselves stay');
+
+    const hub = loadConfig({ ...SEED(), 'marsvet_teams': JSON.stringify(teams), 'marsvet-classes-owner-uid': 'teacher-A' });
+    hub.win.MARSVET_clearStudentState();
+    assert.deepEqual(JSON.parse(hub.localStorage.getItem('marsvet_teams')), teams, 'a teacher\'s own teams stay whole');
 });
 
 test('the sweep clears the signed-in student\'s identity and progress', () => {
@@ -190,6 +228,30 @@ test('signing in as a DIFFERENT student clears the previous one\'s team and pseu
     assert.equal(localStorage.getItem('marsvet_research_consent'), null,
         'a different student must see the consent screen');
 });
+
+// Fails before the fix: the guest's refusal stayed, and was saved with the student's account.
+for (const [who, consent] of [
+    ['a guest', { dataCollection: false, declined: true }],
+    ['a guest who then agreed', { dataCollection: true }],
+]) {
+    test('a student who signs in after ' + who + ' is asked for their own consent', () => {
+        const { win, localStorage } = loadConfig();
+        localStorage.removeItem('marsvet-owner-uid');   // a guest owns no device
+        localStorage.setItem('marsvet_research_consent', JSON.stringify(consent));
+        if (consent.declined) localStorage.setItem('marsvet_guest_mode', 'true');
+        else localStorage.removeItem('marsvet_guest_mode');
+        assert.equal(win.MARSVET_claimDeviceFor({ uid: 'uid-b', isAnonymous: false }), true);
+        assert.equal(localStorage.getItem('marsvet_research_consent'), null);
+        assert.equal(localStorage.getItem('marsvet_guest_mode'), null);
+        assert.equal(localStorage.getItem('marsvet-completed-scenarios'), null, 'the guest\'s practice is not the student\'s progress');
+        assert.equal(localStorage.getItem('marsvet_language'), 'el');
+        assert.equal(localStorage.getItem('marsvet-owner-uid'), 'uid-b');
+        // The choice made next is the student's own.
+        localStorage.setItem('marsvet_research_consent', JSON.stringify({ dataCollection: true }));
+        assert.equal(win.MARSVET_claimDeviceFor({ uid: 'uid-b', isAnonymous: false }), false);
+        assert.notEqual(localStorage.getItem('marsvet_research_consent'), null);
+    });
+}
 
 test('regression: the SAME student returning keeps their team and progress', () => {
     const { win, localStorage } = loadConfig();

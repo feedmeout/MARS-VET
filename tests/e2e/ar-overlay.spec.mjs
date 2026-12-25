@@ -1185,6 +1185,132 @@ test('mark reticle hugs rectangular art: the alarm-timeline placard (w/h extents
     expect(box.h).toBeCloseTo(168, 0);  // art 160 + 2×4
 });
 
+// The label a clue brings with it ("COVER: NONE") names what the student has to
+// read. On a phone, with all of a station's clues shown (a class without
+// separate information), the numbered rings came back onto it after the pass
+// that moves them off, and a language switch left the wider Greek label where
+// the English one had been. Fails without clearTagsOfRings() and without the
+// layout in setLang(), passes with both (js/ar-overlay.js).
+for (const [width, height] of [[390, 844], [360, 740], [1280, 800]]) {
+    test(`no ring covers a clue's label at ${width} px, before and after a language switch`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        const covered = () => page.evaluate(() => {
+            const S = window.AROverlay._state;
+            const root = S.root.getBoundingClientRect();
+            const rings = S.faults.map((f) => f.dom.hotspot.getBoundingClientRect())
+                .map((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
+            return [...S.root.querySelectorAll('.arov-tag')].filter((t) => {
+                const b = t.getBoundingClientRect();
+                return b.left < root.left - 1 || b.right > root.right + 1 || rings.some((r) =>
+                    Math.min(r.x + 20, b.right) - Math.max(r.x - 20, b.left) > 2 &&
+                    Math.min(r.y + 20, b.bottom) - Math.max(r.y - 20, b.top) > 2);
+            }).map((t) => t.textContent);
+        });
+        for (const location of [0, 1]) {
+            await page.goto(`/scene-viewer.html?scenario=tourism-x1&location=${location}&role=recorder&condition=AR_SYMMETRIC&lang=en`);
+            await waitActive(page);
+            await expect(page.locator('.arov-hotspot')).toHaveCount(5);
+            expect(await page.evaluate(() => window.AROverlay._state.root.querySelectorAll('.arov-tag').length)).toBeGreaterThan(2);
+            await expect.poll(covered, `station ${location + 1}, English`).toEqual([]);
+            await page.evaluate(() => window.AROverlay.setLang('el'));
+            await expect.poll(covered, `station ${location + 1}, Greek`).toEqual([]);
+        }
+    });
+}
+
+// The web font comes with a stylesheet that never holds up the page, so on a
+// first visit it arrives when the scene is already laid out, and its wider
+// letters pushed "NO REFILL · 85 MIN" over the edge of the picture. Fails
+// unless activate() watches the labels' own size, passes with it.
+test('a web font that arrives late lays the labels out again', async ({ page }) => {
+    let send;
+    const late = new Promise((ok) => { send = ok; });
+    await page.route(/fonts\.googleapis\.com/, async (route) => {
+        await late;
+        await route.fulfill({ contentType: 'text/css', body: '@font-face{font-family:"JetBrains Mono";font-weight:100 900;size-adjust:140%;' +
+            'src:local("Liberation Mono"),local("DejaVu Sans Mono"),local("Courier New"),local("Menlo")}' });
+    });
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/scene-viewer.html?scenario=tourism-x1&location=0&role=recorder&condition=AR_SYMMETRIC&lang=en', { waitUntil: 'domcontentloaded' });
+    await waitActive(page);
+    const label = () => page.evaluate(() => {
+        const S = window.AROverlay._state, root = S.root.getBoundingClientRect();
+        const b = [...S.root.querySelectorAll('.arov-tag')].find((t) => /85 MIN/.test(t.textContent)).getBoundingClientRect();
+        return { width: Math.round(b.width), inside: b.left >= root.left && b.right <= root.right };
+    });
+    const before = await label();
+    expect(before.inside).toBe(true);
+    send();
+    await expect.poll(async () => (await label()).width).toBeGreaterThan(before.width + 20);
+    await expect.poll(async () => (await label()).inside).toBe(true);
+});
+
+// The same for the panel under the picture, in a browser that sends no event
+// for a late font, as Safari: the wider question pushed the two calls below
+// the panel's edge, and they stayed there until the next tap. Fails without
+// the ResizeObserver in Findings.boot(), passes with it.
+test('a web font that arrives late leaves the two calls in sight', async ({ page }) => {
+    let send;
+    const late = new Promise((ok) => { send = ok; });
+    await page.route(/fonts\.googleapis\.com/, async (route) => {
+        await late;
+        await route.fulfill({ contentType: 'text/css', body: ['Newsreader', 'Commissioner', 'JetBrains Mono'].map((name) =>
+            `@font-face{font-family:"${name}";font-weight:100 900;size-adjust:125%;` +
+            'src:local("Liberation Sans"),local("DejaVu Sans"),local("Arial"),local("Helvetica")}').join('') });
+    });
+    await page.addInitScript(() => {
+        const add = document.fonts.addEventListener;
+        document.fonts.addEventListener = function (type, ...rest) { if (type !== 'loadingdone') add.call(this, type, ...rest); };
+    });
+    await page.setViewportSize({ width: 390, height: 640 });
+    await page.goto('/scene-viewer.html?scenario=tourism-x1&location=0&role=navigator&condition=AR_SYMMETRIC&lang=el', { waitUntil: 'domcontentloaded' });
+    await waitActive(page);
+    await page.evaluate(() => {
+        // The guide's next line would fit the panel again: its slot goes unwatched.
+        const dock = document.getElementById('cam-guide-dock');
+        dock.replaceWith(dock.cloneNode(true));
+        window.AROverlay._state.faults[0].dom.hotspot.click();
+    });
+    const calls = () => page.evaluate(() => {
+        const panel = document.getElementById('inspection-findings').getBoundingClientRect();
+        const opts = document.getElementById('fd-opts').getBoundingClientRect();
+        return { inside: opts.height > 0 && opts.bottom <= panel.bottom, badge: document.getElementById('location-badge').getBoundingClientRect().width };
+    });
+    await expect.poll(async () => (await calls()).inside).toBe(true);
+    const before = await calls();
+    send();
+    await expect.poll(async () => (await calls()).badge).toBeGreaterThan(before.badge + 5);
+    await expect.poll(async () => (await calls()).inside).toBe(true);
+});
+
+test('the header keeps its height when the last finding is logged, at every phone width', async ({ page }) => {
+    // The tick and the bold face of the last finding made the station's line
+    // about 20 px longer, so on phones of 366 to 384 px in Greek and of 344 to
+    // 360 px in English the count went to a second row and the scene moved down
+    // 16 px under the student's finger. Fails with the tick beside the count,
+    // passes with the tick in the place of the dot.
+    for (const lang of ['el', 'en']) {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(`/scene-viewer.html?scenario=tourism-x1&location=1&role=recorder&condition=AR_SYMMETRIC&lang=${lang}`);
+        await waitActive(page);
+        await expect(page.locator('#obs-count')).toContainText('0/5');
+        await page.evaluate(() => document.fonts.ready);
+        const heights = async () => {
+            const out = [];
+            for (const width of [344, 353, 360, 366, 375, 384, 390, 412]) {
+                await page.setViewportSize({ width, height: 844 });
+                out.push(await page.evaluate(() => document.querySelector('.ar-header').getBoundingClientRect().height));
+            }
+            return out;
+        };
+        const before = await heights();
+        await observeAll(page);
+        await expect(page.locator('#obs-count')).toHaveClass(/complete/);
+        expect(await heights(), lang).toEqual(before);
+        await expect(page.locator('.ar-meta-sep .micon-check')).toBeVisible();
+    }
+});
+
 test('pinning keeps a looping augmentation animating — and survives repeated taps', async ({ page }) => {
     // Field regression (2026-06): tapping a ring froze the augmentation on one
     // frame. For oscillating primitives (the electrical bolts here) that frame

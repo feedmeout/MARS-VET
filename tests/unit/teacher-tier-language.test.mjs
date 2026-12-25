@@ -13,6 +13,9 @@
  * The blend itself is caught where it shows: tests/e2e/teacher-greek-coverage.spec.mjs fails on any English left on a Greek teacher page,
  * and tests/unit/teacher-i18n-tables.test.mjs on a key with no Greek.
  *
+ * Dates follow the page too: Greek as el-GR, English in the browser's own English, and as in the UK on a browser that is not
+ * English. Fails with the bare 'en' there: 1 (it is the US order, and 2 December read 12/2/2026 to a Greek teacher).
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -222,4 +225,14 @@ test('the shared key is still the one the student app reads', () => {
     assert.match(code(LOGIN_I18N), /STORAGE_KEY = 'marsvet_language'/);
     assert.match(code(CORE), /STORAGE_KEY = 'marsvet_language'/);
     assert.match(code(TD), /TD_LANG_KEY = 'marsvet_language'/);
+});
+
+test('an English page on a Greek browser writes the day first, on a 24-hour clock', () => {
+    const at = '2026-12-02T10:35:00Z';
+    const greek = core({ languages: ['el-GR'], stored: 'en' }).I;
+    assert.equal(greek.locale(), 'en-GB');
+    assert.equal(greek.formatDate(at), '02/12/2026');
+    assert.match(greek.formatTime(at), /^\d\d:35$/);
+    assert.equal(core({ languages: ['en-US'], stored: 'en' }).I.locale(), 'en-US', 'an English browser keeps its own');
+    assert.equal(core({ languages: ['el-GR'], stored: 'el' }).I.formatDate(at), '2/12/2026');
 });

@@ -20,7 +20,7 @@
  * Also checked: the pieces the lint lifts out of the app's own files (the grading terms of
  * app.js, against app.js loaded whole as scenario-grading-data.test.mjs loads it, for every
  * location of the catalogue; Week 0's pinned frame, app.js _teamWordedPiece, against the
- * same app; the grader's term match, js/cases-framework.js hasTerm; the kit's deAR and task
+ * same app; the report check's term match, js/answer-match.js usesDetail; the kit's deAR and task
  * split from hub.html; the copy rules of tests/audit-copy.mjs; the Greek plural pattern of
  * greek-student-voice.test.mjs), the brace matcher they rest on, the word, sentence and
  * number helpers, the count.mjs cross-check, and the command line's exit code for an
@@ -253,7 +253,7 @@ test('the good candidate passes: no error, every role on its page under the cap'
     }
     // The grading terms the real extractor mines from the new clues.
     const t = r.stations[0].terms.roles;
-    assert.ok(t.navigator.unique.includes('7:12') && t.navigator.unique.includes('VX42'));
+    assert.ok(t.navigator.unique.includes('19:12') && t.navigator.unique.includes('VX42'), 'the call at 7:12 PM, and the valve');
     assert.ok(t.recorder.unique.includes('TES12'));
     assert.ok(t.navigator.base.length > 0, 'the base terms are reported beside the new ones');
 });
@@ -595,42 +595,42 @@ test('terms-junk and number-shared are warnings', () => {
     expectWarning(shared, 'number-shared', /48 .*navigator and critic/);
 });
 
-test('terms-unique: weak terms do not count ("Tomorrow", the "000" of "€8,000")', () => {
+test('terms-unique: weak terms do not count ("Tomorrow"), and "€8,000" is one number', () => {
     const r = lintWith((t) => {
         t.roles.critic.clue = bi('CRITIC ONLY: Tomorrow the kitchen closes.\nThe fine is €8,000.', 'ΜΟΝΟ ΚΡΙΤΙΚΟΣ: η κουζίνα κλείνει αύριο.\nτο πρόστιμο είναι 8.000 €.');
     });
     const c = r.stations[0].terms.roles.critic;
-    assert.deepEqual([...c.unique].sort(), ['000', '8.000', 'Tomorrow'], 'three terms no other role has');
-    assert.deepEqual([...c.junk].sort(), ['000', 'Tomorrow'], 'two of them weak');
-    expectError(r, 'terms-unique', /critic's clue yields 1 term .*: 8\.000 /);
+    assert.deepEqual([...c.unique].sort(), ['8,000', '8.000', 'Tomorrow'], 'three terms no other role has');
+    assert.deepEqual([...c.junk], ['Tomorrow'], 'one of them weak');
+    expectError(r, 'terms-unique', /critic's clue yields 1 term .*: 8,000 = 8\.000 /);
 });
 
 test('terms-unique: a number counts once, whatever its EN and EL spellings', () => {
-    // "13,408" is mined as "13" and the fragment "408", «13.408» whole: one number.
     const one = lintWith((t) => {
         t.roles.critic.clue = bi('CRITIC ONLY: the counter shows 13,408 forms.\nthe file is open.', 'ΜΟΝΟ ΚΡΙΤΙΚΟΣ: ο μετρητής δείχνει 13.408 αιτήσεις.\nο φάκελος είναι ανοιχτός.');
     });
-    assert.deepEqual(one.stations[0].terms.roles.critic.unique, ['13', '408', '13.408']);
-    assert.deepEqual(one.stations[0].terms.roles.critic.counted, [['13', '13.408']]);
-    expectError(one, 'terms-unique', /critic's clue yields 1 term .*: 13 = 13\.408 /);
+    assert.deepEqual(one.stations[0].terms.roles.critic.unique, ['13,408', '13.408']);
+    assert.deepEqual(one.stations[0].terms.roles.critic.counted, [['13,408', '13.408']]);
+    expectError(one, 'terms-unique', /critic's clue yields 1 term .*: 13,408 = 13\.408 /);
     // Two numbers are two.
     const two = lintWith((t) => {
         t.roles.critic.clue = bi('CRITIC ONLY: the counter shows 13,408 forms.\nthe fee is 46 euros.', 'ΜΟΝΟ ΚΡΙΤΙΚΟΣ: ο μετρητής δείχνει 13.408 αιτήσεις.\nτο τέλος είναι 46 ευρώ.');
     });
-    assert.deepEqual(two.stations[0].terms.roles.critic.counted, [['13', '13.408'], ['46']]);
+    assert.deepEqual(two.stations[0].terms.roles.critic.counted, [['13,408', '13.408'], ['46']]);
     assert.ok(!two.issues.some((i) => i.code === 'terms-unique'));
 });
 
-test('terms-unique: tested the grader\'s way, so "12" is not unique beside another clue\'s "7:12"', () => {
-    // The navigator's clue holds "7:12 PM"; the critic's "room 12" earns nothing of its own.
+test('terms-unique: tested the grader\'s way, so "12-minute" is not unique beside another clue\'s "12 minutes"', () => {
     const r = lintWith((t) => {
-        t.roles.critic.clue = bi('CRITIC ONLY: the warning named room 12.\nthe second check comes in March.', 'ΜΟΝΟ ΚΡΙΤΙΚΟΣ: η σύσταση έγραφε το δωμάτιο 12.\nο δεύτερος έλεγχος έρχεται τον μάρτιο.');
+        t.roles.navigator.clue = bi('NAVIGATOR ONLY: My record shows valve VX42.\nThe call lasted 12 minutes.', 'ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει τη βαλβίδα VX42.\nΗ κλήση κράτησε 12 λεπτά.');
+        t.roles.critic.clue = bi('CRITIC ONLY: the file has a 12-minute test.\nthe second check comes in March.', 'ΜΟΝΟ ΚΡΙΤΙΚΟΣ: ο φάκελος έχει μια δοκιμή.\nο δεύτερος έλεγχος έρχεται τον μάρτιο.');
     });
     const c = r.stations[0].terms.roles.critic;
-    assert.ok(c.terms.includes('12') && !c.unique.includes('12'), JSON.stringify(c));
+    assert.ok(c.terms.includes('12-minute') && !c.unique.includes('12-minute'), JSON.stringify(c));
     expectError(r, 'terms-unique', /critic's clue yields 1 term .*: March /);
-    // The match is the grader's own (js/cases-framework.js hasTerm).
-    assert.equal(ctx.hasTerm('12', 'The call came at 7:12 PM.'), true, '"12" is earned from "7:12"');
+    // The match is the grader's own (js/answer-match.js usesDetail).
+    assert.equal(ctx.hasTerm('12-minute', 'The call lasted 12 minutes.'), true);
+    assert.equal(ctx.hasTerm('12', 'The call came at 7:12 PM.'), false, 'a time is not its minutes');
     assert.equal(ctx.hasTerm('all', 'overall'), false, 'whole tokens only');
     assert.equal(ctx.hasTerm('TES12', 'the tes12 valve'), true, 'case-insensitive');
 });
@@ -725,6 +725,10 @@ test('answerability: a currency stands on either side of its number ("€46", "4
     const bar = { num: { value: 22, tol: 1 }, unit: 'bar' };
     assert.ok(findAnswer(ctx, bar, 'It reads 22 bar.'));
     assert.equal(findAnswer(ctx, bar, 'The bar 22 sign.'), null);
+    // The words of the story give an answer away. The everyday wordings that the check takes too do not.
+    const told = { accept: { en: ['was not informed'], el: [], also: ['the contract'] } };
+    assert.ok(findAnswer(ctx, told, 'She was not informed.'));
+    assert.equal(findAnswer(ctx, told, 'Read the contract.'), null);
 });
 
 // ── catalogue mode ─────────────────────────────────────────────────────────

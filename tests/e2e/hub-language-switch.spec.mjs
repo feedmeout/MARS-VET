@@ -288,6 +288,11 @@ test('an open class keeps its name, and what is being typed in it', async ({ pag
     await expect(form.locator('input')).toBeFocused();
     await form.locator('input').fill('15/20');
     await form.locator('textarea').fill('F1');
+    // The comment has a line of its own, not the room that the buttons leave
+    // in a card of this width.
+    await form.evaluate((row) => { row.style.width = '496px'; });
+    const wide = async (field) => Math.round((await form.locator(field).boundingBox()).width);
+    expect(await wide('textarea')).toBe(await wide('input'));
     await speak(page, 'el');
     await expect(form.locator('input')).toHaveValue('15/20');
     await expect(form.locator('textarea')).toHaveValue('F1');

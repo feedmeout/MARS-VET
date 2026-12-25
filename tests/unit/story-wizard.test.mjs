@@ -32,8 +32,10 @@ function wizard(storage = new Map(), uid = 'teacher') {
     const chars = field('characters-list');
     const decisions = field('decision-points-list');
     const vocab = field('vocab-list');
+    const heard = {};
     const document = {
-        body, readyState: 'loading', documentElement: {}, addEventListener() {}, removeEventListener() {},
+        body, readyState: 'loading', documentElement: {}, removeEventListener() {},
+        addEventListener(event, handler) { (heard[event] ||= []).push(handler); },
         createElement: control,
         getElementById: id => id === 'template-info-banner' || id === 'story-preview-modal' || id === 'story-preview-close'
             ? [...field('story-wizard').children, ...body.children].find(el => el.id === id) : field(id),
@@ -77,7 +79,7 @@ function wizard(storage = new Map(), uid = 'teacher') {
     field('story-specialization').value = 'subject';
     field('scaffold-high').value = 'Note ___';
     scenes[0].querySelector('.scene-location').value = 'First';
-    return { hub, field, scenes, chars, decisions, media, vocab, docs, prompts, alerts, storage };
+    return { hub, field, scenes, chars, decisions, media, vocab, docs, prompts, alerts, storage, heard };
 }
 
 test('two drafts with colliding titles publish separately and a repeated publish keeps the draft id', async () => {
@@ -128,6 +130,15 @@ test('changing a published title asks before overwriting and respects cancel', a
     await hub.publishStory();
     assert.equal(docs.get(key).name.en, 'Cold room?');
     assert.equal(docs.size, 1);
+});
+
+// Fails with the wizard as it was before the check trimmed the title.
+test('a title of spaces is no title: the story is not published with a blank name', async () => {
+    const { hub, field, docs, alerts } = wizard();
+    field('story-title').value = '   ';
+    await hub.publishStory();
+    assert.equal(docs.size, 0);
+    assert.match(alerts[0], /title/i);
 });
 
 test('confirmation applies only to the published title the teacher saw', async () => {
@@ -741,4 +752,107 @@ test('a story published once is no older version to replace, though the answer w
     await hub.publishStory();
     assert.equal([...docs.values()][0].name.en, 'Cold room, second edition');
     assert.equal(prompts.length, 1, 'the new title is asked about once');
+});
+
+/**
+ * A question typed without its options. The phones leave such a question out
+ * and the printed set prints it, so it was published as "done" and no student
+ * with a phone ever met it.
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('a question without options, or options without a question, is named before the story is published', async () => {
+    const { hub, decisions, docs, alerts } = wizard();
+    const ask = (question, options) => {
+        hub.addDecisionPoint();
+        decisions.lastElementChild.querySelector('.decision-question').value = question;
+        decisions.lastElementChild.querySelector('.decision-options').value = options;
+        decisions.lastElementChild.querySelector('.decision-location').value = '1';
+        return decisions.lastElementChild;
+    };
+    ask('', '');   // a row left blank is no question
+    const row = ask('Who calls the owner?', ' , ');
+    await hub.publishStory();
+    assert.equal(docs.size, 0);
+    assert.deepEqual(alerts.splice(0), ['Question 2 is not finished. Write the question and its options, or remove it.']);
+    row.querySelector('.decision-question').value = '';
+    row.querySelector('.decision-options').value = 'The team, Maria';
+    await hub.publishStory();
+    assert.equal(docs.size, 0);
+    assert.match(alerts.splice(0)[0], /^Question 2 is not finished/);
+    row.querySelector('.decision-question').value = 'Who calls the owner?';
+    await hub.publishStory();
+    const [story] = docs.values();
+    assert.deepEqual(story.decisionPoints.map(dp => [dp.question.en, dp.options.map(o => o.text.en)]),
+        [['Who calls the owner?', ['The team', 'Maria']]]);
+});
+
+/**
+ * A Greek teacher writes "2,5 bar". The options and the hints are separated
+ * with commas, so the students chose between "2" and "5 bar".
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('the comma of a decimal number does not cut an option or a hint in two', async () => {
+    const { hub, field, decisions, docs } = wizard();
+    hub.addDecisionPoint();
+    decisions.lastElementChild.querySelector('.decision-question').value = 'What should the gauge read?';
+    decisions.lastElementChild.querySelector('.decision-options').value = '2,5 bar, 3 bar,About 4,25 bar';
+    decisions.lastElementChild.querySelector('.decision-location').value = '1';
+    field('scaffold-high-hints').value = '2,5 bar, gauge';
+    await hub.publishStory();
+    const [story] = docs.values();
+    assert.deepEqual(story.decisionPoints[0].options.map(o => o.text.en), ['2,5 bar', '3 bar', 'About 4,25 bar']);
+    assert.match(JSON.stringify(story), /"2,5 bar","gauge"|"en":"2,5 bar"[^\]]*"en":"gauge"/);
+});
+
+/**
+ * The rule for the decimal comma took every comma before a digit for one:
+ * "5 bar,10 bar,15 bar", typed without spaces, went out as a question with a
+ * single option.
+ * Fails against the unmodified tree: 2 of 2.
+ */
+test('options typed without spaces are a list, whatever they begin with', async () => {
+    for (const [typed, options] of [
+        ['5 bar,10 bar,15 bar', ['5 bar', '10 bar', '15 bar']],
+        ['1,2,3', ['1', '2', '3']],
+        ['2,5 bar,3 bar', ['2,5 bar', '3 bar']],
+    ]) {
+        const { hub, decisions, docs } = wizard();
+        hub.addDecisionPoint();
+        decisions.lastElementChild.querySelector('.decision-question').value = 'What should the gauge read?';
+        decisions.lastElementChild.querySelector('.decision-options').value = typed;
+        decisions.lastElementChild.querySelector('.decision-location').value = '1';
+        await hub.publishStory();
+        const [story] = docs.values();
+        assert.deepEqual(story.decisionPoints[0].options.map(o => o.text.en), options, typed);
+    }
+});
+
+test('a question with a single option is named before the story is published', async () => {
+    const { hub, decisions, docs, alerts } = wizard();
+    hub.addDecisionPoint();
+    decisions.lastElementChild.querySelector('.decision-question').value = 'What should the gauge read?';
+    decisions.lastElementChild.querySelector('.decision-options').value = '10,20';
+    decisions.lastElementChild.querySelector('.decision-location').value = '1';
+    await hub.publishStory();
+    assert.equal(docs.size, 0);
+    assert.match(alerts[0], /^Question 1 is not finished/);
+});
+
+/**
+ * The language changed while "Edit Existing" or the templates stood in front of
+ * the form: a template opens the form as it was, and its button stayed in the
+ * language before.
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('the form\'s Next button follows a language changed while the form was hidden', async () => {
+    const { hub, field, heard } = wizard();
+    let lang = 'en';
+    hub.i18nT = (key, fallback) => hub.HubI18n.map[key]?.[lang] || fallback;
+    hub.goToStep(1);
+    assert.equal(field('btn-next').textContent, 'Next: Characters →');
+    await hub.showStoryMode('templates');
+    lang = 'el';
+    heard['marsvet-language-changed'].forEach((follow) => { try { follow(); } catch (_) { /* other panels are not drawn here */ } });
+    await hub.selectTemplate('confluence');
+    assert.equal(field('btn-next').textContent, 'Επόμενο: Χαρακτήρες →');
 });

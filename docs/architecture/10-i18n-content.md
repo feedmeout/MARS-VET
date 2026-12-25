@@ -237,7 +237,7 @@ team-size panel, the team-members paragraph, the consent line, the writing
 task's genre badge, its instruction, the scaffold hints and the writing
 supports' toggles (the student's open/closed choices are kept).
 
-Three properties of that path are pinned by tests and must survive edits:
+Two properties of that path are pinned by tests and must survive edits:
 
 - **A toggle is a translation pass, not a lifecycle event.** Re-entering the
   station on a language tap flushed `location_duration`, re-logged
@@ -247,8 +247,6 @@ Three properties of that path are pinned by tests and must survive edits:
   (`app.js` `setLanguage`).
 - **The completion screen retranslates from cached state**, never by
   re-rendering the hidden AR location (`app.js` `setLanguage`).
-- **The open briefing tab is preserved** across the re-render via
-  `MarsBriefingV2.currentTab()` / `restoreTab` (`app.js` `setLanguage`).
 
 `tests/unit/language-toggle-stale-copy.test.mjs` pins the JS-written regions
 the walker could not reach — `#task-type` (the genre badge, never translated
@@ -377,6 +375,7 @@ example texts that show what a student reads.
 | station (location) | σταθμός |
 | scenario | σενάριο |
 | teacher | εκπαιδευτικός |
+| Teacher Hub | χώρος εκπαιδευτικού |
 | session, lesson (the live class) | μάθημα («Έναρξη μαθήματος», tab «Μάθημα») |
 | a student's app session (analytics, research) | συνεδρία |
 | subject (HVAC, Tourism) | ειδικότητα |
@@ -393,6 +392,7 @@ example texts that show what a student reads.
 | Training (week 0) | Εκπαίδευση (as the student app) |
 | Needs attention | Χρειάζονται προσοχή |
 | leaderboard | πίνακας κατάταξης |
+| turn balance | ισορροπία συμμετοχής |
 | Print Materials | Υλικό εκτύπωσης |
 | research mode, research condition | λειτουργία έρευνας, ερευνητική συνθήκη |
 | sandbox class | δοκιμαστική τάξη |
@@ -512,22 +512,13 @@ element ships its English inline and the applier replaces it; a blended
 inline fallback shows for the first paint and for ever on any path that does
 not run `apply()`.
 
-**9. Greek titles must slug to a real, stable id.** (`story-slug-greek.test.mjs`)
-`storyToScenario` in `hub.html` builds a scenario id from the story title.
-The pre-fix filter was `.replace(/[^a-z0-9]+/g, '-')`, and Greek letters are
-not `[a-z0-9]`, so **every Greek title slugged to `''`** — Greek titles are
-the norm here; the Story Creator's title field even carries a Greek example
-in the table (`hub-i18n.js`, shown to a teacher whose hub is in Greek).
-The id then
-fell back to `story.id`, which is `'story_' + Date.now()` and is re-minted on
-every `collectStoryData()` call, so each publish created a *new* scenario
-instead of overwriting, and the fallback dropped the `custom-` prefix that
-`scene-viewer` keys on to suppress the built-in HVAC fallback quiz. The rule
-now: transliterate Greek (an explicit `GREEK_MAP`) *before* the ASCII filter;
-hash any other non-Latin script to a stable per-title id; the `custom-`
-prefix is unconditional. `Βλάβη Ψυγείου` → `custom-vlavi-psygeioy`;
-`ΆΈΉΊΌΎΏ` → `aeiioyo` (NFD strips the tonos before the map runs, so each
-base letter maps once).
+**9. A story's id does not come from its title.** (`story-slug-greek.test.mjs`)
+`collectStoryData` in the hub mints `custom-` plus a random id once per draft
+(`storyDraftId`), and `storyToScenario` keeps it, so a title in any script, edited or
+not, publishes over the same scenario. The id used to be a slug of the title, which
+stripped every Greek letter and made a new scenario at each publish; stories published
+then keep their old slugs. The `custom-` prefix is unconditional: `scene-viewer` keys on
+it to suppress the built-in HVAC fallback quiz.
 
 **Coverage boundary, stated honestly.** The scan's key pattern is
 `[a-zA-Z0-9_.]+` on both the definition side and the use side, so keys
@@ -698,6 +689,12 @@ string in place of the pair. No other page reads `.characters`;
 `tests/unit/bilingual-scene-content.test.mjs` keeps that list and both
 readers pinned.
 
+**A character's Greek name is `nameEl`**, beside the English `name`, in the form
+the story's Greek texts use; the Characters panel, the character's own line and
+the guide's header show it on a Greek screen. A guest from abroad has none, as
+the Greek texts keep the Latin name. A teacher who renames a character in the
+story form drops it (`updateEditCharacter`).
+
 ### CEFR content model
 
 Every built-in scenario declares `cefrVariants`, mapping the four CEFR
@@ -817,10 +814,16 @@ Notes an author needs:
   `location.content.roleExclusiveInfo || location.roleExclusiveInfo` and
   mines "distinctive, largely language-invariant tokens" from **both** the
   `en` and `el` text (`_extractKeyTerms`) — proper nouns, numbers,
-  times, codes, quoted phrases — as the terms a report must integrate. A
+  times, codes, quoted phrases — as the terms a report must integrate. The
+  sentence on what the card does not show gives none. A
   location that yields **zero** requirements falls silently into a
   length-only scoring fallback; `tests/unit/scenario-grading-data.test.mjs`
   asserts every shipped location yields at least one, with non-empty terms.
+  The report check looks for a term with `answer-match.js` `usesDetail`, in every
+  form in which students write it ("8 minutes" for 8-minute, "4700" for €4,700),
+  one blank at a time, without the date and the names at the head and foot of
+  the form. `tests/unit/report-uses-the-cards.test.mjs` holds what students
+  write for each card of every built-in station: a new story adds its two rows.
 - **`vocabularyLink` is a display string, not a key.** The AR surfaces print
   it raw (`scene-viewer.html` `findingText`/`renderJudgment`,
   `ar-overlay.js`). The catalogue carries **132** `vocabularyLink` values,
@@ -963,11 +966,45 @@ means an open blank (no single right answer). A non-null entry carries
 ```jsonc
 { "accept": { "en": ["4","four"], "el": ["4","τεσσερ"] },
   "hint":   { "en": "Count the signature boxes…", "el": "Μετρήστε…" } }
+{ "accept": { "en": ["was not informed"], "el": ["δεν ενημερώθηκε"],
+              "also": ["not told","nobody told"] }, "hint": {en,el} }
 { "num":   { "value": 22, "tol": 1 }, "unit": "bar", "hint": {en,el} }
 { "range": { "min": 2, "max": 4 },    "unit": "°C",  "hint": {en,el} }
 ```
 
-`tests/unit/scenario-grading-data.test.mjs` asserts all of that across the
+`accept.en` and `accept.el` are the answer as people read it: the teacher's
+key, the printed key, the student's result, the hub's editor and the demo take
+it from there. `accept.also` (optional) holds everyday wordings of the same
+answer that only the check takes. A wording that also fits the opposite or
+another fact of the station carries the words that tell the two apart ("not
+told", not "told"), or the mark of its place: `^planning` counts only where it
+opens a clause and `it works$` only where it closes one, so "good planning" and
+"it works badly" do not count. Write into the list only what a text, a clue or
+the picture of that station states.
+When a teacher corrects an answer in the hub, its `also` list goes, so the
+corrected answer stands alone.
+
+The matcher (`ar-app/js/answer-match.js`) also reads the following as the keys
+write them, so a key needs one form of each:
+
+- a date: `15 march` takes 15th March, the 15th of March, March 15, March the
+  15th, 15-March and Mar 15;
+- a clock time: `15:00` takes 3 pm, three p.m., 3:00, three o'clock, at 3 and
+  3 in the afternoon. "At night" is before midnight for 6 to 11 and after it for
+  12 to 5. A span ("from 2 to 3 pm") is read as typed, not as a single time;
+- short forms ("wasn't", "can't"), a hyphen between two letters, "minus 17", and
+  a count in words with ago, late or left after it.
+
+"I do not know", "I am not sure" or "no idea" (δεν ξέρω, δεν γνωρίζω, δεν είμαι
+σίγουρος, δεν έχω ιδέα) in the present tense is left out before the check, in
+number blanks too, and with it a clause that it opens ("if it is dirty", "about
+the drain", «αν …»), up to a full stop, a dash, a "but" or a comma that no "if"
+follows. What comes with "why" stays, since it states the fact, and so does an
+answer after the phrase ("not sure, 22 bar"). What a person of the story did not
+know stays an answer. A blank for what is not known yet has `"asksUnknown": true`
+beside its key; there only the phrase itself is left out.
+
+`tests/unit/scenario-grading-data.test.mjs` asserts the shape across the
 whole catalogue (blanks counted as `/_{3,}/g`), plus that the split sector
 files carry `answers` arrays `JSON.stringify`-identical to the canonical
 file's, plus tripwires: exactly 24 high templates, ≥300 blanks, ≥200 answered
@@ -1001,6 +1038,14 @@ whitespace. The matching rule an author must author against:
   both scripts. Greek inflects heavily and stems are a deliberate authoring
   tool: `ζεστ` catches ζεστός/ζεστή/ζεστό, `νερ` catches νερό, `comm`
   catches commissioning.
+- A **hyphen between two letters** reads as a space, in the key and in the
+  answer: `wake-up` and `wake up` are one key. A key written with the hyphen
+  also takes the words joined ("wakeup"). A hyphen beside a digit stays a
+  range, a minus sign or part of a code (`2-4`, `-18`, `ma-45`).
+- An answer that fails as typed is read once more with its **dates, clock
+  times and short forms** written as the keys write them: "the 15th of March"
+  is 15 march, "3 p.m." and "3:00" are 15:00, "wasn't" is was not. Author a
+  date as `15 march`, a time as `15:00` and a denial with `not`.
 - Word boundaries use `\p{L}\p{N}`, never `\w` — `\w` is ASCII-only and
   would treat every Greek letter as a boundary.
 - **Known residual, deliberately not fixed:** negation. `"not hot"` still

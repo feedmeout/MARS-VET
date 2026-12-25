@@ -67,6 +67,25 @@ test('opening a map dot shows its full station even when the map name is abbrevi
     }
 });
 
+// «Χρειάζονται προσοχή» left its last letter on a line of its own at 360 px.
+test('phone, in Greek: no word of the four figures\' labels is cut in two', async ({ page }) => {
+    await openDashboard(page);
+    await page.locator('.dashboard-header [data-lang=el]').press('Enter');
+    for (const width of [320, 360, 390]) {
+        await page.setViewportSize({ width, height: 740 });
+        const cut = await page.locator('.kpi-label').evaluateAll((labels) => labels.flatMap((label) => {
+            const text = label.firstChild;
+            return [...text.data.matchAll(/\S+/g)].filter((m) => {
+                const range = document.createRange();
+                range.setStart(text, m.index);
+                range.setEnd(text, m.index + m[0].length);
+                return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+            }).map((m) => m[0]);
+        }));
+        expect(cut, `${width} px`).toEqual([]);
+    }
+});
+
 test('all seven teams at one station can be reached on the map of a small phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);
@@ -95,8 +114,9 @@ test('movement trails identify each team and its stations without relying on col
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);
     await page.evaluate(() => {
+        // The team stands where most of its phones are, so all of them go on.
         for (const id of ['Team B', 'Team C']) {
-            Dashboard.updateGroup({ ...Dashboard.groups[id].sessions[0], currentLocationIndex: 1 }, true);
+            for (const phone of [...Dashboard.groups[id].sessions]) Dashboard.updateGroup({ ...phone, currentLocationIndex: 1 }, true);
         }
     });
     const trails = page.locator('#show-trails');

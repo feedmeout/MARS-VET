@@ -105,11 +105,11 @@
  *              clean "1. … 2. …" list of two)
  *   terms-empty, terms-unique E  the grading terms app.js mines from each
  *              clue: none, or fewer than two facts that only this role's
- *              clue gives. Unique is tested the grader's way (hasTerm of
- *              js/cases-framework.js): a term another role's clue earns is
- *              not unique ("12" beside "7:12"). Weak terms (terms-junk) do
- *              not count, and a number counts once whatever its spellings
- *              ("12,408", mined as "12" and "408", and «12.408»)
+ *              clue gives. Unique is tested the grader's way (usesDetail of
+ *              js/answer-match.js): a term another role's clue earns is
+ *              not unique ("12-minute" beside "12 minutes"). Weak terms
+ *              (terms-junk) do not count, and a number counts once whatever
+ *              its spellings ("12,408" and «12.408»)
  *   facts-keep, facts-gone, facts-shape E  the fact ledger (--facts). A token
  *              matches case- and accent-insensitively on word boundaries
  *              («Σάββατο» is not in «Σαββατοκύριακο»); a token ending in *
@@ -163,7 +163,7 @@ import { execFileSync } from 'node:child_process';
 import {
     repoPaths, parseScenariosData, loadRoleMarker, loadAnswerModules, loadNormalizer,
     loadTermExtractor, loadKitText, loadCopyRules, loadGreekPlural, loadSceneConfigs,
-    loadTeamWorded, loadGraderHasTerm, svgText, loadBriefModel,
+    loadTeamWorded, svgText, loadBriefModel,
 } from './prescene-sources.mjs';
 
 export const ROLES = ['navigator', 'narrator', 'recorder', 'critic'];
@@ -328,7 +328,7 @@ export function loadLintContext(repo = DEFAULT_REPO) {
         greek: loadGreekPlural(paths),
         scenes: loadSceneConfigs(paths),
         teamWorded: loadTeamWorded(paths),
-        hasTerm: loadGraderHasTerm(paths),
+        hasTerm: answers.match.usesDetail,
         briefModel: loadBriefModel(paths),
     };
 }
@@ -935,34 +935,15 @@ export function numberKey(token) {
     return 'n:' + t.replace(/,/g, '.');
 }
 
-/**
- * The fact a grading term stands for, so that one number counts once. The
- * extractor cuts "12,408" into "12" and "408" (a comma ends its token) and
- * keeps «12.408» and "7:12" whole, so a number term is read as the whole
- * number it stands in, in the role's own clue: the places the extractor can
- * have mined it from (not inside a number written with a point or a colon),
- * joined across a comma between digits; a place where it stands alone wins.
- * Any other term is itself (normalised).
- */
-export function anchorOf(ctx, term, clueText) {
+/** The fact a grading term stands for, so that one number counts once. Any other term is itself (normalised). */
+export function anchorOf(ctx, term) {
     const m = NUMBER_TERM.exec(String(term));
-    if (!m) return 't:' + ctx.match.normalizeAnswerText(term);
-    const num = m[1];
-    const text = String(clueText || '');
-    const digit = (i) => /\d/.test(text[i] || '');
-    let around = null;
-    for (const hit of text.matchAll(new RegExp('(?<![\\d\\p{L}])' + num.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\d)', 'gu'))) {
-        let a = hit.index, b = hit.index + num.length;
-        if (/[.:]/.test(text[a - 1] || '') && digit(a - 2)) continue;   // the tail of "7:12" or «12.408»
-        if (/[.:]/.test(text[b] || '') && digit(b + 1)) continue;       // the head of one
-        while (text[a - 1] === ',' && digit(a - 2)) { a -= 1; while (digit(a - 1)) a--; }
-        while (text[b] === ',' && digit(b + 1)) { b += 1; while (digit(b)) b++; }
-        const whole = text.slice(a, b);
-        if (whole === num) { around = null; break; }
-        if (around === null) around = whole;
-    }
-    return numberKey(around || num);
+    return m ? numberKey(m[1]) : 't:' + ctx.match.normalizeAnswerText(term);
 }
+
+/** The built-in clues that give one fact to look for: the route code, the drain of room 105, the valuables at 09:30. */
+const ONE_FACT = new Set(['week0-ministry-01#1:content.roleExclusiveInfo.navigator',
+    'hvac-refrigeration-04#1:content.roleExclusiveInfo.narrator', 'tourism-03#0:content.roleExclusiveInfo.recorder']);
 
 /**
  * The integration terms app.js mines from each role's clue (EN + EL), with
@@ -971,10 +952,9 @@ export function anchorOf(ctx, term, clueText) {
  *
  * Unique is tested the grader's way: a term of one role is not unique when
  * another role's clue (EN or EL, without its role marker) earns it by
- * js/cases-framework.js hasTerm, so "12" is not unique beside a clue that
- * holds "7:12". terms-unique counts the anchors of the unique terms that are
- * not weak: "12,408" (mined as "12" and the fragment "408") and «12.408» are
- * one number, and "000" of "€8,000" counts for nothing.
+ * js/answer-match.js usesDetail, so "12-minute" is not unique beside a clue
+ * that holds "12 minutes". terms-unique counts the anchors of the unique
+ * terms that are not weak: "12,408" and «12.408» are one number.
  */
 export function gradingTerms(ctx, st, baseSt) {
     const issues = [];
@@ -984,9 +964,8 @@ export function gradingTerms(ctx, st, baseSt) {
     for (const r of ROLES) perRole[r] = ((req[r] && req[r][0] && req[r][0].terms) || []).slice();
     const lower = lowercaseWords(ctx, ctx.catalogueForWords || st.scenario);
     const names = characterNameWords(ctx, st.scenario);
-    const clueText = {}, quoted = {};
+    const quoted = {};
     for (const r of ROLES) {
-        clueText[r] = textOf(st.roles[r].clue.value, 'en') + '\n' + textOf(st.roles[r].clue.value, 'el');
         quoted[r] = LANGS.map((lang) => ctx.roleMarker.stripAll(textOf(st.roles[r].clue.value, lang))).join('\n');
     }
     const out = {};
@@ -995,25 +974,18 @@ export function gradingTerms(ctx, st, baseSt) {
         const others = ROLES.filter((x) => x !== r);
         const otherTerms = new Set(others.flatMap((x) => perRole[x].map(norm)));
         const unique = own.filter((t) => !otherTerms.has(norm(t)) && !others.some((x) => ctx.hasTerm(t, quoted[x])));
-        const junk = own.filter((t) => {
-            if (/^\d+$/.test(t)) {
-                // A thousands fragment: "000" of "€8,000".
-                const re = new RegExp('(^|[^\\d.,])' + t + '(?![\\d])', 'u');
-                return !re.test(clueText[r]);
-            }
-            return !/\s|\d/.test(t) && lower.has(norm(t));
-        });
+        const junk = own.filter((t) => !/\s|\d/.test(t) && lower.has(norm(t)));
         const anchors = new Map();
         for (const t of unique) {
             if (junk.includes(t)) continue;
-            const k = anchorOf(ctx, t, clueText[r]);
+            const k = anchorOf(ctx, t);
             if (!anchors.has(k)) anchors.set(k, []);
             anchors.get(k).push(t);
         }
         const counted = [...anchors.values()];
         const address = st.roles[r].clue.address;
         if (!own.length) issues.push(issue('E', 'terms-empty', address, null, `the ${r}'s clue yields no grading term`, { role: r }));
-        else if (counted.length < 2) {
+        else if (counted.length < (ONE_FACT.has(address) ? 1 : 2)) {
             issues.push(issue('E', 'terms-unique', address, null, `the ${r}'s clue yields ${counted.length} term${counted.length === 1 ? '' : 's'} no other role's clue earns (need 2; weak terms do not count, a number counts once in EN and EL): ${counted.map((g) => g.join(' = ')).join(', ') || 'none'} (all terms: ${own.join(', ')})`, { role: r }));
         }
         if (junk.length) issues.push(issue('W', 'terms-junk', address, null, `weak terms the grader will match: ${junk.join(', ')}`, { role: r }));
@@ -1195,7 +1167,8 @@ export function findAnswer(ctx, spec, text) {
     if (!text) return null;
     const v = ctx.match.normalizeAnswerText(text);
     if (spec.accept) {
-        for (const alt of ctx.match.acceptAlternatives(spec)) {
+        // The words of the story, not the everyday wordings (`also`) that the check takes too.
+        for (const alt of ctx.match.acceptAlternatives({ accept: { ...spec.accept, also: [] } })) {
             const a = ctx.match.normalizeAnswerText(alt);
             if (a && ctx.match.alternativeMatches(a, v)) return alt;
         }

@@ -161,6 +161,8 @@ function lessonTab({ role = 'recorder', claims, screen = 'ar-screen' }) {
         updateStartButton: () => {},
     };
     const mvAlert = (msg, o) => calls.push('alert:' + o.title);
+    app._lessonOnScreen = loadMethod(APP, '_lessonOnScreen', { document });
+    app._leaveLesson = loadMethod(APP, '_leaveLesson', { window });
     app.leave = loadMethod(APP, '_leaveLessonIfRoleMoved', { document, window, mvAlert });
     return { app, calls, sel };
 }

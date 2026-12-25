@@ -14,6 +14,12 @@
  *     gates Start on currentSpecialization, which for them is only ever set by
  *     the picker's own change handler, so hiding it strands them forever.
  *
+ * A subject the teacher made (custom-subjects) has no story bucket on the
+ * phone before the first lesson opens, so its students met an empty picker and
+ * a Start button that stayed off. The registry knows the subject, and the class
+ * is applied again once the registry has loaded: the last two tests fail with
+ * app.js as it was before that.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -21,7 +27,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, loadMethod, methodBody } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -84,8 +90,9 @@ test('the picker is hidden ONLY on a class match, so guests keep it', () => {
 
 test('_applyClassTrack still bails out when the class has no usable track', () => {
     const body = applyClassTrackBody();
-    // A class with no track, or a track with no matching SCENARIOS_DATA bucket,
-    // must leave the picker visible so the student can still start.
+    // A class with no track, or a track that neither SCENARIOS_DATA nor the
+    // subject registry knows, must leave the picker visible so the student can
+    // still start.
     assert.match(body, /if \(!raw\) return;/, 'no track -> leave the picker alone');
     assert.match(body, /if \(!spec\) return;/, 'unresolvable track -> leave the picker alone');
     assert.match(body, /if \(!sel \|\| !Array\.from\(sel\.options\)/,
@@ -99,4 +106,30 @@ test('Start remains gated on subject + role (unchanged)', () => {
     // is on its way (Codex QA on c93ea2d); the subject + role gate is the same.
     assert.ok(app.includes('btn.disabled = claiming ||\n            !(this.currentSpecialization && this.currentRole && (teamReady || this._isGuestSolo()));'),
         'the Start gate must be unchanged');
+});
+
+/** _applyClassTrack on a phone whose picker offers `options`. */
+function applyTrack(track, { options, registry = [], data = { tourism: {} } }) {
+    const wrap = { style: {} };
+    const sel = { options: options.map((value) => ({ value })), value: '', disabled: false, closest: () => wrap };
+    const document = { getElementById: (id) => (id === 'specialization-select' ? sel : null), querySelector: () => wrap };
+    const window = { SubjectsRegistry: { get: (id) => (registry.includes(id) ? { id } : null) }, i18nT: (k, f) => f };
+    const phone = { currentSpecialization: null, updateStartButton() {}, saveData() {}, populateScenarios() {}, getText: (t) => t };
+    loadMethod(app, '_applyClassTrack', { document, window, SCENARIOS_DATA: data, localStorage: { setItem() {}, getItem: () => null } })
+        .call(phone, { track });
+    return { subject: phone.currentSpecialization, hidden: wrap.hidden === true };
+}
+
+test('a class of a subject the teacher made sets the subject too, before any story of it is on the phone', () => {
+    const own = 'subj-electricians';
+    assert.deepEqual(applyTrack(own, { options: ['tourism', own], registry: [own] }), { subject: own, hidden: true });
+    assert.deepEqual(applyTrack('tourism', { options: ['tourism', own], registry: [own] }), { subject: 'tourism', hidden: true });
+    // Nobody knows the subject: the student still chooses.
+    assert.deepEqual(applyTrack('subj-gone', { options: ['tourism'] }), { subject: null, hidden: false });
+});
+
+test('the class is applied again when the subjects have loaded after it', () => {
+    const init = methodBody(app, 'init');
+    const load = init.slice(init.indexOf('SubjectsRegistry.load()'), init.indexOf('return this.loadCustomScenarios();'));
+    assert.match(load, /this\.populateSubjectPicker\(\);[\s\S]*if \(this\._weekWatchClasses\?\.length\) \{\s*this\._applyClassWeek\(this\._weekWatchClasses,/);
 });

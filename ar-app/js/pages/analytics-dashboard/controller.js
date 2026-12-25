@@ -182,7 +182,6 @@
                 'td.activity.audioPlayed': 'Audio played',
                 'td.activity.scenarioCompleted': 'Scenario completed',
                 'td.activity.visitedLocation': 'Visited Station',
-                'td.activity.consensus': 'Team reached consensus',
                 'td.activity.submissionBlocked': 'Submission blocked — observations incomplete',
                 'td.activity.decisionMade': 'Decision made',
                 'td.activity.sessionEnded': 'Session ended',
@@ -415,7 +414,6 @@
                 'td.activity.audioPlayed': 'Άκουσαν ήχο',
                 'td.activity.scenarioCompleted': 'Ολοκληρώθηκε το σενάριο',
                 'td.activity.visitedLocation': 'Πήγαν στον σταθμό',
-                'td.activity.consensus': 'Η ομάδα συμφώνησε',
                 'td.activity.submissionBlocked': 'Η αναφορά δεν στάλθηκε: λείπουν παρατηρήσεις',
                 'td.activity.decisionMade': 'Η ομάδα πήρε απόφαση',
                 'td.activity.sessionEnded': 'Η συνεδρία τελείωσε',
@@ -426,7 +424,7 @@
                 'td.chart.avgTime': 'Μέσος χρόνος (λεπτά)',
                 // Submissions table
                 'td.sub.view': 'Προβολή αναφοράς',
-                'td.sub.fromHub': 'βαθμολογήθηκε στον κόμβο',
+                'td.sub.fromHub': 'βαθμολογήθηκε στον χώρο εκπαιδευτικού',
                 // Grading modal
                 'td.modal.team': 'Ομάδα:',
                 'td.modal.role': 'Ρόλος:',
@@ -438,7 +436,7 @@
                 'td.modal.viewSubmission': 'Αναφορά',
                 'td.modal.teamGrade': 'Βαθμός ομάδας:',
                 'td.modal.feedback': 'Ανατροφοδότηση:',
-                'td.modal.gradeInHub': 'Οι βαθμοί μπαίνουν στην καρτέλα «Βαθμολόγηση» του κόμβου, μία φορά για όλη την ομάδα.',
+                'td.modal.gradeInHub': 'Οι βαθμοί μπαίνουν στην καρτέλα «Βαθμολόγηση» του χώρου εκπαιδευτικού, μία φορά για όλη την ομάδα.',
                 'td.modal.you': 'εσάς',
                 'td.modal.gradedBy': 'Βαθμολόγηση από',
                 'td.modal.unknown': 'Άγνωστη',
@@ -465,16 +463,16 @@
                 'td.research.manip.name': 'Έλεγχος Χειρισμού',
                 'td.research.manip.desc': 'Μία γραμμή για κάθε ομάδα × εβδομάδα: πρόσβαση στις πληροφορίες που έχει μόνο ο ρόλος, μοίρασμα ανάμεσα στους ρόλους και ισορροπία στον λόγο, δίπλα στις απαντήσεις της ομάδας στις ερωτήσεις ελέγχου της συνθήκης στο T2 και στο T3',
                 'td.research.observer.name': 'Κωδικοποίηση Παρατήρησης',
-                'td.research.observer.desc': 'Συνθήκη χαρτιού: μία γραμμή για κάθε ομάδα × σταθμό, οι μετρήσεις του φύλλου κωδικοποίησης παρατήρησης αντιστοιχισμένες στους δείκτες της εφαρμογής (ισορροπία στον λόγο, μοίρασμα, υποδείξεις, συμφωνία, λέξεις της αναφοράς), με τη σήμανση OBSERVER_CODED. Καταχωρούνται στη «Βαθμολόγηση» του Χώρου εκπαιδευτικού',
+                'td.research.observer.desc': 'Συνθήκη χαρτιού: μία γραμμή για κάθε ομάδα × σταθμό, οι μετρήσεις του φύλλου κωδικοποίησης παρατήρησης αντιστοιχισμένες στους δείκτες της εφαρμογής (ισορροπία συμμετοχής, μοίρασμα, υποδείξεις, συμφωνία, λέξεις της αναφοράς), με τη σήμανση OBSERVER_CODED. Καταχωρούνται στη «Βαθμολόγηση» του χώρου εκπαιδευτικού',
                 'td.research.all.name': 'Όλοι οι πίνακες της έρευνας',
                 'td.research.all.desc': 'Κάθε πίνακας της ερευνητικής εξαγωγής, από το σχολείο και τον εκπαιδευτικό ως τον μαθητή, με συνεδρίες, σταθμούς, ερωτηματολόγια, τον Έλεγχο Χειρισμού, την Κωδικοποίηση Παρατήρησης και τις όψεις ανάλυσης: αρχεία CSV μαζί με τον κατάλογο των γνωστών ασυνεχειών των δεδομένων',
                 'td.research.downloadAll': 'Λήψη όλων των πινάκων',
                 'td.research.exportAllJson': 'Εξαγωγή όλων (JSON)',
                 'td.research.exportAllCsv': 'Εξαγωγή όλων (CSV)',
-                'td.research.truncated': 'Εδώ φορτώνονται μόνο οι 500 πιο πρόσφατες συνεδρίες (και τα 500 πιο πρόσφατα συμβάντα της καθεμιάς), και τα συμβάντα των παλαιότερων συνεδριών φορτώνονται λίγα μαθήματα τη φορά σε κάθε επίσκεψη· γι’ αυτό οι τρεις πίνακες παραλείπουν δεδομένα. Για τους πλήρεις πίνακες, χρησιμοποιήστε την εξαγωγή στην καρτέλα Διαχείριση του κόμβου.',
+                'td.research.truncated': 'Εδώ φορτώνονται μόνο οι 500 πιο πρόσφατες συνεδρίες (και τα 500 πιο πρόσφατα συμβάντα της καθεμιάς), και τα συμβάντα των παλαιότερων συνεδριών φορτώνονται λίγα μαθήματα τη φορά σε κάθε επίσκεψη· γι’ αυτό οι τρεις πίνακες παραλείπουν δεδομένα. Για τους πλήρεις πίνακες, χρησιμοποιήστε την εξαγωγή στην καρτέλα «Διαχείριση» του χώρου εκπαιδευτικού.',
                 'td.research.study.label': 'Μελέτη',
                 'td.research.study.all': 'Όλες οι ημερομηνίες',
-                'td.research.study.hint': 'Μια μελέτη κρατά μόνο τις εγγραφές με ημερομηνία μέσα στις ημέρες της, σε κάθε πίνακα που έχει ημερομηνίες. Η λίστα δείχνει τις μελέτες στις οποίες ο διαχειριστής έχει ορίσει ημέρες στο Ερευνητικό πρόγραμμα του κόμβου. Όταν είναι δύο ή περισσότερες, τα αρχεία της ανάλυσης δείχνουν επίσης κάθε μαθητή που εμφανίζεται σε δύο μελέτες.',
+                'td.research.study.hint': 'Μια μελέτη κρατά μόνο τις εγγραφές με ημερομηνία μέσα στις ημέρες της, σε κάθε πίνακα που έχει ημερομηνίες. Η λίστα δείχνει τις μελέτες στις οποίες ο διαχειριστής έχει ορίσει ημέρες στο Ερευνητικό πρόγραμμα του χώρου εκπαιδευτικού. Όταν είναι δύο ή περισσότερες, τα αρχεία της ανάλυσης δείχνουν επίσης κάθε μαθητή που εμφανίζεται σε δύο μελέτες.',
                 'td.research.study.programme.teacher-evaluation': 'Αξιολόγηση από εκπαιδευτικούς',
                 'td.research.study.programme.student-evaluation': 'Αξιολόγηση από μαθητές',
                 // Alerts / confirms
@@ -484,7 +482,7 @@
                 'td.alert.analysisExportEmpty': 'Δεν υπάρχουν ακόμη συμμετέχοντες για εξαγωγή. Το Σύνολο Δεδομένων Ανάλυσης φτιάχνεται από τις συνεδρίες και τις απαντήσεις στα ερωτηματολόγια: συνδεθείτε ως εκπαιδευτικός και ελέγξτε ότι υπάρχει τουλάχιστον ένα από τα δύο.',
                 'td.alert.analysisExportFailed': 'Δεν μπορέσαμε να ετοιμάσουμε το σύνολο δεδομένων για ανάλυση. Ελέγξτε τη σύνδεσή σας, βεβαιωθείτε ότι έχετε συνδεθεί ως εκπαιδευτικός και δοκιμάστε ξανά.',
                 'td.alert.manipExportEmpty': 'Καμία ομάδα δεν έχει ακόμη συνεδρίες AR για εξαγωγή. Ο Έλεγχος Χειρισμού φτιάχνεται από τις συνεδρίες AR των ομάδων: συνδεθείτε ως εκπαιδευτικός και ελέγξτε ότι υπάρχει τουλάχιστον μία.',
-                'td.alert.observerExportEmpty': 'Δεν υπάρχει ακόμη κωδικοποίηση παρατήρησης για εξαγωγή. Καταχωρείται στη Βαθμολόγηση του κόμβου, για τάξη που δουλεύει σε χαρτί, από το φύλλο κωδικοποίησης παρατήρησης του έντυπου σετ σταθμών.',
+                'td.alert.observerExportEmpty': 'Δεν υπάρχει ακόμη κωδικοποίηση παρατήρησης για εξαγωγή. Καταχωρείται στη «Βαθμολόγηση» του χώρου εκπαιδευτικού, για τάξη που δουλεύει σε χαρτί, από το φύλλο κωδικοποίησης παρατήρησης του έντυπου σετ σταθμών.',
                 'td.alert.researchExportFailed': 'Η εξαγωγή δεν φτιάχτηκε. Χρειάζεται συνδεδεμένο λογαριασμό εκπαιδευτικού: συνδεθείτε και δοκιμάστε ξανά.',
                 'td.alert.readFailed': 'Η εξαγωγή διακόπηκε. Δεν ήταν δυνατή η ανάγνωση των συλλογών {collections}.',
                 'td.confirm.clearData': 'Ο καθαρισμός αφαιρεί τα δοκιμαστικά δεδομένα και το αντίγραφο των συνεδριών που κρατά η σελίδα σε αυτή τη συσκευή. Από τη βάση δεδομένων δεν διαγράφεται τίποτα. Η σελίδα φορτώνει ξανά τις διαθέσιμες εγγραφές. Όσες συνεδρίες η συσκευή δεν έχει στείλει ακόμη μένουν σε αυτήν μέχρι να σταλούν.\n\nΝα γίνει ο καθαρισμός;',
@@ -505,7 +503,7 @@
 
         // Dates, times and numbers in the page's language. Greek through the
         // layer (el-GR, on a 24-hour clock); English as the page always wrote
-        // them, in the browser's own English format (MarsI18n.locale(): 'en'
+        // them, in the browser's own English format (MarsI18n.locale(): 'en-GB'
         // when the browser itself is not English, so an English page never
         // shows a Greek «μ.μ.»).
         function tdLocale() {
@@ -526,11 +524,11 @@
             }
             return new Date(v).toLocaleString(tdLocale());
         }
-        function tdNumber(n) {
+        function tdNumber(n, extra) {
             if (TD_LANG === 'el' && window.MarsI18n && typeof window.MarsI18n.formatNumber === 'function') {
-                return window.MarsI18n.formatNumber(n);
+                return window.MarsI18n.formatNumber(n, extra);
             }
-            return Number(n).toLocaleString(tdLocale());
+            return Number(n).toLocaleString(tdLocale(), extra);
         }
         // A role as the session stores it (navigator, narrator, recorder,
         // critic; 'Unknown Role' when none was given). English shows the
@@ -785,6 +783,9 @@
         // admin by a copy of their e-mail address, which would publish
         // the address; a designated admin who has never opened the hub sees
         // the button after their first hub visit instead.
+        // One answer per account: the page asks at every return to the window,
+        // and in the hub every click into the frame is one.
+        let _adminAnswered = null;
         async function gateClearDataButton(attempt = 0) {
             const btn = document.getElementById('clear-data-btn');
             if (!btn) return;
@@ -803,7 +804,7 @@
             try {
                 if (typeof firebase === 'undefined' || !firebase.auth) return;
                 const user = firebase.auth().currentUser;
-                if (!user) return;
+                if (!user || user.uid === _adminAnswered) return;
                 // Confirmed admin: reveal AND persist so subsequent loads (and
                 // the hub) don't have to re-resolve auth before showing it.
                 const confirmAdmin = () => {
@@ -814,6 +815,7 @@
                     .collection('teachers')
                     .doc(user.uid)
                     .get();
+                _adminAnswered = user.uid;
                 if (doc.exists && doc.data().isAdmin === true) {
                     confirmAdmin();
                 }
@@ -866,7 +868,7 @@
             // currentUser is null on first DOMContentLoaded if the auth
             // restore hasn't run yet.
             if (typeof firebase !== 'undefined' && firebase.auth) {
-                firebase.auth().onAuthStateChanged(() => gateClearDataButton());
+                firebase.auth().onAuthStateChanged(() => { gateClearDataButton(); scheduleCacheRender(); });
             }
 
             // Listen for cross-tab localStorage events. Two unrelated keys
@@ -1073,9 +1075,22 @@
         // ADDS the sample sessions to whatever the device already holds, so on a
         // shared computer it rendered a teacher's cached real sessions to anyone
         // with the link. Signed out, only the sample sessions show.
+        // A student who used this computer without logging out leaves a session
+        // here, and one that names another teacher is not this teacher's to see
+        // or export. The admin sees every teacher's.
         function visibleLocalSessionIds() {
             const all = safeParseStored('la_sessions', []);
-            if (!window.__LA_PUBLIC_DEMO) return all;
+            if (!window.__LA_PUBLIC_DEMO) {
+                let uid = null;
+                try {
+                    if (localStorage.getItem('marsvet-admin') !== '1') uid = firebase.auth().currentUser.uid;
+                } catch (e) { /* no account yet: drawn again when there is one */ }
+                if (!uid) return all;
+                return all.filter(id => {
+                    const owner = safeParseStored(`la_session_${id}`, null)?.session?.teacherUid;
+                    return !owner || owner === uid;
+                });
+            }
             const demo = safeParseStored('la_demo_session_ids', []);
             return all.filter(id => demo.includes(id));
         }
@@ -1160,7 +1175,7 @@
                 // eventsComplete travels on: the standings publisher waits for
                 // a class whose runs are still loading (publishClassSnapshots).
                 bySessionId.set(id, { session: entry.session, events: mergedEvents,
-                    eventsComplete: entry.eventsComplete });
+                    eventsComplete: entry.eventsComplete, cut: entry.cut });
             }
 
             return Array.from(bySessionId.values())
@@ -1256,8 +1271,11 @@
             return String(id || '').indexOf('week0-') === 0;
         }
 
+        // Nor does the lesson the 500-session window cut part way (`cut`,
+        // firebase-service.js _markCut): the stations done in its sessions
+        // outside the window would count as not done.
         function scoredSessions(allData) {
-            return (allData || []).filter(d => !(d && isPracticeSession(d.session)));
+            return (allData || []).filter(d => !(d && (d.cut || isPracticeSession(d.session))));
         }
 
         function renderAllPanels(allData) {
@@ -1307,8 +1325,17 @@
          * (STATIONS_PER_SESSION || 2); the LA dashboard just had a stray wrong
          * constant. Reading the shared value means the two surfaces cannot
          * disagree, and a scenario redesign changes one number.
+         *
+         * A story that a teacher wrote has one report, at its last station, so
+         * a figure about a story asks with the story's code. The hub around the
+         * frame answers (as for tdStoryName); the shared value stands for a
+         * story it does not hold, and on this page opened on its own.
          */
-        function stationsPerScenario() {
+        function stationsPerScenario(story) {
+            try {
+                const reports = story && window.parent.hubStoryReports(story);
+                if (reports > 0) return reports;
+            } catch (_) { /* no hub around the page */ }
             var n = window.ResearchConfig && window.ResearchConfig.STATIONS_PER_SESSION;
             return (typeof n === 'number' && n > 0) ? n : 2;
         }
@@ -1563,13 +1590,23 @@
             document.getElementById('stat-avg-time').textContent = locationCount ? tdT('td.kpi.avgTimeFmt').replace('{n}', avgTime) : '—';
 
             // Completion rate — per TEAM, not per raw session: reconnects
-            // create many sessions per team and would drag the rate down.
+            // create many sessions per team and would drag the rate down. A
+            // team is done with a story gone through to its last page, or
+            // with a report sent at every station: a lesson that the teacher
+            // or the clock ends logs no scenario_completion.
             const teamsSeen = new Set();
             const teamsCompleted = new Set();
+            const sent = new Map();
             scoredReal.forEach(d => {
                 const key = dashboardTeamKey(d.session);
                 teamsSeen.add(key);
-                if (d.events.some(e => e.eventType === 'scenario_completion')) teamsCompleted.add(key);
+                const story = JSON.stringify([key, d.session.scenarioId]);
+                if (!sent.has(story)) sent.set(story, new Set());
+                d.events.forEach(e => {
+                    if (e.eventType === 'writing_submission' && Number.isInteger(e.data?.locationIndex)) sent.get(story).add(e.data.locationIndex);
+                    if (e.eventType === 'scenario_completion') teamsCompleted.add(key);
+                });
+                if (sent.get(story).size >= stationsPerScenario(d.session.scenarioId)) teamsCompleted.add(key);
             });
             const completionRate = teamsSeen.size > 0
                 ? Math.round((teamsCompleted.size / teamsSeen.size) * 100)
@@ -1602,7 +1639,7 @@
             // updateStats counts. The table was previously keyed team+scenario, so a
             // team that played three scenarios still rendered as three rows
             // under a header reading "1 Active Team".
-            const allTeams = groupByTeam(allData);
+            const allTeams = groupByTeam(allData.filter(d => !d.cut));
             const ROW_CAP = 10;
             const teamRows = allTeams.slice(0, ROW_CAP);
             // Never truncate silently — a teacher counting rows against the
@@ -1623,7 +1660,7 @@
                 });
                 const uniqueCompletedLocations = reports.size;
                 const stories = Math.max(1, d.scenarios.size);
-                const stations = stories * stationsPerScenario();
+                const stations = [...d.scenarios].reduce((n, id) => n + stationsPerScenario(id), 0) || stationsPerScenario();
                 const progress = Math.min(100, Math.round((uniqueCompletedLocations / stations) * 100));
                 const isCompleted = completed.size === stories;
                 const isActive = isSessionLive(d, Date.now());
@@ -1792,11 +1829,12 @@
         // drown real moments in session_start / research_condition /
         // phase_enter / station_content_delivered noise, and teachers could not
         // see at a glance that a team had just submitted or gotten stuck.
+        // location_consensus is not one: it is logged with every report sent, a
+        // hand-in at the lesson's end too, and does not say that a team agreed.
         const ACTIVITY_FEED_ALLOWED_EVENTS = new Set([
             'writing_submission',
             'scenario_completion',
             'location_visit',
-            'location_consensus',
             'hotspot_submission_blocked',
             'decision_made',
             'session_end'
@@ -1812,6 +1850,10 @@
             allData.forEach(d => {
                 d.events.forEach(e => {
                     if (!ACTIVITY_FEED_ALLOWED_EVENTS.has(e.eventType)) return;
+                    // Every page change logs a session_end as well: only the
+                    // end that stayed is an end (sessionLeft).
+                    if (e.eventType === 'session_end' && !(sessionLeft(d)
+                        && Date.parse(e.timestamp) >= Date.parse(d.session.endTime))) return;
                     allEvents.push({
                         ...e,
                         teamName: d.session.teamName
@@ -1859,7 +1901,6 @@
                 if (e.eventType === 'audio_event') { icon = 'audio'; emoji = '<span class="micon micon-volume-2" aria-hidden="true"></span>'; title = tdT('td.activity.audioPlayed'); }
                 if (e.eventType === 'scenario_completion') { icon = 'complete'; emoji = '<span class="micon micon-circle-check" aria-hidden="true"></span>'; title = tdT('td.activity.scenarioCompleted'); }
                 if (e.eventType === 'location_visit') { emoji = '<span class="micon micon-map-pin" aria-hidden="true"></span>'; title = `${tdT('td.activity.visitedLocation')} ${(Number.isInteger(locNum) && locNum >= 0 ? locNum : 0) + 1}`; }
-                if (e.eventType === 'location_consensus') { emoji = '<span class="micon micon-handshake" aria-hidden="true"></span>'; title = tdT('td.activity.consensus'); }
                 if (e.eventType === 'hotspot_submission_blocked') { emoji = '<span class="micon micon-ban" aria-hidden="true"></span>'; title = tdT('td.activity.submissionBlocked'); }
                 if (e.eventType === 'decision_made') { emoji = '<span class="micon micon-compass" aria-hidden="true"></span>'; title = tdT('td.activity.decisionMade'); }
                 if (e.eventType === 'session_end') { emoji = '<span class="micon micon-flag" aria-hidden="true"></span>'; title = tdT('td.activity.sessionEnded'); }
@@ -2110,7 +2151,7 @@
             const avgTTR = typeTokenRatioCount > 0
                 ? (typeTokenRatioSum / typeTokenRatioCount).toFixed(2)
                 : '0.00';
-            document.getElementById('stat-type-token-ratio').textContent = typeTokenRatioCount ? avgTTR : '—';
+            document.getElementById('stat-type-token-ratio').textContent = typeTokenRatioCount ? tdNumber(avgTTR, { minimumFractionDigits: 2 }) : '—';
 
             document.getElementById('stat-unique-prof-terms').textContent = allProfTerms.size;
 
@@ -2120,7 +2161,7 @@
                 termsContainer.innerHTML = [...allProfTerms].map(term =>
                     // Stored event data is trusted nowhere else in the file
                     // without escapeHtml — the word cloud was the one gap.
-                    `<span lang="en" style="background: #805ad520; color: #5A6BA8; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem;">${escapeHtml(term)}</span>`
+                    `<span lang="en" style="background: #805ad520; color: #52629C; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem;">${escapeHtml(term)}</span>`
                 ).join('');
             } else {
                 termsContainer.innerHTML = `<span style="color: #57626E; font-size: 0.85rem; font-style: italic;">${tdT('td.profVocab.placeholder')}</span>`;
@@ -2299,12 +2340,12 @@
                 if (data.sessions.some(d => d.eventsComplete === false)) {
                     return { ...team, grade: null };
                 }
-                // 3 writing locations per scenario the team has attempted.
+                // The writing locations of each scenario the team has attempted.
                 // Was `* 3`. The denominator feeds completionPct, which
                 // carries 40% of calculateGreekGrade, so the wrong constant
                 // capped every team's grade. computeTeamGradeMetrics now serves the
                 // exported gradebook too, so one fix reaches both.
-                const expectedLocations = Math.max(1, data.scenarios.size) * stationsPerScenario();
+                const expectedLocations = [...data.scenarios].reduce((n, id) => n + stationsPerScenario(id), 0) || stationsPerScenario();
 
                 // Completion based on actual submitted work
                 const completionPct = Math.min(100,
@@ -2425,10 +2466,11 @@
         // include student-originated sessions the teacher's browser has
         // never seen. Falls back to local-only when FirebaseService is
         // unavailable.
-        async function gatherAllSessionData(submissionIds) {
+        async function gatherAllSessionData(submissionIds, onScreen) {
             // stripDemoSessions: the raw dump and the gradebook must not
-            // carry the Demo button's fabricated sessions (see above).
-            const local = stripDemoSessions(readLocalSessionData());
+            // carry the Demo button's fabricated sessions (see above). The
+            // list of reports on the page shows them, like its other panels.
+            const local = onScreen ? readLocalSessionData() : stripDemoSessions(readLocalSessionData());
             if (!window.FirebaseService ||
                 typeof window.FirebaseService.getAllSessionsWithEvents !== 'function') {
                 return local;
@@ -2460,7 +2502,7 @@
                 }
                 const prior = bySessionId.get(id);
                 const events = mergeEventArrays(prior ? prior.events : [], entry.events || []);
-                bySessionId.set(id, { session: entry.session, events, eventsComplete: entry.eventsComplete });
+                bySessionId.set(id, { session: entry.session, events, eventsComplete: entry.eventsComplete, cut: entry.cut });
             }
             return Array.from(bySessionId.values()).sort((a, b) => {
                 const ta = new Date(a.session.startTime || 0).getTime();
@@ -2515,6 +2557,15 @@
                 // and stay visible — to an admin, the only reader the rules
                 // still give them to.
                 const myUid = (firebase.auth().currentUser || {}).uid || null;
+                // The hub stores the grader's uid with a grade and no name, and
+                // the rows kept below are this teacher's own: the file names them.
+                let me = null;
+                try {
+                    if (myUid && snap.docs.some(doc => (doc.data() || {}).teacherUid === myUid)) {
+                        const profile = await firebase.firestore().collection('teachers').doc(myUid).get();
+                        me = (profile.data() || {}).name || null;
+                    }
+                } catch (_) { /* the grades go in the file without the name */ }
                 snap.docs.forEach(doc => {
                     const d = doc.data() || {};
                     if (d.teacherUid && myUid && d.teacherUid !== myUid) return;
@@ -2540,7 +2591,8 @@
                         t = { reports: new Map(), gradedBy: new Set(), conflict: false };
                         byTeam.set(key, t);
                     }
-                    if (d.gradedBy) t.gradedBy.add(String(d.gradedBy));
+                    const by = d.gradedBy || (d.teacherUid && me);
+                    if (by) t.gradedBy.add(String(by));
 
                     const prev = t.reports.get(report);
                     if (!prev) {
@@ -2668,6 +2720,7 @@
             } else {
                 enableLADemoMode();
             }
+            reloadSubmissions();
         }
 
         function enableLADemoMode() {
@@ -2854,8 +2907,8 @@
                     // app logs scaffolding_selection on each pick (app.js), so a
                     // mid-session level change is realistic and lets the Peer
                     // Scaffolding (level-switch) counter read non-zero.
-                    { eventType: 'scaffolding_selection', timestamp: iso(startOffset - 2 * 60 * 1000), data: { level: i % 2 === 0 ? 'high' : 'low' } },
-                    { eventType: 'scaffolding_selection', timestamp: iso(startOffset - 6 * 60 * 1000), data: { level: i % 2 === 0 ? 'low' : 'high' } },
+                    { eventType: 'scaffolding_selection', timestamp: iso(startOffset - 2 * 60 * 1000), data: { level: i % 2 === 0 ? 'high' : 'low', locationIndex: 0 } },
+                    { eventType: 'scaffolding_selection', timestamp: iso(startOffset - 6 * 60 * 1000), data: { level: i % 2 === 0 ? 'low' : 'high', locationIndex: 1 } },
                     { eventType: 'vocabulary_interaction', timestamp: iso(startOffset - 3 * 60 * 1000), data: { term: 'VRF system', action: 'tap' } },
                     // The Collaboration tab reads decision_made (distinct
                     // by team + data.decisionId), cases_info_sharing, and the
@@ -2998,7 +3051,6 @@
                 const recorder = {
                     session: sessionFor('recorder'),
                     events: [
-                        { eventType: 'scaffolding_selection', timestamp: iso(startOffset - 2 * MIN), data: { level: 'high' } },
                         { eventType: 'vocabulary_interaction', timestamp: iso(startOffset - 3 * MIN), data: { term: 'evaporator coils', action: 'tap' } },
                         { eventType: 'decision_made', teamId: t.teamId, timestamp: iso(startOffset - 20 * MIN), data: { decisionId: 'dp1', teamId: t.teamId, option: 'B' } },
                         { eventType: 'cases_info_sharing', timestamp: iso(startOffset - 8 * MIN), data: { role: 'recorder' } },
@@ -3011,6 +3063,7 @@
                     const text = t.responses[s] || '';
                     const v = analyzeDemoVocab(text);
                     recorder.events.push({ eventType: 'location_visit', timestamp: iso(base), data: { locationIndex: s } });
+                    recorder.events.push({ eventType: 'scaffolding_selection', timestamp: iso(base), data: { level: 'high', locationIndex: s } });
                     recorder.events.push({ eventType: 'writing_submission', timestamp: iso(base - 12 * MIN), data: {
                         locationIndex: s,
                         wordCount: v.wordCount,
@@ -3040,6 +3093,8 @@
 
         async function exportData() {
             const data = await exportAllData();
+            // By pseudonym, as every other export: the account id beside it
+            // would name the student.
             downloadJSON(data, 'mars-vet-analytics-export.json');
         }
 
@@ -3053,7 +3108,7 @@
         }
 
         function downloadJSON(data, filename) {
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(data, (k, v) => (k === 'userId' ? undefined : v), 2)], { type: 'application/json' });
             downloadBlob(blob, filename);
         }
 
@@ -3222,8 +3277,25 @@
             // the actual text to e.data.responseText. The panel could never
             // find anything.
             const submissionIds = new Map();
-            const allData = await gatherAllSessionData(submissionIds);
+            const read = await gatherAllSessionData(submissionIds, true);
+            // Any phone of the team can log the report once Undo closes, in its
+            // own session. The list names the role of the student who sent it,
+            // as the exports and the hub's Grading do (report-credit.js).
+            const allData = window.MARSVET_ReportCredit?.creditTeamReportRecords(read) || read;
             const submissions = [];
+
+            // The support a report was written with is in no field of the
+            // report: each of the team's devices logs the level its report
+            // form shows, at every station and whenever the level changes.
+            const shown = allData.flatMap(({ session, events }) => (events || [])
+                .filter(e => e.eventType === 'scaffolding_selection' && e.data?.level)
+                .map(e => ({ session: session || {}, at: String(e.timestamp || ''), station: e.data.locationIndex, level: e.data.level })))
+                .sort((a, b) => a.at.localeCompare(b.at));
+            const levelAt = (session, station, at) => {
+                const here = shown.filter(s => s.station === station && s.session.scenarioId === session.scenarioId
+                    && dashboardTeamKey(s.session) === dashboardTeamKey(session));
+                return (here.filter(s => s.at <= String(at || '')).pop() || here[0])?.level || 'unknown';
+            };
 
             allData.forEach(entry => {
                 const sessionMeta = entry.session || {};
@@ -3244,7 +3316,7 @@
                         timestamp: e.timestamp,
                         content: data.responseText || data.content || data.text || '',
                         wordCount: data.wordCount || 0,
-                        scaffoldingLevel: data.scaffoldingLevel || 'unknown'
+                        scaffoldingLevel: levelAt(sessionMeta, data.locationIndex, e.timestamp)
                         // `grade: data.grade` is not read back here: that
                         // field was written by the dashboard's own rubric modal into the
                         // la_session_* copy of the event, on the grading teacher's device

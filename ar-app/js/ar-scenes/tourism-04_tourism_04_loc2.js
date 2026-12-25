@@ -164,23 +164,23 @@
                 mark: { w: 75, h: 62 }, ringOff: { x: 10, y: 118 },
                 reading: { en: 'DUE 25 Oct', el: 'ΩΣ 25 Οκτ' },
                 observed: { en: 'not done, deadline 25 Oct', el: 'εκκρεμεί, ως 25 Οκτ' },
-                expected: { en: 'pool winterized', el: 'πισίνα προετοιμασμ.' },
+                expected: { en: 'pool winterised', el: 'πισίνα προετοιμασμ.' },
                 judge: {
-                    q: { en: 'Pool winterization?', el: 'Χειμ. προετοιμ. πισίνας;' },
+                    q: { en: 'Pool winterisation?', el: 'Χειμ. προετοιμ. πισίνας;' },
                     opts: [
                         { label: { en: 'Not done · due 25 Oct', el: 'Εκκρεμεί · ως 25 Οκτ' }, ok: true },
-                        { label: { en: 'Completed', el: 'Ολοκληρώθηκε' }, ok: false, why: { en: '“Completed” would mean winterization is done — but it is not; the deadline is 25 October.', el: 'το «Ολοκληρώθηκε» θα σήμαινε ότι η προετοιμασία έγινε — όμως δεν έγινε· η προθεσμία είναι 25 Οκτωβρίου.' } }
+                        { label: { en: 'Completed', el: 'Ολοκληρώθηκε' }, ok: false, why: { en: '“Completed” would mean winterisation is done — but it is not; the deadline is 25 October.', el: 'το «Ολοκληρώθηκε» θα σήμαινε ότι η προετοιμασία έγινε — όμως δεν έγινε· η προθεσμία είναι 25 Οκτωβρίου.' } }
                     ]
                 },
                 note: {
                     term: { en: 'incomplete', el: 'ανολοκλήρωτη' },
                     gloss: { en: 'not yet finished', el: 'δεν έχει ολοκληρωθεί ακόμη' },
-                    pre: { en: 'Pool winterization remains ', el: 'Η χειμερινή προετοιμασία της πισίνας παραμένει ' },
+                    pre: { en: 'Pool winterisation remains ', el: 'Η χειμερινή προετοιμασία της πισίνας παραμένει ' },
                     post: { en: ', with a 25 October deadline.', el: ', με προθεσμία 25 Οκτωβρίου.' },
                     hint: { en: 'Not yet finished, with a deadline approaching — it remains ___.', el: 'Δεν έχει ολοκληρωθεί, με προθεσμία που πλησιάζει — παραμένει ___.' },
                     options: [
                         { word: { en: 'incomplete', el: 'ανολοκλήρωτη' }, ok: true },
-                        { word: { en: 'finished', el: 'ολοκληρωμένη' }, ok: false, why: { en: 'finished means done — but the pool still needs winterizing, by 25 October.', el: 'το «ολοκληρωμένη» σημαίνει ότι έγινε — όμως η πισίνα θέλει ακόμη προετοιμασία, έως 25 Οκτωβρίου.' } },
+                        { word: { en: 'finished', el: 'ολοκληρωμένη' }, ok: false, why: { en: 'finished means done — but the pool still needs winterising, by 25 October.', el: 'το «ολοκληρωμένη» σημαίνει ότι έγινε — όμως η πισίνα θέλει ακόμη προετοιμασία, έως 25 Οκτωβρίου.' } },
                         { word: { en: 'scheduled', el: 'προγραμματισμένη' }, ok: false, why: { en: 'scheduled means set for a date — but the work is not done yet.', el: 'το «προγραμματισμένη» σημαίνει ότι έχει οριστεί ημερομηνία — όμως η εργασία δεν έχει γίνει ακόμη.' } }
                     ]
                 }

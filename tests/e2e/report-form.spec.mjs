@@ -209,7 +209,11 @@ test('Greek instructions and verdicts surround English report text', async ({ pa
     await expect(page.locator('.blank-label').first()).toBeVisible();
     expect(await language(page.locator('.blank-label span').first())).toBe('en');
     expect(await language(page.locator('.blank-status').first())).toBe('el');
-    await expect(page.locator('.blank-expected [lang="en"]').first()).toHaveText('teamwork-required');
+    const answer = page.locator('.blank-expected [lang="en"]').first();
+    await expect(answer).toHaveText('TEAMWORK-REQUIRED');
+    // The Greek around it breaks at syllables; an English word stays whole.
+    await expect(page.locator('.blank-text').first()).toHaveCSS('hyphens', 'auto');
+    await expect(answer).toHaveCSS('hyphens', 'manual');
 });
 
 test('a language switch on the page keeps the ticks and turns the button, the banner and the sent mark', async ({ page }) => {
@@ -252,6 +256,37 @@ test('a language switch on the page keeps the ticks and turns the button, the ba
     await expect(submit).toHaveText('✓ Στάλθηκε');
     await expect(submit).toBeDisabled();
     await expect(page.locator('#team-response')).toHaveJSProperty('readOnly', true);
+});
+
+// The check of a sent report, its Undo strip and the save note were written once,
+// in the language of that moment: a student who sent in English and switched to
+// Greek to understand the check went on reading English.
+test('a language switch after sending turns the check, its Continue, the Undo strip and the save note', async ({ page }) => {
+    await openWriting(page);
+    const fields = page.locator('#structured-response input.template-field');
+    await fields.nth(0).fill('Pixel loaded the report');
+    const note = page.locator('#writing-autosave-indicator');
+    await expect(note).toHaveText('✓ Saved', { timeout: 10_000 });
+    const el = page.locator('#writing-screen .mv-lang-opt[data-lang="el"]');
+    await el.click();
+    await fields.nth(1).fill('Alexandros');
+    await expect(note).toHaveText('✓ Αποθηκεύτηκε', { timeout: 10_000 });
+    await expect(note).toHaveText('✓ Αποθηκεύεται μόνο του όσο γράφεις');
+    await page.locator('#writing-screen .mv-lang-opt[data-lang="en"]').click();
+    await page.locator('#submit-btn').click();
+    await page.locator('.ms-submit-review').getByRole('button', { name: 'Send anyway' }).click();
+    const check = page.locator('#feedback-section');
+    await expect(check.locator('.integration-headline')).toContainText(/Report check: \d of \d checked answers match/);
+    await expect(page.locator('.ms-review-undo')).toContainText('Response sent');
+    await el.click();
+    await expect(check.locator('.integration-headline')).toContainText(/Έλεγχος αναφοράς: \d από \d ελεγμένες απαντήσεις ταιριάζουν/);
+    await expect(check).not.toContainText('does not match the scene');
+    await expect(check.getByRole('button')).toHaveText('Συνέχεια →');
+    await expect(page.locator('.ms-review-undo')).toHaveCount(1);
+    await expect(page.locator('.ms-review-undo')).toContainText('Αναίρεση');
+    // And the button still goes on.
+    await check.getByRole('button').click();
+    await expect(page.locator('#writing-screen')).not.toHaveClass(/active/);
 });
 
 test('a teammate scrolls through a long answer and is told in their language who writes', async ({ page }) => {
@@ -389,7 +424,7 @@ test('empty blanks are asked about, the review names no role, and the result say
     await expect(result.locator('.blank-empty')).toContainText('left empty');
     // A matching answer beside the wrong and the empty blank, in English,
     // none beside the right one; and one line on how the percentage is made.
-    await expect(result.locator('.blank-wrong .blank-expected')).toHaveText('A matching answer: “teamwork-required”');
+    await expect(result.locator('.blank-wrong .blank-expected')).toHaveText('A matching answer: “TEAMWORK-REQUIRED”');
     await expect(result.locator('.blank-empty .blank-expected')).toHaveCount(1);
     await expect(result.locator('.blank-right .blank-expected')).toHaveCount(0);
     await expect(result.locator('.integration-score-how')).toContainText('mixes the checked answers (most of it)');

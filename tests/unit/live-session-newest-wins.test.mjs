@@ -25,7 +25,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, appSource, hubSource } from './source.mjs';
+import { readSource, appSource, hubSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -175,9 +175,7 @@ test('_membershipGone is conservative — a doc without lists proves nothing', (
 });
 
 test('the loss handler clears the team, says so, and re-arms placement', () => {
-    const at = APP.indexOf('_onTeamMembershipLost(reason) {');
-    assert.notEqual(at, -1);
-    const fn = APP.slice(at, at + 3600);
+    const fn = method(APP, '_onTeamMembershipLost');
     assert.match(fn, /if \(!this\.teamId\) return;/, 'idempotent');
     assert.match(fn, /this\.teamId = null;/);
     assert.match(fn, /team\.membershipLost/);

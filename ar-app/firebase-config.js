@@ -166,7 +166,15 @@ window.MARSVET_clearDemoResidue = function () {
 // policy and keeps its own sweep in app.js, which preserves that record on
 // purpose. Callers can re-add keys via opts.preserve.
 window.MARSVET_clearStudentState = function (opts) {
-    try { sessionStorage.removeItem('marsvet_questionnaire_draft'); } catch (_) {}
+    // What the tab itself remembers of a student's lesson: the questionnaire
+    // draft, and the clocks, seat and messages that outlast the AR round trip.
+    // A log-out keeps the tab, so the next student on the phone went on with
+    // the clocks of the one before.
+    ['marsvet_questionnaire_draft', 'marsvet-la-session', 'marsvet-phase-timer', 'marsvet-writing-deadline',
+        'marsvet-seat-entry', 'marsvet-hints-seen', 'marsvet-guide-shown', 'marsvet-revision'].forEach(function (k) {
+        try { sessionStorage.removeItem(k); } catch (_) {}
+    });
+    if (opts && opts.tabOnly) return [];
     try {
         var PRESERVE = {
             // Device/browser preferences — not owned by any one student.
@@ -285,6 +293,27 @@ window.MARSVET_clearStudentState = function (opts) {
             }
         } catch (e) { /* unreadable map — the id keys above are already gone */ }
 
+        // The preserved teams named the previous student's teammates, one
+        // without a name by e-mail address. The names go with the student
+        // and come back with the next team the device reads. Where a teacher
+        // is at home (their classes have an owner) the teams are the
+        // teacher's, and the hub's own sign-out drops them.
+        try {
+            var held = localStorage.getItem('marsvet-classes-owner-uid') ? null
+                : JSON.parse(localStorage.getItem('marsvet_teams') || 'null');
+            var named = [];
+            ((held && Array.isArray(held.teams) && held.teams) || []).forEach(function (team) {
+                ((team && Array.isArray(team.members) && team.members) || []).forEach(function (m) {
+                    if (m && (m.name || m.email)) named.push(m);
+                });
+            });
+            if (named.length) {
+                named.forEach(function (m) { delete m.name; delete m.email; });
+                localStorage.setItem('marsvet_teams', JSON.stringify(held));
+                toRemove.push('marsvet_teams:names');
+            }
+        } catch (e) { /* unreadable teams name nobody */ }
+
         return toRemove;
     } catch (e) {
         // Storage unavailable — nothing to clean.
@@ -301,13 +330,41 @@ window.MARSVET_claimDeviceFor = function (user) {
     try {
         if (!user || user.isAnonymous || !user.uid) return false;
         var prev = localStorage.getItem('marsvet-owner-uid');
-        var switched = !!prev && prev !== user.uid;
+        // A guest (login.js continueAsGuest) owns nothing, but leaves a
+        // research choice. It is not the choice of the student who signs in
+        // next: kept, it put them outside the study unasked, and
+        // js/consent-record.js saved it with their account as a refusal.
+        var switched = prev ? prev !== user.uid
+            : !!(localStorage.getItem('marsvet_research_consent') || localStorage.getItem('marsvet_guest_mode'));
         if (switched) window.MARSVET_clearStudentState();
         localStorage.setItem('marsvet-owner-uid', user.uid);
         return switched;
     } catch (e) {
         return false;
     }
+};
+
+// A student page belongs to the account that opened it. A sign-in in another
+// tab changes the account under an open page at once: the page went on showing
+// the first student's station with nothing saved from it any more, or, with a
+// teacher signed in, ran as the teacher. So when the account changes, is
+// signed out or is not the device's owner, the page goes to the login page,
+// which shows who is signed in. Work saved on the device stays there for its
+// owner. Called by app.js and the AR page's controller; the Me panel's own
+// Log out goes there by itself, after its sweep.
+window.MARSVET_leaveOnAccountChange = function () {
+    try {
+        if (!window.IS_FIREBASE_CONFIGURED || sessionStorage.getItem('marsvet-demo-mode') === '1') return;
+        var mine = localStorage.getItem('marsvet-owner-uid');
+        firebase.auth().onAuthStateChanged(function (user) {
+            var now = (user && !user.isAnonymous && user.uid) || '';
+            if (mine === null) { mine = now; return; }   // a guest, or a page with no owner on record
+            if (now === mine || window.MARSVET_SIGNING_OUT) return;
+            window.MARSVET_clearStudentState({ tabOnly: true });
+            try { sessionStorage.removeItem('marsvet-entered'); } catch (e) { /* the login page asks */ }
+            window.location.replace('student-login.html');
+        });
+    } catch (e) { /* no storage or no Firebase: the page's own gates hold */ }
 };
 
 try {

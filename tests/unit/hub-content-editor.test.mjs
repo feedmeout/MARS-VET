@@ -347,6 +347,28 @@ test('MV-X-09 add assigns a fresh id and only removing the correct option clears
     assert.match(alerts[0], /correct answer/i);
 });
 
+/**
+ * "+ Add Decision Point" and a question, saved before its options: "Saved! Your
+ * classes will see your changes", while the phones leave the question out.
+ * Fails against the unmodified tree: 1 of 1.
+ */
+test('a question added without options is not saved as finished', async () => {
+    const { ctx, alerts, save } = await editor();
+    const at = (await save()).decisionPoints.length;
+    ctx.saved = undefined;
+    ctx.addEditDecisionPoint();
+    ctx.updateEditDecisionPoint(at, 'question', 'Who calls the owner?');
+    await ctx.saveScenarioToFirebase();
+    assert.equal(ctx.saved, undefined);
+    assert.deepEqual(alerts.splice(0), [`Question ${at + 1} is not finished. Write the question and its options, or remove it.`]);
+    ctx.addEditDecisionOption(at);
+    ctx.updateEditDecisionPoint(at, 'options', 'The team', 0);
+    const dp = (await save()).decisionPoints[at];
+    assert.equal(dp.question.en, 'Who calls the owner?');
+    assert.equal(dp.options[0].text.en, 'The team');
+    assert.deepEqual(alerts, []);
+});
+
 test('MV-X-28 lines round-trip as hints and unchanged translations follow their lines', async () => {
     const original = scenario();
     original.locations[0].writingTask.scaffolding.low.template = '[object Object]';
@@ -648,6 +670,21 @@ test('a character stands where the teacher put it and says what they wrote, as t
 
     ctx.updateEditCharacter(0, 'station', '0');
     assert.ok(!('stations' in (await save()).characters[0]), 'at every station again');
+});
+
+// Fails against the unmodified tree: 1 of 1.
+test('a character renamed in a copy loses the old Greek name, the others keep theirs', async () => {
+    const original = scenario();
+    original.characters = [
+        { id: 'ann', name: 'Anna Georgiadis', nameEl: 'Άννα Γεωργιάδη' },
+        { id: 'bob', name: 'Kostas Raptis', nameEl: 'Κώστας Ράπτης' }
+    ];
+    const { ctx, save } = await editor(original);
+    ctx.updateEditCharacter(0, 'name', 'Eva Pappa');
+    ctx.updateEditCharacter(1, 'role', 'Owner');
+    const [eva, kostas] = (await save()).characters;
+    assert.deepEqual(eva, { id: 'ann', name: 'Eva Pappa' });
+    assert.equal(kostas.nameEl, 'Κώστας Ράπτης');
 });
 
 test('Greek written under a changed plain text keeps the changed English', async () => {
@@ -1005,6 +1042,30 @@ test('an accepted time or word can be changed without replacing the other answer
     assert.equal(ed.ctx.AnswerKey.gradeBlank(answers[0], '09:00'), 'wrong');
     assert.equal(ed.ctx.AnswerKey.gradeBlank(answers[1], 'office'), 'correct');
     assert.equal(ed.prompts.length, 0);
+});
+
+// The check takes everyday wordings that the editor does not list.
+test('a corrected answer stands alone, without the everyday wordings of the old one', async () => {
+    const ready = scenario();
+    ready.locations[0].content.roleExclusiveInfo.navigator = pair('Check the guest in the lobby at 09:00.');
+    const high = ready.locations[0].writingTask.scaffolding.high;
+    high.template = 'Time: ___\nPlace: ___\nGuests: ___\nSigned: ___';
+    high.answers = [
+        { accept: { en: ['09:00'], el: ['09:00'], also: ['nine in the morning'] } },
+        { accept: { en: ['lobby'], el: ['λόμπι'], also: ['entrance hall'] } }, null, null
+    ];
+    const ed = await editor(ready, undefined, [ready]);
+    const { change, set, panel } = roleCheck(ed);
+    change('navigator', 'in the lobby at 09:00', 'in the office at 11:30');
+    assert.match(panel.innerHTML, /lobby/);
+    assert.doesNotMatch(panel.innerHTML, /entrance hall|nine in the morning/);
+    set(1, 'en', 'office');
+    set(1, 'el', 'γραφείο');
+    ed.ctx.mvConfirm = async () => true;
+    const answers = (await ed.save()).locations[0].writingTask.scaffolding.high.answers;
+    assert.deepEqual(answers[1].accept, { en: ['office'], el: ['γραφείο'] });
+    assert.equal(ed.ctx.AnswerKey.gradeBlank(answers[1], 'in the entrance hall'), 'wrong');
+    assert.deepEqual(answers[0].accept, high.answers[0].accept, 'the answer that the teacher keeps stays whole');
 });
 
 test('older copies already carrying a changed reading get the same warning, and a new template retires that check', async () => {

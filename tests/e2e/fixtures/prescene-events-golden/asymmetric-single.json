@@ -298,11 +298,6 @@
           }
         },
         {
-          "kind": "event",
-          "type": "session_timer_started",
-          "logged": true
-        },
-        {
           "kind": "dom",
           "type": "perspective-shared",
           "detail": {

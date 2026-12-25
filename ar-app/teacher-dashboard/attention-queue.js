@@ -87,8 +87,10 @@
         unsubFns: [],                     // teardown fns
         subscribedSessionId: null,        // sessionId we currently listen on
         subscribedTeamKey: null,          // Team ids the scoped listeners cover
+        subscribedUid: null,              // The account they were asked for with
         pollHandle: null,
         langListener: null,
+        shownListener: null,
         // See hydrateTeamsIfStale. The rail's idea of who has JOINED a
         // team comes from the local team cache, which nothing refreshes
         // during a lesson.
@@ -105,6 +107,7 @@
         // for the moment between mount and the first snapshot (computeSignals,
         // stuckTeams).
         eventsLoaded: null,
+        eventsFrom: null,                 // { id, since }: see eventsSince
         // AppState.onClassChange has no way to unsubscribe, so the rail
         // subscribes once per page (mount).
         classChangeHooked: false,
@@ -517,10 +520,12 @@
 
         var out = [];
         teams.forEach(function (team) {
-            // Against the larger of the captain's pick and the teacher's
-            // roster. A team capped below its roster reported `missing <= 0`,
+            // Against the teacher's roster, and the captain's pick for a team
+            // without one. A team capped below its roster reported `missing <= 0`,
             // so the student who could not get in never raised a card — the one
-            // signal that would have surfaced the lockout to the teacher.
+            // signal that would have surfaced the lockout to the teacher. And
+            // a team that had lost a student for good was reported as not
+            // complete in every lesson, by the size it was formed with.
             var rosterLen = (team.roster && team.roster.length) || 0;
             // The guard here is not `!team.isConfigured || !team.maxSize`:
             // both of those are set by the FIRST STUDENT TO JOIN
@@ -534,22 +539,74 @@
             // A team the teacher has rostered is knowable even with zero
             // members: the roster is the capacity. Only a team that is both
             // unconfigured AND unrostered has nothing to report.
-            var capacity = Math.max(team.maxSize || 0, rosterLen);
+            var capacity = rosterLen || team.maxSize || 0;
             if (!capacity) return;
-            var missing = capacity - (team.members ? team.members.length : 0);
+            var joined = team.members ? team.members.length : 0;
+            var missing = capacity - joined;
             if (missing <= 0) return;
             out.push({
                 id: 'not-joined:' + team.id,
                 signal: 'not-joined',
                 priority: 'high',
                 who: team.name || team.code,
-                tokens: { minutes: String(minutesSinceStart) },
+                tokens: { minutes: String(minutesSinceStart), joined: String(joined), total: String(capacity) },
+                // One student away: the others are at work, so the card must
+                // not say that the team hasn't joined.
+                some: joined > 0,
                 scenario: { en: 'session setup', el: 'ρύθμιση μαθήματος' },
                 agoMin: minutesSinceStart,
                 meta: { teamId: team.id, missingSlots: missing },
             });
         });
         return out;
+    }
+
+    // A team's events and drafts carry its doc id, or its code from a phone
+    // that never found the doc.
+    function isTeamKey(team, key) {
+        return !!key && (key === team.id || (!!team.code &&
+            (key === team.code || key === 'code_' + String(team.code).trim().toUpperCase())));
+    }
+
+    // The number of stations of a ready-made story; 0 for a story of the
+    // teacher's own, which the page does not hold.
+    function storyStations(scenarioId) {
+        var data = window.SCENARIOS_DATA || {};
+        for (var sector in data) {
+            var hit = ((data[sector] && data[sector].scenarios) || [])
+                .filter(function (s) { return s && s.id === scenarioId; })[0];
+            if (hit) return (hit.locations || []).length;
+        }
+        return 0;
+    }
+
+    // Has the team finished the lesson's story? It has sent the report of
+    // every station, or its phones logged the end of the story, which the
+    // student app opens only once every report is sent (a story of the
+    // teacher's own may have any number of stations). A draft written after
+    // that is work again: the Recorder pressed Undo.
+    function hasFinished(session, team) {
+        var startMs = new Date(session.startTime).getTime();
+        function mine(key) { return isTeamKey(team, key); }
+        var sent = {}, openMs = 0;
+        caches.teamDrafts.forEach(function (d) {
+            if (!mine(d.teamKey) || !(d.updatedAtMs >= startMs)) return;
+            if (d.submitted) sent[d.locationIndex] = true;
+            else openMs = Math.max(openMs, d.updatedAtMs);
+        });
+        var stations = storyStations(session.scenarioId);
+        if (stations && Object.keys(sent).length >= stations) return true;
+        return caches.recentEvents.some(function (e) {
+            if (e.eventType !== 'scenario_completion' || !mine(e.teamId)) return false;
+            var at = new Date(e.timestamp).getTime();
+            return at >= startMs && at >= openMs;
+        });
+    }
+
+    // The teams the two rules about work that stalls are asked about: one that
+    // has finished opens, shares and writes nothing more, and needs no help.
+    function teamsAtWork(session, teams) {
+        return teams.filter(function (team) { return !hasFinished(session, team); });
     }
 
     function evalTeamStuck(session, teams, now) {
@@ -595,7 +652,7 @@
             if (isPaperArmTeam(team)) return;
             var seen = Math.max(last[team.id] || 0, (team.code && last[team.code]) || 0,
                 (team.code && last['code_' + String(team.code).trim().toUpperCase()]) || 0);
-            var missing = (team.maxSize || 0) - team.members.length;
+            var missing = ((team.roster && team.roster.length) || team.maxSize || 0) - team.members.length;
             // A team with empty slots that has done nothing at all hasn't
             // started: the 'not-joined' card's condition, not this one.
             if (!seen && missing > 0) return;
@@ -643,9 +700,12 @@
             if (!team) return;
             var idleMin = Math.floor((now - d.updatedAtMs) / 60000);
             if (idleMin < IDLE_WRITER_THRESHOLD_MIN) return;
-            // Counted when the snapshot was cached (see the teamDrafts
-            // subscription); a row cached without the count falls back.
-            var wordCount = (typeof d.words === 'number') ? d.words
+            // What the team typed, as its card on the live page counts it
+            // ("Drafting · 6 words"): the text of a template holds some 140
+            // printed words as well. Counted when the snapshot was cached (see
+            // the teamDrafts subscription); a row without the count falls back.
+            var wordCount = (typeof d.typedWords === 'number') ? d.typedWords
+                : (typeof d.words === 'number') ? d.words
                 : (d.text ? String(d.text).trim().split(/\s+/).filter(Boolean).length : 0);
             out.push({
                 id: 'idle-writer:' + d.id,
@@ -799,7 +859,8 @@
     function evalSubmissionFlagged(session, teams, now) {
         if (!session) return [];
         // Recommended bands match the writing-task-timer defaults: 60..250
-        // words sits in the "expected" range; outside that is flagged.
+        // words of free writing sit in the "expected" range; outside that is
+        // flagged.
         var MIN_WORDS = 60;
         var MAX_WORDS = 250;
         var sessionStart = new Date(session.startTime).getTime();
@@ -819,7 +880,15 @@
             var reason = null;
             // Worded at render time in the reader's language (interpolate
             // resolves a {en, el} token through L).
-            if (w < MIN_WORDS) reason = { en: 'low word count (' + w + ')', el: 'λίγες λέξεις (' + w + ')' };
+            // A form has no word target, as in the student's own review before
+            // sending (app.js): its blanks are short, and all twelve filled in
+            // read "low word count (25)". What it can lack is a blank.
+            var form = caches.teamDrafts.filter(function (d) { return d.id === sub.id && d.blanks; })[0];
+            if (form && form.filled < form.blanks) reason = {
+                en: 'blanks filled: ' + form.filled + ' of ' + form.blanks,
+                el: 'συμπληρωμένα κενά: ' + form.filled + ' από ' + form.blanks,
+            };
+            else if (!form && w < MIN_WORDS) reason = { en: 'low word count (' + w + ')', el: 'λίγες λέξεις (' + w + ')' };
             else if (w > MAX_WORDS) reason = { en: 'unusually long (' + w + ' words)', el: 'ασυνήθιστα μεγάλη (' + w + ' λέξεις)' };
             if (!reason) return;
             out.push({
@@ -896,12 +965,15 @@
 
     function computeSignals() {
         ensureDismissedLoaded();
-        if (cannotHear()) {
-            state.signals = state.signals.filter(function (s) { return !state.dismissed[dismissKey(s.id)]; });
-            return;
-        }
         var session = getCurrentSession();
         var now = Date.now();
+        if (cannotHear()) {
+            state.signals = state.signals.filter(function (s) { return !state.dismissed[dismissKey(s.id)]; });
+            // A lesson started, or a page opened, without a connection: the
+            // rail has not judged it yet, and said that no lesson was running.
+            if (!state.sessionCurrent) state.sessionCurrent = isSessionCurrent(session, 0, now);
+            return;
+        }
 
         var teams = getTeams(session);
 
@@ -916,12 +988,13 @@
             return;
         }
         var all = [];
+        var atWork = teamsAtWork(session, teams);
         EVALUATORS.forEach(function (fn) {
             // No reading of the events yet, so no team-stuck card: the rule
             // reads an empty cache as nobody having moved (state.eventsLoaded).
             if (fn === evalTeamStuck && state.eventsLoaded === false) return;
             try {
-                var sigs = fn(session, teams, now);
+                var sigs = fn(session, (fn === evalTeamStuck || fn === evalCollabDropping) ? atWork : teams, now);
                 if (sigs && sigs.length) all = all.concat(sigs);
             } catch (e) {
                 console.warn('[AttentionQueue] evaluator threw:', e);
@@ -1009,8 +1082,8 @@
         } else if (silence === 'over') {
             title = lang === 'el' ? 'Ο χρόνος τελείωσε' : 'Time is up';
             body = lang === 'el'
-                ? 'Η εφαρμογή προσπαθεί να στείλει τις ημιτελείς αναφορές. Ελέγξτε ποιες λάβατε και πατήστε «Τέλος» για να κλείσετε το μάθημα.'
-                : 'The app tries to send unfinished reports. Check which reports you received, then select End to close the session.';
+                ? 'Η εφαρμογή προσπαθεί να στείλει τις ημιτελείς αναφορές. Ελέγξτε ποιες λάβατε και μετά κλείστε το μάθημα.'
+                : 'The app tries to send unfinished reports. Check which reports you received, then end the session.';
         } else if (live) {
             title = lang === 'el' ? 'Δεν υπάρχουν ενεργές ειδοποιήσεις' : 'No current alerts';
             body = lang === 'el'
@@ -1097,7 +1170,7 @@
         var spec = state.spec && state.spec.signals[item.signal];
         if (!spec) return '';
         var lang = currentLang();
-        var headline = L(spec.headline);
+        var headline = L((item.some && spec.headlineSome) || spec.headline);
         var detail = interpolate(L(spec.detail), item.tokens || {});
         var ago = (item.agoMin != null) ? formatAgo(item.agoMin, lang) : (item.ago || '');
         var dismissLabel = hubText('hub.attn.dismiss', {
@@ -1309,7 +1382,11 @@
     // be replaced any time after mount, so refresh() needs to be cheap and
     // idempotent.
     function refresh() {
-        syncSubscriptions();
+        // Not before the panel is mounted: a reloaded hub finds its lesson and
+        // refreshes the rail first. The lesson was then noted as followed while
+        // its events, which wait for the panel, were never asked for, and no
+        // "stuck" card came up for the rest of it. mount() refreshes.
+        if (state.mountEl) syncSubscriptions();
         hydrateTeamsIfStale();
         computeSignals();
         render();
@@ -1343,9 +1420,13 @@
      * far inside the 8-minute join grace, and the hydration is a per-tick read against
      * every team doc in the class. Fire-and-forget — the tick in progress uses
      * whatever is cached and the repaint happens when the data lands.
+     *
+     * Not in a tab behind another one, where nobody reads the rail: the tab
+     * brought to the front asks at once (mount).
      */
     function hydrateTeamsIfStale() {
         if (state.teamHydrateInFlight) return;
+        if (document.hidden) return;
         var session = getCurrentSession();
         if (!session) return;
         if (!window.TeamManager
@@ -1393,11 +1474,18 @@
         // does, or a team that joins mid-lesson is invisible to the queue for
         // the rest of it. Same shape as the dashboard's class-switch fix.
         var nextTeamKey = nextId ? teamScopeKey(session) : null;
+        // And when the account changes. A reloaded hub mounts the rail with
+        // the lesson it remembers before the teacher's sign-in is back; the
+        // rules refuse a listener asked for then, for good, and no request
+        // for help reached the rail for the rest of the lesson.
+        var nextUid = authUid();
         if (nextId === state.subscribedSessionId &&
-            nextTeamKey === state.subscribedTeamKey) return;
+            nextTeamKey === state.subscribedTeamKey &&
+            nextUid === state.subscribedUid) return;
         unsubscribeAll(state.subscribedSessionId && nextId !== state.subscribedSessionId);
         state.subscribedSessionId = nextId;
         state.subscribedTeamKey = nextTeamKey;
+        state.subscribedUid = nextUid;
         if (nextId) subscribeAll();
     }
 
@@ -1504,6 +1592,10 @@
         }
 
         if (target.hasAttribute('data-attn-dismiss')) {
+            // The next card moves up under the finger: the second tap of a
+            // double tap on × hid it too, for good and unread.
+            if (Date.now() - (state.dismissTapAt || 0) < 500) return;
+            state.dismissTapAt = Date.now();
             var id = target.getAttribute('data-attn-dismiss');
             api.dismiss(id);
             return;
@@ -1603,6 +1695,22 @@
         } catch (_) { return false; }
     }
 
+    // Without a connection a write is not lost: Firestore keeps it and sends it
+    // when the line is back. Until then nothing answered the button, so the
+    // teacher pressed it again and the team got the hint twice. Each write below
+    // passes through here, and one that is not answered in three seconds says so.
+    function sayWhileWaiting(write) {
+        var timer = setTimeout(function () {
+            toast(currentLang() === 'el'
+                ? 'Δεν στάλθηκε ακόμη: η σύνδεση είναι αργή ή χάθηκε. Θα σταλεί μόνο του μόλις επανέλθει η σύνδεση. Μην το πατήσετε ξανά και κρατήστε την καρτέλα ανοιχτή.'
+                : 'Not sent yet: the connection is slow or lost. It goes out by itself when you are back online. Do not press it again, and keep the tab open.',
+                'error');
+        }, 3000);
+        function answered() { clearTimeout(timer); }
+        write.then(answered, answered);
+        return write;
+    }
+
     // A hint carries both languages: `text` (English) and `textEl` (Greek).
     // The student app shows textEl when the student's UI language is Greek
     // (app.js _initTeacherHintsListener), the same contract the standalone
@@ -1612,14 +1720,14 @@
         var db = getDb();
         if (!db) return Promise.resolve(false);
         var id = teamId + '__' + Date.now();
-        return db.collection('hints').doc(id).set({
+        return sayWhileWaiting(db.collection('hints').doc(id).set({
             teamId: teamId,
             text: payload.text || '',
             textEl: payload.textEl || null,
             url: payload.url || null,
             kind: payload.kind || 'hint',
             createdAt: new Date().toISOString(),
-        }).then(function () { return true; }).catch(function () { return false; });
+        })).then(function () { return true; }).catch(function () { return false; });
     }
 
     function handleAction(actionId, signal) {
@@ -1699,12 +1807,12 @@
                 // language does not choose the student's. Team-addressed
                 // Greek copy uses the plural, like the dashboard's canned
                 // messages. Greek awaits a native speaker's review.
-                nDb.collection('nudges').add({
+                sayWhileWaiting(nDb.collection('nudges').add({
                     teamId: meta.teamId,
                     text: 'Keep going — you are on the right track.',
                     textEl: 'Συνεχίστε να γράφετε — είστε σε καλό δρόμο!',
                     createdAt: new Date().toISOString(),
-                }).then(function () {
+                })).then(function () {
                     toast(lang === 'el' ? 'Υπενθύμιση στάλθηκε' : 'Nudge sent');
                 }).catch(function () { stubbed(actionId); });
                 return;
@@ -1751,12 +1859,12 @@
                 // labelled "Add scaffolding" ("Αύξησε υποστήριξη"), on a card
                 // about a writer who has stopped, so it gave no team any
                 // support. The id now says what the label says.
-                sDb.collection('interventions').add({
+                sayWhileWaiting(sDb.collection('interventions').add({
                     teamId: meta.teamId,
                     kind: 'scaffolding-bump',
                     delta: 1,
                     createdAt: new Date().toISOString(),
-                }).then(function () {
+                })).then(function () {
                     // Greek awaits a native speaker's review.
                     toast(lang === 'el'
                         ? 'Η βοήθεια στο γράψιμο αυξήθηκε για το τρέχον μάθημα'
@@ -1872,6 +1980,12 @@
     // ─── Firestore listeners (live caches) ────────────────────────────────
 
     function subscribeAll() {
+        /** Have the live dashboard draw its cards again from this file's feeds. */
+        function drawCards() {
+            try {
+                if (typeof window.CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mv:team-drafts'));
+            } catch (_) { /* the cards read them at the next heartbeat */ }
+        }
         // Each set of listeners has its own list, including while sign-in finishes.
         var listeners = state.unsubFns;
         var db = getDb();
@@ -2029,6 +2143,11 @@
                 typedWords: Array.isArray(d.fields)
                     ? d.fields.reduce(function (n, f) { return n + wordsIn(f); }, 0)
                     : wordsIn(text),
+                // A form's blanks, and those with something in them. The words
+                // of an option nobody ticked ("[ ] Other: ___") are not asked
+                // for (app.js _isUntickedOption).
+                blanks: Array.isArray(d.fields) ? d.fields.length - (text.match(/^\s*\[ \][^\[\]_]*___+\s*$/gm) || []).length : 0,
+                filled: Array.isArray(d.fields) ? d.fields.filter(function (f) { return wordsIn(f); }).length : 0,
                 text: text,
                 submitted: !!d.submitted,
                 wordCount: (typeof d.wordCount === 'number') ? d.wordCount : null,
@@ -2038,9 +2157,7 @@
             caches.teamDrafts = rows.filter(sameStory);
             state.draftsLoaded = true;
             // The live dashboard's cards read the drafts (getTeamDrafts).
-            try {
-                if (typeof window.CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mv:team-drafts'));
-            } catch (_) { /* the cards read them at the next heartbeat */ }
+            drawCards();
         });
 
         // events — last hour, used by team-stuck. The events collection is
@@ -2053,7 +2170,7 @@
         waitForTeacherScope(function (scope) {
             if (!state.mountEl || listeners !== state.unsubFns) return;
             try {
-                var sinceIso = new Date(now() - 60 * 60 * 1000).toISOString();
+                var sinceIso = eventsSince();
                 var evtQuery = db.collection('events');
                 if (scope && !scope.isAdmin) {
                     evtQuery = evtQuery.where('teacherUid', '==', scope.uid);
@@ -2062,9 +2179,11 @@
                     .where('timestamp', '>=', sinceIso)
                     .onSnapshot(function (snap) {
                         if (listeners !== state.unsubFns) return;
+                        var first = !state.eventsLoaded;
                         state.eventsLoaded = true;
                         caches.recentEvents = [];
                         var sessionTeams = {};
+                        var delivered = {};
                         keepVisible(snap).forEach(function (doc) {
                             var d = doc.data() || {};
                             // Every doc here passed the teacherUid scope, so
@@ -2073,6 +2192,11 @@
                             // event names one) for client_errors attribution,
                             // BEFORE the team guard below drops team-less docs.
                             if (d.classSessionId && session.sessionId && d.classSessionId !== session.sessionId) return;
+                            // A phone that sends an event again, unsure that
+                            // the first reached the server, leaves a second
+                            // document of it.
+                            if (d.eventId && delivered[d.eventId]) return;
+                            if (d.eventId) delivered[d.eventId] = true;
                             if (d.sessionId) {
                                 sessionTeams[d.sessionId] = d.teamId ||
                                     (d.data && (d.data.teamId || d.data.team_id)) ||
@@ -2098,6 +2222,7 @@
                                 (d.data && (d.data.teamId || d.data.team_id)) || null;
                             if (!teamId) return;
                             caches.recentEvents.push({
+                                eventId: d.eventId || null,
                                 teamId: teamId,
                                 eventType: d.eventType,
                                 timestamp: d.timestamp,
@@ -2110,6 +2235,10 @@
                         });
                         caches.sessionTeams = sessionTeams;
                         refresh();
+                        // The cards count the shares per role in the events
+                        // (getTeamEvents). Later ones reach them by the
+                        // page's own feed.
+                        if (first) drawCards();
                     }, function (err) {
                         console.warn('[AttentionQueue] events listener:', err);
                     });
@@ -2129,6 +2258,33 @@
     }
 
     function now() { return Date.now(); }
+
+    /**
+     * From when on the events are read: an hour back, to the ten minutes,
+     * and no more than ten minutes before the lesson started (the time a
+     * device's clock may be slow, dashboard.js CLASS_MEMBERSHIP_SKEW_MS):
+     * nothing on the page counts an earlier lesson's events, and an hour back
+     * from a lesson that follows another read the whole of the other. For the
+     * lesson's first three quarters of an hour the time is also the same
+     * whenever a page opens, so a page opened again asks the same question,
+     * which the browser's own copy answers but for what is new.
+     * The live dashboard's feed (dashboard.js) asks from the same time, so
+     * the two are one query, and the database delivers and counts each event
+     * once: a class of 28 logs some 3,300 in a lesson, and its plan has
+     * 50,000 reads a day. One time for the whole lesson: the rail asks again
+     * whenever the class's teams change, and from another time that is a second
+     * query, so the lesson so far and every later event were read twice.
+     */
+    function eventsSince() {
+        var session = getCurrentSession() || {};
+        var id = session.sessionId || null;
+        if (id && state.eventsFrom && state.eventsFrom.id === id) return state.eventsFrom.since;
+        var slot = 10 * 60 * 1000;
+        var from = Math.max(now() - 60 * 60 * 1000, (Math.min(Date.parse(session.startTime), now()) || 0) - slot);
+        var since = new Date(Math.floor(from / slot) * slot).toISOString();
+        state.eventsFrom = { id: id, since: since };
+        return since;
+    }
 
     function unsubscribeAll(clearLesson) {
         if (clearLesson) {
@@ -2189,6 +2345,8 @@
             document.addEventListener('marsvet-language-changed', state.langListener);
             // And when the connection goes or comes back.
             document.addEventListener('marsvet-connection', state.langListener);
+            state.shownListener = function () { if (!document.hidden) refresh(); };
+            document.addEventListener('visibilitychange', state.shownListener);
 
             // And when the teacher opens another class in My Classes, so each
             // card's class line (classLineHtml) says at once whether it is
@@ -2203,6 +2361,7 @@
         unmount: function () {
             state.subscribedSessionId = null;
             state.subscribedTeamKey = null;
+            state.subscribedUid = null;
             // The element is emptied below, so the render dedupe must forget
             // the last paint — otherwise a remount on the same element whose
             // first render matches it short-circuits and leaves it blank.
@@ -2221,6 +2380,7 @@
             if (state.langListener) {
                 document.removeEventListener('marsvet-language-changed', state.langListener);
                 document.removeEventListener('marsvet-connection', state.langListener);
+                document.removeEventListener('visibilitychange', state.shownListener);
                 state.langListener = null;
             }
         },
@@ -2256,6 +2416,7 @@
         },
 
         refresh: refresh,
+        eventsSince: eventsSince,
 
         /**
          * The Recorder drafts the queue is listening to, for the live
@@ -2301,9 +2462,31 @@
             var teams = getTeams(session);
             var t = Date.now();
             if (!isSessionCurrent(session, latestStudentSignalMs(session, teams), t)) return [];
-            return evalTeamStuck(session, teams, t).map(function (s) {
+            return evalTeamStuck(session, teamsAtWork(session, teams), t).map(function (s) {
                 return { teamId: s.meta.teamId, who: s.who, minutes: s.agoMin };
             });
+        },
+
+        // One team's events of this lesson, for the shares per role on the
+        // live dashboard: what the feed holds, up to an hour before the page
+        // opened.
+        getTeamEvents: function (teamId) {
+            var session = getCurrentSession();
+            if (!state.mountEl || !session || !teamId) return [];
+            var startMs = new Date(session.startTime).getTime();
+            var team = getTeams(session).filter(function (t) { return t.id === teamId; })[0] || { id: teamId };
+            return caches.recentEvents.filter(function (e) { return isTeamKey(team, e.teamId); }).map(function (e) {
+                return { eventId: e.eventId, eventType: e.eventType, role: e.role, tsMs: new Date(e.timestamp).getTime() };
+            }).filter(function (e) { return e.tsMs >= startMs; });
+        },
+
+        // The ids of the teams that have finished the lesson's story, for the
+        // live dashboard's cards.
+        finishedTeams: function () {
+            var session = getCurrentSession();
+            if (!state.mountEl || !session) return [];
+            return getTeams(session).filter(function (t) { return hasFinished(session, t); })
+                .map(function (t) { return t.id; });
         },
 
         // Exposed for tests / power use.

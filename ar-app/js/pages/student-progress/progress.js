@@ -367,6 +367,8 @@
             let grades = [];
             let gradesFailed = false;
             let inProgress = [];
+            // The words of the reports handed in for a story still in progress.
+            let openWords = 0;
             const isCompletedScenario = (sid) =>
                 completedSet.has(sid) || evidence.some(r => r.scenarioId === sid);
             sessions.forEach(sessionId => {
@@ -442,7 +444,9 @@
                         // scenario (the device died mid-run); the team truth
                         // supersedes it — drop the stale open chapter.
                         inProgress = inProgress.filter(c => c.scenario !== sid);
-                    } else if (!completedSet.has(sid) && !inProgress.some(c => c.scenario === sid)) {
+                    } else if (!completedSet.has(sid)) {
+                        openWords += Number(t.wordCount) || 0;
+                        if (inProgress.some(c => c.scenario === sid)) return;
                         // No local record of the run, so the only date we have
                         // is the team's last submission — null when even that
                         // is unknown (see the completed branch above).
@@ -532,7 +536,7 @@
                         });
                     });
                     // Newest last, matching the local-evidence ordering the
-                    // renderers assume (renderFeedback takes the last three).
+                    // renderers assume (renderFeedback shows the newest first).
                     grades.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
                 }
             } catch (e) {
@@ -566,6 +570,7 @@
                 grades = seed.grades;
                 completedSet = seed.completedSet;
                 inProgress = seed.inProgress;
+                openWords = 0;
                 // Said under the numbers, which sit beside the visitor's own
                 // team name.
                 const demoNote = document.getElementById('progress-demo-note');
@@ -579,8 +584,9 @@
             });
             const totalScenarios = completedScenarios.size;
 
-            // Words actually submitted across completed sessions.
-            const totalWords = evidence.reduce((sum, r) => sum + (r.wordCount || 0), 0);
+            // Words actually handed in. A team that ran out of time in a story
+            // read "0" above a Journey that offers the report it did hand in.
+            const totalWords = evidence.reduce((sum, r) => sum + (r.wordCount || 0), openWords);
 
             // Journey chapters: completed first (evidence-backed entries
             // keep their real session date), then marker-only completions,
@@ -610,6 +616,11 @@
                 if (chapters.some(x => x.scenario === c.scenario)) return;
                 chapters.push({ scenario: c.scenario, completed: false, timestamp: c.timestamp || null });
             });
+            // The stories in the order the team did them. A week the student
+            // missed, or did on another phone, comes from the team's record
+            // and stood after the later weeks of the phone's own.
+            const doneAt = (c) => (c.timestamp ? new Date(c.timestamp).getTime() : Infinity);
+            chapters.sort((a, b) => (b.completed - a.completed) || (doneAt(a) - doneAt(b)));
 
             // Update stats. Each KPI is a bare number visually; pair it with
             // its label text in an aria-label so a screen reader announces the
@@ -763,7 +774,9 @@
                 // values the completion screen resolved; watcher devices carry
                 // them too via the finalize stash), so a completed chapter now
                 // expands to read them.
-                const reports = ch.completed ? reportsForScenario(ch.scenario) : [];
+                // An unfinished one lists the reports the team has sent: the
+                // lesson's end screen sends the student here to check them.
+                const reports = reportsForScenario(ch.scenario, !ch.completed);
                 const reportsHtml = reports.length ? `
                         <button type="button" class="chapter-reports-toggle" aria-expanded="false"
                             data-reports="ch-reports-${idx}" data-on-click="toggleChapterReports(this.dataset.reports, this)">${tProg('progress.chapter.readReports', 'Read your reports')} (${reports.length})</button>
@@ -795,7 +808,7 @@
                 // shape, but month/day word formats like "May 28, 2026"
                 // would otherwise stay English).
                 const dateLocale = (window.LoginI18n && window.LoginI18n.getLanguage() === 'el')
-                    ? 'el-GR' : undefined;
+                    ? 'el-GR' : 'en-GB';
                 // A chapter whose date is genuinely unknown shows the status
                 // alone. Printing today's date instead is not a neutral
                 // fallback — it tells the student their week-1 scenario was
@@ -824,10 +837,11 @@
         // Saved responses for one scenario, one entry per
         // station: `${scenarioId}-locN` keys written by the app's submit path
         // (and, on non-writer devices, by the finalize listener's team-text
-        // stash). Structured-blob side keys are skipped.
-        function reportsForScenario(scenarioId) {
+        // stash). Structured-blob side keys are skipped. `sentOnly`: what
+        // reached the team's record, not what this device keeps.
+        function reportsForScenario(scenarioId, sentOnly) {
             try {
-                const all = safeParseStored('marsvet-responses', {});
+                const all = sentOnly ? {} : safeParseStored('marsvet-responses', {});
                 const bag = (all && all[scenarioId]) || {};
                 const keyRe = new RegExp('^' +
                     String(scenarioId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-loc(\\d+)$');
@@ -969,10 +983,11 @@
                 'needs_work': tProg('progress.feedbackImpact.needs_work', 'Limited impact — keep developing your skills.')
             };
 
-            container.innerHTML = feedbackGrades.slice(0, 3).map(g => `
+            container.innerHTML = feedbackGrades.map(g => `
                 <div class="feedback-card">
                     <div class="feedback-header">
-                        <span class="feedback-scenario">${g.scenario ? escHtml(scenarioTitleForId(g.scenario)) : 'Scenario'}</span>
+                        <span class="feedback-scenario">${g.scenario ? escHtml(scenarioTitleForId(g.scenario)) : 'Scenario'}${Number.isInteger(g.locationIndex)
+                            ? `<span class="feedback-station">${tProg('progress.chapter.station', 'Station')} ${g.locationIndex + 1}</span>` : ''}</span>
                         ${g.letterGrade ? `<span class="feedback-grade">${escHtml(g.letterGrade)}</span>` : ''}
                     </div>
                     ${g.feedback ? `<div class="feedback-text">"${escHtml(g.feedback)}"</div>` : ''}

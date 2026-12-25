@@ -45,7 +45,8 @@
  *
  * DATES AND TIMES. formatDate / formatTime / formatDateTime use the page's
  * language: Greek as 'el-GR' on a 24-hour clock; English in the browser's own
- * English format ('en' when the browser is not English), as before.
+ * English format, or the UK's when the browser is not English ('en' alone is
+ * the US's: on a Greek browser 2 December read 12/2/2026).
  */
 (function (w) {
     'use strict';
@@ -202,7 +203,7 @@
             var first = String((nav.languages && nav.languages[0]) || nav.language || '');
             if (/^en\b/i.test(first)) return first;
         } catch (e) { /* the default below */ }
-        return 'en';
+        return 'en-GB';
     }
 
     function toDate(v) {

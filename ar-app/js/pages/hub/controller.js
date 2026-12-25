@@ -9,6 +9,13 @@
             return (typeof window.i18nT === 'function') ? window.i18nT(key, fallback) : fallback;
         }
 
+        // A name as the searches compare it: without accents, in small letters,
+        // the final sigma as any other. A Greek teacher looks for Δήμητρα with
+        // "δημητρα" or "ΔΗΜΗΤΡΑ".
+        function hubSearchText(text) {
+            return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ');
+        }
+
         // A scenario's name in the teacher's language (the scenario data
         // carries both); English when the Greek is missing.
         function hubScenarioName(scenario) {
@@ -26,6 +33,13 @@
                 if (hit) return hubScenarioName(hit);
             }
             return '';
+        }
+        // How many reports a run of the story has: its stations with a writing
+        // task (a story from the wizard has one, at its last station); 0 for a
+        // code the hub does not hold. The frame asks for it too (stationsPerScenario).
+        function hubStoryReports(id) {
+            const story = sbFindScenario(id);
+            return ((story && story.locations) || []).filter((l) => l && l.writingTask).length;
         }
         // A sector of the catalogue (SCENARIOS_DATA key) by its subject's name
         // in Greek; in English the catalogue's own name, as before.
@@ -137,6 +151,8 @@
             // watchConditionPins) first: the sweep below empties them, and a
             // snapshot after it would put the outgoing teacher's pins back.
             try { if (typeof window.__mcConditionsUnsub === 'function') window.__mcConditionsUnsub(); } catch (_) {}
+            // And the class list (mcWatchClassList), for the same reason.
+            try { if (typeof window.__mcClassesUnsub === 'function') window.__mcClassesUnsub(); } catch (_) {}
             // Drop the persisted admin verdict so the next (possibly non-admin)
             // user on the same browser doesn't inherit the Clear Data button.
             try { localStorage.removeItem('marsvet-admin'); } catch (_) {}
@@ -795,8 +811,8 @@
             // Filtered row list, shared by the full pane paint and the
             // keystroke-time filter() repaint above.
             _rowsHtml() {
-                const f = this._filter.trim().toLowerCase();
-                const visible = this._students.filter(s => !f || ((s.name || '') + ' ' + (s.email || '')).toLowerCase().includes(f));
+                const f = hubSearchText(this._filter.trim());
+                const visible = this._students.filter(s => !f || hubSearchText((s.name || '') + ' ' + (s.email || '')).includes(f));
                 const noMatch = '<div style="padding:12px;color:#57626E;">' + this._esc(hubT('hub.students.noMatch', 'No match.')) + '</div>';
                 return visible.map(s => this._row(s)).join('') || noMatch;
             },
@@ -831,8 +847,8 @@
             _row(s) {
                 const a = this._assignment(s.email);
                 let badge;
-                if (a.kind === 'member') badge = '<span class="mcs-badge" style="background:#E7F1E3;border:1px solid #BFE0C4;color:#1F7A4D;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;text-align:justify;">' + this._esc(hubT('hub.students.badge.in', 'In {team} · {cls}').replace('{team}', a.team.name).replace('{cls}', this._classNameFor(a.team))) + '</span>';
-                else if (a.kind === 'roster') badge = '<span class="mcs-badge" style="background:#EAF0FB;border:1px solid #C3D6F2;color:#1A4F9C;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;text-align:justify;">' + this._esc(hubT('hub.students.badge.assigned', 'Placed in {team} · {cls}, not joined yet').replace('{team}', a.team.name).replace('{cls}', this._classNameFor(a.team))) + '</span>';
+                if (a.kind === 'member') badge = '<span class="mcs-badge" style="background:#E7F1E3;border:1px solid #BFE0C4;color:#1F7A4D;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;text-align:justify;">' + this._esc(hubT('hub.students.badge.in', 'In {team} · {cls}').replace('{team}', () => a.team.name).replace('{cls}', () => this._classNameFor(a.team))) + '</span>';
+                else if (a.kind === 'roster') badge = '<span class="mcs-badge" style="background:#EAF0FB;border:1px solid #C3D6F2;color:#1A4F9C;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;text-align:justify;">' + this._esc(hubT('hub.students.badge.assigned', 'Placed in {team} · {cls}, not joined yet').replace('{team}', () => a.team.name).replace('{cls}', () => this._classNameFor(a.team))) + '</span>';
                 else badge = '<span class="mcs-badge" style="background:#F3F4F6;border:1px solid #DDE1E6;color:#57626E;border-radius:12px;padding:3px 10px;font-size:0.75rem;white-space:nowrap;">' + this._esc(hubT('hub.students.badge.unassigned', 'Unassigned')) + '</span>';
                 const name = s.name ? this._esc(s.name) : '<span style="color:#57626E;font-style:italic;">' + this._esc(hubT('hub.students.noName', '(no name)')) + '</span>';
                 // flex-wrap and a 140 px basis for the name: at 390 px the
@@ -871,9 +887,10 @@
                 // student (stale tab / second teacher) is an idempotent update,
                 // not a create that the batch would reject — and never fails
                 // the accompanying students delete.
+                let unlinked = false;
                 try {
                     const ref = db.collection('students').doc(docId);
-                    const unlinked = await hubWithTimeout(db.runTransaction(async batch => {
+                    unlinked = await hubWithTimeout(db.runTransaction(async batch => {
                         const student = (await batch.get(ref)).data() || {};
                         if (shared(student) || shared(rec)) {
                             if (uid && (student.teacherUids || []).includes(uid)) {
@@ -891,7 +908,6 @@
                         batch.delete(ref);
                         return false;
                     }), HUB_SAVE_TIMEOUT_MS);
-                    if (unlinked) return;
                     // No manual list surgery here: the live listeners repaint
                     // both sub-tabs from the post-commit snapshots.
                 } catch (err) {
@@ -914,6 +930,13 @@
                     // replacement student waits forever on "your teacher will
                     // free a spot". Collect the failures and SAY so.
                     let stripLost = false;
+                    // A student who stays with another teacher leaves this
+                    // teacher's teams too: still on a roster here, their phone
+                    // cannot tell which class to follow. A legacy team (owner
+                    // 'teacher') may be the other teacher's, so it is left.
+                    const ownDocs = async () => ((window.TeamManager && TeamManager._ownedTeamDocs)
+                        ? await TeamManager._ownedTeamDocs(db) : [])
+                        .filter((d) => !unlinked || (d.data() || {}).createdBy === uid);
                     const touchedTeamIds = new Set();
                     const seatFreedTeamIds = new Set();
                     const goneMemberIds = new Set([docId]);
@@ -924,8 +947,7 @@
                         // The roster is matched here rather than in the
                         // query: array-contains next to the owner filter
                         // would need a composite index that does not exist.
-                        const snap = { docs: ((window.TeamManager && TeamManager._ownedTeamDocs)
-                            ? await TeamManager._ownedTeamDocs(db) : [])
+                        const snap = { docs: (await ownDocs())
                             .filter((d) => ((d.data() || {}).roster || []).includes(e)) };
                         snap.docs.forEach(d => touchedTeamIds.add(d.id));
                         await Promise.all(snap.docs.map(d => d.ref.update({
@@ -947,8 +969,7 @@
                     // teacher-visible teams (own and legacy, as the rules
                     // allow) and filter client-side.
                     try {
-                        const all = { docs: (window.TeamManager && TeamManager._ownedTeamDocs)
-                            ? await TeamManager._ownedTeamDocs(db) : [] };
+                        const all = { docs: await ownDocs() };
                         await Promise.all(all.docs.map(d => {
                             const t = d.data() || {};
                             const members = Array.isArray(t.members) ? t.members : [];
@@ -966,6 +987,14 @@
                             });
                             const upd = { members: keep, updatedAt: new Date().toISOString() };
                             if (t.isFull && (!t.maxSize || keep.length < t.maxSize)) upd.isFull = false;
+                            // The captaincy goes on, as in TeamManager.stripMemberFromTeamCloud.
+                            // The rules refuse a join by the student whom the record
+                            // still names as captain, so one restored and placed in
+                            // the team again could not join it.
+                            if (t.captainId && members.some(m => m && m.id === t.captainId && !keep.includes(m))) {
+                                upd.captainId = keep.length ? keep[0].id : null;
+                                if (!keep.length) { upd.isConfigured = false; upd.maxSize = null; }
+                            }
                             return d.ref.update(upd);
                         }));
                     } catch (err) {
@@ -975,9 +1004,9 @@
                     // A freed seat means a device that joined the team keys
                     // its events, sessions and drafts on the team's T###, so
                     // retire the id now, as TeamManager.stripMemberFromTeamCloud
-                    // does. Deleting the team later would otherwise depend on
-                    // the captainId the removal leaves behind to see that anyone
-                    // ever sat on it. A mark on a team that still exists changes
+                    // does. Deleting the team later would otherwise find no
+                    // trace on its record that anyone ever sat on it. A mark on
+                    // a team that still exists changes
                     // nothing; best effort, after the strip.
                     for (const tid of seatFreedTeamIds) {
                         try {
@@ -1036,8 +1065,9 @@
                     try {
                         if (window.TeamManager) {
                             const teams = (TeamManager.getAllTeams() || []).filter(t =>
-                                (t.roster || []).some(x => (x || '').toLowerCase() === e) ||
-                                (t.members || []).some(m => m && (m.email || '').toLowerCase() === e));
+                                (!unlinked || t.createdBy === uid) &&
+                                ((t.roster || []).some(x => (x || '').toLowerCase() === e) ||
+                                (t.members || []).some(m => m && (m.email || '').toLowerCase() === e)));
                             teams.forEach(t => {
                                 try { TeamManager.removeFromRoster(t.code, e); } catch (_) {}
                                 try { TeamManager.removeMemberByEmail(t.code, e); } catch (_) {}
@@ -1536,6 +1566,8 @@
             // Reports drawn meanwhile named the story by its id, and were read
             // against the ready story's form.
             if (mcActiveSubtab === 'grading' && document.getElementById('mc-pending-submissions')) mcLoadPendingSubmissions();
+            // So had Analytics, with a report too many for a story of the teacher's.
+            try { document.getElementById('dashboard-frame').contentWindow.renderFromCache(); } catch (_) { /* not opened yet */ }
         }
 
         // What a script drew once stays in the old language after a switch:
@@ -1799,7 +1831,7 @@
             // Submit, a control that appears to do nothing must say why.
             if (!printWindow) {
                 mvAlert(hubT('hub.print.popupBlocked',
-                    'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.'));
+                    'Your browser blocked the print window. Allow pop-ups for the hub, then print again.'));
                 return;
             }
             // 'noopener' in the features would make window.open return null,
@@ -2039,8 +2071,12 @@
             const note = document.getElementById(id);
             if (!note) return;
             note.dataset.className = className;
+            // A story of the teacher's own has no cards, so it is not in their list.
+            const cards = document.getElementById('station-cards-scenario');
+            const noCards = cards?.dataset?.preset && !cards.value && cards.options.length > 1;
             note.textContent = (id === 'cards-preset-note'
                 ? hubT('hub.pm.presetFor', 'Set for {class}: choose the print language, then print the team sheets.')
+                : noCards ? hubT('hub.pm.noStations', 'The scenario has no station cards.')
                 : hubT('hub.pm.stationPresetFor', 'For {class}, press Station cards to print.'))
                 .replace('{class}', () => mcShownClassName(className));
             note.hidden = false;
@@ -2313,10 +2349,16 @@
             tTitle:      { en: 'TEACHER SHEET', el: 'ΦΥΛΛΟ ΕΚΠΑΙΔΕΥΤΙΚΟΥ' },
             tGetsH:      { en: 'What each team gets at each station', el: 'Τι παίρνει κάθε ομάδα σε κάθε σταθμό' },
             tGetsCase:   { en: '<b>Sheet 1, front: the case.</b> The situation, the four steps, the picture and the points to check.', el: '<b>Φύλλο 1, μπροστά: η υπόθεση.</b> Η κατάσταση, τα τέσσερα βήματα, η εικόνα και τα σημεία που ελέγχουν.' },
+            // A teacher's own story can lack the picture, the points or both.
+            tGetsCasePicture: { en: '<b>Sheet 1, front: the case.</b> The situation, the four steps and the picture.', el: '<b>Φύλλο 1, μπροστά: η υπόθεση.</b> Η κατάσταση, τα τέσσερα βήματα και η εικόνα.' },
+            tGetsCasePoints: { en: '<b>Sheet 1, front: the case.</b> The situation, the four steps and the points to check.', el: '<b>Φύλλο 1, μπροστά: η υπόθεση.</b> Η κατάσταση, τα τέσσερα βήματα και τα σημεία που ελέγχουν.' },
+            tGetsCaseText: { en: '<b>Sheet 1, front: the case.</b> The situation and the four steps.', el: '<b>Φύλλο 1, μπροστά: η υπόθεση.</b> Η κατάσταση και τα τέσσερα βήματα.' },
             tGetsReport: { en: '<b>Sheet 1, back: the team report.</b> The decision, the writing task and the signatures. This is the sheet you collect.', el: '<b>Φύλλο 1, πίσω: η αναφορά της ομάδας.</b> Η απόφαση, η εργασία γραφής και οι υπογραφές. Αυτό το φύλλο το μαζεύετε.' },
             tGetsNotes:  { en: '<b>Sheet 1, back: the team’s notes.</b> At the last station it is the team report: the team writes it, signs it and gives it to you.', el: '<b>Φύλλο 1, πίσω: οι σημειώσεις της ομάδας.</b> Στον τελευταίο σταθμό είναι η αναφορά της ομάδας: τη γράφει, την υπογράφει και σας τη δίνει.' },
             tGetsCards:  { en: '<b>Sheet 2: four role cards.</b> Each role has evidence that the others do not have, so they need each other.', el: '<b>Φύλλο 2: τέσσερις κάρτες ρόλων.</b> Κάθε ρόλος έχει στοιχεία που δεν έχουν οι άλλοι, οπότε χρειάζονται ο ένας τον άλλον.' },
+            tGetsRoles:  { en: '<b>Sheet 2: four role cards.</b> Each card says what its role does.', el: '<b>Φύλλο 2: τέσσερις κάρτες ρόλων.</b> Κάθε κάρτα λέει τι κάνει ο ρόλος της.' },
             symGetsSame: { en: '<b>Sheet 2: the evidence and the checks.</b> Everyone reads the same evidence. The sheet stays on the table.', el: '<b>Φύλλο 2: τα στοιχεία και οι έλεγχοι.</b> Όλοι διαβάζουν τα ίδια στοιχεία. Το φύλλο μένει στο τραπέζι.' },
+            symGetsRead: { en: '<b>Sheet 2: the evidence.</b> Everyone reads the same evidence. The sheet stays on the table.', el: '<b>Φύλλο 2: τα στοιχεία.</b> Όλοι διαβάζουν τα ίδια στοιχεία. Το φύλλο μένει στο τραπέζι.' },
             symGetsRoles: { en: '<b>Sheet 2: the four roles.</b> It says what each role does. The sheet stays on the table.', el: '<b>Φύλλο 2: οι τέσσερις ρόλοι.</b> Λέει τι κάνει κάθε ρόλος. Το φύλλο μένει στο τραπέζι.' },
             tPrintH:     { en: 'Print', el: 'Εκτύπωση' },
             tPrint:      { en: 'Print pages 1 to {n} once for each team, on both sides of the paper, flipped on the long edge. Print this sheet once, for you.', el: 'Τυπώστε τις σελίδες 1 έως {n} μία φορά για κάθε ομάδα, και στις δύο όψεις του χαρτιού, με αναστροφή στη μεγάλη πλευρά. Αυτό το φύλλο τυπώστε το μία φορά, για εσάς.' },
@@ -2858,6 +2900,7 @@
             const decideAt = [];
             let decideTurns = false;
             let jobsOnlyAt = 0;
+            let anyPicture = false, anyPoint = false, anyCheck = false;
             const plans = [];
 
             for (let i = 0; i < scenario.locations.length; i++) {
@@ -3131,6 +3174,9 @@
                 const briefs = teamOrder.map(role => BM.forRole(location, role, cardLang));
                 const jobsOnly = !judged.length && !items.some(it => it.roles) && briefs.every(m => BM.isEmpty({ ...m, job: '' }));
                 if (jobsOnly) jobsOnlyAt++;
+                anyPicture = anyPicture || !!sceneSrc;
+                anyPoint = anyPoint || items.length > 0;
+                anyCheck = anyCheck || judged.length > 0;
                 const firstRead = symmetric ? (jobsOnly ? 'doRoles' : 'doShareOut') : judged.some(it => it.roles) ? 'doCardSides' : 'doCard';
                 const minutes = times[i];
                 const notesOnly = finalReport && !location.writingTask;
@@ -3431,9 +3477,16 @@
             const plan = plans.every(p => p === plans[0])
                 ? `<p>${together(L('tLesson').replace('{m}', times[0]))}</p><ol>${plans[0]}</ol>`
                 : times.map((m, i) => `<p><b>${L('station')} ${i + 1}</b> · ${together(`${m} ${L('min')}`)}</p>`).join('') + told('tTimes');
+            const jobsOnlySet = jobsOnlyAt === stationCount;
+            // Only what the sheets of this set do hold.
+            const gets = [
+                anyPicture && anyPoint ? 'tGetsCase' : anyPicture ? 'tGetsCasePicture' : anyPoint ? 'tGetsCasePoints' : 'tGetsCaseText',
+                finalReport ? 'tGetsNotes' : 'tGetsReport',
+                jobsOnlySet ? (symmetric ? 'symGetsRoles' : 'tGetsRoles') : symmetric ? (!anyCheck ? 'symGetsRead' : 'symGetsSame') : 'tGetsCards'
+            ];
             const teacherSheets = [sheet('teacher', 0, 'front', `
                 ${scenarioTop(L('tTitle'))}
-                <div class="cm-panel"><h4>${L('tGetsH')}</h4><div class="cm-gets">${told('tGetsCase', finalReport ? 'tGetsNotes' : 'tGetsReport', symmetric ? (jobsOnlyAt === stationCount ? 'symGetsRoles' : 'symGetsSame') : 'tGetsCards')}</div></div>
+                <div class="cm-panel"><h4>${L('tGetsH')}</h4><div class="cm-gets">${told(...gets)}</div></div>
                 <div class="cm-guide">
                     <div class="cm-panel"><h4>1. ${L('tPrintH')}</h4>${told('tPrint', !symmetric && 'tPrintTry', 'tPrintOne')
                         .replace('{n}', stationCount * 4).replace('{o}', every(1)).replace('{e}', every(2))}</div>
@@ -3948,7 +4001,10 @@
                 return specId ? Object.assign({}, out, { specId }) : out;
             });
 
-            const remember = list => localStorage.setItem('marsvet-classes', JSON.stringify(list));
+            const remember = list => {
+                localStorage.setItem('marsvet-classes', JSON.stringify(list));
+                saveClasses.shown = list;   // what this page shows (mcWatchClassList)
+            };
             if (!db || !ownerUid) {
                 remember(stamped);
                 return Promise.resolve(true);
@@ -4054,6 +4110,53 @@
             }).finally(() => { if (saveClasses.running === saving) saveClasses.running = null; });
             saveClasses.running = saving;
             return saving;
+        }
+
+        // The class list follows teacherClasses/{uid} for as long as the hub is
+        // open, as the pins do (the gate's watchConditionPins). It was read at
+        // sign-in only: a hub left open on a second computer went on showing a
+        // class renamed or deleted on the first, and started lessons in it.
+        // The open class is followed by its id. handleLogout unsubscribes it.
+        function mcWatchClassList(uid) {
+            try { window.__mcClassesUnsub?.(); } catch (_) { /* gone */ }
+            window.__mcClassesUnsub = null;
+            if (!db || !uid) return;
+            const ref = db.collection('teacherClasses').doc(uid);
+            saveClasses.shown = getClasses() || [];
+            const take = async snap => {
+                if (!snap || snap.metadata?.fromCache || snap.metadata?.hasPendingWrites) return;
+                if (saveClasses.running) {
+                    // A save of this page leaves a newer list than the one here.
+                    while (saveClasses.running) await saveClasses.running;
+                    ref.get({ source: 'server' }).then(take, () => {});
+                    return;
+                }
+                const list = snap.exists ? (snap.data() || {}).classes : null;
+                const shown = saveClasses.shown;
+                if (!Array.isArray(list) || !list.length || JSON.stringify(list) === JSON.stringify(shown)) return;
+                try {
+                    // Signed out meanwhile: the list is not the next person's.
+                    if (localStorage.getItem('marsvet-classes-owner-uid') !== uid) return;
+                    localStorage.setItem('marsvet-classes', JSON.stringify(list));
+                } catch (_) { return; }
+                const open = window.AppState ? AppState.getSelectedClassName() : null;
+                const was = shown.find(c => c && c.name === open);
+                const now = list.find(c => c && (was?.specId ? c.specId === was.specId : c.name === open));
+                saveClasses.shown = list;
+                if (open && now?.name !== open) AppState.setSelectedClass(now ? now.name : null);
+                mcRenderClassList();
+                mcRenderDetailHeader();
+                // The week was moved there: Session offers that week's story,
+                // or Start would play the old week's in the new week's roles.
+                if (was && now?.name === open && now.week !== was.week && ['session', 'settings'].includes(mcActiveSubtab)) {
+                    const timer = () => document.getElementById('mc-session-autolock');
+                    const minutes = timer()?.value;
+                    mcRenderActiveSubtab();
+                    if (minutes && timer()) timer().value = minutes;
+                }
+            };
+            window.__mcClassesUnsub = ref.onSnapshot({ includeMetadataChanges: true }, take,
+                err => console.warn('[hub] class list listener error:', err));
         }
 
         // Raise the device's C## mint counter past every in-range id the
@@ -4834,8 +4937,8 @@
                 const msgs = {
                     nameEn: subjT('hub.subj.err.nameEn', 'English name is required.'),
                     nameEl: subjT('hub.subj.err.nameEl', 'Greek name is required — students see both languages.'),
-                    shortCode: subjT('hub.subj.err.shortCode', 'Short code needs 2–6 letters/numbers.'),
-                    trackColor: subjT('hub.subj.err.trackColor', 'Pick a track color.')
+                    shortCode: subjT('hub.subj.err.shortCode', 'Short code needs 2–6 Latin letters (A–Z) or numbers.'),
+                    trackColor: subjT('hub.subj.err.trackColor', 'Pick a subject colour.')
                 };
                 if (errEl) {
                     errEl.textContent = errors.map(e => msgs[e]).filter(Boolean).join(' ');
@@ -6115,7 +6218,7 @@
             if (!host || !sbState) return;
             const esc = mcV2Escape;
             if (!sbState.hotspots.length) {
-                host.innerHTML = `<p style="color: var(--text-light); font-size: 0.9rem; margin: 4px 0;">${esc(sbT('hub.sb.noHotspots', 'No hotspots — click the image above to place the first one.'))}</p>`;
+                host.innerHTML = `<p style="color: var(--text-light); font-size: 0.9rem; margin: 4px 0;">${esc(sbT('hub.sb.noHotspots', 'No hotspots — choose “Hotspots” above, then click the image to place the first one.'))}</p>`;
                 return;
             }
             const roleNames = hubRoleNames();
@@ -6557,7 +6660,7 @@
                 if (sbState !== saving) return;
                 if (err && err.message === 'timeout') {
                     console.warn('[sceneBuilder] save timed out:', sceneDoc.id);
-                    sbStatus(sbT('hub.sb.err.saveTimeout', 'We could not confirm that the scene was published. Keep the tab open and press Publish again when you reconnect. If you close it now, you may lose your changes.'), 'error');
+                    sbStatus(sbT('hub.sb.err.saveTimeout', 'We could not confirm that the scene was published. Keep the tab open and press Save & publish scene again when you reconnect. If you close it now, you may lose your changes.'), 'error');
                     return;
                 }
                 console.error('[sceneBuilder] save failed:', err);
@@ -6711,7 +6814,7 @@
                 if (sbState !== deleting) return;
                 if (err && err.message === 'timeout') {
                     console.warn('[sceneBuilder] delete timed out:', sceneId);
-                    sbStatus(sbT('hub.sb.err.deleteTimeout', 'We could not confirm that the scene was deleted. Keep the tab open and press Delete again when you reconnect to finish removing the scene.'), 'error');
+                    sbStatus(sbT('hub.sb.err.deleteTimeout', 'We could not confirm that the scene was deleted. Keep the tab open and press Delete scene again when you reconnect to finish removing the scene.'), 'error');
                     return;
                 }
                 console.error('[sceneBuilder] delete failed:', err);
@@ -6735,9 +6838,17 @@
                 SCENARIOS_DATA[id].scenarios.length > 0;
             const warn = hasScenarios
                 ? subjT('hub.subj.confirmDeleteWithScenarios',
-                    'The subject has published scenarios — students will lose access to them. Consider unticking "Visible in the student app" instead. Delete anyway?')
+                    'The subject has published scenarios — students will lose access to them. Consider unticking "Visible in the student app\'s subject picker" instead. Delete anyway?')
                 : subjT('hub.subj.confirmDelete', 'Delete the subject?');
-            if (!await mvConfirm(warn, { title: subjT('hub.subj.deleteTitle', 'Delete subject?'), okText: subjT('hub.subj.deleteOk', 'Delete'), danger: true })) return;
+            // A class keeps its subject for good: without it, its lessons open
+            // on the first scenario of the list, another subject's.
+            const classes = (getClasses() || []).filter(c => mcClassSubjectId(c) === id).map(c => mcShownClassName(c.name));
+            const used = classes.length
+                ? '\n\n' + subjT('hub.subj.confirmDeleteClasses',
+                    'Classes with the subject: {classes}. They stay, but without a subject, and you choose the scenario of each lesson yourself.')
+                    .replace('{classes}', () => classes.join(', '))
+                : '';
+            if (!await mvConfirm(warn + used, { title: subjT('hub.subj.deleteTitle', 'Delete subject?'), okText: subjT('hub.subj.deleteOk', 'Delete'), danger: true })) return;
 
             try {
                 if (db) await writeSubject(id, subject, null);
@@ -6835,8 +6946,10 @@
             if (_willHydrate) {
                 window.__mcTeamsHydrated = _specId;
                 window.__mcTeamsHydrating = _specId;   // in-flight guard (see below)
-                TeamManager.refreshClassTeamsFromCloud(_specId).then(() => {
-                    window.__mcTeamsHydrating = null;
+                TeamManager.refreshClassTeamsFromCloud(_specId).then((answer) => {
+                    if (window.__mcTeamsHydrating === _specId) window.__mcTeamsHydrating = null;
+                    // No answer from the server: the next visit asks again.
+                    if (answer?.ok === false && window.__mcTeamsHydrated === _specId) window.__mcTeamsHydrated = null;
                     // The class pin is authoritative — restamp any hydrated
                     // team whose condition contradicts it (and sync the change
                     // back to the cloud). The restamp closes the gap where the pin
@@ -6870,7 +6983,10 @@
                         }
                         if (window.MCStudentRoster) MCStudentRoster.render(selected);
                     }
-                }).catch(() => { window.__mcTeamsHydrating = null; /* offline / missing index → localStorage only */ });
+                }).catch(() => {   // offline / missing index → localStorage only
+                    window.__mcTeamsHydrating = null;
+                    if (window.AppState?.getSelectedClassName() === selected) TeamManagerUI.renderTeacherPanel('mc-teams-container', selected);
+                });
             } else if (window.__mcTeamsHydrating !== _specId) {
                 // Not hydrating the class right now → safe to seed if it has
                 // none. The guard matters: a re-render WHILE the first hydration
@@ -7189,7 +7305,10 @@
                 let body;
                 if (this._error) {
                     body = this._errorHtml();
-                } else if (this._students === null) {
+                } else if (this._students === null || (!teams.length && window.__mcTeamsHydrating &&
+                    window.__mcTeamsHydrating === this._resolveFilterId(className))) {
+                    // Without its teams, every student would be listed as
+                    // waiting for one.
                     body = `<div style="padding:14px 4px;color:#57626E;font-size:0.85rem;">${this._esc(hubT('hub.roster.loading', 'Loading students…'))}</div>`;
                 } else if (students.length === 0) {
                     body = `<div style="padding:14px 4px;color:#57626E;font-size:0.85rem;font-style:italic;">${this._esc(hubT('hub.roster.none', 'No students have signed in yet. When they have, press Refresh.'))}</div>`;
@@ -7348,7 +7467,7 @@
             _row(s, teams, st, rowOpts) {
                 const name = s.name ? this._esc(s.name)
                     : `<span style="color:#57626E;font-style:italic;">${this._esc(hubT('hub.roster.noName', '(no name)'))}</span>`;
-                const search = this._esc(((s.name || '') + ' ' + s.email).toLowerCase());
+                const search = this._esc(hubSearchText((s.name || '') + ' ' + s.email));
                 let control;
                 // A JOINED member is movable from here too: picking another
                 // team confirms, strips the old team in the cloud (seat,
@@ -7375,15 +7494,15 @@
                 // than concatenated, so the Greek can order it naturally.
                 const assignAria = this._esc(
                     hubT('hub.roster.assignAria', 'Team for {name} ({email})')
-                        .replace('{name}', s.name || hubT('hub.roster.noName', '(no name)'))
-                        .replace('{email}', s.email));
+                        .replace('{email}', () => s.email)
+                        .replace('{name}', () => s.name || hubT('hub.roster.noName', '(no name)')));
                 control = `<select data-email="${this._esc(s.email)}" aria-label="${assignAria}" data-on-change="MCStudentRoster.queueAssign(this.dataset.email, this.value)" style="padding:5px 8px;border:1px solid ${border};border-radius:6px;font-size:0.78rem;background:#fff;max-width:180px;">${opts}</select>`;
                 // A tick box for every student who has not joined a team:
                 // joined members keep the move-and-confirm path of their own
                 // menu and are never moved in bulk.
                 const tick = (rowOpts && rowOpts.selectable)
                     ? `<label class="mcsr-tickwrap"><input type="checkbox" class="mcsr-tick" data-email="${this._esc(s.email)}" ${this._selected.has(s.email) ? 'checked' : ''}
-                        aria-label="${this._esc(hubT('hub.roster.tickAria', 'Select {name}').replace('{name}', s.name || s.email))}"
+                        aria-label="${this._esc(hubT('hub.roster.tickAria', 'Select {name}').replace('{name}', () => s.name || s.email))}"
                         data-on-change="MCStudentRoster.toggleSelect(this.dataset.email, this.checked)"></label>`
                     : '<span style="flex:none;width:22px;"></span>';
                 // .mcsr-ctl: on a phone the menu stays beside the name at up to
@@ -7402,11 +7521,16 @@
             },
 
             filter(q) {
-                const lines = (q || '').toLowerCase().split(/[\r\n]+/).map(s => s.trim()).filter(Boolean);
-                const needle = lines[0] || '';
+                const address = s => /^[^\s@,;]+@[^\s@,;]+$/.test(s);
+                // Addresses copied from an e-mail stand on one line, with commas or semicolons.
+                const lines = (q || '').toLowerCase().split(/[\r\n]+/).flatMap(s => {
+                    const parts = s.split(/[\s,;]+/).filter(Boolean);
+                    return parts.every(address) ? parts : [s.trim()];
+                });
+                const needle = hubSearchText(lines[0]);
                 // A column filters the list already on screen. Only whole addresses match.
                 const column = lines.length > 1 ? lines : null;
-                const invalid = column && column.some(s => !/^[^\s@,;]+@[^\s@,;]+$/.test(s));
+                const invalid = column && !column.every(address);
                 const emails = column && new Set(invalid ? [] : column);
                 this._filter = invalid ? '' : (q || '');
                 let found = 0;
@@ -7423,11 +7547,13 @@
                     }
                     const hay = r.getAttribute('data-search') || '';
                     r.classList.toggle('mcsr-off', !!needle && hay.indexOf(needle) === -1);
+                    if (!needle || hay.indexOf(needle) !== -1) found++;
                 });
                 const status = document.getElementById('mcsr-matches');
                 if (status) status.textContent = invalid ? hubT('hub.roster.emailsOnly', 'Paste only email addresses, one per line.')
                     : emails ? hubT('hub.roster.matches', 'Found {n} of {total} email addresses in the class list.')
-                        .replace('{n}', found).replace('{total}', emails.size) : '';
+                        .replace('{n}', found).replace('{total}', emails.size)
+                    : needle && !found ? hubT('hub.students.noMatch', 'No match.') : '';
                 // A group opens while a search finds someone in it: the new
                 // sign-ins (a search can tick them, selectAllShown, and the
                 // ticks must be in sight) and the other classes (a student
@@ -7468,6 +7594,13 @@
                 if (!className) return;
                 this._note = '';   // the last bulk action's line is not about this one
                 const e = (email || '').toLowerCase();
+                // The class's teams as they are now: the list may be older than
+                // a change on the teacher's other device, and by an old one a
+                // student went into a second team, and a fifth into a full one.
+                // Without an answer the list stands, as before.
+                try {
+                    await hubWithTimeout(TeamManager.refreshClassTeamsFromCloud(this._resolveFilterId(className)), 5000);
+                } catch (_) { /* offline: a write that does not arrive says so below */ }
                 const teams = this._teams(className);
                 // A full team takes nobody else: the list let a fifth student
                 // in, whose own device then found no seat there. The bulk
@@ -7496,7 +7629,7 @@
                                 '{email} has already joined {from}. Move them to {to}? Their device leaves the team immediately and re-joins the new one.')
                             : hubT('hub.roster.unassignConfirm',
                                 '{email} has already joined {from}. Remove them from it? Their device returns to Team Setup.'))
-                            .replace('{email}', email)
+                            .replace('{email}', () => email)
                             .replace('{from}', st.team.name)
                             .replace('{to}', targetName || ''),
                         { title: hubT('hub.roster.moveTitle', 'Change the student\'s team?'),
@@ -7670,7 +7803,7 @@
             _rowElsewhere(s, team) {
                 const name = s.name ? this._esc(s.name)
                     : `<span style="color:#57626E;font-style:italic;">${this._esc(hubT('hub.roster.noName', '(no name)'))}</span>`;
-                const search = this._esc(((s.name || '') + ' ' + s.email).toLowerCase());
+                const search = this._esc(hubSearchText((s.name || '') + ' ' + s.email));
                 const teamName = team.name || team.code || '';
                 const own = this._ownClassIds();
                 const cls = own.get(team.classId) || null;
@@ -7719,7 +7852,7 @@
                 if (!team || !me || team.createdBy !== me) return;   // only the teacher's own teams
                 const ok = await mvConfirm(
                     hubT('hub.roster.takeOffConfirm', '{name} is on {team}, a team of a class that is not in your list (deleted, or not yours). Take them off it, so you can place them in one of your classes? The work they saved stays where it is.')
-                        .replace('{name}', this._label(e)).replace('{team}', teamName),
+                        .replace('{team}', () => teamName).replace('{name}', () => this._label(e)),
                     { title: hubT('hub.roster.takeOffTitle', 'Take the student off the team?'),
                       okText: hubT('hub.roster.takeOffOk', 'Take off'),
                       cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
@@ -7752,7 +7885,7 @@
                             : t);
                     }
                     this._note = hubT('hub.roster.tookOff', '{name} is off {team} and can be placed now.')
-                        .replace('{name}', this._label(e)).replace('{team}', teamName);
+                        .replace('{team}', () => teamName).replace('{name}', () => this._label(e));
                     this._finishBulk(className);
                 } finally {
                     this._setBusy(false);
@@ -7816,7 +7949,7 @@
                         : hubT('hub.roster.tookAllOff', '{n} students are off those teams and can be placed now.').replace('{n}', off);
                     const lines = [];
                     if (failed.length) lines.push(hubT('hub.roster.takeAllFailed', 'Couldn’t update the teams online for: {names}. They are still on those teams for their devices. Check your connection and press Take all off again.')
-                        .replace('{names}', failed.map(e => this._label(e)).join(', ')));
+                        .replace('{names}', () => failed.map(e => this._label(e)).join(', ')));
                     if (rolesStuck) lines.push(hubT('team.roleReleaseFailed',
                         "Removed from the team, but their weekly role couldn't be freed online — a replacement may see that role as taken. Check your connection, re-add the student to the team and remove them again to retry."));
                     this._finishBulk(className);
@@ -7970,11 +8103,11 @@
             _skipLines(g) {
                 const names = (list) => list.map(e => this._label(e)).join(', ');
                 const out = [];
-                if (g.already && g.already.length) out.push(hubT('hub.roster.skip.already', 'Already in that team: {names}').replace('{names}', names(g.already)));
-                if (g.here && g.here.length) out.push(hubT('hub.roster.skip.here', 'Already in a team of the class (Move to changes it): {names}').replace('{names}', names(g.here)));
-                if (g.joined && g.joined.length) out.push(hubT('hub.roster.skip.joined', 'Already joined a team (change it from their own menu): {names}').replace('{names}', names(g.joined)));
-                if (g.other && g.other.length) out.push(hubT('hub.roster.skip.other', 'In a team of another of your classes: {names}').replace('{names}', names(g.other)));
-                if (g.orphan && g.orphan.length) out.push(hubT('hub.roster.skip.orphan', 'On a team of a class not in your list (take them off it under “Placed in another class” first): {names}').replace('{names}', names(g.orphan)));
+                if (g.already && g.already.length) out.push(hubT('hub.roster.skip.already', 'Already in that team: {names}').replace('{names}', () => names(g.already)));
+                if (g.here && g.here.length) out.push(hubT('hub.roster.skip.here', 'Already in a team of the class (Move to changes it): {names}').replace('{names}', () => names(g.here)));
+                if (g.joined && g.joined.length) out.push(hubT('hub.roster.skip.joined', 'Already joined a team (change it from their own menu): {names}').replace('{names}', () => names(g.joined)));
+                if (g.other && g.other.length) out.push(hubT('hub.roster.skip.other', 'In a team of another of your classes: {names}').replace('{names}', () => names(g.other)));
+                if (g.orphan && g.orphan.length) out.push(hubT('hub.roster.skip.orphan', 'On a team of a class not in your list (take them off it under “Placed in another class” first): {names}').replace('{names}', () => names(g.orphan)));
                 return out;
             },
 
@@ -8055,7 +8188,7 @@
                     }
                     const lines = this._skipLines(skip);
                     if (lost.size) lines.push(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}')
-                        .replace('{names}', [...lost].map(e => this._label(e)).join(', ')));
+                        .replace('{names}', () => [...lost].map(e => this._label(e)).join(', ')));
                     this._finishBulk(className);
                     if (lines.length) mvAlert(lines.join('\n\n'));
                 } finally {
@@ -8158,9 +8291,9 @@
                     const lines = [done];
                     if (unplaced.length) lines.push(hubT('hub.roster.err.teamsShort', 'New teams: {made} of {needed}. There were no team IDs left or a team could not be saved online. Students still waiting for a team: {names}')
                         .replace('{made}', made.filter(Boolean).length).replace('{needed}', sizes.length)
-                        .replace('{names}', unplaced.map(e => this._label(e)).join(', ')));
+                        .replace('{names}', () => unplaced.map(e => this._label(e)).join(', ')));
                     if (lost.size) lines.push(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}')
-                        .replace('{names}', [...lost].map(e => this._label(e)).join(', ')));
+                        .replace('{names}', () => [...lost].map(e => this._label(e)).join(', ')));
                     lines.push(...skipLines);
                     this._finishBulk(className);
                     mvAlert(lines.join('\n\n'));
@@ -8243,6 +8376,10 @@
                                 <option value="">${hubT('hub.mc.session.selectScenario', 'Select Scenario')}</option>
                             </select>
                             <div id="mc-session-scenario-full" style="margin-top: 6px; font-size: 0.8rem; color: var(--text-light); overflow-wrap: anywhere;"></div>
+                            <div id="mc-session-week-note" style="margin-top: 8px; text-align: left; font-size: 0.85rem; color: #73430C;" hidden>
+                                <p style="margin: 0 0 6px;" role="status"></p>
+                                <button class="btn btn-outline btn-sm" type="button" data-on-click="mcSessionMoveWeek()"></button>
+                            </div>
                         </div>
                         <div class="tp-workflow-step">
                             <label for="mc-session-autolock">${hubT('hub.mc.session.step2', '2. Set Timer')}</label>
@@ -8515,7 +8652,11 @@
                     if (week === 0 && training.length) pick = training[0].id;
                     if (!pick) {
                         const ownGroup = sectors.find(g => g.key === own);
-                        const hit = ownGroup && ownGroup.items.find(o => o.week === week);
+                        // A subject the teacher made has the stories they wrote, and
+                        // seldom one for every week: the next one then, or else the
+                        // last. Never a story of another subject.
+                        const hit = ownGroup && (ownGroup.items.find(o => o.week === week)
+                            || ownGroup.items.find(o => o.week > week) || ownGroup.items[ownGroup.items.length - 1]);
                         pick = hit ? hit.id : null;
                     }
                     if (!pick && typeof mcV2ResolveScenarioForWeek === 'function') {
@@ -8535,7 +8676,26 @@
                 return o ? (g ? g.label + ' · ' : '') + o.text : '';
             };
             const full = document.getElementById('mc-session-scenario-full');
-            const paintFull = () => { if (full) full.textContent = fullText(scenarioSelect.value); };
+            // A lesson runs in the class's week, whatever story it plays: the
+            // roles are the week's, and so is the lesson's place in the study's
+            // records. A story of a later week therefore says so before Start,
+            // with the way to the week. A story of an earlier one is a repeat.
+            const weekNote = document.getElementById('mc-session-week-note');
+            const paintWeek = () => {
+                if (!weekNote) return;
+                const o = sectors.flatMap(g => g.items).find(x => x.id === scenarioSelect.value);
+                const later = !!o && o.week > week && o.week <= 6;
+                weekNote.hidden = !later;
+                if (!later) return;
+                weekNote.dataset.week = String(o.week);
+                weekNote.querySelector('p').textContent = (week === 0
+                    ? hubT('hub.mc.session.weekNote0', 'The class is on Training, so the lesson’s roles would not count in the rotation. Move the class to Week {m} first.')
+                    : hubT('hub.mc.session.weekNote', 'The class is on Week {n}, so students would keep their roles of Week {n}. Move the class to Week {m} and they choose new ones.'))
+                    .replaceAll('{n}', week).replaceAll('{m}', o.week);
+                weekNote.querySelector('button').textContent =
+                    hubT('hub.mc.session.weekMove', 'Move the class to Week {m}').replace('{m}', o.week);
+            };
+            const paintFull = () => { if (full) full.textContent = fullText(scenarioSelect.value); paintWeek(); };
             paintFull();
             // Set, not added: the list is filled again when the teacher's own
             // stories arrive (hubRefillStoryLists).
@@ -8545,6 +8705,26 @@
                 paintFull();
             };
         }
+
+        // The button under a story of a later week: the class moves to that
+        // week, the way Settings → Curriculum week moves it, and the story and
+        // the timer stay as the teacher chose them.
+        async function mcSessionMoveWeek() {
+            const name = window.AppState ? AppState.getSelectedClassName() : null;
+            const week = Number(document.getElementById('mc-session-week-note')?.dataset.week);
+            const id = document.getElementById('mc-session-scenario-select')?.value;
+            if (!name || !id) return;
+            await mcSettingsUpdateWeek(week);
+            if (mcClassRecord(name)?.week !== week || AppState.getSelectedClassName() !== name) return;
+            const minutes = document.getElementById('mc-session-autolock')?.value;
+            _mcScenarioChoice[name] = { id, week };
+            mcRenderSessionSubtab();
+            const timer = document.getElementById('mc-session-autolock');
+            if (timer && minutes) timer.value = minutes;
+            mcShowSessionMessage(hubT('hub.mc.settings.setToWeekN', 'Set to Week {n}').replace('{n}', week), 'success');
+            document.getElementById('mc-start-session-btn')?.focus();
+        }
+        window.mcSessionMoveWeek = mcSessionMoveWeek;
 
         // Handler for the My Classes "Start Session" button — reads
         // scenario + autolock from the MC form and the class from
@@ -8573,11 +8753,19 @@
             }
 
             _mcStartInFlight = true;
+            // On a slow line Start waits for up to four answers, and a second
+            // press does nothing meanwhile, so the page says that it is at work.
+            const starting = hubT('hub.mc.live.starting', 'Starting session…');
+            mcShowSessionMessage(starting, 'info', true);
             startClassSession({
                 className: selected,
                 scenarioId: scenarioId,
                 autoLockMinutes: autoLockMinutes
-            }).finally(() => { _mcStartInFlight = false; });
+            }).finally(() => {
+                _mcStartInFlight = false;
+                const line = document.getElementById('mc-session-message');
+                if (line && line.textContent === starting) line.textContent = '';   // the teacher chose Cancel
+            });
         }
 
         // Renders the current session state into the My Classes Session
@@ -8595,7 +8783,9 @@
                     const end = (Number(currentSession.liveStartTimeMs) || Date.parse(currentSession.startTime))
                         + (Number(currentSession.durationMs) || Number(currentSession.autoLockAfterMinutes) * 60000);
                     const t = Math.max(Date.parse(currentSession.lockedAt) || 0, end || 0);
-                    if (t && (Date.now() - t) > 30 * 60 * 1000) return false;
+                    // Paused with time left is not over, also where the clock is ahead.
+                    if (t && (Date.now() - t) > 30 * 60 * 1000
+                        && window.AppState?.lessonTimeIsUp?.(currentSession) !== false) return false;
                 }
                 return true;
             } catch (e) { return false; }
@@ -8668,6 +8858,9 @@
             _mcLastAnnouncedState = null;
             const live = document.getElementById('mc-session-state-live');
             if (live) live.textContent = '';
+            // The lesson is over: that it was NOT ended no longer holds (mcShowSessionMessage).
+            const line = document.getElementById('mc-session-message');
+            if (line?.getAttribute?.('aria-live') === 'assertive') line.textContent = '';
         }
 
         function mcUpdateSessionUI() {
@@ -8770,6 +8963,9 @@
                 const lockAt = new Date(startTime.getTime() + (Number(currentSession.durationMs) || currentSession.autoLockAfterMinutes * 60000));
                 if (lockAt.getTime() > Date.now()) {
                     clockLine += ' · ' + hubT('hub.mc.session.locksAt', 'locks automatically at {time}').replace('{time}', hhmm(lockAt));
+                } else if (lockAt.getTime() <= Date.now()) {
+                    // The lesson goes on: this computer's clock is ahead (js/app-state.js).
+                    clockLine = hubT('hub.mc.session.clockTitle', "Check your computer's clock");
                 }
             }
 
@@ -8793,6 +8989,9 @@
                 _mcLastAnnouncedState = announced;
                 const live = document.getElementById('mc-session-state-live');
                 if (live) live.textContent = `${mcShownClassName(currentSession.className)} — ${stateText}`;
+                // The server has answered after all: a failure still on the line no longer holds.
+                const line = document.getElementById('mc-session-message');
+                if (line?.getAttribute?.('aria-live') === 'assertive') line.textContent = '';
             }
 
             // Hiding a container that still holds focus drops the teacher on
@@ -8825,7 +9024,8 @@
         // does is unaffected.
         function mcOneLiveNoteHtml(selectedClass) {
             const s = currentSession;
-            if (!s || !s.className || s.className === selectedClass || s.state !== SESSION_STATES.ACTIVE) return '';
+            if (!s || !s.className || s.className === selectedClass
+                || (s.state !== SESSION_STATES.ACTIVE && !lessonRuns(s))) return '';
             const name = mcV2Escape(s.className);
             const line = mcV2Escape(hubT('hub.mc.session.oneLive',
                 'One live lesson at a time. {prior} is running a lesson now; starting one here ends it.'))
@@ -8852,7 +9052,12 @@
         }
         window.mcOpenLiveClass = mcOpenLiveClass;
 
-        function mcShowSessionMessage(message, type) {
+        // One timer for the line: each message had its own, and an earlier one
+        // wiped the next before its time. A failure stays longer, because the
+        // teacher has turned to the class by then. `stay` keeps a word on work
+        // under way until its result takes its place.
+        let _mcSessionMessageTimer = null;
+        function mcShowSessionMessage(message, type, stay) {
             const el = document.getElementById('mc-session-message');
             if (!el) return;
             // An error interrupts: the teacher is about to walk away thinking
@@ -8862,7 +9067,8 @@
             el.style.color = type === 'success' ? '#1F7A4D' :
                              type === 'error' ? '#C22D23' :
                              type === 'warning' ? '#A05F12' : '#121A24';
-            setTimeout(() => { if (el) el.textContent = ''; }, 5000);
+            clearTimeout(_mcSessionMessageTimer);
+            if (!stay) _mcSessionMessageTimer = setTimeout(() => { el.textContent = ''; }, type === 'error' ? 20000 : 5000);
         }
 
         // ---------- Settings sub-tab ----------
@@ -9212,13 +9418,13 @@
                 ? studyNote(hubT('hub.mc.settings.infoHelpLocked', 'Set by the research condition above. Clear the research condition to change it here.'))
                 : hubT('hub.mc.settings.infoHelp', 'Role-divided: each role sees its own briefing and scene hotspots. Shared: every student sees the whole scenario.')
                     + (teamsArmed
-                        ? armedNote(hubT('hub.mc.settings.infoTeamsArmed', 'Some teams in the class already carry a research arm, and it decides what their students see.'))
+                        ? armedNote(hubT('hub.mc.settings.infoTeamsArmed', 'Some teams in the class already carry a research condition, and it decides what their students see.'))
                         : '');
             const delibHelp = delibLocked
                 ? studyNote(hubT('hub.mc.settings.delibHelpLocked', "Set by the research condition above: while it is assigned, students use the study's 30 seconds, because the discussion window is part of the study design. Clear the research condition to change it here."))
                 : hubT('hub.mc.settings.delibHelp', 'How long a team discusses before it can submit a group decision. It ends early once every teammate has suggested an answer.')
                     + (teamsArmed
-                        ? armedNote(hubT('hub.mc.settings.delibTeamsArmed', "Some teams in the class already carry a research arm, so their students keep the study's 30 seconds."))
+                        ? armedNote(hubT('hub.mc.settings.delibTeamsArmed', "Some teams in the class already carry a research condition, so their students keep the study's 30 seconds."))
                         : '');
             // Unlocked, the help lists each preset's weights, one per line.
             const weightsHelp = weightsLocked
@@ -9227,7 +9433,7 @@
                     + mcLeaderboardPresets().map(p => `<span style="display: block;">${p.detail}</span>`).join('')
                     + hubT('hub.mc.settings.weightsHelpBonus', 'Every option adds the same +15 for consensus. Students see the weights on their Performance Breakdown.')
                     + (teamsArmed
-                        ? armedNote(hubT('hub.mc.settings.weightsTeamsArmed', 'Some teams in the class already carry a research arm, so they are scored with the standard weights.'))
+                        ? armedNote(hubT('hub.mc.settings.weightsTeamsArmed', 'Some teams in the class already carry a research condition, so they are scored with the standard weights.'))
                         : '');
 
             // Compact condition picker (was five stacked radio rows). A class
@@ -9262,10 +9468,10 @@
                         ${help ? `<div class="mc-set-help" style="font-size: 0.8rem; color: var(--text-light); margin-top: 2px; line-height: 1.4;">${help}</div>` : ''}
                         ${statusId ? `<div id="${statusId}" style="font-size: 0.8rem; color: var(--text-light); margin-top: 4px; min-height: 1em;"></div>` : ''}
                     </div>
-                    <div class="mc-set-ctl" style="flex: 0 0 210px; width: 210px; max-width: 100%;">${control}</div>
+                    <div class="mc-set-ctl" style="flex: 0 0 260px; width: 260px; max-width: 100%;">${control}</div>
                 </div>`;
             const divider = `<div style="height: 1px; background: #EEF1F4;"></div>`;
-            // Fixed-width control column (210px above) so the condition / week /
+            // Fixed-width control column (260px above, the longest Greek choice) so the condition / week /
             // class-name boxes all share the same right edge.
             const selectStyle = 'width: 100%; padding: 8px 12px; border: 1px solid #D0D7DE; border-radius: 8px; font-size: 0.9rem; background: #fff;';
 
@@ -9637,13 +9843,15 @@
                 const _prevPin = (assignments[selected] || {}).condition || null;
                 const _liveHere = !!(currentSession && currentSession.className === selected &&
                     currentSession.state === SESSION_STATES.ACTIVE);
-                let _movers = [];
+                let _movers = [], _changing = 0;
                 try {
                     const _sid = (window.AppState && AppState.getClassSpecId)
                         ? AppState.getClassSpecId(selected) : null;
                     const _all = (window.TeamManager && _sid)
                         ? (TeamManager.getAllTeams(_sid) || []) : [];
                     _movers = _all.filter(t => t && t.condition && t.condition !== conditionValue);
+                    // The question counts the teams without a condition too: they get one.
+                    _changing = _all.filter(t => t && t.condition !== conditionValue).length;
                 } catch (e) { _movers = []; }
 
                 if ((_prevPin && _prevPin !== conditionValue) || _movers.length || _liveHere) {
@@ -9651,14 +9859,14 @@
                     let _msg = hubT('hub.mc.settings.condChangeConfirm',
                         'The class will move to {to}. Teams that will change condition: {n}. Students will see the change as soon as their devices sync.')
                         .replace('{to}', _to)
-                        .replace('{n}', _movers.length);
+                        .replace('{n}', _changing);
                     if (_liveHere) {
                         _msg += ' ' + hubT('hub.mc.settings.condChangeLive',
                             'A session is LIVE on the class right now.');
                     }
                     const ok = await mvConfirm(_msg, {
-                        title: hubT('hub.mc.settings.condChangeTitle', 'Change the class’s research arm?'),
-                        okText: hubT('hub.mc.settings.condChangeOk', 'Change the arm'),
+                        title: hubT('hub.mc.settings.condChangeTitle', 'Change the class’s research condition?'),
+                        okText: hubT('hub.mc.settings.condChangeOk', 'Change the condition'),
                         cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
                     if (!ok) {
                         // Reset the select to the saved value so the UI does
@@ -9717,7 +9925,12 @@
                             ? AppState.getClassSpecId(selected) : null;
                         if (_condSpecId && typeof TeamManager.refreshClassTeamsFromCloud === 'function') {
                             TeamManager.refreshClassTeamsFromCloud(_condSpecId).then(() => {
-                                const res2 = TeamManager.setClassCondition(selected, conditionValue);
+                                // The class setting as it stands now: a later change
+                                // can be made while the teams are read, and the
+                                // value picked here would put them back.
+                                const _pinNow = mcClassPinnedCondition(selected);
+                                if (!_pinNow) return;
+                                const res2 = TeamManager.setClassCondition(selected, _pinNow);
                                 _warnCondSync(res2);
                                 if (res2.changed > 0 && typeof mcActiveSubtab !== 'undefined' && mcActiveSubtab === 'teams'
                                     && typeof mcRenderActiveSubtab === 'function') {
@@ -9921,7 +10134,7 @@
             // message appears on the freshly-rendered status element.
             setTimeout(() => {
                 if (AppState.getSelectedClassName() !== newName) return;
-                mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.renamedTo', 'Renamed to "{name}"').replace('{name}', newName), 'success');
+                mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.renamedTo', 'Renamed to "{name}"').replace('{name}', () => newName), 'success');
             }, 0);
         }
 
@@ -9962,13 +10175,13 @@
             };
             const researchView = typeof mcResearchModeOn === 'function' && mcResearchModeOn();
             const keptNote = researchView ? '' : ' ' + hubT('hub.mc.settings.confirmDeleteKept',
-                'Your students\u2019 saved work is kept. Its teams keep their students; to place them in another class, open that class\u2019s Teams tab and press "Take all off", or "Take off the team" for one student.');
+                'Your students\u2019 saved work is kept. The class\u2019s Grading tab goes with it, so grade its reports first. Its teams keep their students; to place them in another class, open that class\u2019s Teams tab and press "Take all off", or "Take off the team" for one student.');
             const confirmMsg = liveHere
                 ? hubT(researchView ? 'hub.mc.settings.confirmDeleteLive' : 'hub.mc.settings.confirmDeleteLivePlain',
                     'Delete "{name}"? A session is LIVE for the class — deleting ends it now and locks its students out, in the middle of whatever they are doing. The class cannot be restored. Submitted student work and analytics are kept for research.')
-                    .replace('{name}', selected)
+                    .replace('{name}', () => selected)
                 : hubT(researchView ? 'hub.mc.settings.confirmDelete' : 'hub.mc.settings.confirmDeletePlain', 'Delete "{name}"? The class cannot be restored. Submitted student work and analytics are kept for research.')
-                    .replace('{name}', selected);
+                    .replace('{name}', () => selected);
             const confirmText = confirmMsg + keptNote;
             const confirmTitle = liveHere
                 ? hubT('hub.mc.settings.confirmDeleteLiveTitle', 'End the live session and delete the class?')
@@ -10843,7 +11056,7 @@
                     return;
                 }
                 if (result.removed.length) {
-                    status.textContent = hubT('hub.pp.removed', 'Saved the entries for the remaining students. Students removed from the register were left out.');
+                    status.textContent = hubT('hub.pp.removed', 'Saved the entries for the remaining students. Students removed from the roster were left out.');
                     return;
                 }
                 const saved = hubT('hub.pp.saved', 'Saved.');
@@ -11085,9 +11298,20 @@
         // The sessions and events one Grading load read, kept for the reload
         // that follows a grade: grading writes gradingDecisions only, so the
         // list re-reads the decisions and re-renders from these. Every other
-        // load (tab open, class change, Refresh) reads fresh.
+        // load (tab open, class change, Refresh) reads the reports afresh.
         let _mcGradingReads = null;
         const MC_GRADING_REUSE_MS = 10 * 60 * 1000;
+        // The sessions of each class opened in Grading on this page, and the
+        // time up to which they are known. After six weeks a class has some
+        // 360, and each of the three queries below reads them all: 1,080 of the
+        // plan's 50,000 reads a day for every return to the tab, change of
+        // class or change of language. A later load reads only the sessions
+        // saved since (each save stamps savedAt with the server's time). The
+        // reports and the decisions are read afresh every time. A class with a
+        // session marked for erasure is not kept: a cancelled request takes the
+        // mark off without a new savedAt.
+        const _mcGradingSessions = new Map();
+        const MC_GRADING_SESSIONS_MARGIN_MS = 2 * 60 * 1000;
 
         // "Submitted by" in a class without a research arm names the student,
         // for their own teacher: the pseudonym ("Submitted by: S903") is a
@@ -11237,6 +11461,44 @@
                     )];
 
                     const scopeSessions = (q) => scopeToSelf(q, 'teacherUid');
+                    const specId = (window.AppState && AppState.getSelectedClassSpecId)
+                        ? AppState.getSelectedClassSpecId() : null;
+                    // The teacher's sessions from `since` on, or the newest one;
+                    // null when the server has not said.
+                    const savedSince = async (since) => {
+                        if (!_selfUid) return null;
+                        try {
+                            const q = scopeSessions(db.collection('sessions'));
+                            const snap = await (since
+                                ? q.where('savedAt', '>=', new Date(since)).orderBy('savedAt', 'desc')
+                                : q.orderBy('savedAt', 'desc').limit(1)).get();
+                            return snap.metadata?.fromCache ? null : snap.docs;
+                        } catch (e) { return null; }
+                    };
+                    const upTo = (docs, before = 0) => (docs || []).reduce((t, d) => {
+                        const at = (d.data() || {}).savedAt;
+                        return Math.max(t, (at && typeof at.toMillis === 'function' ? at.toMillis() : 0) - MC_GRADING_SESSIONS_MARGIN_MS);
+                    }, before);
+                    const hold = (since, docs) => {
+                        if (since && window.MarsErasure.keep([...docs.values()]).length === docs.size) {
+                            _mcGradingSessions.set(_readsKey, { since, docs });
+                        } else _mcGradingSessions.delete(_readsKey);
+                    };
+                    const held = _mcGradingSessions.get(_readsKey);
+                    const saved = held && await savedSince(held.since);
+                    if (saved) {
+                        const docs = new Map(held.docs);
+                        saved.forEach(d => {
+                            const s = d.data() || {};
+                            if (classCodes.includes(s.classCode) || s.className === selected ||
+                                (specId && s.classId === specId)) docs.set(d.id, d);
+                            else docs.delete(d.id);
+                        });
+                        hold(upTo(saved, held.since), docs);
+                        return [{ docs: [...docs.values()] }];
+                    }
+                    const newest = savedSince();
+                    let whole = true;
                     const CODE_CHUNK = 10;
                     const laSessionBatches = [];
                     for (let i = 0; i < classCodes.length; i += CODE_CHUNK) {
@@ -11254,7 +11516,7 @@
                         scopeSessions(db.collection('sessions'))
                             .where('className', '==', selected)
                             .get()
-                            .catch(() => ({ docs: [] }))
+                            .catch(() => { whole = false; return { docs: [] }; })
                     );
                     // Union with the roster linkage: LA sessions stamp the
                     // team's classId (spec id) from the moment the student is
@@ -11262,17 +11524,18 @@
                     // session — invisible without this, since classCode /
                     // className exist only after a live-session join — surface
                     // for grading too.
-                    const specId = (window.AppState && AppState.getSelectedClassSpecId)
-                        ? AppState.getSelectedClassSpecId() : null;
                     if (specId) {
                         laSessionBatches.push(
                             scopeSessions(db.collection('sessions'))
                                 .where('classId', '==', specId)
                                 .get()
-                                .catch(() => ({ docs: [] }))
+                                .catch(() => { whole = false; return { docs: [] }; })
                         );
                     }
-                    return Promise.all(laSessionBatches);
+                    const results = await Promise.all(laSessionBatches);
+                    const known = whole && !results.some(r => r.metadata?.fromCache);
+                    hold(known ? upTo(await newest) : 0, new Map(results.flatMap(r => r.docs).map(d => [d.id, d])));
+                    return results;
                 };
                 const laSessionResults = _reuse ? _reuse.sessions : await readClassSessions();
                 _reads.sessions = laSessionResults;
@@ -11285,7 +11548,16 @@
                     });
                 });
 
+                // Without a connection Firestore answers from the page's own
+                // copy, which is empty on a computer that never opened the
+                // class. "No submissions" would be false: the lists say that
+                // they could not be loaded.
+                const unread = (snaps) => {
+                    if (snaps.some(s => s.metadata?.fromCache)) throw new Error('no answer from the server');
+                };
+
                 if (sessionIds.length === 0) {
+                    unread(laSessionResults);
                     // Load-ticket guard here too: a slow older load's EMPTY outcome
                     // must not paint over a newer load's rows.
                     if (_stale()) return;
@@ -11346,6 +11618,7 @@
                         );
                     }
                     const results = (await Promise.all(batches)).flat();
+                    if (eventType === 'writing_submission' && results.every(snap => !snap.docs.length)) unread(results);
                     // Dedupe by stable event identity: the live stream and the
                     // localStorage replay can both persist the same logical
                     // event (random doc ids). Keep the lexicographically-
@@ -11524,8 +11797,9 @@
                         id: e.id,
                         who: e.participantId || hubT('hub.mc.grading.unknown', 'Unknown'),
                         // Any teammate's phone may record the report; the
-                        // card names the student who sent it.
-                        sentBy: (e.data && e.data.recorderStudentId) || e.participantId || hubT('hub.mc.grading.unknown', 'Unknown'),
+                        // card names the student who sent it, and nobody once
+                        // that student's data was erased (the erasure's marker).
+                        sentBy: (e.data?.recorderStudentId !== 'erased' && (e.data?.recorderStudentId || e.participantId)) || hubT('hub.mc.grading.unknown', 'Unknown'),
                         // Team identity for TEAM-LEVEL grading. The event only
                         // carries the submitter's pseudonym; the team lives on
                         // the session doc (la-module startSession). A missing or
@@ -11784,8 +12058,14 @@
                         return `
                             <details class="mc-grade-card" style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
                                 <summary style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; list-style: none;">
-                                    <strong>👥 ${teamLabelOf(g)}</strong>
-                                    <span style="display: inline-flex; align-items: center; gap: 8px;">
+                                    <!-- The story and the station stand in the closed row: a team has
+                                         one report per station, and by the team's name alone its rows
+                                         could not be told apart without opening each. -->
+                                    <span style="min-width: 0;">
+                                        <strong>👥 ${teamLabelOf(g)}</strong>
+                                        <span style="display: block; font-size: 0.85rem; color: var(--text-light); margin-top: 2px;">${metaLineOf(g)}</span>
+                                    </span>
+                                    <span style="display: inline-flex; align-items: center; gap: 8px; flex: none;">
                                         <span style="background: var(--secondary); color: white; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem;">
                                             ${grade}
                                         </span>
@@ -11795,12 +12075,12 @@
                                 <div style="margin-top: 12px;">
                                     <div style="font-size: 0.82rem; color: var(--text-light); margin-bottom: 8px;">${contribLineOf(g)}</div>
                                     <div style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 8px;">
-                                        ${metaLineOf(g)} | ${hubT('hub.mc.grading.lblSubmitted', 'Submitted:')} ${fmtWhen(g.canonical && g.canonical.timestamp)}
+                                        ${hubT('hub.mc.grading.lblSubmitted', 'Submitted:')} ${fmtWhen(g.canonical && g.canonical.timestamp)}
                                     </div>
                                     ${autoGradeBlockOf(g)}
                                     ${mcRenderAnswerMirror(g.canonical && g.canonical.text, g.scenarioId, g.locationIndex)}
-                                    <div style="font-size: 0.85rem;">
-                                        <strong>${hubT('hub.mc.grading.lblFeedback', 'Feedback:')}</strong> ${feedback}
+                                    <div style="font-size: 0.85rem; overflow-wrap: anywhere;">
+                                        <strong>${hubT('hub.mc.grading.lblFeedback', 'Feedback:')}</strong> <span style="white-space: pre-line;">${feedback}</span>
                                     </div>
                                     <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 6px;">
                                         ${hubT('hub.mc.grading.lblGradedAt', 'Graded:')} ${fmtWhen(g.gradedAt)}${g.gradedBy ? ' · ' + esc(g.gradedBy) : ''}
@@ -11866,7 +12146,12 @@
             // dashboard has already made that class the chosen one.
             try {
                 const asked = /^#class-(settings|teams|session|grading)$/.exec(window.location.hash || '');
-                if (asked) mcActiveSubtab = asked[1];
+                if (asked) {
+                    mcActiveSubtab = asked[1];
+                    // The teacher's own choice: the lesson under way must not
+                    // open its Session tab over it (mcUpdateSessionUI).
+                    mcTabChosen = true;
+                }
             } catch (e) { /* no address to read: the default tab */ }
 
             // Subscribe to future selection changes so the header + Class
@@ -12229,7 +12514,15 @@
                 // preserved selected class and arm pins. The admin verdict is
                 // the signed-in teacher's own, and the LA dashboard reads it.
                 'marsvet-classes-owner-uid',
-                'marsvet-admin'
+                'marsvet-admin',
+                // What waits on this computer to be sent, of any class: the
+                // paper survey answers of a kiosk, the questionnaires, the
+                // requests to delete data and the queued activity. Nothing
+                // else holds them (the same four stay at a student handover).
+                'marsvet-paper-micro-surveys',
+                'marsvet_questionnaire_queue',
+                'marsvet-erasure-queue',
+                'marsvet-fb-offline-queue'
             ]);
             const SHOULD_REMOVE = (key) => {
                 if (!key || PRESERVE.has(key)) return false;
@@ -12497,9 +12790,14 @@
         }
         window.mcV2SyncNewClassLocks = mcV2SyncNewClassLocks;
 
+        // A reader on the keyboard goes back to the button the form opens from,
+        // not to the top of the page.
         function mcV2CloseCreateClassModal() {
             const modal = document.getElementById('mc-v2-create-class-modal');
-            if (modal) modal.style.display = 'none';
+            if (!modal) return;
+            const inForm = modal.contains?.(document.activeElement);
+            modal.style.display = 'none';
+            if (inForm) document.getElementById('mc-v2-new-class-btn')?.focus();
         }
         window.mcV2CloseCreateClassModal = mcV2CloseCreateClassModal;
 
@@ -12679,10 +12977,13 @@
             mcRenderDetailHeader();
             mcV2ApplyMode();
             mcV2RenderClassScreen();
+            // The focus came back from the form: on to the new class, as when a
+            // class is picked from the list.
+            if (document.activeElement?.id === 'mc-v2-new-class-btn') document.getElementById('mc-detail-title')?.focus();
 
             const statusEl = document.getElementById('mc-new-class-status');
             if (saved && statusEl) {
-                statusEl.textContent = hubT('hub.mc.newClass.created', 'Created "{name}"').replace('{name}', name);
+                statusEl.textContent = hubT('hub.mc.newClass.created', 'Created "{name}"').replace('{name}', () => name);
                 setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 3000);
             }
         }
@@ -12730,11 +13031,10 @@
 
         // Find the scenario id whose week matches `week` — the track's own
         // specialization bucket first, then any bucket (same resolution
-        // order as teacher-dashboard/dashboard.js). The fallback matters
-        // for teacher-created subjects: their buckets hold only published
-        // scenarios, so shared weeks (the Week 0 training course lives in
-        // the built-in buckets) would otherwise resolve to nothing and the
-        // one-click live session would bounce to the manual picker.
+        // order as teacher-dashboard/dashboard.js): for a class with no
+        // subject on record, and for the Week 0 training, which lives in the
+        // built-in buckets and not in a teacher-created subject's. Null for
+        // another week of such a subject: the teacher picks the story.
         function mcV2ResolveScenarioForWeek(track, week) {
             if (typeof SCENARIOS_DATA === 'undefined' || !SCENARIOS_DATA) return null;
             // A library extension scenario is never the scenario of a week.
@@ -12747,6 +13047,9 @@
                     if (hit) return hit.id;
                 }
             }
+            // The training is every class's; the week's story of another
+            // subject is not (dashboard.js _resolveScenarioForClass).
+            if (track && Number(week) !== 0) return null;
             for (const bucket of Object.values(SCENARIOS_DATA)) {
                 if (!bucket || !Array.isArray(bucket.scenarios)) continue;
                 const hit = bucket.scenarios.find(ofWeek);
@@ -12786,7 +13089,7 @@
                 // No scenario matches — fall back to the legacy flow so the
                 // teacher can pick one manually instead of getting stuck.
                 mcV2SetLiveStatus(
-                    hubT('hub.mc.live.noScenario', 'No scenario is registered for the selected track/week. Opening the manual scenario picker…'),
+                    hubT('hub.mc.live.noScenario', 'No scenario is registered for the selected subject and week. Opening the manual scenario picker…'),
                     'error'
                 );
                 mcV2DeepLinkToSubtab('session');
@@ -12944,6 +13247,7 @@
             const className = hasOpts ? (opts.className || '') : '';
             const scenarioId = hasOpts ? (opts.scenarioId || '') : '';
             const autoLockMinutes = hasOpts ? opts.autoLockMinutes : '';
+            const noneShown = !lessonRuns(currentSession);   // as Start was pressed
 
             if (!className) {
                 mcShowSessionMessage(hubT('hub.mc.session.errPickClass', 'Please pick a class first'), 'error');
@@ -12952,6 +13256,15 @@
             if (!scenarioId) {
                 mcShowSessionMessage(hubT('hub.mc.session.errSelectScenario', 'Please select a scenario'), 'error');
                 return;
+            }
+
+            // A week changed a moment ago is on its way to the server: the
+            // lesson must not reach the phones before it, or they open it on
+            // last week's roles. On a line where it hangs the lesson starts all
+            // the same, in the week the server still has.
+            if (saveClasses.running) {
+                const settled = (async () => { while (saveClasses.running) await saveClasses.running; })();
+                await hubWithTimeout(settled, HUB_SAVE_TIMEOUT_MS).catch(() => {});
             }
 
             // A session on a class with ZERO teams starts fine and admits
@@ -13019,6 +13332,32 @@
                 }
             } catch (e) { /* team lookup failed — never block the session on it */ }
 
+            // The lesson starts at the computer's time, and every phone counts
+            // from there with its own. A computer hours behind started a
+            // lesson that was over for the whole class: each phone went on
+            // waiting for the teacher, and nothing said why. Warn, don't block.
+            // The site's own answer carries the right time.
+            let _clockOff = 0;
+            try {
+                const asked = Date.now();
+                const right = await AppState.siteTime();
+                _clockOff = Math.round(Math.abs((asked + Date.now()) / 2 - right) / 60000);
+            } catch (e) { /* no answer: nothing to compare with */ }
+            if (_clockOff >= 5) {
+                const _off = hubT('hub.mc.session.clockOff', '{h} h {m} min')
+                    .replace('{h}', Math.floor(_clockOff / 60)).replace('{m}', _clockOff % 60);
+                const clockOk = await mvConfirm(
+                    hubT('hub.mc.session.clockMsg',
+                        "Your computer's time is {off} off. Students' phones count the lesson from it, so they may not get in, or it may end early for them. Set the right date, time and time zone first.")
+                        .replace('{off}', _off),
+                    {
+                        title: hubT('hub.mc.session.clockTitle', "Check your computer's clock"),
+                        okText: hubT('hub.mc.session.noTeamsOk', 'Start anyway'),
+                        cancelText: hubT('hub.common.cancel', 'Cancel'),
+                    });
+                if (!clockOk) return;
+            }
+
             // Single-slot session model: the hub tracks ONE live session at a
             // time (one currentSession / 'marsvet-active-session'). If a
             // DIFFERENT class still has an ACTIVE session, end it with the publish — once we
@@ -13027,8 +13366,10 @@
             // way to stop it from the hub.
             let priorName = null;
             let priorId = null;
+            // A paused lesson with time left counts too: its phones wait for an
+            // Unlock that no page offers once the slot is taken.
             if (currentSession && currentSession.className && currentSession.className !== className
-                && currentSession.state === SESSION_STATES.ACTIVE) {
+                && (currentSession.state === SESSION_STATES.ACTIVE || lessonRuns(currentSession))) {
                 priorName = currentSession.className;
                 priorId = currentSession.sessionId;
 
@@ -13063,7 +13404,7 @@
                     mcShowSessionMessage(
                         hubT('hub.mc.session.supersedeCancelled',
                             'Kept the live session running. Nothing was started.')
-                            .replace('{prior}', priorName), 'info');
+                            .replace('{prior}', () => priorName), 'info');
                     return;
                 }
             }
@@ -13179,9 +13520,36 @@
                     if (!_ownerUid) {
                         console.warn('[startClassSession] no teacher uid — skipping the prior-session sweep rather than ending sessions we cannot attribute');
                     } else {
+                        // The class's week as the server has it (another
+                        // computer may have moved it) goes with the lesson:
+                        // every phone takes the lesson's roles from that week,
+                        // one that joins after the class has moved on too
+                        // (app.js _cacheActiveSession). Asked beside the sweep.
+                        const _week = (async () => {
+                            try {
+                                const own = await hubWithTimeout(db.collection('teacherClasses').doc(_ownerUid).get(), HUB_SAVE_TIMEOUT_MS);
+                                if (own.metadata?.fromCache) return;
+                                const week = (own.data()?.classes || []).find(c => c?.specId === classId)?.week;
+                                if (Number.isInteger(week)) session.week = week;
+                            } catch (e) { /* no answer: each phone goes by the class record it has */ }
+                        })();
                         try {
-                            const priorSnap = await db.collection('classSessions')
-                                .where('teacherId', '==', _ownerUid).get();
+                            const priorSnap = await hubWithTimeout(db.collection('classSessions')
+                                .where('teacherId', '==', _ownerUid).get(), HUB_SAVE_TIMEOUT_MS);
+                            // Started on another device a moment ago, before
+                            // the page could show it: it runs on, and shows here.
+                            const _open = priorSnap.metadata?.fromCache ? []
+                                : priorSnap.docs.map(d => ({ ...d.data(), sessionId: d.id }));
+                            const _elsewhere = [currentSession, ..._open]
+                                .filter(s => lessonRuns(s) && s.sessionId !== priorId)
+                                .sort((a, b) => (a.startTime < b.startTime ? 1 : -1))[0];
+                            if (noneShown && _elsewhere) {
+                                showLessonFromElsewhere(_elsewhere);
+                                mcShowSessionMessage(hubT('hub.mc.session.runsElsewhere',
+                                    '{name} is running a lesson that was started on another device. The lesson now shows here.')
+                                    .replace('{name}', () => mcShownClassName(_elsewhere.className)), 'info');
+                                return;
+                            }
                             priorSnap.docs
                                 .filter(d => (d.data() || {}).state === SESSION_STATES.ACTIVE)
                                 .filter(d => d.id !== session.sessionId && d.id !== priorId)
@@ -13207,6 +13575,7 @@
                                 })
                                 .forEach(d => batch.update(d.ref, { state: SESSION_STATES.ENDED, endedReason: 'superseded' }));
                         } catch (e) { console.warn('Could not end prior active sessions:', e); }
+                        await _week;
                     }
                 } catch (error) {
                     console.error('Error saving session to Firebase:', error);
@@ -13244,7 +13613,7 @@
             clearTimeout(sessionAutoLockTimer);
             if (session.durationMs) {
                 sessionAutoLockTimer = setTimeout(() => {
-                    lockClassSession({ silent: true });
+                    lockClassSession({ silent: true, startedHere: true });
                 }, Math.max(0, session.liveStartTimeMs + session.durationMs - Date.now()));
             }
 
@@ -13255,7 +13624,7 @@
                 mcShowSessionMessage(hubT('hub.mc.session.started', 'Session started — students join automatically.'), 'success');
             } else {
                 mcShowSessionMessage(hubT('hub.mc.session.startUnconfirmed',
-                    'Students cannot join until Start goes through. Keep the tab open and check your connection. If the button reappears, press Start again.'), 'error');
+                    'Students cannot join until Start goes through. Keep the tab open and check your connection. If the button reappears, press Start Session again.'), 'error');
             }
         }
 
@@ -13364,12 +13733,15 @@
             // Sync with Firebase if available
             if (db && window.currentTeacher?.uid) {
                 try {
-                    const snapshot = await db.collection('classSessions')
+                    // Bounded, as on the live page (_initClassSession): without
+                    // an answer nothing below this ran, and the page followed
+                    // no lesson at all.
+                    const snapshot = await hubWithTimeout(db.collection('classSessions')
                         .where('teacherId', '==', window.currentTeacher.uid)
                         .where('state', 'in', [SESSION_STATES.ACTIVE, SESSION_STATES.LOCKED])
                         .orderBy('startTime', 'desc')
                         .limit(1)
-                        .get();
+                        .get(), HUB_SAVE_TIMEOUT_MS);
 
                     if (!snapshot.empty) {
                         const fbSession = { ...snapshot.docs[0].data(), sessionId: snapshot.docs[0].id };
@@ -13404,6 +13776,7 @@
             // Keep following the resolved session live (dashboard-side
             // lock/unlock/end lands here without a reload).
             watchClassSessionDoc();
+            watchForNextLesson();
 
             // Tell the "Needs attention" rail now rather than on its next
             // tick. Its first check runs when it mounts, which on a fresh
@@ -13452,9 +13825,82 @@
                         if (clockChanged) { _armAdoptedSessionClock(); return; }
                     }
                     mcUpdateSessionUI();
+                    if (!currentSession) takeNextLesson();
                 }, err => {
                     console.warn('Class session listener error:', err);
                 });
+        }
+
+        /** An open lesson whose time has not run out. */
+        function lessonRuns(lesson) {
+            if (!lesson || (lesson.state !== SESSION_STATES.ACTIVE && lesson.state !== SESSION_STATES.LOCKED)) return false;
+            const start = Number(lesson.liveStartTimeMs) || Date.parse(lesson.startTime);
+            const length = Number(lesson.durationMs) || Number(lesson.autoLockAfterMinutes) * 60000;
+            if (!(start + length > 0)) return false;
+            // This computer's clock may be ahead (AppState.timeLeftByTheSite).
+            return start + length > Date.now() || window.AppState?.lessonTimeIsUp?.(lesson) === false;
+        }
+
+        // The hub follows the teacher's newest open lesson, as the live page
+        // does (dashboard.js _watchForNextLesson). loadActiveSession looks only
+        // as the page opens: a hub left open on a second computer went on
+        // saying "No active session" through a lesson started on the first, and
+        // Start there ended that lesson without a question. The first answer
+        // counts too: a page that opened before the connection was up had none
+        // in loadActiveSession, and missed the lesson already under way.
+        let nextLesson = null;
+        let nextLessonUnsub = null;
+        function watchForNextLesson() {
+            const uid = window.currentTeacher?.uid;
+            if (!db || !uid || nextLessonUnsub) return;
+            let newest = null;
+            nextLessonUnsub = db.collection('classSessions')
+                .where('teacherId', '==', uid)
+                .where('state', 'in', [SESSION_STATES.ACTIVE, SESSION_STATES.LOCKED])
+                .orderBy('startTime', 'desc')
+                .limit(1)
+                .onSnapshot({ includeMetadataChanges: true }, snapshot => {
+                    // A Start of this page counts once the server has it.
+                    if (snapshot.metadata?.fromCache || snapshot.metadata?.hasPendingWrites) return;
+                    const doc = snapshot.docs[0];
+                    const lesson = doc ? { ...doc.data(), sessionId: doc.id } : null;
+                    const startMs = (lesson && Date.parse(lesson.startTime)) || 0;
+                    if (newest === null || startMs > newest) nextLesson = lesson;
+                    else if (startMs !== newest) nextLesson = null;
+                    newest = Math.max(newest || 0, startMs);
+                    // Not the page's own, or it would come back as it ends.
+                    if (nextLesson?.sessionId === currentSession?.sessionId) nextLesson = null;
+                    takeNextLesson();
+                }, error => {
+                    console.warn('[hub] Next lesson listener error:', error);
+                });
+            // A tab nobody looks at waits: the "Needs attention" rail reads
+            // the whole lesson.
+            document.addEventListener('visibilitychange', takeNextLesson);
+        }
+
+        // Show the lesson watchForNextLesson found, once none runs on the page.
+        function takeNextLesson() {
+            // The live page in another tab may have shown it here meanwhile.
+            if (nextLesson?.sessionId === currentSession?.sessionId) nextLesson = null;
+            if (!nextLesson || document.hidden) return;
+            const lesson = nextLesson, shown = currentSession;
+            if (lessonRuns(shown)) {
+                // Two Starts of the class that crossed on a slow line leave it
+                // two lessons, and the phones take the newer. The older one ends.
+                if (lessonRuns(lesson) && lesson.className === shown.className && lesson.startTime > shown.startTime) {
+                    _sessionWrite(() => window.AppState.changeLesson(db, shown,
+                        { state: SESSION_STATES.ENDED, endTime: new Date().toISOString(), endedReason: 'superseded' }));
+                }
+                return;
+            }
+            nextLesson = null;
+            if (lessonRuns(lesson)) showLessonFromElsewhere(lesson);
+        }
+
+        function showLessonFromElsewhere(lesson) {
+            try { localStorage.setItem('marsvet-active-session', JSON.stringify(lesson)); } catch (e) { return; }
+            adoptLocalSessionRecord();
         }
 
         // Re-read the localStorage mirror after a cross-tab 'storage' event
@@ -13490,6 +13936,11 @@
             mcUpdateSessionUI();
         }
 
+        function _lockLater(ms) {
+            clearTimeout(sessionAutoLockTimer);
+            sessionAutoLockTimer = setTimeout(() => lockClassSession({ silent: true }), ms);
+        }
+
         // Lock the current session
         async function lockClassSession(opts) {
             if (!currentSession) return;
@@ -13513,6 +13964,13 @@
 
             // Only a confirmed pause stops submissions before the deadline.
             if (currentSession?.sessionId !== sessionId) return;
+            // The end by this computer's clock may not be the end of a lesson
+            // that another computer started (js/app-state.js).
+            if (silent && !opts.startedHere) {
+                const left = await AppState.timeLeftByTheSite?.(session);
+                if (currentSession?.sessionId !== sessionId) return;
+                if (left > 0) { _lockLater(left); mcUpdateSessionUI(); return; }
+            }
             const lockedAt = new Date().toISOString();
             const ok = await _sessionWrite(() =>
                 window.AppState.changeLesson(db, session, {
@@ -13629,7 +14087,7 @@
                 mcShowSessionMessage(AppState.lessonTimeIsUp(currentSession)
                     ? hubT('hub.mc.session.endLate', 'Time is up. We could not confirm that the session closed. Check your connection and press End Session again.')
                     : hubT('hub.mc.session.endFailed',
-                    'The session was NOT ended — students can still join and submit. Check your connection and press End again.'), 'error');
+                    'The session was NOT ended — students can still join and submit. Check your connection and press End Session again.'), 'error');
                 return;
             }
 
@@ -13663,6 +14121,7 @@
             // deadline does (app.js _lockOutLiveSession), and the message says so.
             mcShowSessionMessage(hubT('hub.mc.session.endedMsg',
                 'Session ended. Sent reports are saved, and unsent ones are handed in as they stand.'), 'info');
+            takeNextLesson();   // another class's, started while this one was open
         }
 
         // End the live session belonging to a class that is being DELETED
@@ -13737,6 +14196,7 @@
         function startSessionUpdateInterval() {
             if (sessionUpdateInterval) clearInterval(sessionUpdateInterval);
             sessionUpdateInterval = setInterval(() => {
+                takeNextLesson();   // the time of the lesson shown may have run out
                 mcUpdateSessionUI();
             }, 30000); // Update every 30 seconds
         }
@@ -14013,7 +14473,7 @@
                 grade = gradeOnScale(typed);
                 if (grade) break;
                 msg = hubT('hub.mc.grading.gradeNotOnScale', '“{g}” is not a grade. Type a number out of 20 (for example 17/20) or out of 100 (for example 85/100).')
-                    .replace('{g}', typed) + '\n\n' + gradeMsg;
+                    .replace('{g}', () => typed) + '\n\n' + gradeMsg;
             }
 
             // Keep the draft under the report id while the row is closed.
@@ -15265,6 +15725,9 @@
                 if (at) char.stations = [at]; else delete char.stations;
             } else if (typeof char[field]?.en === 'string') char[field].en = value;
             else char[field] = value;
+            // A new name stands for both languages: the old Greek one would stay
+            // on the students' Greek screens.
+            if (field === 'name') delete char.nameEl;
         }
 
         // ==========================================
@@ -15534,15 +15997,18 @@
                     : spec.range ? { range: { ...spec.range, min: number(fields.min), max: number(fields.max) } }
                     : { accept: { ...spec.accept, en: lines(fields.en), el: lines(fields.el) } };
                 const candidates = answer.num ? [answer.num.value] : answer.range ? [answer.range.min, answer.range.max]
-                    : window.MARSVET_AnswerMatch.acceptAlternatives(answer);
+                    : [...answer.accept.en, ...answer.accept.el];
                 const compare = draft ? changedRoleTexts(loc, station, draft.roles) : changes;
                 const stale = candidates.filter(v => compare.some(([old, text]) => roleHasValue(old, v) && !roleHasValue(text, v)));
                 if (!stale.length && !draft) return;
+                // The everyday wordings of the answer (also) are not listed here.
+                // They go with the answer that the teacher corrects.
+                if (answer.accept && (fields.en !== parts.en || fields.el !== parts.el)) delete answer.accept.also;
                 const title = hubT('hub.ee.check.blank', 'Station {s}, blank {n} · {label}')
-                    .replace('{s}', station + 1).replace('{n}', index + 1).replace('{label}', labels[index]);
+                    .replace('{s}', station + 1).replace('{n}', index + 1).replace('{label}', () => labels[index]);
                 const old = spec.accept ? [...new Set(stale)].join(' / ') : AnswerKey.expectedText({ ...spec, ...answer });
                 const warning = stale.length ? hubT('hub.ee.check.stale', 'The role information changed. The report still expects {answer}.')
-                    .replace('{answer}', old) : '';
+                    .replace('{answer}', () => old) : '';
                 let error = '';
                 if (!candidates.length) error = hubT('hub.ee.check.empty', 'Enter at least one accepted answer.');
                 else if (!spec.accept && !candidates.every(Number.isFinite)) error = hubT('hub.ee.check.number', 'Enter a number.');
@@ -15836,6 +16302,13 @@
 
         async function checkEditAnswers() {
             for (const [index, dp] of (currentEditScenario.decisionPoints || []).entries()) {
+                // A question reaches the phones only with its options.
+                if (!dp.options?.length || !getText(MARSVET_DecisionText.build(dp)).trim()) {
+                    goToEditTab(4);
+                    await mvAlert(hubT('hub.ee.dp.unfinished', 'Question {q} is not finished. Write the question and its options, or remove it.')
+                        .replace('{q}', index + 1));
+                    return false;
+                }
                 const base = readyDecision(dp);
                 if (!base) continue;
                 const right = MARSVET_DecisionText.rightId(dp);
@@ -16501,6 +16974,13 @@
             const entry = { at: null, promise: null };
             const forget = () => { if (adminExportReads.get(key) === entry) adminExportReads.delete(key); };
             entry.promise = Promise.resolve().then(read).then((snap) => {
+                // With the connection gone, Firestore answers from its cache with
+                // the part this device has read before: a failed read, not a file.
+                if (snap.metadata && snap.metadata.fromCache) {
+                    throw Object.assign(new Error('Answered from the cache, not by the server.'), { code: 'unavailable' });
+                }
+                return snap;
+            }).then((snap) => {
                 entry.at = Date.now();
                 setTimeout(forget, ADMIN_EXPORT_READ_TTL_MS);
                 return snap;
@@ -17119,11 +17599,11 @@
 
         // Re-render the JS-driven wizard nav label when the language flips,
         // so the "Next: …" button doesn't stay in the previous language until
-        // the next navigation. (hub-i18n.js handles the static data-i18n nodes.)
+        // the next navigation; also while the form is hidden, which opens again
+        // without one. (hub-i18n.js handles the static data-i18n nodes.)
         document.addEventListener('marsvet-language-changed', () => {
             if (typeof updateNavButtons === 'function' &&
-                document.getElementById('btn-next') &&
-                document.getElementById('story-wizard')?.style.display !== 'none') {
+                document.getElementById('btn-next')) {
                 try { updateNavButtons(); } catch (_) {}
             }
             // The My Classes panels are JS-generated and resolve their copy
@@ -17207,7 +17687,7 @@
                 const fallbackName = hubT('hub.ce.row.locFmt', 'Location {n}').replace('{n}', index + 1);
                 const nameInput = card.querySelector('.scene-name');
                 const name = nameInput ? nameInput.value : fallbackName;
-                options += `<option value="location_${index + 1}">${name || fallbackName}</option>`;
+                options += `<option value="location_${index + 1}">${mcV2Escape(name || fallbackName)}</option>`;
             });
             return options;
         }
@@ -17335,6 +17815,13 @@
         }
 
         // Collect all story data
+        // The entries of a comma-separated field. The comma of a decimal stays:
+        // "2,5 bar" is one entry, and "5 bar,10 bar" and "1,2,3" are lists.
+        function splitAtCommas(raw) {
+            return String(raw || '').replace(/\d+(?:,\d+)+/g, run => run.replace(/^(\d+),(\d+)$/, '$1\u0001$2'))
+                .split(',').map(part => part.replace(/\u0001/g, ',').trim());
+        }
+
         function collectStoryData(forDraft = false) {
             if (!storyDraftId) storyDraftId = 'custom-' + window.MARSVET_uuid();
             const story = {
@@ -17397,7 +17884,7 @@
             document.querySelectorAll('.decision-point').forEach(dp => {
                 story.collaboration.decisionPoints.push({
                     question: dp.querySelector('.decision-question')?.value || '',
-                    options: (dp.querySelector('.decision-options')?.value || '').split(',').map(o => o.trim()),
+                    options: splitAtCommas(dp.querySelector('.decision-options')?.value),
                     location: parseInt(dp.querySelector('.decision-location')?.value || '1', 10)
                 });
             });
@@ -17710,7 +18197,7 @@
                 if (text) roleExclusiveInfo[role] = { en: text, el: '' };
             });
 
-            const splitHints = (raw) => String(raw || '').split(',').map(h => h.trim()).filter(Boolean);
+            const splitHints = (raw) => splitAtCommas(raw).filter(Boolean);
 
             // Questions, media and saved pictures use the card number, even
             // when the second card is the only one with a station.
@@ -17835,7 +18322,7 @@
             if (publishingStories.has(story.id)) return;
 
             // Validate required fields
-            if (!story.meta.title) {
+            if (!(story.meta.title || '').trim()) {
                 mvAlert(hubT('hub.ce.pub.needTitle', 'Please enter a story title before publishing.'));
                 goToStep(1);
                 return;
@@ -17855,6 +18342,18 @@
                 mvAlert(hubT('hub.ce.pub.needSubject',
                     'Pick a subject from the list (or use "+ Create new subject…" to register yours) before publishing.'));
                 goToStep(1);
+                return;
+            }
+            // A question reaches the phones only with its options, and one
+            // option alone is no choice.
+            const unfinished = story.collaboration.decisionPoints.findIndex(dp => {
+                const options = dp.options.filter(Boolean).length;
+                return dp.question.trim() ? options < 2 : options > 0;
+            });
+            if (unfinished !== -1) {
+                mvAlert(hubT('hub.ee.dp.unfinished', 'Question {q} is not finished. Write the question and its options, or remove it.')
+                    .replace('{q}', unfinished + 1));
+                goToStep(4);
                 return;
             }
             const fullHelp = window.ResearchConfig?.getScaffoldingLevel
@@ -17941,9 +18440,9 @@
             } catch (err) {
                 console.error('[publishStory] failed:', err);
                 if (err?.message === 'timeout') {
-                    mvAlert(story.meta.title + ' — ' + hubT('hub.ce.pub.unconfirmed', 'Publication is still unconfirmed. Keep the tab open and press Publish again when you are back online.'));
+                    mvAlert(story.meta.title + ' — ' + hubT('hub.ce.pub.unconfirmed', 'Publication is still unconfirmed. Keep the tab open and press Publish to App again when you are back online.'));
                 } else {
-                    mvAlert(hubT('hub.ce.pub.fail', 'Could not publish “{title}”.').replace('{title}', () => story.meta.title) + ' ' + hubErrorText(err));
+                    mvAlert(hubT('hub.ce.pub.fail', 'Could not publish “{title}”:').replace('{title}', () => story.meta.title) + ' ' + hubErrorText(err));
                 }
             } finally {
                 publishingStories.delete(story.id);

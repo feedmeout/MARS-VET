@@ -394,6 +394,34 @@ test('a finished session IS retired when its events landed', () => {
     });
 });
 
+// The first student's tab stayed open while the next one signed in: every load
+// put the first one's session row in the queue, which outlives them both, and
+// the rules refused it each time. Fails against the unmodified tree: 1 of 1.
+test('a session the replay cannot save stays in the archive and out of the queue', async () => {
+    const copy = (endTime) => JSON.stringify({ session: { sessionId: 's1', participantId: 'S001', ...endTime }, events: [evt(1)] });
+    const { svc, store, committed } = loadService({ seed: { la_sessions: '["s1"]', la_session_s1: copy({}) } });
+    let refuse = true;
+    const rows = [];
+    svc.db.collection = () => ({ doc: () => ({ set: async (doc) => {
+        if (refuse) throw new Error('permission-denied');
+        rows.push(doc.sessionId);
+    } }) });
+    for (let load = 0; load < 3; load++) await svc.syncLocalStorageToFirebase();
+    assert.equal(svc.offlineQueue.length, 0, 'nothing piles up');
+    assert.equal(committed.length, 1, 'its events go up once');
+
+    // Finished, and still refused: kept for the next load, not taken for sent.
+    const kept = JSON.parse(store.get('la_session_s1'));
+    kept.session.endTime = '2026-07-25T11:00:00Z';
+    store.set('la_session_s1', JSON.stringify(kept));
+    await svc.syncLocalStorageToFirebase();
+    assert.equal(store.get('la_synced_sessions') || '[]', '[]');
+    refuse = false;
+    await svc.syncLocalStorageToFirebase();
+    assert.deepEqual(rows, ['s1']);
+    assert.equal(store.get('la_synced_sessions'), '["s1"]');
+});
+
 test('the queue is bounded, keeping the NEWEST', () => {
     // Re-enqueueing is what makes unbounded growth newly possible: a permanent
     // failure would re-add the same batch on every retry forever.

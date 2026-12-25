@@ -16,6 +16,11 @@
  *     device by decision-system's advisory-vote merge) and `submittedByRole`, and more than one such role is company (this covers the
  *     Recorder's own device).
  *
+ * Neither helps a Recorder whose teammates shared their pieces but suggested no answer to the team's decision: the page said "on your
+ * own" under the row of the team's seats. A piece that a teammate marked as shared, which the station's listener brings to every device,
+ * is therefore company too, also after a return from the AR view (case 9; fails against the unmodified tree: 1 of 1).
+ * In a teacher's own story with nothing to share and no decision, the check-in of a teammate's phone tells (recorder-seat.test.mjs 9h).
+ *
  * Roster/capacity is still not evidence (student-dead-ends.test.mjs pins it): a four-slot team with one student present is exactly the
  * case detected. A lone Recorder on a scenario whose decisions nobody else voted on is a solo run, which is the truth (cases 5 and 6).
  * The unreadable-truth fail-open stands.
@@ -25,7 +30,7 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { appSource, method } from './source.mjs';
+import { appSource, loadMethod, method } from './source.mjs';
 
 const APP = appSource();
 
@@ -144,4 +149,31 @@ test('case 8: seat count is still not evidence', () => {
     assert.ok(!/maxSize|capacity|_getTeamSize|roster/.test(fn));
     assert.match(fn, /participantRoles/);
     assert.match(fn, /_isDesignatedWriter/);
+});
+
+test('case 9: the Recorder\'s own device sees company through a teammate\'s shared piece', () => {
+    const run = (shares) => {
+        const store = new Map();
+        const page = () => {
+            const window = { CASES: { ...ownCases('recorder'), exportResearchData: () => RD } };
+            const localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+            const d = { studentId: 'S001', teamId: 'T1', currentScenario: { id: 's1' }, casesEnabled: true,
+                _getEffectiveRoles: () => ['recorder', 'critic'], _isDesignatedWriter: () => true, _applyRemoteTeamShares() {} };
+            for (const name of ['_armTeamShareSync', '_noteTeammateShare', '_casesTileKey', '_saveCasesTileSnapshot', '_readCasesTileSnapshot',
+                '_safeTeamDrafts', '_hadCompanyThisRun']) {
+                try { d[name] = loadMethod(APP, name, { window, localStorage, MARSVETApp: { CASES_TILE_SNAPSHOT_VERSION: 2 } }); } catch (e) { /* not in the unmodified tree */ }
+            }
+            return d;
+        };
+        const station = page();
+        station._teamShareDocRef = () => ({ onSnapshot: (f) => { f({ exists: true, data: () => ({ shares }) }); return () => {}; } });
+        station._armTeamShareSync();
+        // Back from the AR view, or a reload: another page, the same run.
+        return page()._hadCompanyThisRun({ drafts: realDrafts(), participantRoles: ['recorder'] });
+    };
+    assert.equal(run({ recorder: { by: 'S001' }, navigator: { by: 'S002' } }), true);
+    assert.equal(run({ navigator: { by: null } }), true, 'a teammate outside the research is not named');
+    // What the student shared alone, both roles of a team of two included, is no company.
+    assert.equal(run({ recorder: { by: 'S001' }, critic: { by: 'S001' } }), false);
+    assert.equal(run({ critic: { by: null } }), false);
 });

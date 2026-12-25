@@ -59,6 +59,8 @@ test('the Grading card names the student who sent the report, not the phone that
     assert.equal(who({ participantId: 'S904', data: { recorderStudentId: 'S903' } }, t), 'S903');
     assert.equal(who({ participantId: 'S904', data: {} }, t), 'S904', 'an older report carries the phone alone');
     assert.equal(who({}, t), 'Unknown');
+    assert.equal(who({ participantId: 'S904', data: { recorderStudentId: 'erased' } }, t), 'Unknown',
+        'the sender’s data was erased: not the student whose phone recorded it');
 });
 
 test('the Grading card uses it, and reads the teams and the student list when no Teams tab has', () => {

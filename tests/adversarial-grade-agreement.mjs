@@ -56,7 +56,7 @@ for (const sd of Object.values(DATA))
 /** Values engineered to sit in the cracks between two normalisers. */
 function probes(spec) {
     const out = ['', '   ', 'N/A', 'δεν ξέρω', '0', '-1', '1e3', 'NaN', 'null'];
-    const acc = spec.accept ? [].concat(spec.accept.en || [], spec.accept.el || []) : [];
+    const acc = spec.accept ? [].concat(spec.accept.en || [], spec.accept.el || [], spec.accept.also || []) : [];
     for (const a of acc) {
         const s = String(a);
         out.push(s, s.toUpperCase(), s.toLowerCase(),
@@ -66,7 +66,9 @@ function probes(spec) {
             s.split('').join(' '),                                // spaced out
             s.slice(0, Math.max(1, s.length - 1)),                // truncated
             'not ' + s, s + ' not', 'δεν ' + s,                   // negated
-            s + '123', '123' + s, s.replace(/\s+/g, ''));         // glued digits
+            s + '123', '123' + s, s.replace(/\s+/g, ''),          // glued digits
+            s.replace(/\s+/g, '-'), s.replace(/\s+/g, '\u2011'),    // hyphens for spaces
+            s.replace(/-/g, ' '), s.replace(/-/g, ''));           // and none
     }
     if (spec.num) {
         const v = spec.num.value, tol = spec.num.tol || 0;

@@ -435,3 +435,135 @@ test('a picture shows what its card says', () => {
     // The plan of the last cooling story fits four days, and nobody gives it ten.
     assert.deepEqual(words(story('hvac-refrigeration-06')).filter((s) => /10-day|10 ημερών/.test(s)), []);
 });
+
+// Fails against the unmodified tree: 1 of 1.
+test('the low 3/8" stock on the rooftop is unions on the card, as in the clue and the writing tip', () => {
+    const { judge, note } = scene('hvac-refrigeration-04', 0).visuals.hvac04_materials_low;
+    const clue = story('hvac-refrigeration-04').locations[0].content.hotspots.find((h) => h.id === 'hvac04_materials_low');
+    for (const [lang, right, wrong] of [['en', /unions/, /pipe/], ['el', /ρακόρ/, /σωλήνα/]]) {
+        const card = [judge.q, note.pre, ...judge.opts.map((o) => o.why).filter(Boolean)].map((t) => t[lang]);
+        for (const text of [...card, clue.expectedDiagnosis[lang]]) assert.match(text, right);
+        for (const text of card) assert.doesNotMatch(text, wrong);
+    }
+});
+
+// Fails against the unmodified tree: 1 of 1.
+test('the feedback on the apartment case calls the unit too small, as the technician\'s record does', () => {
+    const texts = words(story('hvac-refrigeration-03'));
+    assert.ok(texts.some((t) => t.includes('I advised 18,000 BTU; Sofia chose 12,000')));
+    assert.deepEqual(texts.filter((t) => /oversized|υπερμεγέθ/i.test(t)), []);
+    assert.equal(texts.filter((t) => /sell the next customer a unit that is too small|επόμενο πελάτη μια μονάδα πολύ μικρή/.test(t)).length, 2);
+});
+
+// The suction line has three brazed joints and the picture shows one of them
+// dark. Fails against the unmodified tree: 1 of 1.
+test('the brazing log names the one joint that the picture shows dark', () => {
+    const x1 = story('hvac-refrigeration-x1'), clue = scene('hvac-refrigeration-x1', 0).visuals.x1_oxidised_joint_j7;
+    assert.match(clue.note.post.en, /unlike the clean joints beside it/);
+    const log = words(x1).filter((t) => /J9/.test(t));
+    assert.equal(log.length, 4);
+    for (const text of log) assert.match(text, /J7 brazed without nitrogen, J9 with it|J7 χωρίς άζωτο, J9 με άζωτο/);
+});
+
+// Every story but the training one showed the people's names in Latin letters
+// on a Greek screen, while its Greek texts write them in Greek. A guest from
+// abroad keeps the Latin name, as the Greek texts of the story do.
+// Fails against the unmodified tree: 1 of 1.
+test('a person whom the Greek texts write in Greek has the Greek name on a Greek screen', () => {
+    const latin = [];
+    for (const s of Object.values(DATA).flatMap((e) => e.scenarios || [])) {
+        for (const c of s.characters || []) {
+            if (c.nameEl) { assert.match(c.nameEl, /[Α-ΩΆ-Ώα-ωά-ώ]/, `${s.id}: ${c.nameEl}`); continue; }
+            const surname = c.name.split(' ').pop();
+            if (!words(s).some((t) => /[α-ωά-ώ]/.test(t) && t.includes(surname))) latin.push(`${s.id}: ${c.name}`);
+        }
+    }
+    assert.deepEqual(latin, []);
+});
+
+// Greek that no Greek speaker says, or that names a thing in English which the
+// same story names in Greek. Fails against the unmodified tree: 1 of 1.
+test('the Greek of the cards has no half-English or broken phrase', () => {
+    const texts = [...words(DATA), ...words(SCENES)].filter((t) => /[α-ωά-ώ]/.test(t));
+    const broken = /αναξιοποίητη|δεσμευτική δέσμευση|στο μόλις|[Ss]ession|Athena Room|banquet|Ένα bullet|^Μεταβλητής Ροής|κοινοποιημένες|Despina|αν μας επιτρέπει το/;
+    assert.deepEqual(texts.filter((t) => broken.test(t)), []);
+    // The customer of the apartment case is a woman.
+    const flat = [...words(story('hvac-refrigeration-03').locations.map((l) => l.content.arContent)), ...words(SCENES['hvac-refrigeration-03'])];
+    assert.deepEqual(flat.filter((t) => /του πελάτη|Ενημερώθηκε πελάτης/.test(t)), []);
+});
+
+// The answer cards print their text as it stands, so a word marked for italics
+// showed its asterisks: "The protocol is upgrade *and* dinner".
+// Fails against the unmodified tree: 1 of 1.
+test('no story text carries asterisks around a word', () => {
+    const texts = [...words(DATA), ...words(SCENES)];
+    assert.deepEqual(texts.filter((t) => /(^|[^*\w])\*[^\s*][^*\n]*\*([^*\w]|$)/.test(t)), []);
+});
+
+// The word list of the hotel handover teaches "winterisation" and the report
+// counts the words used, but the clue card spelt it "winterization", which the
+// count does not take for the same word. Fails against the unmodified tree: 1 of 1.
+test('the stories spell a thing one way, the British one', () => {
+    const english = (node) => !node || typeof node !== 'object' ? []
+        : Object.entries(node).flatMap(([k, v]) => k === 'accept' ? [] : k === 'en' ? words(v) : english(v));
+    const texts = [...english(DATA), ...english(SCENES)];
+    assert.deepEqual(texts.filter((t) => /winteriz|jewelry|\bcenters?\b|the elevator/i.test(t)), []);
+});
+
+// The team holds a claim of €6,000 and an invoice of €4,700, and one option of
+// the deadline decision put the invoice first as "the largest amount".
+// Fails against the unmodified tree: 1 of 1.
+test('the hotel handover does not call the €4,700 invoice the largest amount', () => {
+    const texts = words(story('tourism-04'));
+    assert.ok(texts.some((t) => t.includes('€6,000 insurance claim')));
+    assert.deepEqual(texts.filter((t) => /largest amount|biggest number|μεγαλύτερο ποσό|μεγαλύτερο αριθμό/i.test(t)), []);
+});
+
+// A team decides once; under the answer there is only "Continue". Two answers
+// ended with "Pick again" and "Try again", in both languages.
+// Fails against the unmodified tree: 1 of 1.
+test('no answer to a decision tells the team to choose again', () => {
+    const answers = Object.values(DATA).flatMap((subject) => subject.scenarios)
+        .flatMap((s) => (s.decisionPoints || []).flatMap((d) => words(d.feedbackByOptionId || {})));
+    assert.ok(answers.length > 150);
+    assert.deepEqual(answers.filter((t) => /(pick|try|choose|vote) again\b|(διάλεξε|διαλέξτε|ψηφίστε|δοκίμασε) ξανά\.»?$/i.test(t)
+        && !/φτιάξ' τη, δοκίμασε/.test(t)), []);
+});
+
+// The night team chooses the guest's room, and room 501 is taken. The Greek
+// Narrator's key detail said "give the guest the 501", which reads as the room;
+// the English says "extension 501".
+// Fails against the unmodified tree: 1 of 1.
+test('the late arrival: "give the guest 501" names the telephone extension, in both languages', () => {
+    const texts = words(story('tourism-01'));
+    const given = texts.filter((t) => /give the guest|δώσε στον πελάτη/i.test(t) && t.includes('501'));
+    assert.equal(given.length, 2, 'the key detail, in English and in Greek');
+    for (const t of given) assert.match(t, /extension 501|εσωτερικό 501/);
+});
+
+// The control wiring of a VRF system runs from unit to unit in a chain; a star
+// loses signals. The Critic's record at the hotel handover gave the chain as the
+// fault, so a class learnt it the wrong way round. The nitrogen test needs no
+// power either, yet a finding let it wait for the electrician.
+// Fails against the unmodified tree: 1 of 1.
+test('the hotel handover: the star wiring is the fault, and only the start-up waits for power', () => {
+    const texts = words(story('hvac-refrigeration-04'));
+    const wiring = texts.filter((t) => /201 to 204|201 έως 204/.test(t));
+    assert.equal(wiring.length, 4, 'the card and its scene, in English and in Greek');
+    for (const t of wiring) assert.match(t, /star-wired, not chained|σε αστέρα, όχι σε αλυσίδα/);
+    assert.equal(texts.filter((t) => /the star wiring loses communication|ο αστέρας χάνει επικοινωνία/.test(t)).length, 2);
+    assert.equal(texts.filter((t) => /cannot start up ODU-2 until|θέσει σε λειτουργία την ODU-2 μέχρι/.test(t)).length, 2);
+});
+
+// The right answer to the overbooking crisis sends the journalist to the partner
+// hotel, and the cheapest one was wrong because moving her "virtually guarantees
+// a negative article". What tells the two apart is the interview she asked for.
+// Fails against the unmodified tree: 1 of 1.
+test('the overbooking crisis: moving the journalist is not wrong in one answer and right in another', () => {
+    const last = story('tourism-05').decisionPoints.find((d) => d.id === 'dp_final_strategy');
+    const outcome = (id) => last.options.find((o) => o.id === id).consequence;
+    assert.match(outcome('tailored_hybrid').en, /gets the interview she asked for/);
+    assert.match(outcome('tailored_hybrid').el, /παίρνει τη συνέντευξη που ζήτησε/);
+    assert.match(outcome('cost_minimization').en, /Walking the journalist with no interview and no care virtually guarantees/);
+    assert.match(outcome('cost_minimization').el, /Η μεταφορά της δημοσιογράφου χωρίς συνέντευξη και φροντίδα εγγυάται/);
+});

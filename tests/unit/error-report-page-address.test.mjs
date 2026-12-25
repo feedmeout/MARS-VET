@@ -26,6 +26,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const SRC = readSource(resolve(repo, 'ar-app', 'js', 'error-reporting.js'), 'utf8');
 
+const BUILD = '2027-01-12T08:00:00Z-abc1234';   // as scripts/bump-version.mjs stamps it
+
 /** Load the reporter on a consented, signed-in page and file one error. */
 function reportFrom(href, storage = {}) {
     const store = new Map(Object.entries({
@@ -46,13 +48,12 @@ function reportFrom(href, storage = {}) {
         firebase: { apps: [{}], firestore, auth: () => ({ currentUser: { uid: 'stu-1' }, onAuthStateChanged() {} }) },
         addEventListener: (evt, fn) => { listeners[evt] = fn; },
         LA: { sessionId: 'la_1' },
-        MARSVET_VERSION: { sha: 'test' },
         localStorage,
     };
     const ctx = {
         window, firebase: window.firebase, localStorage,
         sessionStorage: { getItem: () => null, setItem() {} },
-        document: { documentElement: { lang: 'el' } },
+        document: { documentElement: { lang: 'el' }, querySelector: (s) => (s === 'meta[name="marsvet-build"]' ? { content: BUILD } : null) },
         location: { href },
         navigator: { userAgent: 'test-agent' },
         console: { log() {}, warn() {}, error() {} },
@@ -66,6 +67,15 @@ function reportFrom(href, storage = {}) {
     assert.equal(writes[0].name, 'client_errors');
     return writes[0].payload;
 }
+
+// It read a global that nothing sets, so every report said "unknown" (fails there).
+test('a report names the build that the page was stamped with', () => {
+    assert.equal(reportFrom('https://ar-vet.web.app/index.html').appVersion, BUILD);
+    assert.ok(BUILD.length <= 64, 'what the rules allow');
+    for (const page of ['index.html', 'scene-viewer.html', 'student-login.html', 'student-progress.html', 'hub.html']) {
+        assert.match(readSource(resolve(repo, 'ar-app', page), 'utf8'), /<meta name="marsvet-build" content="dev">/, page);
+    }
+});
 
 const LINK = { 'marsvet-active-class-session': JSON.stringify({ sessionId: 'cs1', classCode: 'MARS-AB12', teacherUid: 'teacher-uid-1' }) };
 

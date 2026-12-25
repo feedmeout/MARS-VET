@@ -42,7 +42,7 @@ function page(surface) {
         _persistLocalSessionRecord: noop, _refreshClassSessionCutoff: noop, _armSessionAutoLock: noop,
         _refreshTeamsListenerScope: noop, updateSessionLockUI: noop, _showEndSummary: noop,
         _endSummaryFor: noop, addActivityItem: noop, unsubscribers: [], _lessonTimeIsUp: () => false,
-        window: { AppState }, _armAdoptedSessionClock: noop
+        window: { AppState }, _armAdoptedSessionClock: noop, takeNextLesson: noop
     };
     const isHub = surface === 'hub';
     if (isHub) {
