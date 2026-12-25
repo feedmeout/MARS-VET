@@ -97,6 +97,12 @@ test('the team badge, the analytics DEMO badge and the LOW bar read 4.5:1', () =
     assert.ok(ratio(rgb('#FFFFFF'), rgb(low)) >= 4.5, 'the LOW bar under its white figure');
 });
 
+test('the professional terms on the analytics page read 4.5:1 on their own tint', () => {
+    const chip = /<span lang="en" style="background: (#[0-9a-f]{6})([0-9a-f]{2}); color: (#[0-9A-F]{6});[^"]*">\$\{escapeHtml\(term\)\}/i.exec(read('js/pages/analytics-dashboard/controller.js'));
+    const tint = over(rgb(chip[1]), parseInt(chip[2], 16) / 255, rgb('#FFFFFF'));
+    assert.ok(ratio(rgb(chip[3]), tint) >= 4.5, `${chip[3]}: ${ratio(rgb(chip[3]), tint).toFixed(2)}:1`);
+});
+
 test('a locked achievement greys its icon, not its words; the leaderboard notes are readable', () => {
     const locked = PROGRESS.slice(PROGRESS.indexOf('.achievement.locked {'), PROGRESS.indexOf('.achievement.earned {'));
     assert.doesNotMatch(locked.slice(0, locked.indexOf('}')), /opacity/, 'not the whole card');

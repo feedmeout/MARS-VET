@@ -2134,7 +2134,7 @@
                 termsContainer.innerHTML = [...allProfTerms].map(term =>
                     // Stored event data is trusted nowhere else in the file
                     // without escapeHtml — the word cloud was the one gap.
-                    `<span lang="en" style="background: #805ad520; color: #5A6BA8; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem;">${escapeHtml(term)}</span>`
+                    `<span lang="en" style="background: #805ad520; color: #52629C; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem;">${escapeHtml(term)}</span>`
                 ).join('');
             } else {
                 termsContainer.innerHTML = `<span style="color: #57626E; font-size: 0.85rem; font-style: italic;">${tdT('td.profVocab.placeholder')}</span>`;
