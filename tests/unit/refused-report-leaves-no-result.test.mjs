@@ -14,6 +14,10 @@
  * the last report", which nobody had.
  *
  * Fails against the unmodified tree: 4 of 5 (a teammate's Undo passes).
+ *
+ * The first form of the change waited for the refused report's draft to land, and then took back whatever stood at the station: the
+ * report sent again meanwhile, or the teammate's. It also took an Undo for a refusal where the sender's phone, on a slow line, heard
+ * of the Undo before it had the report's time. Against that form 3 of the last 4 cases fail (the Undo with no connection passes).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,9 +28,10 @@ const ID = 'T1__tourism-01__loc0';
 const STATION = { scenarioId: 'tourism-01', locationIndex: 0 };
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise((ok) => setImmediate(ok)); };
 
-/** @param {{landed?: boolean, seat?: string[]}} [opts] landed: the server takes the team's draft; seat: the holder at each reading of the record */
-function phone({ landed = true, seat = ['critic'] } = {}) {
-    const store = new Map(), alerts = [], drafts = [], strips = [], els = {};
+/** @param {{landed?: boolean, seat?: string[], slow?: boolean, onLine?: boolean}} [opts] landed: the server takes the team's draft;
+ *  seat: the holder at each reading of the record; slow: the drafts land when land() says so */
+function phone({ landed = true, seat = ['critic'], slow = false, onLine = true } = {}) {
+    const store = new Map(), alerts = [], drafts = [], strips = [], els = {}, landing = [], sends = [];
     let answer, reads = 0, active = 'writing-screen';
     const el = (id) => (els[id] ||= {
         id, dataset: {}, style: {}, disabled: false, value: '', textContent: '', kids: [],
@@ -39,8 +44,9 @@ function phone({ landed = true, seat = ['critic'] } = {}) {
     const known = () => seat[Math.min(reads, seat.length) - 1] || 'recorder';
     const db = { collection: () => ({ doc: (id) => ({ id, set: (payload, opts) => {
         drafts.push({ payload, merge: !!(opts && opts.merge) });
+        if (slow) return new Promise((ok) => landing.push(ok));
         return landed ? Promise.resolve() : Promise.reject(Object.assign(new Error('refused'), { code: 'permission-denied' }));
-    } }) }) };
+    } }) }), runTransaction: async () => {} };
     const window = {
         i18nT: (_k, fallback) => fallback,
         MARSVET_RecorderSeat: {
@@ -56,7 +62,7 @@ function phone({ landed = true, seat = ['critic'] } = {}) {
         CollabUI: { createIntegrationFeedback: () => ({ isConnected: true, querySelector: () => ({ textContent: 'Report check: 3 of 5 checked answers match' }) }) },
         SessionLock: {
             PENDING_COLLECTION: 'pendingSubmissions', PENDING_WINDOW_MS: 30000, isInitialized: false, db,
-            writePendingSubmission: () => new Promise((ok) => { answer = ok; }), commitSubmission: async () => ({}),
+            writePendingSubmission: (sent) => { sends.push(sent); return new Promise((ok) => { answer = ok; }); }, commitSubmission: async () => ({}),
         },
     };
     const scope = {
@@ -65,7 +71,7 @@ function phone({ landed = true, seat = ['critic'] } = {}) {
             querySelector: (s) => (s === '.screen.active' ? { id: active } : null), querySelectorAll: () => [],
             getElementById: (id) => (['submit-btn', 'team-response', 'feedback-section', 'writing-result'].includes(id) ? el(id) : null) },
         localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
-        MARSVETApp: { OFFLINE_SUBMIT_TIMEOUT_MS: 6000 }, navigator: { onLine: true },
+        MARSVETApp: { OFFLINE_SUBMIT_TIMEOUT_MS: 6000 }, navigator: { onLine },
         firebase: { apps: [{}], firestore: () => db },
         setTimeout: () => 0, clearTimeout() {}, requestAnimationFrame: (run) => run(), MutationObserver: undefined,
         mvAlert: (text, o) => { alerts.push((o && o.title) || text); return Promise.resolve(); }, LA: undefined,
@@ -98,6 +104,10 @@ function phone({ landed = true, seat = ['critic'] } = {}) {
         app, alerts, drafts, strips, feedback: el('feedback-section'), result: el('writing-result'), active: () => active,
         async submit() { await app.submitWritingTask(); await settle(); },
         async refused() { answer(null); await settle(); },
+        async accepted() { answer(ID); await settle(); },
+        async land(n) { landing[n](); await settle(); },
+        /** The listener's word that the report is gone, with no server time: this phone had only its own copy. */
+        async gone() { app._onPendingSubmissionRemoved(ID, { ...STATION, version: sends.at(-1).version, recordedAt: null, recorderStudentId: 'S1' }); await settle(); },
         finished: () => JSON.parse(store.get('marsvet-completed-scenarios') || '[]'),
         finish() { store.set('marsvet-completed-scenarios', '["tourism-01"]'); active = 'completion-screen'; },
     };
@@ -161,4 +171,61 @@ test('a teammate\'s Undo still says so, and takes the team\'s record back', asyn
     await settle();
     assert.deepEqual(p.alerts, ['Report withdrawn']);
     assert.equal(p.drafts.at(-1).payload.submitted, false);
+});
+
+test('a report sent again before the refused one\'s draft lands stays sent', async () => {
+    const p = phone({ seat: ['recorder'], slow: true });
+    await p.submit();
+    await p.refused();
+    await p.gone();
+    assert.equal(p.drafts.length, 1, 'the draft of the refused report is still on its way');
+    await p.submit();
+    assert.equal(p.drafts.length, 2);
+    await p.land(0);
+    await p.accepted();
+    await p.land(1);
+    assert.equal(p.drafts.length, 2, 'nothing is taken back');
+    assert.equal(p.drafts[1].payload.submitted, true);
+    assert.equal(p.app._stationReportSent(), true);
+    assert.equal(p.feedback.style.display, 'block', 'its check stays on the page');
+});
+
+test('nor is a teammate\'s report, sent while that draft was on its way, taken back', async () => {
+    const p = phone({ slow: true });
+    await p.submit();
+    await p.refused();
+    p.app._noteTeamReportSent(STATION, true);
+    await p.land(0);
+    assert.equal(p.drafts.length, 1);
+});
+
+test('an Undo that the sender\'s phone hears of before the report\'s time is an Undo', async () => {
+    const p = phone({ seat: ['recorder'], slow: true });
+    await p.submit();
+    await p.accepted();
+    p.finish();
+    await p.gone();
+    assert.deepEqual(p.alerts, ['Report withdrawn']);
+    assert.equal(p.drafts.length, 2, 'taken back at once, before a second Submit');
+    assert.equal(p.drafts[1].payload.submitted, false);
+});
+
+test('an Undo with no connection is queued at once and stands when the line is back, also under a second report', async () => {
+    const p = phone({ seat: ['recorder'], slow: true, onLine: false });
+    await p.submit();
+    p.strips.at(-1).options.onUndo();
+    await settle();
+    assert.deepEqual(p.drafts.map((d) => d.payload.submitted), [true, false]);
+    await p.accepted();
+    await p.gone();
+    await p.land(0);
+    await p.land(1);
+    assert.equal(p.drafts.at(-1).payload.submitted, false);
+    assert.equal(p.app._stationReportSent(), false);
+    const before = p.drafts.length;
+    await p.submit();
+    for (let n = 2; n < before; n++) await p.land(n);
+    assert.equal(p.drafts.length, before + 1);
+    assert.equal(p.drafts.at(-1).payload.submitted, true);
+    assert.equal(p.app._stationReportSent(), true);
 });

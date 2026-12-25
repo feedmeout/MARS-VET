@@ -7030,8 +7030,9 @@ class MARSVETApp {
      */
     _retractTeamSubmission(data) {
         // Never confirmed by the server: it refused the report, and nobody
-        // took it back (_sendTurnedDown).
-        const refused = !!data && data.recordedAt === null;
+        // took it back (_sendTurnedDown). On a slow line an Undo can reach the
+        // sender's phone before the report's time does: that one was accepted.
+        const refused = !!data && data.recordedAt === null && !this._acceptedSends?.has(data.version);
         const scenarioId = (data && data.scenarioId) || null;
         const locationIndex = (data && typeof data.locationIndex === 'number')
             ? data.locationIndex : null;
@@ -7083,10 +7084,16 @@ class MARSVETApp {
         } catch (e) { /* the flag stays — the retraction below still runs */ }
 
         // The team's draft was sent beside the refused report. Refused too, it
-        // is the teammate's in the seat, and stays as they write it.
-        const landed = refused && this._finalDrafts?.get(this._teamDraftIdFor(scenarioId, locationIndex));
+        // is the teammate's in the seat, and stays as they write it. So does a
+        // report sent meanwhile, from here again or by a teammate.
+        const sentDraft = () => this._finalDrafts?.get(this._teamDraftIdFor(scenarioId, locationIndex));
+        const landed = refused && sentDraft();
         if (landed) {
-            landed.then((ok) => { if (ok) this._retractTeamSubmission({ scenarioId, locationIndex }); });
+            landed.then((ok) => {
+                if (!ok || sentDraft() !== landed
+                    || this._teamSentItself(this._writingSubmitKeyFor(scenarioId, locationIndex))) return;
+                this._retractTeamSubmission({ scenarioId, locationIndex });
+            });
             return;
         }
 
@@ -17161,6 +17168,8 @@ class MARSVETApp {
                 locationIndex: this.currentLocationIndex,
             };
             window.LA?.reportSession?.(submitContext, true);
+            // Accepted: gone later, it was taken back, not refused (_retractTeamSubmission).
+            pendingWrite.then((id) => { if (id) (this._acceptedSends = this._acceptedSends || new Set()).add(version); }, () => {});
             let settled = false;
             const goLocal = (why) => {
                 if (settled) return;
