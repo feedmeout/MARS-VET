@@ -10060,7 +10060,7 @@
             };
             const researchView = typeof mcResearchModeOn === 'function' && mcResearchModeOn();
             const keptNote = researchView ? '' : ' ' + hubT('hub.mc.settings.confirmDeleteKept',
-                'Your students\u2019 saved work is kept. Its teams keep their students; to place them in another class, open that class\u2019s Teams tab and press "Take all off", or "Take off the team" for one student.');
+                'Your students\u2019 saved work is kept. The class\u2019s Grading tab goes with it, so grade its reports first. Its teams keep their students; to place them in another class, open that class\u2019s Teams tab and press "Take all off", or "Take off the team" for one student.');
             const confirmMsg = liveHere
                 ? hubT(researchView ? 'hub.mc.settings.confirmDeleteLive' : 'hub.mc.settings.confirmDeleteLivePlain',
                     'Delete "{name}"? A session is LIVE for the class — deleting ends it now and locks its students out, in the middle of whatever they are doing. The class cannot be restored. Submitted student work and analytics are kept for research.')
