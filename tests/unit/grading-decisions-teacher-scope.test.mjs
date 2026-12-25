@@ -212,6 +212,18 @@ test('a teacher\'s Grading tab loads, with the graded report under its grade', a
     assert.ok(!/10\/100/.test(r.pending + r.graded), 'a colleague\'s decision never reaches the pane');
 });
 
+// Found 25 Dec 2026: a closed row under Graded named the team and its grade only, so the two
+// reports of one team looked alike until each was opened. Fails without the change (the story
+// and the station stood in the part that opens).
+test('a closed row under Graded names the story and the station', async () => {
+    const r = await runGradingTab({ uid: A, isAdmin: false });
+    const closed = r.graded.match(/<summary[\s\S]*?<\/summary>/)[0].replace(/<!--[\s\S]*?-->/g, '');
+    assert.match(closed, /Team 1/);
+    assert.match(closed, /Scenario: hvac-refrigeration-01 \| Station: 1 \| 2 words/);
+    assert.match(closed, /85\/100/);
+    assert.equal((r.graded.match(/Station: 1/g) || []).length, 1, 'and does not say it twice when it is opened');
+});
+
 test('refreshing offline keeps a locally echoed grade out of Graded until it lands', async () => {
     const r = await runGradingTab({ uid: A, isAdmin: false, pending: 'evt_1' });
     assert.deepEqual(r.errors, []);

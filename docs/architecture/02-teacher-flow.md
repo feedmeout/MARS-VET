@@ -717,7 +717,8 @@ Two surfaces on one tab, switched by the class's pinned arm.
    legacy one. The commit is time-bounded; a
    timeout shows a persistent "grade not confirmed — keep the tab open" alert
    rather than a false failure or success.
-5. The graded list is paged (10 most recent, "Show all" toggle).
+5. The graded list is paged (10 most recent, "Show all" toggle). A closed row
+   names the team, its grade, the story, the station and the word count.
 
 **PAPER classes — the paper progress log** (`mcRenderPaperProgress`). One
 Firestore doc per class at `paperProgress/{uid}__{specId}` (owner-keyed,

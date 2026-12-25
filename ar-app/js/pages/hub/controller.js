@@ -11840,8 +11840,14 @@
                         return `
                             <details class="mc-grade-card" style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
                                 <summary style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; list-style: none;">
-                                    <strong>👥 ${teamLabelOf(g)}</strong>
-                                    <span style="display: inline-flex; align-items: center; gap: 8px;">
+                                    <!-- The story and the station stand in the closed row: a team has
+                                         one report per station, and by the team's name alone its rows
+                                         could not be told apart without opening each. -->
+                                    <span style="min-width: 0;">
+                                        <strong>👥 ${teamLabelOf(g)}</strong>
+                                        <span style="display: block; font-size: 0.85rem; color: var(--text-light); margin-top: 2px;">${metaLineOf(g)}</span>
+                                    </span>
+                                    <span style="display: inline-flex; align-items: center; gap: 8px; flex: none;">
                                         <span style="background: var(--secondary); color: white; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem;">
                                             ${grade}
                                         </span>
@@ -11851,7 +11857,7 @@
                                 <div style="margin-top: 12px;">
                                     <div style="font-size: 0.82rem; color: var(--text-light); margin-bottom: 8px;">${contribLineOf(g)}</div>
                                     <div style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 8px;">
-                                        ${metaLineOf(g)} | ${hubT('hub.mc.grading.lblSubmitted', 'Submitted:')} ${fmtWhen(g.canonical && g.canonical.timestamp)}
+                                        ${hubT('hub.mc.grading.lblSubmitted', 'Submitted:')} ${fmtWhen(g.canonical && g.canonical.timestamp)}
                                     </div>
                                     ${autoGradeBlockOf(g)}
                                     ${mcRenderAnswerMirror(g.canonical && g.canonical.text, g.scenarioId, g.locationIndex)}
