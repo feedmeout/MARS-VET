@@ -139,7 +139,8 @@ Body regions (ids as rendered):
 
 - `#back-btn`, `#ar-head-mid`, `#lang-toggle` — header. `#ar-head-mid` holds
   the station line (`#location-badge` and `#obs-count`, "Station 1/2 ·
-  Findings 0/3", green with a tick once every finding is logged) over
+  Findings 0/3"; once every finding is logged the count is green and a tick
+  takes the place of the dot, so the line keeps its length) over
   `#location-title`; a teammate's share shows over it for a few seconds
   (`#sv-share-chip`, see the Rashomon notes below).
 - `#scene-container` → `#scene-image-wrapper` → `#scene-image` plus injected

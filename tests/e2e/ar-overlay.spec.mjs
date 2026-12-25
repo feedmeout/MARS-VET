@@ -1245,19 +1245,32 @@ test('a web font that arrives late lays the labels out again', async ({ page }) 
     await expect.poll(async () => (await label()).inside).toBe(true);
 });
 
-test('the header keeps its height when the last finding is logged (Greek, 390 px)', async ({ page }) => {
-    // "Σταθμός 2/2 · ✓ Ευρήματα 5/5" was 2 px too long for the phone, so the
-    // tick sent the count to a second line and the scene moved down under the
-    // student's finger. Fails with the 6 px gaps, passes with the phone's 3 px.
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/scene-viewer.html?scenario=tourism-x1&location=1&role=recorder&condition=AR_SYMMETRIC&lang=el');
-    await waitActive(page);
-    await expect(page.locator('.ar-meta')).toContainText('Ευρήματα 0/5');
-    const height = () => page.evaluate(() => document.querySelector('.ar-header').getBoundingClientRect().height);
-    const before = await height();
-    await observeAll(page);
-    await expect(page.locator('.obs-count')).toHaveClass(/complete/);
-    expect(await height()).toBe(before);
+test('the header keeps its height when the last finding is logged, at every phone width', async ({ page }) => {
+    // The tick and the bold face of the last finding made the station's line
+    // about 20 px longer, so on phones of 366 to 384 px in Greek and of 344 to
+    // 360 px in English the count went to a second row and the scene moved down
+    // 16 px under the student's finger. Fails with the tick beside the count,
+    // passes with the tick in the place of the dot.
+    for (const lang of ['el', 'en']) {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(`/scene-viewer.html?scenario=tourism-x1&location=1&role=recorder&condition=AR_SYMMETRIC&lang=${lang}`);
+        await waitActive(page);
+        await expect(page.locator('#obs-count')).toContainText('0/5');
+        await page.evaluate(() => document.fonts.ready);
+        const heights = async () => {
+            const out = [];
+            for (const width of [344, 353, 360, 366, 375, 384, 390, 412]) {
+                await page.setViewportSize({ width, height: 844 });
+                out.push(await page.evaluate(() => document.querySelector('.ar-header').getBoundingClientRect().height));
+            }
+            return out;
+        };
+        const before = await heights();
+        await observeAll(page);
+        await expect(page.locator('#obs-count')).toHaveClass(/complete/);
+        expect(await heights(), lang).toEqual(before);
+        await expect(page.locator('.ar-meta-sep .micon-check')).toBeVisible();
+    }
 });
 
 test('pinning keeps a looping augmentation animating — and survives repeated taps', async ({ page }) => {

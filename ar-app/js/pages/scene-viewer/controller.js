@@ -1129,8 +1129,9 @@
             var total = (state && state.total) || 0;
             var marked = (state && state.markedTotal) || 0;
             textEl.textContent = t('findCount') + ' ' + marked + '/' + total;
-            if (state && state.complete && total > 0) countEl.classList.add('complete');
-            else countEl.classList.remove('complete');
+            var done = !!(state && state.complete && total > 0);
+            countEl.classList.toggle('complete', done);
+            countEl.parentElement.classList.toggle('complete', done);
         }
 
         function syncObservationUIFromState() {
