@@ -1638,8 +1638,11 @@ class MARSVETApp {
                 // a team answer confirmed after a pause the device missed is
                 // not sent (decision-system.js).
                 pausedCount: Number(live.pausedCount) || 0,
-                // The class week the device entered the lesson in (_roleWeek).
-                week: enteredIn ?? (this._classWeekConfirmed === true ? this.getCurrentWeek() : null)
+                // The week whose roles the lesson has (_roleWeek): the class's
+                // at Start, or from a hub page that does not say it, the one
+                // the device entered the lesson in.
+                week: Number.isInteger(live.week) ? live.week
+                    : enteredIn ?? (this._classWeekConfirmed === true ? this.getCurrentWeek() : null)
             }));
             // A lesson is running on the device again — a Start, or an Unlock
             // of the very one that ended. Whatever the marker still said about

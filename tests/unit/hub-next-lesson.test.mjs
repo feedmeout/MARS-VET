@@ -70,7 +70,7 @@ async function page(open = [], { hidden = false, answer = null } = {}) {
                 };
             },
         },
-        currentTeacher: { uid: 'uid-t' }, getClasses: () => [],
+        currentTeacher: { uid: 'uid-t' }, getClasses: () => [], saveClasses() {},
         AppState: { changeLesson: async (db, l, fields) => Object.assign(docs.get(l.sessionId), fields) },
         HUB_SAVE_TIMEOUT_MS: 50, generateSessionCode: () => 'MARS-AAAA', mcShownClassName: (n) => n,
         hubT: (_k, f) => f, mvConfirm: async (m) => { asked.push(m); return true; },

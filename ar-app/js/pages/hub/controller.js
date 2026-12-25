@@ -13103,6 +13103,11 @@
                 return;
             }
 
+            // A week changed a moment ago is on its way to the server: the
+            // lesson must not reach the phones before it, or they open it on
+            // last week's roles.
+            while (saveClasses.running) await saveClasses.running;
+
             // A session on a class with ZERO teams starts fine and admits
             // nobody: students are roster-placed into teams, so with no team to
             // land in they sit on the waiting screen for the whole lesson while
@@ -13357,6 +13362,19 @@
                     if (!_ownerUid) {
                         console.warn('[startClassSession] no teacher uid — skipping the prior-session sweep rather than ending sessions we cannot attribute');
                     } else {
+                        // The class's week as the server has it (another
+                        // computer may have moved it) goes with the lesson:
+                        // every phone takes the lesson's roles from that week,
+                        // one that joins after the class has moved on too
+                        // (app.js _cacheActiveSession). Asked beside the sweep.
+                        const _week = (async () => {
+                            try {
+                                const own = await hubWithTimeout(db.collection('teacherClasses').doc(_ownerUid).get(), HUB_SAVE_TIMEOUT_MS);
+                                if (own.metadata?.fromCache) return;
+                                const week = (own.data()?.classes || []).find(c => c?.specId === classId)?.week;
+                                if (Number.isInteger(week)) session.week = week;
+                            } catch (e) { /* no answer: each phone goes by the class record it has */ }
+                        })();
                         try {
                             const priorSnap = await hubWithTimeout(db.collection('classSessions')
                                 .where('teacherId', '==', _ownerUid).get(), HUB_SAVE_TIMEOUT_MS);
@@ -13399,6 +13417,7 @@
                                 })
                                 .forEach(d => batch.update(d.ref, { state: SESSION_STATES.ENDED, endedReason: 'superseded' }));
                         } catch (e) { console.warn('Could not end prior active sessions:', e); }
+                        await _week;
                     }
                 } catch (error) {
                     console.error('Error saving session to Firebase:', error);

@@ -400,7 +400,7 @@ test('MV-C-24 hub batches both supersedes with Start and clears a previous auto-
     for (const className of ['K', 'Other']) {
         const { db, commits, direct } = sessions(), cleared = [];
         const scope = { db, window: { currentTeacher: user }, currentSession: { className, state: 'active', sessionId: 'prior' },
-            SESSION_STATES: { ACTIVE: 'active', ENDED: 'ended' }, mcShowSessionMessage: noop, hubT: t,
+            SESSION_STATES: { ACTIVE: 'active', ENDED: 'ended' }, mcShowSessionMessage: noop, saveClasses: noop, hubT: t,
             mcShownClassName: name => name, getClasses: () => [], generateSessionCode: () => 'code', mvConfirm: async () => true,
             ...bounded, _sessionWrite: loadFn(hub, '_sessionWrite', { db, ...bounded }), localStorage: storage(),
             sessionAutoLockTimer: 'earlier', clearTimeout: id => cleared.push(id), setTimeout: noop,

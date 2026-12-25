@@ -3936,6 +3936,11 @@ const Dashboard = {
             if (!_ownerUid) {
                 console.warn('[Dashboard] no teacher uid — skipping the prior-session sweep rather than ending sessions we cannot attribute');
             } else {
+                try {   // the class's week on the server, as the hub's Start sends it
+                    const own = await this._withTimeout(this.db.collection('teacherClasses').doc(_ownerUid).get(), this.WRITE_TIMEOUT_MS);
+                    const week = own.metadata?.fromCache ? null : (own.data()?.classes || []).find(c => c?.specId === session.classId)?.week;
+                    if (Number.isInteger(week)) session.week = week;
+                } catch (e) { /* no answer: each phone goes by the class record it has */ }
                 try {
                     const priorSnap = await this.db.collection('classSessions')
                         .where('teacherId', '==', _ownerUid).get();

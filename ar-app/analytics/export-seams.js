@@ -3817,6 +3817,27 @@
         },
         notFolded: 'Stored rows stay as recorded. A refusal taken over from a guest stays on the account until the student ' +
             'consents on a device.'
+    }, {
+        id: 'LESSON-SAYS-WEEK',
+        metric: 'the role on sessions and events, and the roleRotationHistory record it is held in, of a student who joins a lesson ' +
+            'around a change of the class\'s week',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A lesson\'s record (classSessions.week) says the class week at Start, and every phone takes the lesson\'s roles ' +
+            'from that week. Before, each phone went by the class week it knew: one that joined after the teacher had moved ' +
+            'the class on, or had the lesson before the new week, held its role in another week\'s record than its ' +
+            'teammates, and a team could have the same role twice.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'A lesson has the week once the teacher\'s page and the students\' devices have loaded the new bundle after ' +
+            'deployment.',
+        detection: 'A classSessions row with a week was started after the change. Before it: two sessions of one team and one ' +
+            'classSessionId with the same role and different students.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
     }],
     };
     }

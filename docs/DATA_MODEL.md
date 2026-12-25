@@ -391,6 +391,7 @@ The teacher-side live lesson: class code, scenario, shared clock, lock state.
 | `startTime` | ISO string | start |
 | `liveStartTimeMs` | number | **the shared clock** every device counts down from |
 | `durationMs` / `autoLockAfterMinutes` | number | timer (default 45 min) |
+| `week` | number 0–6, optional | the class week on the server at Start: the week whose roles the lesson has (`app.js` `_roleWeek`); absent when the server did not answer |
 | `endTime` | ISO \| null | set on End |
 | `state` | `'active'` \| `'locked'` \| `'ended'` (also `'revision'` in the disabled path) | lifecycle |
 | `lockedAt` | ISO string | set on Lock, deleted on Unlock |

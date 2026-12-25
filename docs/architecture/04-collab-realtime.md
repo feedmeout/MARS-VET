@@ -227,6 +227,7 @@ series of documents and the newest one is the truth of the class.
   startTime,                        // ISO
   liveStartTimeMs,                  // Date.now() — the shared clock epoch
   durationMs,                       // durationMinutes * 60_000, default 45 min
+  week,                             // the class week on the server; absent without an answer
   endTime: null, autoLockAfterMinutes,
   state: 'active', submissions: [] }
 ```
@@ -545,9 +546,11 @@ failure keeps the pick provisionally so the Start button's `_finalizeRoleClaim`
 can retry. Retro-claims are refused into past-week documents, mid-run, and across
 week changes. A lesson does not open on a role claimed in another week: the
 student is asked for one (`showRoleRequiredPrompt`), also when the class's week
-arrives after the lesson opened. A lesson keeps the week it was entered in
-(`marsvet-live-cache.week`, `_roleWeek`), so a class moved on before the bell
-changes no role until the lesson ends. A successful claim is mirrored onto `team.members[].role` via a
+arrives after the lesson opened. A lesson keeps the class week of its Start
+(`classSessions.week`; without it, the week the device entered it in;
+`marsvet-live-cache.week`, `_roleWeek`), so a class moved on before the bell
+changes no role until the lesson ends. Start waits for a class save that is
+still on its way. A successful claim is mirrored onto `team.members[].role` via a
 transaction on the team document (`_syncMemberRole`).
 
 Rules (`firestore.rules`, `match /roleRotationHistory`): read and create for any signed-in caller; student

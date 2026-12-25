@@ -12,12 +12,12 @@ export function sessionBatch() {
     };
 }
 
-export function startLesson({ priorClass = 'B2', newClass = 'B3', confirms = true, update = noop, db: override, siteTime = null, prior = {} } = {}) {
+export function startLesson({ priorClass = 'B2', newClass = 'B3', confirms = true, update = noop, db: override, siteTime = null, prior = {}, saveClasses = noop, classRecord } = {}) {
     const updates = [], messages = [], confirmsAsked = [], warnings = [], published = [], saved = [];
     const docs = priorClass === newClass
         ? [{ id: 'sess_prior', ref: { id: 'sess_prior' }, data: () => ({ state: 'active', classId: 'C01' }) }] : [];
     const db = override === null ? null : {
-        collection: () => ({ doc: id => ({ id }), where: () => ({ get: async () => ({ docs }) }) }),
+        collection: () => ({ doc: id => ({ id, get: async () => classRecord() }), where: () => ({ get: async () => ({ docs }) }) }),
         batch: () => ({
             update: (ref, data) => updates.push({ id: ref.id, data }),
             set: (ref, data) => published.push(data),
@@ -31,6 +31,7 @@ export function startLesson({ priorClass = 'B2', newClass = 'B3', confirms = tru
         db, currentSession: { className: priorClass, sessionId: 'sess_prior', state: 'active', ...prior },
         SESSION_STATES: { ACTIVE: 'active', LOCKED: 'locked', ENDED: 'ended' }, window: { currentTeacher: { uid: 'teacher' } },
         console: { warn: m => warnings.push(m), error: m => warnings.push(m) },
+        saveClasses,
         sessionAutoLockTimer: null, clearTimeout: noop, setTimeout: noop, getClasses: () => [],
         generateSessionCode: () => 'code', localStorage: { setItem(key, value) {
             if (key === 'marsvet-active-session') saved.push(JSON.parse(value));

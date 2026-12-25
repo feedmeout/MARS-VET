@@ -69,8 +69,8 @@ function phone({ week = 2, confirmed = true, claimed = 1, store = new Map() } = 
         '_liveCacheStillActive', '_roleCoordDocId', '_lessonOnScreen', '_leaveLesson']) {
         try { app[name] = loadMethod(APP, name, { window, document, localStorage }); } catch (e) { /* not in the unmodified tree */ }
     }
-    const lesson = (sessionId) => app._onLiveSessionSnapshot([{ data: () => ({
-        sessionId, state: 'active', scenarioId: 'hvac-refrigeration-02', liveStartTimeMs: Date.now() - 60000, durationMs: 2700000,
+    const lesson = (sessionId, own) => app._onLiveSessionSnapshot([{ data: () => ({
+        sessionId, ...(own === undefined ? {} : { week: own }), state: 'active', scenarioId: 'hvac-refrigeration-02', liveStartTimeMs: Date.now() - 60000, durationMs: 2700000,
     }) }]);
     return { app, calls, store, lesson, screen: () => screen, setWeek: (w) => { week = w; } };
 }
@@ -210,4 +210,23 @@ test('without a connection, Start opens the lesson again on its own role after t
     };
     assert.deepEqual(await start(1), [true, 0]);
     assert.deepEqual(await start(0), [false, 1], 'a role of another week still waits for the class');
+});
+
+test('a student who joins after the class has moved on takes a role of the running lesson\'s week', async () => {
+    const p = phone({ week: 2, claimed: 2 });      // the class's week, and a role of it
+    p.lesson('s1', 1);
+    assert.deepEqual(p.calls, ['asked']);
+    await p.app._initRoleCoordination();
+    assert.equal(p.app._roleCoordRef.id, 'T001_w1', 'the record the team is in');
+});
+
+test('a lesson that reaches a phone before the class\'s new week says the week itself', async () => {
+    const p = phone({ week: 1, claimed: 1 });
+    p.lesson('s2', 2);
+    assert.deepEqual(p.calls, ['asked']);
+    await p.app._initRoleCoordination();
+    assert.equal(p.app._roleCoordRef.id, 'T001_w2');
+    const training = phone({ week: 1, claimed: 1 });
+    training.lesson('s0', 0);
+    assert.equal(training.app._roleWeek(), 0);
 });
