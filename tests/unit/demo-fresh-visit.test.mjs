@@ -22,6 +22,11 @@
  *     real lesson that opened the same station there went on from the demo's
  *     clock. The chosen language stays, and nothing outside the app's own keys
  *     is touched. (Fails without the sweep in exitDemo, passes with it.)
+ *  5. A door opened in a new tab stays in the demo. The browser gives such a tab
+ *     no copy of the session storage, so the flag stayed behind: Ctrl+click on
+ *     "Enter as a student" opened the study's real consent form, on "Enter as a
+ *     teacher" the real hub. Now the door's address is demo.html?enter=<door>.
+ *     (Fails without the "?enter=" block of entries.js, passes with it.)
  *
  * The browser walk is tests/e2e/demo-fresh-visit.spec.mjs.
  *
@@ -165,4 +170,70 @@ test('4. Exit leaves nothing of the demo’s lesson in the tab; the chosen langu
         'marsvet-writing-deadline': '{}', 'marsvet-seat-entry': '{}', 'marsvet-camera-choice': 'on',
         'marsvet-demo-lang': 'el', 'camera-demo-lang': 'el', 'another-site-key': 'x',
     })), { 'marsvet-demo-lang': 'el', 'camera-demo-lang': 'el', 'another-site-key': 'x' });
+});
+
+/** js/pages/demo/entries.js's new-tab block, run on a fake page at the given query. */
+function doors(search = '') {
+    const start = PAGE.indexOf('// A door opened in a new tab.');
+    assert.notEqual(start, -1, 'demo.html carries the new-tab block');
+    const open = PAGE.indexOf('(function () {', start);
+    const end = PAGE.indexOf('\n})();', open) + '\n})();'.length;
+    const listeners = {}, opened = [], addresses = [], clicked = [];
+    const link = (name) => ({
+        href: name === 'student' ? 'index.html' : 'hub.html',
+        classList: { contains: (c) => c === name },
+        setAttribute(k, v) { this[k] = v; },
+        click() { clicked.push(name); },
+        dispatchEvent(e) { fire('click', { ...e, target: this }); },
+    });
+    const links = { 'a.student': link('student'), 'a.teacher': link('teacher') };
+    Object.values(links).forEach((a) => { a.closest = () => a; });
+    const location = { search, pathname: '/demo.html', href: '' };
+    const fire = (type, e = {}) => {
+        const ev = { button: 0, defaultPrevented: false, ...e, preventDefault() { this.defaultPrevented = true; } };
+        (listeners[type] || []).forEach((fn) => fn(ev));
+        return ev;
+    };
+    new Function('document', 'window', 'location', 'history', 'MouseEvent', PAGE.slice(open, end))(
+        { addEventListener: (t, fn) => (listeners[t] = listeners[t] || []).push(fn), querySelector: (q) => links[q] || null },
+        { open: (url) => opened.push(url) }, location,
+        { replaceState: (a, b, url) => addresses.push(url) },
+        function MouseEvent(type, init) { return init; });
+    return { student: links['a.student'], teacher: links['a.teacher'], fire, opened, addresses, clicked, location };
+}
+
+test('5. a door opened in a new tab stays in the demo', () => {
+    const d = doors();
+    // "Open in a new tab" in the link's menu reads the address.
+    assert.equal(d.student.href, 'demo.html?enter=student');
+    assert.equal(d.teacher.href, 'demo.html?enter=teacher');
+    // By script, so the tab gets a copy of the session storage.
+    assert.equal(d.fire('click', { target: d.student, ctrlKey: true }).defaultPrevented, true);
+    assert.equal(d.fire('auxclick', { target: d.teacher, button: 1 }).defaultPrevented, true);
+    assert.deepEqual(d.opened, ['demo.html?enter=student', 'demo.html?enter=teacher']);
+    assert.equal(d.location.href, '', 'the page itself stays');
+    // The right button opens nothing.
+    assert.equal(d.fire('auxclick', { target: d.teacher, button: 2 }).defaultPrevented, false);
+    assert.equal(d.opened.length, 2);
+
+    // The new tab goes through the door once, under the plain address.
+    for (const name of ['student', 'teacher']) {
+        const tab = doors('?enter=' + name);
+        assert.deepEqual(tab.clicked, [], 'not before the language script has run');
+        tab.fire('DOMContentLoaded');
+        assert.deepEqual(tab.clicked, [name]);
+        assert.deepEqual(tab.addresses, ['/demo.html']);
+    }
+    // A plain click still goes straight in; the teacher door's own handler has taken its click.
+    const plain = doors();
+    plain.fire('click', { target: plain.student });
+    assert.equal(plain.location.href, 'index.html');
+    assert.equal(plain.opened.length, 0);
+    const taken = doors();
+    taken.fire('click', { target: taken.teacher, defaultPrevented: true });
+    assert.equal(taken.location.href, '');
+    // Nothing else opens a door.
+    const other = doors('?enter=hub');
+    other.fire('DOMContentLoaded');
+    assert.deepEqual([other.clicked, other.addresses], [[], []]);
 });

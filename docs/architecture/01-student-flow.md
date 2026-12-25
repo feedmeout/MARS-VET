@@ -1069,6 +1069,9 @@ revision.
 
 **Demo** — `ar-app/demo.html`'s "Enter as a student" sets the per-tab flag
 `sessionStorage['marsvet-demo-mode']='1'` and opens `index.html`.
+Opened in a new tab, the student and the teacher door lead to
+`demo.html?enter=student` / `?enter=teacher`, which goes through the door in that
+tab: a new tab does not get the flag of the tab it came from.
 `firebase-config.js` then `document.write`s `js/demo-mode.js`, which replaces
 the Firebase compat surface with a localStorage-backed stand-in (`__fakefs`,
 `js/demo-mode.js`), pre-passes the entry gates, puts a DEMO bar with an exit

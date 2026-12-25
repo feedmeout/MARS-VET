@@ -67,3 +67,29 @@ test('a removed student stays removed on a reload, and a new visit starts afresh
     expect(again.active).toContain('demo-student-l');
     expect(again.removed).toEqual([]);
 });
+
+test('a door opened in a new tab stays in the demo and joins the visit', async ({ page, context, isMobile }) => {
+    test.skip(isMobile, 'Ctrl+click and the middle button are a computer\u2019s');
+    test.setTimeout(90_000);
+    await page.goto('/demo.html');
+    const inDemo = async (tab, address) => {
+        await tab.waitForURL(address);
+        await expect(tab.locator('#marsvet-demo-ribbon')).toBeVisible({ timeout: 20_000 });
+        expect(await tab.evaluate(() => sessionStorage.getItem('marsvet-demo-mode'))).toBe('1');
+    };
+    const [student] = await Promise.all([context.waitForEvent('page'), page.locator('a.student').click({ modifiers: ['Control'] })]);
+    await inDemo(student, /\/index\.html$/);
+    await expect(student.locator('#role-select')).toBeVisible();
+    await expect(student.locator('#consent-screen')).toBeHidden();
+    await student.evaluate(() => localStorage.setItem('probe', 'kept'));
+
+    const [teacher] = await Promise.all([context.waitForEvent('page'), page.locator('a.teacher').click({ button: 'middle' })]);
+    await inDemo(teacher, /\/hub\.html$/);
+    expect(await teacher.evaluate(() => localStorage.getItem('probe')), 'the same visit').toBe('kept');
+    await expect(page).toHaveURL(/\/demo\.html$/);
+
+    // The link's own menu: the address alone, in a tab with no session storage.
+    const menu = await context.newPage();
+    await menu.goto(await page.locator('a.teacher').evaluate((a) => a.href));
+    await inDemo(menu, /\/hub\.html$/);
+});

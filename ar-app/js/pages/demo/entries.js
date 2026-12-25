@@ -125,6 +125,47 @@ try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage
     });
 })();
 
+// A door opened in a new tab. The browser starts a tab opened with Ctrl+click,
+// the middle button or the link's own menu without the session storage of the
+// tab it came from, so the demo flag stayed behind: the student door opened the
+// real app on the study's consent form, the teacher door the real hub. Each
+// door's address is therefore demo.html?enter=<door>, and a tab that starts
+// there goes through the door by itself. Ctrl+click and the middle button open
+// that address by script, which gives the new tab a copy of the session
+// storage, so it joins the visit under way instead of starting a new one.
+(function () {
+    var PAGE = { student: 'index.html', teacher: 'hub.html' };
+    function doorOf(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a.student, a.teacher') : null;
+        return a ? { link: a, name: a.classList.contains('student') ? 'student' : 'teacher' } : null;
+    }
+    ['student', 'teacher'].forEach(function (name) {
+        var a = document.querySelector('a.' + name);
+        if (a) a.setAttribute('href', 'demo.html?enter=' + name);
+    });
+    // On the way up, so the doors' own handlers have set the flags and, for a
+    // plain click on the teacher door, taken the click over.
+    document.addEventListener('click', function (e) {
+        var door = doorOf(e);
+        if (!door || e.defaultPrevented) return;
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey || e.shiftKey) window.open('demo.html?enter=' + door.name, '_blank');
+        else location.href = PAGE[door.name];
+    });
+    document.addEventListener('auxclick', function (e) {
+        var door = e.button === 1 ? doorOf(e) : null;
+        if (!door) return;
+        e.preventDefault();
+        door.link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+    });
+    var asked = new URLSearchParams(location.search).get('enter');
+    if (asked !== 'student' && asked !== 'teacher') return;
+    // The plain address, so Back and a reload show the page.
+    history.replaceState(null, '', location.pathname);
+    // Once js/pages/demo/language.js has run: the click carries the language.
+    document.addEventListener('DOMContentLoaded', function () { document.querySelector('a.' + asked).click(); });
+})();
+
 // The walkthrough: build its starting store here, before the hub loads, so
 // the hub opens on the session already set up. js/demo-storage.js keeps all
 // of it in the demo's own storage namespace, apart from any real session in
