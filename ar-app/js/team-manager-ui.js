@@ -64,7 +64,12 @@ const TeamManagerUI = {
         // same id they were stored under (teams persist classId = "C##"). Passing the
         // raw name made getAllTeams(rawName) match nothing → "No teams" on a class
         // whose carousel clearly shows teams.
-        const panelHtml = teams.length === 0
+        // While the hub still reads the class's teams (mcRenderTeamsSubtab), an
+        // empty cache does not mean that the class has none.
+        const reading = teams.length === 0 && filterId && window.__mcTeamsHydrating === filterId;
+        const panelHtml = reading
+            ? `<div class="tm8-empty" role="status"><p>${this._t('hub.mc.loading', 'Loading…')}</p></div>`
+            : teams.length === 0
             ? this._renderEmptyState(filterId)
             : this._renderTeamsView(teams, stats, filterId);
         container.innerHTML = (isPaper ? this._renderPaperBanner() : '') + panelHtml;

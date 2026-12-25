@@ -6917,8 +6917,10 @@
             if (_willHydrate) {
                 window.__mcTeamsHydrated = _specId;
                 window.__mcTeamsHydrating = _specId;   // in-flight guard (see below)
-                TeamManager.refreshClassTeamsFromCloud(_specId).then(() => {
-                    window.__mcTeamsHydrating = null;
+                TeamManager.refreshClassTeamsFromCloud(_specId).then((answer) => {
+                    if (window.__mcTeamsHydrating === _specId) window.__mcTeamsHydrating = null;
+                    // No answer from the server: the next visit asks again.
+                    if (answer?.ok === false && window.__mcTeamsHydrated === _specId) window.__mcTeamsHydrated = null;
                     // The class pin is authoritative — restamp any hydrated
                     // team whose condition contradicts it (and sync the change
                     // back to the cloud). The restamp closes the gap where the pin
@@ -6952,7 +6954,10 @@
                         }
                         if (window.MCStudentRoster) MCStudentRoster.render(selected);
                     }
-                }).catch(() => { window.__mcTeamsHydrating = null; /* offline / missing index → localStorage only */ });
+                }).catch(() => {   // offline / missing index → localStorage only
+                    window.__mcTeamsHydrating = null;
+                    if (window.AppState?.getSelectedClassName() === selected) TeamManagerUI.renderTeacherPanel('mc-teams-container', selected);
+                });
             } else if (window.__mcTeamsHydrating !== _specId) {
                 // Not hydrating the class right now → safe to seed if it has
                 // none. The guard matters: a re-render WHILE the first hydration
@@ -7271,7 +7276,10 @@
                 let body;
                 if (this._error) {
                     body = this._errorHtml();
-                } else if (this._students === null) {
+                } else if (this._students === null || (!teams.length && window.__mcTeamsHydrating &&
+                    window.__mcTeamsHydrating === this._resolveFilterId(className))) {
+                    // Without its teams, every student would be listed as
+                    // waiting for one.
                     body = `<div style="padding:14px 4px;color:#57626E;font-size:0.85rem;">${this._esc(hubT('hub.roster.loading', 'Loading students…'))}</div>`;
                 } else if (students.length === 0) {
                     body = `<div style="padding:14px 4px;color:#57626E;font-size:0.85rem;font-style:italic;">${this._esc(hubT('hub.roster.none', 'No students have signed in yet. When they have, press Refresh.'))}</div>`;
