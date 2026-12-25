@@ -166,7 +166,14 @@ window.MARSVET_clearDemoResidue = function () {
 // policy and keeps its own sweep in app.js, which preserves that record on
 // purpose. Callers can re-add keys via opts.preserve.
 window.MARSVET_clearStudentState = function (opts) {
-    try { sessionStorage.removeItem('marsvet_questionnaire_draft'); } catch (_) {}
+    // What the tab itself remembers of a student's lesson: the questionnaire
+    // draft, and the clocks, seat and messages that outlast the AR round trip.
+    // A log-out keeps the tab, so the next student on the phone went on with
+    // the clocks of the one before.
+    ['marsvet_questionnaire_draft', 'marsvet-la-session', 'marsvet-phase-timer', 'marsvet-writing-deadline',
+        'marsvet-seat-entry', 'marsvet-hints-seen', 'marsvet-guide-shown'].forEach(function (k) {
+        try { sessionStorage.removeItem(k); } catch (_) {}
+    });
     try {
         var PRESERVE = {
             // Device/browser preferences — not owned by any one student.

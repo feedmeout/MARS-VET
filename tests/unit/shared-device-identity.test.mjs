@@ -134,6 +134,24 @@ test('a handover discards the tab questionnaire draft', () => {
     assert.equal(sessionStorage.getItem('marsvet_questionnaire_draft'), null);
 });
 
+// Fails before the fix: the next student's stage clock started before they had logged in.
+test('a handover in the same tab leaves no clock, seat or message of the lesson before', () => {
+    const { win, sessionStorage } = loadConfig();
+    const kept = ['marsvet-camera-choice', 'px-emulator'];
+    const lesson = ['marsvet-phase-timer', 'marsvet-writing-deadline', 'marsvet-la-session', 'marsvet-seat-entry',
+        'marsvet-hints-seen', 'marsvet-guide-shown'];
+    [...kept, ...lesson].forEach((k) => sessionStorage.setItem(k, '{}'));
+    win.MARSVET_clearStudentState();
+    assert.deepEqual(sessionStorage._keys(), kept);
+    // The names are the ones the modules write.
+    const js = (f) => readSource(resolve(repo, 'ar-app', f), 'utf8');
+    for (const [file, key] of [['js/phase-timer.js', lesson[0]], ['js/writing-task-timer.js', lesson[1]],
+        ['analytics/la-module.js', lesson[2]], ['js/recorder-seat.js', lesson[3]], ['app.js', lesson[4]],
+        ['js/dialogue-system.js', lesson[5]]]) {
+        assert.ok(js(file).includes("'" + key + "'"), file + ' keeps ' + key);
+    }
+});
+
 test('a handover preserves the class owner alongside the classes', () => {
     const { win, localStorage } = loadConfig();
     localStorage.setItem('marsvet-classes-owner-uid', 'teacher-A');
