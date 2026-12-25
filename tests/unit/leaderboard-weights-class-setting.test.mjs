@@ -320,7 +320,7 @@ test('case 8: a team entry carries the weights of its shown score; paper and old
         assert.ok(f in plain, f);
     }
     // Paper entries are grade means, not weighted composites: no weights.
-    const paper = body(LBS, 'async _fetchPaperTeamEntries(db, uid) {');
+    const paper = body(LBS, 'async _fetchPaperTeamEntries(db, uid, names) {');
     assert.doesNotMatch(paper, /weights/);
 });
 
@@ -545,6 +545,44 @@ test('case 12: the published standings use each class\'s preset, the default for
     for (const w of fb2.writes) {
         for (const team of w.data.teams) assert.equal(team.weights.preset, 'default', w.id + ' ' + team.teamName);
     }
+});
+
+// A teacher who corrected a class's name lost its board: the runs before the
+// change were published under the old name only, the hub's board for the class
+// said "No data yet", and the next lesson started a second board from nothing.
+// Fails against the unmodified tree: 1 of 2.
+
+test('after a rename a class keeps one board, under its new name, with its own preset', async () => {
+    const feed = [
+        run({ team: 'Team Atlas', className: 'Ψυξη 1', sessionId: 'before', scenarioId: 'hvac-01' }),
+        run({ team: 'Team Atlas', className: 'Ψύξη Α1', sessionId: 'after', scenarioId: 'hvac-02' }),
+        run({ team: 'Team Nova', className: 'Άλλη', sessionId: 'other' }),
+    ];
+    feed.forEach((e, i) => Object.assign(e.session, { teacherUid: 'T1', classId: i < 2 ? 'C01' : 'C02' }));
+    const fb = fakeFirebase({ classes: [
+        { name: 'Ψύξη Α1', specId: 'C01', leaderboardWeights: 'collaboration' }, { name: 'Άλλη', specId: 'C02' }] });
+    const LB = engine(storage(), { firebase: fb.firebase });
+    LB.init({});
+    assert.equal(await LB.publishClassSnapshots(feed), true);
+    assert.deepEqual(fb.writes.map((w) => [w.id, w.data.className, JSON.stringify(w.data.teams.map((t) => t.sessionCount))]),
+        [['T1__Ψύξη Α1', 'Ψύξη Α1', '[2]'], ['T1__Άλλη', 'Άλλη', '[1]']]);
+    assert.equal(fb.writes[0].data.teams[0].weights.preset, 'collaboration');
+});
+
+test('a run of another teacher, of a deleted class or without a class id keeps its own name', async () => {
+    const feed = [
+        run({ team: 'A', className: 'Other teacher', sessionId: 'a' }),
+        run({ team: 'B', className: 'Deleted', sessionId: 'b' }),
+        run({ team: 'C', className: 'No id', sessionId: 'c' }),
+    ];
+    Object.assign(feed[0].session, { teacherUid: 'T2', classId: 'C01' });
+    Object.assign(feed[1].session, { teacherUid: 'T1', classId: 'C09' });
+    Object.assign(feed[2].session, { teacherUid: 'T1' });
+    const fb = fakeFirebase({ classes: [{ name: 'Mine', specId: 'C01' }] });
+    const LB = engine(storage(), { firebase: fb.firebase });
+    LB.init({});
+    assert.equal(await LB.publishClassSnapshots(feed), true);
+    assert.deepEqual(fb.writes.map((w) => w.data.className), ['Other teacher', 'Deleted', 'No id']);
 });
 
 // ── the hub ─────────────────────────────────────────────────────────────────

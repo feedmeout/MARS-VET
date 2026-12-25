@@ -785,9 +785,20 @@ const LeaderboardSystem = {
             });
 
             const db = firebase.firestore();
+            // Each class scores with its own preset, read from the teacher's
+            // class list; a class with a research pin scores with the default,
+            // the same lock its Settings row shows. Each session's own arm is
+            // checked on top of that (_presetForSession).
+            const { presets: presetByClass, names } = await this._fetchClassPresets(db, user.uid);
+
+            // A run keeps the name its class had that day. The class's id
+            // survives a rename and no other class gets it, so the runs before
+            // and after a rename stand on one board, under today's name.
+            const nameOf = (s) => (s && s.teacherUid === user.uid && names.get(s.classId)) || (s && s.className) || null;
+
             const byClass = new Map();
             for (const entry of feed) {
-                const cn = (entry && entry.session && entry.session.className) || null;
+                const cn = nameOf(entry && entry.session);
                 const key = cn || 'default';
                 if (!byClass.has(key)) byClass.set(key, { className: cn, entries: [] });
                 byClass.get(key).entries.push(entry);
@@ -799,18 +810,12 @@ const LeaderboardSystem = {
             // one entry per paper team so they rank alongside AR teams — and
             // make sure a class that is ENTIRELY paper (the usual case: one
             // condition per class) still gets its snapshot published.
-            const paperByClass = await this._fetchPaperTeamEntries(db, user.uid);
+            const paperByClass = await this._fetchPaperTeamEntries(db, user.uid, names);
             for (const [key] of paperByClass) {
                 if (!byClass.has(key)) {
                     byClass.set(key, { className: key === 'default' ? null : key, entries: [] });
                 }
             }
-
-            // Each class scores with its own preset, read from the teacher's
-            // class list; a class with a research pin scores with the default,
-            // the same lock its Settings row shows. Each session's own arm is
-            // checked on top of that (_presetForSession).
-            const presetByClass = await this._fetchClassPresets(db, user.uid);
 
             const writes = [];
             let deferred = 0;
@@ -864,16 +869,18 @@ const LeaderboardSystem = {
     },
 
     /**
-     * Map<className, presetId> of the signed-in teacher's classes that chose a
-     * non-default leaderboard preset and carry no research pin. The class
-     * list is teacherClasses/{uid}; the pins are teacherConditions/{uid}
+     * { presets, names } of the signed-in teacher's classes. `names` is
+     * Map<classId, today's class name>. `presets` is Map<className, presetId>
+     * of the classes that chose a non-default leaderboard preset and carry no
+     * research pin. The class list is teacherClasses/{uid}; the pins are teacherConditions/{uid}
      * plus the ones the browser holds (marsvet-condition-assignments, the
      * hub's map on the same origin), and a class pinned in either scores
      * with the default. Reads only. Best-effort: if either cloud read fails
-     * the map is empty, so every class publishes with the default.
+     * the maps are empty, so every class publishes with the default.
      */
     async _fetchClassPresets(db, uid) {
         const out = new Map();
+        const names = new Map();
         const ARMS = ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'];
         const pinned = (map, name) => !!(map && map[name] && ARMS.indexOf(map[name].condition) !== -1);
         try {
@@ -886,7 +893,9 @@ const LeaderboardSystem = {
             try { localPins = JSON.parse(localStorage.getItem('marsvet-condition-assignments') || '{}') || {}; } catch (e) { localPins = {}; }
             const classes = (classesSnap && classesSnap.exists && (classesSnap.data() || {}).classes) || [];
             (Array.isArray(classes) ? classes : []).forEach((c) => {
-                if (!c || typeof c.name !== 'string' || out.has(c.name)) return;
+                if (!c || typeof c.name !== 'string') return;
+                if (c.specId && c.name) names.set(c.specId, c.name);
+                if (out.has(c.name)) return;
                 const preset = this.presetId(c.leaderboardWeights);
                 if (!preset || preset === 'default') return;
                 if (pinned(cloudPins, c.name) || pinned(localPins, c.name)) return;
@@ -896,7 +905,7 @@ const LeaderboardSystem = {
             console.warn('[Leaderboard] class scoring presets unavailable, publishing with the default:', e);
             out.clear();
         }
-        return out;
+        return { presets: out, names };
     },
 
     /**
@@ -908,7 +917,7 @@ const LeaderboardSystem = {
      * appears on the board from week 1. Best-effort: any failure returns
      * what was collected so the AR publish is never blocked.
      */
-    async _fetchPaperTeamEntries(db, uid) {
+    async _fetchPaperTeamEntries(db, uid, names) {
         const out = new Map();
         try {
             // Owner-scoped. paperProgress docs are keyed {uid}__{classId}
@@ -1002,7 +1011,7 @@ const LeaderboardSystem = {
                     });
                 });
                 if (!entries.length) continue;
-                const key = pp.className || 'default';
+                const key = (names && names.get(classId)) || pp.className || 'default';
                 out.set(key, (out.get(key) || []).concat(entries));
             }
         } catch (e) {

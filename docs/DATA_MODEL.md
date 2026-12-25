@@ -1017,7 +1017,10 @@ The transactional 30 s team-undo window.
 - **Writer**: `LeaderboardSystem.publishClassSnapshots` in teacher context —
   `set({className, teams: [...], updatedAt: ISO, publishedBy: uid})`. `teams`
   merges AR standings (from teacher-readable `sessions`) with PAPER-arm entries computed
-  from `paperProgress` + `teams` (`_fetchPaperTeamEntries`). PII-free by design: team
+  from `paperProgress` + `teams` (`_fetchPaperTeamEntries`). Runs are grouped by the
+  class's id and published under its name in `teacherClasses`, so a renamed class keeps
+  its earlier runs; a run whose class is not in that list keeps the name it was recorded
+  with. PII-free by design: team
   display names and metric percentages only. Each AR team entry also carries
   `weights: {preset, wordCount, turnBalance, infoSharing, consensusBonus}`, the
   scoring weights its `compositeScore` was computed with (whole points of 100, from
