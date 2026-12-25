@@ -11413,7 +11413,16 @@
                     });
                 });
 
+                // Without a connection Firestore answers from the page's own
+                // copy, which is empty on a computer that never opened the
+                // class. "No submissions" would be false: the lists say that
+                // they could not be loaded.
+                const unread = (snaps) => {
+                    if (snaps.some(s => s.metadata?.fromCache)) throw new Error('no answer from the server');
+                };
+
                 if (sessionIds.length === 0) {
+                    unread(laSessionResults);
                     // Load-ticket guard here too: a slow older load's EMPTY outcome
                     // must not paint over a newer load's rows.
                     if (_stale()) return;
@@ -11474,6 +11483,7 @@
                         );
                     }
                     const results = (await Promise.all(batches)).flat();
+                    if (eventType === 'writing_submission' && results.every(snap => !snap.docs.length)) unread(results);
                     // Dedupe by stable event identity: the live stream and the
                     // localStorage replay can both persist the same logical
                     // event (random doc ids). Keep the lexicographically-
