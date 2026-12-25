@@ -3685,6 +3685,25 @@
         notFolded: 'The row stays, with the newest arm in condition and averages over all the lessons. For such a student use ' +
             'analysis_longitudinal, which has a row per session with its own condition.'
     }, {
+        id: 'CHANGE-SCORE-DECIMALS',
+        metric: 'sflcas_change, wtc_change, sflcas_change_delayed, wtc_change_delayed in analysis_main',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A change score is the later mean minus the T1 mean, with the three decimals of the means. Before, it was ' +
+            'rounded to two, and the mean of the eight S-FLCAS items moves in steps of 0.125: a rise of 0.125 read 0.13 and ' +
+            'a fall of 0.125 read -0.12, so every second possible S-FLCAS change stood 0.005 too high. The WTC changes, in ' +
+            'steps of 0.1, were right.',
+        fixCommittedUtc: '2026-12-25',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including earlier answers.',
+        detection: 'In an earlier analysis_main, sflcas_change differs from sflcas_total_post minus sflcas_total by 0.005; the ' +
+            'same for sflcas_change_delayed with sflcas_total_delayed.',
+        columns: {
+            raw: 'analysis_main.sflcas_total, analysis_main.sflcas_total_post, analysis_main.sflcas_total_delayed',
+            corrected: 'analysis_main.sflcas_change, analysis_main.sflcas_change_delayed',
+            flag: null
+        },
+        notFolded: 'The answers and the means were right. Re-export, or subtract the means.'
+    }, {
         id: 'EARLY-SEAT-JOINED',
         metric: 'never_joined_class in analysis_main',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],

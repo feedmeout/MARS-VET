@@ -1542,16 +1542,18 @@ class ResearchAnalyticsExport {
             const avgProfessionalVocabRatio = this.calculateMean(studentStations.map(s => s.professional_vocab_ratio));
 
             // Calculate pre-post change scores (per-item means, no
-            // reverse-coding — see _scoreWave)
+            // reverse-coding — see _scoreWave), to the three decimals of the
+            // means: a mean of eight items moves in steps of 0.125.
+            // Seam CHANGE-SCORE-DECIMALS.
             const preScore = pretest ? this._scoreWave(pretest) : null;
             const postScore = posttest ? this._scoreWave(posttest) : null;
             const flcasChange = preScore && postScore &&
                 preScore.sflcas_total !== null && postScore.sflcas_total !== null
-                ? Math.round((postScore.sflcas_total - preScore.sflcas_total) * 100) / 100
+                ? Math.round((postScore.sflcas_total - preScore.sflcas_total) * 1000) / 1000
                 : null;
             const wtcChange = preScore && postScore &&
                 preScore.wtc_total !== null && postScore.wtc_total !== null
-                ? Math.round((postScore.wtc_total - preScore.wtc_total) * 100) / 100
+                ? Math.round((postScore.wtc_total - preScore.wtc_total) * 1000) / 1000
                 : null;
             // T3, the delayed post-test. Retention is measured against
             // the PRE-test, not against T2: the question is what survived from
@@ -1562,11 +1564,11 @@ class ResearchAnalyticsExport {
             const delayedScore = delayed ? this._scoreWave(delayed) : null;
             const flcasChangeDelayed = preScore && delayedScore &&
                 preScore.sflcas_total !== null && delayedScore.sflcas_total !== null
-                ? Math.round((delayedScore.sflcas_total - preScore.sflcas_total) * 100) / 100
+                ? Math.round((delayedScore.sflcas_total - preScore.sflcas_total) * 1000) / 1000
                 : null;
             const wtcChangeDelayed = preScore && delayedScore &&
                 preScore.wtc_total !== null && delayedScore.wtc_total !== null
-                ? Math.round((delayedScore.wtc_total - preScore.wtc_total) * 100) / 100
+                ? Math.round((delayedScore.wtc_total - preScore.wtc_total) * 1000) / 1000
                 : null;
 
             // Condition. The old code took studentSessions[0]?.condition, and
