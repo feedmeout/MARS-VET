@@ -83,7 +83,10 @@ function world({ teams = [], students = [], ticked = [], pin = null, opts = {} }
             if (opts.ownedFails) throw new Error('offline');
             return allTeams.map((t) => ({ id: t.id, data: () => t }));
         },
-        async refreshClassTeamsFromCloud() { return { ok: !opts.refreshFails, teams: [] }; },
+        async refreshClassTeamsFromCloud() {
+            if (opts.elsewhere) opts.elsewhere(allTeams);   // what the teacher's other device changed
+            return { ok: !opts.refreshFails, teams: [] };
+        },
         async syncTeamCounterFromCloud() { return !opts.counterFails; },
         getAllTeams(classId) { return classId ? allTeams.filter((t) => t.classId === classId) : allTeams; },
         createMultipleTeams(n, o) {
@@ -138,7 +141,7 @@ function world({ teams = [], students = [], ticked = [], pin = null, opts = {} }
     // As in the hub, the globals are on `window` too.
     const window = { __mcConditionsHydrated: opts.notHydrated ? false : true, TeamManager, TeamManagerUI, firebase };
     const ctx = {
-        window, TeamManager, console: { warn() {}, log() {} },
+        window, TeamManager, console: { warn() {}, log() {} }, hubWithTimeout: (p) => p,
         TeamManagerUI,
         firebase,
         hubT: (k, fallback) => fallback,
@@ -193,6 +196,24 @@ test('the list beside a name fills a team up to four, like the bulk move', async
     log.alerts.length = 0;
     await roster.assign('sa@x.org', 'FULL');
     assert.deepEqual(log.alerts, []);
+});
+
+// Two devices with the hub open: the second one's list was read before the first
+// placed anybody. Its row menu put a student into a second team, and a fifth into
+// a full one, without a word. Found 25 Dec 2026; both cases fail without the change.
+test('the list beside a name goes by the teams as they are now, not as this page read them', async () => {
+    const teams = () => [{ id: 'T1', code: 'ONE', name: 'Alpha', classId: 'C01', roster: ['sa@x.org', 'sb@x.org', 'sc@x.org'] },
+        { id: 'T2', code: 'TWO', name: 'Beta', classId: 'C01', roster: [] }];
+    const put = (i, e) => (all) => { if (!all[i].roster.includes(e)) all[i].roster.push(e); };
+
+    let w = world({ teams: teams(), students: [S('e')], opts: { elsewhere: put(0, 'se@x.org') } });
+    await w.roster.assign('se@x.org', 'TWO');
+    assert.deepEqual(w.allTeams.filter((t) => t.roster.includes('se@x.org')).map((t) => t.code), ['TWO'], 'one team, the one chosen last');
+
+    w = world({ teams: teams(), students: [S('e')], opts: { elsewhere: put(0, 'sd@x.org') } });
+    await w.roster.assign('se@x.org', 'ONE');
+    assert.deepEqual(w.log.rostered, []);
+    assert.deepEqual(w.log.alerts, ['Alpha would have 5 students; a team holds at most 4.']);
 });
 
 test('team sizes: as few teams as fit, sizes within one, never one, never above four', () => {

@@ -7472,6 +7472,13 @@
                 if (!className) return;
                 this._note = '';   // the last bulk action's line is not about this one
                 const e = (email || '').toLowerCase();
+                // The class's teams as they are now: the list may be older than
+                // a change on the teacher's other device, and by an old one a
+                // student went into a second team, and a fifth into a full one.
+                // Without an answer the list stands, as before.
+                try {
+                    await hubWithTimeout(TeamManager.refreshClassTeamsFromCloud(this._resolveFilterId(className)), 5000);
+                } catch (_) { /* offline: a write that does not arrive says so below */ }
                 const teams = this._teams(className);
                 // A full team takes nobody else: the list let a fifth student
                 // in, whose own device then found no seat there. The bulk
