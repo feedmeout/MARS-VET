@@ -1576,7 +1576,8 @@ The GDPR right-to-erasure queue.
   (both the primary and the fallback path), with an offline queue `marsvet_error_queue` and guest-mode gating.
 - **Writer payload** (`buildPayload`): `{errorType, message ≤1500, stack ≤4000, url ≤500,
   userAgent ≤400, timestamp: ISO, sessionId (LA session id) | null, teacherUid | null,
-  language, appVersion}` — null fields dropped. `url` is the page address without its
+  language, appVersion}` — null fields dropped. `appVersion` is the build stamped on the
+  page (`<meta name="marsvet-build">`; `unknown` on a page without the stamp). `url` is the page address without its
   query string or fragment. `teacherUid` is the class teacher's uid from the device's
   class link (`marsvet-active-class-session`), so a report from a pupil in a class names
   that class's teacher; a report from anywhere else carries none.

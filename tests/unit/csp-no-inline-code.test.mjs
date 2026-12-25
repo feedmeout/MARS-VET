@@ -386,6 +386,7 @@ function loadReporter({ reporter = null, consent = null, guest = false, readySta
             readyState,
             documentElement: { lang: 'el' },
             addEventListener: (t, fn) => { listeners['doc:' + t] = fn; },
+            querySelector: (s) => (s === 'meta[name="marsvet-build"]' ? { content: '2027-01-12T08:00:00Z-abc1234' } : null),
         },
         location: { href: 'https://ar-vet.web.app/index.html?code=MARS-1#me', origin: 'https://ar-vet.web.app', pathname: '/index.html' },
         navigator: { userAgent: 'TestBrowser/1.0' },
@@ -399,7 +400,6 @@ function loadReporter({ reporter = null, consent = null, guest = false, readySta
     };
     window.addEventListener = (t, fn) => { listeners['win:' + t] = fn; };
     if (reporter) window.MarsvetErrorReporting = reporter;
-    window.MARSVET_VERSION = { sha: 'abc1234' };
     vm.createContext(ctx);
     vm.runInContext(read(resolve(app, 'js/csp-report.js')), ctx);
     return {
@@ -478,6 +478,7 @@ test('a page without the error reporter buffers the report for a consented stude
     const ALLOWED = ['message', 'stack', 'url', 'userAgent', 'timestamp', 'sessionId', 'teacherUid', 'language', 'errorType', 'appVersion'];
     assert.ok(Object.keys(p).every((k) => ALLOWED.includes(k)), Object.keys(p).join(', '));
     assert.equal(p.errorType, 'csp-violation');
+    assert.equal(p.appVersion, '2027-01-12T08:00:00Z-abc1234', 'the build stamped on the page');
     assert.equal(p.url, 'https://ar-vet.web.app/index.html', 'the page without its query string or fragment');
     assert.ok(!('sessionId' in p) && !('teacherUid' in p), 'no session id, no teacher id');
     assert.ok(p.message.length <= 2048 && p.stack.length <= 8192 && p.url.length <= 1024 && p.timestamp.length <= 64);
