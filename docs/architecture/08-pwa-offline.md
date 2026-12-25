@@ -562,6 +562,17 @@ synchronous throw, such as "already started", as a rejection).
 - `ar-app/teacher-dashboard/dashboard.js` `init()`:
   `await fb.persistence.catch(() => {})`.
 
+- `ar-app/js/pages/student-login/login.js`: what a student wrote without a
+  connection goes out from the login page too, and its "Sign out" waits for it
+  and asks when it cannot be sent, as the app's Log out does, since signing out
+  clears the cache.
+
+Between tabs the cache keeps its state in `localStorage`, and a write that fails
+there stops Firestore for as long as the page is open: nothing is read, nothing
+sent. So `ensure` first tries the room (`noRoom`, the key `marsvet-room`, removed
+at once): where the storage is full, or refused by the browser, it does not ask
+for the cache and rejects `fb.persistence`, and the page works online without it.
+
 The comment above the student-app call is worth reading before touching it:
 the previous code used the **modular** v9 factories (`persistentLocalCache`,
 `persistentMultipleTabManager`) which do not exist on the `firebase.firestore`
