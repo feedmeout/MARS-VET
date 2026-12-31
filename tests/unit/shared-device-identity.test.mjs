@@ -127,6 +127,34 @@ function loadConfig(seed = SEED()) {
     return { win, localStorage, sessionStorage };
 }
 
+// A refused; the answers given before that, with no connection, waited on the
+// tablet. B's sign-in took the refusal away and the queues went out.
+// Fails without dropRefusedAnswers: 1 of 1.
+test('what a student who refused left waiting is not sent when the next one signs in', () => {
+    const rows = {
+        'marsvet_questionnaire_queue': [{ id: 'q1', studentId: 'S007' }, { id: 'q2', studentId: 'S001-ab12' }, { id: 'q3', studentId: 'S008' }, { id: 'q4', studentId: 'P_0011aabb' }],
+        'marsvet-paper-micro-surveys': [{ id: 'm1', studentId: 'S007' }, { id: 'm2', studentId: 'P_0011aabb' }, { id: 'm3' }],
+        'marsvet-fb-offline-queue': [{ collection: 'events', data: { participantId: 'S007' } }, { collection: 'events', data: { participantId: 'S008' } }],
+    };
+    const left = (consent) => {
+        const seed = { ...SEED(), 'marsvet_research_consent': JSON.stringify(consent),
+            'marsvet_pseudonymised_ids': JSON.stringify({ students: { 'S001-ab12': 'S007', x: 'S008' }, reservedStudentId: 'S007' }) };
+        for (const [k, v] of Object.entries(rows)) seed[k] = JSON.stringify(v);
+        const { win, localStorage } = loadConfig(seed);
+        assert.equal(win.MARSVET_claimDeviceFor({ uid: 'uid-b' }), true);
+        assert.equal(localStorage.getItem('marsvet_research_consent'), null, 'B sees the consent screen');
+        return Object.keys(rows).map((k) => JSON.parse(localStorage.getItem(k)));
+    };
+    for (const refused of [{ revoked: true, dataCollection: false }, { declined: true, dataCollection: false }]) {
+        const [questionnaires, surveys, events] = left(refused);
+        assert.deepEqual(questionnaires.map((r) => r.id), ['q3', 'q4']);
+        assert.deepEqual(surveys.map((r) => r.id), ['m2', 'm3']);
+        assert.deepEqual(events.map((r) => r.data.participantId), ['S008']);
+    }
+    // A student who agreed keeps every answer that waits.
+    assert.deepEqual(left({ dataCollection: true }), Object.values(rows));
+});
+
 test('a handover discards the tab questionnaire draft', () => {
     const { win, sessionStorage } = loadConfig();
     sessionStorage.setItem('marsvet_questionnaire_draft', '{"wave":"T1"}');
