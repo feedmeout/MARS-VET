@@ -261,6 +261,12 @@ test('case 2: a teacher\'s date-ranged research export has its sessions index', 
     assert.ok(served(shape), `firestore.indexes.json has no index for ${label(shape)}`);
 });
 
+test('case 2b: a teacher\'s sessions of one class, by its id, have their index', () => {
+    // Every teacher's first class is C01, so the read names the teacher too.
+    const shape = { collection: 'sessions', eq: ['teacherUid', 'classId'], order: ['startTime', DESC] };
+    assert.ok(served(shape), `firestore.indexes.json has no index for ${label(shape)}`);
+});
+
 test('case 3: every composite shape the shipped app issues has an index serving it', () => {
     const missing = SITES.flatMap((s) => s.shapes.filter((shape) => !served(shape))
         .map((shape) => `${s.file} ${s.site} -> ${label(shape)}`));
