@@ -2182,7 +2182,10 @@ service cloud.firestore {
       // An unstamped legacy doc has teacherUid == null here and so is not
       // listable; it is still reachable by id, and the hub stamps it the
       // first time that class's Grading pane is opened.
-      allow list: if isTeacher() && resource.data.teacherUid == request.auth.uid;
+      // An administrator lists every log, as with observer_codes: the research
+      // exports hold every teacher's classes.
+      allow list: if isTeacher()
+        && (resource.data.teacherUid == request.auth.uid || isExistingAdmin());
       allow write: if isTeacher()
         && (docId.matches('.*__.*') ? docId.split('__')[0] == request.auth.uid
             : (resource == null || resource.data.get('teacherUid', null) in [null, request.auth.uid]))

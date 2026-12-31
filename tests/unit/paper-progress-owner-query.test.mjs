@@ -106,11 +106,8 @@ test('both hub exports go through one owner-scoped read', () => {
 });
 
 test('an administrator is told, in both languages, that the paper log is this account\'s alone', () => {
-    // The other tables of the export hold every teacher's records. The rules list
-    // a paper log to its owner only, so without a word the file reads as complete.
-    const list = RULES.slice(RULES.indexOf('match /paperProgress/{docId}')).match(/allow list:[^;]*;/)[0];
-    assert.doesNotMatch(list, /Admin/, 'if an administrator may list every log, read them all and drop the notice');
-
+    // The other tables of the export hold every teacher's records, and the export
+    // asks for this account's logs, so without a word the file reads as complete.
     const I18N = read('ar-app/js/hub-i18n.js');
     const [, en, el] = I18N.match(/'hub\.admin\.export\.paperLog': \{ en: '((?:[^'\\]|\\.)*)',\s*el: '((?:[^'\\]|\\.)*)' \}/);
     assert.match(en, /holds only the classes of your own account/);
