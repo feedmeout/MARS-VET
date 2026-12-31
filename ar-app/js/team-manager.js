@@ -361,7 +361,9 @@ const TeamManager = {
             }
             const ref = (id) => db.collection('teams').doc(id);
             outs = await db.runTransaction(async (tx) => {
-                const ids = [...new Set(asked.map((seat) => seat.to))];
+                // The old teams too: one that another device deleted would stop
+                // the whole write, for every student in it.
+                const ids = [...new Set(asked.flatMap((seat) => (seat.from ? [seat.to, seat.from] : [seat.to])))];
                 const cloud = new Map();
                 (await Promise.all(ids.map((id) => tx.get(ref(id))))).forEach((snap, i) => {
                     if (snap.exists) cloud.set(ids[i], { team: snap.data() || {}, seated: this._seated(snap.data()) });
@@ -380,9 +382,9 @@ const TeamManager = {
                     if (!(there.team.roster || []).includes(email)) {
                         tx.update(ref(to), { roster: fv.arrayUnion(email), updatedAt });
                     }
-                    if (from) {
+                    if (cloud.has(from)) {
                         tx.update(ref(from), { roster: fv.arrayRemove(email), updatedAt });
-                        if (cloud.has(from)) cloud.get(from).seated.delete(email);
+                        cloud.get(from).seated.delete(email);
                     }
                     return [seat, { ok: true }];
                 }));

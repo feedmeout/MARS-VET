@@ -158,6 +158,18 @@ test('without a line nothing is changed, here or online, and a deleted team says
     assert.equal(gone.reason, 'gone');
 });
 
+// Fails without the change: "No document to update", and nobody in the write was placed.
+test('an old team that another device deleted stops neither the move nor the students placed with it', async () => {
+    const cloud = makeCloud([team('T1', 'a'), team('T2', 'ef')]);
+    const desk = browser(cloud);
+    cloud.docs.delete('T2');
+    const moved = [desk.TM.addToRoster('CODE-T1', mail('e'), 'CODE-T2'), desk.TM.addToRoster('CODE-T1', mail('b'))];
+    assert.deepEqual(await Promise.all(moved.map((res) => res.synced)), [true, true]);
+    assert.deepEqual(cloud.roster('T1'), ['a', 'e', 'b'].map(mail));
+    assert.deepEqual(desk.roster('T1'), ['a', 'e', 'b'].map(mail));
+    assert.equal(cloud.docs.has('T2'), false, 'the deleted team does not come back');
+});
+
 test('a write whose answer was lost is not refused by its own student', async () => {
     const cloud = makeCloud([team('T1', 'abc')]);
     cloud.loseAnswer = true;
