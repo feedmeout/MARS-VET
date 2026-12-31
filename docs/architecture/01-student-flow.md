@@ -527,8 +527,8 @@ guest, demo or revision device), its writing runs at the class week's
 scaffolding level, and `_courseComplete()` does not count it.
 
 Header buttons: progress (`student-progress.html`) and the **Me panel**
-(profile dialog with name, team, role, progress, a link to the progress page,
-and **Log out** — `window.logoutStudent`, `js/pages/index/me-panel.js`, which
+(profile dialog with name, team, role, the scenarios completed on this device, a
+link to the progress page, which counts the team's record, and **Log out** — `window.logoutStudent`, `js/pages/index/me-panel.js`, which
 first sends the draft and waits up to 5 s for the queued writes, asks before it
 leaves when they did not go out, ends the analytics session, removes
 `marsvet-entered`, sweeps student state, clears the Firestore cache and

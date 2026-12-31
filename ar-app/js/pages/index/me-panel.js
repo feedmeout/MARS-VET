@@ -108,8 +108,11 @@
                 done = done.filter(function (id) { return !(window.ConditionSystem && window.ConditionSystem.isPracticeScenario(id)); });
                 var week = (app && typeof app.getCurrentWeek === 'function') ? app.getCurrentWeek() : null;
                 var weekStr = (week != null && week < 900) ? (t('Week ', 'Εβδομάδα ') + week) : t('Testing sandbox', 'Δοκιμαστικό περιβάλλον');
+                // The list is this device's own. The team's record is read on
+                // the progress page alone, so the line says what it counts.
                 var progress = done.length + ' ' + (done.length === 1
-                    ? t('scenario completed', 'σενάριο ολοκληρωμένο') : t('scenarios completed', 'σενάρια ολοκληρωμένα'));
+                    ? t('scenario completed on this device', 'σενάριο ολοκληρωμένο σε αυτή τη συσκευή')
+                    : t('scenarios completed on this device', 'σενάρια ολοκληρωμένα σε αυτή τη συσκευή'));
                 applyMeLang();
                 var body = document.getElementById('me-body');
                 if (body) body.innerHTML =

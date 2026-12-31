@@ -17,9 +17,9 @@ import assert from 'node:assert/strict';
 import { loadUmd, MV_CORE } from './source.mjs';
 
 /** The panel's text on a phone that has finished `done`. */
-function panel(done) {
+function panel(done, whole, lang = 'en') {
     const body = { innerHTML: '' };
-    const store = { 'marsvet-completed-scenarios': JSON.stringify(done), 'marsvet-team': '{"teamName":"Team 1"}' };
+    const store = { marsvet_language: lang, 'marsvet-completed-scenarios': JSON.stringify(done), 'marsvet-team': '{"teamName":"Team 1"}' };
     const element = () => ({ textContent: '', setAttribute() {}, addEventListener() {}, classList: { add() {}, remove() {}, toggle() {} } });
     const page = loadUmd([MV_CORE, 'ar-app/js/condition-system.js', 'ar-app/js/pages/index/me-panel.js'], {
         localStorage: { getItem: (k) => store[k] ?? null, setItem() {}, removeItem() {} },
@@ -29,6 +29,7 @@ function panel(done) {
             getElementById: (id) => (id === 'me-body' ? body : element()) }
     });
     page.renderMePanel();
+    if (whole) return body.innerHTML;
     return body.innerHTML.match(/(\d+ scenarios? completed)/)?.[1];
 }
 
@@ -42,4 +43,15 @@ test('after the training alone nothing is completed yet, as on the progress page
 
 test('the stories themselves all count', () => {
     assert.equal(panel(['tourism-01', 'tourism-02', 'my-own-story']), '3 scenarios completed');
+});
+
+// A student with a new phone, or a teammate's, read "0 scenarios completed" as
+// the count of all their work. The panel reads nothing from the team's record,
+// so it says what it counts.
+// Fails against the unmodified tree: 1 of 1.
+test('the count says that it is of this device', () => {
+    assert.match(panel(['tourism-01'], true), />1 scenario completed on this device</);
+    assert.match(panel([], true), />0 scenarios completed on this device</);
+    assert.match(panel(['tourism-01'], true, 'el'), />1 σενάριο ολοκληρωμένο σε αυτή τη συσκευή</);
+    assert.match(panel(['tourism-01', 'tourism-02'], true, 'el'), />2 σενάρια ολοκληρωμένα σε αυτή τη συσκευή</);
 });
