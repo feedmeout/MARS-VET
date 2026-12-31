@@ -21,7 +21,7 @@
  * Both copies previously accepted an alternative if it appeared ANYWHERE in
  * the student's text:  a.length >= 2 && value.indexOf(a) !== -1
  *
- * The authored catalogue contains 5467 accept alternatives; 451 of the
+ * The authored catalogue contains 5463 accept alternatives; 448 of the
  * non-numeric ones are two to four characters long after normalisation
  * ("non-numeric" meaning not PURELY numeric — the /^\d+([.,:/]\d+)*$/ test
  * below — because only those keep their own digit-boundary rule; a mixed
@@ -601,7 +601,7 @@
     }
 
     global.MARSVET_AnswerMatch = {
-        version: 25,
+        version: 26,
         normalizeAnswerText,
         firstNumber,
         acceptAlternatives,

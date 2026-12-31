@@ -659,3 +659,20 @@ test('the housekeeping roster shares out the same rooms with four attendants as 
     for (const t of ['18 rooms each', 'eighteen rooms', '18 δωμάτια', 'δεκαοκτώ δωμάτια']) assert.equal(grade('tourism-x1', 1, 4, t), 'correct', t);
     for (const t of ['17 rooms each', '17 δωμάτια']) assert.notEqual(grade('tourism-x1', 1, 4, t), 'correct', t);
 });
+
+// The keys and the cards above changed together, so the reports checked with the
+// new keys carry a new version of the check, and the export register says so.
+// Fails against the unmodified tree: 1 of 1.
+test('the register dates the corrected facts, and the check has a new version for the new keys', () => {
+    const ctx = { window: {}, console };
+    vm.createContext(ctx);
+    vm.runInContext(read('js/answer-match.js'), ctx);
+    vm.runInContext(read('analytics/export-seams.js'), ctx);
+    const seam = ctx.window.MARSVET_exportSeams().knownDiscontinuities.find((s) => s.id === 'STORY-FACTS-LAW');
+    assert.ok(seam, 'the entry of this correction');
+    for (const id of ['hvac-refrigeration-04', 'hvac-refrigeration-05', 'tourism-05', 'tourism-x1']) assert.ok(seam.summary.includes(id), id);
+    const from = Number(seam.detection.match(/answerMatchVersion of (\d+) or higher/)[1]);
+    assert.equal(from, 26);
+    assert.ok(ctx.window.MARSVET_AnswerMatch.version >= from);
+    assert.match(read('js/demo-mode.js'), new RegExp('answerMatchVersion: ' + ctx.window.MARSVET_AnswerMatch.version + ','));
+});
