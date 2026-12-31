@@ -87,7 +87,7 @@ async function computer(store) {
     vm.runInContext([
         'let _mcGradingLoadGen = 0;', ...HUB.match(/const HUB_(?:SAVE|TEAMS_CHECK)_TIMEOUT_MS = \d+;/g),
         decl, HUB.match(/function mcV2Escape\(s\) \{[\s\S]*?\n {8}\}/)[0],
-        fn(HUB, 'hubWithTimeout'), news, fn(HUB, 'mcLoadPendingSubmissions'), fn(HUB, 'gradeTeamReport'),
+        ...['hubErrorText', 'hubAtDayLimit', 'hubSaveRefused', 'hubWithTimeout'].map((name) => fn(HUB, name)), news, fn(HUB, 'mcLoadPendingSubmissions'), fn(HUB, 'gradeTeamReport'),
         'this.load = mcLoadPendingSubmissions;',
     ].join('\n'), ctx);
     await ctx.load();

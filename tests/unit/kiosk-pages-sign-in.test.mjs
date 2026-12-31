@@ -102,8 +102,8 @@ test('both pages load the auth SDK and the helper, and the worker caches it', ()
 });
 
 test('every kiosk write path signs in first', () => {
-    const quest = read('ar-app/research-questionnaire.html');
-    const save = quest.slice(quest.indexOf('async function saveDoc(doc) {'), quest.indexOf("collection('questionnaires').doc(doc.id)"));
+    const quest = read('ar-app/js/pages/research-questionnaire/questionnaire.js');
+    const save = quest.slice(quest.indexOf('async function saveDoc(doc) {'), quest.indexOf("collection('questionnaires').doc(doc.id)", quest.indexOf('async function saveDoc(doc) {')));
     assert.match(save, /await window\.MARSVET_ensureKioskAuth\(\);/);
     const pms = read('ar-app/components/paper-micro-survey.js');
     const sync = pms.slice(pms.indexOf('    _syncToCloud(response) {'), pms.indexOf('    _writeToCloud(response) {'));

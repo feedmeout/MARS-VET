@@ -89,6 +89,7 @@ function device(teamDocCondition) {
         _refreshTeamMirrorFromDoc: () => false,
         _refreshTeamMembersCount: () => {},   // Team Setup's count (18 Dec 2026)
         _reconcileMemberRole: () => {},       // the team entry's role (18 Dec 2026)
+        _keepTeamForTheClass: () => {},       // the class for the next Start (31 Dec 2026)
         _membershipGone: () => false,
         _onTeamMembershipLost: () => {},
         _isPaperStudent: () => false,

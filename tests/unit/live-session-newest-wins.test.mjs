@@ -157,7 +157,7 @@ test('the team-doc watch routes deletion, removal and denial to the loss handler
     const body = code(APP);
     const at = body.indexOf('_initConditionWatch() {');
     assert.notEqual(at, -1);
-    const fn = body.slice(at, at + 3200);
+    const fn = body.slice(at, body.indexOf('\n    }\n', at));
     assert.match(fn, /doc\.exists === false[\s\S]{0,120}_onTeamMembershipLost\('team-deleted'\)/);
     assert.match(fn, /_membershipGone\(data\)[\s\S]{0,120}_onTeamMembershipLost\('removed-from-team'\)/);
     assert.match(fn, /err\.code === 'permission-denied'[\s\S]{0,120}_onTeamMembershipLost\('read-denied'\)/,
