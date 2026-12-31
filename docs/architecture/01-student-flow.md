@@ -1051,7 +1051,8 @@ Journey, Standings, Feedback, Research (`?tab=` deep-linkable;
   owning `teacherUid` from `marsvet-active-class-session`.
 - **Research** — links the T1/T2/T3 questionnaire waves
   (`research-questionnaire.html?t=N`), with done-state from `localStorage
-  marsvet_questionnaire_done`.
+  marsvet_questionnaire_done`. The state goes with a sign-out; a wave that was
+  sent before is ticked again, without a date, once its link has been opened.
 - **Paper-arm students** (`?paper=1` or a persisted PAPER condition): Growth,
   Journey and Feedback are hidden and Research is the default tab.
 - Growth and Journey are computed from local evidence (`la_session_*` archives,

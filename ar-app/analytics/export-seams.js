@@ -4236,6 +4236,24 @@
             flag: null
         },
         notFolded: 'Stored rows stay as recorded. With no teacher signed in to the hub the device\'s code is taken as before.'
+    }, {
+        id: 'WAVE-SENT-SAID-FIRST',
+        metric: 'questionnaires of a student who signed in again, and duplicate_wave_count',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A signed-in student who opens a wave that was sent before reads so at once, on any phone and after signing ' +
+            'in again. Before, the whole wave could be filled in once more: it was refused at Submit, or, sent once within a ' +
+            'class session and once outside it, stored twice, the second time by a student who had read the items already.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'duplicate_wave_count above 0 for a student whose two rows differ in teacherUid.',
+        columns: {
+            raw: 'student_id, timepoint',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored rows stay as recorded. A phone with no connection cannot ask, and takes the answers as before. A wave ' +
+            'sent within the lesson of a teacher who is not the team\'s own is not found.'
     }],
     };
     }

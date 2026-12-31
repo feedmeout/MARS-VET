@@ -1398,6 +1398,7 @@ every page that loads an export module must load it first. It publishes
 | `PAPER-CLASS-CHOSEN` (discontinuity) | Both paper arms. On a device where a teacher is signed in to the hub, the station survey and the questionnaire offer that teacher's paper classes, and the class's own name goes in the student's `P_` code and in the station id. Before, the class was typed at every station and wave, a class that uses the app was taken too, and two spellings gave one student two codes. For a paper student signed in on their own phone, `paperStudentId` is made from the name of the class their team is in; before, from what they typed. The class is still typed where the device holds no paper class of a signed-in teacher, and on a phone with no connection or no team. Each device changes when it loads the new bundle; stored rows stay as recorded. |
 | `SURVEY-Q1-ONE-ARM` (discontinuity) | The station survey asks a `PAPER_SYMMETRIC` class two questions and leaves out "I shared my unique information with my team": where everybody holds the same pages nobody has information of their own to share, and the app's counterpart, the "I shared it" button, exists in the asymmetric arm alone too. Such a row of `paper_micro_surveys` has no `selfSharedInfo`, and `self_shared_info` is empty: not asked in this arm, never a "no". Before, every paper class was asked all three. A class whose arm the device does not know is still asked all three, so read the column for `PAPER_ASYMMETRIC` classes only. Each device changes when it loads the new bundle; stored rows stay as recorded. |
 | `LEFT-CODE-NOT-USED` (discontinuity) | Where a teacher is signed in to the hub, the questionnaire asks for the class and the name and no longer takes the S### that a student left on the computer. Before, the first answer of a whole class was filed under that student, and everybody after them read "already submitted". With a refusal left beside the code, each student is asked first whether they chose to stay outside the research; whoever says yes, or gives the name the teacher's teams hold for that code, answers nothing, the station survey included. Waiting answers go under the code they were given, but those of the student who refused. Each device changes when it loads the new bundle; stored rows stay as recorded. |
+| `WAVE-SENT-SAID-FIRST` (discontinuity) | A signed-in student who opens a questionnaire wave that was sent before reads so at once, on any phone and after signing in again. Before, the whole wave could be filled in once more: it was refused at Submit, or, sent once within a class session and once outside it, stored twice (`duplicate_wave_count`). A phone with no connection cannot ask, and takes the answers as before. Each device changes when it loads the new bundle; stored rows stay as recorded. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker
@@ -1685,9 +1686,15 @@ been withdrawn.
 
 The one-wave-one-answer lock (`marsvet_questionnaire_done`) applies **only** to
 signed-in students, and only once the server has acknowledged — a queued response
-locks its wave in `flushQueue()`, not at submit time. The kiosk deliberately does
-not lock, because many students share the device; that is why the exports carry
-`duplicate_wave_count`.
+locks its wave in `flushQueue()`, not at submit time. Signing out takes the lock
+off the device, so a signed-in student who opens a wave without it has the server
+asked once (`askWhetherSent()`): the no-op update that `saveDoc()` confirms an
+answer with succeeds only on an existing one and reads nothing. It is tried for
+the class session's teacher, the team's teacher and `none`, the owners the id can
+hold: at most three refused or unchanged writes for each opened wave. An answer
+found locks the wave again, with `sent` in place of the unknown date. The kiosk
+deliberately does not lock, because many students share the device; that is why
+the exports carry `duplicate_wave_count`.
 
 ### `ar-app/paper-survey.html` + `ar-app/components/paper-micro-survey.js`
 

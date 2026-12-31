@@ -295,13 +295,18 @@
         document.getElementById('hint-class-typed').hidden = known;
         document.getElementById('hint-class-known').hidden = !known;
     }
-    async function accountClassName() {
+    function accountTeam() {
         try {
             const arm = JSON.parse(localStorage.getItem('marsvet-condition') || 'null') || {};
             const joined = JSON.parse(localStorage.getItem('marsvet-team') || 'null') || {};
             const held = JSON.parse(localStorage.getItem('marsvet_teams') || 'null') || {};
-            const team = (held.teams || []).find((t) => t && t.id && t.id === (arm.teamId || joined.teamId));
-            if (!dbReady || !team || !team.classId || !team.createdBy) return '';
+            return (held.teams || []).find((t) => t && t.id && t.id === (arm.teamId || joined.teamId)) || {};
+        } catch (e) { return {}; }
+    }
+    async function accountClassName() {
+        try {
+            const team = accountTeam();
+            if (!dbReady || !team.classId || !team.createdBy) return '';
             const list = await withTimeout(
                 firebase.firestore().collection('teacherClasses').doc(team.createdBy).get(), SAVE_TIMEOUT_MS);
             const own = ((list.exists && list.data().classes) || [])
@@ -321,14 +326,42 @@
         try { return JSON.parse(localStorage.getItem(DONE_KEY) || '{}') || {}; }
         catch (e) { return {}; }
     }
-    function markDone(wave) {
+    function markDone(wave, when) {
         try {
             const m = doneMap();
-            m[wave] = new Date().toISOString();
+            m[wave] = when || new Date().toISOString();
             localStorage.setItem(DONE_KEY, JSON.stringify(m));
         } catch (e) { /* storage unavailable */ }
     }
     function waveLocked() { return !!(AUTO_ID && doneMap()[currentWave()]); }
+
+    // ── Sent already, on another phone or before signing out. The lock is on
+    //    the device alone and goes with the sign-out, so a student who signed
+    //    in again filled the whole wave in once more, and was refused at
+    //    Submit or, with another owner in the id, counted twice. The server is
+    //    asked when the wave opens, once, with the write saveDoc() confirms an
+    //    answer with: an existing answer takes its own id again, anything else
+    //    is refused, and no answer is read. The owner in the id is the class
+    //    session's teacher, or none before one is joined; the team's teacher
+    //    stands in for a session that the phone no longer holds.
+    const askedWaves = {};
+    async function askWhetherSent() {
+        const wave = currentWave();
+        if (!AUTO_ID || !dbReady || askedWaves[wave] || waveLocked() || consentWithdrawn() || navigator.onLine === false) return;
+        askedWaves[wave] = true;
+        if (window.MARSVET_ensureKioskAuth) await window.MARSVET_ensureKioskAuth();
+        const owners = new Set([owningTeacherUid(false), accountTeam().createdBy, 'none'].filter(Boolean));
+        const sent = await Promise.all([...owners].map((owner) => {
+            const doc = { id: 'q_' + wave + '_' + owner + '_' + AUTO_ID };
+            const ref = firebase.firestore().collection('questionnaires').doc(doc.id);
+            return withTimeout(ref.update(doc), SAVE_TIMEOUT_MS).then(() => true, () => false);
+        }));
+        if (!sent.includes(true)) return;
+        markDone(wave, 'sent');   // when is not known: the profile shows the tick without a date
+        if (currentWave() !== wave || doneShowing) return;
+        clearAnswers();
+        renderForm();
+    }
 
     /**
      * True when the visible form has nothing in it yet. Used to decide
@@ -1279,7 +1312,7 @@
             unqueueDoc(doc.id);
             queued = false;
             if (outcome === 'already-submitted') {
-                if (AUTO_ID) markDone(doc.timepoint);
+                if (AUTO_ID) markDone(doc.timepoint, 'sent');
                 alreadySubmitted(doc.timepoint);
                 btn.disabled = false;
                 return;
@@ -1521,8 +1554,9 @@
         showIdentityHint();
         document.getElementById('timepoint').addEventListener('change', () => {
             hideDraftOffer();
-            if (typeof takeUpDraft === 'function' && takeUpDraft(draftOwner())) { renderForm(); saveDraft(); return; }
-            renderForm();
+            if (typeof takeUpDraft === 'function' && takeUpDraft(draftOwner())) { renderForm(); saveDraft(); }
+            else renderForm();
+            askWhetherSent();
         });
         if (typeof paintClassField === 'function') paintClassField();
         // Bubbles from the class field in both its forms.
@@ -1533,6 +1567,7 @@
         }
         applyLang();
         flushQueue();
+        if (typeof askWhetherSent === 'function') askWhetherSent();
         if (typeof codeIsTheirs !== 'function' || AUTO_ID || !STORED_ID || !window.MARSVET_ensureKioskAuth) return;
         window.MARSVET_ensureKioskAuth().then((user) => {
             if (!codeIsTheirs(user)) return;
@@ -1544,5 +1579,6 @@
             showIdentityHint();
             takeUpDraft(draftOwner());
             applyLang();
+            askWhetherSent();
         });
     })();

@@ -249,6 +249,28 @@ test('the student whose code it is, signed in there themselves, is recognised as
     await expect(form(page)).toContainText('already submitted');
 });
 
+test('a student who signed in again reads that a wave was sent before they start it, whoever’s lesson it was sent from', async ({ page, context }) => {
+    const answered = (owner, wave) => ({ [`q_${wave}_${owner}_S012`]: { id: `q_${wave}_${owner}_S012`, timepoint: wave, studentId: 'S012', sflcas_1: 4 } });
+    const sent = { ...answered(TEACHER, 'T1'), ...answered('none', 'T2'), ...{ q_T3_none_S013: { id: 'q_T3_none_S013', timepoint: 'T3', studentId: 'S013' } } };
+    await device(context, { local: paperPhone, user: STUDENT, cloud: { questionnaires: sent } });
+    for (const wave of [1, 2]) {
+        await page.goto('/research-questionnaire.html?t=' + wave);
+        await expect(form(page)).toContainText(`already submitted the questionnaire (T${wave})`);
+        await expect(page.locator('#submit-btn')).toBeHidden();
+    }
+    await page.goto('/research-questionnaire.html?t=3');
+    await page.waitForTimeout(300);
+    await expect(form(page), 'a classmate’s answers are not theirs').toContainText('Part 1');
+    await answer(page, 4);
+    expect(await cloud(page, 'questionnaires'), 'asking changes nothing').toEqual(Object.values(sent));
+
+    // The tick is back on the wave links, and claims no date that is not known.
+    await page.goto('/student-progress.html');
+    const badges = page.locator('#research-wave-links .qwave-badge');
+    await expect(badges.nth(0)).toHaveText(/^✓ (Completed|Ολοκληρώθηκε)$/, { useInnerText: false });
+    await expect(badges.nth(2)).toHaveText('');
+});
+
 test('a teacher signs in to the hub while the page is open under a student’s code: it asks who answers', async ({ page, context }) => {
     const { 'marsvet-classes-owner-uid': mark, ...phone } = leftCode();
     await device(context, { local: phone });
