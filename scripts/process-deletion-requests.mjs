@@ -256,6 +256,113 @@ async function releaseHeldReports(requestId) {
     return total;
 }
 
+// ---- PAPER CODES ------------------------------------------------------
+
+/**
+ * A student of a paper class answers at the shared computer under a P_ code,
+ * made from the class and the name they type. Two students who type the same
+ * name share it, and so can two teachers' students. So the answers under a code
+ * go without a person's decision only when all of them are of one teacher:
+ *   - in a request of that teacher (`teacherUid`, which firestore.rules let
+ *     only the teacher write), or
+ *   - when a questionnaire of a student who left names the code as their own
+ *     (followPaperCodes).
+ */
+const PAPER_CODE = /^P_[0-9a-f]{8}$/;
+// The hub's Erasure requests section explains each of these to the admin.
+const PAPER_SCOPES = 'Paper code matches multiple teacher scopes';
+const PAPER_NAMESAKE = 'Paper code named by another student';
+const PAPER_NO_TEACHER = 'Paper code named without a teacher';
+
+async function* rowsWhere(collection, field, value) {
+    let cursor = null;
+    for (;;) {
+        let q = db.collection(collection).where(field, '==', value).orderBy('__name__').limit(500);
+        if (cursor) q = q.startAfter(cursor);
+        const snap = await q.get();
+        yield* snap.docs;
+        if (snap.size < 500) return;
+        cursor = snap.docs[snap.docs.length - 1];
+    }
+}
+
+/**
+ * Why this teacher's word is not enough for the answers under a paper code, or
+ * null when it is. `own` holds the codes of the student who left; without it
+ * nobody left and the teacher decides for everybody who used the name.
+ */
+async function paperCodeHeld(code, teacherUid, own) {
+    if (!teacherUid) return PAPER_NO_TEACHER;
+    for (const { collection, keyField } of CASCADE) {
+        // The registry's entry is made on the device and names no teacher.
+        if (collection === 'pseudonymised_ids') continue;
+        for await (const row of rowsWhere(collection, keyField, code)) {
+            if (row.get('teacherUid') !== teacherUid) return PAPER_SCOPES;
+        }
+    }
+    // The questionnaires of signed-in students that name the code as their own.
+    for await (const row of rowsWhere('questionnaires', 'paperStudentId', code)) {
+        if (own && !own.has(row.get('studentId'))) return PAPER_NAMESAKE;
+        if (row.get('teacherUid') !== teacherUid) return PAPER_SCOPES;
+    }
+    return null;
+}
+
+/** The codes of the student behind a request: a phone files one request for each id it has had. */
+async function codesOfPerson(requestId) {
+    const requests = db.collection('deletionRequests');
+    const request = await requests.doc(requestId).get();
+    const own = new Set([request.get('pseudonym')]);
+    if (request.get('authUid')) {
+        const all = await requests.where('authUid', '==', request.get('authUid')).limit(50).get();
+        // Only what was approved: anybody can file a request that names a classmate's code.
+        for (const d of all.docs) if (['approved', 'marked'].includes(d.get('status'))) own.add(d.get('pseudonym'));
+    }
+    return own;
+}
+
+/**
+ * The answers that a student of a paper class gave at the shared computer go
+ * with the rest of their data: their own questionnaires say which code is
+ * theirs, and this runs before those go. Each code becomes a request of its
+ * own, with its own grace week, so the student's part waits for nothing. One
+ * that is not safe to follow starts as pending, with the reason, for an admin.
+ * A code that has its request already gets no second one.
+ */
+async function followPaperCodes(reqDoc, pseudonym) {
+    const named = new Map();
+    for await (const row of rowsWhere('questionnaires', 'studentId', pseudonym)) {
+        const code = row.get('paperStudentId');
+        if (!PAPER_CODE.test(code)) continue;
+        named.set(code, (named.get(code) || new Set()).add(row.get('teacherUid') || null));
+    }
+    if (!named.size) return 0;
+    const requests = db.collection('deletionRequests');
+    const filed = (await requests.where('fromRequest', '==', reqDoc.id).limit(50).get()).docs;
+    const known = new Set(filed.map((d) => d.get('pseudonym')));
+    const own = await codesOfPerson(reqDoc.id);
+    let next = filed.length;
+    for (const [code, teachers] of named) {
+        if (known.has(code)) continue;
+        const teacherUid = teachers.size === 1 ? [...teachers][0] : null;
+        const held = await paperCodeHeld(code, teacherUid, own);
+        console.log(`  request ${reqDoc.id}: a paper code ${held ? 'is left for an admin: ' + held : 'is followed'}`);
+        next++;
+        if (dryRun) continue;
+        await requests.doc(`${reqDoc.id}-paper-${next}`).set({
+            pseudonym: code, authUid: null, fromRequest: reqDoc.id, source: 'paper-code',
+            // The month that the law allows counts from the student's request.
+            requestedAt: reqDoc.get('requestedAt') || FieldValue.serverTimestamp(),
+            requestedAtIso: reqDoc.get('requestedAtIso') || new Date().toISOString(),
+            ...(held
+                ? { status: 'pending', lastError: held }
+                : { status: 'approved', teacherUid, reviewedBy: 'auto', reviewedAt: FieldValue.serverTimestamp() }),
+            autoReview: { verified: !held, reason: held || 'paper-code-of-student', checkedAt: FieldValue.serverTimestamp() },
+        });
+    }
+    return named.size;
+}
+
 // ---- MARK -------------------------------------------------------------
 
 // Tag every doc matching (keyField == value) for soft-deletion. Returns count.
@@ -277,7 +384,8 @@ async function markWhere(collection, keyField, value, requestId, paper) {
         if (cursor) q = q.startAfter(cursor);
         const plain = await q.get();
         if (plain.empty) break;
-        if (paper) {
+        // The registry's entry for a paper code names no teacher (js/pseudonymised-ids.js).
+        if (paper && collection !== 'pseudonymised_ids') {
             for (const doc of plain.docs) paper.teachers.add(doc.get('teacherUid') || null);
         }
         // The tagged ones too: before this step existed, a mark hid the reports.
@@ -325,7 +433,7 @@ async function markUidDoc(collection, authUid, requestId) {
 }
 
 async function markRequest(reqDoc) {
-    let { pseudonym, authUid, status, attempts } = reqDoc.data();
+    let { pseudonym, authUid, status, attempts, teacherUid, reviewedBy, fromRequest } = reqDoc.data();
     const refreshing = status === 'marked';
     const requestId = reqDoc.id;
     // By id only: see the header on why the pseudonym and uid stay out of logs.
@@ -376,8 +484,13 @@ async function markRequest(reqDoc) {
             }
         }
     }
-    if (paper && paper.teachers.size > 1) {
-        const reason = 'Paper code matches multiple teacher scopes';
+    let reason = paper && paper.teachers.size > 1 ? PAPER_SCOPES : null;
+    // What nobody decided on is checked again each time: a week is enough for
+    // another student to answer under the same name.
+    if (paper && !reason && !failures.length && teacherUid && reviewedBy === 'auto') {
+        reason = await paperCodeHeld(pseudonym, teacherUid, fromRequest && await codesOfPerson(fromRequest));
+    }
+    if (reason) {
         console.warn(`  request ${requestId}: ${reason}, held for admin review`);
         if (!dryRun) {
             if (refreshing || attempts) await unmarkRequest(requestId);
@@ -405,6 +518,15 @@ async function markRequest(reqDoc) {
             } catch (err) {
                 recordFailure(collection, err);
             }
+        }
+    }
+
+    if (pseudonym && !paper) {
+        try {
+            const followed = await followPaperCodes(reqDoc, pseudonym);
+            if (followed) counts.paperCodes = followed;
+        } catch (err) {
+            recordFailure('paperCodes', err);
         }
     }
 
@@ -510,6 +632,10 @@ async function purgeExpired() {
             counts.sessionUploadersRedacted = await redactReportField('sessions', 'userId', reqDoc.get('authUid'));
             // After the purge, so only the events of others are left to read.
             counts.reportEventsRedacted = await redactReportEvents(reqDoc.get('pseudonym'));
+            // A signed-in student's questionnaire must not name a code whose answers went.
+            if (PAPER_CODE.test(reqDoc.get('pseudonym'))) {
+                counts.paperCodesUnnamed = await redactReportField('questionnaires', 'paperStudentId', reqDoc.get('pseudonym'));
+            }
             Object.assign(counts, teams, paper, rotation, finalized, shares, tombstone, { recorderStudentIdRedacted, writerUidRedacted });
             // Last, the learner's sign-in account, which keeps an e-mail address
             // and a display name. An error here is thrown before the request is
@@ -1024,6 +1150,11 @@ async function cancelRequest(requestId) {
             processedBy: 'process-deletion-requests.mjs',
         });
     }
+    // The student's paper codes were followed from this request (followPaperCodes).
+    const paper = await db.collection('deletionRequests').where('fromRequest', '==', requestId).limit(50).get();
+    for (const doc of paper.docs) {
+        if (['pending', 'approved', 'marked'].includes(doc.get('status'))) await cancelRequest(doc.id);
+    }
 }
 
 // ---- AUTOMATIC REVIEW -------------------------------------------------
@@ -1033,7 +1164,9 @@ async function cancelRequest(requestId) {
 // to the filer's own account, so these facts are the filer's, not claims:
 //   - no pseudonym: only the filer's own uid-keyed documents are touched;
 //   - the account holds the claim on that S### (studentIdClaims, created
-//     with the reservation and never pointed at someone else's id).
+//     with the reservation and never pointed at someone else's id);
+//   - a teacher asks for the answers under a paper code, and every row under
+//     it is that teacher's (paperCodeHeld).
 // What neither confirms stays 'pending' for an admin. Knowing a pseudonym
 // proves nothing: teammates see each other's (shared submissions, role
 // rotation), provisional ids included, and a paper-arm P_ id is derived
@@ -1047,6 +1180,9 @@ async function ownershipOf(data) {
     const pseudonym = typeof data.pseudonym === 'string' && data.pseudonym ? data.pseudonym : null;
     const authUid = typeof data.authUid === 'string' && data.authUid ? data.authUid : null;
     if (!pseudonym) return 'own-account-only';
+    if (data.teacherUid && !data.fromRequest && !authUid && PAPER_CODE.test(pseudonym)) {
+        return await paperCodeHeld(pseudonym, data.teacherUid) ? null : 'paper-code-of-teacher';
+    }
     if (!authUid) return null;
     if (FINAL_ID.test(pseudonym)) {
         const claim = await db.collection('studentIdClaims').doc(authUid).get();
@@ -1096,21 +1232,27 @@ async function autoReview() {
 // means a flood of forged pending requests cannot crowd a real one out of
 // the batch: only autoReview or an admin can put a request in this set.
 async function markApproved() {
-    const snap = await db.collection('deletionRequests')
-        .where('status', '==', 'approved').limit(50).get();
-    if (snap.empty) { console.log('[mark] no approved requests.'); return; }
-    console.log(`[mark] ${snap.size} approved request(s).`);
-    for (const reqDoc of snap.docs) {
-        try {
-            await markRequest(reqDoc);
-        } catch {
-            console.error(`  MARK INCOMPLETE for ${reqDoc.id} — leaving it approved for retry`);
-            if (!dryRun) {
-                // A failed acknowledgement can follow a successful mark. Keep its status.
-                await reqDoc.ref.update({
-                    lastAttemptAt: FieldValue.serverTimestamp(),
-                    attempts: FieldValue.increment(1),
-                });
+    const done = new Set();
+    // The second pass takes the paper codes that the first one followed (followPaperCodes).
+    for (const pass of [1, 2]) {
+        const snap = await db.collection('deletionRequests')
+            .where('status', '==', 'approved').limit(50).get();
+        const docs = snap.docs.filter((d) => !done.has(d.id));
+        if (!docs.length) { if (pass === 1) console.log('[mark] no approved requests.'); return; }
+        console.log(`[mark] ${docs.length} approved request(s).`);
+        for (const reqDoc of docs) {
+            done.add(reqDoc.id);
+            try {
+                await markRequest(reqDoc);
+            } catch {
+                console.error(`  MARK INCOMPLETE for ${reqDoc.id} — leaving it approved for retry`);
+                if (!dryRun) {
+                    // A failed acknowledgement can follow a successful mark. Keep its status.
+                    await reqDoc.ref.update({
+                        lastAttemptAt: FieldValue.serverTimestamp(),
+                        attempts: FieldValue.increment(1),
+                    });
+                }
             }
         }
     }

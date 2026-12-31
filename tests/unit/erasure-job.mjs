@@ -28,7 +28,7 @@ export function processor(request, docs, dryRun = false, beforeWrite = () => {})
     const logs = [];
     const deleted = [];
     const log = (...args) => logs.push(args.join(' '));
-    docs.deletionRequests = { req: { status: 'approved', ...request } };
+    docs.deletionRequests = { ...docs.deletionRequests, req: { status: 'approved', ...request } };
     const req = docs.deletionRequests.req;
     const db = {
         collection(name) {
@@ -93,14 +93,19 @@ export function processor(request, docs, dryRun = false, beforeWrite = () => {})
         },
     };
     const load = new Function('db', 'FieldValue', 'auth', 'deleteAuthAccount', 'dryRun', 'console', 'GRACE_DAYS', 'process', ...Object.keys(teamRecord),
-        body + '\nreturn { markRequest, markApproved, purgeExpired, cancelRequest };');
+        body + '\nreturn { autoReview, markRequest, markApproved, purgeExpired, cancelRequest };');
     const api = load(db, FieldValue, { deleteUser: (uid) => deleted.push(uid) }, deleteAuthAccount, dryRun,
         { log, warn: log, error: log }, 7, { env: {} }, ...Object.values(teamRecord));
     return {
         req, deleted, logs,
+        review: () => api.autoReview(),
         run: () => api.markApproved(),
         mark: async () => api.markRequest(await db.collection('deletionRequests').doc('req').get()),
-        purge: () => { req.purgeAfter = new Date(0); return api.purgeExpired(); },
-        cancel: () => api.cancelRequest('req'),
+        // The days of grace are over, for every request that is marked.
+        purge: () => {
+            for (const r of Object.values(docs.deletionRequests)) if (r === req || r.status === 'marked') r.purgeAfter = new Date(0);
+            return api.purgeExpired();
+        },
+        cancel: (id = 'req') => api.cancelRequest(id),
     };
 }

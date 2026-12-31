@@ -291,7 +291,12 @@ export function splitRecord(rec) {
 export function completedErasures(auditDocs) {
     return auditDocs
         .filter((a) => a && a.phase === 'purged')
-        .map((a) => ({ requestId: a.requestId || a.id, pseudonym: a.pseudonym || null, authUid: a.authUid || null }));
+        .map((a) => ({
+            requestId: a.requestId || a.id, pseudonym: a.pseudonym || null, authUid: a.authUid || null,
+            // A paper code comes from the class and the name, so what was
+            // answered under it after the purge is not what was erased.
+            ...(/^P_/.test(a.pseudonym) && a.purgedAt && a.purgedAt.toMillis ? { until: new Date(a.purgedAt.toMillis()).toISOString() } : {}),
+        }));
 }
 
 /**
@@ -337,7 +342,7 @@ export function eraseRecord(rec, erasures, reports = new Map()) {
     let d = rec.d;
     if (!top || !d || typeof d !== 'object') return rec;
     const ids = new Set(erasures.map((e) => e.requestId));
-    const pseudos = new Set(erasures.map((e) => e.pseudonym).filter(Boolean));
+    const pseudos = new Set(erasures.filter((e) => !(e.until && d.timestamp > e.until)).map((e) => e.pseudonym).filter(Boolean));
     const uids = new Set(erasures.map((e) => e.authUid).filter(Boolean));
 
     if (TAGGED_COLLECTIONS.includes(coll) && ids.has(d._erasureRequestId)) return null;
@@ -385,6 +390,7 @@ export function eraseRecord(rec, erasures, reports = new Map()) {
             if (typeof v === 'string') { copy(); delete d.counts[k]; }
         }
     }
+    if (coll === 'questionnaires' && pseudos.has(d.paperStudentId)) { copy(); delete d.paperStudentId; }
     if (coll === 'paperProgress') {
         const holds = (s) => (s && typeof s === 'object') ? pseudos.has(s.id) : pseudos.has(s);
         if (Array.isArray(d.students) && d.students.some(holds)) { copy(); d.students = d.students.filter((s) => !holds(s)); }

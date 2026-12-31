@@ -141,12 +141,16 @@
         return (typeof v === 'string' && PSEUDONYM.test(v)) ? v : null;
     }
 
+    // Why the daily run left the answers under a paper code for a person
+    // (paperCodeHeld in the processor).
+    const PAPER_REASONS = ['Paper code matches multiple teacher scopes', 'Paper code named by another student',
+        'Paper code named without a teacher'];
+
     // Only the processor's fixed outcomes and error codes belong in the download.
     function scrubText(v) {
         if (v === null || v === undefined || v === '') return null;
         if (typeof v !== 'string' || v.length > 500) return '[withheld]';
-        if (['no-account', 'kept-teacher', 'would-delete', 'deleted', 'not-found',
-            'Paper code matches multiple teacher scopes'].includes(v)) return v;
+        if (['no-account', 'kept-teacher', 'would-delete', 'deleted', 'not-found', ...PAPER_REASONS].includes(v)) return v;
         return v.split('; ').every((part) => /^[A-Za-z_-]+: (?:code [0-9]{1,2}|failed)$/.test(part))
             ? v : '[withheld]';
     }
@@ -268,6 +272,9 @@
             // Who approved or rejected it: 'auto' (the daily run, because the
             // request proved ownership) or 'admin'. Never the admin's uid.
             reviewed_by: req.reviewedBy === 'auto' ? 'auto' : (req.reviewedBy ? 'admin' : null),
+            // Who asked for the answers under a paper code: a student's own
+            // request, which the daily run followed to it, or their teacher.
+            paper: req.fromRequest ? 'student' : (req.teacherUid ? 'teacher' : null),
             // Approved over two days ago and still not marked: the workflow is not running.
             stale: (state === 'waiting' || state === 'retrying') && (reviewedMs ?? requestedMs) !== null &&
                 nowMs - (reviewedMs ?? requestedMs) > STALE_MS,
@@ -500,7 +507,7 @@
     function view() {
         const busy = state.loading;
         const intro = h('p', { class: 'ra-meta', style: 'margin: 0 0 14px;',
-            text: fill(_t('hub.er.intro', 'A learner who withdraws consent and asks for their data to be deleted files a request. The daily erasure run approves it by itself when the request came from the learner\'s own account: the account holds the pseudonym. A request it cannot confirm (one learner filing under another\'s pseudonym looks just like that) waits here for your decision; approve it only if that learner told you they withdrew. After approval the run marks the data, and once the {days}-day grace window has passed the next run erases it for good; until then the request can be cancelled. Learners appear by pseudonym only, never by name or e-mail address.'),
+            text: fill(_t('hub.er.intro', 'A learner who withdraws consent and asks for their data to be deleted files a request. The daily erasure run approves it by itself when the request came from the learner\'s own account: the account holds the pseudonym. A request it cannot confirm (one learner filing under another\'s pseudonym looks just like that) waits here for your decision; approve it only if that learner told you they withdrew. After approval the run marks the data, and once the {days}-day grace window has passed the next run erases it for good; until then the request can be cancelled. Learners appear by pseudonym only, never by name or e-mail address. The answers that a student of a paper class gave at the shared computer have a code of their own (P_) and a request of their own: their teacher files it, or it follows the request of a student who had also signed in.'),
                 { days: GRACE_DAYS }) });
         const toolbar = h('div', { class: 'ra-toolbar' },
             h('button', { type: 'button', class: 'btn btn-primary', id: 'er-download', disabled: busy, onclick: downloadRecord },
@@ -539,7 +546,9 @@
             const detailId = (reviewing ? 'er-review-' : 'er-cancel-') + row.request_id;
             const expanded = state.expanded === row.request_id;
             const stateText = stateLabel(row) + (row.reviewed_by === 'auto'
-                ? ' ' + _t('hub.er.autoApproved', '(approved automatically: filed from the learner\'s own account)')
+                ? ' ' + (row.paper === 'student' ? _t('hub.er.autoPaperStudent', '(approved automatically: the student\'s own questionnaire names the code)')
+                    : row.paper === 'teacher' ? _t('hub.er.autoPaperTeacher', '(approved automatically: the teacher of the answers asked for it)')
+                    : _t('hub.er.autoApproved', '(approved automatically: filed from the learner\'s own account)'))
                 : '') + (row.stale
                 ? ' ' + _t('hub.er.stale', 'Approved over two days ago and not marked yet: check the erasure workflow.')
                 : '') + (row.review_overdue
@@ -597,11 +606,22 @@
                     _t('hub.er.copy', 'Copy command'))));
     }
 
+    /** What the daily run could not confirm, for the admin who decides. */
+    function reviewText(row) {
+        const paper = {
+            [PAPER_REASONS[0]]: _t('hub.er.paperScopes', 'The answers under the code are not all of one teacher. The code is made from the class and the name that a student types, so two students can have the same one. While the answers of two teachers stand under it, the daily run erases nothing and the request comes back here. Approve only if you know that all of them belong to the student who asked.'),
+            [PAPER_REASONS[1]]: _t('hub.er.paperNamesake', 'A student who withdrew named the code as their own, for the answers they gave at the shared computer. Another student\'s questionnaire names the same code, so some of the answers may belong to that student. Approve only if you know that all of them belong to the student who withdrew.'),
+            [PAPER_REASONS[2]]: _t('hub.er.paperNoTeacher', 'A student who withdrew named the code as their own, for the answers they gave at the shared computer. Their questionnaires do not name one teacher, so the daily run could not check whose the answers are. Approve only if you know that all of them belong to the student who withdrew.'),
+        }[row.paper === 'teacher' ? PAPER_REASONS[0] : row.last_error];
+        return paper ? paper + ' ' + _t('hub.er.reviewThen', 'Approving starts the erasure at the next daily run; rejecting closes the request and erases nothing.')
+            : _t('hub.er.reviewHow', 'The automatic check could not confirm that the request came from the learner the pseudonym belongs to. Approve only if that learner told you they withdrew consent. Approving starts the erasure at the next daily run; rejecting closes the request and erases nothing.');
+    }
+
     function reviewDetail(row, detailId) {
         const busy = state.reviewing === row.request_id;
         return h('tr', { id: detailId, class: 'er-review-detail' },
             h('td', { colspan: '6' },
-                h('p', { style: 'margin: 0 0 8px;', text: _t('hub.er.reviewHow', 'The automatic check could not confirm that the request came from the learner the pseudonym belongs to. Approve only if that learner told you they withdrew consent. Approving starts the erasure at the next daily run; rejecting closes the request and erases nothing.') }),
+                h('p', { style: 'margin: 0 0 8px;', text: reviewText(row) }),
                 h('div', { class: 'ra-toolbar' },
                     h('button', { type: 'button', class: 'btn btn-primary er-approve', disabled: busy,
                         onclick: () => review(row.request_id, 'approved') },

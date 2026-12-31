@@ -361,7 +361,7 @@ test('a finished erasure without the pair still shows it was done, and whether a
 test('a row is built from fixed fields: an unexpected field on a document never reaches it', () => {
     const row = M.buildRow('r1', { pseudonym: 'S001', status: 'pending', name: 'Maria Papadopoulou', email: 'm@x.gr' },
         { phase: 'marked', studentName: 'Maria' }, Date.now());
-    assert.deepEqual(Object.keys(row).filter((k) => k !== 'stale' && k !== 'review_overdue'), [...M.COLUMNS]);
+    assert.deepEqual(Object.keys(row).filter((k) => !['stale', 'review_overdue', 'paper'].includes(k)), [...M.COLUMNS]);
     assert.ok(!JSON.stringify(row).includes('Maria'));
     for (const bad of ['Maria Papadopoulou', 'S01', 'uid-like-string-1234567890', '', null, 42]) {
         assert.equal(M.pseudonymOf(bad), null, String(bad));
@@ -492,6 +492,37 @@ test('Review approves a pending request: status, reviewer and server time, then 
         { status: 'approved', reviewedBy: 'admin1', reviewedAt: 'SERVER_TIMESTAMP' }]]);
     assert.ok(p.reads.length > readsBefore, 'the queue is read again after the decision');
     assert.match(p.text(), /Request approved\. The next daily run marks the data\./);
+});
+
+test('a request for the answers under a paper code says who asked, and why it waits', async () => {
+    const paper = (id, over) => [id, { pseudonym: 'P_0a1b2c3d', authUid: null, requestedAt: ts(new Date(NOW - 3600e3).toISOString()),
+        status: 'pending', autoReview: { verified: false }, ...over }];
+    const p = page({ teacher: { uid: 'admin1', isAdmin: true }, requests: [
+        paper('r-paper-1', { fromRequest: 'r', lastError: 'Paper code named by another student' }),
+        paper('r-paper-2', { fromRequest: 'r', lastError: 'Paper code named without a teacher' }),
+        paper('r-paper-3', { fromRequest: 'r', lastError: 'Paper code matches multiple teacher scopes' }),
+        paper('ofTeacher', { teacherUid: 'uidAAAA1111' }),
+        paper('byStudent', { fromRequest: 'r', teacherUid: 'uidAAAA1111', status: 'approved', reviewedBy: 'auto' }),
+        paper('byTeacher', { teacherUid: 'uidAAAA1111', status: 'approved', reviewedBy: 'auto' }),
+    ] });
+    p.activate();
+    await p.settle();
+    assert.match(p.text(), /the student's own questionnaire names the code/);
+    assert.match(p.text(), /the teacher of the answers asked for it/);
+    assert.doesNotMatch(p.text(), /filed from the learner's own account\)|uidAAAA1111/);
+    for (const [id, why] of [['r-paper-1', /Another student's questionnaire names the same code/],
+        ['r-paper-2', /do not name one teacher/], ['r-paper-3', /not all of one teacher/], ['ofTeacher', /not all of one teacher/]]) {
+        p.doc.querySelector(`[data-request="${id}"]`).click();
+        assert.match(p.text(), why, id);
+        assert.match(p.text(), /rejecting closes the request and erases nothing/);
+        assert.doesNotMatch(p.text(), /could not confirm that the request came from the learner/);
+    }
+    // The downloaded record keeps the reason; the processor writes these words.
+    const row = M.buildRow('x', paper('x', { lastError: 'Paper code named by another student' })[1], null, NOW);
+    assert.equal(row.last_error, 'Paper code named by another student');
+    for (const reason of ['matches multiple teacher scopes', 'named by another student', 'named without a teacher']) {
+        assert.ok(SCRIPT.includes(`'Paper code ${reason}'`) && SRC.includes(`'Paper code ${reason}'`), reason);
+    }
 });
 
 test('Review rejects a pending request, and a refused write says so', async () => {
