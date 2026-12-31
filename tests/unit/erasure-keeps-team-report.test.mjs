@@ -272,6 +272,39 @@ test('a report that a phone sends after the purge is the team’s too, and the r
     nothingOfTheLeaver(docs);
 });
 
+test('a late report keeps its place when no report of that session came before', async () => {
+    const want = await cards(lesson());
+    const wantMarks = marks(lesson());
+    const docs = lesson();
+    docs.teams = { T001: { name: 'Rovers', classId: 'C01', condition: 'AR_ASYMMETRIC', createdBy: T, members: [{ id: 'S001', email: 'e' }], captainId: 'S002' } };
+    const late = Object.fromEntries(['check', 'first', 'second', 'alone'].map((id) => [id, docs.events[id]]));
+    for (const id of Object.keys(late)) delete docs.events[id];
+    const h = processor(REQUEST, docs);
+    await h.mark();
+    await h.purge();
+    assert.ok(!Object.values(docs.sessions).some((s) => s.teamRecord), 'nothing was kept of that session');
+    Object.assign(docs.events, late);
+    await h.purge();
+    assert.deepEqual(await cards(docs), want);
+    assert.deepEqual(marks(docs), { ...wantMarks, Rovers: { ...wantMarks.Rovers, sessions: 2 } });
+    nothingOfTheLeaver(docs);
+    assert.doesNotMatch(JSON.stringify([docs.events, docs.sessions]), /S001|sess_1"/);
+    // Nothing says whose the report without a team is: it goes, and the job says so.
+    assert.equal(docs.events.alone, undefined);
+    assert.match(h.logs.join('\n'), /LATE REPORT alone names no team/);
+    assert.match(h.logs.join('\n'), /"reportsWithoutTeam":1/);
+    assert.doesNotMatch(h.logs.join('\n'), /S001|sess_|LATE REPORT (first|second|check)/);
+
+    // Another teacher's team under the same id lends it neither name nor class.
+    const other = lesson();
+    other.teams = { T001: { name: 'Harbour', classId: 'C09', createdBy: 'other-teacher' } };
+    delete other.sessions.sess_1;
+    await processor(REQUEST, other).mark();
+    const [made] = Object.values(other.sessions).filter((s) => s.teamRecord);
+    assert.deepEqual([made.teamId, made.teamName, made.classId, made.teacherUid, made.scenarioId, made.startTime],
+        ['T001', undefined, undefined, T, 'hvac-refrigeration-01', '2026-11-20T09:00:00.000Z']);
+});
+
 test('a teammate who leaves later takes nothing of the team with them', async () => {
     const docs = lesson();
     const before = await cards(docs);

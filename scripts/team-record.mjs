@@ -68,6 +68,23 @@ export function teamSession(sessionId, session, teamId) {
     return { ...own, sessionId: teamSessionId(sessionId), ...(hour ? { startTime: hour, endTime: hour } : {}), teamRecord: true };
 }
 
+/**
+ * What a report and its team's document (or null) say of a session that is
+ * gone, for teamSession above. The story stands in the id of the sent report,
+ * `<team>__<story>__loc<n>` (js/session-lock.js).
+ */
+export function sessionOfReport(event, team) {
+    const own = event.teacherUid || null;
+    const owner = team && team.createdBy !== 'teacher' ? team.createdBy : null;
+    // A team id can be another teacher's too, where a team never reached the cloud.
+    const known = team && (!own || !owner || owner === own) ? team : {};
+    const sent = String((event.data && event.data.pendingSubmissionId) || '').split('__');
+    return {
+        teamId: teamIdOf(event), teamName: known.name, classId: known.classId, condition: known.condition,
+        teacherUid: own || owner, scenarioId: sent.length > 2 ? sent[sent.length - 2] : null, startTime: event.timestamp,
+    };
+}
+
 /** The report's event as the team's own record. `leavers` holds the codes of those who go. */
 export function teamReport(event, leavers) {
     const data = event.data && typeof event.data === 'object' ? event.data : {};

@@ -78,7 +78,7 @@ import { initializeApp, applicationDefault } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { deleteAuthAccount } from './erasure-auth-account.mjs';
-import { WRITER_FIELDS, isTeamReport, teamIdOf, teamReport, teamSession, teamSessionId } from './team-record.mjs';
+import { WRITER_FIELDS, isTeamReport, sessionOfReport, teamIdOf, teamReport, teamSession, teamSessionId } from './team-record.mjs';
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'ar-vet';
 const GRACE_DAYS = Number(process.env.ERASURE_GRACE_DAYS || 7);
@@ -195,7 +195,8 @@ const TAGGED_COLLECTIONS = [...CASCADE.map((c) => c.collection), ...UID_KEYED];
  * report either as it was or done, and the next run goes on from there.
  *
  * Without a requestId (rows that arrive after the purge) nothing is held.
- * Returns false for an event that is not a team's report.
+ * Returns false for an event that is not a team's report, or that no team is
+ * known for.
  */
 async function keepTeamReport(doc, pseudonym, requestId) {
     const event = doc.data();
@@ -205,8 +206,18 @@ async function keepTeamReport(doc, pseudonym, requestId) {
     const teams = sessions.doc(teamSessionId(event.sessionId));
     let session = null;
     if (own.exists) session = teamSession(event.sessionId, own.data(), teamIdOf(event));
-    // The student's session went with an earlier purge, the team's is there.
-    else if ((await teams.get()).exists) session = {};
+    else {
+        // The student's session went with an earlier purge. The team's is there
+        // if a report came before; if not, the report and its team make one.
+        const kept = await teams.get();
+        if (kept.exists && kept.get('scenarioId')) session = {};
+        else {
+            const teamId = teamIdOf(event);
+            const team = teamId ? await db.collection('teams').doc(teamId).get() : null;
+            session = teamSession(event.sessionId, sessionOfReport(event, team && team.exists ? team.data() : null), teamId);
+            if (kept.exists) session = { ...session, ...kept.data() };
+        }
+    }
     if (!session) return false;
     if (dryRun) return true;
     const batch = db.batch();
@@ -697,7 +708,13 @@ async function purgeLateRows() {
                 const batch = db.batch();
                 for (const d of snap.docs) {
                     // A team report that a phone sent late is the team's as well.
-                    if (collection !== 'events' || !await keepTeamReport(d, pseudonym, null)) batch.delete(d.ref);
+                    if (collection === 'events' && await keepTeamReport(d, pseudonym, null)) continue;
+                    if (collection === 'events' && d.get('eventType') === 'writing_submission') {
+                        // Handed in alone, so it is the student's own. Said, in case it was not.
+                        console.log(`  LATE REPORT ${d.id} names no team: deleted with the student's other rows`);
+                        counts.reportsWithoutTeam = (counts.reportsWithoutTeam || 0) + 1;
+                    }
+                    batch.delete(d.ref);
                 }
                 await batch.commit();
                 if (snap.size < 500) break;
