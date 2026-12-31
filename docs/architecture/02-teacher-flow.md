@@ -590,6 +590,9 @@ sandbox Reset) section. Every control carries an
 - **Class name** (`mcSettingsRenameClass`): uniqueness and reserved-name
   guards; migrates the condition assignment and the PseudonymisedIds classroom
   mapping so teams keep the same C##.
+  While the server has not answered, the line under the field says that the new
+  name is being saved; when the save fails, the dialog says why and the line
+  that the class was not renamed. **Delete class** does the same.
 - **Delete class** (`mcSettingsDeleteClass`): the confirm names the
   live-session consequence when one applies; ends the session first and aborts on
   failure; removes the class from `marsvet-classes`/`teacherClasses`, releases its

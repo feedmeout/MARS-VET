@@ -2682,6 +2682,10 @@
             el: 'Η τάξη ακόμη συγχρονίζεται. Αφήστε τη σελίδα ανοιχτή μέχρι να ολοκληρωθεί η αποθήκευση.' },
         'hub.mc.settings.changed': { en: 'The class changed elsewhere. Check the latest class list and settings before trying again.',
             el: 'Η τάξη άλλαξε από άλλη συσκευή ή καρτέλα. Ελέγξτε τη λίστα των τάξεων και τις ρυθμίσεις πριν δοκιμάσετε ξανά.' },
+        'hub.mc.settings.renaming': { en: 'Saving the new name…', el: 'Αποθήκευση του νέου ονόματος…' },
+        'hub.mc.settings.renameFailed': { en: 'The class was not renamed.', el: 'Το όνομα της τάξης δεν άλλαξε.' },
+        'hub.mc.settings.deleting': { en: 'Deleting the class…', el: 'Διαγραφή της τάξης…' },
+        'hub.mc.settings.deleteFailed': { en: 'The class was not deleted.', el: 'Η τάξη δεν διαγράφηκε.' },
         'hub.mc.settings.saveFailed': { en: 'Could not save the class online. Please try again.', el: 'Δεν ήταν δυνατή η αποθήκευση της τάξης στο διαδίκτυο. Δοκιμάστε ξανά.' },
         'hub.mc.settings.condSyncFailed': { en: 'Saved, but syncing to some teams failed — students may still get ' +
                                     'the old condition. Check your connection and reopen the Teams ' +

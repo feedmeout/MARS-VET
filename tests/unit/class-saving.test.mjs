@@ -102,6 +102,29 @@ test('a refused rename moves neither the lesson, the pin nor the classroom id', 
     assert.deepEqual(h.local(), initial);
 });
 
+// On a slow line nothing showed that the press had been heard, and a refusal left
+// no word where the teacher had pressed. Both fail without the change.
+test('renaming and deleting a class say that they are waiting, and what happened when they fail', async () => {
+    const press = { 'mc-settings-rename-status': h => h.rename('Beta'), 'mc-settings-delete-status': h => h.ctx.mcSettingsDeleteClass() };
+    const waits = { 'mc-settings-rename-status': 'Saving the new name…', 'mc-settings-delete-status': 'Deleting the class…' };
+    const fails = { 'mc-settings-rename-status': 'The class was not renamed.', 'mc-settings-delete-status': 'The class was not deleted.' };
+    for (const line of Object.keys(press)) {
+        let answer;
+        const h = hub({ before: () => new Promise(done => { answer = done; }).then(denied) });
+        const pressed = press[line](h);
+        while (!answer) await null;
+        assert.deepEqual(h.status.map(s => [s.id, s.msg]), [[line, waits[line]]], 'while the server has not answered');
+        answer();
+        await pressed;
+        assert.equal(h.status.at(-1).msg, fails[line]);
+        assert.equal(h.selected(), 'Alpha');
+        assert.equal(h.alerts.length, 1, 'the dialog says why');
+    }
+    const h = hub();
+    await h.ctx.mcSettingsDeleteClass();
+    assert.deepEqual([h.selected(), h.alerts], [null, []]);
+});
+
 test('refused settings do not become local defaults or advance the class', async () => {
     const h = hub({ before: denied });
     await h.ctx.mcSettingsUpdateCefrLevel('A2');
@@ -253,7 +276,10 @@ for (const [action, apply] of Object.entries({
         await apply(h);
         assert.equal(h.changes[0], 'classes');
         assert.equal(h.selected(), 'Default Class');
-        assert.deepEqual(h.status, []);
+        // The line that says the save is on its way belongs to the class it was pressed in.
+        const waiting = { rename: ['Saving the new name…'], delete: ['Deleting the class…'] }[action] || [];
+        assert.deepEqual(h.status.map(s => s.msg), waiting);
+        assert.ok(h.status.every(s => s.selected === 'Alpha'));
     });
 }
 
@@ -276,7 +302,7 @@ test('deleting a class cannot end or strand a lesson that began after the questi
         assert.deepEqual(ended, timing === 'during end' ? ['first'] : [], timing);
         assert.deepEqual(h.cloud.classes, initial, timing);
         assert.equal(h.selected(), 'Alpha');
-        assert.match(h.status[0].msg, /lesson.*changed/i);
+        assert.match(h.status.at(-1).msg, /lesson.*changed/i);
     }
 });
 
@@ -292,7 +318,7 @@ test('confirmation of delete belongs to the old class even if another tab reuses
     await h.ctx.mcSettingsDeleteClass();
     assert.deepEqual(h.cloud.classes, newer);
     assert.deepEqual(h.local(), newer);
-    assert.match(h.status[0].msg, /class.*changed/i);
+    assert.match(h.status.at(-1).msg, /class.*changed/i);
 });
 
 test('the last of several quick changes to one setting stands, also when it takes the first one back', async () => {

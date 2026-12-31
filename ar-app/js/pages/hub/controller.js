@@ -9647,7 +9647,8 @@
                              type === 'error' ? '#C22D23' :
                              type === 'warning' ? '#A05F12' : 'var(--text-light)';
             if (type === 'success' || type === 'error') {
-                setTimeout(() => { if (el) el.textContent = ''; }, 3000);
+                // Only this line: the next try may be under way by then.
+                setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 3000);
             }
         }
 
@@ -10107,6 +10108,9 @@
                 return;
             }
 
+            // A slow line keeps the save waiting, and nothing showed that the
+            // press had been heard.
+            mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.renaming', 'Saving the new name…'), 'info');
             while (saveClasses.running) await saveClasses.running;
             if (AppState.getSelectedClassName() !== selected) return;   // renamed or left meanwhile
             const classes = getClasses() || [];
@@ -10156,6 +10160,10 @@
             const saved = await saveClasses(classes, classes[idx], false, selected);
             if (saved === false) {
                 try { if (undoMapping) undoMapping(); } catch (_) { /* storage unavailable */ }
+                // The dialog of saveClasses says why; the line stays when it is closed.
+                if (AppState.getSelectedClassName() === selected) {
+                    mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.renameFailed', 'The class was not renamed.'), 'warning');
+                }
                 return;
             }
 
@@ -10268,6 +10276,8 @@
                 return;
             }
 
+            // As in the rename: the lesson's end and the save may both wait.
+            mcSettingsShowStatus('mc-settings-delete-status', hubT('hub.mc.settings.deleting', 'Deleting the class…'), 'info');
             while (saveClasses.running) await saveClasses.running;
             const classes = getClasses() || [];
             const idx = classes.findIndex(c => c.name === selected);
@@ -10305,7 +10315,12 @@
 
             if (lessonChanged()) return;
             const removed = classes.splice(idx, 1)[0];
-            if (await saveClasses(classes, removed, true) === false) return;
+            if (await saveClasses(classes, removed, true) === false) {
+                if (window.AppState && AppState.getSelectedClassName() === selected) {
+                    mcSettingsShowStatus('mc-settings-delete-status', hubT('hub.mc.settings.deleteFailed', 'The class was not deleted.'), 'warning');
+                }
+                return;
+            }
 
             // Release the device-local name → C## mapping, mirroring the
             // rename block above. Kept, it handed a class re-created under the
