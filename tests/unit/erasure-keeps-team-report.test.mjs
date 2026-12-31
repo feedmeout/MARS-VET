@@ -305,6 +305,75 @@ test('a late report keeps its place when no report of that session came before',
         ['T001', undefined, undefined, T, 'hvac-refrigeration-01', '2026-11-20T09:00:00.000Z']);
 });
 
+// A phone files one request for each id it has had, here the code of its first
+// minutes and the final one. The first report went out under the first code.
+const EARLY = 'S001-k3f9x2q';
+const twoIds = (early) => {
+    const docs = lesson();
+    for (const id of ['first', 'check']) docs.events[id].participantId = EARLY;
+    docs.events.first.data.recorderStudentId = EARLY;
+    docs.deletionRequests = { early: { pseudonym: EARLY, authUid: 'u-S001', requestedAtIso: 'then', ...early } };
+    return docs;
+};
+const unnamed = (list) => list.map((card) => card.replaceAll(EARLY, 'Unknown').replaceAll('Unknown-k3f9x2q', 'Unknown'));
+
+test('a cancel of one request leaves the reports of the other their session', async () => {
+    const want = unnamed(await cards(twoIds()));
+    for (const cancelled of ['early', 'req']) {
+        for (const otherIsPurged of [false, true]) {
+            const docs = twoIds({ status: 'approved' });
+            const h = processor(REQUEST, docs);
+            await h.run();
+            assert.deepEqual([h.req.status, docs.deletionRequests.early.status], ['marked', 'marked']);
+            const other = cancelled === 'req' ? docs.deletionRequests.early : h.req;
+            if (otherIsPurged) {
+                const wait = docs.deletionRequests[cancelled];
+                wait.status = 'approved';
+                await h.purge();
+                wait.status = 'marked';
+                assert.equal(other.status, 'done');
+            }
+            await h.cancel(cancelled);
+            const kept = Object.values(docs.events).filter((e) => e.teamRecord);
+            assert.ok(kept.length, 'the reports of the other request are kept');
+            for (const e of kept) assert.ok(docs.sessions[e.sessionId], `${cancelled} cancelled, other purged: ${otherIsPurged}`);
+            assert.deepEqual(docs.events[cancelled === 'early' ? 'first' : 'second'], twoIds().events[cancelled === 'early' ? 'first' : 'second']);
+            if (otherIsPurged) continue;
+            // With the second cancelled too, everything is as it was.
+            await h.cancel(cancelled === 'early' ? 'req' : 'early');
+            assert.deepEqual([docs.events, docs.sessions], [twoIds().events, twoIds().sessions]);
+            assert.deepEqual(unnamed(await cards(docs)), want);
+        }
+    }
+});
+
+test('the purge waits while another request of the same account has no decision', async () => {
+    const want = unnamed(await cards(twoIds()));
+    for (const decision of ['approved', 'rejected']) {
+        const docs = twoIds({ status: 'pending' });
+        docs.deletionRequests.mate = { pseudonym: 'S003', authUid: 'u-S003', status: 'approved' };
+        docs.deletionRequests.stranger = { pseudonym: 'S777', authUid: 'u-S777', status: 'pending' };
+        const h = processor(REQUEST, docs);
+        await h.run();
+        assert.equal(await h.purge(), 1, 'the request of a classmate waits for nobody');
+        assert.deepEqual([h.req.status, docs.deletionRequests.mate.status], ['marked', 'done']);
+        assert.ok(docs.sessions.sess_1, 'the session is there for the report that waits');
+        assert.deepEqual(h.deleted, ['u-S003']);
+        assert.match(h.logs.join('\n'), /PURGE req waits: request early of the same account has no decision yet/);
+        assert.doesNotMatch(h.logs.join('\n'), /S001|u-S/);
+        docs.deletionRequests.early.status = decision;
+        await h.run();
+        await h.purge();
+        assert.equal(h.req.status, 'done', decision);
+        assert.ok(h.deleted.includes('u-S001'));
+        if (decision === 'rejected') continue;
+        assert.equal(docs.deletionRequests.early.status, 'done');
+        assert.deepEqual(unnamed(await cards(docs)), want);
+        nothingOfTheLeaver(docs);
+        assert.doesNotMatch(JSON.stringify([docs.events, docs.sessions]), /S001|sess_1"/);
+    }
+});
+
 test('a teammate who leaves later takes nothing of the team with them', async () => {
     const docs = lesson();
     const before = await cards(docs);

@@ -775,6 +775,12 @@ For an approved `S###` without `authUid`, `markRequest` looks up
 request, audit and purge. Zero or multiple matches are logged by request id
 and only the pseudonym is processed. This lookup runs after approval.
 
+A phone files one request for each id it has had, all with its account. The
+purge of one waits while another of them is `pending`, and the output names
+both by request id: the reports of both can stand under one session, which the
+purge would take. A cancel leaves the team's session while a report kept for
+another request still stands under it (`releaseHeldReports`).
+
 For `P_` codes, `markWhere` collects `teacherUid` across every matching page of
 the cascade before any batch commits. A missing teacher counts as its own value.
 If values differ, `markRequest` returns the request to `pending` for an admin.

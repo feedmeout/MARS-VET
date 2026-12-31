@@ -30,6 +30,8 @@
  *                        The request keeps no pseudonym or account id after
  *                        that; erasureAudit drops them ERASURE_KEEP_PAIR_DAYS
  *                        (default 35) later (see unlinkFinishedErasures).
+ *                        A request waits while another one of the same account
+ *                        is still pending.
  *   --cancel <id>      — un-tag every doc marked for <id> and set the request
  *                        status="cancelled". Use --cancel to undo abuse caught
  *                        during the grace window.
@@ -242,7 +244,10 @@ async function keepTeamReport(doc, pseudonym, requestId) {
     return true;
 }
 
-/** Cancel: each held report goes back as it was, and the team's session goes. */
+/**
+ * Cancel: each held report goes back as it was, and the team's session goes,
+ * unless a report kept for the student's other request still stands under it.
+ */
 async function releaseHeldReports(requestId) {
     let total = 0;
     for (;;) {
@@ -257,8 +262,16 @@ async function releaseHeldReports(requestId) {
             batch.set(db.collection('events').doc(doc.id), event);
             batch.delete(doc.ref);
         }
+        const back = new Set(snap.docs.map((d) => d.id));
         for (const id of new Set(snap.docs.map((d) => d.get('sessionId')))) {
-            batch.delete(db.collection('sessions').doc(teamSessionId(id)));
+            // The kept reports are asked, not erasureHeld: the purge of the
+            // other request empties that, and its reports stay.
+            let used = false;
+            for await (const report of rowsWhere('events', 'sessionId', teamSessionId(id))) {
+                used = !back.has(report.id);
+                if (used) break;
+            }
+            if (!used) batch.delete(db.collection('sessions').doc(teamSessionId(id)));
         }
         await batch.commit();
         total += snap.size;
@@ -617,12 +630,25 @@ async function purgeExpired() {
     const snap = await db.collection('deletionRequests')
         .where('status', '==', 'marked')
         .where('purgeAfter', '<=', now)
-        .limit(50).get();
+        .limit(500).get();
     if (snap.empty) console.log('[purge] no requests past their grace window.');
     else console.log(`[purge] ${snap.size} request(s) past grace window.`);
+    // A phone files one request for each id it has had, and both can name rows
+    // of one session. While an admin has still to decide on one, the other
+    // waits: its purge would take the session that the reports of both need.
+    // Fifty a run, and one that waits takes no place from the next.
+    const due = [];
+    for (const reqDoc of snap.docs) {
+        if (due.length === 50) break;
+        const authUid = reqDoc.get('authUid');
+        const ofPerson = authUid && await db.collection('deletionRequests').where('authUid', '==', authUid).limit(50).get();
+        const open = ofPerson && ofPerson.docs.find((d) => d.get('status') === 'pending');
+        if (open) console.log(`  PURGE ${reqDoc.id} waits: request ${open.id} of the same account has no decision yet`);
+        else due.push(reqDoc);
+    }
     let done = 0;
     try {
-        for (const reqDoc of snap.docs) {
+        for (const reqDoc of due) {
             console.log(`[${dryRun ? 'DRY-RUN' : 'LIVE'}] PURGE ${reqDoc.id}`);
             if (!await markRequest(reqDoc)) continue;
             // The redactions first, by pseudonym/uid rather than by tag:
