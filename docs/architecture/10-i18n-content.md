@@ -1344,8 +1344,11 @@ Conversion rules worth knowing before authoring with it:
   readers' `getText(obj)` is `obj[lang] || obj.en || ''`, and `''` is falsy,
   so a Greek student sees the English. **A wizard-published scenario is
   monolingual unless someone fills the Greek in afterwards.**
-- **Publishing is gated on three things**: a title, at least one non-empty
-  scene, and a subject that exists in `SubjectsRegistry`.
+- **Publishing asks for what students cannot do without**: a title, at least one
+  non-empty scene, a subject that exists in `SubjectsRegistry`, two options or
+  more for each question, and something to write from: a `___` blank in weeks 1
+  to 3, the writing instructions from week 4 on. A question without a right
+  answer (a discussion) and a station without a scene are published.
 - The single global role split is **mirrored into every location** as
   `content.roleExclusiveInfo`, or `null` when empty — `null` rather than
   `undefined`, because Firestore's `set()` rejects `undefined` outright and

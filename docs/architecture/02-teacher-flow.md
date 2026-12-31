@@ -878,8 +878,10 @@ ended and a demo that starts again set `window.hubLeaving` first.
     registered subject, that each question has its text and two options or more
     (the phones leave out a question without options; `checkEditAnswers` asks the
     same of an edited story, and words in each option, and
-    `saveScenarioToFirebase` asks for its title), a `___` blank where full writing help applies, and
-    every media address: `unseenMedia` finds one the students' Station Info
+    `saveScenarioToFirebase` asks for its title), a `___` blank where full writing help applies,
+    the writing instructions where it does not (from week 4 on, `storyFullHelp`: the
+    phones show no form there, and the editor's save asks the same at every station
+    with a writing task), and every media address: `unseenMedia` finds one the students' Station Info
     panel would not show (it draws images and diagrams over https, and links
     videos and documents). It then converts via `storyToScenario()` and writes
     `customScenarios/{uid}__{scenarioId}` with `ownerUid` (id built by

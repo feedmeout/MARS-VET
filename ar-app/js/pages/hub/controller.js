@@ -16971,6 +16971,25 @@
             rememberEditWritingTask();
             if (!await checkEditRoleAnswers() || currentEditScenario !== editing || editWrites.has(editing.id)) return;
             const stations = currentEditScenario.locations || [];
+            // As publishStory() asks of a new story, at every station that asks
+            // for a text. A form left blank at a station without one makes none.
+            for (const [i, task] of Object.entries(editedContent)) {
+                if (!stations[i]?.writingTask && !task.instruction.en.trim() && !task.scaffolding.high.template.trim()
+                    && !task.scaffolding.low.hints.length) delete editedContent[i];
+            }
+            const untoldAt = storyFullHelp(currentEditScenario.week) ? -1 : stations.findIndex((loc, i) => {
+                const task = editedContent[i] || loc?.writingTask;
+                return task && !(getText(task.instruction) || task.instructions || '').trim();
+            });
+            if (untoldAt !== -1) {
+                goToEditTab(5);
+                document.getElementById('writing-location-select').value = untoldAt;
+                switchWritingLocation(untoldAt);
+                await mvAlert(hubT('hub.ee.err.needInstructions', 'The writing task of station {n} has no instructions. From week 4 on, students get no form to fill in, so write the instructions before you save.')
+                    .replace('{n}', untoldAt + 1));
+                document.getElementById('edit-writing-instructions').focus();
+                return;
+            }
             const unseenAt = stations.findIndex(loc => unseenMedia(loc?.arObjects));
             if (unseenAt !== -1) {
                 warnUnseenMedia(unseenMedia(stations[unseenAt].arObjects));
@@ -18603,6 +18622,14 @@
             URL.revokeObjectURL(url);
         }
 
+        // In the weeks of full writing help the form itself says what to write.
+        // From week 4 on, the instruction is all that a student has to go by.
+        function storyFullHelp(week) {
+            return window.ResearchConfig?.getScaffoldingLevel
+                ? String(ResearchConfig.getScaffoldingLevel(week)).toUpperCase() === 'HIGH'
+                : week <= 3;
+        }
+
         // Publish the story to the student app: convert to scenario format
         // and write Firestore customScenarios/{id}. The student app's
         // loadCustomScenarios() overlays the doc at boot — replace-by-id, or
@@ -18648,12 +18675,16 @@
                 goToStep(4);
                 return;
             }
-            const fullHelp = window.ResearchConfig?.getScaffoldingLevel
-                ? String(ResearchConfig.getScaffoldingLevel(story.meta.week)).toUpperCase() === 'HIGH'
-                : story.meta.week <= 3;
+            const fullHelp = storyFullHelp(story.meta.week);
             if (fullHelp && !story.writingTask.scaffolding.high.template.includes('___')) {
                 mvAlert(hubT('hub.ce.pub.needBlank', 'For full writing help, add a template with at least one ___ blank in the “Challenges” tab.'));
                 goToStep(5);
+                return;
+            }
+            if (!fullHelp && !story.writingTask.instructions.trim()) {
+                mvAlert(hubT('hub.ce.pub.needInstructions', 'The writing task has no instructions. From week 4 on, students get no form to fill in, so write the instructions in the “Challenges” tab before publishing.'));
+                goToStep(5);
+                document.getElementById('writing-instructions').focus();
                 return;
             }
 
