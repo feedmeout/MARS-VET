@@ -3142,8 +3142,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Ξεπαγωμένο κρέας και φουσκωμένα δοχεία παγωτού"
                   },
                   "observationPrompt": {
-                    "en": "Mark the damaged inventory. Note anything that refroze and then thawed again.",
-                    "el": "Σημειώστε το κατεστραμμένο απόθεμα. Σημειώστε ό,τι ξαναπάγωσε και μετά ξεπάγωσε."
+                    "en": "Mark the damaged inventory. Note what is soft, wet or bulging.",
+                    "el": "Σημειώστε το κατεστραμμένο απόθεμα. Γράψτε τι είναι μαλακό, βρεγμένο ή φουσκωμένο."
                   },
                   "position": { "x": -0.2, "y": 0.3, "z": 0.5 },
                   "sceneX": 75,
@@ -3151,8 +3151,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "visualStyle": "warning",
                   "roleVisibility": ["recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Bulging ice-cream containers indicate a partial refreeze after an initial thaw — the failure was not continuous from the start.",
-                    "el": "Τα φουσκωμένα δοχεία παγωτού δείχνουν μερικό ξαναπάγωμα μετά το αρχικό λιώσιμο — η βλάβη δεν ήταν συνεχής από την αρχή."
+                    "en": "Soft meat and bulging ice-cream containers show that everything thawed during one long failure. Nothing can be sold or frozen again.",
+                    "el": "Το μαλακό κρέας και τα φουσκωμένα δοχεία παγωτού δείχνουν ότι όλα ξεπάγωσαν σε μία μεγάλη διακοπή. Τίποτα δεν μπορεί να πουληθεί ή να ξαναπαγώσει."
                   },
                   "reportFieldKey": "inventory_damage_state",
                   "required": true,
@@ -3266,7 +3266,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "en": "Physical signs or data that help prove what happened",
                     "el": "Φυσικά σημάδια ή δεδομένα που βοηθούν να αποδειχθεί τι συνέβη"
                   },
-                  "example": "The bulging ice cream containers are evidence of temperature cycling.",
+                  "example": "The bulging ice cream containers are evidence of a long failure.",
                   "pronunciation": "/ˈevɪdəns/"
                 }
               ],
@@ -3474,7 +3474,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     {"accept":{"en":["wet","water","flooded","standing water","covered in water","meltwater","pooled"],"el":["νερ","βρεγμεν","πλημμυρισ","λιωμεν"],"also":["puddle","soaked"]},"hint":{"en":"What did you observe on the freezer floor?","el":"Τι παρατηρήσατε στο πάτωμα του θαλάμου;"}},
                     {"accept":{"en":["thawed","spoiled","ruined","defrosted","melted","damaged","bulging","15,000","15.000","15000","soften"],"el":["ξεπαγωμ","χαλασμ","λιωμ","κατεστραμμ","φουσκωμ","15.000","15,000","15000","μαλακ"],"also":["thaw","defrost","melting","spoilt","soft","destroyed","lost","warm","gone bad","went bad","bad condition"]},"hint":{"en":"Describe the state of the stored food — the damage panel summarises it.","el":"Περιγράψτε την κατάσταση των αποθηκευμένων τροφίμων — ο πίνακας ζημιών τη συνοψίζει."}},
                     {"accept":{"en":["dry","no frost","frost-free","without frost","not frosted","no ice","bare"],"el":["στεγν","ξηρ","χωρις παγο","γυμν","χωρίς καθόλου πάγο","κατάξερος"],"also":["ice-free","not frozen","without ice","without any ice"]},"hint":{"en":"Look at the evaporator coils — is there any frost on them?","el":"Κοιτάξτε τα πηνία εξατμιστή — υπάρχει πάγος πάνω τους;"}},
-                    {"accept":{"en":["rattling","grinding","strange noise","noise","loud","bang"],"el":["θορυβ","τριξιμ","κροταλισμ","δυνατ","κρότο"],"also":["rattle","strange sound","heard a sound","heard sounds"]},"hint":{"en":"What did the guard hear near the freezer around midnight? Ask the teammate who has the witness statement.","el":"Τι άκουσε ο φύλακας κοντά στον θάλαμο γύρω στα μεσάνυχτα; Ρωτήστε το μέλος της ομάδας με την κατάθεση του μάρτυρα."}},
+                    {"accept":{"en":["rattling","grinding","strange noise","noise","loud","bang","alarm"],"el":["θορυβ","τριξιμ","κροταλισμ","δυνατ","κρότο","συναγερμ"],"also":["rattle","strange sound","heard a sound","heard sounds"]},"hint":{"en":"What did the guard hear near the freezer around midnight? Ask the teammate who has the witness statement.","el":"Τι άκουσε ο φύλακας κοντά στον θάλαμο γύρω στα μεσάνυχτα; Ρωτήστε το μέλος της ομάδας με την κατάθεση του μάρτυρα."}},
                     {"accept":{"en":["2:47","02:47","2.47"],"el":["2:47","02:47","2.47"]},"hint":{"en":"At what exact time did the high-temperature alarm go off?","el":"Ποια ακριβώς ώρα χτύπησε ο συναγερμός υψηλής θερμοκρασίας;"}},
                     {"accept":{"en":["alarm","called the manager","called","voicemail","phone","tried calling"],"el":["συναγερμ","καλεσε","τηλεφων","ειδοποιησε","κάλεσα","κλήση του φύλακα"],"also":["rang","telephoned","left a message"]},"hint":{"en":"What did the guard do when the alarm sounded?","el":"Τι έκανε ο φύλακας όταν χτύπησε ο συναγερμός;"}},
                     {"accept":{"en":["-17","normal","last normal"],"el":["-17","κανονικ","φυσιολογικ"],"also":["temperature was fine","temperature was ok","freezer was fine","freezer was ok","it was fine","it was ok","everything was fine","everything was ok","still fine","still ok","everything ok","everything fine","^ok$","^fine$"]},"hint":{"en":"The timeline placard shows what was logged at 9:45 PM.","el":"Η πινακίδα χρονολογίου δείχνει τι καταγράφηκε στις 9:45 μ.μ."}},
@@ -3486,7 +3486,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     null,
                     null,
                     {"accept":{"en":["stopped","failed","no refrigerant","not running","quit","shut down","compressor failure"],"el":["σταματησ","χαλασ","επαψε","αστοχ","δεν λειτουργουσε","δεν κυκλοφορουσε","δεν έρεε"],"also":["stops","broke down","no cooling","not cooling","not flowing","no flow","compressor problem","compressor is broken","compressor was broken","compressor broken","compressor had broken","broken compressor","compressor was not working","compressor is not working","compressor not working","compressor did not work","compressor does not work","system was not working","system is not working","system not working","system did not work","system does not work","cooling system was not working","cooling system is not working","cooling system not working","cooling system did not work","cooling system does not work","unit was not working","unit is not working","unit not working","unit did not work","unit does not work","cooling was not working","cooling is not working","cooling not working","cooling did not work","cooling does not work","refrigerant did not flow","refrigerant was not moving"]},"hint":{"en":"Dry coils prove something about the refrigerant flow — what had the compressor done?","el":"Τα στεγνά πηνία αποδεικνύουν κάτι για τη ροή του ψυκτικού — τι είχε κάνει ο συμπιεστής;"}},
-                    {"accept":{"en":["thaw","refreeze","refroze","refrozen","melted","partial","temperature cycling"],"el":["ξεπαγωσ","ξαναπαγωσ","λιωσ","ελιωσ","μερικ"],"also":["defrosted","defrosting","melting","temperature rose","temperature went up","temperature rise","warmed up","got warm","became warm","was warm"]},"hint":{"en":"What does bulging packaging tell you about what happened to the ice cream before it was found?","el":"Τι δείχνει η φουσκωμένη συσκευασία για το τι έπαθε το παγωτό πριν βρεθεί;"}},
+                    {"accept":{"en":["thaw","melted","long failure"],"el":["ξεπαγωσ","λιωσ","ελιωσ","μεγαλη διακοπη"],"also":["defrosted","defrosting","melting","temperature rose","temperature went up","temperature rise","warmed up","got warm","became warm","was warm"]},"hint":{"en":"What does bulging packaging tell you about what happened to the ice cream before it was found?","el":"Τι δείχνει η φουσκωμένη συσκευασία για το τι έπαθε το παγωτό πριν βρεθεί;"}},
                     {"accept":{"en":["compressor","machinery room","machine room","plant room"],"el":["συμπιεστ","μηχανοστασ"]},"hint":{"en":"Where does senior engineer Dimitris suggest looking for the cause?","el":"Πού προτείνει ο ανώτερος μηχανικός Δημήτρης να αναζητήσετε την αιτία;"}}
                   ],
                   "hints": [
@@ -3550,8 +3550,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Πίνακας Ελέγχου"
                   },
                   "content": {
-                    "en": "Error: E07\n'Overload Protection Tripped'\nTime logged: 00:23 AM\nCompressor status: STOPPED",
-                    "el": "Σφάλμα: E07\n'Ενεργοποιήθηκε Προστασία Υπερφόρτωσης'\nΏρα καταγραφής: 00:23 π.μ.\nΚατάσταση συμπιεστή: ΣΤΑΜΑΤΗΜΕΝΟΣ"
+                    "en": "Error: E07\n'Overload Protection Tripped'\nTime logged: 00:23\nCompressor status: STOPPED",
+                    "el": "Σφάλμα: E07\n'Ενεργοποιήθηκε Προστασία Υπερφόρτωσης'\nΏρα καταγραφής: 00:23\nΚατάσταση συμπιεστή: ΣΤΑΜΑΤΗΜΕΝΟΣ"
                   },
                   "position": {
                     "x": 0.3,
@@ -3898,8 +3898,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Το αρχείο μου δείχνει σέρβις πριν 14 μήνες· η εντολή αλλαγής λαδιού WO-4471 δεν εγκρίθηκε."
                   },
                   "keyDetail": {
-                    "en": "Oil was last checked 8 months ago.",
-                    "el": "Το λάδι ελέγχθηκε τελευταία φορά πριν 8 μήνες."
+                    "en": "Oil was last checked 14 months ago.",
+                    "el": "Το λάδι ελέγχθηκε τελευταία φορά πριν 14 μήνες."
                   },
                   "emotionalTone": "methodical_focused",
                   "arVisuals": {
@@ -3972,7 +3972,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "scaffolding": {
                 "high": {
                   "example": "TECHNICAL ANALYSIS - ROOT CAUSE INVESTIGATION\n\nCOMPRESSOR ROOM FINDINGS:\nThe condenser fan was seized and the compressor was very hot.\nError Code Analysis: E03 (high pressure), logged at 01:40.\n\nMAINTENANCE HISTORY REVIEW:\nThe fan bearings were last greased 20 months ago; the plan says every 6 months.\n\nCHAIN OF EVENTS (Cause → Effect):\nFirst, the dry bearings wore out. The worn bearings stopped the fan. As a result, the pressure rose. Eventually, the system shut down.\n\nTIMELINE UPDATE:\n• 01:40: E03 logged. • 03:15: Temperature alarm.\n\nCONCLUSION:\nThe evidence indicates that the failure was caused by missed lubrication. It was preventable.",
-                  "template": "TECHNICAL ANALYSIS - ROOT CAUSE INVESTIGATION\n\nCOMPRESSOR ROOM FINDINGS:\n\nEquipment Condition:\n• Compressor status: _______________ (not running)\n• Compressor temperature: _______________ (unusual for a stopped unit)\n• Oil level: _______________\n• Contactor condition: _______________\n\nError Code Analysis:\n• Code: E07 - _______________\n• Time logged: _______________\n• This indicates that: _______________\n\nMAINTENANCE HISTORY REVIEW:\n• Last service was performed: _______________\n• Service was overdue by: _______________\n• Previous technician noted: _______________\n• This warning was: _______________ (followed/ignored)\n\nCHAIN OF EVENTS (Cause → Effect):\n1. First, _______________\n2. This caused _______________\n3. As a result, _______________\n4. Eventually, _______________\n5. Finally, the freezer _______________\n\nTIMELINE UPDATE:\n• 00:23 AM: Compressor _______________ (E07 logged)\n• 00:23 - 2:47 AM: Freezer maintained cold due to _______________\n• 2:47 AM: Temperature rose above alarm threshold because _______________\n\nCONCLUSION:\nThe evidence indicates that the failure was caused by _______________\nThis failure was / was not preventable because _______________",
+                  "template": "TECHNICAL ANALYSIS - ROOT CAUSE INVESTIGATION\n\nCOMPRESSOR ROOM FINDINGS:\n\nEquipment Condition:\n• Compressor status: _______________ (not running)\n• Compressor temperature: _______________ (unusual for a stopped unit)\n• Oil level: _______________\n• Contactor condition: _______________\n\nError Code Analysis:\n• Code: E07 - _______________\n• Time logged: _______________\n• This indicates that: _______________\n\nMAINTENANCE HISTORY REVIEW:\n• Last service was performed: _______________\n• Service was overdue by: _______________\n• Previous technician noted: _______________\n• This warning was: _______________ (followed/ignored)\n\nCHAIN OF EVENTS (Cause → Effect):\n1. First, _______________\n2. This caused _______________\n3. As a result, _______________\n4. Eventually, _______________\n5. Finally, the freezer _______________\n\nTIMELINE UPDATE:\n• 00:23: Compressor _______________ (E07 logged)\n• 00:23 - 2:47 AM: Freezer maintained cold due to _______________\n• 2:47 AM: Temperature rose above alarm threshold because _______________\n\nCONCLUSION:\nThe evidence indicates that the failure was caused by _______________\nThis failure was / was not preventable because _______________",
                   "answers": [
                     {"accept":{"en":["stopped","not running","off","silent","shut down","0 a","0a","inert"],"el":["σταματημεν","εκτος λειτουργιας","σταματησ","σβηστ","σε στάση","αδρανής","ανενεργός"],"also":["not working","failed","tripped","broken","out of order"]},"hint":{"en":"Check the compressor's running state in the machinery-room scene.","el":"Ελέγξτε την κατάσταση λειτουργίας του συμπιεστή στη σκηνή του μηχανοστασίου."}},
                     {"accept":{"en":["hot","warm","high","elevated"],"el":["ζεστ","καυτ","υψηλ","θερμ"],"also":["hotter","overheated","heated"]},"hint":{"en":"A stopped unit should be cool — what did the team notice about the compressor housing?","el":"Μια σταματημένη μονάδα θα έπρεπε να είναι κρύα — τι παρατήρησε η ομάδα για το σώμα του συμπιεστή;"}},
@@ -4011,8 +4011,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               }
             },
             "keyDiscovery": {
-              "en": "The control panel error code E07 was logged at 00:23 AM - over two hours before the temperature alarm. Combined with the burnt contactor, low oil level, and overdue maintenance, this proves the compressor failed due to overheating from insufficient lubrication.",
-              "el": "Ο κωδικός σφάλματος πίνακα ελέγχου E07 καταγράφηκε στις 00:23 π.μ. - πάνω από δύο ώρες πριν τον συναγερμό θερμοκρασίας. Σε συνδυασμό με το καμένο ρελέ ισχύος, το χαμηλό επίπεδο λαδιού και την καθυστερημένη συντήρηση, αυτό αποδεικνύει ότι ο συμπιεστής χάλασε λόγω υπερθέρμανσης από ανεπαρκή λίπανση."
+              "en": "The control panel error code E07 was logged at 00:23 - over two hours before the temperature alarm. Combined with the burnt contactor, low oil level, and overdue maintenance, this proves the compressor failed due to overheating from insufficient lubrication.",
+              "el": "Ο κωδικός σφάλματος πίνακα ελέγχου E07 καταγράφηκε στις 00:23 - πάνω από δύο ώρες πριν τον συναγερμό θερμοκρασίας. Σε συνδυασμό με το καμένο ρελέ ισχύος, το χαμηλό επίπεδο λαδιού και την καθυστερημένη συντήρηση, αυτό αποδεικνύει ότι ο συμπιεστής χάλασε λόγω υπερθέρμανσης από ανεπαρκή λίπανση."
             },
             "transitionHook": {
               "en": "You now have a complete picture of what happened and why. Insurance adjuster Kostas is waiting in the manager's office for your investigation report. He needs to know: What failed? When? Why? And most importantly - could it have been prevented?",

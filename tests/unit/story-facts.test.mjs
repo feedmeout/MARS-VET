@@ -767,3 +767,20 @@ test('the data centre: the crossing has conditions, and the safest route is call
     assert.match(pipe.note.post.en, /no water above live equipment/);
     assert.match(pipe.note.post.el, /κανένα νερό πάνω από εξοπλισμό υπό τάση/);
 });
+
+// The compressor stopped once, at 00:23, and never ran again, so nothing froze a
+// second time; the finding, a word example and the key of a gap said it did. The
+// guard also reported the alarm, and that answer was refused.
+// Fails against the unmodified tree: 1 of 1.
+test('the supermarket freezer: everything thawed in one long failure', () => {
+    const [freezer] = story('hvac-refrigeration-02').locations;
+    const thaw = freezer.content.hotspots[1];
+    assert.match(thaw.expectedDiagnosis.en, /everything thawed during one long failure\. Nothing can be sold or frozen again/);
+    assert.match(thaw.expectedDiagnosis.el, /όλα ξεπάγωσαν σε μία μεγάλη διακοπή\. Τίποτα δεν μπορεί να πουληθεί ή να ξαναπαγώσει/);
+    const all = words(story('hvac-refrigeration-02'));
+    assert.deepEqual(all.filter((t) => /refr[eo]+z|temperature cycling|ξαναπάγω|00:23 (AM|π\.μ\.)|8 months ago|πριν 8 μήνες/.test(t)), []);
+
+    for (const right of ['it thawed', 'a long failure', 'ξεπάγωσαν όλα', 'μια μεγάλη διακοπή']) assert.equal(grade('hvac-refrigeration-02', 0, 19, right), 'correct', right);
+    for (const wrong of ['it was refrozen', 'a partial refreeze', 'temperature cycling', 'μερικό ξαναπάγωμα']) assert.equal(grade('hvac-refrigeration-02', 0, 19, wrong), 'wrong', wrong);
+    for (const right of ['the alarm went off', 'χτύπησε ο συναγερμός', 'he heard a noise']) assert.equal(grade('hvac-refrigeration-02', 0, 7, right), 'correct', right);
+});
