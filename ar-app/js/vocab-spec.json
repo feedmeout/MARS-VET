@@ -274,8 +274,8 @@
       "el": "ροή αέρα",
       "ipa": "/ˈeə.fləʊ/",
       "def": {
-        "en": "The movement of air through the condenser for heat exchange",
-        "el": "Η κίνηση αέρα μέσω του συμπυκνωτή για ανταλλαγή θερμότητας"
+        "en": "The movement of air through equipment or a room",
+        "el": "Η κίνηση του αέρα μέσα από μια συσκευή ή έναν χώρο"
       }
     },
     "airflow-disruption": {

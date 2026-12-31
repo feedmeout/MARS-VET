@@ -784,3 +784,23 @@ test('the supermarket freezer: everything thawed in one long failure', () => {
     for (const wrong of ['it was refrozen', 'a partial refreeze', 'temperature cycling', 'μερικό ξαναπάγωμα']) assert.equal(grade('hvac-refrigeration-02', 0, 19, wrong), 'wrong', wrong);
     for (const right of ['the alarm went off', 'χτύπησε ο συναγερμός', 'he heard a noise']) assert.equal(grade('hvac-refrigeration-02', 0, 7, right), 'correct', right);
 });
+
+// Only the gasket was "the root cause", while a finding of the same station says
+// that the defrost stops after 8 of 25 minutes and the ice comes back every night.
+// Fails against the unmodified tree: 1 of 1.
+test('the restaurant cold room: the gasket and the defrost timer both let the ice come back', () => {
+    const cold = story('hvac-refrigeration-01');
+    const [first, service] = cold.decisionPoints;
+    const both = { en: /gasket and (the|a faulty) defrost timer/, el: /λάστιχο( πόρτας)? και (ο|τον|χαλασμένο) χρονοδιακόπτη/ };
+    for (const lang of ['en', 'el']) {
+        for (const text of [first.explanation, first.feedbackByOptionId.opt2_ice_buildup, first.feedbackByOptionId.opt3_door_gasket, cold.locations[1].transitionHook]) {
+            assert.match(text[lang], both[lang]);
+        }
+    }
+    assert.match(cold.locations[1].transitionHook.en, /three causes/);
+    assert.match(cold.locations[1].transitionHook.el, /τρεις αιτίες/);
+    assert.match(cold.locations[0].keyDiscovery.en, /short defrost does not clear the ice/);
+    assert.match(cold.locations[0].keyDiscovery.el, /σύντομη απόψυξη δεν λιώνει όλο τον πάγο/);
+    assert.doesNotMatch(service.explanation.en, /industry standard/);
+    assert.doesNotMatch(service.explanation.el, /πρότυπο του κλάδου/);
+});

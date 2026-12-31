@@ -2105,8 +2105,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               }
             },
             "keyDiscovery": {
-              "en": "Temperature is 6°C (above target 2-4°C), evaporator coils have ice buildup, and door gasket is worn. These symptoms suggest warm air infiltration causing the evaporator to overwork and freeze up.",
-              "el": "Η θερμοκρασία είναι 6°C (πάνω από τον στόχο 2-4°C), τα πηνία εξατμιστή έχουν συσσώρευση πάγου και το λάστιχο πόρτας είναι φθαρμένο. Αυτά τα συμπτώματα υποδεικνύουν διείσδυση θερμού αέρα, που αναγκάζει τον εξατμιστή να υπερφορτώνεται και να παγώνει."
+              "en": "Temperature is 6°C (above target 2-4°C), evaporator coils have ice buildup, and door gasket is worn. Warm, humid air comes in and the short defrost does not clear the ice, so the evaporator freezes up.",
+              "el": "Η θερμοκρασία είναι 6°C (πάνω από τον στόχο 2-4°C), τα πηνία εξατμιστή έχουν συσσώρευση πάγου και το λάστιχο πόρτας είναι φθαρμένο. Μπαίνει ζεστός, υγρός αέρας και η σύντομη απόψυξη δεν λιώνει όλο τον πάγο, γι' αυτό ο εξατμιστής παγώνει."
             },
             "transitionHook": {
               "en": "You have identified indoor symptoms. Now check the outdoor condenser unit - it may reveal additional problems contributing to the cooling issues.",
@@ -2351,8 +2351,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "term": "airflow",
                   "cefr": "B1",
                   "definition": {
-                    "en": "The movement of air through the condenser for heat exchange",
-                    "el": "Η κίνηση αέρα μέσω του συμπυκνωτή για ανταλλαγή θερμότητας"
+                    "en": "The movement of air through equipment or a room",
+                    "el": "Η κίνηση του αέρα μέσα από μια συσκευή ή έναν χώρο"
                   },
                   "example": "Blocked airflow through the condenser causes high head pressure.",
                   "pronunciation": "/ˈeərfləʊ/"
@@ -2590,8 +2590,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Τα βρώμικα πηνία συμπυκνωτή προκαλούν αυξημένη υψηλή πίεση (22 bar έναντι κανονικής 16-18 bar), κάνοντας τον συμπιεστή να δουλεύει σκληρότερα. Η βλάβη στο εξωτερικό συνδέεται με το πρόβλημα ψύξης στο εσωτερικό - το σύστημα δεν μπορεί να αποβάλει αρκετή θερμότητα προς τα έξω."
             },
             "transitionHook": {
-              "en": "You have identified two root causes: a dirty condenser (outdoor) and a worn door gasket (indoor). Now complete the professional documentation to present your findings and recommendations to the owner.",
-              "el": "Εντοπίσατε δύο βασικές αιτίες: βρώμικο συμπυκνωτή (εξωτερικά) και φθαρμένο λάστιχο πόρτας (εσωτερικά). Τώρα ολοκληρώστε την επαγγελματική τεκμηρίωση για να παρουσιάσετε τα ευρήματα και τις συστάσεις σας στην ιδιοκτήτρια."
+              "en": "You have identified three causes: a dirty condenser (outdoor), a worn door gasket and a faulty defrost timer (indoor). Now complete the professional documentation to present your findings and recommendations to the owner.",
+              "el": "Εντοπίσατε τρεις αιτίες: βρώμικο συμπυκνωτή (εξωτερικά), φθαρμένο λάστιχο πόρτας και χαλασμένο χρονοδιακόπτη απόψυξης (εσωτερικά). Τώρα ολοκληρώστε την επαγγελματική τεκμηρίωση για να παρουσιάσετε τα ευρήματα και τις συστάσεις σας στην ιδιοκτήτρια."
             },
             "timelineOrder": [
               "navigator",
@@ -2701,8 +2701,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             ],
             "correctAnswer": "opt2_ice_buildup",
             "explanation": {
-              "en": "The ice buildup is the most urgent because it directly restricts cooling. However, the door gasket is the root cause that should be fixed to prevent recurrence.",
-              "el": "Η συσσώρευση πάγου είναι το πιο επείγον γιατί περιορίζει άμεσα την ψύξη. Ωστόσο, το λάστιχο πόρτας είναι η βασική αιτία που πρέπει να διορθωθεί για να μην ξανασυμβεί το πρόβλημα."
+              "en": "The ice buildup is the most urgent because it directly restricts cooling. However, the door gasket and the defrost timer must both be fixed, or the ice will come back.",
+              "el": "Η συσσώρευση πάγου είναι το πιο επείγον γιατί περιορίζει άμεσα την ψύξη. Ωστόσο, πρέπει να διορθωθούν και το λάστιχο πόρτας και ο χρονοδιακόπτης απόψυξης, αλλιώς ο πάγος θα ξανάρθει."
             },
             "feedbackByOptionId": {
               "opt1_temperature": {
@@ -2710,12 +2710,12 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "el": "Η Μαρία κουνάει απαλά το κεφάλι. 'Η ένδειξη 6°C μας λέει ότι κάτι δεν πάει καλά, αλλά είναι σύμπτωμα — όχι αυτό που διορθώνουμε. Κυνηγώντας το θερμόμετρο δεν θα εμποδίσεις τον πάγο να επιστρέψει αύριο. Κοίτα πέρα από τον αριθμό, σε αυτό που τον παράγει.'"
               },
               "opt2_ice_buildup": {
-                "en": "Maria smiles approvingly. 'Exactly — the ice is actively choking airflow right now, so that is what we tackle first to restore cooling. Good triage. Once the coils are clear we will chase the gasket so this does not happen again.'",
-                "el": "Η Μαρία χαμογελά επιδοκιμαστικά. 'Ακριβώς — ο πάγος πνίγει αυτή τη στιγμή τη ροή αέρα, οπότε αυτό αντιμετωπίζουμε πρώτο για να αποκαταστήσουμε την ψύξη. Καλή ιεράρχηση. Μόλις καθαρίσουν τα πηνία, πιάνουμε το λάστιχο για να μην ξανασυμβεί.'"
+                "en": "Maria smiles approvingly. 'Exactly — the ice is actively choking airflow right now, so that is what we tackle first to restore cooling. Good triage. Once the coils are clear we will fix the gasket and the defrost timer so this does not happen again.'",
+                "el": "Η Μαρία χαμογελά επιδοκιμαστικά. 'Ακριβώς — ο πάγος πνίγει αυτή τη στιγμή τη ροή αέρα, οπότε αυτό αντιμετωπίζουμε πρώτο για να αποκαταστήσουμε την ψύξη. Καλή ιεράρχηση. Μόλις καθαρίσουν τα πηνία, πιάνουμε το λάστιχο και τον χρονοδιακόπτη απόψυξης για να μην ξανασυμβεί.'"
               },
               "opt3_door_gasket": {
-                "en": "Maria tilts her head. 'You have spotted the root cause — that is real diagnostic thinking. But if we replace the gasket while the coils are still iced over, the customer sits in the warm zone for hours. Clear the ice first, then fix the gasket so it does not return.'",
-                "el": "Η Μαρία γέρνει το κεφάλι. 'Εντόπισες τη βασική αιτία — αυτό είναι πραγματική διαγνωστική σκέψη. Αλλά αν αντικαταστήσουμε το λάστιχο ενώ τα πηνία είναι ακόμα παγωμένα, ο πελάτης μένει για ώρες με ζεστό θάλαμο. Πρώτα βγάζουμε τον πάγο, μετά φτιάχνουμε το λάστιχο ώστε να μην επιστρέψει.'"
+                "en": "Maria tilts her head. 'You have spotted one root cause — that is real diagnostic thinking. But if we replace the gasket while the coils are still iced over, the customer sits in the warm zone for hours. Clear the ice first, then fix the gasket and the defrost timer so it does not return.'",
+                "el": "Η Μαρία γέρνει το κεφάλι. 'Εντόπισες μία βασική αιτία — αυτό είναι πραγματική διαγνωστική σκέψη. Αλλά αν αντικαταστήσουμε το λάστιχο ενώ τα πηνία είναι ακόμα παγωμένα, ο πελάτης μένει για ώρες με ζεστό θάλαμο. Πρώτα βγάζουμε τον πάγο, μετά φτιάχνουμε το λάστιχο και τον χρονοδιακόπτη απόψυξης ώστε να μην επιστρέψει.'"
               }
             }
           },
@@ -2763,8 +2763,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             ],
             "correctAnswer": "opt2_quarterly",
             "explanation": {
-              "en": "Quarterly professional service is industry standard for commercial refrigeration. Monthly self-checks by the owner (temperature logs, visual inspection) catch problems early.",
-              "el": "Η τριμηνιαία επαγγελματική συντήρηση είναι το πρότυπο του κλάδου για την εμπορική ψύξη. Μηνιαίοι αυτοέλεγχοι από την ιδιοκτήτρια (αρχεία θερμοκρασίας, οπτική επιθεώρηση) εντοπίζουν τα προβλήματα έγκαιρα."
+              "en": "Quarterly professional service is common practice for commercial refrigeration. Monthly self-checks by the owner (temperature logs, visual inspection) catch problems early.",
+              "el": "Η τριμηνιαία επαγγελματική συντήρηση είναι συνηθισμένη πρακτική για την εμπορική ψύξη. Μηνιαίοι αυτοέλεγχοι από την ιδιοκτήτρια (αρχεία θερμοκρασίας, οπτική επιθεώρηση) εντοπίζουν τα προβλήματα έγκαιρα."
             },
             "feedbackByOptionId": {
               "opt1_monthly": {
