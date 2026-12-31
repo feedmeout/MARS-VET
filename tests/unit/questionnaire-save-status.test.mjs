@@ -147,6 +147,8 @@ function load({ save = 'resolve', queueOk = true, autoId = 'S042' } = {}) {
     // and #draft-resume is in IDS above so the real function actually hides
     // something here rather than falling out of its null guard.
     vm.runInContext(fn(SRC, 'hideDraftOffer'), ctx);
+    vm.runInContext(fn(SRC, 'keptDrafts'), ctx);
+    vm.runInContext(fn(SRC, 'clearDraft'), ctx);
     vm.runInContext(fn(SRC, 'clearAnswers'), ctx);
     vm.runInContext(fn(SRC, 'showDoneCard'), ctx);
     // submitQuestionnaire and flushQueue both refuse for a withdrawn

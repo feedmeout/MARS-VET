@@ -35,7 +35,7 @@
             return c && typeof c.name === 'string' && c.name.trim() && (!c.ownerUid || c.ownerUid === owner);
         }).map(function (c) {
             var pin = pins[c.name];
-            return { name: c.name, arm: String((pin && pin.condition) || (typeof pin === 'string' ? pin : '')) };
+            return { name: c.name, specId: c.specId, arm: String((pin && pin.condition) || (typeof pin === 'string' ? pin : '')) };
         });
     }
 
@@ -94,9 +94,30 @@
         now.value = offered.indexOf(name) !== -1 ? name : (offered.length === 1 ? offered[0] : '');
     }
 
+    // Is the typed student the one whose app code is on the device? Their team
+    // is among the teams the hub keeps here, with the code and the name. Used
+    // where a refusal is on the device: it is that student's, and nobody else's.
+    function isAppStudent(cls, name) {
+        var ids = window.PseudonymisedIds;
+        try {
+            var code = localStorage.getItem('marsvet-participant-id') || localStorage.getItem('marsvet-student-id');
+            var key = ids && cls && ids.freeTextIdentityKey(cls, name);
+            if (!code || !key) return false;
+            var one = function (id) { return ids.translate(String(id)) || String(id); };
+            var classes = own();
+            return ((stored('marsvet_teams') || {}).teams || []).some(function (team) {
+                var home = classes.filter(function (c) { return c.specId && c.specId === team.classId; })[0];
+                return !!home && (team.members || []).some(function (m) {
+                    return m && m.id && one(m.id) === one(code) && ids.freeTextIdentityKey(home.name, m.name) === key;
+                });
+            });
+        } catch (e) { return false; }
+    }
+
     window.MARSVET_PaperClasses = {
         paper: paper,
         armOf: armOf,
+        isAppStudent: isAppStudent,
         field: field,
         choose: choose,
         // Does a change in another tab (a `storage` event) concern the field?

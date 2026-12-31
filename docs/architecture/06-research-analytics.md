@@ -1397,6 +1397,7 @@ every page that loads an export module must load it first. It publishes
 | `STORY-REPORTS-RECORDED` (discontinuity) | `session_start` and `session_resume` hold `storyReports`, how many reports the story asks for as the student plays it, and completion, Team Progress and the calculated grade count by it. Before, a colleague's own story in an administrator's Analytics and a story deleted since the lesson were expected to have two reports, also when they ask for one or three. An edited story counts for each lesson as it was played. The ready stories read as before. A session without the number counts as in `OWN-STORY-REPORTS`. Each device changes when it loads the new bundle |
 | `PAPER-CLASS-CHOSEN` (discontinuity) | Both paper arms. On a device where a teacher is signed in to the hub, the station survey and the questionnaire offer that teacher's paper classes, and the class's own name goes in the student's `P_` code and in the station id. Before, the class was typed at every station and wave, a class that uses the app was taken too, and two spellings gave one student two codes. For a paper student signed in on their own phone, `paperStudentId` is made from the name of the class their team is in; before, from what they typed. The class is still typed where the device holds no paper class of a signed-in teacher, and on a phone with no connection or no team. Each device changes when it loads the new bundle; stored rows stay as recorded. |
 | `SURVEY-Q1-ONE-ARM` (discontinuity) | The station survey asks a `PAPER_SYMMETRIC` class two questions and leaves out "I shared my unique information with my team": where everybody holds the same pages nobody has information of their own to share, and the app's counterpart, the "I shared it" button, exists in the asymmetric arm alone too. Such a row of `paper_micro_surveys` has no `selfSharedInfo`, and `self_shared_info` is empty: not asked in this arm, never a "no". Before, every paper class was asked all three. A class whose arm the device does not know is still asked all three, so read the column for `PAPER_ASYMMETRIC` classes only. Each device changes when it loads the new bundle; stored rows stay as recorded. |
+| `LEFT-CODE-NOT-USED` (discontinuity) | Where a teacher is signed in to the hub, the questionnaire asks for the class and the name and no longer takes the S### that a student left on the computer. Before, the first answer of a whole class was filed under that student, and everybody after them read "already submitted". With a refusal left beside the code, each student is asked first whether they chose to stay outside the research; whoever says yes, or gives the name the teacher's teams hold for that code, answers nothing, the station survey included. Waiting answers go under the code they were given, but those of the student who refused. Each device changes when it loads the new bundle; stored rows stay as recorded. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker
@@ -1646,6 +1647,29 @@ Identity has two branches:
   `marsvet-condition-assignments`), and typed anywhere else;
   `studentId = resolveFreeTextStudentId(class, name)`. No `condition` is stamped,
   which is why kiosk rows resolve to `UNKNOWN` in the exports.
+
+A code on the device says who used the app there, not who answers now. On a
+teacher's device (`hubTeacher()`, the owner marker) the page is therefore always
+the kiosk and leaves the code (`STORED_ID`) alone; only when Firebase says that
+the account signed in is the one the code belongs to (`marsvet-owner-uid`) does
+it take the first branch. When the marker arrives while the page is open under a
+code, the page opens again. What the student left there stays theirs:
+
+- **A refusal** (`marsvet_guest_mode`, `marsvet_research_consent`) holds no name.
+  With it and a code on the device, each student is asked before the questions
+  whether they chose to stay outside the research (`kioskRefusal()`). A yes, or
+  the name and class that the hub's teams hold for that code
+  (`MARSVET_PaperClasses.isAppStudent()`), closes the questionnaire to that
+  student and to nobody else; the station survey does the same by the name. A
+  refusal with no code beside it (a guest's) closes nothing on a teacher's device.
+- **Waiting answers** go under the code they were given. With the refusal on the
+  device, those of its own student stay, and any that cannot be told from theirs.
+- **A draft** (`marsvet_questionnaire_draft`, in the tab) belongs to the code, or
+  to the class and name, it was given under. Another student's waits in `kept`
+  until the same student is back, and is offered to nobody. A changed class or
+  name at the kiosk is another student: the answers leave the page
+  (`studentChanged()`), and are offered once, for a slip in the name put right.
+  Only answers given before any name was typed are offered to whoever comes next.
 
 Doc id is `q_<wave>_<teacherUid or none>_<pseudo>`, written with `.set()` to
 `questionnaires` (`firestore.rules` allows an anonymous, schema-checked create,

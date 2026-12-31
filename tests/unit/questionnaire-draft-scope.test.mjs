@@ -18,7 +18,7 @@ function open(owner, wave, autoId, search = '') {
         sessionStorage: { getItem: () => draft, removeItem: () => { draft = null; } },
         offerDraft: adopt => { offer = adopt; }, renderForm() {}, applyLang() {}, flushQueue() {},
     };
-    vm.runInNewContext(['draftOwner', 'currentWave', 'clearDraft'].map(n => fn(src, n)).join('\n') + '\n' + init, context);
+    vm.runInNewContext(['draftOwner', 'currentWave', 'keptDrafts', 'keepDraft', 'clearDraft'].map(n => fn(src, n)).join('\n') + '\n' + init, context);
     return { draft, offer, answerStash, wave: timepoint.value };
 }
 

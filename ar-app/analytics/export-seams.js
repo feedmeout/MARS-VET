@@ -4215,6 +4215,27 @@
         },
         notFolded: 'Stored rows stay as recorded. A class whose arm the device does not know (typed, with no list of the ' +
             'teacher\'s classes there) is still asked all three: read self_shared_info for PAPER_ASYMMETRIC classes only.'
+    }, {
+        id: 'LEFT-CODE-NOT-USED',
+        metric: 'student_id of questionnaires answered on a device where a teacher is signed in to the hub',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Where a teacher is signed in to the hub, the questionnaire asks for the class and the name and no longer ' +
+            'takes the S### that a student left there; before, the first answer of a whole class was filed under that student ' +
+            'and everybody after them read "already submitted". The code still serves its own student when they are signed in ' +
+            'there. With a refusal left beside the code, each student is asked first whether they chose to stay outside the ' +
+            'research; whoever says yes, or gives the name the teacher\'s teams hold for that code, answers nothing, the ' +
+            'station survey included. Waiting answers go under the code they were given, but those of the student who refused.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Before the change: a questionnaire under an S### on a day when only paper classes answered, and no answers ' +
+            'from the rest of that class.',
+        columns: {
+            raw: 'student_id',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored rows stay as recorded. With no teacher signed in to the hub the device\'s code is taken as before.'
     }],
     };
     }

@@ -183,3 +183,183 @@ test('a paper student whose class cannot be read types it, as before', async ({ 
     await page.fill('#class-name', 'Γ1');
     await expect(page.locator('#paper-bridge-hint')).toContainText('Type your class and your name exactly the same way', { useInnerText: true });
 });
+
+// ── A student used the app on the teacher's computer before, and their code is still there ──
+
+/** That computer: S012's code, and more of theirs in `left`. */
+const leftCode = (left = {}) => ({
+    ...teacherDevice(), 'marsvet-participant-id': 'S012', 'marsvet-owner-uid': STUDENT.uid, ...left,
+});
+const form = (page) => page.locator('#form-host');
+const answer = (page, value, count = 1) => page.evaluate(([v, n]) => {
+    const all = [...document.querySelectorAll('#form-host fieldset')].slice(0, n || undefined);
+    all.forEach((f) => { f.querySelector(`input[value="${v}"]`).click(); });
+}, [String(value), count]);
+const ticked = (page) => page.locator('#form-host input:checked').evaluateAll((all) => all.map((i) => i.name + '=' + i.value));
+/** Class and name as a student gives them: the field is left before anything else is touched. */
+async function says(page, cls, name) {
+    if (cls) await page.selectOption('#class-name', cls);
+    await page.fill('#student-name', name);
+    await page.locator('#student-name').blur();
+}
+const draft = (owner, wave, a) => ({ wave, owner, a });
+async function leaveDraft(context, value) {
+    await context.addInitScript((d) => {
+        if (sessionStorage.getItem('test-draft')) return;
+        sessionStorage.setItem('test-draft', '1');
+        sessionStorage.setItem('marsvet_questionnaire_draft', JSON.stringify(d));
+    }, value);
+}
+const waiting = (studentId, wave) => ({ id: `q_${wave}_none_${studentId}`, timepoint: wave, studentId, sflcas_1: 2, timestamp: '2027-03-01T08:00:00.000Z' });
+const DECLINED = { marsvet_guest_mode: 'true', marsvet_research_consent: { dataCollection: false, declined: true } };
+
+test('a code left on the teacher’s computer: each student says who they are, and nobody answers as the one before', async ({ page, context }) => {
+    await device(context, { local: leftCode({ marsvet_questionnaire_done: { T2: '2027-03-01T08:00:00.000Z' }, marsvet_questionnaire_queue: [waiting('S012', 'T1')] }) });
+    await leaveDraft(context, draft('id:S012', 'T2', { sflcas_1: '5' }));
+    await page.goto('/research-questionnaire.html?t=2');
+    await expect(page.locator('#auto-identity')).toBeHidden();
+    await expect(page.locator('#class-name')).toBeVisible();
+    await expect(form(page)).not.toContainText('already submitted');
+    expect(await ticked(page), 'the draft of S012 is not on the page').toEqual([]);
+    await expect(page.locator('#draft-resume')).toBeHidden();
+    await expect.poll(async () => (await cloud(page, 'questionnaires')).map((r) => r.studentId), 'what S012 had waiting is sent as theirs').toEqual(['S012']);
+
+    for (const [name, value] of [['Maria', 2], ['Nikos', 3]]) {
+        await says(page, 'Γ1 Ψυκτικοί', name);
+        await answer(page, value, 0);
+        await page.click('#submit-btn');
+        await page.click('#done-next-btn');
+    }
+    const rows = (await cloud(page, 'questionnaires')).slice(1);
+    expect(rows.map((r) => [r.studentId, r.sflcas_1, r.teacherUid])).toEqual([
+        [await codeOf(page, 'Γ1 Ψυκτικοί', 'Maria'), 2, TEACHER], [await codeOf(page, 'Γ1 Ψυκτικοί', 'Nikos'), 3, TEACHER]]);
+    const kept = await page.evaluate(() => JSON.parse(sessionStorage.getItem('marsvet_questionnaire_draft')).kept);
+    expect(kept, 'and S012 finds their own draft again').toEqual({ 'id:S012': { wave: 'T2', a: { sflcas_1: '5' } } });
+    expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('marsvet_questionnaire_done'))))).toEqual(['T2', 'T1']);
+});
+
+test('the student whose code it is, signed in there themselves, is recognised as on their own phone', async ({ page, context }) => {
+    await device(context, { local: leftCode({ marsvet_questionnaire_done: { T1: '2027-03-01T08:00:00.000Z' } }), user: STUDENT });
+    await leaveDraft(context, draft('id:S012', 'T2', { sflcas_1: '5' }));
+    await page.goto('/research-questionnaire.html?t=2');
+    await expect(page.locator('#auto-identity-code')).toHaveText('S012');
+    await expect(page.locator('#manual-identity')).toBeHidden();
+    await expect.poll(() => ticked(page)).toEqual(['sflcas_1=5']);
+    await page.goto('/research-questionnaire.html?t=1');
+    await expect(form(page)).toContainText('already submitted');
+});
+
+test('a teacher signs in to the hub while the page is open under a student’s code: it asks who answers', async ({ page, context }) => {
+    const { 'marsvet-classes-owner-uid': mark, ...phone } = leftCode();
+    await device(context, { local: phone });
+    await page.goto('/research-questionnaire.html?t=2');
+    await expect(page.locator('#auto-identity-code')).toHaveText('S012');
+    await answer(page, 4);
+    const hub = await context.newPage();
+    await hub.goto('/paper-survey.html');
+    await hub.evaluate((uid) => localStorage.setItem('marsvet-classes-owner-uid', uid), mark);
+    await expect(page.locator('#auto-identity')).toBeHidden();
+    await expect(page.locator('#class-name')).toBeVisible();
+    expect(await ticked(page)).toEqual([]);
+    await expect(page.locator('#draft-resume')).toBeHidden();
+    expect(await page.evaluate(() => Object.keys(JSON.parse(sessionStorage.getItem('marsvet_questionnaire_draft')).kept))).toEqual(['id:S012']);
+});
+
+test('answers begun at the kiosk stay with the name they were given under', async ({ page, context }) => {
+    await device(context, { local: teacherDevice() });
+    await page.goto('/research-questionnaire.html?t=2');
+    await says(page, 'Γ1 Ψυκτικοί', 'Μαρία');
+    await answer(page, 4, 3);
+    const hers = await ticked(page);
+    expect(hers).toHaveLength(3);
+
+    // A reload shows nothing of it to whoever comes, and gives it back to Maria.
+    await page.reload();
+    await expect(page.locator('#draft-resume')).toBeHidden();
+    expect(await ticked(page)).toEqual([]);
+    await says(page, 'Γ1 Ψυκτικοί', 'μαρια');
+    expect(await ticked(page)).toEqual(hers);
+
+    // She is called away, and the next student only changes the name.
+    await says(page, null, 'Nikos');
+    expect(await ticked(page)).toEqual([]);
+    await expect(page.locator('#draft-resume')).toContainText('Are they yours?');
+    await page.click('#draft-resume-no');
+    await answer(page, 1, 2);
+    await says(page, null, 'Μαρία');
+    expect(await ticked(page)).toEqual(hers);
+
+    // A slip in the name put right: the answers are the same student's.
+    await says(page, null, 'Μαρία Π');
+    await page.click('#draft-resume-yes');
+    expect(await ticked(page)).toEqual(hers);
+    await says(page, null, 'Nikos');
+    expect(await ticked(page)).toEqual(['sflcas_1=1', 'sflcas_2=1']);
+    await says(page, null, 'Μαρία Π');
+    expect(await ticked(page)).toEqual(hers);
+});
+
+test('answers begun before a name was typed are still offered after a reload, the name typed first or not', async ({ page, context }) => {
+    await device(context, { local: teacherDevice([CLASSES[1]]) });
+    await page.goto('/research-questionnaire.html?t=2');
+    await expect(page.locator('#class-name')).toHaveValue('Γ1 Ψυκτικοί');
+    await answer(page, 4, 3);
+    await page.reload();
+    expect(await ticked(page), 'a class that is chosen for everybody names nobody').toEqual([]);
+    await expect(page.locator('#draft-resume')).toBeVisible();
+    await says(page, null, 'Maria');
+    await page.click('#draft-resume-yes');
+    expect(await ticked(page)).toHaveLength(3);
+});
+
+test('a refusal left with the code closes the questionnaire to the student who gave it, and to nobody else', async ({ page, context }) => {
+    const teams = { teams: [{ id: 'T001', classId: 'C02', createdBy: TEACHER, members: [{ id: 'S012', name: 'Άννα Δ' }, { id: 'S013', name: 'Maria' }] }] };
+    await device(context, { local: leftCode({ ...DECLINED, marsvet_teams: teams, marsvet_questionnaire_queue: [waiting('S012', 'T1'), waiting('S007', 'T1')] }) });
+    await page.goto('/research-questionnaire.html?t=2');
+    const ask = page.locator('#refusal-ask'), said = page.locator('#refusal-said'), submit = page.locator('#submit-btn');
+    await expect(ask).toContainText('did you choose “Continue without the research”');
+    await expect(form(page)).toBeHidden();
+    await expect(submit).toBeHidden();
+    await expect.poll(async () => (await cloud(page, 'questionnaires')).map((r) => r.studentId), 'another student’s waiting answers go, theirs stay').toEqual(['S007']);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('marsvet_questionnaire_queue')).map((d) => d.studentId))).toEqual(['S012']);
+
+    await page.click('#refusal-yes');
+    await expect(said).toContainText('You are not taking part in the research');
+    await expect(form(page)).toBeHidden();
+    await page.click('.mv-lang-opt[data-lang="el"]');
+    await expect(said).toContainText('Δεν συμμετέχεις στην έρευνα');
+    await expect(form(page)).toBeHidden();
+    await page.click('.mv-lang-opt[data-lang="en"]');
+    await said.getByRole('button').click();
+
+    // The next student did not refuse.
+    await expect(ask).toBeVisible();
+    await page.click('#refusal-no');
+    await expect(form(page)).toBeVisible();
+    await says(page, 'Γ1 Ψυκτικοί', 'Maria');
+    await expect(form(page)).toBeVisible();
+    await answer(page, 2, 0);
+    await page.click('#submit-btn');
+    await page.click('#done-next-btn');
+
+    // The student who refused, who the hub's team knows, answers No by mistake.
+    await page.click('#refusal-no');
+    await says(page, 'Γ1 Ψυκτικοί', 'Αννα δ');
+    await expect(said).toBeVisible();
+    await expect(submit).toBeHidden();
+    // Another student of that name, in another class.
+    await page.selectOption('#class-name', 'Β2 Τουρισμός');
+    await expect(ask).toBeVisible();
+    expect((await cloud(page, 'questionnaires')).map((r) => r.studentId)).toEqual(['S007', await codeOf(page, 'Γ1 Ψυκτικοί', 'Maria')]);
+
+    // The station survey keeps to the same.
+    await page.goto('/paper-survey.html');
+    await page.selectOption('#class-name', 'Γ1 Ψυκτικοί');
+    await page.fill('#student-name', 'Άννα Δ');
+    await page.click('#start-btn');
+    await expect(page.locator('#status')).toContainText('A withdrawal from the study is recorded on the device');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await page.fill('#student-name', 'Maria');
+    await page.click('#start-btn');
+    await expect(page.getByRole('dialog')).toBeVisible();
+});

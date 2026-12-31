@@ -168,6 +168,13 @@
                 document.getElementById('class-name').focus();
                 return;
             }
+            // A refusal left on the teacher's device closes the page to nobody
+            // but the student who gave it.
+            if (window.MARSVET_PaperClasses && pmsRefusalOnDevice() && MARSVET_PaperClasses.isAppStudent(rawCls, name)) {
+                statusEl.style.color = '#B3261E';
+                updateStatus(window.PaperMicroSurvey.t('withdrawn'));
+                return;
+            }
             if (!owner) {
                 statusEl.style.color = '#B3261E';
                 updateStatus(document.documentElement.lang === 'el'

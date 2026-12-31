@@ -1224,7 +1224,9 @@ coded", never 0.
   primary record; the cloud sync retries with `_synced`/`_tries`/`_ownPhone` bookkeeping
   that is **stripped** before writing, since the rules' `hasOnly` would otherwise reject
   it. The phone of a student who declined or withdrew writes nothing (seam
-  `SURVEY-REFUSAL-DEVICE`).
+  `SURVEY-REFUSAL-DEVICE`). On a teacher's device the same holds for the one student
+  whom the teacher's teams name for the code left with a refusal (seam
+  `LEFT-CODE-NOT-USED`).
 - **Readers**: the hub research CSV/JSON and `analytics/research-analytics-export.js`,
   scoped `where('teacherUid','==',uid)` for a non-admin, unscoped for an admin.
 - **Erasure**: cascade key `studentId`.
@@ -1704,7 +1706,7 @@ sweep over `marsvet-`, `marsvet_`, `marsvet:`, `mvet:`, `mvet_`, `mvet-`, `mars-
 | `marsvet-erasure-queue` | pending GDPR deletion requests (`ar-app/js/data-erasure.js`) |
 | `marsvet-fb-offline-queue` | FirebaseService offline event/session queue (cap 2000) |
 | `marsvet-offline-queue` | legacy — no live writer (the OfflineManager queue removed under #48); still preserved on handover in case an older build left one |
-| `marsvet_questionnaire_queue`, `marsvet_questionnaire_draft`, `marsvet_questionnaire_done` | questionnaire retry queue, in-progress draft, completed-wave lock |
+| `marsvet_questionnaire_queue`, `marsvet_questionnaire_draft`, `marsvet_questionnaire_done` | questionnaire retry queue, in-progress draft, completed-wave lock. The draft is `{ wave, owner, a, kept }`: `kept` holds the drafts of other students in the tab, by owner |
 | `marsvet-paper-micro-surveys` | the paper arm's primary record of micro-survey responses |
 | `marsvet_error_queue` | buffered client error reports |
 

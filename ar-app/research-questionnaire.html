@@ -108,8 +108,10 @@
            mark and the warning palette already used by .warn, so it does not
            read as the green tick that means "sent". */
         .done-card .big.pending { color: #7A5A10; }
-        .done-card button { margin-top: 16px; padding: 12px 22px; border: 1px solid #11657D; color: #11657D;
+        .done-card button, .plain-btn { padding: 12px 22px; border: 1px solid #11657D; color: #11657D;
                             background: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; }
+        .done-card button { margin-top: 16px; }
+        .plain-btn { margin-right: 8px; }
         /* Running text is justified (one policy for prose, full
            justification where possible): the questions, the
            stems, the scale keys, the notes and the warning. The wording is
@@ -202,6 +204,21 @@
             <button type="button" id="draft-resume-no"
                     style="padding:8px 16px; border-radius:8px; border:1px solid #A05F12;
                            background:#fff; color:#6B4514; font-weight:600; cursor:pointer;"></button>
+        </div>
+        <!-- On a teacher's device that holds an app student's refusal. The device
+             does not know who refused, so each student says it for themselves
+             before the questions (questionnaire.js paintRefusal). -->
+        <div class="card" id="refusal-card" hidden>
+            <div id="refusal-ask" tabindex="-1">
+                <p style="margin-bottom:12px;" data-en="In the app, did you choose “Continue without the research”, or withdraw from the research later?"
+                   data-el="Στην εφαρμογή, επέλεξες «Συνέχεια χωρίς την έρευνα» ή αποσύρθηκες αργότερα από την έρευνα;">Στην εφαρμογή, επέλεξες «Συνέχεια χωρίς την έρευνα» ή αποσύρθηκες αργότερα από την έρευνα;</p>
+                <button type="button" class="plain-btn" id="refusal-no" data-on-click="answerRefusal('no')" data-en="No" data-el="Όχι">Όχι</button>
+                <button type="button" class="plain-btn" id="refusal-yes" data-on-click="answerRefusal('yes')" data-en="Yes" data-el="Ναι">Ναι</button>
+            </div>
+            <div id="refusal-said" tabindex="-1" hidden>
+                <p style="margin-bottom:12px; font-weight:600;" data-en="You are not taking part in the research, so you have no questionnaire to fill in." data-el="Δεν συμμετέχεις στην έρευνα, οπότε δεν έχεις ερωτηματολόγιο να συμπληρώσεις.">Δεν συμμετέχεις στην έρευνα, οπότε δεν έχεις ερωτηματολόγιο να συμπληρώσεις.</p>
+                <button type="button" class="plain-btn" data-on-click="resetForNextStudent()" data-en="Next student" data-el="Επόμενος μαθητής">Επόμενος μαθητής</button>
+            </div>
         </div>
         <div id="form-host"></div>
 
