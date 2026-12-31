@@ -427,6 +427,11 @@ Start runs `enterAfterTeamSetup()` (app.js):
    ran out takes the lock-out when it is back (`_lessonEndMissed`).
    `_followClassAfterLockout` (app.js) keeps a `classSessions` listener
    alive so a teacher Unlock re-admits.
+   A page back from the AR view with no lesson to go on with (last week's
+   story, the training before the Start) follows the class for its next Start
+   (`_followForTheNextStart`); the story stays open until then. Where the phone
+   does not know its class yet, the team's record starts it
+   (`_keepTeamForTheClass`).
 3. **`ended-stale`** — an 'active' doc past its clock (teacher tab closed
    before auto-lock) shows the "Session ended" waiting room with a
    check-your-device-clock hint, on a device that was not in that lesson.

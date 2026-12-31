@@ -1573,6 +1573,7 @@ class MARSVETApp {
         this._teardownLiveSession();
         this._inLiveScenario = false;
         this._liveSession = null;
+        this._storyUntilStart = false;
         // A week change deferred mid-run re-keys before the next entry.
         this._runDeferredRoleRekey();
         // Guest solo path: guests have no class and no teacher session
@@ -1793,7 +1794,7 @@ class MARSVETApp {
         // handle while the orphan keeps delivering snapshots for the old class.
         // Guarding here covers every caller at once.
         const gen = (this._liveSubGen = (this._liveSubGen || 0) + 1);
-        if (!this._inLiveScenario) { this._renderWaitingRoom('waiting'); this.showScreen('waiting-room-screen'); }
+        if (!this._inLiveScenario && !this._storyUntilStart) { this._renderWaitingRoom('waiting'); this.showScreen('waiting-room-screen'); }
         // classSessions reads require auth (firestore.rules) and the team-code
         // entry path never signs in on its own — ensure an anonymous session.
         await this._ensureAuth();
@@ -1833,6 +1834,7 @@ class MARSVETApp {
         } catch (e) {
             console.warn('[live-session] subscribe failed:', e);
             // Same hard gate as the offline path — no free-browse on error.
+            if (this._storyUntilStart) return;
             if (this._wasClassCachedActive(classId)) {
                 this.showScreen('scenario-screen');
             } else {
@@ -1954,6 +1956,7 @@ class MARSVETApp {
             }
         } catch (e) {}
         if (liveNow) {
+            this._storyUntilStart = false;
             this._cacheActiveSession(liveNow); // remember for offline/blip tolerance
             const previousLesson = this._liveSession?.sessionId || window.SessionJoin?.getActive?.()?.sessionId;
             if (previousLesson && previousLesson !== liveNow.sessionId) {
@@ -2115,6 +2118,8 @@ class MARSVETApp {
         // Recorder's seat from it: after a pause, or with the lesson's record
         // written twice, a teammate in the seat handed nothing in.
         if (this._atTheEnd) return;
+        // Followed for the next Start only: the story stays open until then.
+        if (this._storyUntilStart) return;
         // 2b) A doc still marked 'active' but past its clock is a lesson
         //     whose teacher tab closed before the auto-lock could fire. Say so.
         //     'waiting' + spinner here would be the clock-skew stranding again,
@@ -2976,6 +2981,29 @@ class MARSVETApp {
             this._liveClassId = classId;
             this._subscribeLiveSession(classId, db);
         } catch (e) { /* the lock stands with or without the listener */ }
+    }
+
+    /**
+     * A page back from the AR view with no lesson of its own to go on with:
+     * last week's story, or the training before the teacher's Start. Nothing
+     * followed the class, and the student stayed there through the lesson that
+     * began. The class is followed for its Start; until then the story stays
+     * open, with no waiting room over it (_storyUntilStart). Where the class is
+     * not known yet, the team's own record asks again (_initConditionWatch).
+     * @private
+     */
+    _followForTheNextStart() {
+        try {
+            if (this._inLiveScenario || this._revisionMode || this._liveSessionUnsub || this._lockoutFollowArmed) return;
+            if (this._isDemoMode() || this._isGuestSolo()) return;
+            this._storyUntilStart = true;
+            const db = this._getDb();
+            const classId = this._getTeamClassId();
+            if (!db || (!classId && !this._isSandboxTeam())) return;
+            this._lockoutFollowArmed = true;             // as in _followClassAfterLockout
+            this._liveClassId = classId;
+            this._subscribeLiveSession(classId, db);
+        } catch (e) { /* the story stays open, as before */ }
     }
 
     /** @private */
@@ -5236,6 +5264,7 @@ class MARSVETApp {
                         // re-deriving through a cache that is the stale thing.
                         this._refreshTeamMirrorFromDoc(data);
                         this._refreshTeamMembersCount(data);
+                        this._keepTeamForTheClass(data);
                         // Kept, so a pick or a release that settles later can
                         // check the team entry against it (_reconcileMemberRole).
                         this._lastTeamDocData = data;
@@ -5263,6 +5292,22 @@ class MARSVETApp {
                     }
                 });
         } catch (e) { /* best effort */ }
+    }
+
+    /**
+     * A phone that knows its team only by name and id knows no class: the
+     * team's record brings it, and a page back from the AR view that had none
+     * to follow follows it from here.
+     * @private
+     */
+    _keepTeamForTheClass(team) {
+        if (!this._storyUntilStart || this._liveSessionUnsub || !team.classId || this._getTeamClassId()) return;
+        const stored = window.TeamManager.getStoredData();
+        const at = stored.teams.findIndex((t) => t && t.id === this.teamId);
+        if (at === -1) stored.teams.push({ ...team, id: this.teamId });
+        else stored.teams[at] = { ...stored.teams[at], ...team, id: this.teamId };
+        window.TeamManager.setStoredData(stored);
+        this._followForTheNextStart();
     }
 
     // Does the team doc still carry the student? Conservative: only a doc
@@ -5685,6 +5730,7 @@ class MARSVETApp {
             this._pendingView = null;
             this._rearmLiveFollowAfterNavigation();   // a lesson may run: see below
             if (this._mayRunScenario() && this._liveWindowSpent()) this._followClassAfterLockout();
+            if (this._mayRunScenario()) this._followForTheNextStart?.();
             // A guest pressing "Scenario" in the AR view matches neither the list
             // branch nor anything after it, so it must open the list here rather
             // than leave them stranded in the AR slice.
@@ -5772,6 +5818,7 @@ class MARSVETApp {
                 this._rearmLiveFollowAfterNavigation();
                 if (this._liveWindowSpent()) this._followClassAfterLockout();
                 this._goOnInReview?.();
+                this._followForTheNextStart?.();
                 this.showScreen('scenario-screen');
                 return;
             }
@@ -5802,6 +5849,7 @@ class MARSVETApp {
             // admission) or the teacher's Lock/End never reaches the device
             // for the rest of the lesson. See _rearmLiveFollowAfterNavigation.
             this._rearmLiveFollowAfterNavigation();
+            this._followForTheNextStart?.();
             // Hand-off from the AR slice's "Begin inspection report" CTA:
             // open the writing form for the location now that it's loaded.
             if (p.writing && typeof this.showWritingTask === 'function') {
