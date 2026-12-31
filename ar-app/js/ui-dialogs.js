@@ -121,6 +121,22 @@
         }
     }
 
+    // The press of Enter that opens a card does not answer it as well: the
+    // browser gives the rest of the press, and its repeats while the key is
+    // down, to the button that has the focus by then, often Cancel.
+    let enterOn = null;
+    function enterPress(e) {
+        if (e.key !== 'Enter') return;
+        const entry = cards[cards.length - 1];
+        if (e.type === 'keydown' && !e.repeat) enterOn = e.target;
+        else if (entry && enterOn && !entry.card.contains(enterOn)) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    }
+    d.addEventListener('keydown', enterPress, true);
+    d.addEventListener('keypress', enterPress, true);
+
     // The page under an open card does not answer, and the reader may have
     // scrolled the card out of sight (the message after Create Teams speaks of
     // the list below it): a tap on the waiting page brings the card back. The

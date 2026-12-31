@@ -66,3 +66,32 @@ test('a tap beside a message in sight, and a scroll, leave the page where it is'
     expect(await page.evaluate(() => window.scrollY)).toBe(down);
     await expect(message).toHaveCount(1);
 });
+
+// Enter in the class-name field asked its question and answered it with Cancel in
+// the same press: the browser gives the end of a press to the button that has the
+// focus by then. Fails on the code before the change at "the question stays".
+test('the press of Enter that opens a question does not answer it', async ({ page }) => {
+    await page.goto('/demo.html');
+    await page.locator('a.teacher').click();
+    await page.waitForURL(/\/hub\.html$/);
+    await page.evaluate(() => {
+        const field = document.createElement('input');
+        field.id = 'asks-on-enter';
+        field.addEventListener('keydown', async (e) => {
+            if (e.key === 'Enter') window.answer = await window.mvConfirm('Sure?', { danger: true });
+        });
+        document.querySelector('main, .tab-content.active').prepend(field);
+    });
+    await page.focus('#asks-on-enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');   // the key held a moment too long
+    const question = page.locator('.mv-dialog', { hasText: 'Sure?' });
+    await expect(question, 'the question stays').toBeVisible();
+    await page.keyboard.up('Enter');
+    expect(await page.evaluate(() => window.answer)).toBeUndefined();
+    // A press of its own answers.
+    await expect(question.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(question).toHaveCount(0);
+    expect(await page.evaluate(() => window.answer)).toBe(false);
+});
