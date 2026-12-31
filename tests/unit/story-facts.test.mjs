@@ -726,3 +726,23 @@ test('the hotel handover: the open branches are capped, and the kinked pipe is c
     assert.deepEqual(texts.filter((t) => /requiring a spring bender|απαιτεί κουρμπαδόρο|60%|tripping|πέφτει κάθε|closes a live circuit/.test(t)), []);
     assert.equal(texts.filter((t) => /tripped every 45 minutes; removed today|έπεφτε κάθε 45 λεπτά· σήμερα αφαιρέθηκε/.test(t)).length, 4);
 });
+
+// The printout quoted articles 534 and 540, with words that stand in neither: a
+// product that matches the seller's description is article 535A of the Civil
+// Code, repair or refund article 542. No maker gives minutes for a room, a
+// thermal camera sees the grille and no air, and "shared costs" did not say what
+// is shared although the low charge is the company's own fault.
+// Fails against the unmodified tree: 1 of 1.
+test('the customer\'s case: the articles say what the printout says, and the company pays for its own fault', () => {
+    const all = [...words(story('hvac-refrigeration-03')), ...words(scene('hvac-refrigeration-03', 0)), ...words(scene('hvac-refrigeration-03', 1))];
+    assert.deepEqual(all.filter((t) => /\b53[45]\b(?![AΑ])|\b540\b|consumer-law|manufacturer spec|κατασκευαστή;|προδιαγραφών του κατασκευαστή|completion form|φόρμα ολοκλήρωσης|Έντυπο Παράδοσης|αρχεία παράδοσης|xhaust|zoning|ζωνοποίηση/i.test(t)), []);
+    assert.equal(all.filter((t) => /535[AΑ]/.test(t)).length, 12);
+    for (const file of ['customer_view', 'customer_view_target']) {
+        const art = read(`images/scenes/hvac-refrigeration-03_${file}.svg`).match(/>GREEK CIVIL CODE<[\s\S]*?refund</)[0];
+        assert.deepEqual([...art.matchAll(/<text[^>]*>([^<]+)</g)].map((m) => m[1]),
+            ['Article 535A', 'Goods must', "match the seller's", 'description.', 'Article 542', 'Buyer may ask for', 'repair or refund']);
+    }
+    const upgrade = story('hvac-refrigeration-03').decisionPoints[1].feedbackByOptionId.technical_upgrade;
+    assert.match(upgrade.en, /refrigerant charge for free, because that fault is ours, and we share the cost of moving/);
+    assert.match(upgrade.el, /Διορθώνουμε δωρεάν.*δικό μας, και μοιραζόμαστε το κόστος/);
+});

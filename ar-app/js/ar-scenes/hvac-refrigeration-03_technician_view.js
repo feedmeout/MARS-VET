@@ -89,7 +89,7 @@
                 observed: { en: 'records signed off', el: 'υπογεγραμμένα αρχεία' },
                 expected: { en: 'signed when complete', el: 'υπογραφή με την ολοκλήρωση' },
                 judge: {
-                    q: { en: 'Commissioning records?', el: 'Αρχεία παράδοσης;' },
+                    q: { en: 'Commissioning records?', el: 'Αρχεία θέσης σε λειτουργία;' },
                     opts: [
                         { label: { en: 'Incomplete', el: 'Ελλιπή' }, ok: false, why: { en: '“Incomplete” would mean blank boxes or no signature — but every box is filled and signed.', el: 'το «Ελλιπή» θα σήμαινε κενά κουτάκια ή υπογραφή που λείπει — όμως όλα είναι συμπληρωμένα και υπογεγραμμένα.' } },
                         { label: { en: 'Signed off', el: 'Υπογεγραμμένα' }, ok: true }
@@ -98,7 +98,7 @@
                 note: {
                     term: { en: 'certify', el: 'πιστοποιούν' },
                     gloss: { en: 'officially confirm in writing', el: 'επιβεβαιώνουν επίσημα και γραπτά' },
-                    pre: { en: 'The commissioning records are signed and ', el: 'Τα αρχεία παράδοσης είναι υπογεγραμμένα και ' },
+                    pre: { en: 'The commissioning records are signed and ', el: 'Τα αρχεία θέσης σε λειτουργία είναι υπογεγραμμένα και ' },
                     post: { en: ' the install as complete.', el: ' την εγκατάσταση ως ολοκληρωμένη.' },
                     hint: { en: 'Signed papers officially confirm something in writing — they ___ it.', el: 'Υπογεγραμμένα έγγραφα επιβεβαιώνουν επίσημα και γραπτά — το ___.' },
                     options: [
@@ -142,23 +142,23 @@
             // fan grille so it aligns to the unit instead of floating beside it.
             thermal_camera_scan: {
                 anim: 'thermal', anchor: { x: 630, y: 430 }, status: 'danger', order: 3,
-                mark: { r: 100, text: { en: 'EXHAUST 52°C', el: 'ΕΞΑΓΩΓΗ 52°C' }, dy: 148 }, ringOff: { x: 0, y: -171 },
+                mark: { r: 100, text: { en: 'GRILLE 52°C', el: 'ΓΡΙΛΙΑ 52°C' }, dy: 148 }, ringOff: { x: 0, y: -171 },
                 dataAt: { x: 576, y: 585 },
                 reading: { en: '52°C', el: '52°C' },
-                observed: { en: 'exhaust 52°C', el: 'εξαγωγή 52°C' },
-                expected: { en: 'cooler exhaust', el: 'πιο δροσερή εξαγωγή' },
+                observed: { en: 'outlet grille 52°C', el: 'γρίλια 52°C' },
+                expected: { en: 'cooler grille', el: 'πιο δροσερή γρίλια' },
                 judge: {
-                    q: { en: 'Exhaust air temperature?', el: 'Θερμοκρασία αέρα εξαγωγής;' },
+                    q: { en: 'Outlet grille temperature?', el: 'Θερμοκρασία γρίλιας εξαγωγής;' },
                     opts: [
                         { label: { en: 'Running hot', el: 'Υψηλή' }, ok: true },
-                        { label: { en: 'Normal', el: 'Κανονική' }, ok: false, why: { en: '“Normal” would mean cooler exhaust air — but the thermal scan shows 52 °C.', el: 'το «Κανονική» θα σήμαινε αέρα εξαγωγής σε χαμηλότερη, συνηθισμένη θερμοκρασία — όμως η θερμική σάρωση δείχνει 52 °C.' } }
+                        { label: { en: 'Normal', el: 'Κανονική' }, ok: false, why: { en: '“Normal” would mean a cooler grille — but the thermal scan shows 52 °C.', el: 'το «Κανονική» θα σήμαινε γρίλια σε χαμηλότερη, συνηθισμένη θερμοκρασία — όμως η θερμική σάρωση δείχνει 52 °C.' } }
                     ]
                 },
                 note: {
                     term: { en: 'reveals', el: 'αποκαλύπτει' },
                     gloss: { en: 'shows something that was not obvious', el: 'δείχνει κάτι που δεν ήταν εμφανές' },
                     pre: { en: 'The thermal scan ', el: 'Η θερμική σάρωση ' },
-                    post: { en: ' an exhaust temperature of 52 °C, hotter than normal.', el: ' θερμοκρασία εξαγωγής 52 °C, πιο ζεστή από το κανονικό.' },
+                    post: { en: ' an outlet grille at 52 °C, hotter than normal.', el: ' γρίλια εξαγωγής στους 52 °C, πιο ζεστή από το κανονικό.' },
                     hint: { en: 'The scan shows a hot reading that was not obvious — it ___ 52 °C.', el: 'Η σάρωση δείχνει μια ζεστή ένδειξη που δεν φαινόταν — ___ τους 52 °C.' },
                     options: [
                         { word: { en: 'reveals', el: 'αποκαλύπτει' }, ok: true },

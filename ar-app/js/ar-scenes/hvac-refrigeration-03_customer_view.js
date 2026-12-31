@@ -55,7 +55,7 @@
                 // Both articles and the fitness clause on the desk.
                 consumer_law_printout: {
                     kind: 'highlight', base: 'hide', items: [
-                        { x: 958, y: 555, w: 54, h: 12, rotate: -2 }, { x: 970, y: 583, w: 76, h: 11, rotate: -2 },
+                        { x: 961, y: 555, w: 60, h: 12, rotate: -2 }, { x: 970, y: 583, w: 76, h: 11, rotate: -2 },
                         { x: 960.5, y: 633, w: 53, h: 12, rotate: -2 }
                     ]
                 },
@@ -191,15 +191,15 @@
             // The printout rests on the desk.
             consumer_law_printout: {
                 anim: 'mark', anchor: { x: 1007, y: 594 }, status: 'info', order: 4,
-                mark: { w: 86, h: 86, text: { en: 'ART. 534 / 540', el: 'ΑΡΘ. 534 / 540' }, dy: 150, rotate: -2 }, ringOff: { x: -185, y: 0 },
+                mark: { w: 86, h: 86, text: { en: 'ART. 535A / 542', el: 'ΑΡΘ. 535Α / 542' }, dy: 150, rotate: -2 }, ringOff: { x: -185, y: 0 },
                 dataAt: { x: 869, y: 740 },
-                reading: { en: 'ART. 534 / 540', el: 'ΑΡΘ. 534 / 540' },
-                observed: { en: 'consumer-law articles cited', el: 'άρθρα προστ. καταναλωτή' },
+                reading: { en: 'ART. 535A / 542', el: 'ΑΡΘ. 535Α / 542' },
+                observed: { en: 'Civil Code articles cited', el: 'άρθρα Αστικού Κώδικα' },
                 expected: { en: 'legal basis on file', el: 'νομική βάση στο αρχείο' },
                 judge: {
-                    q: { en: 'Consumer-law basis?', el: 'Νομική βάση καταναλωτή;' },
+                    q: { en: 'Legal basis?', el: 'Νομική βάση;' },
                     opts: [
-                        { label: { en: 'Missing', el: 'Απουσιάζει' }, ok: false, why: { en: '“Missing” would mean no legal basis — but the printout names articles 534 and 540.', el: 'το «Απουσιάζει» θα σήμαινε ότι λείπει νομική βάση — όμως το έντυπο αναφέρει τα άρθρα 534 και 540.' } },
+                        { label: { en: 'Missing', el: 'Απουσιάζει' }, ok: false, why: { en: '“Missing” would mean no legal basis — but the printout names articles 535A and 542.', el: 'το «Απουσιάζει» θα σήμαινε ότι λείπει νομική βάση — όμως το έντυπο αναφέρει τα άρθρα 535Α και 542.' } },
                         { label: { en: 'Documented', el: 'Τεκμηριωμένη' }, ok: true }
                     ]
                 },
@@ -207,11 +207,11 @@
                     term: { en: 'cites', el: 'επικαλείται' },
                     gloss: { en: 'refers to officially, in support', el: 'παραθέτει επίσημα, ως στήριγμα' },
                     pre: { en: 'The printout ', el: 'Το έντυπο ' },
-                    post: { en: ' consumer-law articles 534 and 540 as the legal basis.', el: ' τα άρθρα 534 και 540 περί καταναλωτή ως νομική βάση.' },
+                    post: { en: ' Civil Code articles 535A and 542 as the legal basis.', el: ' τα άρθρα 535Α και 542 του Αστικού Κώδικα ως νομική βάση.' },
                     hint: { en: 'It refers to the law articles officially in support — it ___ them.', el: 'Παραθέτει επίσημα τα άρθρα προς στήριξη — τα ___.' },
                     options: [
                         { word: { en: 'cites', el: 'επικαλείται' }, ok: true },
-                        { word: { en: 'ignores', el: 'αγνοεί' }, ok: false, why: { en: 'to ignore is to pay no attention — but the printout names articles 534 and 540.', el: 'το «αγνοεί» σημαίνει δεν δίνει σημασία — όμως το έντυπο αναφέρει τα άρθρα 534 και 540.' } },
+                        { word: { en: 'ignores', el: 'αγνοεί' }, ok: false, why: { en: 'to ignore is to pay no attention — but the printout names articles 535A and 542.', el: 'το «αγνοεί» σημαίνει δεν δίνει σημασία — όμως το έντυπο αναφέρει τα άρθρα 535Α και 542.' } },
                         { word: { en: 'repeals', el: 'καταργεί' }, ok: false, why: { en: 'to repeal is to cancel a law — but a printout only quotes the articles.', el: 'το «καταργεί» σημαίνει ακυρώνει έναν νόμο — όμως ένα έντυπο απλώς παραθέτει τα άρθρα.' } }
                     ]
                 }

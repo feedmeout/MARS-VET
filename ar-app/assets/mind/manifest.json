@@ -71,14 +71,14 @@
       "locationId": "customer_view",
       "locationIndex": 1,
       "art": "images/scenes/hvac-refrigeration-03_customer_view_target.svg",
-      "artSha256": "4bd424a5ba4d7d2d9b87c3ba75d1acb761c9867f736dff7190b4e549847c039b",
+      "artSha256": "1d9483c6545d76e892a4501819e2b238075e3046985b48751f2a44dcf4199a0c",
       "mind": "assets/mind/hvac-refrigeration-03_customer_view.mind",
-      "mindSha256": "fddc704d07e5f0c6a688244c5ed2245f949701dd4f6e2496becc1eebc5677e03",
-      "bytes": 450248,
+      "mindSha256": "02dd8e772af1a04cbcbd9b7686b33a5b1ddfcdc66e3663ee590eab85fab60e7a",
+      "bytes": 449587,
       "features": {
         "fullScale": 262,
-        "allScales": 1811,
-        "tracking": 57
+        "allScales": 1800,
+        "tracking": 59
       }
     },
     "hvac-refrigeration-03_technician_view": {
