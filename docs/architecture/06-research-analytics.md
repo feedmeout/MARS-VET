@@ -939,7 +939,7 @@ study overlap list; `exportDataJSON()` builds one bundle):
 |---|---|
 | `questionnaires` | `response_id, student_id, timepoint, class_id, condition, timestamp, sflcas_1..8, wtc_meaning_1..5, wtc_form_1..5, icl_1..2, ecl_1..3, gcl_1..2, manip_asymmetry, manip_sharing, manip_role_clarity, age, gender, l1, years_english, prior_ar_experience, prior_vr_experience, paper_student_id, duplicate_wave_count, duplicate_wave_rank` |
 | `paper_micro_surveys` | `id, station_id, student_id, timestamp, self_shared_info, speaking_amount, team_discussed` |
-| `paper_progress` | `class_id, week, student_id, attended, station1_done, station2_done, writing_grade` — the free-text teacher `note` is dropped |
+| `paper_progress` | `class_id, week, student_id, attended, station1_done, station2_done, writing_grade, teacher_id` — the free-text teacher `note` is dropped; `teacher_id` is the TCH#, and empty in a teacher's own export |
 | `id_crosswalk` | `pseudo_id, provisional_id, assigned_at` |
 | `study_overlap` | `teacher_id, student_id, studies, first_day, last_day` (`studyOverlapToCSV`): the learners seen in two studies' windows, with two or more studies; see "Cutting an export to one study" |
 
@@ -1030,7 +1030,7 @@ it each module logs an error and leaves the reports where they were logged.
 | `posttest_surveys` (T2) | | items + totals + `icl_1..2, ecl_1..3, gcl_1..2, icl_mean, ecl_mean, gcl_mean, manip_*` |
 | `delayed_posttest_surveys` (T3) | | items + totals + `manip_*` |
 | `paper_micro_surveys` | one row per response | `micro_survey_id, station_id, student_id, timestamp, self_shared_info, speaking_amount, team_discussed` |
-| `paper_progress` | student × week | `class_id, week, student_id, attended, station1_done, station2_done, writing_grade` |
+| `paper_progress` | student × week | `class_id, week, student_id, attended, station1_done, station2_done, writing_grade, teacher_id` |
 | `analysis_main` | **one row per student** | see below |
 | `analysis_longitudinal` | one row per student × session, plus paper-only rows | see below |
 | `manipulation_check` | **one row per team × week** (AR sessions) | see below |
@@ -1163,8 +1163,8 @@ export time, once per export and shared with the classes and teams tables:
   teams read (deleted, or another teacher's). A member the team holds under a
   provisional id (a seat taken before the `S###` was reserved, as when consent comes
   later) is matched through the reservation's `internalId`. A student the teacher has removed from
-  every team reads `TRUE`. An admin's export reads only her own paper progress log (the
-  rules list it by owner), so for another teacher's students the teams alone decide.
+  every team reads `TRUE`. An administrator's export reads every teacher's paper progress
+  logs (seam `PAPER-LOG-EVERY-TEACHER`).
 
 Both are flags: no row is dropped and no other column changes. Duplicate
 questionnaires per student and time point were already marked:
@@ -1436,6 +1436,7 @@ every page that loads an export module must load it first. It publishes
 | `LEFT-CODE-NOT-USED` (discontinuity) | Where a teacher is signed in to the hub, the questionnaire asks for the class and the name and no longer takes the S### that a student left on the computer. Before, the first answer of a whole class was filed under that student, and everybody after them read "already submitted". With a refusal left beside the code, each student is asked first whether they chose to stay outside the research; whoever says yes, or gives the name the teacher's teams hold for that code, answers nothing, the station survey included. Waiting answers go under the code they were given, but those of the student who refused. Each device changes when it loads the new bundle; stored rows stay as recorded. |
 | `WAVE-SENT-SAID-FIRST` (discontinuity) | A signed-in student who opens a questionnaire wave that was sent before reads so at once, on any phone and after signing in again. Before, the whole wave could be filled in once more: it was refused at Submit, or, sent once within a class session and once outside it, stored twice (`duplicate_wave_count`). A phone with no connection cannot ask, and takes the answers as before. Each device changes when it loads the new bundle; stored rows stay as recorded. |
 | `PAPER-WEB-PICTURES` (discontinuity) | Both paper arms, a teacher's own story alone: a picture or diagram that the teacher gave a station by its web address prints on the case side of the set, with its caption. Before, it stood in the app alone, under Station Info, and a paper team worked without it. A picture whose server does not give it is still not printed, and the teacher reads its name over the pages. No value in the files changes, no built-in story has such a picture, and the printed set leaves no trace in the data. |
+| `PAPER-LOG-EVERY-TEACHER` (discontinuity) | An administrator's export holds the paper progress logs of every teacher; before, only those of the administrator's own account, so the paper students of every other teacher had no row in `paper_progress`, no attendance in `analysis_main`, and `never_joined_class` `TRUE` when only the log lists them. `paper_progress` ends with `teacher_id` (TCH#), because every teacher has a C01. Applies to new exports, earlier weeks included, once the database rules let an administrator list the logs; until then the export says that it holds the logs of one account. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker

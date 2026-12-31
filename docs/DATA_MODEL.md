@@ -1102,13 +1102,13 @@ The transactional 30 s team-undo window.
   saved value and the teacher's entry both differ from the value originally
   shown, the teacher confirms a replacement before the transaction retries.
 - **Readers**: the hub loader (`doc.get`), `leaderboard-system._fetchPaperTeamEntries`
-  (`where('teacherUid','==',uid)`), the hub research export `fetchOwnedPaperProgress`,
+  (`where('teacherUid','==',uid)`), the hub research export `fetchPaperProgress`,
   and `analytics/research-analytics-export.js`.
 - **Erasure**: redacted in place — the leaver is removed from `students[]` and their
   `weeks.W#.<S###>` entries are field-deleted.
 - **Rules**: `get` teacher and (owned id, or a legacy bare id that is unowned or their
   own), or an admin; `list` teacher and
-  `resource.data.teacherUid == request.auth.uid`. The split is not tidying: on a query
+  `resource.data.teacherUid == request.auth.uid`, or an admin. The split is not tidying: on a query
   there is no document id, so `docId.matches(...)` raises a null-value error and the query
   is *denied* rather than evaluating false. A single combined rule silently emptied every
   paperProgress query — published PAPER standings, the paper_progress CSV, and the

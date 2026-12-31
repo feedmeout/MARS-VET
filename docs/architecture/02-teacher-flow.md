@@ -1208,11 +1208,12 @@ live-sync), and the role responsibility table.
   (`scopeResearchQuery` — the admin waiver is deliberate here; the export
   *is* the deployment-wide dataset), merges into the `DataExport` pipeline's three
   research tables (learning_analytics, rashomon_sharing, session_log), and adds
-  `questionnaires`, `paper_micro_surveys`, owner-scoped `paperProgress`
-  (`fetchOwnedPaperProgress`) and the provisional→final id crosswalk from
-  `pseudonymised_ids` (`fetchIdCrosswalk`). The paper log is the account's own
-  for an admin too, because the rules `list` it by owner alone; the note beside
-  the buttons and the closing message say so. **7 CSVs** plus
+  `questionnaires`, `paper_micro_surveys`, `paperProgress`
+  (`fetchPaperProgress`: every teacher's for an admin, the account's own for
+  anyone else) and the provisional→final id crosswalk from
+  `pseudonymised_ids` (`fetchIdCrosswalk`). Where the deployed rules still list a
+  paper log to its owner alone, an admin's export holds the account's own logs
+  and the closing message says so. **7 CSVs** plus
   `known_discontinuities_<date>.json` (the seam register a CSV cannot carry; see
   06-research-analytics.md), or one JSON bundle with the register in its metadata.
   A **Study** selector above the buttons (filled by `loadExportStudies` when the
@@ -1644,7 +1645,7 @@ Line numbers are `ar-app/hub.html` unless another file is named.
 | `customScenarios/{uid}__{id}` | editor load, hub overlay, dashboard scenario labels | editor save / reset, story publish, scene-builder wiring |
 | `customScenes/{cs__uid__…}` | scene-builder load/delete checks | scene save, delete, legacy retire |
 | `subjects/{id}` | SubjectsRegistry load | save, delete |
-| `paperProgress/{uid}__{specId}` | paper-grading load (legacy adopt); export (`fetchOwnedPaperProgress`, owner-scoped) | `mcPpSave` transaction |
+| `paperProgress/{uid}__{specId}` | paper-grading load (legacy adopt); export (`fetchPaperProgress`: all for an admin, else owner-scoped) | `mcPpSave` transaction |
 | `observer_codes/{uid}__{classId}__{teamId}__W#__S#` | Grading pane observer coding (`mcPpoLoad`); research export (owner-scoped) | `mcPpoSave` (whole-record `set`) |
 | `questionnaires`, `paper_micro_surveys` | exports; the count before a paper student's answers are deleted (`mcPpdFind`) | — |
 | `pseudonymised_ids` | exports (`fetchIdCrosswalk`); the `T###` mint census reads the retired team ids (`PseudonymisedIds.highestRetiredTeamNum`) | `team_T###` at mint (`PseudonymisedIds.mintTeamId`); its `retired` mark (`PseudonymisedIds.retireTeamId`, from `TeamManager.deleteTeam` and `stripMemberFromTeamCloud`) |

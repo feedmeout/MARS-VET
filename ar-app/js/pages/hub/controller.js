@@ -17478,7 +17478,37 @@
                 sessions: (await sessions).docs }) };
         }
 
-        // Wait for all six collections before starting even the first download.
+        // The paper progress logs the export holds: every teacher's for an
+        // administrator, the account's own for anyone else. Rules that list a log
+        // to its owner alone refuse the first; `ownOnly` then has the file say so.
+        async function fetchPaperProgress(db) {
+            if (db && (window.currentTeacher || {}).isAdmin === true) {
+                try {
+                    return await adminExportRead(['paperProgress'], () => db.collection('paperProgress').get());
+                } catch (e) {
+                    if (!e || e.code !== 'permission-denied') throw e;
+                }
+            }
+            return { docs: (await fetchOwnedPaperProgress(db)).docs, ownOnly: true };
+        }
+
+        // The teacher docs, for their TCH# codes. Only an administrator may list
+        // them; anyone else's export names no teacher.
+        async function fetchTeachersForExport(db) {
+            if (!db || (window.currentTeacher || {}).isAdmin !== true) return { docs: [] };
+            return adminExportRead('teachers', () => db.collection('teachers').get());
+        }
+        // Account id -> TCH#, so that no file holds an account id.
+        function teacherCodes(teachers) {
+            const codes = new Map();
+            window.MarsErasure.keep(teachers.docs).forEach((d) => {
+                const code = (d.data() || {}).pseudonymousTeacherId;
+                if (typeof code === 'string' && /^TCH\d+$/.test(code)) codes.set(d.id, code);
+            });
+            return codes;
+        }
+
+        // Wait for all the collections before starting even the first download.
         async function readAdminExport(db) {
             const sessions = adminExportRead('sessions', () => scopeResearchQuery(db.collection('sessions')).get());
             const reads = {
@@ -17486,8 +17516,9 @@
                 events: adminExportRead('events', () => fetchExportEvents(db, sessions)),
                 questionnaires: adminExportRead('questionnaires', () => scopeResearchQuery(db.collection('questionnaires')).get()),
                 paper_micro_surveys: adminExportRead('paper_micro_surveys', () => scopeResearchQuery(db.collection('paper_micro_surveys')).get()),
-                paperProgress: fetchOwnedPaperProgress(db),
+                paperProgress: fetchPaperProgress(db),
                 pseudonymised_ids: fetchIdCrosswalk(db),
+                teachers: fetchTeachersForExport(db),
             };
             const results = await Promise.allSettled(Object.values(reads));
             const failed = Object.keys(reads).filter((name, i) => results[i].status === 'rejected');
@@ -17520,24 +17551,14 @@
         // analyst can leave them out: no learner takes part in two studies. null
         // with fewer than two studies. teacher_id is the TCH# stamped on the
         // teacher's doc, student_id the tables' own pseudonym.
-        async function studyOverlapForExport(scope, sessions, surveys) {
+        function studyOverlapForExport(scope, sessions, surveys, codes) {
             const SW = window.MARSVET_StudyWindows;
             if (!SW || scope.studies.length < 2) return null;
             const records = sessions.map((s) => ({ teacherUid: s.teacherUid, participant: s.participantId, at: s.startTime }))
                 .concat(surveys.map((r) => ({ teacherUid: r.teacherUid, participant: r.studentId, at: r.timestamp })));
             const found = SW.overlaps(records, scope.studies);
-            const stamps = new Map();
-            if (found.length) {
-                try {
-                    const snap = await adminExportRead('teachers', () => db.collection('teachers').get());
-                    snap.docs.forEach((d) => {
-                        const t = (d.data() || {}).pseudonymousTeacherId;
-                        if (typeof t === 'string' && /^TCH\d+$/.test(t)) stamps.set(d.id, t);
-                    });
-                } catch (e) { /* teacher_id stays empty rather than holding a uid */ }
-            }
             return found.map((o) => ({
-                teacher_id: stamps.get(o.teacherUid) || null,
+                teacher_id: codes.get(o.teacherUid) || null,
                 student_id: window.DataExport.pseudonymiseId(o.participant),
                 studies: o.studies.join(';'),
                 first_day: o.firstDay,
@@ -17545,11 +17566,10 @@
             }));
         }
 
-        // An administrator's export holds every teacher's sessions, events and
-        // questionnaires, but only the administrator's own paper log: the rules
-        // list a log to its owner alone. Both exports say so when they finish.
-        function paperLogScopeText() {
-            return hubT('hub.admin.export.paperLog', 'The paper progress log (paper_progress) holds only the classes of your own account. What other teachers logged for their paper classes is not in the export.');
+        // Both exports say it when they finish with this account's paper logs alone
+        // (fetchPaperProgress): the other tables hold every teacher's records.
+        function paperLogScopeText(logs) {
+            return !logs.ownOnly ? '' : ' ' + hubT('hub.export.paperLogOwn', 'The paper progress log (paper_progress) holds only the classes of your own account. What other teachers logged for their paper classes is not in the export.');
         }
 
         async function exportDataCSV() {
@@ -17560,7 +17580,8 @@
             try {
                 const snapshots = await readAdminExport(db);
                 if (!snapshots) return;
-                const [sessionsSnap, eventsSnap, qSnap, pmSnap, ppSnap, xwSnap] = snapshots;
+                const [sessionsSnap, eventsSnap, qSnap, pmSnap, ppSnap, xwSnap, teachers] = snapshots;
+                const codes = teacherCodes(teachers);
                 // Drop docs mid-erasure before they reach an export.
                 const sessions = window.MarsErasure.keep(sessionsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 const events = window.MarsErasure.keep(eventsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
@@ -17586,8 +17607,8 @@
                 const allMicroSurveys = window.MarsErasure.keep(pmSnap.docs).map(d => ({ id: d.id, ...d.data() }));
                 const questionnaires = SW ? SW.cut(allQuestionnaires, scope.study, 'timestamp') : allQuestionnaires;
                 const microSurveys = SW ? SW.cut(allMicroSurveys, scope.study, 'timestamp') : allMicroSurveys;
-                const overlap = await studyOverlapForExport(scope, visible.sessions,
-                    allQuestionnaires.concat(allMicroSurveys));
+                const overlap = studyOverlapForExport(scope, visible.sessions,
+                    allQuestionnaires.concat(allMicroSurveys), codes);
                 const paperProgress = window.MarsErasure.keep(ppSnap.docs).map(d => ({ id: d.id, ...d.data() }));
                 const idCrosswalk = window.MarsErasure.keep(xwSnap.docs).map(d => ({ id: d.id, ...d.data() }));
                 const dateStr = new Date().toISOString().split('T')[0];
@@ -17598,7 +17619,7 @@
                     window.DataExport.paperMicroSurveysToCSV(microSurveys),
                     `paper_micro_surveys_${dateStr}.csv`, 'text/csv'), 2000);
                 setTimeout(() => window.DataExport.downloadFile(
-                    window.DataExport.paperProgressToCSV(paperProgress),
+                    window.DataExport.paperProgressToCSV(paperProgress, codes),
                     `paper_progress_${dateStr}.csv`, 'text/csv'), 2500);
                 setTimeout(() => window.DataExport.downloadFile(
                     window.DataExport.idCrosswalkToCSV(idCrosswalk),
@@ -17620,7 +17641,7 @@
                     study: scope.study
                 });
 
-                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables. Sessions: {n}. Questionnaire responses: {q}. CSV files: {files}, plus the register of known dataset discontinuities.').replace('{n}', merged.filter(r => !r.session.teamRecord).length).replace('{q}', questionnaires.length).replace('{files}', tables.length) + ' ' + paperLogScopeText());
+                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables. Sessions: {n}. Questionnaire responses: {q}. CSV files: {files}, plus the register of known dataset discontinuities.').replace('{n}', merged.filter(r => !r.session.teamRecord).length).replace('{q}', questionnaires.length).replace('{files}', tables.length) + paperLogScopeText(ppSnap));
             } catch (error) {
                 console.error('Export error:', error);
                 mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));
@@ -17638,7 +17659,8 @@
             try {
                 const snapshots = await readAdminExport(db);
                 if (!snapshots) return;
-                const [sessionsSnap, eventsSnap, qSnap, pmSnap, ppSnap, xwSnap] = snapshots;
+                const [sessionsSnap, eventsSnap, qSnap, pmSnap, ppSnap, xwSnap, teachers] = snapshots;
+                const codes = teacherCodes(teachers);
                 const sessions = window.MarsErasure.keep(sessionsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 const events = window.MarsErasure.keep(eventsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 // And the e2e suite's probe fixtures, as on every service read.
@@ -17660,11 +17682,11 @@
                 bundle.paper_micro_surveys = window.DataExport.flattenPaperMicroSurveys(
                     SW ? SW.cut(allMicroSurveys, scope.study, 'timestamp') : allMicroSurveys);
                 bundle.paper_progress = window.DataExport.flattenPaperProgress(
-                    window.MarsErasure.keep(ppSnap.docs).map(d => ({ id: d.id, ...d.data() })));
+                    window.MarsErasure.keep(ppSnap.docs).map(d => ({ id: d.id, ...d.data() })), codes);
                 bundle.id_crosswalk = window.DataExport.flattenIdCrosswalk(
                     window.MarsErasure.keep(xwSnap.docs).map(d => ({ id: d.id, ...d.data() })));
-                const overlap = await studyOverlapForExport(scope, visible.sessions,
-                    allQuestionnaires.concat(allMicroSurveys));
+                const overlap = studyOverlapForExport(scope, visible.sessions,
+                    allQuestionnaires.concat(allMicroSurveys), codes);
                 if (overlap) bundle.study_overlap = overlap;
                 if (bundle.exportMetadata) {
                     bundle.exportMetadata.tables = (bundle.exportMetadata.tables || []).concat(
@@ -17683,7 +17705,7 @@
                 a.click();
                 URL.revokeObjectURL(url);
 
-                mvAlert(hubT('hub.export.bundleDone', 'The research bundle has been exported. Sessions: {n}. Questionnaire responses: {q}.').replace('{n}', merged.filter(r => !r.session.teamRecord).length).replace('{q}', bundle.questionnaires.length) + ' ' + paperLogScopeText());
+                mvAlert(hubT('hub.export.bundleDone', 'The research bundle has been exported. Sessions: {n}. Questionnaire responses: {q}.').replace('{n}', merged.filter(r => !r.session.teamRecord).length).replace('{q}', bundle.questionnaires.length) + paperLogScopeText(ppSnap));
             } catch (error) {
                 console.error('Export error:', error);
                 mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));

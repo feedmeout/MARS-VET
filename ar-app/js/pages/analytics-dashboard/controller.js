@@ -240,6 +240,7 @@
                 'td.research.exportAllCsv': 'Export All (CSV)',
                 'td.research.truncated': 'Only the newest 500 sessions (and the newest 500 events of each) are loaded here, and the events of older sessions load a few lessons at a time on each visit, so the three tables leave out data. For the complete tables, use the export in the hub\'s Admin tab.',
                 'td.research.paperLog': 'The paper progress log holds only the classes of your own account. For other teachers\' paper classes, attendance stays empty in the analysis files.',
+                'td.research.paperLogAll': 'The paper progress log and the attendance in the analysis files hold the paper classes of every teacher.',
                 'td.research.study.label': 'Study',
                 'td.research.study.all': 'All dates',
                 'td.research.study.hint': 'A study keeps only the records dated on its days, in every table that has dates. The list shows the studies the admin has given days in the hub\'s Research programme. With two or more, the analysis files also list any learner seen in two studies.',
@@ -478,6 +479,7 @@
                 'td.research.exportAllCsv': 'Εξαγωγή όλων (CSV)',
                 'td.research.truncated': 'Εδώ φορτώνονται μόνο οι 500 πιο πρόσφατες συνεδρίες (και τα 500 πιο πρόσφατα συμβάντα της καθεμιάς), και τα συμβάντα των παλαιότερων συνεδριών φορτώνονται λίγα μαθήματα τη φορά σε κάθε επίσκεψη· γι’ αυτό οι τρεις πίνακες παραλείπουν δεδομένα. Για τους πλήρεις πίνακες, χρησιμοποιήστε την εξαγωγή στην καρτέλα «Διαχείριση» του χώρου εκπαιδευτικού.',
                 'td.research.paperLog': 'Η πρόοδος των τάξεων με χαρτί περιλαμβάνει μόνο τις τάξεις αυτού του λογαριασμού. Για τις τάξεις με χαρτί άλλων εκπαιδευτικών, οι παρουσίες μένουν κενές στα αρχεία ανάλυσης.',
+                'td.research.paperLogAll': 'Η πρόοδος των τάξεων με χαρτί και οι παρουσίες στα αρχεία ανάλυσης περιλαμβάνουν τις τάξεις όλων των εκπαιδευτικών.',
                 'td.research.study.label': 'Μελέτη',
                 'td.research.study.all': 'Όλες οι ημερομηνίες',
                 'td.research.study.hint': 'Μια μελέτη κρατά μόνο τις εγγραφές με ημερομηνία μέσα στις ημέρες της, σε κάθε πίνακα που έχει ημερομηνίες. Η λίστα δείχνει τις μελέτες στις οποίες ο διαχειριστής έχει ορίσει ημέρες στο Ερευνητικό πρόγραμμα του χώρου εκπαιδευτικού. Όταν είναι δύο ή περισσότερες, τα αρχεία της ανάλυσης δείχνουν επίσης κάθε μαθητή που εμφανίζεται σε δύο μελέτες.',
@@ -3651,7 +3653,7 @@
                         </select>
                         <p id="research-study-hint" style="font-size:0.8rem;color:#3E4A57;margin:4px 0 0;">${tdT('td.research.study.hint')}</p>
                     </div>
-                    <p style="font-size:0.8rem;color:#3E4A57;margin:0 0 20px;">${tdT('td.research.paperLog')}</p>
+                    <p id="research-paper-log" style="font-size:0.8rem;color:#3E4A57;margin:0 0 20px;">${tdT('td.research.paperLog')}</p>
 
                     <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px;">
                         <div style="border:1px solid #D0D7DE;border-radius:6px;padding:16px;">
@@ -3773,6 +3775,11 @@
                     select.addEventListener('change', scope);
                 });
             }
+            // An administrator's files hold every teacher's paper logs.
+            window.FirebaseService?.resolveTeacherScope?.().then((scope) => {
+                const note = document.getElementById('research-paper-log');
+                if (note && scope && scope.isAdmin) note.textContent = tdT('td.research.paperLogAll');
+            }).catch(() => { /* the note stays on this account's classes */ });
         }
 
         function closeResearchExportPanel() {
@@ -3967,6 +3974,7 @@
                     setTimeout(() => downloadFile(overlap, `study_overlap_${dateStr}.${ext}`, mime), 1500);
                 }
                 closeResearchExportPanel();
+                if (ex.paperLogsRefused) mvAlert(tdT('td.research.paperLog'));
             } catch (e) {
                 console.error('[analysis export] failed:', e);
                 reportResearchExportError(e, 'td.alert.analysisExportFailed');
@@ -4069,6 +4077,7 @@
             try {
                 await ex.downloadAllExports({ format: 'csv' });
                 closeResearchExportPanel();
+                if (ex.paperLogsRefused) mvAlert(tdT('td.research.paperLog'));
             } catch (e) {
                 console.error('[research export] download all failed:', e);
                 reportResearchExportError(e, 'td.alert.researchExportFailed');

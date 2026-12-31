@@ -820,21 +820,35 @@ class ResearchAnalyticsExport {
      * The doc id is owner-keyed ({uid}__{classId}), which is why the
      * id is carried alongside the data: a legacy doc saved under the bare
      * classId has no `classId` field to fall back on.
+     *
+     * An administrator gets every teacher's logs, anyone else their own.
+     * `paperLogsRefused`: the rules of the database still list a log to its
+     * owner alone, so an administrator's file holds their own; the page says so.
      */
     async _getPaperProgressDocs() {
         try {
             if (!this.db) return [];
-            // Owner-scoped, and not merely as a courtesy: /paperProgress
-            // grants `list` on the document's own teacherUid, and rules are
-            // not filters — an unfiltered read that swept in another
-            // teacher's class would be denied outright rather than trimmed.
             const uid = (typeof firebase !== 'undefined' && firebase.auth &&
                          firebase.auth().currentUser)
                 ? firebase.auth().currentUser.uid : null;
             if (!uid) return [];
             // Once per export (_memoRead): paper_progress, analysis_main's
             // attendance join and the longitudinal survey filter all ask.
-            const snap = await this._memoRead(['paperProgress', [['where', 'teacherUid', '==', uid]]],
+            let snap = null;
+            this.paperLogsRefused = false;
+            if ((await this._classScope())?.isAdmin) {
+                try {
+                    snap = await this._memoRead(['paperProgress'], () => this.db.collection('paperProgress').get());
+                } catch (e) {
+                    if (e?.code !== 'permission-denied') throw e;
+                    this.paperLogsRefused = true;
+                }
+            }
+            // Anyone else's query has to name the owner: /paperProgress grants
+            // `list` on the document's own teacherUid, and rules are not
+            // filters, so a read that swept in another teacher's class would
+            // be denied outright.
+            snap = snap || await this._memoRead(['paperProgress', [['where', 'teacherUid', '==', uid]]],
                 () => this.db.collection('paperProgress')
                     .where('teacherUid', '==', uid).get());
             return window.MarsErasure.keep(snap.docs)
@@ -885,10 +899,12 @@ class ResearchAnalyticsExport {
      * Export the teacher-entered paper progress log (paperProgress/{classId})
      * as one row per student × recorded week. Student names are
      * pseudonymised; the free-text teacher note is deliberately EXCLUDED —
-     * it may contain identifying detail.
+     * it may contain identifying detail. Every teacher has a C01, so the
+     * last column names the teacher (seam PAPER-LOG-EVERY-TEACHER).
      */
     async exportPaperProgress(options = {}) {
         const docs = await this._getPaperProgressDocs();
+        const stamps = docs.length ? await this._teacherPseudonymsByUid() : null;
         const rows = [];
         docs.forEach((doc) => {
             const weeks = doc.weeks || {};
@@ -905,7 +921,8 @@ class ResearchAnalyticsExport {
                         station2_done: !!r.s2,
                         // The paper arm's only per-student outcome, as typed;
                         // the hub's Admin export carries it too.
-                        writing_grade: r.grade || null
+                        writing_grade: r.grade || null,
+                        teacher_id: this.teacherIdOf(doc.teacherUid, stamps)
                     });
                 });
             });
@@ -1896,7 +1913,6 @@ class ResearchAnalyticsExport {
             teamsComplete = false;
             console.warn('analysis_main: the id reservations could not be read; never_joined_class is empty', e);
         }
-        // The reader's own log only: the rules list it by owner, admin or not.
         const paperLogs = await this._getPaperProgressDocs();
         for (const doc of paperLogs) {
             const id = String(doc.id || '');

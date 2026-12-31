@@ -249,9 +249,9 @@ test('case 3: never_joined_class is true only when the class records read list n
     assert.equal(joined.S003, true, 'the team the session names exists and does not list them');
     assert.equal(joined.S004, null, 'the team the session names is gone: cannot be told');
     assert.equal(joined.S020, true, 'no team and no log lists the kiosk name');
-    // The admin lists her own paper log only (the rules), so teacher A's
-    // log does not speak for S011 here: no team lists her.
-    assert.equal(joined.S011, true);
+    // No team lists S011; teacher A's paper log does, and an administrator
+    // reads every teacher's.
+    assert.equal(joined.S011, false);
 });
 
 // ─── 4. A teacher's export ─────────────────────────────────────────────────

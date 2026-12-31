@@ -242,7 +242,7 @@ deny.
 | `posttest_surveys` | `isExistingAdmin()` | — | — | — | — |
 | `paper_micro_surveys` | stamped teacher or admin | signed in, seven fields plus optional `teacherUid` | signed in, identical retry at the response id | — | key-lock, owner stamp |
 | `questionnaires` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | `auth` and `isValidQuestionnaire()` | `auth` and identical document only | — | required wave items, owner stamp |
-| `paperProgress/{docId}` | `get`: teacher, legacy bare id or `docId.split('__')[0]==uid`; `list`: teacher **and** `teacherUid == uid` | teacher, same id rule, `teacherUid == uid` if present | same | same | id + stamp |
+| `paperProgress/{docId}` | `get`: teacher, legacy bare id or `docId.split('__')[0]==uid`; `list`: teacher **and** `teacherUid == uid`, or an admin | teacher, same id rule, `teacherUid == uid` if present | same | same | id + stamp |
 | `aggregates` | `auth` | teacher | teacher | teacher | — |
 | `team_metrics` | `auth` | `auth` | — | — | writer removed |
 | `session_flags` | `get` by session owner or admin, `list` by admin | session owner or admin | session owner or admin | session owner or admin | `sessions/{sessionId}.teacherUid` |

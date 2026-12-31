@@ -353,10 +353,7 @@ test('on All dates with no studies the hub exports as before: seven files, nothi
     assert.match(h.alerts[0], /CSV files: 7, plus the register/);
     await h.ctx.exportDataJSON();
     assert.equal(h.alerts.length, 2);
-    for (const said of h.alerts) {
-        assert.match(said, /\. The paper progress log \(paper_progress\) holds only the classes of your own account\./,
-            'the administrator is told which table is not every teacher\'s');
-    }
+    for (const said of h.alerts) assert.doesNotMatch(said, /paper progress log/, 'every teacher\'s logs are in it');
 });
 
 // ─── 4. The panels ─────────────────────────────────────────────────────────

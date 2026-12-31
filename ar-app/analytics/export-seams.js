@@ -4272,6 +4272,27 @@
             flag: null
         },
         notFolded: 'No value in the files changes, and no built-in story has such a picture.'
+    }, {
+        id: 'PAPER-LOG-EVERY-TEACHER',
+        metric: 'paper_progress; attendance, arm_check and never_joined_class of analysis_main for paper students',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+        summary: 'An administrator\'s export holds the paper progress logs of every teacher. Before, it held those of the ' +
+            'administrator\'s own account alone, so the paper students of every other teacher had no row in paper_progress, ' +
+            'no attendance in analysis_main, and never_joined_class TRUE when only the log lists them. paper_progress ends ' +
+            'with teacher_id, the TCH# of the class\'s teacher: every teacher has a C01, so class_id alone names no class.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including data from earlier weeks, once the database rules let an ' +
+            'administrator list the logs. Until then the export says that it holds the logs of one account.',
+        detection: 'A paper_progress file that ends with writing_grade, or an administrator\'s file with one teacher_id where ' +
+            'more teachers have paper classes.',
+        columns: {
+            raw: null,
+            corrected: 'paper_progress.teacher_id',
+            flag: null
+        },
+        notFolded: 'A teacher\'s own export holds the teacher\'s own classes, as before. teacher_id is empty for a log without ' +
+            'an owner, for a teacher without a TCH# code, and in the file that a teacher takes from the hub.'
     }],
     };
     }

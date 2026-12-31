@@ -903,8 +903,10 @@ class DataExportManager {
     // export directly; pseudonymiseId leaves a spec-format id unchanged and
     // hashes any legacy name key. The free-text note is dropped so nothing
     // identifying leaves in the export; the teacher's writing grade is kept.
-    paperProgressToCSV(docs) {
-        const cols = ['class_id', 'week', 'student_id', 'attended', 'station1_done', 'station2_done', 'writing_grade'];
+    // Every teacher has a C01: `teacherCodes` (account id -> TCH#) tells the
+    // classes of an administrator's export apart. Seam PAPER-LOG-EVERY-TEACHER.
+    paperProgressToCSV(docs, teacherCodes) {
+        const cols = ['class_id', 'week', 'student_id', 'attended', 'station1_done', 'station2_done', 'writing_grade', 'teacher_id'];
         const lines = [];
         (docs || []).forEach(d => {
             const weeks = (d && d.weeks) || {};
@@ -919,7 +921,8 @@ class DataExportManager {
                         r.att ? 'true' : 'false',
                         r.s1 ? 'true' : 'false',
                         r.s2 ? 'true' : 'false',
-                        this.escapeCSV(r.grade || '')
+                        this.escapeCSV(r.grade || ''),
+                        this.escapeCSV(teacherCodes?.get(d.teacherUid) || '')
                     ].join(','));
                 });
             });
@@ -998,7 +1001,7 @@ class DataExportManager {
 
     // Flatten raw paperProgress docs to anonymised rows for the JSON bundle
     // (same shape as the CSV, minus notes).
-    flattenPaperProgress(docs) {
+    flattenPaperProgress(docs, teacherCodes) {
         const rows = [];
         (docs || []).forEach(d => {
             const weeks = (d && d.weeks) || {};
@@ -1011,7 +1014,8 @@ class DataExportManager {
                         week: wk,
                         student_id: this.pseudonymiseId(key) || null,
                         attended: !!r.att, station1_done: !!r.s1, station2_done: !!r.s2,
-                        writing_grade: r.grade || null
+                        writing_grade: r.grade || null,
+                        teacher_id: teacherCodes?.get(d.teacherUid) || null
                     });
                 });
             });

@@ -471,8 +471,8 @@ test('every caller still filters the shared documents itself, and the key carrie
 // ─── 10-11. The hub's Admin Export ─────────────────────────────────────────
 
 /** The hub's Admin Export functions, lifted into a realm over the counting Firestore. */
-function hubRealm({ who, data = DATA() }) {
-    const db = fakeDb(data, () => who.current);
+function hubRealm({ who, data = DATA(), onGet }) {
+    const db = fakeDb(data, () => who.current, { onGet });
     const merged = [];
     const bundles = [];
     const filterShim = { window: {} };
@@ -530,7 +530,7 @@ function hubRealm({ who, data = DATA() }) {
 }
 
 const HUB_ONCE = { sessions: 1, events: 1, questionnaires: 1, paper_micro_surveys: 1,
-    paperProgress: 1, pseudonymised_ids: 1 };
+    paperProgress: 1, pseudonymised_ids: 1, teachers: 1 };
 
 test('hub: Export CSV then Export JSON read each collection once, and build from the same documents', async () => {
     const h = hubRealm({ who: { current: ADMIN } });
@@ -828,6 +828,37 @@ for (const [action, failed] of [
         for (const name of asked) assert.ok(alerts[0].includes(name), alerts[0]);
     });
 }
+
+test('an administrator\'s files hold every teacher\'s paper logs; where the rules refuse that, the own alone, and the export says so', async () => {
+    const data = DATA();
+    const log = (uid, student) => ({ id: uid + '__C02', data: { teacherUid: uid, classId: 'C02', students: [student],
+        weeks: { 1: { [student]: { att: true, s1: true, s2: true, grade: '15' } } } } });
+    data.paperProgress.push(log('teacherB', 'S007'), log('admin1', 'S009'));
+    const rowsOf = (rows) => rows.map((r) => [r.teacher_id, r.class_id, r.student_id]).sort();
+    const every = [['TCH1', 'C02', 'S004'], ['TCH2', 'C02', 'S007'], [null, 'C02', 'S009']].sort();
+    const refuse = (name, filters) => {
+        if (name === 'paperProgress' && !filters.length) throw Object.assign(new Error('denied'), { code: 'permission-denied' });
+    };
+    for (const [who, onGet, expected, own] of [[ADMIN, undefined, every, false],
+        [ADMIN, refuse, [[null, 'C02', 'S009']], true], [TEACHER_B, undefined, [['TCH2', 'C02', 'S007']], false]]) {
+        const { ex } = realm({ who: { current: who }, data, onGet });
+        const [json, main] = await ex.checkedExport(async () => [await ex.exportPaperProgress({ format: 'json' }), await ex.exportAnalysisMain({ format: 'json' })]);
+        assert.deepEqual(rowsOf(JSON.parse(json)), expected);
+        assert.equal(!!ex.paperLogsRefused, own, 'said on the dashboard for an administrator alone');
+        const attended = JSON.parse(main).filter((r) => r.attendance_source === 'paper').map((r) => r.student_id);
+        assert.ok(attended.every((id) => expected.some((r) => r[2] === id)));
+
+        const h = hubRealm({ who: { current: who }, data, onGet });
+        const alerts = [];
+        h.ctx.mvAlert = (message) => alerts.push(message);
+        delete h.ctx.window.DataExport.flattenPaperProgress;   // the realm's stub, over the class's own
+        await h.ctx.exportDataJSON();
+        assert.equal(h.bundles.length, 1, 'the file is made either way');
+        // Only an administrator may read the teachers' codes.
+        assert.deepEqual(rowsOf(h.bundles[0].paper_progress).map((r) => r[0]), who === ADMIN ? expected.map((r) => r[0]) : [null]);
+        assert.equal(/holds only the classes of your own account/.test(alerts[0]), own || who !== ADMIN);
+    }
+});
 
 // ─── 12-13. The connection cut on the way ─────────────────────────────────
 
