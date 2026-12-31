@@ -236,13 +236,13 @@
       "locationId": "tourism_01_loc2",
       "locationIndex": 1,
       "art": "images/scenes/tourism-01_tourism_01_loc2_target.svg",
-      "artSha256": "52a07506ed439687a2efc484b91cbf5f2dd7586b5df300abee57e0c732086db5",
+      "artSha256": "23e5f736d8ab6fbe23dc4cf6911b036d5daaf24197b305d2fcf319274a863055",
       "mind": "assets/mind/tourism-01_tourism_01_loc2.mind",
-      "mindSha256": "455d79181333f97fc5bba52ff602dc2075a9ae8d8bf8786879e2b511967fde67",
-      "bytes": 506363,
+      "mindSha256": "e7de83d19572c738bc68eab4bd23cb7c2245afbd4d622c1e43288e3bb137adbc",
+      "bytes": 508458,
       "features": {
         "fullScale": 308,
-        "allScales": 2127,
+        "allScales": 2128,
         "tracking": 57
       }
     },

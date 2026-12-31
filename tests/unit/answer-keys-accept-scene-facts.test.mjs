@@ -109,6 +109,8 @@ const NOT_ASKED = new Set([
     'hvac-refrigeration-03/1/consumer_law_printout', 'hvac-refrigeration-x1/1/x1_unsigned_sheet',
     'tourism-01/0/passport_verification', 'tourism-01/0/keycard_dispenser_ready',
     'tourism-01/1/sea_view_availability', 'tourism-01/1/lower_floor_tradeoff', 'tourism-01/1/vip_special_request',
+    // 504 and 505 look on the garden: they are not the room the guest got.
+    'tourism-01/1/standard_rooms_free',
     'tourism-02/1/contract_vs_delivery_comparison',
     'tourism-04/1/tour04_pool_winterize', 'tourism-04/1/tour04_supplier_contracts',
     'tourism-05/0/tour05_occupancy_board', 'tourism-05/0/tour05_arrival_timeline',
@@ -166,7 +168,6 @@ const MUST_ACCEPT = [
     ['tourism-01', 0, 13, 'the night manager'],
     ['tourism-01', 1, 2, '507 blocked for a tour group'],
     ['tourism-01', 1, 7, 'Junior Suite 601'],
-    ['tourism-01', 1, 7, '504 with a sea-view compensation'],
     ['tourism-01', 1, 11, 'all-inclusive drink package, €45 a day'],
     ['tourism-03', 0, 14, 'call records'],
     ['tourism-03', 1, 2, 'lift camera CAM-09 at 11:12'],

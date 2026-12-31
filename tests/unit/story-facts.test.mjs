@@ -605,6 +605,34 @@ test('the walk-in cooler: +7 °C is the limit of the restaurant\'s plan, and no 
     assert.doesNotMatch(read('js/guide-lines.js'), /legal limit|νόμιμο όριο/, 'the hint at the thermometer');
 });
 
+// At the second station of the late arrival Room 507 has a leak and is out until
+// the next afternoon, so releasing the group's block gives the guest no room. The
+// panel, a finding and the note on the picture still told the night manager to
+// override it. Only the Navigator knows what is wrong with the room, so the panel
+// names the alert and not the leak. The guest gets Junior Suite 601: 504 looks on
+// the garden. And the hint asked the team to hide the fault that the sample report
+// explains honestly.
+// Fails against the unmodified tree: 1 of 1.
+test('the late arrival: no override frees a room under repair, 504 is no suite, and the honest answer counts', () => {
+    const { content } = story('tourism-01').locations[1];
+    const panel = content.arContent[0].content, held = content.hotspots.find((h) => /507/.test(h.label.en)).expectedDiagnosis;
+    assert.match(panel.en, /^Room 507: maintenance alert/);
+    assert.match(panel.el, /^Δωμάτιο 507: ειδοποίηση συντήρησης/);
+    assert.match(held.en, /override is not enough tonight/);
+    assert.match(held.el, /Απόψε η έγκριση \(override\) του διευθυντή δεν αρκεί/);
+    for (const t of [panel.en, held.en, panel.el, held.el]) assert.doesNotMatch(t, /leak|διαρρο/i, 'the Navigator\'s own fact');
+    for (const art of [picture('tourism-01', 1), read(scene('tourism-01', 1).targetImg)]) {
+        assert.match(art, /507 has a maintenance alert/);
+        assert.doesNotMatch(art, /override/i);
+    }
+    assert.equal(grade('tourism-01', 1, 7, 'Junior Suite 601'), 'correct');
+    assert.notEqual(grade('tourism-01', 1, 7, '504 with a sea-view compensation'), 'correct');
+    for (const t of ['We explained the leak honestly and apologised', 'a free upgrade', 'Εξηγήσαμε με ειλικρίνεια τη διαρροή', 'ζητήσαμε συγγνώμη']) {
+        assert.equal(grade('tourism-01', 1, 9, t), 'correct', t);
+    }
+    assert.doesNotMatch(JSON.stringify(blank('tourism-01', 1, 9).hint), /forbids|απαγορεύει/);
+});
+
 // The overbooking story taught a rule that does not exist: 12 (and 14) hours'
 // notice to the guests, €5,000 for each guest and €15,000 for a late notice. The
 // law asks the hotel for a stay of the same category in the same area, with the

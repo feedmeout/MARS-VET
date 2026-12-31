@@ -14039,7 +14039,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Room Availability","el":"Διαθεσιμότητα Δωματίων"},
-                  "content": {"en":"Room 507: pre-blocked (tour group)\nOther sea-view rooms, floor 5: both taken\n504 / 505: free, garden side\nFloor 4: partial sea view only\nAction: GM override or upgrade + compensation","el":"Δωμάτιο 507: προδεσμευμένο (γκρουπ)\nΛοιπά δωμάτια με θέα, 5ος όροφος: και τα δύο πιασμένα\n504 / 505: ελεύθερα, πλευρά κήπου\nΌροφος 4: μόνο μερική θέα στη θάλασσα\nΕνέργεια: έγκριση GM ή αναβάθμιση + αποζημίωση"},
+                  "content": {"en":"Room 507: maintenance alert (also held for a tour group)\nOther sea-view rooms, floor 5: both taken\n504 / 505: free, garden side\nFloor 4: partial sea view only\nAction: upgrade + compensation","el":"Δωμάτιο 507: ειδοποίηση συντήρησης (και κρατημένο για γκρουπ)\nΛοιπά δωμάτια με θέα, 5ος όροφος: και τα δύο πιασμένα\n504 / 505: ελεύθερα, πλευρά κήπου\nΌροφος 4: μόνο μερική θέα στη θάλασσα\nΕνέργεια: αναβάθμιση + αποζημίωση"},
                   "style": "info"
                 }
               ],
@@ -14060,8 +14060,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Room 507 is the only sea-view king-bed room, but the PMS has pre-blocked it for a tour-operator group arriving tomorrow. A manager override is required to reassign.",
-                    "el": "Το Δωμάτιο 507 είναι το μοναδικό δωμάτιο με king bed και θέα στη θάλασσα, αλλά το PMS το έχει προδεσμεύσει για γκρουπ tour operator που φτάνει αύριο. Απαιτείται έγκριση (override) διευθυντή για νέα ανάθεση του δωματίου."
+                    "en": "Room 507 is the only sea-view king-bed room, but the PMS has pre-blocked it for a tour-operator group arriving tomorrow. A manager override is not enough tonight: the room also has a maintenance alert.",
+                    "el": "Το Δωμάτιο 507 είναι το μοναδικό δωμάτιο με king bed και θέα στη θάλασσα, αλλά το PMS το έχει προδεσμεύσει για γκρουπ tour operator που φτάνει αύριο. Απόψε η έγκριση (override) του διευθυντή δεν αρκεί: για το δωμάτιο υπάρχει και ειδοποίηση συντήρησης."
                   },
                   "reportFieldKey": "vip_room_match",
                   "required": true,
@@ -14391,9 +14391,9 @@ const SCENARIOS_DATA = {
                     null,
                     {"accept":{"en":["upgrade","complimentary"],"el":["αναβαθμισ","δωρεαν"],"also":["better room","higher category","suite"]},"hint":{"en":"The recovery protocol requires a specific first offer — check the communication protocol.","el":"Το πρωτόκολλο αποκατάστασης απαιτεί μια συγκεκριμένη πρώτη προσφορά — δείτε το πρωτόκολλο επικοινωνίας."}},
                     {"accept":{"en":["dinner","meal"],"el":["δειπνο","γευμα"]},"hint":{"en":"A complimentary meal is part of the compensation — which one?","el":"Ένα δωρεάν γεύμα είναι μέρος της αποζημίωσης — ποιο;"}},
-                    {"accept":{"en":["601","504"],"el":["601","504"],"also":["junior suite"]},"hint":{"en":"Which suite was the guest finally checked into?","el":"Σε ποια σουίτα τελικά έγινε το check-in του πελάτη;"}},
+                    {"accept":{"en":["601"],"el":["601"],"also":["junior suite"]},"hint":{"en":"Which suite was the guest finally checked into?","el":"Σε ποια σουίτα τελικά έγινε το check-in του πελάτη;"}},
                     null,
-                    {"accept":{"en":["complimentary upgrade","upgrade","gesture","appreciation","loyalty"],"el":["αναβαθμισ","χειρονομ","εκτιμησ","δωρεαν","πιστοτητ"],"also":["gift","thank","better room"]},"hint":{"en":"The protocol forbids the words \"broken\" or \"damaged\" — how is the change framed instead?","el":"Το πρωτόκολλο απαγορεύει τις λέξεις «χαλασμένο» ή «κατεστραμμένο» — πώς παρουσιάζεται αντ' αυτού η αλλαγή;"}},
+                    {"accept":{"en":["complimentary upgrade","upgrade","gesture","appreciation","loyalty","honest","apolog","leak","maintenance","repair"],"el":["αναβαθμισ","χειρονομ","εκτιμησ","δωρεαν","πιστοτητ","ειλικριν","συγγνωμ","διαρρο","συντηρησ","επισκευ"],"also":["gift","thank","better room","sorry","the truth"]},"hint":{"en":"Tell the truth politely: what was the problem, and what does the hotel offer?","el":"Πείτε την αλήθεια με ευγένεια: ποιο ήταν το πρόβλημα και τι προσφέρει το ξενοδοχείο;"}},
                     {"accept":{"en":["restaurant","spa","pool","beach"],"el":["εστιατορι","σπα","πισιν","παραλι"],"also":["room service","breakfast","wellness","swimming"]},"hint":{"en":"List the hotel facilities in the information folder — dining, wellness, swimming, seaside.","el":"Απαριθμήστε τις εγκαταστάσεις από τον φάκελο πληροφοριών — εστίαση, ευεξία, κολύμβηση, παραλία."}},
                     {"accept":{"en":["sunset dinner","sunset","spa","sailing","balcony","drink","all-inclusive"],"el":["ηλιοβασιλεμα","δειπνο","σπα","ιστιοπλο","μπαλκονι","ποτων","απεριοριστ"],"also":["all inclusive"]},"hint":{"en":"Which signature experience does the upselling script recommend for a suite guest?","el":"Ποια ιδιαίτερη εμπειρία προτείνει το σενάριο upselling για πελάτη σουίτας;"}},
                     null,
