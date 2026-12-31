@@ -148,6 +148,21 @@ for (const st of STATIONS) {
                         && (b.top >= s.bottom || b.left >= s.right);
                 }), { message: `clear of the picture at ${width} x ${height}` }).toBe(true);
             }
+            // With a cue on Decide (the next decision is another station's) the
+            // four buttons stay readable: Decide has a row of its own.
+            await p.setViewportSize({ width: 360, height: 740 });
+            const cued = await p.evaluate(() => {
+                const b = document.getElementById('decide-btn'), cue = document.getElementById('decide-cue');
+                const was = [b.className, cue.textContent];
+                b.classList.add('has-cue');
+                cue.textContent = 'Station 2 · The Customer’s View — The next decision opens at that station.';
+                const out = { button: b.getBoundingClientRect().width, bar: document.querySelector('.bottom-controls').getBoundingClientRect().height };
+                [b.className, cue.textContent] = was;
+                return out;
+            });
+            expect(cued.button).toBeGreaterThan(300);
+            expect(cued.bar).toBeLessThan(140);
+            await p.setViewportSize(PHONE);
             await expect(p.locator('.cam-3d-hint'), 'the hint waits for the tap').toHaveCount(0);
             await test.info().attach(`${st.key}-before-the-tap.png`, { body: await p.locator('.cam-stage').screenshot(), contentType: 'image/png' });
             await btn.click();
