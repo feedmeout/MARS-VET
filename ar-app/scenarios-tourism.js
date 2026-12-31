@@ -53,7 +53,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "type": "mentor",
             "description": {
               "en": "A hovering clipboard-carrying drone who certifies new field teams. Extremely proud of Ministry procedure, secretly delighted whenever a team works well together.",
-              "el": "Ένα ιπτάμενο drone με σημειωματάριο που πιστοποιεί νέες ομάδες πεδίου. Εξαιρετικά περήφανο για τις διαδικασίες του Υπουργείου, κρυφά ενθουσιασμένο όποτε μια ομάδα συνεργάζεται καλά."
+              "el": "Ένα ιπτάμενο drone που κρατά ντοσιέ με κλιπ και πιστοποιεί νέες ομάδες πεδίου. Εξαιρετικά περήφανο για τις διαδικασίες του Υπουργείου, κρυφά ενθουσιασμένο όποτε μια ομάδα συνεργάζεται καλά."
             },
             "personality": {
               "en": "Pompous but kind. Speaks in stamps and regulations: 'Per Regulation 4.4, every voice must be heard.' Beeps happily when checklists are completed.",
@@ -270,7 +270,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "type": "interior",
             "description": {
               "en": "The Ministry office where new field teams are calibrated. A stamping machine called the Bureau-Tron 3000 hums in the corner, a wall of licence plaques watches you, and Inspector Pixel's clipboard waits on the desk.",
-              "el": "Το γραφείο του Υπουργείου όπου βαθμονομούνται οι νέες ομάδες πεδίου. Μια μηχανή σφραγίδων, η Bureau-Tron 3000, βουίζει στη γωνία, ένας τοίχος με πλακέτες αδειών σας παρακολουθεί, και το σημειωματάριο του Επιθεωρητή Pixel περιμένει στο γραφείο."
+              "el": "Το γραφείο του Υπουργείου όπου βαθμονομούνται οι νέες ομάδες πεδίου. Μια μηχανή σφραγίδων, η Bureau-Tron 3000, βουίζει στη γωνία, ένας τοίχος με πλακέτες αδειών σας παρακολουθεί, και το ντοσιέ με κλιπ του Επιθεωρητή Pixel περιμένει στο γραφείο."
             },
             "markerId": "marker_week0_office",
             "sceneImage": "images/scenes/week0-ministry-01_calibration_office.svg",
@@ -327,11 +327,11 @@ window.SCENARIOS_DATA["tourism"] = {
                   "id": "inspectors_clipboard",
                   "label": {
                     "en": "Inspector Pixel's clipboard",
-                    "el": "Το σημειωματάριο του Επιθεωρητή Pixel"
+                    "el": "Το ντοσιέ με κλιπ του Επιθεωρητή Pixel"
                   },
                   "observationPrompt": {
                     "en": "Find the clipboard on the desk and mark it. How many signature boxes does the Calibration Checklist have?",
-                    "el": "Βρείτε το σημειωματάριο στο γραφείο και σημειώστε το. Πόσα κουτάκια υπογραφής έχει η Λίστα Βαθμονόμησης;"
+                    "el": "Βρείτε το ντοσιέ με κλιπ στο γραφείο και σημειώστε το. Πόσα κουτάκια υπογραφής έχει η Λίστα Βαθμονόμησης;"
                   },
                   "position": {
                     "x": 0,
@@ -677,7 +677,7 @@ window.SCENARIOS_DATA["tourism"] = {
                       },
                       "hint": {
                         "en": "Count the signature boxes on Inspector Pixel's clipboard — re-check that hotspot.",
-                        "el": "Μετρήστε τα κουτάκια υπογραφής στο σημειωματάριο του Επιθεωρητή Pixel — ξαναδείτε εκείνο το σημείο."
+                        "el": "Μετρήστε τα κουτάκια υπογραφής στο ντοσιέ με κλιπ του Επιθεωρητή Pixel — ξαναδείτε εκείνο το σημείο."
                       }
                     },
                     {

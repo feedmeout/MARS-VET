@@ -804,3 +804,28 @@ test('the restaurant cold room: the gasket and the defrost timer both let the ic
     assert.doesNotMatch(service.explanation.en, /industry standard/);
     assert.doesNotMatch(service.explanation.el, /πρότυπο του κλάδου/);
 });
+
+// The dictionary and a story explained the same word in two ways, airflow was only
+// the air of a condenser, and the night auditor audited nothing. The Greek of
+// "clipboard" was a notebook in one mission and two other words elsewhere.
+// Fails against the unmodified tree: 1 of 1.
+test('the dictionary: the definitions are right, and the stories use the same ones', () => {
+    const dict = JSON.parse(read('js/vocab-spec.json')).dict;
+    const inStory = (id, term) => story(id).locations.flatMap((l) => l.content.vocabulary || l.vocabulary || []).find((v) => v.term === term).definition;
+    const plain = (def) => ({ en: def.en, el: def.el });
+    assert.deepEqual(plain(dict.airflow.def), { en: 'The movement of air through equipment or a room', el: 'Η κίνηση του αέρα μέσα από μια συσκευή ή έναν χώρο' });
+    assert.deepEqual(plain(dict.escalation.def), { en: 'When a complaint goes to a higher level because it was not solved', el: 'Όταν ένα παράπονο ανεβαίνει σε υψηλότερο επίπεδο επειδή δεν λύθηκε' });
+    assert.deepEqual(plain(inStory('hvac-refrigeration-01', 'airflow')), plain(dict.airflow.def));
+    assert.deepEqual(plain(inStory('hvac-refrigeration-03', 'escalation')), plain(dict.escalation.def));
+    assert.match(dict['night-auditor'].def.en, /checks and closes the day's accounts/);
+    assert.match(dict['night-auditor'].def.el, /ελέγχει και κλείνει τους λογαριασμούς της ημέρας/);
+    for (const [id, term, greek] of [['hvac-refrigeration-06', 'cold aisle containment', 'περίκλειση ψυχρού διαδρόμου'], ['hvac-refrigeration-06', 'code compliance', 'συμμόρφωση με τους κανονισμούς']]) {
+        const mine = story(id).locations.flatMap((l) => l.vocabulary || l.content.vocabulary || []).find((v) => v.term === term);
+        assert.equal(mine.greekTranslation, greek);
+        assert.equal(Object.values(dict).find((v) => v.en === term).el, greek, `${term}: the dictionary says the same`);
+    }
+
+    const week0 = [...words(story('week0-ministry-01')), ...words(scene('week0-ministry-01', 0))];
+    assert.deepEqual(week0.filter((t) => /σημειωματάριο/.test(t)), []);
+    assert.equal(words(story('week0-ministry-01')).filter((t) => /ντοσιέ με κλιπ/.test(t)).length, 5);
+});

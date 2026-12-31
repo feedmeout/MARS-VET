@@ -339,7 +339,7 @@ const SCENARIOS_DATA = {
             "type": "mentor",
             "description": {
               "en": "A hovering clipboard-carrying drone who certifies new field teams. Extremely proud of Ministry procedure, secretly delighted whenever a team works well together.",
-              "el": "Ένα ιπτάμενο drone με σημειωματάριο που πιστοποιεί νέες ομάδες πεδίου. Εξαιρετικά περήφανο για τις διαδικασίες του Υπουργείου, κρυφά ενθουσιασμένο όποτε μια ομάδα συνεργάζεται καλά."
+              "el": "Ένα ιπτάμενο drone που κρατά ντοσιέ με κλιπ και πιστοποιεί νέες ομάδες πεδίου. Εξαιρετικά περήφανο για τις διαδικασίες του Υπουργείου, κρυφά ενθουσιασμένο όποτε μια ομάδα συνεργάζεται καλά."
             },
             "personality": {
               "en": "Pompous but kind. Speaks in stamps and regulations: 'Per Regulation 4.4, every voice must be heard.' Beeps happily when checklists are completed.",
@@ -556,7 +556,7 @@ const SCENARIOS_DATA = {
             "type": "interior",
             "description": {
               "en": "The Ministry office where new field teams are calibrated. A stamping machine called the Bureau-Tron 3000 hums in the corner, a wall of licence plaques watches you, and Inspector Pixel's clipboard waits on the desk.",
-              "el": "Το γραφείο του Υπουργείου όπου βαθμονομούνται οι νέες ομάδες πεδίου. Μια μηχανή σφραγίδων, η Bureau-Tron 3000, βουίζει στη γωνία, ένας τοίχος με πλακέτες αδειών σας παρακολουθεί, και το σημειωματάριο του Επιθεωρητή Pixel περιμένει στο γραφείο."
+              "el": "Το γραφείο του Υπουργείου όπου βαθμονομούνται οι νέες ομάδες πεδίου. Μια μηχανή σφραγίδων, η Bureau-Tron 3000, βουίζει στη γωνία, ένας τοίχος με πλακέτες αδειών σας παρακολουθεί, και το ντοσιέ με κλιπ του Επιθεωρητή Pixel περιμένει στο γραφείο."
             },
             "markerId": "marker_week0_office",
             "sceneImage": "images/scenes/week0-ministry-01_calibration_office.svg",
@@ -613,11 +613,11 @@ const SCENARIOS_DATA = {
                   "id": "inspectors_clipboard",
                   "label": {
                     "en": "Inspector Pixel's clipboard",
-                    "el": "Το σημειωματάριο του Επιθεωρητή Pixel"
+                    "el": "Το ντοσιέ με κλιπ του Επιθεωρητή Pixel"
                   },
                   "observationPrompt": {
                     "en": "Find the clipboard on the desk and mark it. How many signature boxes does the Calibration Checklist have?",
-                    "el": "Βρείτε το σημειωματάριο στο γραφείο και σημειώστε το. Πόσα κουτάκια υπογραφής έχει η Λίστα Βαθμονόμησης;"
+                    "el": "Βρείτε το ντοσιέ με κλιπ στο γραφείο και σημειώστε το. Πόσα κουτάκια υπογραφής έχει η Λίστα Βαθμονόμησης;"
                   },
                   "position": {
                     "x": 0,
@@ -963,7 +963,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Count the signature boxes on Inspector Pixel's clipboard — re-check that hotspot.",
-                        "el": "Μετρήστε τα κουτάκια υπογραφής στο σημειωματάριο του Επιθεωρητή Pixel — ξαναδείτε εκείνο το σημείο."
+                        "el": "Μετρήστε τα κουτάκια υπογραφής στο ντοσιέ με κλιπ του Επιθεωρητή Pixel — ξαναδείτε εκείνο το σημείο."
                       }
                     },
                     {
@@ -7285,7 +7285,7 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "pressure_test_first": {
                 "en": "Outgoing lead Giorgos taps the clipboard approvingly. 'Exactly — start the test on ODU-1 now, because it must hold its pressure for 24 hours. My team goes home knowing the handover is clean, and yours can work on the other units while the test runs.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος χτυπάει το κλιπμπορντ εγκριτικά. 'Ακριβώς — ξεκίνα τώρα τη δοκιμή στην ODU-1, γιατί πρέπει να κρατήσει την πίεσή της για 24 ώρες. Η ομάδα μου πάει σπίτι ξέροντας ότι η παράδοση είναι καθαρή, και η δική σου μπορεί να δουλέψει στις άλλες μονάδες όσο τρέχει η δοκιμή.'"
+                "el": "Ο επικεφαλής βάρδιας Γιώργος χτυπάει εγκριτικά το ντοσιέ με κλιπ. 'Ακριβώς — ξεκίνα τώρα τη δοκιμή στην ODU-1, γιατί πρέπει να κρατήσει την πίεσή της για 24 ώρες. Η ομάδα μου πάει σπίτι ξέροντας ότι η παράδοση είναι καθαρή, και η δική σου μπορεί να δουλέψει στις άλλες μονάδες όσο τρέχει η δοκιμή.'"
               },
               "continue_odu3": {
                 "en": "Outgoing lead Giorgos winces. 'You will bury ODU-1 under fresh ODU-3 piping and if the pressure test fails later, you are tearing out tonight's work to get back to it. Start the test that is ready before you add more unfinished piping.'",
@@ -8112,7 +8112,7 @@ const SCENARIOS_DATA = {
                   "id": "hvac05_service_report_blank",
                   "label": {
                     "en": "Blank service report on clipboard",
-                    "el": "Κενή αναφορά σέρβις στο πινακάκι σημειώσεων"
+                    "el": "Κενή αναφορά σέρβις στο ντοσιέ με κλιπ"
                   },
                   "observationPrompt": {
                     "en": "Consider what you document here and its downstream effects.",
@@ -8606,7 +8606,7 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "option-transparent": {
                 "en": "Inspector Vasia lowers her clipboard slightly. 'I appreciate the straight answer. The repair's non-standard and I will note it, but an honest timeline on the replacement valve and a temperature log during the interim period let me write this up as a managed incident instead of a violation.'",
-                "el": "Η επιθεωρήτρια Βάσια κατεβάζει λίγο το πινακάκι της. «Εκτιμώ την ευθεία απάντηση. Η επισκευή δεν είναι η τυπική και θα το σημειώσω. Όμως με ένα ειλικρινές χρονοδιάγραμμα για τη νέα βαλβίδα και ένα ημερολόγιο θερμοκρασίας ως τότε, μπορώ να το γράψω ως διαχειρισμένο περιστατικό και όχι ως παράβαση.»"
+                "el": "Η επιθεωρήτρια Βάσια κατεβάζει λίγο το ντοσιέ της. «Εκτιμώ την ευθεία απάντηση. Η επισκευή δεν είναι η τυπική και θα το σημειώσω. Όμως με ένα ειλικρινές χρονοδιάγραμμα για τη νέα βαλβίδα και ένα ημερολόγιο θερμοκρασίας ως τότε, μπορώ να το γράψω ως διαχειρισμένο περιστατικό και όχι ως παράβαση.»"
               },
               "option-confident": {
                 "en": "Inspector Vasia narrows her eyes. 'Everything is fine is not an inspection answer. When I ask what is installed and you give me reassurance instead of a part number, you sound like someone hiding a callback. Give me the spec sheet — calm confidence without facts gets marked as evasive in my report.'",
@@ -11998,7 +11998,7 @@ const SCENARIOS_DATA = {
             "type": "mentor",
             "description": {
               "en": "A hovering clipboard-carrying drone who certifies new field teams. Extremely proud of Ministry procedure, secretly delighted whenever a team works well together.",
-              "el": "Ένα ιπτάμενο drone με σημειωματάριο που πιστοποιεί νέες ομάδες πεδίου. Εξαιρετικά περήφανο για τις διαδικασίες του Υπουργείου, κρυφά ενθουσιασμένο όποτε μια ομάδα συνεργάζεται καλά."
+              "el": "Ένα ιπτάμενο drone που κρατά ντοσιέ με κλιπ και πιστοποιεί νέες ομάδες πεδίου. Εξαιρετικά περήφανο για τις διαδικασίες του Υπουργείου, κρυφά ενθουσιασμένο όποτε μια ομάδα συνεργάζεται καλά."
             },
             "personality": {
               "en": "Pompous but kind. Speaks in stamps and regulations: 'Per Regulation 4.4, every voice must be heard.' Beeps happily when checklists are completed.",
@@ -12215,7 +12215,7 @@ const SCENARIOS_DATA = {
             "type": "interior",
             "description": {
               "en": "The Ministry office where new field teams are calibrated. A stamping machine called the Bureau-Tron 3000 hums in the corner, a wall of licence plaques watches you, and Inspector Pixel's clipboard waits on the desk.",
-              "el": "Το γραφείο του Υπουργείου όπου βαθμονομούνται οι νέες ομάδες πεδίου. Μια μηχανή σφραγίδων, η Bureau-Tron 3000, βουίζει στη γωνία, ένας τοίχος με πλακέτες αδειών σας παρακολουθεί, και το σημειωματάριο του Επιθεωρητή Pixel περιμένει στο γραφείο."
+              "el": "Το γραφείο του Υπουργείου όπου βαθμονομούνται οι νέες ομάδες πεδίου. Μια μηχανή σφραγίδων, η Bureau-Tron 3000, βουίζει στη γωνία, ένας τοίχος με πλακέτες αδειών σας παρακολουθεί, και το ντοσιέ με κλιπ του Επιθεωρητή Pixel περιμένει στο γραφείο."
             },
             "markerId": "marker_week0_office",
             "sceneImage": "images/scenes/week0-ministry-01_calibration_office.svg",
@@ -12272,11 +12272,11 @@ const SCENARIOS_DATA = {
                   "id": "inspectors_clipboard",
                   "label": {
                     "en": "Inspector Pixel's clipboard",
-                    "el": "Το σημειωματάριο του Επιθεωρητή Pixel"
+                    "el": "Το ντοσιέ με κλιπ του Επιθεωρητή Pixel"
                   },
                   "observationPrompt": {
                     "en": "Find the clipboard on the desk and mark it. How many signature boxes does the Calibration Checklist have?",
-                    "el": "Βρείτε το σημειωματάριο στο γραφείο και σημειώστε το. Πόσα κουτάκια υπογραφής έχει η Λίστα Βαθμονόμησης;"
+                    "el": "Βρείτε το ντοσιέ με κλιπ στο γραφείο και σημειώστε το. Πόσα κουτάκια υπογραφής έχει η Λίστα Βαθμονόμησης;"
                   },
                   "position": {
                     "x": 0,
@@ -12622,7 +12622,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Count the signature boxes on Inspector Pixel's clipboard — re-check that hotspot.",
-                        "el": "Μετρήστε τα κουτάκια υπογραφής στο σημειωματάριο του Επιθεωρητή Pixel — ξαναδείτε εκείνο το σημείο."
+                        "el": "Μετρήστε τα κουτάκια υπογραφής στο ντοσιέ με κλιπ του Επιθεωρητή Pixel — ξαναδείτε εκείνο το σημείο."
                       }
                     },
                     {
