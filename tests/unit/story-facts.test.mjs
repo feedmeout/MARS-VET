@@ -604,3 +604,37 @@ test('the walk-in cooler: +7 °C is the limit of the restaurant\'s plan, and no 
     for (const art of shown.slice(-2)) assert.match(art, /may be closed until put right/);
     assert.doesNotMatch(read('js/guide-lines.js'), /legal limit|νόμιμο όριο/, 'the hint at the thermometer');
 });
+
+// The overbooking story taught a rule that does not exist: 12 (and 14) hours'
+// notice to the guests, €5,000 for each guest and €15,000 for a late notice. The
+// law asks the hotel for a stay of the same category in the same area, with the
+// transfer and any price difference paid, and the fine is €300 to €5,000. The
+// 1 km was "the policy" of a real booking site; it belongs to the story's booking.
+// Fails against the unmodified tree: 1 of 1.
+test('the overbooking crisis: the law asks for the same category and area, not for hours of notice', () => {
+    const texts = words(story('tourism-05')), all = words(DATA);
+    const invented = /1[24]-hour|(?:12|14|fourteen) hours|1[24]ωρ[οη]|1[24] ωρ(?:ών|ες)|1[24] ώρες|δεκατέσσερις ώρες|notif|προθεσμία(?:ς)? ειδοποίησης|per guest|ανά πελάτη|platform|πλατφόρμ/i;
+    assert.deepEqual(texts.filter((t) => invented.test(t)), []);
+    assert.deepEqual(all.filter((t) => /missed-notification|legal notification|νομική προθεσμία ειδοποίησης|cannot legally be relocated/.test(t)), []);
+
+    const card = texts.filter((t) => /same category|ίδιας κατηγορίας/.test(t) && /same area|ίδια περιοχή/.test(t));
+    assert.equal(card.length, 4, 'the Critic\'s card and its scene, in English and in Greek');
+    const fines = texts.filter((t) => /(?:^|[^\d])5[.,]000/.test(t));
+    assert.equal(fines.length, 10, 'the key detail, the manager\'s problem, two texts on asking the owner and the last decision');
+    for (const t of fines) assert.match(t, /up to (?:€5,000|5,000 euro)|reach €5,000|έως (?:€5\.000|5\.000 ευρώ)|φτάνει τα €5\.000/);
+    for (const t of texts.filter((x) => /15[.,]000/.test(x))) assert.match(t, /followers|ακολούθους|bookings|κρατήσεις|revenue|έσοδα/);
+
+    for (const t of texts.filter((x) => /(?:^|\D)1[ -]?km|(?:^|\D)1 χλμ|1 χιλιόμετρο|one kilometre|ένα χιλιόμετρο/.test(x))) {
+        assert.match(t, /booking|κράτησ|insurance|ασφάλιση|Poseidon/i);
+    }
+    assert.deepEqual(texts.filter((t) => /Booking\.com/.test(t)).map((t) => /policy|πολιτική|legal|νομικ/i.test(t)), [false, false]);
+    assert.match(story('tourism-05').characters[0].description.en, /4-star Meltemi Beach Hotel/, 'the Poseidon Palace has 4 stars too');
+
+    for (const t of ['a hotel of the same category in the same area', 'pay the transfer', '€5,000', 'κατάλυμα ίδιας κατηγορίας']) {
+        assert.equal(grade('tourism-05', 0, 8, t), 'correct', t);
+    }
+    for (const [loc, n] of [[0, 8], [1, 6]]) {
+        for (const t of ['12 hours\' notice', 'notify the guests', 'ειδοποίηση 12 ώρες πριν']) assert.notEqual(grade('tourism-05', loc, n, t), 'correct', t);
+    }
+    assert.doesNotMatch(read('js/guide-lines.js'), /notification rule|κανόνα ειδοποίησης/, 'the guide to the Critic');
+});

@@ -106,7 +106,7 @@ const CARDS = {
     'tourism-05/1': [['the Andreou couple, Elena Maris and Mr Katsaros', 'honeymooners Andreou'],
         ['option B risks a 22000 contract', 'C loses 1080 euros'],
         ['78% leave bad reviews', 'she has 120000 readers'],
-        ["12 hours' notice", 'the tourism authority wants 12 hours notice']],
+        ['a hotel of the same category', 'it must be in the same area', 'κατάλυμα στην ίδια περιοχή']],
     'tourism-05/2': [['Mr Andreou proposed on the beach', 'Andreou'],
         ['refund 252 euros not 360', 'Katsaros used a promo code'],
         ['the video of Azure Bay had 50000 views', 'Azure Bay Resort video'],

@@ -1160,8 +1160,8 @@
                                     "Η οικονομική σου ανάλυση βρήκε ένα κρυφό κόστος στην Επιλογή Β. Εξήγησέ το, με το ποσό, πριν ψηφίσει κανείς."),
                         recorder: L("Your reputation notes include a request from the journalist. Tell the team; it raises the stakes of every option.",
                                     "Οι σημειώσεις σου για τη φήμη περιλαμβάνουν ένα αίτημα της δημοσιογράφου. Πες το στην ομάδα· ανεβάζει το διακύβευμα κάθε επιλογής."),
-                        critic: L("You know the notification rule for relocated guests. Tell the team how long the hotel has to notify them.",
-                                  "Ξέρεις τον κανόνα ειδοποίησης για τους πελάτες που μεταφέρονται. Πες στην ομάδα πόσο χρόνο έχει το ξενοδοχείο για να τους ειδοποιήσει.")
+                        critic: L("You know what the law asks when a hotel cannot give the booked room. Tell the team what the hotel must offer and pay.",
+                                  "Ξέρεις τι ζητά ο νόμος όταν ένα ξενοδοχείο δεν μπορεί να δώσει το δωμάτιο της κράτησης. Πες στην ομάδα τι πρέπει να προσφέρει και να πληρώσει το ξενοδοχείο.")
                     },
                     team: L("Everyone sees the four analyses. Score each option on guests, cost, reputation and law together.",
                             "Όλοι βλέπετε τις τέσσερις αναλύσεις. Βαθμολογήστε μαζί κάθε επιλογή για επισκέπτες, κόστος, φήμη και νομικά.")

@@ -1203,16 +1203,16 @@
   "narrator.witness": "Cost analysis.",
   "narrator.scene": "My record shows Option B risks a €22,000 contract; C loses €1,080 later.",
   "narrator.keyDetail": "Option B moves two corporate clients with a €22,000 yearly contract.",
-  "recorder.clue": ["My record shows 78% of moved guests leave bad reviews.","Journalist Elena Maris reaches 120,000 readers.","It does not show the deadline."],
+  "recorder.clue": ["My record shows 78% of moved guests leave bad reviews.","Journalist Elena Maris reaches 120,000 readers.","It does not show what the law asks."],
   "recorder.timeframe": "7:00 PM",
   "recorder.witness": "Reputation notes.",
   "recorder.scene": "My record shows 78% of moved guests leave bad reviews.",
   "recorder.keyDetail": "Elena Maris asked to interview our manager.",
-  "critic.clue": ["My record shows the Greek Tourism Authority wants 12 hours' notice before arrival.","It does not show who is affected."],
+  "critic.clue": ["My record shows the law wants accommodation of the “same category” in the “same area”.","It does not show who is affected."],
   "critic.timeframe": "7:30 PM",
   "critic.witness": "Legal check.",
-  "critic.scene": "My record shows the Greek Tourism Authority wants 12 hours' notice before arrival.",
-  "critic.keyDetail": "From the morning, the hotel had a 14-hour window to notify guests."
+  "critic.scene": "My record shows the law wants accommodation of the “same category” in the “same area”.",
+  "critic.keyDetail": "The hotel pays the transfer and any price difference; fines reach €5,000."
  },
  "tourism-05#1 en": {
   "station": "That evening, new complications change all three options.",
@@ -1231,10 +1231,10 @@
   "recorder.witness": "Press notes.",
   "recorder.scene": "My record shows Azure Bay Resort's overbooking video reached 50,000 views.",
   "recorder.keyDetail": "Elena Maris's article on Azure Bay's overbooking cut its bookings by 35%.",
-  "critic.clue": ["My record shows Elena Maris booked via Booking.com: no move beyond 1km.","It does not show the press risk."],
+  "critic.clue": ["My record shows Elena Maris's booking terms: no move beyond 1km.","It does not show the press risk."],
   "critic.timeframe": "9:00 PM",
   "critic.witness": "Insurance policy.",
-  "critic.scene": "My record shows Elena Maris booked via Booking.com: no move beyond 1km.",
+  "critic.scene": "My record shows Elena Maris's booking terms: no move beyond 1km.",
   "critic.keyDetail": "Insurance needs a partner within 1km with 4 stars: the Poseidon Palace qualifies."
  },
  "tourism-05#0 el": {
@@ -1249,16 +1249,16 @@
   "narrator.witness": "Ανάλυση κόστους.",
   "narrator.scene": "Το αρχείο μου δείχνει: η Επιλογή Β ρισκάρει συμβόλαιο €22.000, η Γ χάνει €1.080 αργότερα.",
   "narrator.keyDetail": "Η Επιλογή Β μεταφέρει δύο εταιρικούς πελάτες με ετήσιο συμβόλαιο €22.000.",
-  "recorder.clue": ["Το αρχείο μου δείχνει ότι το 78% όσων μεταφέρονται αφήνει αρνητικές κριτικές.","Η δημοσιογράφος Έλενα Μάρις έχει 120.000 αναγνώστες.","Δεν δείχνει την προθεσμία."],
+  "recorder.clue": ["Το αρχείο μου δείχνει ότι το 78% όσων μεταφέρονται αφήνει αρνητικές κριτικές.","Η δημοσιογράφος Έλενα Μάρις έχει 120.000 αναγνώστες.","Δεν δείχνει τι ζητά ο νόμος."],
   "recorder.timeframe": "7:00 μ.μ.",
   "recorder.witness": "Σημειώσεις φήμης.",
   "recorder.scene": "Το αρχείο μου δείχνει ότι το 78% όσων μεταφέρονται αφήνει αρνητικές κριτικές.",
   "recorder.keyDetail": "Η Έλενα Μάρις ζήτησε συνέντευξη από τον διευθυντή μας.",
-  "critic.clue": ["Το αρχείο μου δείχνει: ο Ελληνικός Οργανισμός Τουρισμού θέλει ειδοποίηση 12 ώρες πριν την άφιξη.","Δεν δείχνει ποιοι επηρεάζονται."],
+  "critic.clue": ["Το αρχείο μου δείχνει: ο νόμος θέλει κατάλυμα «ίδιας κατηγορίας» στην «ίδια περιοχή».","Δεν δείχνει ποιοι επηρεάζονται."],
   "critic.timeframe": "7:30 μ.μ.",
   "critic.witness": "Νομικός έλεγχος.",
-  "critic.scene": "Το αρχείο μου δείχνει: ο Ελληνικός Οργανισμός Τουρισμού θέλει ειδοποίηση 12 ώρες πριν την άφιξη.",
-  "critic.keyDetail": "Από το πρωί, το ξενοδοχείο είχε περιθώριο 14 ωρών για ειδοποίηση."
+  "critic.scene": "Το αρχείο μου δείχνει: ο νόμος θέλει κατάλυμα «ίδιας κατηγορίας» στην «ίδια περιοχή».",
+  "critic.keyDetail": "Το ξενοδοχείο πληρώνει μεταφορά και διαφορά τιμής· το πρόστιμο φτάνει τα €5.000."
  },
  "tourism-05#1 el": {
   "station": "Το βράδυ, νέες επιπλοκές αλλάζουν τις τρεις επιλογές.",
@@ -1277,10 +1277,10 @@
   "recorder.witness": "Σημειώσεις Τύπου.",
   "recorder.scene": "Το αρχείο μου δείχνει 50.000 προβολές στο βίντεο υπερκράτησης του Azure Bay Resort.",
   "recorder.keyDetail": "Η Έλενα Μάρις έγραψε για την υπερκράτηση του Azure Bay: οι κρατήσεις του έπεσαν 35%.",
-  "critic.clue": ["Το αρχείο μου δείχνει: η Έλενα Μάρις έκλεισε μέσω Booking.com· μεταφορά μόνο έως 1 χιλιόμετρο.","Δεν δείχνει τον κίνδυνο φήμης."],
+  "critic.clue": ["Το αρχείο μου δείχνει τους όρους κράτησης της Έλενας Μάρις: μεταφορά μόνο έως 1 χιλιόμετρο.","Δεν δείχνει τον κίνδυνο φήμης."],
   "critic.timeframe": "9:00 μ.μ.",
   "critic.witness": "Ασφαλιστήριο.",
-  "critic.scene": "Το αρχείο μου δείχνει: η Έλενα Μάρις έκλεισε μέσω Booking.com· μεταφορά μόνο έως 1 χιλιόμετρο.",
+  "critic.scene": "Το αρχείο μου δείχνει τους όρους κράτησης της Έλενας Μάρις: μεταφορά μόνο έως 1 χιλιόμετρο.",
   "critic.keyDetail": "Η ασφάλιση θέλει συνεργάτη 4 αστέρων έως 1 χιλιόμετρο: το Poseidon Palace καλύπτεται."
  },
  "tourism-06#0 en": {

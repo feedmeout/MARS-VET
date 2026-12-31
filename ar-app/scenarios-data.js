@@ -18862,20 +18862,20 @@ const SCENARIOS_DATA = {
             },
             "type": "mentor",
             "description": {
-              "en": "The duty manager at the Meltemi Beach Hotel handling the double-booking crisis. With six guest parties affected and a 14-hour legal notification window, he guides the team to weigh financial, reputational, and legal trade-offs under pressure.",
-              "el": "Ο υπεύθυνος βάρδιας του Meltemi Beach Hotel που διαχειρίζεται την κρίση διπλής κράτησης. Με έξι ομάδες πελατών να επηρεάζονται και νομικό περιθώριο ειδοποίησης 14 ωρών, καθοδηγεί την ομάδα να σταθμίσει υπό πίεση τα υπέρ και τα κατά σε οικονομικό, νομικό επίπεδο και σε επίπεδο φήμης."
+              "en": "The duty manager at the 4-star Meltemi Beach Hotel handling the double-booking crisis. With six guest parties affected and the first guest arriving at 10 AM tomorrow, he guides the team to weigh financial, reputational, and legal trade-offs under pressure.",
+              "el": "Ο υπεύθυνος βάρδιας του Meltemi Beach Hotel, ξενοδοχείου 4 αστέρων, που διαχειρίζεται την κρίση διπλής κράτησης. Με έξι ομάδες πελατών να επηρεάζονται και τον πρώτο πελάτη να φτάνει αύριο στις 10 π.μ., καθοδηγεί την ομάδα να σταθμίσει υπό πίεση τα υπέρ και τα κατά σε οικονομικό, νομικό επίπεδο και σε επίπεδο φήμης."
             },
             "personality": {
               "en": "Composed under pressure and decisive. He resists quick, one-size-fits-all fixes and is willing to personally own the coordination risk of a tailored solution.",
               "el": "Ψύχραιμος υπό πίεση και αποφασιστικός. Αντιστέκεται σε βιαστικές, ενιαίες λύσεις και είναι πρόθυμος να αναλάβει προσωπικά τον κίνδυνο συντονισμού μιας εξατομικευμένης λύσης."
             },
             "goal": {
-              "en": "To resolve the crisis for all three double-booked parties within the legal notification deadline while protecting the hotel's finances and reputation.",
-              "el": "Να επιλύσει την κρίση και για τις τρεις ομάδες με διπλή κράτηση εντός της νομικής προθεσμίας ειδοποίησης, προστατεύοντας ταυτόχρονα τα οικονομικά και τη φήμη του ξενοδοχείου."
+              "en": "To resolve the crisis for all three double-booked parties before the first guest arrives, while protecting the hotel's finances and reputation.",
+              "el": "Να επιλύσει την κρίση και για τις τρεις ομάδες με διπλή κράτηση πριν φτάσει ο πρώτος πελάτης, προστατεύοντας ταυτόχρονα τα οικονομικά και τη φήμη του ξενοδοχείου."
             },
             "obstacle": {
-              "en": "No single option works for all three parties, the owner has demanded immediate cost control, and the team has at most 14 hours to notify guests before facing fines of up to 5,000 euro per guest.",
-              "el": "Καμία μεμονωμένη επιλογή δεν λειτουργεί και για τις τρεις ομάδες, ο ιδιοκτήτης απαιτεί άμεσο έλεγχο κόστους, και η ομάδα έχει το πολύ 14 ώρες να ειδοποιήσει τους πελάτες πριν αντιμετωπίσει πρόστιμα έως 5.000 ευρώ ανά πελάτη."
+              "en": "No single option works for all three parties, the owner has demanded immediate cost control, and the first guest arrives at 10 AM tomorrow. If a guest is left without a room, the hotel can be fined up to 5,000 euro.",
+              "el": "Καμία μεμονωμένη επιλογή δεν λειτουργεί και για τις τρεις ομάδες, ο ιδιοκτήτης απαιτεί άμεσο έλεγχο κόστους, και ο πρώτος πελάτης φτάνει αύριο στις 10 π.μ. Αν μείνει πελάτης χωρίς δωμάτιο, το ξενοδοχείο μπορεί να πληρώσει πρόστιμο έως 5.000 ευρώ."
             },
             "keyInfo": {
               "en": "Sees three guests with three different problems, and wants whatever the team decides documented in writing.",
@@ -18909,8 +18909,8 @@ const SCENARIOS_DATA = {
               "el": "Να βιώσει και να αναφέρει πώς το ξενοδοχείο διαχειρίζεται τις προκλήσεις της υψηλής σεζόν, συμπεριλαμβανομένης μιας συνέντευξης που έχει ζητήσει με τον διευθυντή."
             },
             "obstacle": {
-              "en": "Her Booking.com reservation cannot legally be relocated more than one kilometre from the hotel without platform penalties, ruling out the distant villa option for her.",
-              "el": "Η κράτησή της μέσω Booking.com δεν μπορεί νομικά να μεταφερθεί πάνω από ένα χιλιόμετρο από το ξενοδοχείο χωρίς κυρώσεις από την πλατφόρμα, αποκλείοντας για εκείνη την επιλογή της απομακρυσμένης βίλας."
+              "en": "The terms of her booking allow no move of more than one kilometre from the hotel, ruling out the distant villa option for her.",
+              "el": "Οι όροι της κράτησής της δεν επιτρέπουν μεταφορά πάνω από ένα χιλιόμετρο από το ξενοδοχείο, αποκλείοντας για εκείνη την επιλογή της απομακρυσμένης βίλας."
             },
             "keyInfo": {
               "en": "Published a highly critical article about a rival hotel's overbooking disaster two weeks ago; any mishandling here would likely become a direct follow-up story, while a good experience would lift the hotel's reputation.",
@@ -18979,8 +18979,8 @@ const SCENARIOS_DATA = {
               "el": "Να διατηρήσει τις δαπάνες του τριμήνου υπό έλεγχο και να αποφύγει τόσο τα πρόστιμα όσο και τις δαπανηρές λύσεις της κρίσης."
             },
             "obstacle": {
-              "en": "His demand for immediate cost control conflicts with the legal duty to compensate and relocate guests, putting added scrutiny on any option that requires significant upfront spending.",
-              "el": "Η απαίτησή του για άμεσο έλεγχο κόστους έρχεται σε σύγκρουση με τη νομική υποχρέωση αποζημίωσης και μετεγκατάστασης των πελατών, ασκώντας επιπλέον πίεση σε κάθε επιλογή που απαιτεί σημαντική αρχική δαπάνη."
+              "en": "His demand for immediate cost control conflicts with the hotel's legal duty to find other accommodation of the same category and to pay the transfer and any price difference, putting added scrutiny on any option that requires significant upfront spending.",
+              "el": "Η απαίτησή του για άμεσο έλεγχο κόστους έρχεται σε σύγκρουση με τη νομική υποχρέωση του ξενοδοχείου να βρει άλλο κατάλυμα ίδιας κατηγορίας και να πληρώσει τη μεταφορά και τη διαφορά τιμής, ασκώντας επιπλέον πίεση σε κάθε επιλογή που απαιτεί σημαντική αρχική δαπάνη."
             },
             "keyInfo": {
               "en": "His cost-control directive frames every option, but the financial team estimates that well-handled recovery and positive media coverage could generate 8,000 to 15,000 euro in new bookings over six months.",
@@ -19375,12 +19375,12 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: η Επιλογή Β ρισκάρει συμβόλαιο €22.000, η Γ χάνει €1.080 αργότερα.\nΔεν δείχνει τον κίνδυνο αρνητικών κριτικών."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: My record shows 78% of moved guests leave bad reviews.\nJournalist Elena Maris reaches 120,000 readers.\nIt does not show the deadline.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι το 78% όσων μεταφέρονται αφήνει αρνητικές κριτικές.\nΗ δημοσιογράφος Έλενα Μάρις έχει 120.000 αναγνώστες.\nΔεν δείχνει την προθεσμία."
+                  "en": "RECORDER ONLY: My record shows 78% of moved guests leave bad reviews.\nJournalist Elena Maris reaches 120,000 readers.\nIt does not show what the law asks.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι το 78% όσων μεταφέρονται αφήνει αρνητικές κριτικές.\nΗ δημοσιογράφος Έλενα Μάρις έχει 120.000 αναγνώστες.\nΔεν δείχνει τι ζητά ο νόμος."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows the Greek Tourism Authority wants 12 hours' notice before arrival.\nIt does not show who is affected.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει: ο Ελληνικός Οργανισμός Τουρισμού θέλει ειδοποίηση 12 ώρες πριν την άφιξη.\nΔεν δείχνει ποιοι επηρεάζονται."
+                  "en": "CRITIC ONLY: My record shows the law wants accommodation of the “same category” in the “same area”.\nIt does not show who is affected.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει: ο νόμος θέλει κατάλυμα «ίδιας κατηγορίας» στην «ίδια περιοχή».\nΔεν δείχνει ποιοι επηρεάζονται."
                 }
               },
               "narrativePerspectives": {
@@ -19481,12 +19481,12 @@ const SCENARIOS_DATA = {
                     "el": "Νομικός έλεγχος."
                   },
                   "scene": {
-                    "en": "My record shows the Greek Tourism Authority wants 12 hours' notice before arrival.",
-                    "el": "Το αρχείο μου δείχνει: ο Ελληνικός Οργανισμός Τουρισμού θέλει ειδοποίηση 12 ώρες πριν την άφιξη."
+                    "en": "My record shows the law wants accommodation of the “same category” in the “same area”.",
+                    "el": "Το αρχείο μου δείχνει: ο νόμος θέλει κατάλυμα «ίδιας κατηγορίας» στην «ίδια περιοχή»."
                   },
                   "keyDetail": {
-                    "en": "From the morning, the hotel had a 14-hour window to notify guests.",
-                    "el": "Από το πρωί, το ξενοδοχείο είχε περιθώριο 14 ωρών για ειδοποίηση."
+                    "en": "The hotel pays the transfer and any price difference; fines reach €5,000.",
+                    "el": "Το ξενοδοχείο πληρώνει μεταφορά και διαφορά τιμής· το πρόστιμο φτάνει τα €5.000."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -19512,7 +19512,7 @@ const SCENARIOS_DATA = {
               },
               "scaffolding": {
                 "high": {
-                  "template": "OVERBOOKING SITUATION ASSESSMENT\n\nFor the duty manager, before the decision meeting\nDate: _______________\nTeam Members: _______________\n\nTHE SITUATION:\nWhat happened and how many guests are affected: _______________\n\nGUESTS AFFECTED AND THEIR NEEDS:\nGuest or party 1 and what they were promised: _______________\nGuest or party 2 and what they were promised: _______________\nGuest or party 3 and what they were promised: _______________\n\nRESOURCES AVAILABLE:\nRooms or alternatives the hotel can offer: _______________\nOutside help the hotel can call on: _______________\n\nCONSTRAINTS AND COMPLICATIONS:\nRule or regulation problem we identified: _______________\nReputation risk we identified: _______________\nGuest with special circumstances: _______________\n\nHIDDEN COSTS DISCOVERED:\nThe cost that is not obvious at first sight: _______________\n\nWHAT ANY DECISION MUST PROTECT:\nFor the guests: _______________\nFor the hotel: _______________",
+                  "template": "OVERBOOKING SITUATION ASSESSMENT\n\nFor the duty manager, before the decision meeting\nDate: _______________\nTeam Members: _______________\n\nTHE SITUATION:\nWhat happened and how many guests are affected: _______________\n\nGUESTS AFFECTED AND THEIR NEEDS:\nGuest or party 1 and what they were promised: _______________\nGuest or party 2 and what they were promised: _______________\nGuest or party 3 and what they were promised: _______________\n\nRESOURCES AVAILABLE:\nRooms or alternatives the hotel can offer: _______________\nOutside help the hotel can call on: _______________\n\nCONSTRAINTS AND COMPLICATIONS:\nWhat the law asks the hotel to do: _______________\nReputation risk we identified: _______________\nGuest with special circumstances: _______________\n\nHIDDEN COSTS DISCOVERED:\nThe cost that is not obvious at first sight: _______________\n\nWHAT ANY DECISION MUST PROTECT:\nFor the guests: _______________\nFor the hotel: _______________",
                   "answers": [
                     null,
                     null,
@@ -19522,7 +19522,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["honeymoon","andreou","journalist","maris","katsaros","anniversary","loyal","nine times","returning","platinum","repeat","vip"],"el":["μηνα μελιτος","δημοσιογραφ","maris","katsaros","επετει","πιστ","εννεα","επαναλαμβαν","platinum","μαρις","κατσαρ","ανδρεου"],"also":["40 years","40th","regular guest","every year","mobility","walking stick","dimitris"]},"hint":{"en":"Party 3 — a returning guest with a personal celebration. What is it?","el":"Ομάδα 3 — επαναλαμβανόμενος πελάτης με προσωπική γιορτή. Ποια είναι;"}},
                     {"accept":{"en":["partner","poseidon","suite","villa","upgrade"],"el":["συνεργαζομεν","poseidon","σουιτ","βιλα","αναβαθμισ"],"also":["another hotel","other hotel","better room"]},"hint":{"en":"Three kinds of alternatives exist — a partner property, better rooms in-house, a rental.","el":"Υπάρχουν τρία είδη εναλλακτικών — συνεργαζόμενο ξενοδοχείο, καλύτερα δωμάτια μέσα στο ξενοδοχείο, ενοικίαση."}},
                     {"accept":{"en":["poseidon","partner","villa"],"el":["poseidon","συνεργαζομεν","βιλα"],"also":["another hotel","other hotel"]},"hint":{"en":"Which outside businesses can the hotel call on tonight?","el":"Σε ποιες εξωτερικές επιχειρήσεις μπορεί να απευθυνθεί το ξενοδοχείο απόψε;"}},
-                    {"accept":{"en":["2251","consumer","booking.com","insurance","law","tourism authority","12 hours"],"el":["2251","καταναλωτ","booking","ασφαλ","νομο","τουρισμ","12 ώρες"],"also":["12-hour","12 hour","12h","twelve hour","14-hour","14 hour","notice","notify","5,000","a fine","fines","fined","big fine","heavy fine","fine of","legal risk","legal requirement","legal duty","legal obligation","legal deadline","legal rule","illegal"]},"hint":{"en":"What notice does the Critic’s record say the hotel must give?","el":"Πότε πρέπει να ειδοποιηθούν οι πελάτες σύμφωνα με το αρχείο του Κριτικού;"}},
+                    {"accept":{"en":["same category","same area","transfer","price difference","5,000"],"el":["ιδια κατηγορια","ιδιας κατηγοριας","ιδια περιοχη","ιδιας περιοχης","μεταφορ","διαφορα τιμης","5.000","προστιμ"],"also":["same class","same level","same quality","same standard","same stars","same number of stars","similar hotel","similar category","4 star","4-star","four star","four-star","nearby","transport","difference in price","difference in the price","pay the difference","pays the difference","a fine","the fine","fines","fined","big fine","heavy fine","fine of","fine up to"]},"hint":{"en":"What does the Critic’s record say the law asks for?","el":"Τι ζητά ο νόμος σύμφωνα με το αρχείο του Κριτικού;"}},
                     {"accept":{"en":["journalist","120,000","120.000","78","review","rating"],"el":["δημοσιογραφ","120.000","120,000","78","αξιολογησ","κριτικ"],"also":["article","magazine","social media","bad comments","negative comments","maris","in the press","bad press","negative press","press coverage","press article","the press will","the press can","the press could","the press may","the press might","bad publicity","negative publicity","publicity problem","^publicity$","elena can","elena could","elena may","elena might","elena will","elena would","elena writes"]},"hint":{"en":"One guest's words will reach a very wide audience — quantify the risk.","el":"Τα λόγια μίας πελάτισσας θα φτάσουν σε πολύ ευρύ κοινό — ποσοτικοποιήστε τον κίνδυνο."}},
                     {"accept":{"en":["katsaros","mobility","anniversary","loyal","honeymoon","proposed"],"el":["katsaros","κινητικ","επετει","πιστ","μελιτος","προταση","κατσαρ"],"also":["walking","stairs","stick","disabled","disability","not walk"]},"hint":{"en":"One guest's circumstances make a standard relocation unacceptable — whose?","el":"Οι συνθήκες ενός πελάτη κάνουν την τυπική μετεγκατάσταση απαράδεκτη — ποιανού;"}},
                     {"accept":{"en":["future","1,080","1.080","free stays","voucher","peak season","lifetime","22,000"],"el":["μελλοντικ","1.080","δωρεαν διαμον","κουπον","αιχμης","22.000"],"also":["contract","corporate","free stay","free night","next season","next year"]},"hint":{"en":"Look past tonight's bill — which cost appears only next season?","el":"Δείτε πέρα από τον αποψινό λογαριασμό — ποιο κόστος εμφανίζεται μόνο την επόμενη σεζόν;"}},
@@ -19795,8 +19795,8 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει 50.000 προβολές στο βίντεο υπερκράτησης του Azure Bay Resort.\nΔεν δείχνει την ασφάλιση."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows Elena Maris booked via Booking.com: no move beyond 1km.\nIt does not show the press risk.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει: η Έλενα Μάρις έκλεισε μέσω Booking.com· μεταφορά μόνο έως 1 χιλιόμετρο.\nΔεν δείχνει τον κίνδυνο φήμης."
+                  "en": "CRITIC ONLY: My record shows Elena Maris's booking terms: no move beyond 1km.\nIt does not show the press risk.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τους όρους κράτησης της Έλενας Μάρις: μεταφορά μόνο έως 1 χιλιόμετρο.\nΔεν δείχνει τον κίνδυνο φήμης."
                 }
               },
               "narrativePerspectives": {
@@ -19897,8 +19897,8 @@ const SCENARIOS_DATA = {
                     "el": "Ασφαλιστήριο."
                   },
                   "scene": {
-                    "en": "My record shows Elena Maris booked via Booking.com: no move beyond 1km.",
-                    "el": "Το αρχείο μου δείχνει: η Έλενα Μάρις έκλεισε μέσω Booking.com· μεταφορά μόνο έως 1 χιλιόμετρο."
+                    "en": "My record shows Elena Maris's booking terms: no move beyond 1km.",
+                    "el": "Το αρχείο μου δείχνει τους όρους κράτησης της Έλενας Μάρις: μεταφορά μόνο έως 1 χιλιόμετρο."
                   },
                   "keyDetail": {
                     "en": "Insurance needs a partner within 1km with 4 stars: the Poseidon Palace qualifies.",
@@ -19928,15 +19928,15 @@ const SCENARIOS_DATA = {
               },
               "scaffolding": {
                 "high": {
-                  "template": "DUTY MANAGER DECISION REPORT\n\nDouble-booking crisis — decision and reasons\nDate: _______________\nTeam Members: _______________\n\nOPTIONS WE CONSIDERED:\nOption A and its main risk: _______________\nOption B and its main risk: _______________\nOption C and its main risk: _______________\n\nNEW FACTS THAT CHANGED THE PICTURE:\nFact about a guest: _______________\nFact about insurance or regulations: _______________\nFact about the press: _______________\n\nDECISION FOR EACH GUEST:\nThe honeymoon couple: _______________\nThe returning guest with mobility needs: _______________\nThe remaining guests: _______________\n\nREASONS FOR THE DECISION:\nMain reason, with the evidence behind it: _______________\nRisk we accepted, and why it is worth it: _______________\n\nCONTINGENCY PLAN:\nIf a guest refuses the offer, we will: _______________\n\nFOLLOW-UP ACTIONS:\nAction 1 (who and when): _______________\nAction 2 (who and when): _______________",
+                  "template": "DUTY MANAGER DECISION REPORT\n\nDouble-booking crisis — decision and reasons\nDate: _______________\nTeam Members: _______________\n\nOPTIONS WE CONSIDERED:\nOption A and its main risk: _______________\nOption B and its main risk: _______________\nOption C and its main risk: _______________\n\nNEW FACTS THAT CHANGED THE PICTURE:\nFact about a guest: _______________\nFact about insurance or booking terms: _______________\nFact about the press: _______________\n\nDECISION FOR EACH GUEST:\nThe honeymoon couple: _______________\nThe returning guest with mobility needs: _______________\nThe remaining guests: _______________\n\nREASONS FOR THE DECISION:\nMain reason, with the evidence behind it: _______________\nRisk we accepted, and why it is worth it: _______________\n\nCONTINGENCY PLAN:\nIf a guest refuses the offer, we will: _______________\n\nFOLLOW-UP ACTIONS:\nAction 1 (who and when): _______________\nAction 2 (who and when): _______________",
                   "answers": [
                     null,
                     null,
                     {"accept":{"en":["partner","walk","2 rooms","two rooms","negative review","only 2","poseidon","2 of 3","short by","lift","elevator","bad reviews"],"el":["συνεργαζομεν","μεταφορ","2 δωματια","δυο δωματια","αρνητικ","poseidon","2 απο 3","ελλειμμα","ασανσερ"],"also":["relocate","relocation","move the guests","another hotel","negative article","bad article"]},"hint":{"en":"Option A changed this evening — how many rooms can the partner hotel offer?","el":"Η Επιλογή Α άλλαξε απόψε — πόσα δωμάτια μπορεί να διαθέσει το συνεργαζόμενο ξενοδοχείο;"}},
                     {"accept":{"en":["upgrade","suite","displaced","corporate","22,000","22.000","3,400","3.400"],"el":["αναβαθμισ","σουιτ","μετακιν","μεταφερ","μεταφορ","εταιρικ","22.000","3.400"],"also":["contract","lose client","losing client","lose customer","losing customer","lose the client","losing the client","lose important client","lose two client","lose 2 client","two clients","2 clients","important clients","clients leave","clients would leave","customers leave","upset clients","upset customers","angry clients","angry customers"]},"hint":{"en":"Option B offers suites — at whose expense, and what contract is at risk?","el":"Η επιλογή Β δίνει σουίτες. Ποιοι ζημιώνονται και ποιο συμβόλαιο κινδυνεύει;"}},
-                    {"accept":{"en":["villa","refund","30 min","30 λεπτ","12","booking","insurance","4,600","4.600"],"el":["βιλα","επιστροφ","30","12","booking","ασφαλ","4.600"],"also":["not insured","not covered","is far","are far","too far","far away","is expensive","are expensive","very expensive","too expensive","more expensive","most expensive","highest cost","costs more","costs a lot","cost a lot","costs too much","high cost","extra cost"]},"hint":{"en":"Option C's villa has a distance problem and a platform-policy problem — name one.","el":"Η βίλα της Επιλογής Γ έχει πρόβλημα απόστασης και πρόβλημα πολιτικής πλατφόρμας — αναφέρετε ένα."}},
+                    {"accept":{"en":["villa","refund","30 min","30 λεπτ","12","booking","insurance","4,600","4.600"],"el":["βιλα","επιστροφ","30","12","booking","οροι κρατησης","ορους κρατησης","ασφαλ","4.600"],"also":["not insured","not covered","is far","are far","too far","far away","is expensive","are expensive","very expensive","too expensive","more expensive","most expensive","highest cost","costs more","costs a lot","cost a lot","costs too much","high cost","extra cost"]},"hint":{"en":"Option C's villa has a distance problem and a problem with the journalist's booking terms — name one.","el":"Η βίλα της Επιλογής Γ έχει πρόβλημα απόστασης και πρόβλημα με τους όρους κράτησης της δημοσιογράφου — αναφέρετε ένα."}},
                     {"accept":{"en":["mobility","proposed","proposal","booking.com","instagram","15,000","15.000","anniversary","stairs","252"],"el":["κινητικ","προταση","booking","instagram","15.000","επετει","σκαλ","252"],"also":["walking","stick","lift","elevator","step-free","not walk","marry","promo code","discount"]},"hint":{"en":"A newly revealed personal fact changes the plan — check the guest-impact update.","el":"Ένα νέο προσωπικό στοιχείο αλλάζει το σχέδιο — δείτε την ενημέρωση επιπτώσεων πελατών."}},
-                    {"accept":{"en":["insurance","only option a","option a","notification","1 kilometre","1 km","written","1km","4 stars"],"el":["ασφαλ","επιλογη α","ειδοποιησ","1 χιλιομετρ","1 χλμ","γραπτ","4 αστέρων"],"also":["12 hour","12-hour","twelve hour","one kilometre","one kilometer","1 kilometer","1000 m","4 star","4-star","four star","four-star","not covered","notice","notify","not insured","only insured","insured only"]},"hint":{"en":"What do the insurer and the regulations each require? The Critic holds both.","el":"Τι απαιτούν ο ασφαλιστής και οι κανονισμοί; Ο Κριτικός γνωρίζει και τα δύο."}},
+                    {"accept":{"en":["insurance","only option a","option a","1 kilometre","1 km","1km","4 stars"],"el":["ασφαλ","επιλογη α","1 χιλιομετρ","1 χλμ","4 αστέρων"],"also":["one kilometre","one kilometer","1 kilometer","1000 m","4 star","4-star","four star","four-star","not covered","not insured","only insured","insured only"]},"hint":{"en":"What do the insurer and the journalist's booking terms each require? The Critic holds both.","el":"Τι απαιτούν ο ασφαλιστής και οι όροι κράτησης της δημοσιογράφου; Ο Κριτικός γνωρίζει και τα δύο."}},
                     {"accept":{"en":["viral","50,000","50.000","azure","journalist","competitor","news","35%"],"el":["viral","50.000","50,000","azure","δημοσιογραφ","ανταγωνιστ","ειδησε"],"also":["article","rival","35 %","35 percent","50 thousand","overbooking video","another hotel's video","video of another hotel","video from another hotel","video about another hotel","happened at another hotel","happened to another hotel","happened in another hotel"]},"hint":{"en":"A competitor's recent incident changes the media stakes — what happened there?","el":"Ένα πρόσφατο περιστατικό ανταγωνιστή αλλάζει το διακύβευμα δημοσιότητας — τι συνέβη εκεί;"}},
                     null,
                     null,
@@ -20052,8 +20052,8 @@ const SCENARIOS_DATA = {
                   "el": "Επιλογή Α: μεταφορά των 3 που έκλεισαν τελευταίοι στο Poseidon Palace (~€2.100, ασφαλισμένη, νομικά ασφαλέστερη)."
                 },
                 "consequence": {
-                  "en": "Cheapest and legally safest option. However, 78% of walked guests leave negative reviews. The honeymoon couple's premium package cannot be replicated at the partner hotel. The travel journalist's negative article could cost €20,000+ in lost bookings.",
-                  "el": "Φθηνότερη και νομικά ασφαλέστερη επιλογή. Ωστόσο, 78% των μεταφερθέντων πελατών αφήνουν αρνητικές κριτικές. Το premium πακέτο του ζευγαριού του μήνα του μέλιτος δεν μπορεί να αναπαραχθεί στο συνεργαζόμενο ξενοδοχείο. Ένα αρνητικό άρθρο της ταξιδιωτικής δημοσιογράφου θα μπορούσε να κοστίσει πάνω από €20.000 σε χαμένες κρατήσεις."
+                  "en": "Cheapest and legally safest option: the Poseidon Palace has 4 stars, like the Meltemi, and is within 1km. However, 78% of walked guests leave negative reviews. The honeymoon couple's premium package cannot be replicated at the partner hotel. The travel journalist's negative article could cost €20,000+ in lost bookings.",
+                  "el": "Φθηνότερη και νομικά ασφαλέστερη επιλογή: το Poseidon Palace έχει 4 αστέρια, όπως το Meltemi, και απέχει έως 1 χλμ. Ωστόσο, 78% των μεταφερθέντων πελατών αφήνουν αρνητικές κριτικές. Το premium πακέτο του ζευγαριού του μήνα του μέλιτος δεν μπορεί να αναπαραχθεί στο συνεργαζόμενο ξενοδοχείο. Ένα αρνητικό άρθρο της ταξιδιωτικής δημοσιογράφου θα μπορούσε να κοστίσει πάνω από €20.000 σε χαμένες κρατήσεις."
                 },
                 "isOptimal": false
               },
@@ -20076,8 +20076,8 @@ const SCENARIOS_DATA = {
                   "el": "Επιλογή Γ: για τους 3, επιστροφή χρημάτων, βίλα και δωρεάν μελλοντική διαμονή (~€4.600 + €1.080 απώλεια)."
                 },
                 "consequence": {
-                  "en": "Most expensive upfront, but highest potential return if journalist writes a positive recovery story (€8,000-€15,000 new revenue). However, villa is not covered by insurance, and Booking.com policy prohibits relocating beyond 1km — the villa is 12km away.",
-                  "el": "Η ακριβότερη αρχικά, αλλά με την υψηλότερη δυνητική απόδοση αν η δημοσιογράφος γράψει θετικό άρθρο για την αποκατάσταση (€8.000-€15.000 νέα έσοδα). Ωστόσο, η βίλα δεν καλύπτεται από την ασφάλιση και η πολιτική της Booking.com απαγορεύει μετεγκατάσταση πέραν του 1 χλμ. — η βίλα απέχει 12 χλμ."
+                  "en": "Most expensive upfront, but highest potential return if journalist writes a positive recovery story (€8,000-€15,000 new revenue). However, villa is not covered by insurance, and the journalist's booking terms allow no move beyond 1km — the villa is 12km away.",
+                  "el": "Η ακριβότερη αρχικά, αλλά με την υψηλότερη δυνητική απόδοση αν η δημοσιογράφος γράψει θετικό άρθρο για την αποκατάσταση (€8.000-€15.000 νέα έσοδα). Ωστόσο, η βίλα δεν καλύπτεται από την ασφάλιση και οι όροι κράτησης της δημοσιογράφου δεν επιτρέπουν μεταφορά πάνω από 1 χλμ. — η βίλα απέχει 12 χλμ."
                 },
                 "isOptimal": false
               }
@@ -20102,8 +20102,8 @@ const SCENARIOS_DATA = {
                 "el": "Ο υπεύθυνος βάρδιας μορφάζει. «Η αναβάθμιση των αφικνουμένων φαίνεται γενναιόδωρη μέχρι να θυμηθείς ποιοι είναι οι τωρινοί πελάτες των σουιτών. Η εκτόπιση των εταιρικών πελατών για διπλοκράτηση που προκαλέσαμε εμείς θα τορπιλίσει το ετήσιο συμβόλαιο των €22.000 — το οικονομικό τμήμα θα με φάει ζωντανό μέχρι την Παρασκευή. Μια βραχυπρόθεσμη ευγένεια που κοστίζει τα έσοδα της επόμενης χρονιάς.»"
               },
               "option_c_refund_villa": {
-                "en": "The duty manager hesitates. 'The villa sounds elegant until you read the Booking.com small print — twelve kilometres puts Elena Maris outside the 1-km relocation rule, and the villa is not on our insurance policy. You are pitching the most expensive option with the highest liability. Smart if we control all three bookings; we do not.'",
-                "el": "Ο υπεύθυνος βάρδιας διστάζει. «Η βίλα ακούγεται κομψή μέχρι να διαβάσεις τα ψιλά γράμματα της Booking.com — τα δώδεκα χιλιόμετρα βγάζουν την Έλενα Μάρις εκτός του κανόνα μεταφοράς 1 χλμ, και η βίλα δεν είναι στο ασφαλιστήριο συμβόλαιό μας. Προτείνεις την ακριβότερη επιλογή με τη μεγαλύτερη ευθύνη. Έξυπνο αν ελέγχαμε και τις τρεις κρατήσεις· δεν τις ελέγχουμε.»"
+                "en": "The duty manager hesitates. 'The villa sounds elegant until you read the small print of Elena Maris's booking — it allows a move of up to 1 km, the villa is twelve kilometres away, and it is not on our insurance policy. You are pitching the most expensive option with the highest liability. Smart if we control all three bookings; we do not.'",
+                "el": "Ο υπεύθυνος βάρδιας διστάζει. «Η βίλα ακούγεται κομψή μέχρι να διαβάσεις τα ψιλά γράμματα της κράτησης της Έλενας Μάρις — επιτρέπουν μεταφορά έως 1 χλμ, η βίλα απέχει δώδεκα χιλιόμετρα και δεν είναι στο ασφαλιστήριο συμβόλαιό μας. Προτείνεις την ακριβότερη επιλογή με τη μεγαλύτερη ευθύνη. Έξυπνο αν ελέγχαμε και τις τρεις κρατήσεις· δεν τις ελέγχουμε.»"
               }
             }
           },
@@ -20139,8 +20139,8 @@ const SCENARIOS_DATA = {
                   "el": "Ακολούθησε υβριδική προσέγγιση: διαφορετική λύση για κάθε πελάτη, ανάλογα με τις ανάγκες και τους περιορισμούς."
                 },
                 "consequence": {
-                  "en": "Most responsive to individual needs but requires coordinating three different solutions simultaneously, increasing operational complexity and risk of errors. The 12-hour legal notification deadline adds time pressure.",
-                  "el": "Ανταποκρίνεται καλύτερα στις ατομικές ανάγκες, αλλά απαιτεί ταυτόχρονο συντονισμό τριών διαφορετικών λύσεων, αυξάνοντας τη λειτουργική πολυπλοκότητα και τον κίνδυνο λαθών. Η 12ωρη νομική προθεσμία ειδοποίησης προσθέτει πίεση."
+                  "en": "Most responsive to individual needs but requires coordinating three different solutions simultaneously, increasing operational complexity and risk of errors. The first guest arrives at 10 AM, which adds time pressure.",
+                  "el": "Ανταποκρίνεται καλύτερα στις ατομικές ανάγκες, αλλά απαιτεί ταυτόχρονο συντονισμό τριών διαφορετικών λύσεων, αυξάνοντας τη λειτουργική πολυπλοκότητα και τον κίνδυνο λαθών. Ο πρώτος πελάτης φτάνει στις 10 π.μ., και αυτό προσθέτει πίεση."
                 },
                 "isOptimal": true
               },
@@ -20151,8 +20151,8 @@ const SCENARIOS_DATA = {
                   "el": "Ζήτα έγκριση προϋπολογισμού από τον ιδιοκτήτη κ. Παπαδημητρίου πριν αποφασίσεις, λόγω της υπέρβασης €8.500."
                 },
                 "consequence": {
-                  "en": "Responsible financially, but waiting for ownership approval consumes precious hours from the 14-hour notification window. Failure to notify guests on time could result in €15,000 in fines — far exceeding any option's cost.",
-                  "el": "Οικονομικά υπεύθυνο, αλλά η αναμονή για έγκριση καταναλώνει πολύτιμες ώρες από το 14ωρο παράθυρο ειδοποίησης. Η μη έγκαιρη ειδοποίηση μπορεί να επιφέρει πρόστιμα €15.000 — πολύ περισσότερα από το κόστος οποιασδήποτε επιλογής."
+                  "en": "Responsible financially, but waiting for ownership approval consumes precious hours, and the first guest arrives at 10 AM. If a guest is left without a room, the hotel can be fined up to €5,000, on top of the cost of the solution.",
+                  "el": "Οικονομικά υπεύθυνο, αλλά η αναμονή για έγκριση καταναλώνει πολύτιμες ώρες, και ο πρώτος πελάτης φτάνει στις 10 π.μ. Αν μείνει πελάτης χωρίς δωμάτιο, το ξενοδοχείο μπορεί να πληρώσει πρόστιμο έως €5.000, μαζί με το κόστος της λύσης."
                 },
                 "isOptimal": false
               }
@@ -20177,8 +20177,8 @@ const SCENARIOS_DATA = {
                 "el": "Ο υπεύθυνος βάρδιας γνέφει αργά. «Ναι — μία λύση για όλους δεν ταιριάζει σε αυτή την κατάσταση. Το θέμα κινητικότητας, η επιρροή της δημοσιογράφου, η ιστορία του μήνα του μέλιτος, το συμβόλαιο των €22.000 — δεν είναι μεταβλητές στον ίδιο άξονα. Προσάρμοσε τη λύση για κάθε πελάτη· εγώ αναλαμβάνω προσωπικά τον κίνδυνο συντονισμού. Αυτή είναι η απάντηση που απαιτούν πραγματικά οι επιπλοκές.»"
               },
               "escalate_to_ownership": {
-                "en": "The duty manager checks his watch. 'Escalate and we lose three of the fourteen hours waiting for Mr. Papadimitriou to call back — and if he does not answer quickly, we are paying €15,000 in missed-notification fines that dwarf any option's cost. We are in a crisis where deferring the decision is the wrong decision. Act now; report afterwards.'",
-                "el": "Ο υπεύθυνος βάρδιας κοιτάζει το ρολόι. «Κλιμακώνουμε και χάνουμε τρεις από τις δεκατέσσερις ώρες περιμένοντας τον κ. Παπαδημητρίου να απαντήσει — και αν δεν απαντήσει γρήγορα, πληρώνουμε €15.000 πρόστιμα από μη έγκαιρη ειδοποίηση, που ξεπερνούν το κόστος οποιασδήποτε επιλογής. Αυτή είναι κρίση όπου η αναβολή είναι η λάθος απόφαση. Δράσε τώρα· ανάφερε μετά.»"
+                "en": "The duty manager checks his watch. 'Escalate and we lose hours of the night waiting for Mr. Papadimitriou to call back — and the first guest is at the desk at 10 AM. If we leave a guest without a room, we can be fined up to €5,000, on top of the cost of the solution. We are in a crisis where deferring the decision is the wrong decision. Act now; report afterwards.'",
+                "el": "Ο υπεύθυνος βάρδιας κοιτάζει το ρολόι. «Κλιμακώνουμε και χάνουμε ώρες της νύχτας περιμένοντας τον κ. Παπαδημητρίου να απαντήσει — και ο πρώτος πελάτης είναι στη ρεσεψιόν στις 10 π.μ. Αν αφήσουμε πελάτη χωρίς δωμάτιο, μπορεί να πληρώσουμε πρόστιμο έως €5.000, μαζί με το κόστος της λύσης. Αυτή είναι κρίση όπου η αναβολή είναι η λάθος απόφαση. Δράσε τώρα· ανάφερε μετά.»"
               }
             }
           },
@@ -20191,8 +20191,8 @@ const SCENARIOS_DATA = {
               "el": "Τελική Στρατηγική Επίλυσης Κρίσης"
             },
             "situation": {
-              "en": "All information is now available. The team must make a final recommendation considering: Option A can only cover 2 guests (not Mr. Katsaros due to mobility), Option B risks the €22,000 corporate contract, Option C has insurance and platform policy issues. The journalist's coverage is the single most important factor for long-term reputation. The 12-hour notification deadline is running. What is the team's final recommendation?",
-              "el": "Όλες οι πληροφορίες είναι πλέον διαθέσιμες. Η ομάδα πρέπει να κάνει τελική σύσταση λαμβάνοντας υπόψη: η Επιλογή Α καλύπτει μόνο 2 πελάτες (όχι τον κ. Κατσαρό, λόγω κινητικότητας), η Β θέτει σε κίνδυνο το εταιρικό συμβόλαιο των €22.000, η Γ έχει προβλήματα με την ασφάλιση και την πολιτική της πλατφόρμας. Η κάλυψη από τη δημοσιογράφο είναι ο σημαντικότερος παράγοντας για τη μακροπρόθεσμη φήμη. Η 12ωρη προθεσμία ειδοποίησης τρέχει. Ποια είναι η τελική σύσταση της ομάδας;"
+              "en": "All information is now available. The team must make a final recommendation considering: Option A can only cover 2 guests (not Mr. Katsaros due to mobility), Option B risks the €22,000 corporate contract, Option C has problems with the insurance and the journalist's booking terms. The journalist's coverage is the single most important factor for long-term reputation. The first guest arrives at 10 AM, and a guest left without a room can mean a fine of up to €5,000. What is the team's final recommendation?",
+              "el": "Όλες οι πληροφορίες είναι πλέον διαθέσιμες. Η ομάδα πρέπει να κάνει τελική σύσταση λαμβάνοντας υπόψη: η Επιλογή Α καλύπτει μόνο 2 πελάτες (όχι τον κ. Κατσαρό, λόγω κινητικότητας), η Β θέτει σε κίνδυνο το εταιρικό συμβόλαιο των €22.000, η Γ έχει προβλήματα με την ασφάλιση και τους όρους κράτησης της δημοσιογράφου. Η κάλυψη από τη δημοσιογράφο είναι ο σημαντικότερος παράγοντας για τη μακροπρόθεσμη φήμη. Ο πρώτος πελάτης φτάνει στις 10 π.μ., και ένας πελάτης χωρίς δωμάτιο μπορεί να φέρει πρόστιμο έως €5.000. Ποια είναι η τελική σύσταση της ομάδας;"
             },
             "options": [
               {
@@ -20202,8 +20202,8 @@ const SCENARIOS_DATA = {
                   "el": "Σουίτα στους νεόνυμφους, βίλα με οδηγό στον κ. Κατσαρό, συνεργαζόμενο ξενοδοχείο στη δημοσιογράφο."
                 },
                 "consequence": {
-                  "en": "Addresses each guest's specific needs and constraints. The journalist stays within insurance and platform parameters and gets the interview she asked for. Honeymoon couple keeps their special experiences. Katsaros gets personal attention despite the villa distance. However, coordinating three solutions simultaneously is operationally complex and risks errors under time pressure.",
-                  "el": "Αντιμετωπίζει τις συγκεκριμένες ανάγκες και τους περιορισμούς κάθε πελάτη. Η δημοσιογράφος μένει εντός των όρων της ασφάλισης και της πλατφόρμας και παίρνει τη συνέντευξη που ζήτησε. Το ζευγάρι του μήνα του μέλιτος κρατά τις ξεχωριστές εμπειρίες του. Ο κ. Κατσαρός λαμβάνει προσωπική φροντίδα παρά την απόσταση της βίλας. Ωστόσο, ο ταυτόχρονος συντονισμός τριών λύσεων είναι λειτουργικά πολύπλοκος και, με την πίεση του χρόνου, ενέχει κίνδυνο λαθών."
+                  "en": "Addresses each guest's specific needs and constraints. The journalist stays within the insurance and her booking terms and gets the interview she asked for. Honeymoon couple keeps their special experiences. Katsaros gets personal attention, but the villa is not in the same area, so he must agree to it first. However, coordinating three solutions simultaneously is operationally complex and risks errors under time pressure.",
+                  "el": "Αντιμετωπίζει τις συγκεκριμένες ανάγκες και τους περιορισμούς κάθε πελάτη. Η δημοσιογράφος μένει εντός των όρων της ασφάλισης και της κράτησής της και παίρνει τη συνέντευξη που ζήτησε. Το ζευγάρι του μήνα του μέλιτος κρατά τις ξεχωριστές εμπειρίες του. Ο κ. Κατσαρός λαμβάνει προσωπική φροντίδα, αλλά η βίλα δεν είναι στην ίδια περιοχή, άρα πρέπει πρώτα να συμφωνήσει ο ίδιος. Ωστόσο, ο ταυτόχρονος συντονισμός τριών λύσεων είναι λειτουργικά πολύπλοκος και, με την πίεση του χρόνου, ενέχει κίνδυνο λαθών."
                 },
                 "isOptimal": true
               },
