@@ -8872,8 +8872,8 @@ window.SCENARIOS_DATA["tourism"] = {
                   "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: η κουζίνα του σεφ Σταύρου αντέχει μόνο 4 σταθμούς ταυτόχρονα.\nΔεν δείχνει πόσους σεφ θέλει ο χορηγός."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: My record shows the sound permit deadline is tomorrow, 15 October.\nIt does not show who could help.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι η άδεια ήχου έχει προθεσμία αύριο, 15 Οκτωβρίου.\nΔεν δείχνει ποιος μπορεί να βοηθήσει."
+                  "en": "RECORDER ONLY: My record shows the sound permit deadline is tomorrow, 15 October.\nIt does not show the VIP guests.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι η άδεια ήχου έχει προθεσμία αύριο, 15 Οκτωβρίου.\nΔεν δείχνει τους καλεσμένους VIP."
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows Mrs. Papadaki, Regional Tourism Director, is a VIP guest.\nIt does not show the permit deadline.",

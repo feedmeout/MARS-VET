@@ -739,6 +739,8 @@ test('the festival: the private room is for a journalist, and the municipality i
     assert.deepEqual(texts.filter((t) => /inspector|επιθεωρητή/i.test(t)), []);
     assert.deepEqual(texts.filter((t) => /Papadaki|Παπαδάκη/.test(t) && !/VIP guest|καλεσμένη VIP/.test(t) && /permit|άδεια/.test(t)), []);
     assert.deepEqual(texts.filter((t) => /emergency (?:sound )?permit|επείγουσα άδεια|Regional Tourism Director is|specific person|συγκεκριμένο πρόσωπο/.test(t)), []);
+    // The record on the permit pointed to somebody who "could help": the guest.
+    assert.deepEqual(texts.filter((t) => /who could help|ποιος μπορεί να βοηθήσει/.test(t)), []);
     const choice = s.decisionPoints[0].options.find((o) => o.id === 'option_b_satellite_stations');
     assert.match(choice.text.en, /sound permit request to the municipality/);
     assert.match(choice.text.el, /αίτηση για άδεια ήχου στον δήμο/);
