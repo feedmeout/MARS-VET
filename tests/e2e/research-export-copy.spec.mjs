@@ -192,6 +192,9 @@ async function meter(page, left = null) {
             const snap = await get.call(this, options);
             if (snap.metadata.fromCache || !snap.size) return snap;
             const name = snap.docs[0].ref.parent.id;
+            // The dashboard fills its own lists meanwhile, one session at a time: not reads of the export.
+            const one = snap.docs[0].get('sessionId');
+            if (name === 'events' && snap.size > 1 && one && snap.docs.every((d) => d.get('sessionId') === one)) return snap;
             if (name === 'events' && window.__left !== null && (window.__reads.events || 0) + snap.size > window.__left) {
                 throw Object.assign(new Error('Quota exceeded.'), { code: 'resource-exhausted' });
             }
