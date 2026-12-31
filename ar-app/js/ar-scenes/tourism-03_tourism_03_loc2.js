@@ -5,7 +5,7 @@
  *
  * Scenario: "The Missing Valuables — A Hotel Mystery Investigation." Location 1 is the security
  * back office, where the team weighs the deeper evidence the role cards bring in: the scheduled
- * firmware-update notice on the third-floor corridor camera and the 06:00–08:00 footage gap it
+ * firmware-update notice on the third-floor stairs camera and the 06:00–08:00 footage gap it
  * left, the handwritten note found under the activity schedule on the Room 318 desk, the 11:20
  * safe-code call from the room that the front desk logged as "technical assistance", and the
  * concierge's sailing booking (booked for 08:00, departed 11:45) beside the lobby still of
@@ -44,7 +44,7 @@
         keepClear: [
             { x: 60, y: 100, w: 140, h: 60 },    // DVR RACK panel
             { x: 560, y: 12, w: 280, h: 100 },   // FRONT DESK CALL LOG binder + sticky note
-            { x: 480, y: 122, w: 240, h: 154 },  // CAM-03 monitor (third-floor corridor)
+            { x: 480, y: 122, w: 240, h: 154 },  // CAM-03 monitor (third-floor stairs)
             { x: 520, y: 233, w: 160, h: 46 },   // CCTV MAINTENANCE notice
             { x: 60, y: 220, w: 320, h: 140 },   // CAM-03 TIMELINE panel
             { x: 700, y: 290, w: 260, h: 164 },  // EVIDENCE tray: activity schedule + desk note
@@ -125,7 +125,7 @@
         visuals: {
             // Scheduled firmware-update notice on the CAM-03 monitor — shared central evidence (ALL).
             cctv_maintenance_tag: {
-                // Frames the yellow notice itself, not the corridor picture above it.
+                // Frames the yellow notice itself, not the picture of the stairs above it.
                 anim: 'mark', anchor: { x: 600, y: 254 }, status: 'info', order: 1,
                 mark: { w: 78, h: 25, text: { en: 'PLANNED STOP', el: 'ΠΡΟΓΡΑΜΜ. ΔΙΑΚΟΠΗ' }, dx: -130, dy: -92, rotate: -2 }, ringOff: { x: 40, y: 80 },
                 reading: { en: 'FIRMWARE UPDATE', el: 'ΕΝΗΜΕΡΩΣΗ FIRMWARE' },

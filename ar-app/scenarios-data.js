@@ -16081,8 +16081,8 @@ const SCENARIOS_DATA = {
               "el": "Να καταρτίσει ένα ακριβές χρονολόγιο για το ποιος μπήκε στο δωμάτιο 318 και πότε, και να διαπιστώσει αν πράγματι υπήρξε κλοπή."
             },
             "obstacle": {
-              "en": "The third-floor corridor camera was offline for a scheduled firmware update between 06:00 and 08:00, leaving a gap in the footage that he must work around using other cameras and logs.",
-              "el": "Η κάμερα του διαδρόμου του τρίτου ορόφου ήταν εκτός λειτουργίας για προγραμματισμένη ενημέρωση λογισμικού μεταξύ 06:00 και 08:00, αφήνοντας ένα κενό στο υλικό που πρέπει να καλύψει χρησιμοποιώντας άλλες κάμερες και αρχεία."
+              "en": "The third-floor stairs camera was offline for a scheduled firmware update between 06:00 and 08:00, leaving a gap in the footage that he must work around using other cameras and logs.",
+              "el": "Η κάμερα της σκάλας στον τρίτο όροφο ήταν εκτός λειτουργίας για προγραμματισμένη ενημέρωση λογισμικού μεταξύ 06:00 και 08:00, αφήνοντας ένα κενό στο υλικό που πρέπει να καλύψει χρησιμοποιώντας άλλες κάμερες και αρχεία."
             },
             "keyInfo": {
               "en": "Discovers that key card #318-B, issued to Mr. Baxter, was used at 11:15, and that the lobby cameras show him returning from the marina at 11:08.",
@@ -16648,10 +16648,10 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["baxter","318"],"el":["baxter","318","μπαξτερ"]},"hint":{"en":"The incident report names the guest and the room.","el":"Η αναφορά συμβάντος κατονομάζει την πελάτισσα και το δωμάτιο."}},
                     {"accept":{"en":["necklace","earrings","2,000","2.000","2000","cash","pearl","jewel"],"el":["κολιε","σκουλαρικ","2.000","2,000","2000","μετρητα","μαργαριταρ","κοσμημ"],"also":["money"]},"hint":{"en":"List the items from the guest's statement to the front desk.","el":"Απαριθμήστε τα αντικείμενα από τη δήλωση της πελάτισσας στη ρεσεψιόν."}},
                     {"accept":{"en":["13:45","14:00","pool","returned"],"el":["13:45","14:00","πισιν","επεστρεψε"],"also":["came back","come back","return"]},"hint":{"en":"When did the guest return, and when was the loss reported?","el":"Πότε επέστρεψε η πελάτισσα και πότε αναφέρθηκε η απώλεια;"}},
-                    {"accept":{"en":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"],"el":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"]},"hint":{"en":"Anchor the timeline with an exact logged time — start from the earliest.","el":"Στηρίξτε το χρονολόγιο σε μια ακριβή καταγεγραμμένη ώρα — ξεκινήστε από την πρώτη."}},
-                    {"accept":{"en":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"],"el":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"]},"hint":{"en":"The access log and the housekeeping card each give a confirmed time.","el":"Το αρχείο πρόσβασης και η κάρτα του τμήματος ορόφων δίνουν από μία επιβεβαιωμένη ώρα."}},
-                    {"accept":{"en":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"],"el":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"]},"hint":{"en":"Keep the facts in strict time order — what is the next logged event?","el":"Κρατήστε τα γεγονότα σε αυστηρή χρονική σειρά — ποιο είναι το επόμενο καταγεγραμμένο συμβάν;"}},
-                    {"accept":{"en":["08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"],"el":["08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"]},"hint":{"en":"Close the timeline with the latest confirmed fact.","el":"Κλείστε το χρονολόγιο με το τελευταίο επιβεβαιωμένο γεγονός."}},
+                    {"accept":{"en":["07:00","7:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00"],"el":["07:00","7:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00"]},"hint":{"en":"Anchor the timeline with an exact logged time — start from the earliest.","el":"Στηρίξτε το χρονολόγιο σε μια ακριβή καταγεγραμμένη ώρα — ξεκινήστε από την πρώτη."}},
+                    {"accept":{"en":["07:00","7:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00"],"el":["07:00","7:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00"]},"hint":{"en":"The access log and the housekeeping card each give a confirmed time.","el":"Το αρχείο πρόσβασης και η κάρτα του τμήματος ορόφων δίνουν από μία επιβεβαιωμένη ώρα."}},
+                    {"accept":{"en":["07:00","7:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00"],"el":["07:00","7:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00"]},"hint":{"en":"Keep the facts in strict time order — what is the next logged event?","el":"Κρατήστε τα γεγονότα σε αυστηρή χρονική σειρά — ποιο είναι το επόμενο καταγεγραμμένο συμβάν;"}},
+                    {"accept":{"en":["14:00","13:45","11:15","11.15","10:45","10:00","09:30","9:30"],"el":["14:00","13:45","11:15","11.15","10:45","10:00","09:30","9:30"]},"hint":{"en":"Close the timeline with the latest confirmed fact.","el":"Κλείστε το χρονολόγιο με το τελευταίο επιβεβαιωμένο γεγονός."}},
                     {"accept":{"en":["nightstand","09:30","9:30","pool","left","Only housekeeping"],"el":["κομοδιν","09:30","9:30","πισιν","αφησε","Μόνο το προσωπικό ορόφων"],"also":["bedside","night table","night stand","housekeeping stole","housekeeping took","housekeeping entered","blames housekeeping","accuses housekeeping","it was housekeeping","were stolen","someone stole","someone took","somebody stole","somebody took","maid stole","maid took","cleaner stole","cleaner took","attendant stole","attendant took","staff stole","staff took","housekeeper stole","housekeeper took","employee stole","employee took","housekeeping had stolen","housekeeping has stolen","housekeeping had taken","housekeeping has taken","stolen by housekeeping","taken by housekeeping","housekeeping staff stole","housekeeping staff took","housekeeping staff entered"]},"hint":{"en":"Where does the guest say she left the items, and where did she go?","el":"Πού λέει η πελάτισσα ότι άφησε τα αντικείμενα, και πού πήγε;"}},
                     {"accept":{"en":["moved","desk","writing desk","cleaned"],"el":["μετακιν","γραφειο","μετεφερ","καθαρισ"],"also":["not take","never took","saw them"]},"hint":{"en":"What does the room attendant say she did with the items during cleaning?","el":"Τι λέει η καμαριέρα ότι έκανε με τα αντικείμενα κατά τον καθαρισμό;"}},
                     {"accept":{"en":["11:15","11.15","keycard","key card","access log","guest card","log","318-B"],"el":["11:15","11.15","καρτ","καρτα πελατη","αρχειο","αρχειο προσβασης"],"also":["door record","door lock","electronic lock","lock record","lock system","lock data","lock entry","lock entries","lock history","lock report","lock shows"]},"hint":{"en":"One key card entry does not fit the guest's statement — which record shows it?","el":"Μία είσοδος με κάρτα δεν ταιριάζει με τη δήλωση της πελάτισσας — ποιο αρχείο τη δείχνει;"}},
@@ -16706,8 +16706,8 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-03_tourism_03_loc2.svg",
             "content": {
               "introduction": {
-                "en": "In the security back office, screens show the lobby, corridor, lift and entrance. Beside them lie the front desk call log and the excursion booking. A tray holds the papers from the Room 318 desk.",
-                "el": "Στο γραφείο ασφαλείας, οι οθόνες δείχνουν λόμπι, διάδρομο, ασανσέρ και είσοδο. Δίπλα τους βρίσκονται το αρχείο κλήσεων της ρεσεψιόν και η κράτηση της εκδρομής. Σε έναν δίσκο είναι τα χαρτιά από το γραφείο του Δωματίου 318."
+                "en": "In the security back office, screens show the lobby, stairs, lift and entrance. Beside them lie the front desk call log and the excursion booking. A tray holds the papers from the Room 318 desk.",
+                "el": "Στο γραφείο ασφαλείας, οι οθόνες δείχνουν λόμπι, σκάλα, ασανσέρ και είσοδο. Δίπλα τους βρίσκονται το αρχείο κλήσεων της ρεσεψιόν και η κράτηση της εκδρομής. Σε έναν δίσκο είναι τα χαρτιά από το γραφείο του Δωματίου 318."
               },
               "scenario": {
                 "en": "New evidence reaches the security office.",
@@ -16729,8 +16729,8 @@ const SCENARIOS_DATA = {
                     "el": "Σημείωμα συντήρησης κάμερας CCTV"
                   },
                   "observationPrompt": {
-                    "en": "Read the maintenance notice on the third-floor corridor camera. Mark what work it announces and who scheduled it.",
-                    "el": "Διαβάστε το σημείωμα συντήρησης στην κάμερα του διαδρόμου του τρίτου ορόφου. Σημειώστε ποιες εργασίες ανακοινώνει και ποιος τις προγραμμάτισε."
+                    "en": "Read the maintenance notice on the third-floor stairs camera. Mark what work it announces and who scheduled it.",
+                    "el": "Διαβάστε το σημείωμα συντήρησης στην κάμερα της σκάλας στον τρίτο όροφο. Σημειώστε ποιες εργασίες ανακοινώνει και ποιος τις προγραμμάτισε."
                   },
                   "position": { "x": 0.0, "y": 0.6, "z": 0.4 },
                   "sceneX": 50,
@@ -16748,8 +16748,8 @@ const SCENARIOS_DATA = {
                 {
                   "id": "footage_gap_analysis",
                   "label": {
-                    "en": "Corridor footage gap, 06:00–08:00",
-                    "el": "Κενό στα πλάνα του διαδρόμου, 06:00–08:00"
+                    "en": "Stairs footage gap, 06:00–08:00",
+                    "el": "Κενό στα πλάνα της σκάλας, 06:00–08:00"
                   },
                   "observationPrompt": {
                     "en": "Review the CAM-03 timeline for the morning. Mark the period with no recording and what it means for the guests' movements.",
@@ -16761,8 +16761,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "critic"],
                   "expectedDiagnosis": {
-                    "en": "CAM-03 recorded nothing from 06:00 to 08:00, during the firmware update. There is no footage of anyone leaving Room 318 in that window, so the corridor camera cannot show when Mr. Baxter left in the morning.",
-                    "el": "Η CAM-03 δεν κατέγραψε τίποτα από τις 06:00 έως τις 08:00, κατά την ενημέρωση λογισμικού. Δεν υπάρχει βίντεο με κανέναν να φεύγει από το Δωμάτιο 318 σε εκείνο το διάστημα, άρα η κάμερα του διαδρόμου δεν μπορεί να δείξει πότε έφυγε ο κ. Baxter το πρωί."
+                    "en": "CAM-03 recorded nothing from 06:00 to 08:00, during the firmware update. There is no footage of anyone leaving the third floor in that window, so the stairs camera cannot show when Mr. Baxter left in the morning.",
+                    "el": "Η CAM-03 δεν κατέγραψε τίποτα από τις 06:00 έως τις 08:00, κατά την ενημέρωση λογισμικού. Δεν υπάρχει βίντεο με κανέναν να φεύγει από τον τρίτο όροφο σε εκείνο το διάστημα, άρα η κάμερα της σκάλας δεν μπορεί να δείξει πότε έφυγε ο κ. Baxter το πρωί."
                   },
                   "reportFieldKey": "surveillance_gap",
                   "required": true,
@@ -16914,8 +16914,8 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: My record shows the corridor camera off from 06:00 to 08:00.\nIt does not show when Mr. Baxter left.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει την κάμερα του διαδρόμου εκτός λειτουργίας από 06:00 έως 08:00.\nΔεν δείχνει πότε έφυγε ο κ. Baxter."
+                  "en": "NAVIGATOR ONLY: My record shows the third-floor stairs camera off from 06:00 to 08:00.\nIt does not show when Mr. Baxter left.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει κλειστή την κάμερα σκάλας του τρίτου ορόφου από 06:00 έως 08:00.\nΔεν δείχνει πότε έφυγε ο κ. Baxter."
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows no note on the Room 318 desk at 10:45.\nIt does not show who wrote ‘Moved everything to the safe — J’.",
@@ -16941,8 +16941,8 @@ const SCENARIOS_DATA = {
                     "el": "Προϊστάμενος ορόφων."
                   },
                   "scene": {
-                    "en": "My record shows the corridor camera off from 06:00 to 08:00.",
-                    "el": "Το αρχείο μου δείχνει την κάμερα του διαδρόμου εκτός λειτουργίας από 06:00 έως 08:00."
+                    "en": "My record shows the third-floor stairs camera off from 06:00 to 08:00.",
+                    "el": "Το αρχείο μου δείχνει κλειστή την κάμερα σκάλας του τρίτου ορόφου από 06:00 έως 08:00."
                   },
                   "keyDetail": {
                     "en": "A scheduled firmware update ran from 06:00 to 08:00.",
@@ -17118,14 +17118,14 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","camera","lift","11:12","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","καμερ","ασανσερ","11:12","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","sailing","excursion","boat"]},"hint":{"en":"Key evidence 1 — each role uncovered one piece; start with the handwritten find.","el":"Βασικό στοιχείο 1 — κάθε ρόλος αποκάλυψε ένα εύρημα· ξεκινήστε από το χειρόγραφο."}},
-                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","camera","lift","11:12","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","καμερ","ασανσερ","11:12","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","sailing","excursion","boat"]},"hint":{"en":"Key evidence 2 — check the PMS entry logged under the wrong category.","el":"Βασικό στοιχείο 2 — δείτε την καταχώρηση PMS που καταγράφηκε σε λάθος κατηγορία."}},
-                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","excursion","sailing","camera","lift","11:12","cam-09","firmware","technical dep","11:08","11:30"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","εκδρομ","ιστιοπλο","καμερ","ασανσερ","11:12","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","boat"]},"hint":{"en":"Key evidence 3 — what did the wider camera review show about movements?","el":"Βασικό στοιχείο 3 — τι έδειξε ο ευρύτερος έλεγχος καμερών για τις κινήσεις;"}},
-                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","excursion","sailing","combination","camera","lift","11:12","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","εκδρομ","συνδυασμ","καμερ","ασανσερ","11:12","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","boat"]},"hint":{"en":"Key evidence 4 — what finally opened, and what was inside?","el":"Βασικό στοιχείο 4 — τι άνοιξε τελικά, και τι υπήρχε μέσα;"}},
+                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","camera","lift","11:08","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","καμερ","ασανσερ","11:08","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","sailing","excursion","boat"]},"hint":{"en":"Key evidence 1 — each role uncovered one piece; start with the handwritten find.","el":"Βασικό στοιχείο 1 — κάθε ρόλος αποκάλυψε ένα εύρημα· ξεκινήστε από το χειρόγραφο."}},
+                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","camera","lift","11:08","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","καμερ","ασανσερ","11:08","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","sailing","excursion","boat"]},"hint":{"en":"Key evidence 2 — check the PMS entry logged under the wrong category.","el":"Βασικό στοιχείο 2 — δείτε την καταχώρηση PMS που καταγράφηκε σε λάθος κατηγορία."}},
+                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","excursion","sailing","camera","lift","cam-09","firmware","technical dep","11:08","11:30"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","εκδρομ","ιστιοπλο","καμερ","ασανσερ","11:08","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","boat"]},"hint":{"en":"Key evidence 3 — what did the wider camera review show about movements?","el":"Βασικό στοιχείο 3 — τι έδειξε ο ευρύτερος έλεγχος καμερών για τις κινήσεις;"}},
+                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","excursion","sailing","combination","camera","lift","11:08","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","εκδρομ","συνδυασμ","καμερ","ασανσερ","11:08","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","boat","318-b","his card","baxter's card"]},"hint":{"en":"Key evidence 4 — which card opened the door after the cleaning, and when?","el":"Βασικό στοιχείο 4 — ποια κάρτα άνοιξε την πόρτα μετά τον καθαρισμό, και πότε;"}},
                     null,
                     {"accept":{"en":["baxter","husband","safe","mr","James"],"el":["baxter","συζυγος","χρηματοκιβωτ","ο κυριος"]},"hint":{"en":"Follow the new safe combination — who set it, and why did that person move the items?","el":"Ακολουθήστε τον νέο συνδυασμό του χρηματοκιβωτίου — ποιος τον όρισε, και γιατί μετακίνησε τα αντικείμενα;"}},
                     {"accept":{"en":["note","signal","phone","message","excursion","receptionist","told nobody","call","schedule"],"el":["σημειωμα","σημα","τηλεφων","μηνυμα","εκδρομ","υποδοχ","ρεσεψιον","σε κανεναν","προγραμμα"],"also":["not tell","not told","not inform","did not say","had not said","nobody told","nobody informed","nobody said","nobody knew","nobody was told","nobody explained","nobody mentioned","no one told","no one informed","no one said","no one knew","no one was told","no one explained","no one mentioned","told no one","telling nobody","telling no one","telling anyone","between husband and wife","between Mr Baxter and his wife","between the couple"]},"hint":{"en":"Two messages never reached the wife — one written, one by phone. What blocked each?","el":"Δύο μηνύματα δεν έφτασαν ποτέ στη σύζυγο — ένα γραπτό, ένα τηλεφωνικό. Τι εμπόδισε το καθένα;"}},
-                    {"accept":{"en":["no theft","not at fault","no fault","no","innocent","not responsible","partly","partial"],"el":["οχι","δεν ευθυνεται","καμια κλοπη","δεν εφταιγε","αθω","εν μερει","μερικως"],"also":["not guilty","not to blame","nothing wrong","not at all","did not steal","not stolen"]},"hint":{"en":"The final security review reaches a clear answer — support it with the evidence.","el":"Ο τελικός έλεγχος ασφαλείας καταλήγει σε σαφή απάντηση — στηρίξτε τη με τα στοιχεία."}},
+                    {"accept":{"en":["no theft","not at fault","no fault","no","innocent","not responsible","partly","partial"],"el":["οχι","δεν ευθυνεται","καμια κλοπη","δεν εφταιγε","αθω","εν μερει","μερικως"],"also":["not guilty","not to blame","nothing wrong","not at all","did not steal","not stolen"]},"hint":{"en":"Use your evidence: who moved the items, and was anything stolen?","el":"Χρησιμοποιήστε τα στοιχεία: ποιος μετακίνησε τα αντικείμενα, και έγινε κλοπή;"}},
                     {"accept":{"en":["safe","husband","misunderstanding","no theft","note"],"el":["χρηματοκιβωτ","συζυγ","παρεξηγησ","καμια κλοπη","δεν εγινε κλοπη","δεν υπηρξε κλοπη","σημειωμα"],"also":["not stolen","nobody stole","no one stole","nothing was stolen","mr baxter","he moved","he had moved","he has moved","baxter moved","baxter had moved","baxter has moved","james moved","james had moved","james has moved","were moved$","was moved$","have been moved$","has been moved$","had been moved$","items were found$","items are found$","items have been found$","items found$","valuables were found$","valuables are found$","valuables have been found$","valuables found$","things were found$","things are found$","things have been found$","things found$","jewellery was found$","jewellery has been found$","jewellery found$","jewelry was found$","jewelry has been found$","jewelry found$"]},"hint":{"en":"What was the guest told about where the items had been all along?","el":"Τι ειπώθηκε στην πελάτισσα για το πού βρίσκονταν τα αντικείμενα όλη την ώρα;"}},
                     null,
                     null,
@@ -17274,8 +17274,8 @@ const SCENARIOS_DATA = {
                 "el": "Ο υπεύθυνος βάρδιας συνοφρυώνεται. «Το τμήμα ορόφων έχει άψογο ιστορικό πέντε ετών σε αυτόν τον όροφο και το δωμάτιο 318 καθαρίστηκε ώρες πριν η κα Baxter αντιληφθεί κάτι. Αν το πούμε κλοπή από προσωπικό χωρίς στοιχεία, καταστρέφω καριέρες με βάση μια υποψία και θα πληρώνουμε αποζημιώσεις μέχρι τον επόμενο μήνα. Βρες πρώτα τα στοιχεία.»"
               },
               "external_access": {
-                "en": "The duty manager checks the system. 'External access would show on the key card log and the lobby CCTV — and there is nothing. The corridor camera was offline for firmware between 06:00 and 08:00, but Mrs. Baxter only found the items gone at 13:45. That is a gap, not an entry. That framing is chasing a villain we do not have.'",
-                "el": "Ο υπεύθυνος βάρδιας ελέγχει το σύστημα. «Εξωτερική πρόσβαση θα φαινόταν στο αρχείο καρτών και στην κάμερα λόμπι — και δεν φαίνεται. Η κάμερα διαδρόμου ήταν εκτός για ενημέρωση από 06:00 έως 08:00, αλλά η κα Baxter διαπίστωσε την απώλεια μόλις στις 13:45. Αυτό είναι κενό, όχι είσοδος. Αυτή η εκδοχή κυνηγά έναν δράστη που δεν υπάρχει.»"
+                "en": "The duty manager checks the system. 'External access would show on the key card log and the lobby CCTV — and there is nothing. The stairs camera on the third floor was offline for firmware between 06:00 and 08:00, but Mrs. Baxter only found the items gone at 13:45. That is a gap, not an entry. That framing is chasing a villain we do not have.'",
+                "el": "Ο υπεύθυνος βάρδιας ελέγχει το σύστημα. «Εξωτερική πρόσβαση θα φαινόταν στο αρχείο καρτών και στην κάμερα λόμπι — και δεν φαίνεται. Η κάμερα της σκάλας στον τρίτο όροφο ήταν εκτός για ενημέρωση από 06:00 έως 08:00, αλλά η κα Baxter διαπίστωσε την απώλεια μόλις στις 13:45. Αυτό είναι κενό, όχι είσοδος. Αυτή η εκδοχή κυνηγά έναν δράστη που δεν υπάρχει.»"
               },
               "miscommunication": {
                 "en": "The duty manager tilts his head, interested. 'That is the hypothesis that actually fits the data — a routine clean that ended at 10:45, Mr. Baxter's own key card at 11:15, and a wife who believes he left at 08:00. Before we call in police and burn the hotel's reputation, we should check whether they spoke to each other today. Smart move.'",
@@ -17396,12 +17396,12 @@ const SCENARIOS_DATA = {
             "votingEnabled": true,
             "feedbackByOptionId": {
               "dual_notification": {
-                "en": "The duty manager underlines the recommendation. 'That is the one. A text to both registered guests the moment the safe combination resets — Mrs. Baxter would have seen her husband's action before she walked into the room, and this whole five-hour panic never happens. Simple, cheap, and prevents exactly this incident.'",
-                "el": "Ο υπεύθυνος βάρδιας υπογραμμίζει τη σύσταση. «Αυτή είναι. Μήνυμα στους δύο εγγεγραμμένους πελάτες τη στιγμή που επαναφέρεται ο κωδικός χρηματοκιβωτίου — η κα Baxter θα έβλεπε την ενέργεια του συζύγου της πριν μπει στο δωμάτιο, και όλη η πεντάωρη αναστάτωση δεν θα είχε συμβεί ποτέ. Απλό, φθηνό, και αποτρέπει ακριβώς αυτό το περιστατικό.»"
+                "en": "The duty manager underlines the recommendation. 'That is the one. A text to both registered guests the moment the safe combination resets — Mrs. Baxter would have seen her husband's action before she walked into the room, and this whole afternoon of panic never happens. Simple, cheap, and prevents exactly this incident.'",
+                "el": "Ο υπεύθυνος βάρδιας υπογραμμίζει τη σύσταση. «Αυτή είναι. Μήνυμα στους δύο εγγεγραμμένους πελάτες τη στιγμή που επαναφέρεται ο κωδικός χρηματοκιβωτίου — η κα Baxter θα έβλεπε την ενέργεια του συζύγου της πριν μπει στο δωμάτιο, και όλη η απογευματινή αναστάτωση δεν θα είχε συμβεί ποτέ. Απλό, φθηνό, και αποτρέπει ακριβώς αυτό το περιστατικό.»"
               },
               "housekeeping_protocol": {
-                "en": "The duty manager weighs it up. 'Tidier housekeeping procedures are always worth having — but the attendant left the desk exactly as she should, and the note went under the schedule after she had gone. It is a side lesson, not the fix. The incident was not caused by housekeeping; it was caused by a missing notification. Do not solve the wrong problem.'",
-                "el": "Ο υπεύθυνος βάρδιας το σκέφτεται. «Οι σωστές διαδικασίες ορόφων είναι πάντα χρήσιμες — όμως η καμαριέρα άφησε το γραφείο ακριβώς όπως έπρεπε, και το σημείωμα μπήκε κάτω από το πρόγραμμα αφού εκείνη είχε φύγει. Είναι δευτερεύον μάθημα, όχι η λύση. Το περιστατικό δεν προκλήθηκε από το τμήμα ορόφων· προκλήθηκε από απουσία ειδοποίησης. Μη λύνεις το λάθος πρόβλημα.»"
+                "en": "The duty manager weighs it up. 'Tidier housekeeping procedures are always worth having — but the attendant should have left the valuables in place and told her supervisor. That is a real lesson, but not the main fix: the box and the envelope were still there when she left. Mrs. Baxter panicked because nobody told her that they were in the safe. Do not solve the wrong problem.'",
+                "el": "Ο υπεύθυνος βάρδιας το σκέφτεται. «Οι σωστές διαδικασίες ορόφων είναι πάντα χρήσιμες — όμως η καμαριέρα έπρεπε να αφήσει τα τιμαλφή στη θέση τους και να ενημερώσει τον προϊστάμενό της. Είναι πραγματικό μάθημα, αλλά όχι η βασική λύση: όταν έφυγε, το κουτί και ο φάκελος ήταν ακόμη εκεί. Η κα Baxter πανικοβλήθηκε επειδή κανείς δεν της είπε ότι ήταν στο χρηματοκιβώτιο. Μη λύνεις το λάθος πρόβλημα.»"
               },
               "comprehensive_logging": {
                 "en": "The duty manager taps the screen. 'Better cross-department logs help us investigate faster — but investigating faster is not the same as preventing the incident. Mrs. Baxter still panics, still calls us, still tells her friends the hotel lost her jewellery. Logs are an audit tool; notifications are the actual prevention.'",

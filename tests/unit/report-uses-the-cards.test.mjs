@@ -91,7 +91,7 @@ const CARDS = {
         ['the room was cleaned 10:00-10:45', 'cleaned from 10 to 10.45'],
         ['valuables on the nightstand at 9:30', '09.30 on the nightstand'],
         ['card 318-B was used at 11:15', 'card 318B']],
-    'tourism-03/2': [['the camera was off from 6:00 to 8:00', 'the corridor camera was off 06:00-08:00'],
+    'tourism-03/2': [['the camera was off from 6:00 to 8:00', 'the stairs camera was off 06:00-08:00'],
         ['no note at the desk at 10:45', 'no note for room 318'],
         ['James called at 11:20', 'call logged as technical assistance at 11.20'],
         ['Mr Baxter was in the lobby at 11:08 and 11:30', 'in the lobby at 11.08']],

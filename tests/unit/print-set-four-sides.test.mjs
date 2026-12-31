@@ -492,8 +492,8 @@ test('repeated report blanks show enough examples for the sequence and the timel
             assert.match(failures.join(' '), /Athena/, where);
         }
         if (scenario.id === 'tourism-03') {
-            assert.match(key, /Next confirmed fact<\/td><td>[^<]*11:15[^<]*13:45/, where);
-            assert.match(key, /Latest confirmed fact<\/td><td>[^<]*14:00[^<]*17:00/, where);
+            for (const time of ['11:15', '13:45']) assert.match(key, new RegExp(`Next confirmed fact</td><td>[^<]*${time}`), where);
+            assert.match(key, /Latest confirmed fact<\/td><td>[^<]*14:00 \/ 13:45/, where);
         }
     }
 });

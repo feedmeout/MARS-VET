@@ -633,6 +633,45 @@ test('the late arrival: no override frees a room under repair, 504 is no suite, 
     assert.doesNotMatch(JSON.stringify(blank('tourism-01', 1, 9).hint), /forbids|απαγορεύει/);
 });
 
+// A hotel may film its entrances, the reception and the way to the lifts and the
+// stairs; it may not film the corridor to the bedrooms or a pool. The missing
+// valuables had both on the security screens. The attendant moved a guest's jewels
+// and cash and told nobody, and the last decision said that she had done "exactly
+// as she should". From 13:45 to 17:30 is no "five hours".
+// Fails against the unmodified tree: 1 of 1.
+test('the missing valuables: no camera in the corridor or at the pool, and valuables stay where they lie', () => {
+    const texts = [...words(story('tourism-03')), ...words(scene('tourism-03', 1)), read('js/guide-lines.js')];
+    assert.deepEqual(texts.filter((t) => /corridor (?:camera|footage)|κάμερα(?:ς)? (?:του )?διαδρόμου|πλάνα του διαδρόμου/i.test(t)), []);
+    const record = story('tourism-03').locations[1].content.roleExclusiveInfo.navigator;
+    assert.match(record.en, /My record shows the third-floor stairs camera off from 06:00 to 08:00\./);
+    assert.match(record.el, /κλειστή την κάμερα σκάλας του τρίτου ορόφου από 06:00 έως 08:00\./);
+    for (const art of [picture('tourism-03', 1), read(scene('tourism-03', 1).targetImg)]) {
+        assert.match(art, /CAM-03 STAIRS 3F/);
+        assert.match(art, /CAM-05 SIDE DOOR/);
+        assert.doesNotMatch(art, /corridor|CAM-\d+ POOL/i);
+    }
+    const said = story('tourism-03').decisionPoints.flatMap((d) => Object.values(d.feedbackByOptionId || {}));
+    const cleaning = said.find((f) => /[Tt]idier housekeeping/.test(f.en));
+    assert.match(cleaning.en, /should have left the valuables in place and told her supervisor/);
+    assert.match(cleaning.el, /έπρεπε να αφήσει τα τιμαλφή στη θέση τους και να ενημερώσει τον προϊστάμενό της/);
+    assert.deepEqual(texts.filter((t) => /exactly as she should|ακριβώς όπως έπρεπε|five-hour|πεντάωρη/.test(t)), []);
+});
+
+// The timeline of the first report asks for confirmed facts, and its key took
+// 08:00, when the wife only believed that her husband had sailed, and 17:00, when
+// nothing happened in the room. Two hints of the second report asked for things
+// that no text shows: what lay in the opened safe, and a final security review.
+// Fails against the unmodified tree: 1 of 1.
+test('the missing valuables: a belief is no confirmed fact, and each hint asks for something the team can find', () => {
+    for (const n of [5, 6, 7, 8]) {
+        for (const t of ['08:00', '8:00', '17:00']) assert.notEqual(grade('tourism-03', 0, n, t), 'correct', `blank ${n}: ${t}`);
+        for (const t of ['10:00', '11:15', '13:45']) assert.equal(grade('tourism-03', 0, n, t), 'correct', `blank ${n}: ${t}`);
+    }
+    const hints = [5, 9].flatMap((n) => Object.values(blank('tourism-03', 1, n).hint));
+    assert.deepEqual(hints.filter((t) => /finally opened|άνοιξε τελικά|security review|τελικός έλεγχος/.test(t)), []);
+    for (const t of ['card 318-B at 11:15', "Mr Baxter's card", 'η κάρτα του κ. Baxter στις 11:15']) assert.equal(grade('tourism-03', 1, 5, t), 'correct', t);
+});
+
 // The overbooking story taught a rule that does not exist: 12 (and 14) hours'
 // notice to the guests, €5,000 for each guest and €15,000 for a late notice. The
 // law asks the hotel for a stay of the same category in the same area, with the
