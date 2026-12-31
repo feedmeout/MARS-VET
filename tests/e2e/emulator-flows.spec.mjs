@@ -1422,10 +1422,15 @@ test('a report the team sent itself is closed in a second lesson: there to read,
     await gradedWith(hub, team, ['answer 4']);
 });
 
-/** The Recorder has sent nothing for the whole wait: the seat passes to the teammate, who writes. */
-async function seatPassesTo(teammate, team, scen) {
+/**
+ * The Recorder has sent nothing for the whole wait: the seat passes to the teammate, who writes. The wait is
+ * short on both phones, as each goes by it: the Recorder's knows that it was away long enough to lose the seat.
+ */
+async function seatPassesTo(teammate, recorder, team, scen) {
     const path = await lessonSeat(teammate, team, scen);
-    await teammate.evaluate(() => { window.DecisionSystem = { ...(window.DecisionSystem || {}), RECORDER_QUIET_MS: 1000 }; });
+    for (const phone of [teammate, recorder]) {
+        await phone.evaluate(() => { window.DecisionSystem = { ...(window.DecisionSystem || {}), RECORDER_QUIET_MS: 1000 }; });
+    }
     const seat = await emu.readDoc(path);
     const earlier = (v) => new Date(Date.parse(v) - 130_000);
     await emu.setDoc(path, {
@@ -1449,7 +1454,7 @@ async function sentOffline(browser, name) {
     for (let i = 0; i < await blanks(recorder).count(); i++) if (![5, 7].includes(i)) await blanks(recorder).nth(i).fill(`answer ${i + 1}`);
     await recorder.locator('#submit-btn').click();
     await recorder.locator('.ms-submit-review button').filter({ hasText: /Submit response|Send anyway/ }).first().click();
-    await seatPassesTo(navigator, team, scen);
+    await seatPassesTo(navigator, recorder, team, scen);
     await blanks(navigator).nth(7).fill('seen by the teammate');
     await expect.poll(() => draftText(team, scen), { timeout: 20_000 }).toMatch(/seen by the teammate/);
     return { ...lesson, blanks, scen };
@@ -1474,6 +1479,10 @@ test('a report sent with no connection stays the team\'s though a teammate took 
     await expect(own).toHaveCount(0);
     await expect.poll(() => draftText(team, scen), { timeout: 20_000 }).toMatch(/answer 4[\s\S]*seen by the teammate/);
     await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+    // The Recorder's phone asks the server before it hands anything in, for 10 s at most: nothing of its own follows.
+    await expect(recorder.locator('#session-expired-modal')).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => recorder.evaluate(() => localStorage.getItem('marsvet-end-owed')), { timeout: 30_000 }).toBeNull();
     await reportHandedIn(hub, team);
     await gradedWith(hub, team, ['answer 4', 'seen by the teammate']);
 });
