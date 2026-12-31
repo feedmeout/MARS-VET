@@ -3979,7 +3979,7 @@
             flag: null
         },
         notFolded: 'A story that the teacher has deleted, and the dashboard opened outside the hub, still count two reports ' +
-            'a story. Saved events, teacher marks and research outcome tables stay as recorded.'
+            'a story (until STORY-REPORTS-RECORDED). Saved events, teacher marks and research outcome tables stay as recorded.'
     }, {
         id: 'RESEARCH-COLUMNS-FILLED',
         metric: 'rashomon_sharing.session_number, analysis_longitudinal.class_id on paper-only rows, and ' +
@@ -4154,6 +4154,27 @@
             flag: null
         },
         notFolded: 'The research exports stay CSV and JSON. A CSV that was opened and saved in Excel keeps what Excel made of it.'
+    }, {
+        id: 'STORY-REPORTS-RECORDED',
+        metric: 'session_start and session_resume (a new field, storyReports); completion, Team Progress and the calculated ' +
+            'grade on the dashboard and in the gradebook CSV, for a story that the open hub does not hold or holds changed',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A session records how many reports its story asks for, as the student plays it, and Analytics counts by that ' +
+            'number. Before, an administrator\'s Analytics expected two reports of a colleague\'s own story, and a teacher\'s ' +
+            'expected two of a story that was deleted since, also when the story asked for one or for three. A story that was ' +
+            'edited after a lesson counts for that lesson as it was played. The ready stories ask for two and read as before.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment; the figures when the hub reloads.',
+        detection: 'A session_start without storyReports was recorded before the change, or on a page that does not hold the ' +
+            'story (the AR view).',
+        columns: {
+            raw: 'Completion %, Final Grade (1-20)',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'A session without the number counts as in OWN-STORY-REPORTS: what the open hub knows of the story, else two ' +
+            'reports. Saved events, teacher marks and research outcome tables stay as recorded.'
     }],
     };
     }

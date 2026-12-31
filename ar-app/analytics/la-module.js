@@ -605,10 +605,29 @@ class LearningAnalytics {
             // language_changed records each switch, but a student who never
             // switches leaves no such record, and their language was nowhere
             // else in the event stream (device.language is the BROWSER's).
-            language: this._uiLanguage()
+            language: this._uiLanguage(),
+            ...this._storyReports(scenarioId)
         });
 
         return this.sessionId;
+    }
+
+    /**
+     * How many reports the story asks for, as this student plays it: its
+     * stations with a writing task (hubStoryReports counts the same). Analytics
+     * needs the number for completion and the calculated grade, and an
+     * administrator's hub holds neither a colleague's own story nor one that
+     * was deleted since. Left out where the page does not hold the story
+     * either (the AR page).
+     */
+    _storyReports(scenarioId) {
+        try {
+            const story = window.app.currentScenario;
+            const reports = story.id === scenarioId ? story.locations.filter((l) => l && l.writingTask).length : 0;
+            return reports > 0 ? { storyReports: reports } : {};
+        } catch (e) {
+            return {};
+        }
     }
 
     /**

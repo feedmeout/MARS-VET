@@ -1346,11 +1346,23 @@
          * disagree, and a scenario redesign changes one number.
          *
          * A story that a teacher wrote has one report, at its last station, so
-         * a figure about a story asks with the story's code. The hub around the
-         * frame answers (as for tdStoryName); the shared value stands for a
-         * story it does not hold, and on this page opened on its own.
+         * a figure about a story asks with the story's code. The team's own
+         * sessions of it (`runs`) answer first (session_start, storyReports):
+         * so a colleague's story and one that was deleted since count right,
+         * which the hub of an administrator does not hold, and an edited one
+         * counts as it was played, the last time where a team played it twice.
+         * Then the hub around the frame answers (as for tdStoryName); the
+         * shared value stands for a story it does not hold, and on this page
+         * opened on its own.
          */
-        function stationsPerScenario(story) {
+        function stationsPerScenario(story, runs) {
+            let asked = 0, at = '';
+            (runs || []).forEach(d => d.session.scenarioId === story && d.events.forEach(e => {
+                const n = e.data && e.data.storyReports;
+                const when = d.session.startTime || '';
+                if (Number.isInteger(n) && n > 0 && when >= at) { asked = n; at = when; }
+            }));
+            if (asked) return asked;
             try {
                 const reports = story && window.parent.hubStoryReports(story);
                 if (reports > 0) return reports;
@@ -1626,12 +1638,16 @@
                 const key = dashboardTeamKey(d.session);
                 teamsSeen.add(key);
                 const story = JSON.stringify([key, d.session.scenarioId]);
-                if (!sent.has(story)) sent.set(story, new Set());
+                if (!sent.has(story)) sent.set(story, { key, runs: [], stations: new Set() });
+                const run = sent.get(story);
+                run.runs.push(d);
                 d.events.forEach(e => {
-                    if (e.eventType === 'writing_submission' && Number.isInteger(e.data?.locationIndex)) sent.get(story).add(e.data.locationIndex);
+                    if (e.eventType === 'writing_submission' && Number.isInteger(e.data?.locationIndex)) run.stations.add(e.data.locationIndex);
                     if (e.eventType === 'scenario_completion') teamsCompleted.add(key);
                 });
-                if (sent.get(story).size >= stationsPerScenario(d.session.scenarioId)) teamsCompleted.add(key);
+            });
+            sent.forEach(({ key, runs, stations }) => {
+                if (stations.size >= stationsPerScenario(runs[0].session.scenarioId, runs)) teamsCompleted.add(key);
             });
             const completionRate = teamsSeen.size > 0
                 ? Math.round((teamsCompleted.size / teamsSeen.size) * 100)
@@ -1685,7 +1701,7 @@
                 });
                 const uniqueCompletedLocations = reports.size;
                 const stories = Math.max(1, d.scenarios.size);
-                const stations = [...d.scenarios].reduce((n, id) => n + stationsPerScenario(id), 0) || stationsPerScenario();
+                const stations = [...d.scenarios].reduce((n, id) => n + stationsPerScenario(id, d.runs), 0) || stationsPerScenario();
                 const progress = Math.min(100, Math.round((uniqueCompletedLocations / stations) * 100));
                 const isCompleted = completed.size === stories;
                 const isActive = isSessionLive(d, Date.now());
@@ -2376,7 +2392,7 @@
                 // carries 40% of calculateGreekGrade, so the wrong constant
                 // capped every team's grade. computeTeamGradeMetrics now serves the
                 // exported gradebook too, so one fix reaches both.
-                const expectedLocations = [...data.scenarios].reduce((n, id) => n + stationsPerScenario(id), 0) || stationsPerScenario();
+                const expectedLocations = [...data.scenarios].reduce((n, id) => n + stationsPerScenario(id, data.sessions), 0) || stationsPerScenario();
 
                 // Completion based on actual submitted work
                 const completionPct = Math.min(100,

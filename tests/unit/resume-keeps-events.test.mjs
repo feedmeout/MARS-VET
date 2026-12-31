@@ -55,7 +55,7 @@ function store() {
 }
 
 /** One page load: a fresh VM (fresh LearningAnalytics) over SHARED storage. */
-function pageLoad(localStorage, sessionStorage) {
+function pageLoad(localStorage, sessionStorage, app) {
     const ctx = {
         console: { log() {}, warn() {}, error() {} },
         localStorage, sessionStorage,
@@ -67,6 +67,7 @@ function pageLoad(localStorage, sessionStorage) {
         document: { addEventListener() {}, visibilityState: 'visible' },
     };
     ctx.window = ctx;
+    if (app) ctx.app = app;
     ctx.addEventListener = () => {};
     ctx.dispatchEvent = () => {};
     withMV(vm.createContext(ctx));
@@ -80,6 +81,24 @@ function pageLoad(localStorage, sessionStorage) {
 const blobOf = (ls, id) => JSON.parse(ls.getItem(`la_session_${id}`));
 /** Event types as a host-realm array (VM arrays fail deepEqual by prototype). */
 const types = (events) => Array.from(events, (e) => e.eventType);
+
+// Analytics counts completion by it: an administrator's hub does not hold a
+// colleague's story, and nobody holds a deleted one.
+test('a session says how many reports its story asks for, and nothing where the page does not hold the story', () => {
+    const started = (app) => {
+        const ls = store();
+        ls.setItem('marsvet-team', JSON.stringify({ teamId: 'T' }));
+        const la = pageLoad(ls, store(), app);
+        la.startSession('Team A', 'recorder', 'custom-1');
+        return la.events[0].data;
+    };
+    const story = (id, ...tasks) => ({ currentScenario: { id, locations: tasks.map((t) => (t ? { writingTask: {} } : {})) } });
+    assert.equal(started(story('custom-1', 0, 1)).storyReports, 1);
+    assert.equal(started(story('custom-1', 1, 1, 1)).storyReports, 3);
+    for (const app of [undefined, { currentScenario: null }, story('another', 1), story('custom-1', 0)]) {
+        assert.ok(!('storyReports' in started(app)));
+    }
+});
 
 test('a different report version or student never inherits a delayed report session', () => {
     const ls = store(), ss = store();

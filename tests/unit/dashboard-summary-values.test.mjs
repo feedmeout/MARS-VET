@@ -499,6 +499,31 @@ test('a team that sent the one report of its teacher’s story has finished, on 
     assert.deepEqual([deleted.done, deleted.marks], ['0%', [[50, 11]]], 'a story the hub no longer holds counts as before');
 });
 
+// An administrator's hub holds neither a colleague's own story nor one that was
+// deleted since: both counted two reports whatever the story asks for. The
+// session says it now (la-module.js _storyReports).
+test('a colleague’s story and a deleted one count the reports that the lesson’s own record names', async () => {
+    const asks = (n, stations, extra) => session('T001', 'B2',
+        [{ eventType: 'session_start', timestamp: now, data: { storyReports: n } }, ...stations.map(s => report(s))],
+        { scenarioId: 'custom-far', ...extra });
+    const pcts = async (rows, own) => { const f = await figures(rows, own); return [f.done, f.marks.map(m => m[0])]; };
+    for (const [n, sent] of [[1, [1]], [2, [0, 1]], [3, [0, 1, 2]]]) {
+        assert.deepEqual(await pcts([asks(n, sent)], hub()), ['100%', [100]], n + ' asked, ' + n + ' sent');
+        assert.deepEqual((await pcts([asks(n, sent.slice(1))], hub()))[1], [Math.round((n - 1) / n * 100)], 'one is missing');
+        const page = await figures([asks(n, sent)], hub());
+        assert.match(page.table, new RegExp(`100% \\(${n}/${n} `));
+        assert.ok(page.marks.every(m => Number.isInteger(m[1]) && m[1] >= 1), 'the calculated grade is there');
+    }
+    // Each phone of the team has a session, and not every one knows (the AR page).
+    const silent = session('T001', 'B2', [report(1)], { scenarioId: 'custom-far', participantId: 'S9' });
+    assert.deepEqual(await pcts([silent, asks(1, [])], hub()), ['100%', [100]]);
+    // Edited after the lesson: the lesson counts as it was played, the last time.
+    const later = { id: 'custom-far', locations: [{ id: 'a', writingTask: {} }, { id: 'b', writingTask: {} }] };
+    assert.deepEqual(await pcts([asks(1, [1])], hub([later])), ['100%', [100]]);
+    const old = { startTime: '2026-10-01T08:00:00.000Z' };
+    assert.deepEqual((await pcts([asks(1, [1], old), asks(2, [1])], hub()))[1], [50]);
+});
+
 test('no figure of a ready story depends on who answers', async () => {
     const ids = [...new Set(Object.values(SCENARIOS_DATA).flatMap(b => b.scenarios.map(s => s.id)))];
     assert.equal(ids.length, 15);
