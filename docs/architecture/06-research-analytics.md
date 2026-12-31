@@ -1396,6 +1396,7 @@ every page that loads an export module must load it first. It publishes
 | `TEACHER-FILES-EXCEL` (discontinuity) | The files made for teachers (the grade file, the leaderboard, the team list) are Excel workbooks and no longer CSV, with the same columns in the same order. Excel changed some text of the CSV on opening: a teacher's grade 10/20 could become a date, a code 007 became 7, and a name that starts with = + - or @ carried a leading apostrophe. In the workbook each is as typed. Applies when the hub reloads and the teacher exports again; the research exports stay CSV and JSON. |
 | `STORY-REPORTS-RECORDED` (discontinuity) | `session_start` and `session_resume` hold `storyReports`, how many reports the story asks for as the student plays it, and completion, Team Progress and the calculated grade count by it. Before, a colleague's own story in an administrator's Analytics and a story deleted since the lesson were expected to have two reports, also when they ask for one or three. An edited story counts for each lesson as it was played. The ready stories read as before. A session without the number counts as in `OWN-STORY-REPORTS`. Each device changes when it loads the new bundle |
 | `PAPER-CLASS-CHOSEN` (discontinuity) | Both paper arms. On a device where a teacher is signed in to the hub, the station survey and the questionnaire offer that teacher's paper classes, and the class's own name goes in the student's `P_` code and in the station id. Before, the class was typed at every station and wave, a class that uses the app was taken too, and two spellings gave one student two codes. For a paper student signed in on their own phone, `paperStudentId` is made from the name of the class their team is in; before, from what they typed. The class is still typed where the device holds no paper class of a signed-in teacher, and on a phone with no connection or no team. Each device changes when it loads the new bundle; stored rows stay as recorded. |
+| `SURVEY-Q1-ONE-ARM` (discontinuity) | The station survey asks a `PAPER_SYMMETRIC` class two questions and leaves out "I shared my unique information with my team": where everybody holds the same pages nobody has information of their own to share, and the app's counterpart, the "I shared it" button, exists in the asymmetric arm alone too. Such a row of `paper_micro_surveys` has no `selfSharedInfo`, and `self_shared_info` is empty: not asked in this arm, never a "no". Before, every paper class was asked all three. A class whose arm the device does not know is still asked all three, so read the column for `PAPER_ASYMMETRIC` classes only. Each device changes when it loads the new bundle; stored rows stay as recorded. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker
@@ -1668,7 +1669,8 @@ not lock, because many students share the device; that is why the exports carry
 
 The paper arm's per-station instrument. The teacher opens the page on one device,
 sets **class**, **week** (0–6) and **station** (1–2), then passes it round; each
-student types a name, answers three questions, hands it on.
+student types a name, answers the questions (three, or two in a
+`PAPER_SYMMETRIC` class), hands it on.
 
 The three items. `ResearchConfig.PAPER_MICRO_SURVEY_ITEMS` names them in
 snake_case (`self_shared_info`, `speaking_amount`, `team_discussed`); the
@@ -1676,9 +1678,17 @@ document the component writes uses camelCase:
 
 | Stored field | Type | Role |
 |---|---|---|
-| `selfSharedInfo` | boolean | manipulation check |
+| `selfSharedInfo` | boolean, or absent | manipulation check, `PAPER_ASYMMETRIC` alone |
 | `speakingAmount` | 1–5 | turn-balance proxy |
 | `teamDiscussed` | boolean | collaboration proxy |
+
+"I shared my unique information with my team" has an answer only where each
+student holds other information. The page knows the arm of a class chosen from
+the teacher's list (`MARSVET_PaperKioskSetup.asksTwo()`): a `PAPER_SYMMETRIC`
+class is asked the two other questions, the page speaks of two, and the record
+has no `selfSharedInfo`. In the exports `self_shared_info` is then empty, which
+means "not asked in this arm" and never "no". A class whose arm is not known, a
+typed one, is asked all three.
 
 `components/paper-micro-survey.js` documents that the EL and EN 1–5 anchors had
 diverged (no true midpoint in Greek, two near-synonymous tops) and that Q2 had
@@ -1710,7 +1720,7 @@ Storage is two-tier and the distinction is deliberate:
   timeout; a rejected (e.g. permission-denied) document is skipped and the rest
   are still attempted.
 
-The document written to Firestore is exactly the seven allowlisted keys
+The document written to Firestore is at most the seven allowlisted keys
 (`id, stationId, studentId, timestamp, selfSharedInfo, speakingAmount,
 teamDiscussed`); the local `_synced`/`_tries` bookkeeping is stripped, because
 `firestore.rules` pins the collection with `hasOnly` and would reject the whole

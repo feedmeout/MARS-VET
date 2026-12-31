@@ -4195,6 +4195,26 @@
         },
         notFolded: 'Stored rows stay as recorded. The class is still typed where the device holds no paper class of a signed-in ' +
             'teacher, and on a paper student\'s phone that has no connection or no team.'
+    }, {
+        id: 'SURVEY-Q1-ONE-ARM',
+        metric: 'self_shared_info of paper_micro_surveys',
+        affectedConditions: ['PAPER_SYMMETRIC'],
+        summary: 'The station survey asks a PAPER_SYMMETRIC class two questions: how much the student spoke, and whether the ' +
+            'team discussed before it wrote. "I shared my unique information with my team" is asked in PAPER_ASYMMETRIC alone: ' +
+            'where everybody holds the same pages nobody has information of their own to share. The app\'s counterpart, the ' +
+            '"I shared it" button, exists in the asymmetric arm alone too. Such a row has no selfSharedInfo and the column is ' +
+            'empty: not asked in this arm, never a "no". Before, every paper class was asked all three.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'An empty self_shared_info in a row that has speaking_amount and team_discussed.',
+        columns: {
+            raw: 'self_shared_info',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored rows stay as recorded. A class whose arm the device does not know (typed, with no list of the ' +
+            'teacher\'s classes there) is still asked all three: read self_shared_info for PAPER_ASYMMETRIC classes only.'
     }],
     };
     }

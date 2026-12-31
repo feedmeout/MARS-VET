@@ -793,7 +793,8 @@ class ResearchAnalyticsExport {
             student_id: this.anonymizeId(s.studentId),
             timestamp: s.timestamp ?? null,
             // Manipulation Check
-            self_shared_info: s.selfSharedInfo,
+            // Empty in PAPER_SYMMETRIC: not asked there (seam SURVEY-Q1-ONE-ARM)
+            self_shared_info: s.selfSharedInfo ?? null,
             // Turn Balance Proxy
             speaking_amount: s.speakingAmount,
             // Collaboration Proxy
@@ -2331,7 +2332,7 @@ class ResearchAnalyticsExport {
             student_id: this.anonymizeId(s.studentId),
             timestamp: this.formatDateTime(s.timestamp),
             // RQ2 proxy metrics
-            self_shared_info: s.selfSharedInfo,      // Boolean
+            self_shared_info: s.selfSharedInfo ?? null,  // Boolean, empty where not asked (PAPER_SYMMETRIC)
             speaking_amount: s.speakingAmount,       // Integer 1-5
             team_discussed: s.teamDiscussed,         // Boolean
             duplicate_survey_count: s.duplicate_survey_count

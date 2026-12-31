@@ -48,6 +48,21 @@
             ? (el ? 'Τάξη ' + c + ' · Εβδομάδα ' + setupEls.week.value + ' · Σταθμός ' + setupEls.station.value
                   : 'Class ' + c + ' · Week ' + setupEls.week.value + ' · Station ' + setupEls.station.value)
             : '';
+        paintQuestions(el ? 'el' : 'en');
+    }
+
+    // "I shared my unique information with my team" has an answer only where
+    // each student holds other information. In a class where everybody holds
+    // the same pages the survey leaves it out, and the page speaks of two
+    // questions. A class whose arm the device does not know gets all three.
+    function asksTwo() {
+        return !!classes && classes.armOf(setupEls.cls.value) === 'PAPER_SYMMETRIC';
+    }
+    function paintQuestions(lang) {
+        var two = asksTwo() ? '-two' : '';
+        document.querySelectorAll('[data-en-two]').forEach(function (node) {
+            node.textContent = node.getAttribute('data-' + lang + two);
+        });
     }
 
     function saveSetup() {
@@ -109,6 +124,7 @@
         // applyLang runs later (below the third-party tags) and rewrites the
         // page language; the echo painted at parse time follows it here.
         repaint: paintSetupEcho,
+        asksTwo: asksTwo,
         refreshClass: refreshClass
     };
 })();

@@ -74,6 +74,9 @@
             document.title = lang === 'el'
                 ? 'MARS-VET — Έρευνα σταθμού (έντυπη συνθήκη)'
                 : 'MARS-VET — Station survey (paper condition)';
+            // The class, week and station on the page, and how many questions
+            // the class is asked, follow the language.
+            if (window.MARSVET_PaperKioskSetup) window.MARSVET_PaperKioskSetup.repaint();
         }
         function toggleLang(target) {
             const now = localStorage.getItem('marsvet_language') || 'el';
@@ -121,9 +124,7 @@
         // Moved to js/paper-kiosk-setup.js, loaded at the top of the page
         // BEFORE the Firebase tags: the form is typeable while
         // they hang, and with the saver down here everything the teacher
-        // typed during a stall was discarded by the watchdog's retry. The
-        // language toggle just re-ran; let the echo follow it.
-        window.MARSVET_PaperKioskSetup && window.MARSVET_PaperKioskSetup.repaint();
+        // typed during a stall was discarded by the watchdog's retry.
 
         let savedCount = 0;
         function startSurvey() {
@@ -197,7 +198,8 @@
                 ? PseudonymisedIds.resolveFreeTextStudentId(rawCls, name)
                 // Module missing entirely — never fall back to the raw name.
                 : '';
-            window.PaperMicroSurvey.show(stationId, { studentId });
+            const setup = window.MARSVET_PaperKioskSetup;
+            window.PaperMicroSurvey.show(stationId, { studentId, twoQuestions: !!(setup && setup.asksTwo && setup.asksTwo()) });
         }
 
         window.addEventListener('paper-micro-survey-complete', () => {

@@ -67,6 +67,45 @@ test('station survey: the teacher chooses one of their paper classes, and the ch
     expect(row.studentId).toBe(await codeOf(page, 'Γ1 Ψυκτικοί', 'Maria'));
 });
 
+test('station survey: a class where everybody holds the same pages is asked two questions, and the page says so', async ({ page, context }) => {
+    await device(context, { local: teacherDevice() });
+    await page.goto('/paper-survey.html');
+    const words = async (n, lang) => {
+        await expect(page.locator('#start-btn')).toHaveText(lang === 'el' ? `Απάντησε στις ${n} ερωτήσεις` : `Answer the ${n} questions`);
+        await expect(page.locator('.note', { hasText: lang === 'el' ? 'Μετά από κάθε σταθμό' : 'After each station' })).toContainText(lang === 'el' ? `στις ${n} ερωτήσεις` : `the ${n} questions`);
+    };
+    await words(3, 'en');
+    await page.selectOption('#class-name', 'Β2 Τουρισμός');
+    await words(2, 'en');
+    await page.click('.mv-lang-opt[data-lang="el"]');
+    await words(2, 'el');
+    await expect(page.locator('#setup-echo')).toHaveText('Τάξη Β2 Τουρισμός · Εβδομάδα 1 · Σταθμός 1');
+    await page.reload();
+    await words(2, 'el');
+
+    const dialog = page.getByRole('dialog');
+    const survey = async (name, answers) => {
+        await page.fill('#student-name', name);
+        await page.click('#start-btn');
+        await expect(dialog).toContainText(`Απάντησε σε αυτές τις ${answers.length} γρήγορες ερωτήσεις`);
+        await expect(dialog.getByRole('group')).toHaveCount(answers.length);
+        for (const [question, answer] of answers) await page.check(`input[name="${question}"][value="${answer}"]`);
+        await page.click('.survey-submit-btn');
+        await expect(dialog).toBeHidden();
+    };
+    const two = [['speakingAmount', '2'], ['teamDiscussed', 'true']];
+    await survey('Maria', two);
+    await page.selectOption('#class-name', 'Γ1 Ψυκτικοί');
+    await words(3, 'el');
+    await survey('Nikos', [['selfSharedInfo', 'false'], ...two]);
+
+    const rows = await cloud(page, 'paper_micro_surveys');
+    expect(rows.map((r) => r.stationId)).toEqual(['paper_Β2_Τουρισμός_W1_S1', 'paper_Γ1_Ψυκτικοί_W1_S1']);
+    expect('selfSharedInfo' in rows[0], 'not asked, so not there').toBe(false);
+    expect(rows[1].selfSharedInfo).toBe(false);
+    expect(rows.map((r) => [r.speakingAmount, r.teamDiscussed])).toEqual([[2, true], [2, true]]);
+});
+
 test('station survey: one paper class is chosen already, and the list follows the hub in another tab', async ({ page, context }) => {
     await device(context, { local: teacherDevice(CLASSES.slice(1, 4)) });
     await page.goto('/paper-survey.html');

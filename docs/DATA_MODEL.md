@@ -1241,7 +1241,7 @@ coded", never 0.
 | `stationId` | string `paper_<class>_W<week>_S<station>` | kiosk setup stamp (`ar-app/js/paper-kiosk-setup.js`) |
 | `studentId` | string `P_<hex8>` | canonical paper pseudonym, from the chosen or typed class and the typed name; a device keeps a code it gave before (`S###`) |
 | `timestamp` | ISO string | response time |
-| `selfSharedInfo` | bool | manipulation check |
+| `selfSharedInfo` | bool, optional | manipulation check; absent where it was not asked (`PAPER_SYMMETRIC`, seam `SURVEY-Q1-ONE-ARM`) |
 | `speakingAmount` | number | turn-balance proxy |
 | `teamDiscussed` | bool | collaboration proxy |
 | `teacherUid` | string, optional | **ownership stamp**: the teacher signed into the hub on the kiosk device (`marsvet-classes-owner-uid`), then the class-session link; absent (admin-only) when neither is known; the kiosk page (`paper-survey.html`) then does not start a survey (seam `KIOSK-OWNER-REQUIRED`). Stamped on the local record, so a retry keeps it |

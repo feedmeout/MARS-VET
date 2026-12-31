@@ -161,7 +161,7 @@ const ResearchConfig = {
     ],
 
     /**
-     * Paper micro-survey items (3 items only)
+     * Paper micro-survey items (3 items only; PAPER_SYMMETRIC is not asked the first)
      */
     PAPER_MICRO_SURVEY_ITEMS: [
         'self_shared_info',      // Checkbox - manipulation check

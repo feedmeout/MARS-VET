@@ -26,7 +26,8 @@
     <!--
         Kiosk page for the PAPER-condition micro-survey (3 questions per
         station — manipulation check, turn-balance proxy, collaboration
-        proxy). Paper classes never use the student app, so the teacher
+        proxy; a class where everybody holds the same pages is not asked the
+        first). Paper classes never use the student app, so the teacher
         opens paper-survey.html on one device after each station and passes it
         around: each student types their name/number, answers the three
         questions, hands the device on.
@@ -100,8 +101,12 @@
             <p class="note" id="owner-link" style="display:none;" data-en="Answers go to the teacher of the class session this device joined." data-el="Οι απαντήσεις πηγαίνουν στον/στην εκπαιδευτικό του μαθήματος στο οποίο συνδέθηκε αυτή η συσκευή.">Οι απαντήσεις πηγαίνουν στον/στην εκπαιδευτικό του μαθήματος στο οποίο συνδέθηκε αυτή η συσκευή.</p>
             <div class="warn" id="owner-none" style="display:none;" data-en="No teacher is signed in to the Teacher Hub on this device, so the answers would reach no class. Sign in to the Teacher Hub here first." data-el="Σε αυτή τη συσκευή δεν έχει συνδεθεί εκπαιδευτικός στον χώρο εκπαιδευτικού (Teacher Hub), οπότε οι απαντήσεις δεν θα έφταναν σε καμία τάξη. Συνδεθείτε πρώτα εκεί.">Σε αυτή τη συσκευή δεν έχει συνδεθεί εκπαιδευτικός στον χώρο εκπαιδευτικού (Teacher Hub), οπότε οι απαντήσεις δεν θα έφταναν σε καμία τάξη. Συνδεθείτε πρώτα εκεί.</div>
             <div class="warn" id="owner-refused" style="display:none;" data-en="A withdrawal from the study is recorded on the device. Please speak to your teacher." data-el="Αυτή η συσκευή έχει καταγεγραμμένη απόσυρση από την έρευνα. Μίλησε με τον εκπαιδευτικό σου.">Αυτή η συσκευή έχει καταγεγραμμένη απόσυρση από την έρευνα. Μίλησε με τον εκπαιδευτικό σου.</div>
+            <!-- "-two": the words for a class that is asked two questions
+                 (js/paper-kiosk-setup.js paintQuestions). -->
             <p class="note" data-en="After each station, pass the device around the team: each student answers the 3 questions in turn."
-               data-el="Μετά από κάθε σταθμό, δώστε αυτή τη συσκευή κυκλικά στην ομάδα: κάθε μαθητής απαντά με τη σειρά του στις 3 ερωτήσεις.">
+               data-el="Μετά από κάθε σταθμό, δώστε αυτή τη συσκευή κυκλικά στην ομάδα: κάθε μαθητής απαντά με τη σειρά του στις 3 ερωτήσεις."
+               data-en-two="After each station, pass the device around the team: each student answers the 2 questions in turn."
+               data-el-two="Μετά από κάθε σταθμό, δώστε αυτή τη συσκευή κυκλικά στην ομάδα: κάθε μαθητής απαντά με τη σειρά του στις 2 ερωτήσεις.">
                Μετά από κάθε σταθμό, δώστε αυτή τη συσκευή κυκλικά στην ομάδα: κάθε μαθητής απαντά με τη σειρά του στις 3 ερωτήσεις.</p>
             <!-- Nothing exports the local copy: the component itself sends it
                  to Firestore, at the next survey start or when the network
@@ -117,7 +122,8 @@
             <label for="student-name" data-en="Your name or student number" data-el="Το όνομα ή ο αριθμός σου">Το όνομα ή ο αριθμός σου</label>
             <input type="text" id="student-name" autocomplete="off">
             <button class="start-btn" id="start-btn" data-on-click="startSurvey()"
-                    data-en="Answer the 3 questions" data-el="Απάντησε στις 3 ερωτήσεις">Απάντησε στις 3 ερωτήσεις</button>
+                    data-en="Answer the 3 questions" data-el="Απάντησε στις 3 ερωτήσεις"
+                    data-en-two="Answer the 2 questions" data-el-two="Απάντησε στις 2 ερωτήσεις">Απάντησε στις 3 ερωτήσεις</button>
             <!-- The kiosk's only feedback surface: the validation prompts, the
                  "Saved — ready for the next student" line and the "nothing was
                  saved" notice all land here, so it is announced. -->

@@ -66,6 +66,12 @@ test('paper_micro_surveys: a subset of the fixed fields is still accepted (optio
     }));
 });
 
+test('paper_micro_surveys: a class that is not asked question 1 leaves it out, and cannot send it empty', async () => {
+    const { selfSharedInfo, ...two } = validMicroSurvey({ teacherUid: 'teacher-survey' });
+    await assertSucceeds(addDoc(collection(anonymous(), 'paper_micro_surveys'), two));
+    await assertFails(addDoc(collection(anonymous(), 'paper_micro_surveys'), { ...two, selfSharedInfo: null }));
+});
+
 test('paper_micro_surveys: each answer is the type and range the form produces', async () => {
     // Two yes/no answers and a 1–5 rating (radio buttons 1..5, required).
     // Any value of any size passed before.
