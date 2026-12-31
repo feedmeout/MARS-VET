@@ -149,7 +149,7 @@ test('why the streams needed tearing down: the rules do not always cancel them',
     };
     assert.match(block('interventions'), /allow read: if true;/, 'interventions is world-readable');
     for (const coll of ['hints', 'nudges']) {
-        assert.match(block(coll), /allow read: if teamStaff\(resource\.data\.teamId\) \|\| channelMember\(resource\.data\.teamId\);/);
+        assert.match(block(coll), /allow read: if onRosterVerified\(resource\.data\.teamId\) \|\| teamStaff\(resource\.data\.teamId\) \|\| channelMember\(resource\.data\.teamId\);/);
     }
     const fn = RULES.slice(RULES.indexOf('function channelMember(teamId) {'));
     assert.match(fn.slice(0, fn.indexOf('\n    }')), /!exists\(\/databases\/\$\(database\)\/documents\/teams\/\$\(teamId\)\)/,

@@ -134,6 +134,21 @@ test('paperProgress: an UNFILTERED query is still refused', async () => {
     await assertFails(getDocs(collection(authed('teacher-a'), 'paperProgress')));
 });
 
+test('paperProgress: an administrator lists every teacher\'s logs, and still writes only their own', async () => {
+    await seedTeacher('admin', { isAdmin: true });
+    await seedTeacher('teacher-a');
+    await seedPP('admin__C01', { classId: 'C01', teacherUid: 'admin', weeks: {} });
+    await seedPP('teacher-a__C01', { classId: 'C01', teacherUid: 'teacher-a', weeks: { 1: { S001: { att: true } } } });
+    await seedPP('C07', { classId: 'C07', weeks: {} });   // a legacy log without an owner
+    const admin = authed('admin');
+    const all = await assertSucceeds(getDocs(collection(admin, 'paperProgress')));
+    assert.deepEqual(all.docs.map((d) => d.id).sort(), ['C07', 'admin__C01', 'teacher-a__C01']);
+    // The app that asks for the account's own logs alone gets them as before.
+    const own = await assertSucceeds(getDocs(query(collection(admin, 'paperProgress'), where('teacherUid', '==', 'admin'))));
+    assert.deepEqual(own.docs.map((d) => d.id), ['admin__C01']);
+    await assertFails(setDoc(doc(admin, 'paperProgress/teacher-a__C01'), { weeks: {} }, { merge: true }));
+});
+
 test('paperProgress: a teacher cannot query for someone else\'s logs', async () => {
     await seedTeacher('teacher-a');
     await seedTeacher('teacher-b');
