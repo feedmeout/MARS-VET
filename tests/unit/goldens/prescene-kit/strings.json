@@ -945,7 +945,7 @@
   "navigator.witness": "Elena's timeline.",
   "navigator.scene": "My record shows Elena's urgent email to the General Manager at 09:20.",
   "navigator.keyDetail": "Sofia Alexiou was off-site and read it only at 14:00.",
-  "narrator.clue": ["My record shows bad weather stopped fresh Aegean prawns for the Gala Dinner.","It does not show the staff cuts."],
+  "narrator.clue": ["My record shows bad weather stopped fresh Aegean prawns for the Gala Dinner.","It does not show the budget cut."],
   "narrator.timeframe": "11:00 AM",
   "narrator.witness": "Kitchen records.",
   "narrator.scene": "My record shows bad weather stopped fresh Aegean prawns for the Gala Dinner.",
@@ -955,10 +955,10 @@
   "recorder.witness": "Facilities notes.",
   "recorder.scene": "My record shows Dimitris reported the AC on heating at 06:35.",
   "recorder.keyDetail": "The request was classified low priority; no technician came until 11:00.",
-  "critic.clue": ["My record shows a 30% staff cut and 14 complaints at reception.","It does not show why the hall overheated."],
+  "critic.clue": ["My record shows a 30% cut in the staffing budget and 14 complaints at reception.","It does not show why the hall overheated."],
   "critic.timeframe": "5:30 PM",
   "critic.witness": "Reception and budget records.",
-  "critic.scene": "My record shows a 30% staff cut and 14 complaints at reception.",
+  "critic.scene": "My record shows a 30% cut in the staffing budget and 14 complaints at reception.",
   "critic.keyDetail": "Reception, never briefed, logged the complaints as general feedback."
  },
  "tourism-02#0 el": {
@@ -991,7 +991,7 @@
   "navigator.witness": "Χρονολόγιο της Έλενας.",
   "navigator.scene": "Το αρχείο μου δείχνει το επείγον email της Έλενας στη γενική διευθύντρια στις 09:20.",
   "navigator.keyDetail": "Η Σοφία Αλεξίου έλειπε και το διάβασε μόλις στις 14:00.",
-  "narrator.clue": ["Το αρχείο μου δείχνει έλλειψη φρέσκων γαρίδων Αιγαίου για το γκαλά δείπνο λόγω κακοκαιρίας.","Δεν δείχνει τις περικοπές προσωπικού."],
+  "narrator.clue": ["Το αρχείο μου δείχνει έλλειψη φρέσκων γαρίδων Αιγαίου για το γκαλά δείπνο λόγω κακοκαιρίας.","Δεν δείχνει την περικοπή του προϋπολογισμού."],
   "narrator.timeframe": "11:00 π.μ.",
   "narrator.witness": "Αρχεία κουζίνας.",
   "narrator.scene": "Το αρχείο μου δείχνει έλλειψη φρέσκων γαρίδων Αιγαίου για το γκαλά δείπνο λόγω κακοκαιρίας.",
@@ -1001,10 +1001,10 @@
   "recorder.witness": "Σημειώσεις εγκαταστάσεων.",
   "recorder.scene": "Το αρχείο μου δείχνει ότι ο Δημήτρης ανέφερε στις 06:35 το κλιματιστικό σε θέρμανση.",
   "recorder.keyDetail": "Το αίτημα χαρακτηρίστηκε χαμηλής προτεραιότητας· τεχνικός ήρθε μόλις στις 11:00.",
-  "critic.clue": ["Το αρχείο μου δείχνει περικοπή προσωπικού 30% και 14 παράπονα στη ρεσεψιόν.","Δεν δείχνει γιατί ζεστάθηκε τόσο η αίθουσα."],
+  "critic.clue": ["Το αρχείο μου δείχνει περικοπή προϋπολογισμού προσωπικού 30% και 14 παράπονα στη ρεσεψιόν.","Δεν δείχνει γιατί ζεστάθηκε τόσο η αίθουσα."],
   "critic.timeframe": "5:30 μ.μ.",
   "critic.witness": "Αρχεία ρεσεψιόν και προϋπολογισμού.",
-  "critic.scene": "Το αρχείο μου δείχνει περικοπή προσωπικού 30% και 14 παράπονα στη ρεσεψιόν.",
+  "critic.scene": "Το αρχείο μου δείχνει περικοπή προϋπολογισμού προσωπικού 30% και 14 παράπονα στη ρεσεψιόν.",
   "critic.keyDetail": "Η ρεσεψιόν, που δεν ενημερώθηκε ποτέ, καταχώρισε τα παράπονα ως γενικά σχόλια."
  },
  "tourism-03#0 en": {

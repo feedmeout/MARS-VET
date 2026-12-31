@@ -15520,16 +15520,16 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει το επείγον email της Έλενας στη γενική διευθύντρια στις 09:20.\nΔεν δείχνει τι άλλαξε η κουζίνα."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: My record shows bad weather stopped fresh Aegean prawns for the Gala Dinner.\nIt does not show the staff cuts.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει έλλειψη φρέσκων γαρίδων Αιγαίου για το γκαλά δείπνο λόγω κακοκαιρίας.\nΔεν δείχνει τις περικοπές προσωπικού."
+                  "en": "NARRATOR ONLY: My record shows bad weather stopped fresh Aegean prawns for the Gala Dinner.\nIt does not show the budget cut.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει έλλειψη φρέσκων γαρίδων Αιγαίου για το γκαλά δείπνο λόγω κακοκαιρίας.\nΔεν δείχνει την περικοπή του προϋπολογισμού."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows Dimitris reported the AC on heating at 06:35.\nIt does not show where the GM was.",
                   "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι ο Δημήτρης ανέφερε στις 06:35 το κλιματιστικό σε θέρμανση.\nΔεν δείχνει πού ήταν η γενική διευθύντρια."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows a 30% staff cut and 14 complaints at reception.\nIt does not show why the hall overheated.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει περικοπή προσωπικού 30% και 14 παράπονα στη ρεσεψιόν.\nΔεν δείχνει γιατί ζεστάθηκε τόσο η αίθουσα."
+                  "en": "CRITIC ONLY: My record shows a 30% cut in the staffing budget and 14 complaints at reception.\nIt does not show why the hall overheated.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει περικοπή προϋπολογισμού προσωπικού 30% και 14 παράπονα στη ρεσεψιόν.\nΔεν δείχνει γιατί ζεστάθηκε τόσο η αίθουσα."
                 }
               },
               "narrativePerspectives": {
@@ -15630,8 +15630,8 @@ const SCENARIOS_DATA = {
                     "el": "Αρχεία ρεσεψιόν και προϋπολογισμού."
                   },
                   "scene": {
-                    "en": "My record shows a 30% staff cut and 14 complaints at reception.",
-                    "el": "Το αρχείο μου δείχνει περικοπή προσωπικού 30% και 14 παράπονα στη ρεσεψιόν."
+                    "en": "My record shows a 30% cut in the staffing budget and 14 complaints at reception.",
+                    "el": "Το αρχείο μου δείχνει περικοπή προϋπολογισμού προσωπικού 30% και 14 παράπονα στη ρεσεψιόν."
                   },
                   "keyDetail": {
                     "en": "Reception, never briefed, logged the complaints as general feedback.",
@@ -15905,11 +15905,11 @@ const SCENARIOS_DATA = {
                 "el": "Η γενική διευθύντρια Σοφία αναστενάζει. «Αν το γράψουμε ως λίγα λάθη προσωπικού, απολύω τρεις υπαλλήλους και οι ιδιοκτήτες νομίζουν ότι το λύσαμε. Μετά γίνεται κράτηση για το επόμενο συνέδριο, το ίδιο υποστελεχωμένο τμήμα πέφτει πάνω στα ίδια κενά επικοινωνίας, και γυρνάμε εδώ σε έξι μήνες. Κατονομάζοντας άτομα αθωώνουμε το σύστημα.»"
               },
               "opt_systemic_management": {
-                "en": "GM Sofia closes the folder firmly. 'That is the honest finding. Elena's formal email warning, the 30% staffing cut — it is all there in writing. Management conditions made failure predictable. Writing it that way gives ownership something they can actually fix.'",
-                "el": "Η γενική διευθύντρια Σοφία κλείνει τον φάκελο αποφασιστικά. «Αυτό είναι το ειλικρινές εύρημα. Η επίσημη προειδοποίηση της Έλενας με email, η περικοπή 30% στη στελέχωση — όλα υπάρχουν γραπτά. Οι συνθήκες διοίκησης έκαναν την αστοχία προβλέψιμη. Έτσι γραμμένο, δίνει στους ιδιοκτήτες κάτι που μπορούν όντως να διορθώσουν.»"
+                "en": "GM Sofia closes the folder firmly. 'That is the honest finding. Elena's formal email warning, the 30% cut in the staffing budget — it is all there in writing. Management conditions made failure predictable. Writing it that way gives ownership something they can actually fix.'",
+                "el": "Η γενική διευθύντρια Σοφία κλείνει τον φάκελο αποφασιστικά. «Αυτό είναι το ειλικρινές εύρημα. Η επίσημη προειδοποίηση της Έλενας με email, η περικοπή 30% στον προϋπολογισμό προσωπικού — όλα υπάρχουν γραπτά. Οι συνθήκες διοίκησης έκαναν την αστοχία προβλέψιμη. Έτσι γραμμένο, δίνει στους ιδιοκτήτες κάτι που μπορούν όντως να διορθώσουν.»"
               },
               "opt_external_factors": {
-                "en": "GM Sofia stiffens. 'External factors? The weather did not cut two event-support positions. The east wing renovation did not write Elena's email telling her to do her best with less. That framing asks me to lie on behalf of ownership, and I will not put my signature on it.'",
+                "en": "GM Sofia stiffens. 'External factors? The weather did not cut two event-support positions. The east wing renovation did not write the email telling Elena to do her best with less. That framing asks me to lie on behalf of ownership, and I will not put my signature on it.'",
                 "el": "Η γενική διευθύντρια Σοφία σφίγγεται. «Εξωτερικοί παράγοντες; Ο καιρός δεν έκοψε δύο θέσεις υποστήριξης εκδηλώσεων. Η ανακαίνιση της ανατολικής πτέρυγας δεν έγραψε το email στην Έλενα να κάνει ό,τι μπορεί με λιγότερα. Αυτή η διατύπωση μου ζητά να πω ψέματα για λογαριασμό των ιδιοκτητών, και δεν βάζω την υπογραφή μου εκεί.»"
               }
             }

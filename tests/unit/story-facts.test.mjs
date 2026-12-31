@@ -807,6 +807,18 @@ test('a shellfish allergy names shrimps and mussels in Greek, as the allergen li
     }
 });
 
+// The events department lost 30% of its staffing budget, as every record of the
+// conference says, not 30% of its people. The last sentence on Elena read as if she
+// had written the email that told her to do her best with less.
+// Fails against the unmodified tree: 1 of 1.
+test('the conference: the cut of 30% is in the staffing budget, and Elena did not write to herself', () => {
+    const texts = words(story('tourism-02'));
+    assert.deepEqual(texts.filter((t) => /staff cuts?\b|30% staffing cut|περικοπ(?:ή|ές) προσωπικού|30% στη στελέχωση|write Elena's email/.test(t)), []);
+    const record = story('tourism-02').locations[1].content.roleExclusiveInfo.critic;
+    assert.match(record.en, /a 30% cut in the staffing budget and 14 complaints/);
+    assert.match(record.el, /περικοπή προϋπολογισμού προσωπικού 30% και 14 παράπονα/);
+});
+
 // The overbooking story taught a rule that does not exist: 12 (and 14) hours'
 // notice to the guests, €5,000 for each guest and €15,000 for a late notice. The
 // law asks the hotel for a stay of the same category in the same area, with the
