@@ -354,7 +354,7 @@ test('the sponsor of the festival has the name on the contract, and the older na
     const texts = words(story('tourism-06')).concat(words(scene('tourism-06', 0)), words(scene('tourism-06', 1)));
     assert.deepEqual(texts.filter((s) => /naxos/i.test(s)), []);
     assert.ok(texts.some((s) => /OLIO HELLAS/.test(s)));
-    for (const [loc, n] of [[0, 6], [1, 5], [1, 6]]) {
+    for (const [loc, n] of [[1, 5], [1, 6]]) {
         assert.equal(grade('tourism-06', loc, n, 'Olio Hellas'), 'correct', `station ${loc + 1}, blank ${n}`);
         assert.equal(grade('tourism-06', loc, n, 'Naxos Gold'), 'correct', `station ${loc + 1}, blank ${n}: as the page said before`);
     }
@@ -725,6 +725,63 @@ test('the double booking: a taken suite is given up by agreement, and the villa 
     assert.match(first.options[0].consequence.el, /το αρχείο μας δείχνει ότι το 78%/);
     assert.match(second.options[0].consequence.en, /So the journalist would be one of the two/);
     assert.match(second.options[0].consequence.el, /Άρα η δημοσιογράφος θα ήταν μία από τους δύο/);
+});
+
+// Inspectors of the Michelin guide are anonymous and pay their bill: no hotel holds
+// a private room for one. The sound permit comes from the municipality, and the
+// praised answer had a guest of honour use her public office to hurry it.
+// Fails against the unmodified tree: 1 of 1.
+test('the festival: the private room is for a journalist, and the municipality is asked for the permit', () => {
+    const s = story('tourism-06'), record = s.locations[1].content.roleExclusiveInfo.critic;
+    assert.match(record.en, /private dining room is reserved for a “food journalist”/);
+    assert.match(record.el, /κλεισμένη για «δημοσιογράφο γαστρονομίας»/);
+    const texts = words(s);
+    assert.deepEqual(texts.filter((t) => /inspector|επιθεωρητή/i.test(t)), []);
+    assert.deepEqual(texts.filter((t) => /Papadaki|Παπαδάκη/.test(t) && !/VIP guest|καλεσμένη VIP/.test(t) && /permit|άδεια/.test(t)), []);
+    assert.deepEqual(texts.filter((t) => /emergency (?:sound )?permit|επείγουσα άδεια|Regional Tourism Director is|specific person|συγκεκριμένο πρόσωπο/.test(t)), []);
+    const choice = s.decisionPoints[0].options.find((o) => o.id === 'option_b_satellite_stations');
+    assert.match(choice.text.en, /sound permit request to the municipality/);
+    assert.match(choice.text.el, /αίτηση για άδεια ήχου στον δήμο/);
+    assert.match(choice.consequence.en, /plans quiet music in case the answer is no/);
+    assert.match(choice.consequence.el, /σχεδιάζει χαμηλή μουσική/);
+    for (const n of [7, 8, 9, 10]) {
+        for (const t of ['the municipality', 'στον δήμο έως αύριο', 'το δημαρχείο']) assert.equal(grade('tourism-06', 1, n, t), 'correct', `blank ${n}: ${t}`);
+        assert.notEqual(grade('tourism-06', 1, n, 'η δημοσιογράφος'), 'correct', `blank ${n}: the journalist is no office`);
+    }
+});
+
+// Fifteen metres from the pool leave five stations with a flame, and the plan had
+// six. The contract wants the sponsor's logo in every filmed part, so the "proven"
+// compromise needs the sponsor's yes. Two limits were called solved: the kitchen
+// holds four stations, and two temporary staff are still missing.
+// Fails against the unmodified tree: 1 of 1.
+test('the festival: the numbers of the final plan meet, and what stays open is said', () => {
+    const [first, conflicts, last] = story('tourism-06').decisionPoints;
+    assert.match(last.situation.en, /\(5 gas \+ 2 induction\)/);
+    assert.match(last.situation.el, /\(5 με αέριο \+ 2 επαγωγικοί\)/);
+    assert.match(conflicts.options[1].consequence.en, /OLIO HELLAS must agree in writing/);
+    assert.match(conflicts.options[1].consequence.el, /η OLIO HELLAS πρέπει να συμφωνήσει γραπτώς/);
+    assert.match(last.options[2].consequence.en, /if the sponsor agrees in writing/);
+    assert.match(last.options[2].consequence.el, /αν ο χορηγός συμφωνήσει γραπτώς/);
+    assert.match(first.feedbackByOptionId.option_b_satellite_stations.en, /shared between the kitchen and the terrace/);
+    assert.match(first.feedbackByOptionId.option_b_satellite_stations.el, /μοιρασμένοι στην κουζίνα και στη βεράντα/);
+    assert.match(last.options[0].consequence.en, /Two limits stay open: the kitchen has only 4 of the 6 temporary staff/);
+    assert.match(last.options[0].consequence.el, /Δύο όρια μένουν ανοιχτά: η κουζίνα έχει μόνο 4 από τους 6 έκτακτους/);
+    const cover = story('tourism-06').locations[0].content.hotspots.find((h) => h.id === 'tour06_insurance_liability_gap').expectedDiagnosis;
+    assert.doesNotMatch(cover.en + cover.el, /legally|νομικά/);
+});
+
+// The funding condition is the number of chefs, not the name of a sponsor; the
+// policy that runs out is the building's, not the new cover for open flames; and
+// no text gives six stations with a flame.
+// Fails against the unmodified tree: 1 of 1.
+test('the festival: the keys take the condition, the policy and the rule that the blank asks for', () => {
+    for (const t of ['at least 10 chefs', 'τουλάχιστον 10 σεφ']) assert.equal(grade('tourism-06', 0, 6, t), 'correct', t);
+    for (const t of ['OLIO HELLAS', 'banners at every station', 'seated gala for 200', 'πανό του χορηγού']) assert.notEqual(grade('tourism-06', 0, 6, t), 'correct', t);
+    for (const t of ['building insurance, €4,500', 'η ασφάλιση του κτιρίου']) assert.equal(grade('tourism-06', 1, 12, t), 'correct', t);
+    for (const t of ['the open flame rider', '€2,800', 'η πρόσθετη κάλυψη για φλόγα']) assert.notEqual(grade('tourism-06', 1, 12, t), 'correct', t);
+    assert.notEqual(grade('tourism-06', 1, 11, '6'), 'correct');
+    assert.equal(grade('tourism-06', 1, 11, '5 stations'), 'correct');
 });
 
 // The overbooking story taught a rule that does not exist: 12 (and 14) hours'

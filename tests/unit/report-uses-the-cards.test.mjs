@@ -118,7 +118,7 @@ const CARDS = {
     'tourism-06/2': [['open flames 15 metres from the pool', 'flames 15m from the pool'],
         ['Yamamoto wants the private room', 'chef Stavros wants the dining room for chef Yamamoto'],
         ['insurance expires in 10 days', 'shuttles need a 2000 deposit'],
-        ['the private dining room is for the Michelin inspector', 'Ktima Voyatzi wine']],
+        ['the private dining room is for a food journalist', 'Ktima Voyatzi wine']],
     'tourism-x1/1': [['she arrived at 14:05 and got the room at 15:50', 'arrived 2:05 pm'],
         ['room 305 was ready at 15:45', '305 not inspected'],
         ['refills until 9:05', 'the attendant left for the Argolida Walkers'],

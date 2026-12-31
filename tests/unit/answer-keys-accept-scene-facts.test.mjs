@@ -253,23 +253,24 @@ test('a gauge readout shows only values its blank accepts (no frame starts insid
     }
 });
 
-test('a Greek report may name Mrs Papadaki and Ktima Voyatzi in Greek or in Latin (tourism-06, K24)', () => {
-    // The Greek texts write «κα Παπαδάκη» and, since the fix pass, "Ktima
-    // Voyatzi" in Latin; the Greek keys held only the Latin spellings.
+test('a Greek report may name the municipality in any of its forms, and a guest of honour is no office (tourism-06, K24)', () => {
+    // The keys of the second station took «κα Παπαδάκη» for the sound permit. The
+    // municipality gives it, and the regional director is a guest of the festival.
+    // «δημ» alone would also take the food journalist, «δημοσιογράφος».
     for (const s of copiesOf('tourism-06')) {
         const specs = (st) => ['high', 'low'].flatMap((lv) => {
             const sc = s.locations[st].writingTask.scaffolding[lv];
             return (sc && sc.answers) || [];
         });
-        const papadaki = specs(1).filter((a) => a && a.accept && (a.accept.el || []).includes('papadaki'));
-        assert.equal(papadaki.length, 7, 'the station 2 keys that name her');
-        for (const spec of papadaki) {
-            assert.equal(grade(spec, 'μέσω της κας Παπαδάκη'), 'correct');
-            assert.equal(grade(spec, 'via Mrs Papadaki'), 'correct');
+        const town = specs(1).filter((a) => a && a.accept && (a.accept.en || []).includes('municipality'));
+        assert.equal(town.length, 4, 'the four tasks of the plan');
+        for (const spec of town) {
+            for (const said of ['αίτηση στον δήμο σήμερα', 'ο δήμος', 'του δήμου', 'το δημαρχείο', 'the municipality', 'the town hall']) assert.equal(grade(spec, said), 'correct', said);
+            for (const said of ['μέσω της κας Παπαδάκη', 'via Mrs Papadaki', 'η δημοσιογράφος']) assert.notEqual(grade(spec, said), 'correct', said);
         }
-        const voyatzi = specs(0).filter((a) => a && a.accept && (a.accept.el || []).includes('voyatzi'));
-        assert.equal(voyatzi.length, 1, 'the funding-condition key');
-        assert.equal(grade(voyatzi[0], 'Κτήμα Βογιατζή'), 'correct');
-        assert.equal(grade(voyatzi[0], 'Ktima Voyatzi'), 'correct');
+        // The sponsor's name is no funding condition.
+        const funding = specs(0)[6];
+        assert.equal(grade(funding, 'τουλάχιστον 10 σεφ'), 'correct');
+        for (const said of ['Κτήμα Βογιατζή', 'Ktima Voyatzi']) assert.notEqual(grade(funding, said), 'correct', said);
     }
 });

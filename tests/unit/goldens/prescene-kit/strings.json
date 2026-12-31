@@ -1323,11 +1323,11 @@
   "recorder.witness": "Operations file.",
   "recorder.scene": "My record shows the hotel's insurance expires in 10 days.",
   "recorder.keyDetail": "No renewal yet: the festival would be uninsured.",
-  "critic.clue": ["My record shows the private dining room is for the Michelin inspector.","Wine sponsor Ktima Voyatzi competes with the inspector's own winery.","It does not show the kitchen's plans."],
+  "critic.clue": ["My record shows the private dining room is reserved for a “food journalist”.","Wine sponsor Ktima Voyatzi competes with the journalist's own winery.","It does not show the kitchen's plans."],
   "critic.timeframe": "Marketing/PR",
   "critic.witness": "Marketing file.",
-  "critic.scene": "My record shows the private dining room is for the Michelin inspector.",
-  "critic.keyDetail": "Its exclusive pouring could look commercial to the inspector."
+  "critic.scene": "My record shows the private dining room is reserved for a “food journalist”.",
+  "critic.keyDetail": "Its exclusive pouring could look commercial to the journalist."
  },
  "tourism-06#0 el": {
   "station": "Κάθε τμήμα φέρνει τα δικά του όρια στην πρώτη σύσκεψη.",
@@ -1369,11 +1369,11 @@
   "recorder.witness": "Φάκελος λειτουργιών.",
   "recorder.scene": "Το αρχείο μου δείχνει: η ασφάλιση του ξενοδοχείου λήγει σε 10 ημέρες.",
   "recorder.keyDetail": "Δεν έχει ανανεωθεί ακόμη: το φεστιβάλ θα έμενε ανασφάλιστο.",
-  "critic.clue": ["Το αρχείο μου δείχνει την ιδιωτική τραπεζαρία κλεισμένη για τον επιθεωρητή Michelin.","Ο χορηγός κρασιού Ktima Voyatzi ανταγωνίζεται το οινοποιείο του επιθεωρητή.","Δεν δείχνει τα σχέδια της κουζίνας."],
+  "critic.clue": ["Το αρχείο μου δείχνει την ιδιωτική τραπεζαρία κλεισμένη για «δημοσιογράφο γαστρονομίας».","Ο χορηγός κρασιού Ktima Voyatzi ανταγωνίζεται το οινοποιείο της δημοσιογράφου.","Δεν δείχνει τα σχέδια της κουζίνας."],
   "critic.timeframe": "Μάρκετινγκ/Δημόσιες Σχέσεις",
   "critic.witness": "Φάκελος μάρκετινγκ.",
-  "critic.scene": "Το αρχείο μου δείχνει την ιδιωτική τραπεζαρία κλεισμένη για τον επιθεωρητή Michelin.",
-  "critic.keyDetail": "Η αποκλειστικότητά του στο κρασί θα φαινόταν εμπορική στον επιθεωρητή."
+  "critic.scene": "Το αρχείο μου δείχνει την ιδιωτική τραπεζαρία κλεισμένη για «δημοσιογράφο γαστρονομίας».",
+  "critic.keyDetail": "Η αποκλειστικότητά του στο κρασί θα φαινόταν εμπορική στη δημοσιογράφο."
  },
  "tourism-x1#0 en": {
   "station": "Guest Relations desk: a 4/10 review needs a reply.",
