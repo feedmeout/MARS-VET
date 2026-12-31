@@ -329,7 +329,7 @@
                 decisionPoint: 'Σημείο απόφασης',
                 continue: 'Συνέχεια',
                 decisionPending: 'Εκκρεμεί απόφαση',
-                seeAnswer: 'Απάντηση',
+                seeAnswer: 'Δες την απάντηση',
                 sendAnswer: 'Αποστολή',
                 decisionAnswered: 'Ήρθε η απάντηση της ομάδας',
                 loading: 'Φόρτωση…',
