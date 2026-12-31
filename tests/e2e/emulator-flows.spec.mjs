@@ -1513,7 +1513,7 @@ test('the day\'s free quota is used up while the report is written: the phone sa
     await teamDraftHasAnswers(team);
     const quotaIsBack = await quotaUsedUp(recorder, navigator);
     await recorder.locator('#structured-response input.template-field').nth(3).fill('written at the limit');
-    await expect(recorder.locator('#offline-indicator')).toContainText(/The app has reached its limit .* Your work is safe on this device\. To send it, open the app here .*after 10:00\./, { timeout: 90_000 });
+    await expect(recorder.locator('#offline-indicator')).toContainText(/The app has reached its limit .* Your work is safe on the device\. To send it, open the app on the same device .*after 10:00\./, { timeout: 90_000 });
     await recorder.locator('#submit-btn').click();
     await recorder.locator('.ms-submit-review button').filter({ hasText: /Submit response|Send anyway/ }).first().click();
     await expect(recorder.locator('#writing-limit-note')).toBeVisible();

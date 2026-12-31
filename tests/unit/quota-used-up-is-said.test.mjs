@@ -53,13 +53,13 @@ test('while something waits the line says that it is safe and when to open the a
     p.manager.limitReached();
     assert.equal(p.asked(), 1, 'asked once, however often a page hears of the limit');
     p.later();
-    assert.equal(p.said(), 'The app has reached its limit for today. Your work is safe on this device. To send it, open the app here tomorrow after 10:00.');
+    assert.equal(p.said(), 'The app has reached its limit for today. Your work is safe on the device. To send it, open the app on the same device tomorrow after 10:00.');
     assert.match(p.parts.icon.className, /micon-clock/);
     // The same morning, before ten.
     const early = page({ hour: 8 });
     early.manager.limitReached();
     early.later();
-    assert.match(early.said(), /open the app here after 10:00\.$/);
+    assert.match(early.said(), /open the app on the same device after 10:00\.$/);
     // A lost connection is still said as such.
     p.manager.isOnline = false;
     p.manager.updateOfflineIndicator();

@@ -419,8 +419,8 @@
             // Greek session shows the English banner (same shape as
             // vocab.close above).
             'offline.banner': { en: "You're offline. Changes will sync when connection is restored.", el: 'Είσαι εκτός σύνδεσης. Οι αλλαγές θα συγχρονιστούν όταν επανέλθει η σύνδεση.' },
-            'offline.limit': { en: 'The app has reached its limit for today. Your work is safe on this device. To send it, open the app here tomorrow after 10:00.', el: 'Η εφαρμογή έφτασε το όριό της για σήμερα. Η δουλειά σου είναι ασφαλής σε αυτή τη συσκευή. Για να σταλεί, άνοιξε εδώ την εφαρμογή αύριο μετά τις 10:00.' },
-            'offline.limitMorning': { en: 'The app has reached its limit for now. Your work is safe on this device. To send it, open the app here after 10:00.', el: 'Η εφαρμογή έφτασε το όριό της για την ώρα. Η δουλειά σου είναι ασφαλής σε αυτή τη συσκευή. Για να σταλεί, άνοιξε εδώ την εφαρμογή μετά τις 10:00.' },
+            'offline.limit': { en: 'The app has reached its limit for today. Your work is safe on the device. To send it, open the app on the same device tomorrow after 10:00.', el: 'Η εφαρμογή έφτασε το όριό της για σήμερα. Η δουλειά σου είναι ασφαλής σε αυτή τη συσκευή. Για να σταλεί, άνοιξε εδώ την εφαρμογή αύριο μετά τις 10:00.' },
+            'offline.limitMorning': { en: 'The app has reached its limit for now. Your work is safe on the device. To send it, open the app on the same device after 10:00.', el: 'Η εφαρμογή έφτασε το όριό της για την ώρα. Η δουλειά σου είναι ασφαλής σε αυτή τη συσκευή. Για να σταλεί, άνοιξε εδώ την εφαρμογή μετά τις 10:00.' },
             'offline.reconnected': { en: 'Back online! Your work is being synced.', el: 'Επανασύνδεση! Η εργασία σου συγχρονίζεται.' },
             'update.applied': { en: 'Updated in the background. Reload to finish.', el: 'Ενημερώθηκε στο παρασκήνιο. Κάνε επαναφόρτωση για να ολοκληρωθεί.' },
             'update.reload': { en: 'Reload', el: 'Επαναφόρτωση' },

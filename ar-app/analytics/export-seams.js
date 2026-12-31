@@ -4079,7 +4079,7 @@
             'right for the text its team had, so check it with the earlier key.'
     }, {
         id: 'TEAM-REPORT-STAYS',
-        metric: 'Submissions, Completion %, Writing Score and Final Grade (1-20) in student-grades-<date>.csv, and the report ' +
+        metric: 'Submissions, Completion %, Writing Score and Final Grade (1-20) in student-grades-<date>, and the report ' +
             'columns of the research tables (written_output_text, word_count, the vocabulary columns)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
         summary: 'A report that a team handed in stays with the team when the student whose phone sent it has their data ' +

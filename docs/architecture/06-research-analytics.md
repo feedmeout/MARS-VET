@@ -1459,13 +1459,13 @@ rather than `{}`: an absent `knownDiscontinuities` key would read as a confident
 claim of continuity.
 
 **CSV downloads ship the register as a file.** A CSV has no metadata block, so
-every CSV download path calls one helper, `marsvetDownloadDiscontinuityRegister`
+every download of a data file calls one helper, `marsvetDownloadDiscontinuityRegister`
 in `data-export.js` (on `window` as `MARSVET_downloadDiscontinuityRegister`),
 which saves `known_discontinuities_<date>.json` — `{register, exportedAt,
 appliesTo: [the CSV files], knownGaps, knownDiscontinuities}` — after the
 tables: the hub's seven-file Admin export (once, for all seven; it passes
 `{register: false}` to `exportAllTables`), `exportAllTables('csv')`, the
-dashboard's per-table CSVs and student-grades CSV, the leaderboard CSV,
+dashboard's per-table CSVs and grade file, the leaderboard file,
 `interaction_logs.csv`, and `ResearchAnalyticsExport.downloadAllExports` /
 `downloadResearchExports`. When the files are cut to a study, the register also
 carries `study: {id, label, from, to, cut}`, `cut` saying which tables are cut

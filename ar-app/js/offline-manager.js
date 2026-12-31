@@ -279,9 +279,9 @@ const OfflineManager = {
     _limitText() {
         return new Date().getHours() < 10
             ? this._statesT('offline.limitMorning',
-                'The app has reached its limit for now. Your work is safe on this device. To send it, open the app here after 10:00.')
+                'The app has reached its limit for now. Your work is safe on the device. To send it, open the app on the same device after 10:00.')
             : this._statesT('offline.limit',
-                'The app has reached its limit for today. Your work is safe on this device. To send it, open the app here tomorrow after 10:00.');
+                'The app has reached its limit for today. Your work is safe on the device. To send it, open the app on the same device tomorrow after 10:00.');
     },
 
     // The LoginI18n lookup (MV.i18n.makeT, js/shared/mv-core.js).
