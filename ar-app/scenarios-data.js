@@ -21507,7 +21507,7 @@ const SCENARIOS_DATA = {
                 },
                 "consequence": {
                   "en": "Respects kitchen and fire safety constraints while maintaining festival variety through local partnerships. The satellite concept expands the festival beyond the hotel, potentially enhancing the visitor experience. The hotel asks the municipality for the sound permit today and plans quiet music in case the answer is no. Keeps chef count above the 10-chef sponsorship threshold.",
-                  "el": "Σέβεται τους περιορισμούς κουζίνας και πυρασφάλειας ενώ διατηρεί την ποικιλία μέσω τοπικών συνεργασιών. Η ιδέα των δορυφορικών σταθμών επεκτείνει το φεστιβάλ πέρα από το ξενοδοχείο και ίσως βελτιώνει την εμπειρία των επισκεπτών. Το ξενοδοχείο ζητά σήμερα την άδεια ήχου από τον δήμο και σχεδιάζει χαμηλή μουσική για την περίπτωση που η απάντηση είναι όχι. Ο αριθμός των σεφ μένει πάνω από το όριο των 10 σεφ της χορηγίας."
+                  "el": "Σέβεται τους περιορισμούς κουζίνας και πυρασφάλειας ενώ διατηρεί την ποικιλία μέσω τοπικών συνεργασιών. Η ιδέα των δορυφορικών σταθμών επεκτείνει το φεστιβάλ πέρα από το ξενοδοχείο και ίσως βελτιώνει την εμπειρία των επισκεπτών. Το ξενοδοχείο ζητά σήμερα την άδεια ήχου από τον δήμο και σχεδιάζει χαμηλή μουσική, αν η απάντηση είναι όχι. Οι σεφ μένουν πάνω από το όριο των 10 της χορηγίας."
                 },
                 "isOptimal": true
               },
@@ -21570,7 +21570,7 @@ const SCENARIOS_DATA = {
                 },
                 "consequence": {
                   "en": "Fails to recognise the interconnected nature of the conflicts. The private dining room cannot serve both as Chef Yamamoto's prep space and the food journalist's VIP dining experience. Each department's solution may create new problems for other departments. Risk of contradictory commitments.",
-                  "el": "Αποτυγχάνει να αναγνωρίσει τη διασύνδεση των συγκρούσεων. Η ιδιωτική τραπεζαρία δεν μπορεί να είναι ταυτόχρονα χώρος προετοιμασίας του σεφ Yamamoto και χώρος της VIP εμπειρίας της δημοσιογράφου γαστρονομίας. Η λύση κάθε τμήματος μπορεί να δημιουργήσει νέα προβλήματα στα άλλα τμήματα. Κίνδυνος αντικρουόμενων δεσμεύσεων."
+                  "el": "Αποτυγχάνει να αναγνωρίσει τη διασύνδεση των συγκρούσεων. Η ιδιωτική τραπεζαρία δεν μπορεί να είναι ταυτόχρονα χώρος προετοιμασίας του σεφ Yamamoto και χώρος της VIP εμπειρίας της δημοσιογράφου. Η λύση κάθε τμήματος μπορεί να δημιουργήσει νέα προβλήματα στα άλλα τμήματα. Κίνδυνος αντικρουόμενων δεσμεύσεων."
                 },
                 "isOptimal": false
               },
@@ -21582,7 +21582,7 @@ const SCENARIOS_DATA = {
                 },
                 "consequence": {
                   "en": "Most responsive approach that preserves festival scale while respecting hard constraints. Induction cooktops avoid the fire-distance issue for 2 stations, sponsor branding away from the stations keeps Chef Dupont, but OLIO HELLAS must agree in writing, and the private dining room conflict can be surfaced and resolved. However, total infrastructure costs (€12,600) remain unbudgeted and require ownership approval.",
-              "el": "Η προσέγγιση που ανταποκρίνεται καλύτερα στην κατάσταση, διατηρεί την κλίμακα του φεστιβάλ ενώ σέβεται τους σκληρούς περιορισμούς. Οι επαγωγικές εστίες αποφεύγουν το ζήτημα της απόστασης από τη φωτιά για 2 σταθμούς, τα σήματα μακριά από τους σταθμούς κρατούν τον σεφ Dupont, αλλά η OLIO HELLAS πρέπει να συμφωνήσει γραπτώς, και η σύγκρουση για την ιδιωτική τραπεζαρία μπορεί να αναδειχθεί και να επιλυθεί. Ωστόσο, το συνολικό κόστος υποδομής (€12.600) παραμένει εκτός προϋπολογισμού και απαιτεί έγκριση από την ιδιοκτησία."
+              "el": "Η προσέγγιση που ανταποκρίνεται καλύτερα στην κατάσταση, διατηρεί την κλίμακα του φεστιβάλ ενώ σέβεται τους σκληρούς περιορισμούς. Οι επαγωγικές εστίες αποφεύγουν το ζήτημα της απόστασης από τη φωτιά για 2 σταθμούς, τα σήματα μακριά από τους σταθμούς κρατούν τον σεφ Dupont, αλλά η OLIO HELLAS πρέπει να συμφωνήσει γραπτώς, και η σύγκρουση για την τραπεζαρία μπορεί να αναδειχθεί και να επιλυθεί. Ωστόσο, το συνολικό κόστος υποδομής (€12.600) παραμένει εκτός προϋπολογισμού και απαιτεί έγκριση της ιδιοκτησίας."
                 },
                 "isOptimal": true
               },
@@ -21644,8 +21644,8 @@ const SCENARIOS_DATA = {
                   "el": "Υβριδική λύση: 8 σεφ επιτόπου, 4 σε δορυφορικά εστιατόρια, η τραπεζαρία στον Yamamoto, αίτηση άδειας."
                 },
                 "consequence": {
-                  "en": "Solves most of the constraints while preserving festival scale. Keeps 12 chefs total (above sponsor threshold), respects the limits of the kitchen and the terrace, resolves the sponsor-chef branding conflict, and allocates the private dining room clearly. The food journalist benefits from the 'VIP quality everywhere' approach rather than a dedicated space. Two limits stay open: the kitchen has only 4 of the 6 temporary staff it needs, and the ballroom holds 180 people but the gala counts 235, so 55 of them need another space. Requires €12,600 infrastructure budget approval from ownership plus budget reallocation for marketing shortfall.",
-              "el": "Λύνει τους περισσότερους περιορισμούς ενώ διατηρεί την κλίμακα του φεστιβάλ. Κρατά 12 σεφ συνολικά (πάνω από το όριο χορηγίας), σέβεται τα όρια της κουζίνας και της βεράντας, επιλύει τη σύγκρουση χορηγού και σεφ για τα σήματα, και κατανέμει σαφώς την ιδιωτική τραπεζαρία. Η δημοσιογράφος γαστρονομίας επωφελείται από την προσέγγιση «ποιότητα VIP παντού» αντί για έναν αποκλειστικό χώρο. Δύο όρια μένουν ανοιχτά: η κουζίνα έχει μόνο 4 από τους 6 έκτακτους που χρειάζεται, και η αίθουσα χωρά 180 άτομα ενώ το γκαλά μετρά 235, άρα τα 55 χρειάζονται άλλον χώρο. Απαιτεί έγκριση προϋπολογισμού υποδομής €12.600 από την ιδιοκτησία συν ανακατανομή προϋπολογισμού για το έλλειμμα μάρκετινγκ."
+                  "en": "Solves most of the constraints while preserving festival scale. Keeps 12 chefs total (above sponsor threshold), respects the limits of the kitchen and the terrace, resolves the sponsor-chef branding conflict, and allocates the private dining room clearly. The food journalist benefits from the 'VIP quality everywhere' approach rather than a dedicated space. Two limits stay open: the kitchen has only 4 of the 6 temporary staff it needs, and 55 of the 235 gala guests do not fit in the ballroom for 180. Requires €12,600 infrastructure budget approval from ownership plus budget reallocation for marketing shortfall.",
+              "el": "Λύνει τους περισσότερους περιορισμούς ενώ διατηρεί την κλίμακα του φεστιβάλ. Κρατά 12 σεφ συνολικά (πάνω από το όριο χορηγίας), σέβεται τα όρια της κουζίνας και της βεράντας, επιλύει τη σύγκρουση χορηγού και σεφ για τα σήματα, και κατανέμει σαφώς την ιδιωτική τραπεζαρία. Η δημοσιογράφος επωφελείται από την προσέγγιση «ποιότητα VIP παντού» αντί για αποκλειστικό χώρο. Δύο όρια μένουν ανοιχτά: η κουζίνα έχει μόνο 4 από τους 6 έκτακτους που χρειάζεται, και 55 από τα 235 άτομα του γκαλά δεν χωρούν στην αίθουσα των 180. Απαιτεί έγκριση €12.600 για υποδομή από την ιδιοκτησία και ανακατανομή για το έλλειμμα μάρκετινγκ."
                 },
                 "isOptimal": true
               },
@@ -21669,7 +21669,7 @@ const SCENARIOS_DATA = {
                 },
                 "consequence": {
                   "en": "Risks losing Chef Dupont and his 3 associated chefs (dropping from 12 to 8). Eight chefs would be below the 10-chef sponsorship threshold, losing the €25,000 funding. The food journalist may view visible commercial branding negatively, undermining the hotel's culinary credibility. The Marketing team's creative compromise is a safer solution, if the sponsor agrees in writing.",
-              "el": "Κινδυνεύει να χάσει τον σεφ Dupont και τους 3 σεφ που τον ακολουθούν (πτώση από 12 σε 8). Οκτώ σεφ θα ήταν κάτω από το όριο των 10 σεφ της χορηγίας, με απώλεια των €25.000. Η δημοσιογράφος γαστρονομίας μπορεί να δει αρνητικά τα εμφανή σήματα χορηγών, υπονομεύοντας τη γαστρονομική αξιοπιστία του ξενοδοχείου. Ο δημιουργικός συμβιβασμός της ομάδας μάρκετινγκ είναι ασφαλέστερη λύση, αν ο χορηγός συμφωνήσει γραπτώς."
+              "el": "Κινδυνεύει να χάσει τον σεφ Dupont και τους 3 σεφ που τον ακολουθούν (πτώση από 12 σε 8). Οκτώ σεφ θα ήταν κάτω από το όριο των 10 σεφ της χορηγίας, με απώλεια των €25.000. Η δημοσιογράφος μπορεί να δει αρνητικά τα εμφανή σήματα χορηγών, υπονομεύοντας τη γαστρονομική αξιοπιστία του ξενοδοχείου. Ο συμβιβασμός του μάρκετινγκ είναι ασφαλέστερη λύση, αν ο χορηγός συμφωνήσει γραπτώς."
                 },
                 "isOptimal": false
               }
