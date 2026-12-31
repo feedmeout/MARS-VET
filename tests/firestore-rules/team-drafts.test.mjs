@@ -146,6 +146,30 @@ test('a former Recorder reconnecting cannot undo the new writer’s work', async
     await assertFails(setDoc(former, validDraft({ text: 'still queued' })));
 });
 
+// The report is accepted by pendingSubmissions (currentReportWriter); its draft,
+// which the summaries and the standings read, has to follow it.
+test('the draft of a report the Recorder had sent takes the place of the teammate’s', async () => {
+    const email = 'second@school.gr';
+    await seedTeam('T025', [ROSTER_EMAIL, email]);
+    const former = doc(teammate(), 'teamDrafts/' + TD_ID);
+    const next = doc(authedEmail('second-uid', email), 'teamDrafts/' + TD_ID);
+    const heir = { role: 'critic', writerUid: 'second-uid', text: 'an older draft', sessionId: 'S1' };
+    const put = (path, data) => testEnv.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), path), data));
+    await put('teamSeats/T025__tourism-01__S1', { seats: { '0': { role: 'critic' } } });
+    await assertSucceeds(setDoc(next, validDraft(heir)));
+    const sent = validFinalizedDraft({ sessionId: 'S1' });
+    await assertFails(setDoc(former, sent));                             // no report of theirs is there
+    await put('pendingSubmissions/' + TD_ID, { teamId: 'T025', status: 'final', submittedByRole: 'critic' });
+    await assertFails(setDoc(former, sent));                             // the teammate's is
+    await put('pendingSubmissions/' + TD_ID, { teamId: 'T025', status: 'pending', submittedByRole: 'recorder' });
+    await assertFails(setDoc(former, validDraft({ sessionId: 'S1' })));  // what they had typed before
+    await assertSucceeds(setDoc(former, sent));
+    await assertFails(setDoc(next, validDraft(heir)));                   // a phone that was slow to hear of it
+    // Handed in by the lesson's end from the teammate's phone, it gives way too.
+    await put('teamDrafts/' + TD_ID, validFinalizedDraft({ ...heir, submittedByRole: 'critic' }));
+    await assertSucceeds(setDoc(former, sent));
+});
+
 test('a repeated lesson has its own writing seat', async () => {
     const email = 'second@school.gr';
     await seedTeam('T025', [ROSTER_EMAIL, email]);

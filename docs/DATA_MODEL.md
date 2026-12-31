@@ -38,6 +38,7 @@ Shared helpers at the top of `firestore.rules`:
 | `isVerifiedAccount()` | 132 | a non-anonymous account whose token carries an e-mail with `email_verified == true` |
 | `isExistingAdmin()` | 106 | persisted `teachers/{uid}.isAdmin == true` |
 | `isDesignatedAdmin()` | 116 | the token carries the `admin` custom claim (`true`), which only the Admin SDK sets |
+| `readsTeam(teamId)` | 272 | who reads a team's work: its rostered students, its staff. The student is asked first (`onRosterVerified()`, one looked-up document, the team's), because every look a rule takes counts as a read, once for each listener a phone opens |
 | `strUnder(data, field, max)` | 159 | null-tolerant string cap — `data.get(f,'').size()` errors on a present-but-null field and denies the whole write |
 | `ownerUidOk(data)` | 170 | the survey owner stamp: `teacherUid` absent, or a string of 1–128 characters |
 | `ownsResponseOrAdmin()` | 182 | survey read: the activated teacher named in `teacherUid`, or an admin; unstamped is admin-only |

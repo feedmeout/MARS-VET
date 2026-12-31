@@ -238,20 +238,33 @@ async function seedPending(overrides = {}) {
     });
 }
 
-test('a queued send from before a handover cannot take the station back', async () => {
+// Rewritten on purpose: this report used to be refused, and the older draft
+// of the teammate in the seat was handed in in its place.
+test('a report sent before a handover is the team’s, until the teammate has sent one', async () => {
     await seedTeam('team1');
     const ref = doc(teammate(), 'pendingSubmissions/' + PS_ID);
     await testEnv.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'teamSeats/team1__sc1__lesson1'), {
         seats: { '0': { role: 'critic' }, '1': { role: 'narrator' } }
     }));
     const sent = (more) => validPending({ sessionId: 'lesson1', ...more });
-    await assertFails(setDoc(ref, sent()));
+    // The Recorder's phone is back: nothing was sent meanwhile. Its corrected
+    // version, sent offline too, follows the first.
+    await assertSucceeds(setDoc(ref, sent()));
+    await assertSucceeds(setDoc(ref, sent({ version: 2 })));
+    // Taken back by the team, and sent by the teammate in the seat: that one stays.
+    await assertSucceeds(deleteDoc(ref));
     await assertSucceeds(setDoc(ref, sent({ submittedByRole: 'critic' })));
-    await assertFails(setDoc(ref, sent({ version: 2 })));
+    await assertFails(setDoc(ref, sent({ version: 3 })));
+    await assertSucceeds(updateDoc(ref, { status: 'final', finalizedBy: 'S002' }));
+    await assertFails(setDoc(ref, sent({ version: 3 })));
+    // Nobody else sends in the teammate's place.
+    await assertFails(setDoc(doc(teammate(), 'pendingSubmissions/team1__sc1__loc1'),
+        sent({ locationIndex: 1, submittedByRole: 'critic' })));
     await assertSucceeds(setDoc(doc(teammate(), 'pendingSubmissions/team1__sc1__loc1'),
         sent({ locationIndex: 1, submittedByRole: 'navigator' })));
     await assertSucceeds(setDoc(doc(teammate(), 'pendingSubmissions/team1__sc1__loc2'), sent({ locationIndex: 2 })));
     // The next lesson starts with its own seats, and a page from before the lesson was named still sends.
+    await testEnv.withSecurityRulesDisabled(ctx => deleteDoc(doc(ctx.firestore(), 'pendingSubmissions/' + PS_ID)));
     await assertSucceeds(setDoc(ref, sent({ sessionId: 'lesson2' })));
     await assertSucceeds(setDoc(ref, validPending({ version: 3 })));
 });

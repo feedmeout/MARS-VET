@@ -320,6 +320,41 @@ test('deletionRequests: deletes are forbidden — immutable audit trail', async 
     await assertFails(deleteDoc(doc(authed('admin'), `deletionRequests/${id}`)));
 });
 
+test('deletionRequests: a teacher CAN ask for the answers of a paper code, in their own name', async () => {
+    const paper = (over = {}) => ({
+        pseudonym: 'P_1f4a9c22',
+        authUid: null,
+        teacherUid: 'teacher-1',
+        requestedAt: serverTimestamp(),
+        requestedAtIso: '2026-12-31T20:00:00Z',
+        status: 'pending',
+        source: 'hub-paper-answers',
+        ...over,
+    });
+    const file = (uid, data) => addDoc(collection(authed(uid), 'deletionRequests'), data);
+    await seedTeacher('teacher-1');
+    await seedTeacher('teacher-2');
+    await assertSucceeds(file('teacher-1', paper()));
+    // The job approves such a request by itself, on the word of the name on it.
+    await assertFails(file('teacher-2', paper()));
+    await assertFails(file('learner-uid', paper({ teacherUid: 'learner-uid' })));
+    await assertFails(file('teacher-1', paper({ authUid: 'teacher-1' })));
+    await assertFails(file('teacher-1', paper({ status: 'approved' })));
+    for (const pseudonym of ['S001', 'P_1F4A9C22', 'P_1f4a9c2', 'P_1f4a9c22x', 'P001', null]) {
+        await assertFails(file('teacher-1', paper({ pseudonym })));
+    }
+    // What the job writes on a request stays closed.
+    await assertFails(file('teacher-1', paper({ fromRequest: 'r1' })));
+});
+
+test('deletionRequests: a teacher who is not activated CANNOT', async () => {
+    await seedTeacher('teacher-3', { activated: false });
+    await assertFails(addDoc(collection(authed('teacher-3'), 'deletionRequests'), {
+        pseudonym: 'P_1f4a9c22', authUid: null, teacherUid: 'teacher-3', requestedAt: serverTimestamp(),
+        requestedAtIso: '2026-12-31T20:00:00Z', status: 'pending', source: 'hub-paper-answers',
+    }));
+});
+
 // =====================================================================
 // erasureHeld — the student's copy of a team report, until the purge
 // =====================================================================

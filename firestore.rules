@@ -256,6 +256,22 @@ service cloud.firestore {
     function teamStaff(teamId) {
       return isExistingAdmin() || teacherOwnsTeam(teamId);
     }
+    // The team's own student, for one document read: the team's. Asked before
+    // teamStaff() wherever a team reads its own work, because teamStaff()
+    // first looks for a teachers doc that no student has, and every listener a
+    // phone opens paid for that look as well. It lets in nobody new: whoever
+    // passes here passes onTeamRoster(), which stays for the accounts that
+    // verifiedPerson() grandfathers and for the legacy channels.
+    function onRosterVerified(teamId) {
+      return isSignedInPerson() && request.auth.token.get('email_verified', false) == true &&
+        teamId is string && teamId.matches('^[A-Za-z0-9_-]{1,128}$') &&
+        request.auth.token.email.lower() in
+          get(/databases/$(database)/documents/teams/$(teamId)).data.get('roster', []);
+    }
+    // Who reads a team's work: the team and its staff.
+    function readsTeam(teamId) {
+      return onRosterVerified(teamId) || teamStaff(teamId) || onTeamRoster(teamId);
+    }
     // A student who may read a team's teacher messages: a rostered,
     // verified account (onTeamRoster), or, on a legacy channel that has no
     // roster to check, any signed-in session (anonymous included).
@@ -295,6 +311,10 @@ service cloud.firestore {
     // A disconnected Recorder can press Send after a teammate has taken the
     // station's seat in this lesson. The Navigator and Narrator can share one
     // seat in a small team. A page that does not name the lesson is not held up.
+    // The report a Recorder sent while offline is the team's report where the
+    // teammate has sent none yet, whatever they have begun to write: it used
+    // to be refused, and their older draft was handed in. Corrected and sent
+    // again offline, it may follow its own first version, never a teammate's.
     function currentReportWriter() {
       let d = request.resource.data;
       let path = /databases/$(database)/documents/teamSeats/$(d.teamId + '__' + d.scenarioId + '__' + d.get('sessionId', ''));
@@ -302,7 +322,8 @@ service cloud.firestore {
       let holder = seats.get(string(d.get('locationIndex', 0)), {}).get('role', null);
       let role = d.get('submittedByRole', null);
       return d.get('sessionId', '') == '' || holder == null || role == holder ||
-        (holder in ['navigator', 'narrator'] && role in ['navigator', 'narrator']);
+        (holder in ['navigator', 'narrator'] && role in ['navigator', 'narrator']) ||
+        (role == 'recorder' && (resource == null || resource.data.get('submittedByRole', null) == 'recorder'));
     }
 
     // Validates the exact document shape the Recorder writes to
@@ -353,7 +374,9 @@ service cloud.firestore {
     // A queued write from before a handover cannot replace the new
     // writer's work. Another lesson starts with its own seats, and a page
     // from before the lesson was named in the draft is not held up. Only a
-    // change of seat within the lesson costs a read.
+    // change of seat within the lesson costs a read. The sent form of the
+    // draft goes with its report: where the server has taken the Recorder's
+    // (currentReportWriter), its draft takes the place of the teammate's.
     function keepsDraftSeat() {
       let d = request.resource.data;
       let before = resource == null ? {} : resource.data;
@@ -364,7 +387,10 @@ service cloud.firestore {
         || lesson != before.get('sessionId', '')
         || (prior == 'recorder' && role in ['critic', 'narrator', 'navigator']
           && get(/databases/$(database)/documents/teamSeats/$(d.teamId + '__' + d.scenarioId + (lesson == '' ? '' : '__' + lesson)))
-              .data.seats[string(d.locationIndex)].role == role);
+              .data.seats[string(d.locationIndex)].role == role)
+        || (role == 'recorder' && d.get('submitted', false) == true
+          && get(/databases/$(database)/documents/pendingSubmissions/$(d.teamId + '__' + d.scenarioId + '__loc' + string(d.locationIndex)))
+              .data.submittedByRole == 'recorder');
     }
 
     // Validates the live team-draft doc the Recorder broadcasts while typing
@@ -1258,8 +1284,8 @@ service cloud.firestore {
     // Cleanup of finalised docs older than 24 h would need a Cloud Function;
     // the project is on Spark, so none exists.
     match /pendingSubmissions/{submissionId} {
-      allow get: if teamStaff(submissionId.split('__')[0]) || onTeamRoster(submissionId.split('__')[0]);
-      allow list: if teamStaff(resource.data.teamId) || onTeamRoster(resource.data.teamId);
+      allow get: if readsTeam(submissionId.split('__')[0]);
+      allow list: if readsTeam(resource.data.teamId);
 
       // Initial submission (doc does not yet exist).
       allow create: if isValidPendingSubmission()
@@ -1326,8 +1352,8 @@ service cloud.firestore {
     // roster-scoped, key-locked + size-capped checks as pendingSubmissions.
     match /teamDrafts/{draftId} {
       // Reads are team-scoped like pendingSubmissions.
-      allow get: if teamStaff(draftId.split('__')[0]) || onTeamRoster(draftId.split('__')[0]);
-      allow list: if teamStaff(resource.data.teamId) || onTeamRoster(resource.data.teamId);
+      allow get: if readsTeam(draftId.split('__')[0]);
+      allow list: if readsTeam(resource.data.teamId);
       // Writes are team-scoped too, without a roster read per keystroke. The
       // Recorder broadcasts a draft 350 ms after each pause in typing, so a
       // get() on every write would cost a quota read per burst on the Spark
@@ -1373,8 +1399,8 @@ service cloud.firestore {
       // Team-scoped: reads and writes need the caller on the team's roster
       // (or team staff for reads). A vote is a handful of writes per decision
       // point, so the roster read costs little.
-      allow get: if teamStaff(decisionDocId.split('__')[0]) || onTeamRoster(decisionDocId.split('__')[0]);
-      allow list: if teamStaff(resource.data.teamId) || onTeamRoster(resource.data.teamId);
+      allow get: if readsTeam(decisionDocId.split('__')[0]);
+      allow list: if readsTeam(resource.data.teamId);
       allow create, update: if isValidTeamDecision() && keepsTeamAnswer()
         && request.resource.data.get('teamId', '') == decisionDocId.split('__')[0]
         && onTeamRoster(request.resource.data.teamId);
@@ -1394,7 +1420,7 @@ service cloud.firestore {
     // the station (isValidTeamSeat). Delete is the team's staff's only; the
     // erasure cascade runs through the Admin SDK.
     match /teamSeats/{seatDocId} {
-      allow get: if teamStaff(seatDocId.split('__')[0]) || onTeamRoster(seatDocId.split('__')[0]);
+      allow get: if readsTeam(seatDocId.split('__')[0]);
       allow create, update: if isValidTeamSeat()
         && request.resource.data.get('teamId', '') == seatDocId.split('__')[0]
         && onTeamRoster(request.resource.data.teamId);
@@ -1822,18 +1848,17 @@ service cloud.firestore {
     // A get of a doc that does not exist yet reveals nothing and is allowed,
     // so a claim's first transaction read still works.
     match /roleRotationHistory/{docId} {
-      allow get: if resource == null || teamStaff(resource.data.get('teamId', '')) ||
-      onTeamRoster(resource.data.get('teamId', ''));
-      allow list: if teamStaff(resource.data.teamId) || onTeamRoster(resource.data.teamId);
+      allow get: if resource == null || readsTeam(resource.data.get('teamId', ''));
+      allow list: if readsTeam(resource.data.teamId);
       allow create: if onTeamRoster(request.resource.data.get('teamId', ''))
         && docId.matches(request.resource.data.teamId + '_w([0-9]+|pending)');
-      allow update: if (teamStaff(resource.data.get('teamId', '')) &&
-      request.resource.data.get('teamId', '') == resource.data.get('teamId', ''))
-        || (onTeamRoster(resource.data.get('teamId', ''))
+      allow update: if (onTeamRoster(resource.data.get('teamId', ''))
             && request.resource.data.get('teamId', '') == resource.data.get('teamId', '')
             && request.resource.data.get('roles', {})
                  .diff(resource.data.get('roles', {}))
-                 .changedKeys().size() == 0);
+                 .changedKeys().size() == 0)
+        || (teamStaff(resource.data.get('teamId', ''))
+            && request.resource.data.get('teamId', '') == resource.data.get('teamId', ''));
       allow delete: if teamStaff(resource.data.get('teamId', ''));
     }
 
@@ -1850,9 +1875,8 @@ service cloud.firestore {
     // Team-scoped like roleRotationHistory. The doc id is
     // `{teamId}__{scenarioId}__loc{N}`.
     match /teamShares/{docId} {
-      allow get: if resource == null || teamStaff(resource.data.get('teamId', '')) ||
-      onTeamRoster(resource.data.get('teamId', ''));
-      allow list: if teamStaff(resource.data.teamId) || onTeamRoster(resource.data.teamId);
+      allow get: if resource == null || readsTeam(resource.data.get('teamId', ''));
+      allow list: if readsTeam(resource.data.teamId);
       allow create: if onTeamRoster(request.resource.data.get('teamId', ''))
         // `${teamId}__${scenarioId}__loc${n}` (app.js _teamShareDocId). A
         // single-underscore id would let a stranger create `T005_hvac-01_loc0`
@@ -1869,16 +1893,16 @@ service cloud.firestore {
       // changedKeys()=={}. The client only merges additions
       // (set({shares}, {merge: true})), which produce addedKeys and nothing
       // else, so forbidding removals blocks no real write.
-      allow update: if (teamStaff(resource.data.get('teamId', '')) &&
-      request.resource.data.get('teamId', '') == resource.data.get('teamId', ''))
-        || (onTeamRoster(resource.data.get('teamId', ''))
+      allow update: if (onTeamRoster(resource.data.get('teamId', ''))
             && request.resource.data.get('teamId', '') == resource.data.get('teamId', '')
             && request.resource.data.get('shares', {})
                  .diff(resource.data.get('shares', {}))
                  .changedKeys().size() == 0
             && request.resource.data.get('shares', {})
                  .diff(resource.data.get('shares', {}))
-                 .removedKeys().size() == 0);
+                 .removedKeys().size() == 0)
+        || (teamStaff(resource.data.get('teamId', ''))
+            && request.resource.data.get('teamId', '') == resource.data.get('teamId', ''));
       allow delete: if teamStaff(resource.data.get('teamId', ''));
     }
 
@@ -1901,7 +1925,7 @@ service cloud.firestore {
     // RESEARCH RESPONSE COLLECTIONS. diagnosticResults, consents,
     // pretest_surveys, posttest_surveys, paper_micro_surveys and
     // questionnaires hold respondents' age, gender, L1, years_english and
-    // S-FLCAS / WTC / cognitive-load scores, keyed by a pseudonym that joins
+    // anxiety / WTC / cognitive-load scores, keyed by a pseudonym that joins
     // across all of them. Only admins read the legacy collections.
     //
     // No shipped client writes diagnosticResults, consents, pretest_surveys,
@@ -2038,7 +2062,7 @@ service cloud.firestore {
         request.resource.data == resource.data;
     }
 
-    // Research questionnaires — the T1/T2/T3 psychometric waves (S-FLCAS,
+    // Research questionnaires — the T1/T2/T3 psychometric waves (anxiety,
     // WTC, cognitive load, condition checks, demographics) filled in on
     // research-questionnaire.html by BOTH the AR and the paper arms, so the
     // create takes any signed-in caller, anonymous included, like
@@ -2158,7 +2182,10 @@ service cloud.firestore {
       // An unstamped legacy doc has teacherUid == null here and so is not
       // listable; it is still reachable by id, and the hub stamps it the
       // first time that class's Grading pane is opened.
-      allow list: if isTeacher() && resource.data.teacherUid == request.auth.uid;
+      // An administrator lists every log, as with observer_codes: the research
+      // exports hold every teacher's classes.
+      allow list: if isTeacher()
+        && (resource.data.teacherUid == request.auth.uid || isExistingAdmin());
       allow write: if isTeacher()
         && (docId.matches('.*__.*') ? docId.split('__')[0] == request.auth.uid
             : (resource == null || resource.data.get('teacherUid', null) in [null, request.auth.uid]))
@@ -2726,7 +2753,7 @@ service cloud.firestore {
       allow create: if request.auth != null &&
         request.resource.data.keys().hasOnly(
           ['pseudonym', 'authUid', 'requestedAt', 'requestedAtIso',
-           'status', 'source']
+           'status', 'source', 'teacherUid']
         ) &&
         strUnder(request.resource.data, 'pseudonym', 256) &&
         strUnder(request.resource.data, 'authUid', 256) &&
@@ -2736,7 +2763,16 @@ service cloud.firestore {
         // documents (the learner's real name and email) the cascade erases.
         // Only that account may name it, so nobody can erase another
         // learner's profile by uid.
-        request.resource.data.get('authUid', null) in [null, request.auth.uid];
+        request.resource.data.get('authUid', null) in [null, request.auth.uid] &&
+        // A teacher's request for the answers that a student of a paper class
+        // gave at the shared computer: a paper code only, in the teacher's own
+        // name, with no account. The erasure job approves it by itself only if
+        // every row under the code is this teacher's.
+        (!('teacherUid' in request.resource.data) ||
+         (request.resource.data.teacherUid == request.auth.uid &&
+          request.resource.data.get('authUid', null) == null &&
+          request.resource.data.get('pseudonym', '').matches('^P_[0-9a-f]{8}$') &&
+          isTeacher()));
       // Review. Nothing in the rules can prove that a caller owns the
       // pseudonym on a request: S### ids are sequential, so an anonymous
       // script could file one request per id and erase the whole cohort's
@@ -2792,7 +2828,7 @@ service cloud.firestore {
       // written by that teacher. An open read would let anyone list every
       // team's hints. The student app arms its listener once a user has
       // restored (app.js _initTeacherHintsListener).
-      allow read: if teamStaff(resource.data.teamId) || channelMember(resource.data.teamId);
+      allow read: if onRosterVerified(resource.data.teamId) || teamStaff(resource.data.teamId) || channelMember(resource.data.teamId);
       allow create: if teamStaff(request.resource.data.get('teamId', ''));
       allow update, delete: if teamStaff(resource.data.get('teamId', ''));
     }
@@ -2802,7 +2838,7 @@ service cloud.firestore {
     // team and team-teacher read, team-staff write.
     match /nudges/{nudgeId} {
       // Same as hints.
-      allow read: if teamStaff(resource.data.teamId) || channelMember(resource.data.teamId);
+      allow read: if onRosterVerified(resource.data.teamId) || teamStaff(resource.data.teamId) || channelMember(resource.data.teamId);
       allow create: if teamStaff(request.resource.data.get('teamId', ''));
       allow update, delete: if teamStaff(resource.data.get('teamId', ''));
     }
