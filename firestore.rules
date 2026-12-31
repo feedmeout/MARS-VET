@@ -311,6 +311,10 @@ service cloud.firestore {
     // A disconnected Recorder can press Send after a teammate has taken the
     // station's seat in this lesson. The Navigator and Narrator can share one
     // seat in a small team. A page that does not name the lesson is not held up.
+    // The report a Recorder sent while offline is the team's report where the
+    // teammate has sent none yet, whatever they have begun to write: it used
+    // to be refused, and their older draft was handed in. Corrected and sent
+    // again offline, it may follow its own first version, never a teammate's.
     function currentReportWriter() {
       let d = request.resource.data;
       let path = /databases/$(database)/documents/teamSeats/$(d.teamId + '__' + d.scenarioId + '__' + d.get('sessionId', ''));
@@ -318,7 +322,8 @@ service cloud.firestore {
       let holder = seats.get(string(d.get('locationIndex', 0)), {}).get('role', null);
       let role = d.get('submittedByRole', null);
       return d.get('sessionId', '') == '' || holder == null || role == holder ||
-        (holder in ['navigator', 'narrator'] && role in ['navigator', 'narrator']);
+        (holder in ['navigator', 'narrator'] && role in ['navigator', 'narrator']) ||
+        (role == 'recorder' && (resource == null || resource.data.get('submittedByRole', null) == 'recorder'));
     }
 
     // Validates the exact document shape the Recorder writes to
@@ -369,7 +374,9 @@ service cloud.firestore {
     // A queued write from before a handover cannot replace the new
     // writer's work. Another lesson starts with its own seats, and a page
     // from before the lesson was named in the draft is not held up. Only a
-    // change of seat within the lesson costs a read.
+    // change of seat within the lesson costs a read. The sent form of the
+    // draft goes with its report: where the server has taken the Recorder's
+    // (currentReportWriter), its draft takes the place of the teammate's.
     function keepsDraftSeat() {
       let d = request.resource.data;
       let before = resource == null ? {} : resource.data;
@@ -380,7 +387,10 @@ service cloud.firestore {
         || lesson != before.get('sessionId', '')
         || (prior == 'recorder' && role in ['critic', 'narrator', 'navigator']
           && get(/databases/$(database)/documents/teamSeats/$(d.teamId + '__' + d.scenarioId + (lesson == '' ? '' : '__' + lesson)))
-              .data.seats[string(d.locationIndex)].role == role);
+              .data.seats[string(d.locationIndex)].role == role)
+        || (role == 'recorder' && d.get('submitted', false) == true
+          && get(/databases/$(database)/documents/pendingSubmissions/$(d.teamId + '__' + d.scenarioId + '__loc' + string(d.locationIndex)))
+              .data.submittedByRole == 'recorder');
     }
 
     // Validates the live team-draft doc the Recorder broadcasts while typing
