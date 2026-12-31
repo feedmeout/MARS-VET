@@ -165,7 +165,7 @@ test('the reports stay in Grading and in the marks, to the digit, from the mark 
 test('the suggested mark stays that of the report the leaver sent, whichever phone recorded it', async () => {
     for (const phone of ['sess_1', 'sess_2']) {
         const docs = lesson();
-        docs.events.lateCheck = { ...structuredClone(docs.events.check), sessionId: 'sess_2', participantId: 'S002', userId: 'u-S002',
+        docs.events.lateCheck = { ...structuredClone(docs.events.check), eventId: 'evt_1795167000000_99', sessionId: 'sess_2', participantId: 'S002', userId: 'u-S002',
             timestamp: '2026-11-20T09:39:00.000Z', data: { ...docs.events.check.data, score: 0.25, factualCorrect: 1 } };
         if (phone === 'sess_2') Object.assign(docs.events.first, { sessionId: 'sess_2', participantId: 'S002', userId: 'u-S002' });
         delete docs.gradingDecisions.first;   // not graded yet: the suggestion is shown
