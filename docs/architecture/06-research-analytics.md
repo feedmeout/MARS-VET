@@ -647,6 +647,16 @@ next export goes on from there. The Firestore cache's empty page had looked like
 end (`tests/unit/research-export-event-copy.test.mjs`, and in a browser against the
 emulators `tests/e2e/research-export-copy.spec.mjs`).
 
+**What an export costs, and when to do it.** The first export on a computer reads
+every event once: 4,611 reads for 4,610 events on the emulators, beside a read for
+each session and questionnaire. The next one read 50 events. A term of three
+classes is more than a day's reads, and those are everybody's, so do the first
+export on a day without lessons: when it stops at the limit, stay signed in on that
+computer and press the button again after 10:00 (Greek time) the next day. It goes
+on from there and gives the file when all the events are in. After a sign-out, or
+when the copy is seven days old, an export reads everything again. Opening the hub on
+a computer that holds nothing reads up to 6,000 events more (the read bound, above).
+
 The hub's leaderboard pools a team run's sessions (`_aggregateTeamsFromSessions`)
 and does not score a run any of whose sessions is `eventsComplete: false`: it
 counts it in the team's `loadingRuns`, the teacher's board says how many runs
