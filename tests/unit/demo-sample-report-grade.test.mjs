@@ -94,19 +94,33 @@ test('the clean-up of old events leaves the sample report and its check', () => 
     assert.deepEqual(reportRecords(store), RECORDS);
 });
 
-test('a lesson of the HVAC class leaves the sample report where it is', () => {
+/** The HVAC class's teams join a lesson that starts now, in `store`. No story is loaded, as on a hub that has only opened. */
+function startHvacLesson(store, now) {
     const at = DEMO.indexOf('    function installHvacClassSim() {');
     const sim = DEMO.slice(at, DEMO.indexOf('\n    }\n', at) + 6);
     const consts = (DEMO.slice(DEMO.lastIndexOf('\n(function ()')).match(/^ {4}var DEMO_[A-Z_]+ = '[^']*';/gm) || []).join('\n');
-    const store = sampleStore(), now = Date.now(), old = `evt_${now - 3 * 60 * 60 * 1000}_hv1`;
-    store.events[old] = { eventId: old, eventType: 'location_visit', timestamp: new Date(now - 3 * 60 * 60 * 1000).toISOString() };
     const lesson = { sessionId: 'session_1', state: 'active', classId: 'C00', classCode: 'X', scenarioId: 'hvac-refrigeration-01', startTime: new Date(now).toISOString(), liveStartTimeMs: now };
     store.classSessions = { session_1: lesson };
     const cells = {};
     const localStorage = { getItem: (k) => cells[k] ?? null, setItem: (k, v) => { cells[k] = String(v); } };
     const window = { location: { pathname: '/hub.html' }, addEventListener() {}, MARSVET_DEMO_DB: { read: () => store, mutate: (fn) => fn(store) } };
     new Function('window', 'localStorage', 'document', 'setInterval', consts + '\n' + sim + '\ninstallHvacClassSim();')(window, localStorage, { addEventListener() {} }, () => 0);
+}
+
+test('a lesson of the HVAC class leaves the sample report where it is', () => {
+    const store = sampleStore(), now = Date.now(), old = `evt_${now - 3 * 60 * 60 * 1000}_hv1`;
+    store.events[old] = { eventId: old, eventType: 'location_visit', timestamp: new Date(now - 3 * 60 * 60 * 1000).toISOString() };
+    startHvacLesson(store, now);
     assert.ok(Object.keys(store.events).some((id) => /_hv\d+$/.test(id) && id !== old), 'the class is at work');
     assert.equal(store.events[old], undefined, 'its own old event leaves');
     assert.deepEqual(reportRecords(store), RECORDS);
+});
+
+test('the teams of the HVAC class start at a station their story has, also while no story is loaded yet', () => {
+    const store = sampleStore();
+    startHvacLesson(store, Date.now());
+    const at = Object.values(store.sessions).filter((s) => s.classCode === 'X').map((s) => [s.teamName, s.currentLocationIndex]);
+    assert.deepEqual([...new Set(at.map(([team]) => team))].sort(), ['Team Demo', 'Team Odyssey', 'Team Phoenix']);
+    // The story has two stations: the live page showed Team Odyssey at “Station 3/2”.
+    assert.deepEqual(at.filter(([, i]) => !(i === 0 || i === 1)), []);
 });

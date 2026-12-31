@@ -1970,7 +1970,9 @@
             });
             if (!lesson) return;
             var locs = stationsOf(lesson.scenarioId);
-            var count = locs ? locs.length : 3;
+            // Every built-in story has two stations. The page may not have
+            // loaded the stories yet when the lesson starts.
+            var count = locs ? locs.length : 2;
             var seq = 0;
             TEAMS.forEach(function (t, ti) {
                 var letters = t[2].split('');
