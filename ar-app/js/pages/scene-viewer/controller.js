@@ -250,6 +250,7 @@
                 loading: 'Loading…',
                 location: 'Station',
                 scene: 'Scene',
+                scenarioImage: 'Scenario image',
                 scenarioNotFound: 'Scenario not found',
                 photoNotAdded: 'Photo not added',
                 photoNotLoaded: 'The photo did not load. Check your connection.',
@@ -335,6 +336,7 @@
                 loading: 'Φόρτωση…',
                 location: 'Σταθμός',
                 scene: 'Σκηνή',
+                scenarioImage: 'Εικόνα του σεναρίου',
                 scenarioNotFound: 'Το σενάριο δεν βρέθηκε',
                 photoNotAdded: 'Η φωτογραφία δεν έχει προστεθεί ακόμη',
                 photoNotLoaded: 'Η φωτογραφία δεν φόρτωσε. Έλεγξε τη σύνδεσή σου.',
@@ -2586,7 +2588,7 @@
                 var moCaption = localise(mo.caption).trim();
                 if (mo.type === 'image' || mo.type === 'diagram') {
                     arHtml += '<figure style="margin: 0 0 8px; background: #EDF1F5; padding: 10px; border-radius: 8px;">' +
-                        '<img src="' + esc(moUrl) + '" alt="' + esc(moCaption) + '" style="max-width: 100%; border-radius: 6px; display: block;" loading="lazy">' +
+                        '<img src="' + esc(moUrl) + '" alt="' + esc(moCaption || t('scenarioImage')) + '" style="max-width: 100%; border-radius: 6px; display: block;" loading="lazy">' +
                         (moCaption ? '<figcaption style="font-size: 0.8em; color: #3E4A57; margin-top: 6px;">' + esc(moCaption) + '</figcaption>' : '') +
                         '</figure>';
                 } else if (mo.type === 'video' || mo.type === 'document') {

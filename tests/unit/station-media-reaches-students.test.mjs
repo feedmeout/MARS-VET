@@ -14,11 +14,14 @@ const { HubI18n } = loadUmd([MV_CORE, 'ar-app/js/hub-i18n.js'], { document: { re
 const menus = () => [...HUB.matchAll(/<select class="media-type"[^>]*>([\s\S]*?)<\/select>/g)]
     .map(([, options]) => [...options.matchAll(/<option value="(\w+)"/g)].map((m) => m[1]));
 
+/** The page's own word for a key, from its two tables. */
+const word = (key, lang) => [...VIEWER.matchAll(new RegExp(`\\b${key}: '([^']*)'`, 'g'))].map((m) => m[1])[lang === 'el' ? 1 : 0];
+
 /** What the panel shows a student for these entries. */
-function panel(arObjects) {
+function panel(arObjects, lang = 'en') {
     const content = { innerHTML: '' };
     loadFn(VIEWER, 'populateInfoPanel', {
-        document: { getElementById: () => content }, MV, currentLang: 'en', currentLocation: 0,
+        document: { getElementById: () => content }, MV, currentLang: lang, currentLocation: 0, t: (key) => word(key, lang),
         locations: [{}], currentScenario: { locations: [{ arObjects }] }
     })();
     return content.innerHTML;
@@ -42,6 +45,17 @@ test('a diagram is drawn like a picture, a document opens from a link of its own
     assert.match(doc, /<a href="https:\/\/example\.org\/a\.pdf" target="_blank" rel="noopener noreferrer"/);
     assert.match(doc, /micon-file-text/);
     assert.match(panel([{ type: 'video', url: 'https://example.org/v' }]), /micon-play/);
+});
+
+// A picture without a caption had no text for a screen reader here, and an
+// English one on the station page in Greek.
+// Fails against the unmodified tree: 1 of 1.
+test('a picture without a caption is announced, in the page\'s language', () => {
+    const picture = [{ type: 'image', url: 'https://example.org/a.png' }];
+    assert.match(panel(picture), / alt="Scenario image"/);
+    assert.match(panel(picture, 'el'), / alt="Εικόνα του σεναρίου"/);
+    const { LoginI18n } = loadUmd([MV_CORE, 'ar-app/js/login-i18n.js'], { document: { readyState: 'loading', addEventListener() {} } });
+    assert.deepEqual({ ...LoginI18n.map['app.arImageAltFallback'] }, { en: 'Scenario image', el: 'Εικόνα του σεναρίου' });
 });
 
 test('the rule that warns the teacher is the one the students\' page follows', () => {

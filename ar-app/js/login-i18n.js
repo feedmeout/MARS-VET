@@ -1549,6 +1549,7 @@
                                         el: 'Δεν φόρτωσε όλη η δουλειά της ομάδας σου — έλεγξε τη σύνδεσή σου.' },
         'app.alreadyCompletedScenario':{ en: 'You\'ve already completed "{scenario}". Your teacher will unlock the next week when ready.',
                                         el: 'Έχεις ήδη ολοκληρώσει το «{scenario}». Ο/Η εκπαιδευτικός σου θα ξεκλειδώσει την επόμενη εβδομάδα όταν έρθει η ώρα.' },
+        'app.arImageAltFallback':     { en: 'Scenario image',                                                el: 'Εικόνα του σεναρίου' },
         'app.noVocabForLocation':     { en: 'No vocabulary for the current station.',                        el: 'Δεν υπάρχει λεξιλόγιο για αυτόν τον σταθμό.' },
 
         // ---- Demo fix for partners ----
