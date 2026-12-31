@@ -4719,6 +4719,11 @@ class MARSVETApp {
                 // teamSize: the size the seats were built for, so the history
                 // credits both roles of a paired seat (RoleRotation.buildRoleHistory).
                 const payload = { teamId: this.teamId, week: refWeek, roles: roles, teamSize: this._teamSizeForGating(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+                // Start and the lesson's end confirm a claim that stands. The
+                // record says all of it already: written again, it cost a
+                // write, and a read on every teammate's phone.
+                if (snap.exists && ['teamId', 'week', 'teamSize'].every((k) => data[k] === payload[k])
+                    && Object.keys(data.roles || {}).every((r) => data.roles[r] === roles[r]) && data.roles?.[role] === myId) return;
                 if (snap.exists) tx.update(ref, payload); else tx.set(ref, payload);
             });
             // Written, but a newer pick took over meanwhile: that one decides

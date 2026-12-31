@@ -726,7 +726,9 @@ The transactional 30 s team-undo window.
   serverTimestamp}`. `teamSize` is the team's gating size when the claim was made
   (`_teamSizeForGating`); docs written before the field have none. It
   re-checks `roles[role]` inside the transaction (`'role-taken'`) and releases the
-  claimer's other entries; clearing a pick releases via a transaction too. `week` is
+  claimer's other entries; clearing a pick releases via a transaction too. A claim
+  that the doc already holds in full is not written again (Start confirms the pick,
+  the lesson's end twice more), so `updatedAt` is the last change. `week` is
   the week of the doc's own id (`_claimDocWeek`), and a claim whose doc the device's
   coordination left while the transaction was on its way writes nothing there
   (`'week-moved'`); before 18 Dec 2026 a claim in flight at a week change could stamp
