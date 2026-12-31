@@ -708,6 +708,25 @@ test('the hotel handover: the document is the witness statement, and one invoice
     assert.doesNotMatch(read('js/guide-lines.js'), /settled before 3 October|διευθετηθεί πριν από τις 3 Οκτωβρίου|appointment the licence depends on/);
 });
 
+// The hotel is full, and the praised plan gave the honeymooners a suite without a
+// word on the guest who sleeps in it, and sent the guest with the walking stick to
+// the villa unseen. "78% of walked guests" stood as a fact of the whole trade; it is
+// this hotel's own record. Three guests less Mr Katsaros are the two who move, so
+// the journalist is one of them.
+// Fails against the unmodified tree: 1 of 1.
+test('the double booking: a taken suite is given up by agreement, and the villa only without steps', () => {
+    const [first, second, last] = story('tourism-05').decisionPoints;
+    const plan = last.options.find((o) => o.id === 'tailored_hybrid').consequence;
+    assert.match(plan.en, /One suite guest \(not the corporate clients\) must agree to move/);
+    assert.match(plan.el, /Ένας πελάτης σουίτας \(όχι οι εταιρικοί\) πρέπει να δεχτεί/);
+    assert.match(plan.en, /only if it has no steps and he agrees/);
+    assert.match(plan.el, /μόνο αν δεν έχει σκαλιά και αν συμφωνεί/);
+    assert.match(first.options[0].consequence.en, /our record shows that 78% of moved guests/);
+    assert.match(first.options[0].consequence.el, /το αρχείο μας δείχνει ότι το 78%/);
+    assert.match(second.options[0].consequence.en, /So the journalist would be one of the two/);
+    assert.match(second.options[0].consequence.el, /Άρα η δημοσιογράφος θα ήταν μία από τους δύο/);
+});
+
 // The overbooking story taught a rule that does not exist: 12 (and 14) hours'
 // notice to the guests, €5,000 for each guest and €15,000 for a late notice. The
 // law asks the hotel for a stay of the same category in the same area, with the

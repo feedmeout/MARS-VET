@@ -20052,8 +20052,8 @@ const SCENARIOS_DATA = {
                   "el": "Επιλογή Α: μεταφορά των 3 που έκλεισαν τελευταίοι στο Poseidon Palace (~€2.100, ασφαλισμένη, νομικά ασφαλέστερη)."
                 },
                 "consequence": {
-                  "en": "Cheapest and legally safest option: the Poseidon Palace has 4 stars, like the Meltemi, and is within 1km. However, 78% of walked guests leave negative reviews. The honeymoon couple's premium package cannot be replicated at the partner hotel. The travel journalist's negative article could cost €20,000+ in lost bookings.",
-                  "el": "Φθηνότερη και νομικά ασφαλέστερη επιλογή: το Poseidon Palace έχει 4 αστέρια, όπως το Meltemi, και απέχει έως 1 χλμ. Ωστόσο, 78% των μεταφερθέντων πελατών αφήνουν αρνητικές κριτικές. Το premium πακέτο του ζευγαριού του μήνα του μέλιτος δεν μπορεί να αναπαραχθεί στο συνεργαζόμενο ξενοδοχείο. Ένα αρνητικό άρθρο της ταξιδιωτικής δημοσιογράφου θα μπορούσε να κοστίσει πάνω από €20.000 σε χαμένες κρατήσεις."
+                  "en": "Cheapest and legally safest option: the Poseidon Palace has 4 stars, like the Meltemi, and is within 1km. However, our record shows that 78% of moved guests leave negative reviews. The honeymoon couple's premium package cannot be replicated at the partner hotel. The travel journalist's negative article could cost €20,000+ in lost bookings.",
+                  "el": "Φθηνότερη και νομικά ασφαλέστερη επιλογή: το Poseidon Palace έχει 4 αστέρια, όπως το Meltemi, και απέχει έως 1 χλμ. Ωστόσο, το αρχείο μας δείχνει ότι το 78% όσων μεταφέρονται αφήνει αρνητικές κριτικές. Το premium πακέτο του ζευγαριού του μήνα του μέλιτος δεν μπορεί να αναπαραχθεί στο συνεργαζόμενο ξενοδοχείο. Ένα αρνητικό άρθρο της ταξιδιωτικής δημοσιογράφου θα μπορούσε να κοστίσει πάνω από €20.000 σε χαμένες κρατήσεις."
                 },
                 "isOptimal": false
               },
@@ -20127,8 +20127,8 @@ const SCENARIOS_DATA = {
                   "el": "Εφάρμοσε την Επιλογή Α μόνο για 2 πελάτες και βρες άλλη λύση για τον τρίτο."
                 },
                 "consequence": {
-                  "en": "Acknowledges the constraint but still requires a secondary plan. Mr. Katsaros cannot be one of the two (mobility issue). The third should not be the journalist (reputation risk). Little flexibility remains.",
-                  "el": "Αναγνωρίζει τον περιορισμό αλλά απαιτεί δευτερεύον σχέδιο. Ο κ. Κατσαρός δεν μπορεί να είναι ένας από τους δύο (πρόβλημα κινητικότητας). Ο τρίτος πελάτης δεν θα έπρεπε να είναι η δημοσιογράφος (κίνδυνος για τη φήμη). Μένει ελάχιστη ευελιξία."
+                  "en": "Acknowledges the constraint but still requires a secondary plan. Mr. Katsaros cannot be one of the two (mobility issue). So the journalist would be one of the two (reputation risk). Little flexibility remains.",
+                  "el": "Αναγνωρίζει τον περιορισμό αλλά απαιτεί δευτερεύον σχέδιο. Ο κ. Κατσαρός δεν μπορεί να είναι ένας από τους δύο (πρόβλημα κινητικότητας). Άρα η δημοσιογράφος θα ήταν μία από τους δύο (κίνδυνος για τη φήμη). Μένει ελάχιστη ευελιξία."
                 },
                 "isOptimal": false
               },
@@ -20202,8 +20202,8 @@ const SCENARIOS_DATA = {
                   "el": "Σουίτα στους νεόνυμφους, βίλα με οδηγό στον κ. Κατσαρό, συνεργαζόμενο ξενοδοχείο στη δημοσιογράφο."
                 },
                 "consequence": {
-                  "en": "Addresses each guest's specific needs and constraints. The journalist stays within the insurance and her booking terms and gets the interview she asked for. Honeymoon couple keeps their special experiences. Katsaros gets personal attention, but the villa is not in the same area, so he must agree to it first. However, coordinating three solutions simultaneously is operationally complex and risks errors under time pressure.",
-                  "el": "Αντιμετωπίζει τις συγκεκριμένες ανάγκες και τους περιορισμούς κάθε πελάτη. Η δημοσιογράφος μένει εντός των όρων της ασφάλισης και της κράτησής της και παίρνει τη συνέντευξη που ζήτησε. Το ζευγάρι του μήνα του μέλιτος κρατά τις ξεχωριστές εμπειρίες του. Ο κ. Κατσαρός λαμβάνει προσωπική φροντίδα, αλλά η βίλα δεν είναι στην ίδια περιοχή, άρα πρέπει πρώτα να συμφωνήσει ο ίδιος. Ωστόσο, ο ταυτόχρονος συντονισμός τριών λύσεων είναι λειτουργικά πολύπλοκος και, με την πίεση του χρόνου, ενέχει κίνδυνο λαθών."
+                  "en": "Addresses each guest's specific needs and constraints. The journalist stays within the insurance and her booking terms and gets the interview she asked for. Honeymoon couple keeps their special experiences. One suite guest (not the corporate clients) must agree to move to the second room at the partner hotel, with compensation. The villa is not in the same area, so Mr Katsaros goes there only if it has no steps and he agrees. However, coordinating three solutions simultaneously is operationally complex and risks errors under time pressure.",
+                  "el": "Αντιμετωπίζει τις συγκεκριμένες ανάγκες και τους περιορισμούς κάθε πελάτη. Η δημοσιογράφος μένει εντός των όρων της ασφάλισης και της κράτησής της και παίρνει τη συνέντευξη που ζήτησε. Το ζευγάρι του μήνα του μέλιτος κρατά τις ξεχωριστές εμπειρίες του. Ένας πελάτης σουίτας (όχι οι εταιρικοί) πρέπει να δεχτεί, με αποζημίωση, το δεύτερο δωμάτιο στο συνεργαζόμενο ξενοδοχείο. Η βίλα δεν είναι στην ίδια περιοχή, άρα ο κ. Κατσαρός πηγαίνει εκεί μόνο αν δεν έχει σκαλιά και αν συμφωνεί. Ωστόσο, ο ταυτόχρονος συντονισμός τριών λύσεων είναι λειτουργικά πολύπλοκος και, με την πίεση του χρόνου, ενέχει κίνδυνο λαθών."
                 },
                 "isOptimal": true
               },
