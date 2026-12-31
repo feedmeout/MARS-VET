@@ -792,7 +792,8 @@ Two students of one class who type the same name share a code, so a code is eras
 without a person's decision only when `paperCodeHeld` finds every row under it, in every
 collection, to be of one teacher:
 
-- `autoReview` approves a request with `teacherUid` when that teacher owns every row.
+- `autoReview` approves a request with `teacherUid` when that teacher owns every row. Else it
+  stays `pending` with the reason in `lastError` and `autoReview.reason`.
 - `followPaperCodes` runs when an approved request of a signed-in student is marked, while
   their questionnaires are still there. Each code they name becomes a request of its own,
   `<requestId>-paper-<n>` with `fromRequest`, its own grace week, purge and audit. It

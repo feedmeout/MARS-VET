@@ -209,7 +209,8 @@
             return (req.autoReview && req.autoReview.verified === false) ? 'review' : 'checking';
         }
         if (status === 'approved') {
-            return (req.lastError || req.attempts || phase === 'mark-failed') ? 'retrying' : 'waiting';
+            // What held a paper code for the admin is no failed mark.
+            return ((req.lastError && !PAPER_REASONS.includes(req.lastError)) || req.attempts || phase === 'mark-failed') ? 'retrying' : 'waiting';
         }
         if (phase === 'marked') return 'grace';
         return 'unknown';

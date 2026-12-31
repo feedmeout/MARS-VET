@@ -1470,8 +1470,8 @@ The GDPR right-to-erasure queue.
   `source: 'paper-code'` for a code that a leaving student's questionnaire names.
 - **Review** starts at `pending`. `autoReview` approves requests that prove ownership, and a
   teacher's for a `P_` code when every row under it is that teacher's.
-  An admin decides the rest in the hub. A `P_` collision at mark or purge returns
-  the request to `pending` with the reason in `lastError`.
+  An admin decides the rest in the hub. A `P_` collision at review, mark or purge leaves
+  the request `pending` with the reason in `lastError`.
 - **Consumer** (Admin SDK, bypassing rules): `scripts/process-deletion-requests.mjs`
   flips `status` `approved → marked` (adding `markedAt`, `purgeAfter`, `processedBy`),
   then after the grace window to `done` (adding `processedAt` and `namedAccount`, and

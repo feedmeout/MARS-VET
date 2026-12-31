@@ -520,6 +520,8 @@ test('a request for the answers under a paper code says who asked, and why it wa
     // The downloaded record keeps the reason; the processor writes these words.
     const row = M.buildRow('x', paper('x', { lastError: 'Paper code named by another student' })[1], null, NOW);
     assert.equal(row.last_error, 'Paper code named by another student');
+    // Approved by the admin, it waits for the run; no mark has failed.
+    assert.equal(M.buildRow('x', paper('x', { status: 'approved', lastError: 'Paper code matches multiple teacher scopes' })[1], null, NOW).state, 'waiting');
     for (const reason of ['matches multiple teacher scopes', 'named by another student', 'named without a teacher']) {
         assert.ok(SCRIPT.includes(`'Paper code ${reason}'`) && SRC.includes(`'Paper code ${reason}'`), reason);
     }

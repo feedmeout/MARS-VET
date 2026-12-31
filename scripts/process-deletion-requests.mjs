@@ -1219,12 +1219,14 @@ async function cancelRequest(requestId) {
 // proof, so two writes per S### approved the erasure of the whole cohort.
 const FINAL_ID = /^S\d{3}$/;
 
+/** The proof, null without one, or { held } with the reason that a paper code is not safe to erase. */
 async function ownershipOf(data) {
     const pseudonym = typeof data.pseudonym === 'string' && data.pseudonym ? data.pseudonym : null;
     const authUid = typeof data.authUid === 'string' && data.authUid ? data.authUid : null;
     if (!pseudonym) return 'own-account-only';
     if (data.teacherUid && !data.fromRequest && !authUid && PAPER_CODE.test(pseudonym)) {
-        return await paperCodeHeld(pseudonym, data.teacherUid) ? null : 'paper-code-of-teacher';
+        const held = await paperCodeHeld(pseudonym, data.teacherUid);
+        return held ? { held } : 'paper-code-of-teacher';
     }
     if (!authUid) return null;
     if (FINAL_ID.test(pseudonym)) {
@@ -1243,8 +1245,10 @@ async function autoReview() {
     let held = 0;
     for (const reqDoc of snap.docs) {
         let reason = null;
+        let paper = null;
         try {
             reason = await ownershipOf(reqDoc.data());
+            if (reason && reason.held) [reason, paper] = [null, reason.held];
         } catch {
             console.error(`  request ${reqDoc.id}: ownership check failed`);
             held++;
@@ -1254,8 +1258,15 @@ async function autoReview() {
         if (dryRun) continue;
         const update = reason
             ? { status: 'approved', reviewedBy: 'auto', reviewedAt: FieldValue.serverTimestamp(),
+                // What held it on an earlier day holds no more.
+                lastError: FieldValue.delete(),
                 autoReview: { verified: true, reason, checkedAt: FieldValue.serverTimestamp() } }
             : { autoReview: { verified: false, reason: 'not-confirmed', checkedAt: FieldValue.serverTimestamp() } };
+        // As followPaperCodes stores it: the hub tells the admin from here.
+        if (paper) {
+            update.lastError = paper;
+            update.autoReview.reason = paper;
+        }
         try {
             // Only if nobody decided meanwhile: an admin's reject in the hub
             // must not be overwritten by a run that read the request earlier.

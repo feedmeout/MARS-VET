@@ -242,8 +242,22 @@ test('a teacher\'s request waits for an admin when one row under the code is not
         await h.run();
         assert.equal(h.req.status, 'pending', what);
         assert.equal(h.req.autoReview.verified, false, what);
+        assert.equal(h.req.autoReview.reason, 'Paper code matches multiple teacher scopes', what);
+        assert.equal(h.req.lastError, 'Paper code matches multiple teacher scopes', what);
         for (const name of Object.keys(before)) assert.deepEqual(docs[name], before[name], `${what}: ${name}`);
     }
+});
+
+test('the reason goes from the request once it holds no more', async () => {
+    const docs = lesson({ surveys: { x: kiosk({ teacherUid: 'teacherB' }) } });
+    const h = processor(TEACHER_ASK, docs);
+    await h.review();
+    assert.equal(h.req.lastError, 'Paper code matches multiple teacher scopes');
+    delete docs.paper_micro_surveys.x;
+    await h.review();
+    assert.equal(h.req.status, 'approved');
+    assert.equal(h.req.autoReview.reason, 'paper-code-of-teacher');
+    assert.ok(!('lastError' in h.req));
 });
 
 test('another teacher\'s student who answers under the code in the week of grace keeps the answers', async () => {
