@@ -108,7 +108,7 @@ test('the leaderboard really does source through this module', () => {
     // getAllSessionsWithEvents call ever goes away the risk changes shape, and
     // the assertion should be revisited, not deleted.
     const lb = code(read('ar-app/js/leaderboard-system.js'));
-    assert.match(lb, /window\.FirebaseService\.getAllSessionsWithEvents\(\s*500, \{ className: this\.className \|\| undefined, markCut: false \}\)/,
+    assert.match(lb, /window\.FirebaseService\.getAllSessionsWithEvents\(\s*500, \{ classId: this\._classSpec\(\) \|\| undefined, className: this\.className \|\| undefined, markCut: false \}\)/,
         'leaderboard-system.js takes its third data source from here');
     const td = code(read('ar-app/analytics/teacher-dashboard.html'));
     assert.match(td, /window\.FirebaseService\.subscribeToAllSessions\(/,
@@ -124,6 +124,7 @@ const TAGGED_READERS = [
     'onActiveSessionsUpdate(callback) {',
     'getSessionsBySpecialization(specialization) {',
     'getAllSessionsWithEvents(limit = 500, opts = {}) {',
+    'getEarlierSessions(classId = null, limit = 2000) {',
     '_attachSessionsSnapshot(base, onChange, limit) {',
     'getSessionsByTeam(teamName) {',
     // getEventsForSession wraps _readSessionEvents (it only adds the catch); the
@@ -171,13 +172,13 @@ test('that method list is every tagged reader, not a subset', () => {
 
 test('every sessions/events read routes through the guard', () => {
     const body = code(FS_SRC);
-    // One guarded read per tagged reader, plus two: getAllSessionsWithEvents
-    // reads twice — the class-scoped query and its unscoped fallback (taken
-    // when the composite index is missing) each route through the guard — and
-    // so do the sessions before a full window (_olderSessions).
+    // One guarded read per tagged reader, plus three: getAllSessionsWithEvents
+    // reads in three ways — a class by its id, by its name, and the unscoped
+    // fallback (taken when the composite index is missing) each route through
+    // the guard — and so do the sessions before a full window (_olderSessions).
     const calls = body.match(/this\._visibleDocs\(/g) || [];
-    assert.equal(calls.length, TAGGED_READERS.length + 2,
-        `expected ${TAGGED_READERS.length + 2} guarded reads, found ${calls.length}`);
+    assert.equal(calls.length, TAGGED_READERS.length + 3,
+        `expected ${TAGGED_READERS.length + 3} guarded reads, found ${calls.length}`);
 });
 
 test('the predicate is not re-implemented here', () => {

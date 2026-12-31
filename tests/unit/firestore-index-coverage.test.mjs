@@ -88,11 +88,19 @@ const SITES = [
             { collection: 'sessions', eq: ['teacherUid', 'specialization'], order: ['startTime', DESC] },
         ] },
     { file: 'ar-app/analytics/firebase-service.js', site: 'async getAllSessionsWithEvents(limit = 500, opts = {}) {',
-        calls: { orderBy: 2 }, injected: ['teacherUid'],
+        calls: { orderBy: 3 }, injected: ['teacherUid', 'classId'],
         shapes: [
             { collection: 'sessions', eq: ['teacherUid'], order: ['startTime', DESC] },
+            { collection: 'sessions', eq: ['teacherUid', 'classId'], order: ['startTime', DESC] },
             { collection: 'sessions', eq: ['className'], order: ['startTime', DESC] },
             { collection: 'sessions', eq: ['teacherUid', 'className'], order: ['startTime', DESC] },
+        ] },
+    // `own` is _ownSessions(classId): both fields come from there.
+    { file: 'ar-app/analytics/firebase-service.js', site: 'async getEarlierSessions(classId = null, limit = 2000) {',
+        calls: { orderBy: 1, range: 2 }, injected: ['teacherUid', 'classId'],
+        shapes: [
+            { collection: 'sessions', eq: ['teacherUid', 'classId'], order: ['startTime', DESC] },
+            { collection: 'sessions', eq: ['teacherUid'], order: ['startTime', DESC] },
         ] },
     // `base` is subscribeToAllSessions's _scopedCollection('sessions').
     { file: 'ar-app/analytics/firebase-service.js', site: '_attachSessionsSnapshot(base, onChange, limit) {',
@@ -104,12 +112,13 @@ const SITES = [
             { collection: 'sessions', eq: ['teamName'], order: ['startTime', DESC] },
             { collection: 'sessions', eq: ['teacherUid', 'teamName'], order: ['startTime', DESC] },
         ] },
-    // `base` is the query of the window it goes on from (both of the above).
+    // `base` is the query of the window it goes on from.
     { file: 'ar-app/analytics/firebase-service.js',
         site: "async _olderSessions(base, snap, limit, className = '') {",
-        calls: { orderBy: 1, range: 1 }, injected: ['teacherUid', 'className'],
+        calls: { orderBy: 1, range: 1 }, injected: ['teacherUid', 'className', 'classId'],
         shapes: [
             { collection: 'sessions', eq: ['teacherUid'], order: ['startTime', DESC] },
+            { collection: 'sessions', eq: ['teacherUid', 'classId'], order: ['startTime', DESC] },
             { collection: 'sessions', eq: ['className'], order: ['startTime', DESC] },
             { collection: 'sessions', eq: ['teacherUid', 'className'], order: ['startTime', DESC] },
         ] },

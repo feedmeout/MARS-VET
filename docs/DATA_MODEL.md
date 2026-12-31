@@ -144,7 +144,7 @@ their own teacher's stream. See `docs/APPCHECK.md`.
 
 ## Composite indexes
 
-`firestore.indexes.json` carries 30 indexes and no field overrides. `sessions` and
+`firestore.indexes.json` carries 31 indexes and no field overrides. `sessions` and
 `events` are dominated by `teacherUid + …` combinations matching the owner-scoped
 dashboard queries; `tests/unit/firestore-index-coverage.test.mjs` lists every
 ordered, ranged or array-contains query in `ar-app/` with the index serving it,
@@ -1068,7 +1068,7 @@ The transactional 30 s team-undo window.
   from `paperProgress` + `teams` (`_fetchPaperTeamEntries`). Runs are grouped by the
   class's id and published under its name in `teacherClasses`, so a renamed class keeps
   its earlier runs; a run whose class is not in that list keeps the name it was recorded
-  with. PII-free by design: team
+  with, unless another class has that name now: then it is left out. PII-free by design: team
   display names and metric percentages only. Each AR team entry also carries
   `weights: {preset, wordCount, turnBalance, infoSharing, consensusBonus}`, the
   scoring weights its `compositeScore` was computed with (whole points of 100, from

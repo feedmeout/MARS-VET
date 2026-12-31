@@ -4099,6 +4099,25 @@
         detection: 'A P_ code that an earlier export holds and a later one does not.',
         columns: { raw: 'student_id (P_ codes), paper_student_id', corrected: null, flag: null },
         notFolded: 'Two students of one class who typed the same name share a code, so their answers leave together.'
+    }, {
+        id: 'STANDINGS-WHOLE-CLASS',
+        metric: 'Class standings that students see, the hub\'s Team Leaderboard and its file: Rank, Composite Score, Session Count',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The standings count every lesson of the class. Before, the ones that students see counted the newest 500 ' +
+            'sessions of all the teacher\'s classes, so with three classes of 28 the first weeks fell out after six, and ' +
+            'the hub\'s counted only the lessons since the class was last renamed. A new class with the name of a deleted ' +
+            'one no longer has that one\'s teams among its own.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the teacher\'s dashboard loads the new bundle and publishes the standings again.',
+        detection: 'A published team whose sessionCount is lower than the number of stories that its sessions show as finished.',
+        columns: {
+            raw: 'Rank, Composite Score, Session Count',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored sessions and events and the research tables are unchanged. A standing published earlier is ' +
+            'replaced at the next one, not kept.'
     }],
     };
     }

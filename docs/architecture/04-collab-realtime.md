@@ -1294,7 +1294,8 @@ category share a rank (1, 1, 3). The student window still uses adjacent rows.
 1. **Demo mode** — localStorage mocks only; stale mocks are purged per team on
    real init.
 2. **Teacher surfaces** (`FirebaseService.getAllSessionsWithEvents` present) —
-   aggregates the class-scoped sessions-plus-events feed.
+   aggregates the class-scoped sessions-plus-events feed, by the class's id
+   (`_inClass`; by its name for the testing sandbox and for a session with no id).
    `_aggregateTeamsFromSessions` pools all device page-sessions of one
    team run and dedupes events by `eventId`; one entry per device would show 0%
    turn balance and info sharing on every real team.
@@ -1320,7 +1321,10 @@ quality per scenario; its channel key mirrors `marsvetTeamChannelKey`.
 the doc id's `__`-prefix to equal the caller's uid and pin `publishedBy` to it),
 throttled by `PUBLISH_THROTTLE_MS`
 (5 min), `demo_`-prefixed sessions and, for an admin, who reads them all, other
-teachers' sessions filtered out (`_ownLessons`), and paper-arm teams
+teachers' sessions filtered out (`_ownLessons`), the sessions of a deleted class
+kept off the board of the class that has its name now, a class's lessons from
+before the newest 500 added (`docs/architecture/06-research-analytics.md`,
+"A class's whole programme"), and paper-arm teams
 overlaid from the hub's `paperProgress` log (`_fetchPaperTeamEntries`;
 the `W0` training week is skipped, as `isPracticeScenario` skips the AR arm's)
 so an all-paper class still gets a snapshot. The mean uses percentage marks.

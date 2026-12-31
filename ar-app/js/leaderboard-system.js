@@ -614,6 +614,26 @@ const LeaderboardSystem = {
     },
 
     /**
+     * The id of the class on show, or null when it can only go by its name:
+     * none chosen, or the testing sandbox (C00), whose sessions can carry
+     * another id.
+     */
+    _classSpec() {
+        return (this.className && this.classId && this.classId !== 'default-class' && this.classId !== this.SANDBOX_CLASS_ID)
+            ? this.classId : null;
+    },
+
+    /**
+     * Is the session of the class on show? By the class's id, which survives a
+     * rename and which no later class gets; a name comes back. By its name
+     * where either has no id.
+     */
+    _inClass(session) {
+        const spec = this._classSpec();
+        return (spec && session.classId) ? session.classId === spec : session.className === this.className;
+    },
+
+    /**
      * Get all teams for leaderboard
      */
     async getAllTeams() {
@@ -657,10 +677,12 @@ const LeaderboardSystem = {
                 // Scope the 500-session fetch budget to the class being
                 // viewed (when one is selected) — otherwise every class the
                 // teacher runs shares one window and the selected class's
-                // history shrinks over the term. No figure here asks which
+                // history shrinks over the term. By its id: a session keeps
+                // the name the class had that day, so by name the lessons
+                // from before a rename were missing. No figure here asks which
                 // lesson the window cuts, so the read that finds it is left out.
                 const sessionsWithEvents = await window.FirebaseService.getAllSessionsWithEvents(
-                    500, { className: this.className || undefined, markCut: false });
+                    500, { classId: this._classSpec() || undefined, className: this.className || undefined, markCut: false });
                 let uid = null;
                 try { uid = (firebase.auth().currentUser || {}).uid || null; } catch (e) { /* no sign-in: every lesson read */ }
                 const teams = this._aggregateTeamsFromSessions(
@@ -766,6 +788,11 @@ const LeaderboardSystem = {
     // reads it back (public read, same posture as teamDrafts) and merges its
     // own device-local evidence on top.
 
+    // The testing sandbox ("Default Class"): PseudonymisedIds.DEFAULT_CLASSROOM_ID.
+    SANDBOX_CLASS_ID: 'C00',
+    // The device's record of the standings it published for a class with lessons
+    // before the window: { snapshot doc id: what they were computed from }.
+    PUBLISHED_KEY: 'marsvet-published-standings',
     PUBLISH_THROTTLE_MS: 5 * 60 * 1000,
     _lastPublishedAt: 0,
     _classSnapshotPromise: null,
@@ -813,13 +840,22 @@ const LeaderboardSystem = {
             // survives a rename and no other class gets it, so the runs before
             // and after a rename stand on one board, under today's name.
             const nameOf = (s) => (s && s.teacherUid === user.uid && names.get(s.classId)) || (s && s.className) || null;
+            // A deleted class's runs keep its name too, and stay off the board
+            // of the class that has it now. The sandbox's can carry any id.
+            const taken = new Set(names.values());
+            const ofDeleted = (s) => !!s && s.teacherUid === user.uid && !!s.classId && !names.has(s.classId) &&
+                taken.has(s.className) && s.className !== names.get(this.SANDBOX_CLASS_ID);
 
             const byClass = new Map();
             for (const entry of feed) {
-                const cn = nameOf(entry && entry.session);
+                const s = entry && entry.session;
+                if (ofDeleted(s)) continue;
+                const cn = nameOf(s);
                 const key = cn || 'default';
-                if (!byClass.has(key)) byClass.set(key, { className: cn, entries: [] });
-                byClass.get(key).entries.push(entry);
+                if (!byClass.has(key)) byClass.set(key, { className: cn, entries: [], ids: new Set() });
+                const group = byClass.get(key);
+                group.entries.push(entry);
+                if (s && s.teacherUid === user.uid && s.classId && cn !== names.get(this.SANDBOX_CLASS_ID)) group.ids.add(s.classId);
             }
 
             // Paper teams have no AR sessions, so the session feed alone can
@@ -831,20 +867,51 @@ const LeaderboardSystem = {
             const paperByClass = await this._fetchPaperTeamEntries(db, user.uid, names);
             for (const [key] of paperByClass) {
                 if (!byClass.has(key)) {
-                    byClass.set(key, { className: key === 'default' ? null : key, entries: [] });
+                    byClass.set(key, { className: key === 'default' ? null : key, entries: [], ids: new Set() });
                 }
             }
+
+            // The feed is the account's newest sessions. Once those are not all
+            // of them, the class's earlier ones are read by its id, or its board
+            // would lose the first weeks. They are read only for a class with
+            // something new since this device last published it: the board of
+            // any other stands, so opening the page costs what it did.
+            const FS = window.FirebaseService;
+            const windowIsFull = !!(FS && FS.windowIsFull);
+            let published = {};
+            try { published = JSON.parse(localStorage.getItem(this.PUBLISHED_KEY) || '{}') || {}; } catch (e) { published = {}; }
+            const basis = {};
 
             const writes = [];
             let deferred = 0;
             for (const [key, group] of byClass) {
                 const preset = (group.className && presetByClass.get(group.className)) || 'default';
-                const aggregated = this._aggregateTeamsFromSessions(group.entries, null, preset);
+                const docId = this._snapshotDocId(user.uid, key === 'default' ? null : key);
+                const score = (entries) => this._aggregateTeamsFromSessions(entries, null, preset);
+                let aggregated = score(group.entries);
                 // A class with runs still loading on the local device is not
                 // published: its students keep the last snapshot rather than
                 // standings that leave those runs out (a lower Done count, a
                 // score from an earlier run).
-                if (aggregated.some((t) => t.loadingRuns > 0)) { deferred++; continue; }
+                const loading = () => aggregated.some((t) => t.loadingRuns > 0);
+                if (loading()) { deferred++; continue; }
+                let from = null;
+                if (windowIsFull && group.ids.size) {
+                    from = JSON.stringify([this._newestSave(group.entries), preset, paperByClass.get(key) || []]);
+                    if (published[docId] === from) { deferred++; continue; }
+                    try {
+                        const read = await Promise.all([...group.ids].map((id) => FS.getEarlierSessions(id)));
+                        if (read.includes(null)) from = null;   // no index yet: the window alone, as before
+                        const held = new Set(group.entries.map(({ session: s }) => s.sessionId || s.id));
+                        aggregated = score(group.entries.concat(read.flat()
+                            .filter((entry) => entry && !held.has(entry.session.sessionId || entry.session.id))));
+                    } catch (e) {
+                        console.warn('[Leaderboard] earlier lessons could not be read, the last standings stay:', e);
+                        deferred++;
+                        continue;
+                    }
+                    if (loading()) { deferred++; continue; }
+                }
                 let classTeams = this.processTeamsForLeaderboard(aggregated);
                 // Merge the class's paper teams; an AR entry wins a duplicate
                 // (a team reassigned mid-study has richer AR evidence).
@@ -863,8 +930,8 @@ const LeaderboardSystem = {
                 // Doc id is scoped to the publishing teacher so two teachers
                 // with an identically-named class (or unstamped 'default'
                 // sessions) can never clobber each other's snapshot. Doc ids
-                // may not contain '/'; keep the rest readable.
-                const docId = this._snapshotDocId(user.uid, key === 'default' ? null : key);
+                // may not contain '/'; keep the rest readable (_snapshotDocId).
+                if (from) basis[docId] = from;
                 writes.push(db.collection('classLeaderboards').doc(docId).set({
                     className: group.className,
                     teams: JSON.parse(JSON.stringify(classTeams)),
@@ -879,11 +946,23 @@ const LeaderboardSystem = {
             if (writes.length === 0) return false;
             await Promise.all(writes);
             this._lastPublishedAt = Date.now();
+            try {
+                if (windowIsFull) localStorage.setItem(this.PUBLISHED_KEY, JSON.stringify({ ...published, ...basis }));
+            } catch (e) { /* a full or blocked store: they are published again next time */ }
             return true;
         } catch (e) {
             console.warn('[Leaderboard] Standings publish failed:', e);
             return false;
         }
+    },
+
+    /** When the newest of these sessions was last written, in ms. */
+    _newestSave(entries) {
+        return entries.reduce((newest, { session: s }) => {
+            const at = s.savedAt;
+            return Math.max(newest, (at && typeof at.toMillis === 'function' ? at.toMillis() : 0)
+                || Date.parse(s.lastActivityAt || s.startTime) || 0);
+        }, 0);
     },
 
     /**
@@ -1202,10 +1281,8 @@ const LeaderboardSystem = {
         for (const entry of (sessionsWithEvents || [])) {
             const session = entry.session || {};
             // Scope to the selected class: when a class is active, only count
-            // sessions stamped with that class. (Legacy sessions with no
-            // className are excluded while a class is selected — same as the
-            // hub's own className-filtered queries.)
-            if (classFilter && session.className !== classFilter) continue;
+            // sessions stamped with that class (_inClass).
+            if (classFilter && !this._inClass(session)) continue;
             // Training runs (Week 0 "Ministry of Augmentation") never score:
             // competition starts fair in Week 1.
             if (this.isPracticeScenario(session.scenarioId)) continue;
