@@ -391,6 +391,14 @@ renders `MCAllStudents`; Admin runs `loadTeacherList()` and
 `mcLoadTeacherPinStatus()`; Analytics lazily loads the LA dashboard iframe
 (`ensureDashboardFrameLoaded`).
 
+The browser's Back and Forward move inside the hub. Each click that opens
+another place (`hubPlace`: the main tab, its inner tab, the open class) adds a
+step to the browser's history, without a change of the address; `popstate`
+opens that place again (`hubGoToPlace`) with the functions that the buttons use.
+Back from the first place leaves the hub, as does Back with no click before it.
+A class that was renamed or deleted since is not opened. The steps inside the
+story, scene and subject editors are not kept.
+
 My Classes has three columns: class sidebar, class detail pane, and the attention
 rail (`#attn-panel`, in `#mc-attn-aside`). The rail shows only while a lesson
 runs (`mcAttnRailWanted`: active, or locked within the last half hour), open

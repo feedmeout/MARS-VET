@@ -417,6 +417,56 @@
         }
         window.gotoTab = gotoTab;
 
+        // ---------- The browser's Back and Forward inside the hub ----------
+        // The hub is one page, so Back left it from any tab. Each click that
+        // opens another place leaves a step in the browser's history: the main
+        // tab, its inner tab and, in My Classes, the open class. The address
+        // stays as it is.
+        function hubPlace() {
+            const tab = document.querySelector('.tab-content.active')?.id || '';
+            if (tab === 'my-classes') {
+                const cls = window.AppState ? AppState.getSelectedClassName() : null;
+                return { tab, cls, sub: cls ? mcActiveSubtab : null };
+            }
+            const inner = document.querySelector('.tab-content.active .data-tab-btn.active[data-cl-tab], .tab-content.active .data-tab-btn.active[data-ah-tab]');
+            return { tab, sub: inner ? inner.dataset.clTab || inner.dataset.ahTab : null };
+        }
+        function hubKeepPlace(place, step) {
+            if (JSON.stringify(place) === JSON.stringify(history.state && history.state.hubPlace)) return;
+            try { history[step ? 'pushState' : 'replaceState']({ hubPlace: place }, ''); } catch (_) { /* Back works as before */ }
+        }
+        function hubGoToPlace(place) {
+            const now = hubPlace();
+            if (place.tab !== now.tab) gotoTab(place.tab);
+            if (place.tab === 'content-library' && place.sub) clSwitchSubtab(place.sub);
+            if (place.tab === 'analytics-hub' && place.sub) ahSwitchSubtab(place.sub);
+            if (place.tab !== 'my-classes' || !window.AppState) return;
+            const open = AppState.getSelectedClassName();
+            if (place.cls === open) {
+                if (open && place.sub && place.sub !== mcActiveSubtab) mcV2ShowTab(place.sub);
+            } else if (!place.cls || (getClasses() || []).some(c => c && c.name === place.cls)) {   // renamed or deleted since: the open class stays
+                mcActiveSubtab = place.sub;
+                mcTabChosen = !!place.sub;
+                AppState.setSelectedClass(place.cls);
+                mcRenderClassList();
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            // Before the click's own work: the step it starts from is where the
+            // page is now (it may have moved by itself, or a class got a new name).
+            window.addEventListener('click', () => {
+                const from = hubPlace();
+                hubKeepPlace(from);
+                setTimeout(() => {
+                    const to = hubPlace();
+                    if (JSON.stringify(to) !== JSON.stringify(from)) hubKeepPlace(to, true);
+                }, 0);
+            }, true);
+            window.addEventListener('popstate', e => {
+                if (e.state && e.state.hubPlace) hubGoToPlace(e.state.hubPlace);
+            });
+        });
+
         // ---------- Students tab — all students + remove ----------
         // A cross-class roster of every logged-in student (the class-scoped
         // assignment list lives in My Classes › Teams). Live onSnapshot
