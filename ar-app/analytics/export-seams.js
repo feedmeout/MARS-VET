@@ -3584,6 +3584,21 @@
         },
         notFolded: 'No correction is applied: the reports and answers are the team\'s own, sent by the teammate named.'
     }, {
+        id: 'SEAT-CHECK-IN-40',
+        metric: 'when the Recorder\'s seat passes after the Recorder\'s phone has died or gone dark (recorder_seat_handover)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The Recorder\'s phone checks in with the database every 40 seconds, before every 30, because each check-in ' +
+            'counts against the daily limit. The seat passes as before when 90 seconds have gone by since the last ' +
+            'check-in, so after a phone has died it passes up to 10 seconds sooner, and about 5 on average. A teammate\'s ' +
+            'phone that was out of touch for 20 seconds, before for 30, counts the 90 seconds from its return.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Not from the stored rows: quiet_seconds holds the time since the last check-in, 90 or a little more, ' +
+            'as before.',
+        columns: { raw: null, corrected: null, flag: null },
+        notFolded: 'No stored row changes. The event keeps its name and its fields.'
+    }, {
         id: 'DECISION-PAGE-LEFT',
         metric: 'decision_made and the Recorder\'s decision_vote when the Recorder leaves the page right after Confirm',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],

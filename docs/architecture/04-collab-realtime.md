@@ -834,9 +834,13 @@ app hands it on by itself, and nothing on the screen asks the team to.
   (`app.js _enterSeat` from `renderCurrentLocation`), the writing page
   (`showWritingTask`) or the AR view (`scene-viewer.html enterSeat`, at load and
   on a station change); the first check-in makes the document with `firstAt`.
-  The Recorder's device also checks in every 30 s, wherever it is in the
+  The Recorder's device also checks in every 40 s, wherever it is in the
   scenario, while the page is on screen (and again when it comes back on
-  screen). The shell stops checking in on leaving the scenario's screens.
+  screen): the longest pace at which one lost check-in does not pass the seat.
+  Each is a write, and a read on every phone that follows the record. No seat can
+  pass while they arrive, so the Recorder's own phone follows the record only until
+  it has read it with a teammate in it, and again when a check-in is not confirmed
+  by the time of the next (`holds`, `keepUp`). The shell stops checking in on leaving the scenario's screens.
   A check-in under a role the device does not hold also tells the completion
   page that the student had company (`company`, read by `app.js _hadCompanyThisRun`).
 - **The rule** (`decide`, pure). With `RECORDER_QUIET_MS` (90 s, read off
@@ -882,7 +886,7 @@ app hands it on by itself, and nothing on the screen asks the team to.
   passes once the lesson is over or paused (`over`, asked as the seat is taken),
   and a phone takes none in its first 5 s back on screen (`WAKE_MS`): one that
   slept through a pause or an End learns of it a moment after it wakes.
-  After 30 s or more without the server (`cutAt`: the followed record comes from
+  After 20 s or more without the server (`cutAt`: the followed record comes from
   the cache, or a takeover fails for want of a connection or is answered only
   after 5 s) the device counts the
   90 s from its return, because a router without internet cuts the Recorder off

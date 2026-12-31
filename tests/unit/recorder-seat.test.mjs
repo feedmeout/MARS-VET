@@ -19,7 +19,7 @@
  *      since firstAt). heirOf() and heirDelay(): never a phone holding the Recorder's role; the last
  *      stand-in at once, else the Critic, the Narrator 15 s later, the Navigator 15 s after that.
  *   2. Check-ins: the first opens the record with `firstAt`; a repaint of the same station within 20 s
- *      does not check in again; only the Recorder's phone checks in on the clock, every 30 s; off
+ *      does not check in again; only the Recorder's phone checks in on the clock, every 40 s; off
  *      screen, nothing.
  *   3. Never in the open demo, without a team, without Firestore, or without a known role.
  *   4. A cached record, or one with this device's write pending, decides nothing.
@@ -49,6 +49,11 @@
  *      from there. Not after a short loss, and at the database's daily limit they wait for a record.
  *      A connection that hung brings its answer late, and nothing is taken on it.
  *      Fails against the unmodified tree: 3 of its 4.
+ *  9j. What ten minutes at a station cost a team of four: 15 check-ins by the clock, each read by the
+ *      three teammates. It was 20, read by the Recorder's own phone too, a quarter of a lesson's reads.
+ *      One lost check-in passes no seat, and where they do not get through the Recorder's phone follows
+ *      the record again before the seat can pass, so two phones never write. The count fails against
+ *      the unmodified tree.
  *  10. The rules' 90 s and the client's window are one number.
  *  11. The pages: both load the module before decision-system.js and the service worker keeps it; the
  *      shell checks in from the station page and follows the record from the writing page, and stops
@@ -129,6 +134,7 @@ function world({ quiet = QUIET } = {}) {
             for (const send of this.queued.splice(0)) sched.setTimeout(send, later);
         },
         reads: 0,
+        delivered: {},                                    // the records each phone's listener was sent
         hung: null,                                       // the answers of a connection that hangs, until it is back
         limit: null,                                      // a number at the daily limit: the transactions refused
         get doc() { return this.docs[MAIN] || null; },
@@ -213,7 +219,7 @@ function world({ quiet = QUIET } = {}) {
         server.docs[path] = after;
         const shot = clone(after);
         for (const l of server.listeners) {
-            if (l.path === path && !server.down.has(l.who)) sched.setTimeout(() => { if (!l.off) l.cb(snapOf(shot)); }, LATENCY);
+            if (l.path === path && !server.down.has(l.who)) sched.setTimeout(() => { if (!l.off) { server.delivered[l.who] = (server.delivered[l.who] || 0) + 1; l.cb(snapOf(shot)); } }, LATENCY);
         }
     }
 
@@ -387,17 +393,17 @@ test('2. check-ins: the first opens the record with firstAt; no second within 20
     assert.deepEqual(w.server.paths(), ['teamSeats/T025__tourism-01'], 'the same record at every station');
     await w.run(s(120));
     assert.equal(ms(w.server.doc.beats.critic), s(10), 'the others do not check in on the clock');
-    // The Recorder's phone: on the clock, every 30 s, while on screen.
+    // The Recorder's phone: on the clock, every 40 s, while on screen.
     const rec = w.phone('recorder', { roles: ['recorder'] });
     rec.at(1, false);
     await w.run(0);
     assert.equal(ms(w.server.doc.firstAt), 0, 'the record is opened once');
     const start = w.now();
-    await w.run(s(61));
-    assert.equal(ms(w.server.doc.beats.recorder), start + s(60));
+    await w.run(s(81));
+    assert.equal(ms(w.server.doc.beats.recorder), start + s(80));
     rec.hide();
     await w.run(s(90));
-    assert.equal(ms(w.server.doc.beats.recorder), start + s(60), 'off screen, nothing');
+    assert.equal(ms(w.server.doc.beats.recorder), start + s(80), 'off screen, nothing');
     rec.show();
     await w.run(0);
     assert.equal(ms(w.server.doc.beats.recorder), w.now(), 'back on screen, at once');
@@ -1006,6 +1012,66 @@ test('9g. no seat passes once the lesson is over, or paused: every phone is put 
         await w.run(s(1));
         assert.equal(critic.holder(), 'critic', page);
     }
+});
+
+// ── 9j. what it costs ─────────────────────────────────────────────────────
+
+test('9j. ten minutes at a station: 15 check-ins on the clock, read by the three teammates and not by the Recorder', async () => {
+    const w = world();
+    const team = [['critic'], ['narrator'], ['navigator'], ['recorder']].map((roles) => w.phone(roles[0], { roles, tab: {} }));
+    for (const p of team) { p.at(0, true); await w.run(s(1)); }
+    const rec = team[3];
+    let writes = 0;
+    const ref = rec.page.firebase.refFor(w.server.paths()[0]);
+    const { set } = ref;
+    ref.set = (...a) => { writes++; return set(...a); };
+    w.server.delivered = {};
+    const { reads } = w.server;
+    for (let min = 0; min < 10; min++) {
+        await w.run(s(60));
+        rec.at(0, true);                                  // the writing page painted again
+    }
+    const { recorder = 0, ...others } = w.server.delivered;
+    assert.equal(rec.holder(), 'recorder');
+    assert.equal(rec.S.unsure(), false);
+    assert.deepEqual(w.server.log, []);
+    assert.deepEqual([writes, recorder, w.server.reads - reads], [15, 0, 0]);
+    // The 15, and the check-ins of nine repaints (the tenth is on its way).
+    assert.deepEqual(others, { critic: 24, narrator: 24, navigator: 24 });
+});
+
+test('9j. one check-in that does not arrive passes no seat', async () => {
+    const w = world();
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    [critic, rec].forEach((p) => p.at(0, true));
+    await w.run(s(100));
+    const ref = rec.page.firebase.refFor(w.server.paths()[0]);
+    const { set } = ref;
+    let lost = 0;
+    ref.set = (...a) => { if (lost) return set(...a); lost++; return new Promise(() => {}); };
+    await w.run(s(200));
+    assert.equal(lost, 1);
+    assert.deepEqual(w.server.log, []);
+    assert.equal(critic.holder(), 'recorder');
+});
+
+test('9j. where its check-ins do not get through, the Recorder\'s phone hears of the passed seat at once', async () => {
+    const w = world();
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    [critic, rec].forEach((p) => p.at(0, true));
+    await w.run(s(100));
+    assert.equal(w.server.listeners.filter((l) => l.who === 'recorder' && !l.off).length, 0, 'its own check-ins hold the seat');
+    rec.page.firebase.refFor(w.server.paths()[0]).set = () => new Promise(() => {});            // held up behind other work: the phone reads and does not write
+    let both = 0;
+    for (let t = 0; t < 200; t++) {
+        await w.run(s(1));
+        if (critic.holder() === 'critic' && rec.holder() === 'recorder') both++;
+    }
+    assert.equal(w.server.log.length, 1);
+    assert.equal(rec.holder(), 'critic');
+    assert.equal(both, 0, 'two writers');
 });
 
 // ── 10. one number ───────────────────────────────────────────────────────

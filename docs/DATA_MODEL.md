@@ -636,7 +636,7 @@ The transactional 30 s team-undo window.
   serverTimestamp()}` under every role the device holds, when the device opens a
   station page, the AR view or the writing page (`app.js _enterSeat`,
   `scene-viewer.html enterSeat`; a repaint of the same station within 20 s does not
-  check in again); the Recorder's device also merges its beat every 30 s while the
+  check in again); the Recorder's device also merges its beat every 40 s while the
   page is on screen. A station's seat: a transaction's `update({'seats.<n>': {role,
   reason, at: serverTimestamp()}, newSeat: '<n>'})` by the teammate's own device when
   the Recorder has not checked in for 90 s, or never checked in and `firstAt` is 90 s
@@ -644,7 +644,8 @@ The transactional 30 s team-undo window.
   else the Critic, then the Narrator 15 s later, then the Navigator).
 - **Readers**: the writing page and the AR view follow the doc (`onSnapshot` with
   metadata; a cached snapshot or one with the device's own write pending decides
-  nothing) and repaint on `recorder-seat-changed`.
+  nothing) and repaint on `recorder-seat-changed`. The Recorder's own device does so
+  only while its check-ins do not hold the seat (`recorder-seat.js holds`).
 - **Rules**: TEAM-SCOPED reads and writes, as teamDecisions; `isValidTeamSeat()`
   key-locks the doc and the roles, requires `firstAt` and every changed check-in to be
   `request.time` (no device stamps a time of its own) and keeps `teamId`,
