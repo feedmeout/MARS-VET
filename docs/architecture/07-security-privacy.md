@@ -254,7 +254,7 @@ deny.
 | `pseudonymised_ids/{id}` | `get`: `auth`; `list`: teacher | `auth` **and** `pseudonymMapValueIsOpaque()` | teacher, or `auth` touching only `assignedAt`/`updatedAt` | teacher | shape allowlist |
 | `pseudonymised_ids_meta/{id}` | `auth` | `auth`; `studentCounter`: int `next` in 1..501 | `auth`; `studentCounter`: int, 1..501, strictly forward **or** healing a value > 500 | teacher | bounds |
 | `secureSettings/{id}` | `isNonAnonymousAccount()` **and** no `students/{uid}` doc | admin (`teachers/{uid}.isAdmin`) | admin | admin | — |
-| `deletionRequests/{id}` | `isExistingAdmin()` | `auth` + 6-key lock + caps + `status == 'pending'` | **`false`** | **`false`** | key-lock |
+| `deletionRequests/{id}` | `isExistingAdmin()` | `auth` + 7-key lock + caps + `status == 'pending'`; `teacherUid` only the filer's own, a teacher's, on a `P_` code with no `authUid` | **`false`** | **`false`** | key-lock |
 | `erasureAudit/{id}` | `isExistingAdmin()` | **`false`** | **`false`** | **`false`** | Admin-SDK only |
 | `hints` | **`true`** | teacher | teacher | teacher | — |
 | `nudges` | **`true`** | teacher | teacher | teacher | — |
@@ -640,6 +640,14 @@ button labels — "Delete my data" / "Keep my data". Cancel, Escape and
 click-outside all resolve to keep; nothing is deleted unless the destructive
 button is chosen.
 
+The button stands on Team Setup, which a student of a paper class never sees:
+`_routeToPaperLanding()` sends them to their profile. A signed-in one has it in the
+profile's Research tab (`showPaperConsent()` in
+`ar-app/js/pages/student-progress/progress.js`). It opens `index.html?consent=1`,
+where the notice of a paper class stays on screen with the same buttons
+(`_paperConsentView()`, `maybeShowPaperNotice()` in `app.js`), so the question, the
+request and what leaves the device are the same for every student.
+
 `ConsentManager.revokeConsent(clearData)` (`app.js`) then, in order:
 
 1. Sets `marsvet_guest_mode = 'true'` **first**, so analytics stop before
@@ -725,6 +733,21 @@ The document shape, matching the rule's `hasOnly` lock exactly:
 }
 ```
 
+**For the answers of a paper student at the shared computer** nobody is signed in
+who could ask. They stand under a `P_` code made from the typed class and name, and
+there are two ways to them:
+
+- The student has also signed in, and typed their class and name in a questionnaire
+  there: that row's `paperStudentId` names the code, and the processor follows it from
+  the student's own request (below).
+- The teacher asks, in the class's Grading tab, "Delete a paper student's answers"
+  (`mcPpdFind` in `ar-app/js/pages/hub/controller.js`). The hub makes the code from the
+  class and the name as they are typed at the survey (`PseudonymisedIds.paperCodesFor`,
+  which only reads), counts the teacher's own answers under it, says that everybody who
+  wrote exactly that name in that class loses theirs, and files `{pseudonym: <the code>,
+  authUid: null, teacherUid: <the teacher>, …, source: 'hub-paper-answers'}`. The typed
+  name is in no record, no storage and no log.
+
 No PII flows through `deletionRequests`. Create requires `request.auth != null`
 because the cascade keys off `pseudonym` and no rule can prove a caller owns
 one; the queue pairs pseudonyms with auth uids, so reads are admin-only
@@ -743,7 +766,7 @@ Three modes, all idempotent, all needing Google credentials (keyless federation 
 |---|---|---|
 | MARK (default) | `node scripts/process-deletion-requests.mjs` | tag matching docs `_erasurePending` / `_erasureRequestId` / `_erasureMarkedAt`, write an `erasureAudit` record, move the request to `status:'marked'` with a `purgeAfter` deadline |
 | PURGE | `… --purge` | `purgeExpired` repeats `markRequest` for each expired request using its original id and deadline. It redacts shared documents, deletes tagged records and the learner's account, then sets `status:'done'` and drops the request's identifiers. The audit loses them after `ERASURE_KEEP_PAIR_DAYS` (35 days by default). Until then `purgeLateRows` deletes, on every run, what a second phone of the learner still sends under the old pseudonym; never for a paper code, or for a number that an account holds now. |
-| CANCEL | `… --cancel <requestId>` | strip the three tags from every doc marked for that request, put the held team reports back (`releaseHeldReports`), `status:'cancelled'` |
+| CANCEL | `… --cancel <requestId>` | strip the three tags from every doc marked for that request, put the held team reports back (`releaseHeldReports`), do the same for the requests that followed the student's paper codes, `status:'cancelled'` |
 
 `--dry-run` works in all three. `ERASURE_GRACE_DAYS` defaults to 7.
 
@@ -756,7 +779,24 @@ For `P_` codes, `markWhere` collects `teacherUid` across every matching page of
 the cascade before any batch commits. A missing teacher counts as its own value.
 If values differ, `markRequest` returns the request to `pending` for an admin.
 The same check at purge catches collisions that arrived during the grace period.
-`unmarkRequest` releases earlier tags for that request.
+`unmarkRequest` releases earlier tags for that request. The entry of the code in
+`pseudonymised_ids` is made on the device and names no teacher, so it does not count.
+
+Two students of one class who type the same name share a code, so a code is erased
+without a person's decision only when `paperCodeHeld` finds every row under it, in every
+collection, to be of one teacher:
+
+- `autoReview` approves a request with `teacherUid` when that teacher owns every row.
+- `followPaperCodes` runs when an approved request of a signed-in student is marked, while
+  their questionnaires are still there. Each code they name becomes a request of its own,
+  `<requestId>-paper-<n>` with `fromRequest`, its own grace week, purge and audit. It
+  starts as approved if the rows are of the teacher of the questionnaire that names it
+  and no other student's questionnaire names it, else as `pending` with the reason in
+  `lastError`. The student's own request never waits for it, and a repeated run files no
+  second one. Cancelling the student's request cancels these too.
+
+Both are checked again at every mark until the purge, which also removes
+`questionnaires.paperStudentId` where a remaining row still names the code.
 
 The GitHub Actions workflow `.github/workflows/erasure-processor.yml` runs
 REVIEW + MARK then PURGE daily at 03:15 UTC, with a `concurrency` group so two
@@ -876,7 +916,8 @@ counts, phase and a `namedAccount` yes/no stay.
 **Supervision: the hub's Erasure requests section.** The owner is the admin who
 supervises the erasure, and the point is a kept record. The hub's Admin tab
 carries an Erasure requests section (`ar-app/js/erasure-requests.js`, admins
-only) that reads `deletionRequests` and `erasureAudit` and lets an admin review pending requests. It
+only) that reads `deletionRequests` and `erasureAudit` and lets an admin review pending requests. For
+a paper code it says who asked and, when one waits, why. It
 lists the open requests (pending, marked, failed) with the date each becomes
 final — the grace deadline `purgeAfter` once marked, an estimate (next 03:15
 UTC run plus seven days) while still waiting, and a flag when a request has

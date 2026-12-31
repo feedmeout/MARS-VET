@@ -777,6 +777,12 @@ of the weeks in `_ppDirty` with the latest book in a transaction. Where two
 devices changed the same cell to different values, the teacher sees both and
 can confirm a replacement or leave the entries in the form.
 
+**PAPER classes — a paper student's answers** (the `#ppd` section under the observer
+coding, `mcPpdFind`). "Delete a paper student's answers" takes the class and the name as
+they are typed at the survey, counts the teacher's own answers under the code they make,
+and after a yes files a `deletionRequests` document
+([07-security-privacy.md](07-security-privacy.md), "Filing a request").
+
 **PAPER classes — observer coding** (the `#ppo` section under the log, `mcPpo*`).
 The teacher (or an observer in the room) types in the printed set's observer sheet:
 pick a team and a station, for the week selected above, and enter each code —
@@ -1602,7 +1608,7 @@ Line numbers are `ar-app/hub.html` unless another file is named.
 | `subjects/{id}` | SubjectsRegistry load | save, delete |
 | `paperProgress/{uid}__{specId}` | paper-grading load (legacy adopt); export (`fetchOwnedPaperProgress`, owner-scoped) | `mcPpSave` transaction |
 | `observer_codes/{uid}__{classId}__{teamId}__W#__S#` | Grading pane observer coding (`mcPpoLoad`); research export (owner-scoped) | `mcPpoSave` (whole-record `set`) |
-| `questionnaires`, `paper_micro_surveys` | exports only | — |
+| `questionnaires`, `paper_micro_surveys` | exports; the count before a paper student's answers are deleted (`mcPpdFind`) | — |
 | `pseudonymised_ids` | exports (`fetchIdCrosswalk`); the `T###` mint census reads the retired team ids (`PseudonymisedIds.highestRetiredTeamNum`) | `team_T###` at mint (`PseudonymisedIds.mintTeamId`); its `retired` mark (`PseudonymisedIds.retireTeamId`, from `TeamManager.deleteTeam` and `stripMemberFromTeamCloud`) |
 
 ---

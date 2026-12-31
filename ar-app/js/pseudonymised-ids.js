@@ -1192,6 +1192,26 @@ const PseudonymisedIds = {
     },
 
     /**
+     * The codes under which the answers of a typed class and name can stand,
+     * for the hub's deletion form: the one the paper pages make now, the one
+     * they made while accents counted, and the one this device gave. Only
+     * reads: unlike the resolver above it keeps and sends nothing.
+     *
+     * @param {string} className - The class, as typed at the survey
+     * @param {string} name - The name or number, as typed at the survey
+     * @returns {string[]} P_ codes, without repeats; none without a class or a name
+     */
+    paperCodesFor(className, name) {
+        if (!this.typedClassKey(className)) return [];
+        const kept = this._getStoredMappings().students || {};
+        const codes = [false, true]
+            .map((accents) => this.opaqueLocalKey(this.freeTextIdentityKey(className, name, accents)))
+            .filter(Boolean)
+            .flatMap((key) => ['P_' + key.slice(2), kept[key]]);
+        return [...new Set(codes)].filter((code) => this.PAPER_STUDENT_ID_REGEX.test(code));
+    },
+
+    /**
      * Get the pseudonymised student ID for an internal ID.
      * If not yet assigned, assigns a new one.
      *

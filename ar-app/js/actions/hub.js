@@ -559,6 +559,9 @@ MVActions.define({
     "mcPpoSave()": function (event) {
         mcPpoSave()
     },
+    "mcPpdFind()": function (event) {
+        mcPpdFind()
+    },
     "gradeTeamReport(this.dataset.gid)": function (event) {
         gradeTeamReport(this.dataset.gid)
     },

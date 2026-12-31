@@ -10596,7 +10596,11 @@
                         <span id="ppo-status" role="status" aria-live="polite" style="font-size: 0.85rem; color: var(--secondary);"></span>
                     </div>
                 </section>
+                ${mcPpdHtml(esc)}
             `;
+            document.getElementById('ppd-class').addEventListener('change', (e) => {
+                document.getElementById('ppd-typed').value = e.target.value;
+            });
             document.getElementById('pp-week').addEventListener('change', (e) => {
                 mcPpCollect();                       // keep edits when switching week
                 _ppWeek = e.target.value;
@@ -10606,6 +10610,99 @@
             mcPpPaintGrid();
             mcPpoInit();
         }
+
+        // ---------- A paper student's answers (PAPER classes' Grading pane) ----------
+        // What a student answers at the shared computer (paper-survey.html and
+        // the kiosk of research-questionnaire.html) stands under a code made
+        // from the class and the name they type, with no account to ask from.
+        // The teacher asks for them: the form makes the same code, counts the
+        // teacher's own answers under it and files a request that the daily job
+        // follows (scripts/process-deletion-requests.mjs). The typed name stays
+        // on this page.
+        function mcPpdHtml(esc) {
+            const here = _ppDoc.className;
+            const names = (getClasses() || []).filter(c => c && c.name &&
+                /^PAPER_/.test(TeamManagerUI._getClassPin(c.name) || '')).map(c => c.name);
+            const options = [...new Set([here, ...names])].map(name =>
+                `<option value="${esc(name)}" ${name === here ? 'selected' : ''}>${esc(mcShownClassName(name))}</option>`).join('');
+            const field = 'display: flex; flex-direction: column; gap: 3px; font-size: 0.82rem; font-weight: 600;';
+            const box = 'padding: 6px 10px; border: 1px solid #B6C0CA; border-radius: 6px; min-width: 200px;';
+            return `
+                <section id="ppd" style="margin-top: 26px; padding-top: 16px; border-top: 1px solid #D0D7DE;" aria-labelledby="ppd-title">
+                    <h4 id="ppd-title" style="margin: 0 0 4px; font-size: 1rem;"><span class="micon micon-trash-2" aria-hidden="true"></span> ${hubT('hub.ppd.title', 'Delete a paper student’s answers')}</h4>
+                    <p class="mc-hint" style="color: var(--text-light); font-size: 0.85rem; margin: 0 0 10px;">${hubT('hub.ppd.intro', 'For a student who answered the questionnaires at the shared computer and asks for their answers to be deleted. Write the class and the name or number exactly as they are written there; the name is not stored. What students sent from their own account is deleted when they ask for it in the app.')}</p>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+                        <label style="${field}">${hubT('hub.ppd.class', 'Paper class')}
+                            <select id="ppd-class" style="${box}">${options}</select></label>
+                        <label style="${field}">${hubT('hub.ppd.typed', 'The class as written at the survey')}
+                            <input id="ppd-typed" type="text" autocomplete="off" value="${esc(here)}" style="${box}"></label>
+                        <label style="${field}">${hubT('hub.ppd.name', 'The student’s name or number')}
+                            <input id="ppd-name" type="text" autocomplete="off" style="${box}"></label>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-outline" id="ppd-find" style="padding: 8px 18px;" data-on-click="mcPpdFind()">${hubT('hub.ppd.find', 'Find the answers')}</button>
+                        <span id="ppd-status" role="status" aria-live="polite" style="font-size: 0.85rem; color: var(--secondary);"></span>
+                    </div>
+                </section>`;
+        }
+
+        window.mcPpdFind = async function () {
+            const status = document.getElementById('ppd-status'), button = document.getElementById('ppd-find');
+            const nameBox = document.getElementById('ppd-name');
+            const typed = document.getElementById('ppd-typed').value.trim(), name = nameBox.value.trim();
+            const uid = (firebase.auth().currentUser || {}).uid || null;
+            const codes = PseudonymisedIds.paperCodesFor(typed, name);
+            if (!codes.length) {
+                status.textContent = hubT('hub.ppd.missing', 'Write the class and the student’s name or number.');
+                return;
+            }
+            button.disabled = true;
+            status.textContent = hubT('hub.ppd.looking', 'Looking for the answers…');
+            // Never the error itself: it can carry the code.
+            const failed = (text, e) => { console.warn('[paper answers]', (e && e.code) || 'failed'); status.textContent = text; };
+            try {
+                const counts = await hubWithTimeout(Promise.all(codes.map(async (code) => {
+                    const snaps = await Promise.all(['paper_micro_surveys', 'questionnaires'].map(name =>
+                        db.collection(name).where('teacherUid', '==', uid).where('studentId', '==', code).get({ source: 'server' })));
+                    // Those that wait for deletion already are not found again.
+                    return snaps.reduce((n, snap) => n + MarsErasure.keep(snap.docs).length, 0);
+                })), HUB_SAVE_TIMEOUT_MS);
+                const found = counts.reduce((a, b) => a + b, 0);
+                if (!found) {
+                    status.textContent = hubT('hub.ppd.none', 'Nothing was found under the name in the class you wrote. Check the spelling of the name and of the class.');
+                    return;
+                }
+                status.textContent = '';
+                const agreed = await mvConfirm(hubT('hub.ppd.confirm', 'Answered questionnaires found for “{name}” in class “{class}”: {n}. The answers of everybody who wrote exactly the same name in the same class will be deleted. They leave the class’s data within a day and are deleted for good a week later.')
+                    .replace('{n}', found).replace('{class}', () => typed).replace('{name}', () => name),
+                    { title: hubT('hub.ppd.title', 'Delete a paper student’s answers'), okText: hubT('hub.ppd.ok', 'Delete the answers'),
+                        cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
+                if (!agreed) return;
+                status.textContent = hubT('hub.ppd.sending', 'Sending the request…');
+                const batch = db.batch();
+                codes.forEach((code, i) => counts[i] && batch.set(db.collection('deletionRequests').doc(), {
+                    pseudonym: code,
+                    authUid: null,
+                    teacherUid: uid,
+                    requestedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    requestedAtIso: new Date().toISOString(),
+                    status: 'pending',
+                    source: 'hub-paper-answers'
+                }));
+                try {
+                    await hubWithTimeout(batch.commit(), HUB_SAVE_TIMEOUT_MS);
+                } catch (e) {
+                    failed(hubT('hub.ppd.sendFail', 'The request was not confirmed. Check your connection and try again.'), e);
+                    return;
+                }
+                nameBox.value = '';
+                status.textContent = hubT('hub.ppd.sent', 'The request was sent. If some of the answers do not belong to your classes, an administrator checks it first.');
+            } catch (e) {
+                failed(hubT('hub.ppd.findFail', 'The answers could not be looked up. Check your connection and try again.'), e);
+            } finally {
+                button.disabled = false;
+            }
+        };
 
         // ---------- Observer coding (PAPER classes' Grading pane) ----------
         // One observer_codes doc per team x station x week, keyed and bounded

@@ -87,7 +87,10 @@ prove that the requester owns the pseudonym, and leaves the rest for an admin
 to decide in the hub. For an approved `S###` without an account, `markRequest`
 uses the uid only if exactly one `studentIdClaims` document matches. A `P_`
 code spanning different `teacherUid` values goes back to `pending` for review.
-A missing teacher counts as a separate value.
+A missing teacher counts as a separate value. The review approves a teacher's
+request for a `P_` code only if every row under it is theirs, and marking an
+`S###` files a request for each `P_` code its questionnaires name
+(`followPaperCodes`).
 
 The mark step tags the matching documents and starts a grace window (7 days
 by default). When it expires, `purgeExpired` repeats the checks and marks

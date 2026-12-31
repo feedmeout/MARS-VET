@@ -90,6 +90,8 @@ and audit. With no match or multiple matches it logs why and skips the uid marks
 For `P_` codes it checks `teacherUid` across the whole cascade before writing
 marks, including when it repeats the scan. Mixed values return the request to
 `pending` for admin review. A missing teacher counts as a separate value.
+`followPaperCodes` files a request of its own for each `P_` code that the
+`questionnaires.paperStudentId` of a leaving `S###` names.
 
 Shared documents are **redacted in place at purge time**. `redactReportField`
 removes the leaver's identifiers from `teamDrafts` and `pendingSubmissions`,
@@ -114,7 +116,8 @@ data until the erasures are re-applied to them: every backup run does that, and
 `--apply-erasures` does only that, to be run after each completed erasure (the erasure
 workflow's run summary says when; docs/DEPLOY.md, "Monthly backup"). In a backup the
 erased learner's `captainId` becomes `null` and the erasure records lose the pair.
-`eraseRecord` in `scripts/backup-lib.mjs` applies the same report redactions.
+`eraseRecord` in `scripts/backup-lib.mjs` applies the same report redactions. What was
+answered under a `P_` code after its purge is kept: the same name can be typed again.
 
 On the device, `ConsentManager.revokeConsent` and `handleRevokeConsent` in
 `ar-app/app.js` clear local data and Firestore's offline cache only after each
@@ -1457,8 +1460,12 @@ The GDPR right-to-erasure queue.
   `ConsentManager.revokeConsent` — `{pseudonym | null, authUid | null, requestedAt:
   serverTimestamp, requestedAtIso, status:'pending', source: 'client-revoke-consent' |
   'client-drain-queue'}`, deadlined and backed by the localStorage
-  queue `marsvet-erasure-queue`.
-- **Review** starts at `pending`. `autoReview` approves requests that prove ownership.
+  queue `marsvet-erasure-queue`. The hub's `mcPpdFind` files one for a paper student's
+  answers with `teacherUid` (the teacher) and `source: 'hub-paper-answers'`. The processor
+  itself adds `{requestId}-paper-{n}` with `fromRequest`, `teacherUid` and
+  `source: 'paper-code'` for a code that a leaving student's questionnaire names.
+- **Review** starts at `pending`. `autoReview` approves requests that prove ownership, and a
+  teacher's for a `P_` code when every row under it is that teacher's.
   An admin decides the rest in the hub. A `P_` collision at mark or purge returns
   the request to `pending` with the reason in `lastError`.
 - **Consumer** (Admin SDK, bypassing rules): `scripts/process-deletion-requests.mjs`
@@ -1470,8 +1477,9 @@ The GDPR right-to-erasure queue.
   scheduled run when a `pending` request is older than 14 days.
 - **Rules**: `read` admin-only — the queue is a pseudonym ↔ authUid re-identification
   table; `create` signed-in, keys locked to `[pseudonym, authUid, requestedAt,
-  requestedAtIso, status, source]` with caps, `status == 'pending'` and `authUid` null or
-  the caller; `update` only an admin's review (`pending` → `approved`/`rejected`, diff of
+  requestedAtIso, status, source, teacherUid]` with caps, `status == 'pending'` and `authUid`
+  null or the caller; `teacherUid` only on a `P_` code without `authUid`, by a teacher, and only
+  the caller's own; `update` only an admin's review (`pending` → `approved`/`rejected`, diff of
   `status`, `reviewedBy` = the caller, `reviewedAt` = server time); `delete: if false`.
   Only the Admin SDK progresses an approved request.
 - **Supervision**: the hub's Admin tab › Erasure requests (`ar-app/js/erasure-requests.js`,

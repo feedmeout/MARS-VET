@@ -52,3 +52,39 @@ test('a device keeps the code it gave before accents were ignored', () => {
     assert.equal(P.resolveFreeTextStudentId('Β2', 'Μαρία'), before);
     assert.equal(P.resolveFreeTextStudentId('Β2', 'ΜΑΡΙΑ'), before);
 });
+
+// ─── The codes a teacher's deletion request looks under (hub, mcPpdFind) ────
+
+test('the deletion form looks under the code the survey makes, however the name is typed, and leaves nothing behind', () => {
+    const store = new Map();
+    const P = loadUmd(resolve(REPO, 'ar-app/js/pseudonymised-ids.js'), {
+        localStorage: {
+            getItem: (k) => (store.has(k) ? store.get(k) : null),
+            setItem: (k, v) => { store.set(k, String(v)); },
+            removeItem: (k) => { store.delete(k); }
+        }
+    }).PseudonymisedIds;
+    const code = kiosk().resolveFreeTextStudentId('Β2 Τουρισμός', 'Μαρία Ντούλα');
+    for (const [cls, name] of [['Β2 Τουρισμός', 'Μαρία Ντούλα'], ['β2-τουρισμος', ' ΜΑΡΙΑ  ΝΤΟΥΛΑ ']]) {
+        assert.equal(P.paperCodesFor(cls, name)[0], code, `${cls} / ${name}`);
+    }
+    assert.ok(!P.paperCodesFor('Β2 Τουρισμός', 'Μαρίνα Ντούλα').includes(code));
+    assert.ok(!P.paperCodesFor('Β3 Τουρισμός', 'Μαρία Ντούλα').includes(code));
+    assert.equal(store.size, 0, 'no name and no code is kept on the teacher\'s device');
+});
+
+test('the deletion form also looks under the codes of the time when accents counted', () => {
+    const P = kiosk();
+    const before = P.getStudentPseudoIdForFreeText('β2::μαρία', [], { paperArm: true });
+    const codes = kiosk().paperCodesFor('Β2', 'Μαρία');
+    assert.ok(codes.includes(before));
+    assert.equal(new Set(codes).size, codes.length);
+    // The computer that gave a code goes on using it, so its hub looks there too.
+    assert.ok(P.paperCodesFor('Β2', 'Μαρία').includes(P.resolveFreeTextStudentId('Β2', 'Μαρία')));
+});
+
+test('the deletion form asks for both the class and the name', () => {
+    for (const [cls, name] of [['', 'Μαρία'], ['Β2', ''], ['Β2', '  '], ['  ', 'Μαρία'], [null, null]]) {
+        assert.deepEqual([...kiosk().paperCodesFor(cls, name)], [], `${cls} / ${name}`);
+    }
+});

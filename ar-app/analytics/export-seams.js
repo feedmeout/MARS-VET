@@ -4084,6 +4084,21 @@
             flag: null
         },
         notFolded: 'The Engagement Score, and its part of the final grade, are counted from the students who remain.'
+    }, {
+        id: 'PAPER-ANSWERS-ERASED',
+        metric: 'The rows of a student in paper_micro_surveys, questionnaires and analysis_main under a P_ code',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+        summary: 'What a student of a paper class answered at the shared computer can be deleted: together with their own ' +
+            'request, when they also signed in and typed the same name and class in a questionnaire, or at the request of ' +
+            'their teacher in the hub. The rows leave the research files from the day after the request. Before, they ' +
+            'stayed. A signed-in student of a paper class can now withdraw in the app as well, on their profile.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies to requests processed after the daily job and the site are updated. Earlier requests of ' +
+            'signed-in students did not take the answers at the shared computer with them.',
+        detection: 'A P_ code that an earlier export holds and a later one does not.',
+        columns: { raw: 'student_id (P_ codes), paper_student_id', corrected: null, flag: null },
+        notFolded: 'Two students of one class who typed the same name share a code, so their answers leave together.'
     }],
     };
     }
