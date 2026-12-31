@@ -423,7 +423,7 @@
     // ─── Live caches populated by Firestore listeners ─────────────────────
 
     var caches = {
-        helpRequests: [],     // { id, teamId, studentId, note: {en,el}, createdAt }
+        helpRequests: [],     // { id, teamId, studentId, note: {en,el}, createdAtMs, seenMs }
         permissionErrors: [], // { id, sessionId, studentId, timestamp }
         recentEvents: [],     // { teamId, eventType, timestamp }  (last hour)
         submissions: [],      // { id, teamId, scenarioId, locationIndex, wordCount, status, finalizedAt }
@@ -653,7 +653,7 @@
         // its event (a draft marked sent also stands for a station left).
         (caches.teamDrafts || []).forEach(function (d) { if (!d.submitted) bump(d.teamKey, d.updatedAtMs); });
         (caches.helpRequests || []).forEach(function (r) {
-            bump(r.teamId, r.createdAtMs || (r.createdAt ? new Date(r.createdAt).getTime() : 0));
+            bump(r.teamId, r.createdAtMs);
         });
         (caches.submissions || []).forEach(function (sub) {
             bump(sub.teamId, sub.recordedAtMs);
@@ -854,12 +854,12 @@
         var sessionStart = new Date(session.startTime).getTime();
         var out = [];
         caches.helpRequests.forEach(function (req) {
-            var ts = req.createdAtMs || (req.createdAt && new Date(req.createdAt).getTime());
+            var ts = req.createdAtMs;
             if (!ts) return;
-            // A time from before the lesson is a phone's slow clock, or a fast
-            // one on this computer: the listener asks by the class code, which
-            // is new in every lesson. Left out, the request was never shown,
-            // while the student read that the teacher had been told.
+            // A time from before the lesson is a fast clock on this computer:
+            // the listener asks by the class code, which is new in every
+            // lesson. Left out, the request was never shown, while the student
+            // read that the teacher had been told.
             var agoMin = Math.max(1, Math.floor((now - Math.max(ts, sessionStart)) / 60000));
             var team = teams.filter(function (t) { return t.id === req.teamId; })[0];
             out.push({
@@ -2058,17 +2058,24 @@
                 .where('teacherUid', '==', authUid() || '__none__')
                 .onSnapshot(function (snap) {
                     if (listeners !== state.unsubFns) return;
+                    var before = caches.helpRequests;
                     caches.helpRequests = [];
                     keepVisible(snap).forEach(function (doc) {
                         var d = doc.data() || {};
+                        // The server's time, and without one (a phone with an
+                        // older app, whose own clock may be wrong) the moment
+                        // this page had the request. Never later than that.
+                        var held = before.filter(function (r) { return r.id === doc.id; })[0];
+                        var seen = (held && held.seenMs) || Date.now();
+                        var at = d.createdAt && typeof d.createdAt.toMillis === 'function' ? d.createdAt.toMillis() : seen;
                         caches.helpRequests.push({
                             id: doc.id,
                             teamId: d.teamId || null,
                             studentId: d.studentId || null,
                             role: d.role || null,
                             note: d.note || null,
-                            createdAt: d.createdAt || null,
-                            createdAtMs: d.createdAt ? new Date(d.createdAt).getTime() : null,
+                            createdAtMs: Math.min(at, seen),
+                            seenMs: seen,
                         });
                     });
                     refresh();

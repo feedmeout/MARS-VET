@@ -1532,7 +1532,7 @@ submission-flagged`.
 
 | Signal | Priority | Fires when | Actions |
 |---|---|---|---|
-| `help-requested` | high | a `help-requests` doc with the lesson's class code, whatever its time (the phone's clock may be wrong); shows team, role and the note | **Mark resolved** → deletes the doc |
+| `help-requested` | high | a `help-requests` doc with the lesson's class code, whatever its time; shows team, role, the note and how long ago: by the server's time, and without one by the moment this page had it, never by the phone's clock | **Mark resolved** → deletes the doc |
 | `permission-denied` | high | a `client_errors` doc in the session window containing `NotAllowedError`; headline "browser permission blocked" | **Send fix steps** → hint "Allow the site in your browser's site settings, then reload the page." (+ `textEl`) with Chrome's site-settings support URL, to the team, or to every joined team when the error carries no team id |
 | `not-joined` | high | session **active**, at least 8 min in (`SESSION_START_GRACE_MIN`), and a team has fewer members than its roster (`maxSize` for a team without one) — so a fully-rostered team nobody could join still fires, and a team that has lost a student for good does not; with some members in, the card says that the team is not complete (`headlineSome`) and how many have joined | **Show class code** (display + clipboard; there is no push channel to someone not in the app); **Reassign role** → opens My Classes → Teams |
 | `not-unlocked` | high | session state `locked` for at least 3 min (`NOT_UNLOCKED_THRESHOLD_MIN`) and the lesson's time not over | **Unlock now** → `window.unlockClassSession()` on the hub, awaiting its boolean, or a direct `classSessions` update on the standalone dashboard |

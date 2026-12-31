@@ -1572,7 +1572,9 @@ The GDPR right-to-erasure queue.
 - **Path**: `help-requests/{autoId}` — `.add()` from `ar-app/index.html` (behind a 10 s deadline).
 - **Writer** (student, possibly anonymous): `{teamId, teamCode | null, classCode, classId
   | null, studentId (S###), role | null, note: {en, el} (the active language filled),
-  createdAt: ISO, resolved: false}`.
+  createdAt: server time, resolved: false}`. A phone with an older app writes `createdAt` as
+  an ISO string by its own clock; the reader does not use that one, and counts from the
+  moment the page had the request.
 - **Readers**: `attention-queue.js` listens `where('classCode','==', session.classCode)`
   (`subscribeAll()`) and renders help cards; handled requests are deleted (`handleAction()`) or flipped
   to `resolved`.

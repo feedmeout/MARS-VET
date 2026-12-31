@@ -137,3 +137,19 @@ test('persistence really is on, which is what makes "queued" true', () => {
     assert.match(read('ar-app/firebase-config.js'), /enablePersistence/,
         'persistence is off — the queued-write message is no longer true');
 });
+
+// The request carried the phone's own time, so a phone with a wrong clock made
+// the teacher read "3 hours ago". Fails against the unmodified tree.
+test('the request is stamped by the server, not by the phone', async () => {
+    const sent = [], stamp = { server: 'time' };
+    const window = {};
+    const run = new Function('window', 'firebase', 'getLang', 'getContext', 'getDb', 'mvPrompt', 'mvToast', 'mvAlert', handler());
+    run(window, { firestore: { FieldValue: { serverTimestamp: () => stamp } } }, () => 'en',
+        () => ({ teamId: 'team_1', classCode: 'MARS-TEST', studentId: 'S001' }),
+        () => ({ collection: (name) => ({ add: (d) => { sent.push([name, d]); return Promise.resolve(); } }) }),
+        async () => 'Which valve?', () => {}, () => {});
+    await window.studentRequestHelp();
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0][0], 'help-requests');
+    assert.equal(sent[0][1].createdAt, stamp);
+});

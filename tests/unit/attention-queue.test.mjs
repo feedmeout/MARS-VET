@@ -40,9 +40,10 @@ const draftRow = () => {
 /**
  * Load attention-queue.js in an isolated realm with stubbed host objects.
  * `storage` seeds localStorage (shared object returned for persistence
- * assertions); `teams` is what the stub TeamManager returns.
+ * assertions); `teams` is what the stub TeamManager returns; `clock.now` is
+ * the page's own clock, where a case moves it.
  */
-function loadQueue({ storage = {}, teams = [] } = {}) {
+function loadQueue({ storage = {}, teams = [], clock = null } = {}) {
     const store = storage; // shared by reference — reuse simulates a reload
     const localStorage = {
         getItem: (k) => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null),
@@ -82,6 +83,7 @@ function loadQueue({ storage = {}, teams = [] } = {}) {
         setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
         fetch: () => Promise.resolve({ ok: false }),
     };
+    if (clock) ctx.Date = class extends Date { static now() { return clock.now; } };
     ctx.globalThis = ctx;
     vm.runInNewContext(code, withMV(ctx));
     return { api: win.AttentionQueue, store, win, doc, calls };
@@ -374,6 +376,40 @@ test('a request for help from a phone whose clock is behind is shown', () => {
     const cards = api._test.evalHelpRequested(session, [teamFixture()], now);
     assert.equal(cards.length, 1);
     assert.equal(cards[0].agoMin, 3, 'and never as pressed before the lesson began');
+});
+
+// Fails against the unmodified tree: 15 minutes, then a request in the future
+// that hides a silent team, and one with the server's time that is not shown.
+test('the age of a request is the server\'s, or the time since this page had it, never the phone\'s', () => {
+    const clock = { now: Date.now() };
+    const teams = [teamFixture()], session = sessionFixture(clock.now);
+    const { api, win } = loadQueue({ teams, clock });
+    const listeners = {};
+    win.MarsErasure = { keep: docs => docs };
+    win.MARSVET_TEACHER_SCOPE = { uid: 'teacher' };
+    win.db = { collection: name => ({
+        where() { return this; },
+        onSnapshot(fn) { listeners[name] = fn; return () => {}; }
+    }) };
+    win.currentSession = session;
+    draw(api);
+    const send = (rows) => listeners['help-requests']({ docs: rows.map(([id, createdAt]) => ({ id, data: () => ({ teamId: 'team_1', createdAt }) })) });
+    const ages = () => Array.from(api._test.evalHelpRequested(session, teams, clock.now)).map((c) => c.agoMin);
+    const phone = (min) => new Date(clock.now + min * MIN).toISOString();
+    const server = (min) => { const ms = clock.now + min * MIN; return { toMillis: () => ms, valueOf: () => String(ms / 1000) }; };
+
+    const slow = phone(-180), fast = phone(180);
+    send([['slow', slow], ['fast', fast]]);
+    assert.deepEqual(ages(), [1, 1]);
+    clock.now += 4 * MIN;
+    const all = [['slow', slow], ['fast', fast], ['server', server(-3)], ['ahead', server(5)]];
+    send(all);
+    assert.deepEqual(ages(), [4, 4, 3, 1]);
+    clock.now += 6 * MIN;
+    send(all);
+    assert.deepEqual(ages(), [10, 10, 9, 6], 'and they grow with the clock of this page');
+    assert.equal(api._test.evalTeamStuck(session, [teamFixture({ maxSize: 1 })], clock.now).length, 1,
+        'nor does a phone set to the afternoon keep its silent team off the page');
 });
 
 test('not-unlocked respects its 3-minute threshold', () => {
