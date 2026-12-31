@@ -2740,7 +2740,7 @@ service cloud.firestore {
       allow create: if request.auth != null &&
         request.resource.data.keys().hasOnly(
           ['pseudonym', 'authUid', 'requestedAt', 'requestedAtIso',
-           'status', 'source']
+           'status', 'source', 'teacherUid']
         ) &&
         strUnder(request.resource.data, 'pseudonym', 256) &&
         strUnder(request.resource.data, 'authUid', 256) &&
@@ -2750,7 +2750,16 @@ service cloud.firestore {
         // documents (the learner's real name and email) the cascade erases.
         // Only that account may name it, so nobody can erase another
         // learner's profile by uid.
-        request.resource.data.get('authUid', null) in [null, request.auth.uid];
+        request.resource.data.get('authUid', null) in [null, request.auth.uid] &&
+        // A teacher's request for the answers that a student of a paper class
+        // gave at the shared computer: a paper code only, in the teacher's own
+        // name, with no account. The erasure job approves it by itself only if
+        // every row under the code is this teacher's.
+        (!('teacherUid' in request.resource.data) ||
+         (request.resource.data.teacherUid == request.auth.uid &&
+          request.resource.data.get('authUid', null) == null &&
+          request.resource.data.get('pseudonym', '').matches('^P_[0-9a-f]{8}$') &&
+          isTeacher()));
       // Review. Nothing in the rules can prove that a caller owns the
       // pseudonym on a request: S### ids are sequential, so an anonymous
       // script could file one request per id and erase the whole cohort's
