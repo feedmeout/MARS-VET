@@ -170,10 +170,15 @@ test('the client still sends the field the rule now allows', async () => {
     // and "withdrawn" becomes indistinguishable from "never submitted" again.
     const at = APP.indexOf('retractedAt:');
     assert.notEqual(at, -1, 'app.js no longer stamps a retraction time');
-    const around = APP.slice(Math.max(0, at - 600), at + 700);
+    // The whole write, up to the handler of its failure. It is sent in one of
+    // two ways: in a transaction when the Undo comes late, plainly otherwise.
+    const end = APP.indexOf('taken.catch(', at);
+    assert.notEqual(end, -1, 'app.js no longer sends the retraction as `taken`');
+    const around = APP.slice(Math.max(0, at - 600), end);
     assert.match(around, /submitted: false/);
     assert.match(around, /wordCount: 0/);
-    assert.match(around, /\{ merge: true \}/);
+    assert.equal(around.match(/takenBack, \{ merge: true \}/g)?.length, 2,
+        'both ways merge into the record');
     // And it writes as the teammate who tapped Undo: the merged doc would
     // otherwise keep the Recorder's writerUid, which the rules refuse.
     assert.match(around, /writerUid: this\._draftWriterUid\(\)/);
