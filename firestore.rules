@@ -1925,7 +1925,7 @@ service cloud.firestore {
     // RESEARCH RESPONSE COLLECTIONS. diagnosticResults, consents,
     // pretest_surveys, posttest_surveys, paper_micro_surveys and
     // questionnaires hold respondents' age, gender, L1, years_english and
-    // S-FLCAS / WTC / cognitive-load scores, keyed by a pseudonym that joins
+    // anxiety / WTC / cognitive-load scores, keyed by a pseudonym that joins
     // across all of them. Only admins read the legacy collections.
     //
     // No shipped client writes diagnosticResults, consents, pretest_surveys,
@@ -2062,7 +2062,7 @@ service cloud.firestore {
         request.resource.data == resource.data;
     }
 
-    // Research questionnaires — the T1/T2/T3 psychometric waves (S-FLCAS,
+    // Research questionnaires — the T1/T2/T3 psychometric waves (anxiety,
     // WTC, cognitive load, condition checks, demographics) filled in on
     // research-questionnaire.html by BOTH the AR and the paper arms, so the
     // create takes any signed-in caller, anonymous included, like
