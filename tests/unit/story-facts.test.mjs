@@ -792,6 +792,19 @@ test('the guest review: the rule on the reply is the hotel\'s own', () => {
     assert.equal(texts.filter((t) => /hotel's own reply rules|κανόνες απάντησης του ξενοδοχείου/.test(t)).length, 2);
 });
 
+// EU food law lists «καρκινοειδή» and «μαλάκια» as two allergens of their own, and to
+// many Greeks «οστρακοειδή» means mussels and oysters only: a guest with a shellfish
+// allergy could be served prawns. The keys still take the older word.
+// Fails against the unmodified tree: 1 of 1.
+test('a shellfish allergy names shrimps and mussels in Greek, as the allergen list does', () => {
+    const texts = ['tourism-01', 'tourism-06'].flatMap((id) => [...words(story(id)), ...words(scene(id, 0))]);
+    assert.deepEqual(texts.filter((t) => /οστρακοειδή/.test(t)), []);
+    assert.ok(texts.filter((t) => /καρκινοειδή(?:, | και )μαλάκια/.test(t)).length >= 4);
+    for (const [id, n] of [['tourism-01', 5], ['tourism-06', 4]]) {
+        for (const t of ['αλλεργία σε καρκινοειδή', 'όχι μαλάκια', 'αλλεργία στα οστρακοειδή', 'shellfish allergy']) assert.equal(grade(id, 0, n, t), 'correct', `${id}: ${t}`);
+    }
+});
+
 // The overbooking story taught a rule that does not exist: 12 (and 14) hours'
 // notice to the guests, €5,000 for each guest and €15,000 for a late notice. The
 // law asks the hotel for a stay of the same category in the same area, with the
