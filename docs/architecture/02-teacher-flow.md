@@ -747,8 +747,10 @@ Two surfaces on one tab, switched by the class's pinned arm.
    re-grade is accepted only on the teacher's own decision or an unstamped
    legacy one. `teamId` must not be a colleague's team, except for an admin and for
    a report of the teacher's own lesson (`mayGradeTeam` in `firestore.rules`).
-   The commit is time-bounded; a
-   timeout shows a persistent "grade not confirmed — keep the tab open" alert
+   When the report was graded on another computer in the meantime, the hub asks
+   which grade stays; "Keep the saved grade" copies that decision to the report's
+   other submissions, so the card leaves the waiting list. The commit is
+   time-bounded; a timeout shows a persistent "grade not confirmed — keep the tab open" alert
    rather than a false failure or success.
 5. The graded list is paged (10 most recent, "Show all" toggle). A closed row
    names the team, its grade, the story, the station and the word count.

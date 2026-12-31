@@ -54,14 +54,17 @@ async function computer(store) {
         batch: () => {
             const sets = [];
             return { set: (ref, data) => sets.push([ref.id, data]),
-                commit: async () => { for (const [id, data] of sets) store.gradingDecisions[id] = data; } };
+                commit: async () => {
+                    if (say.refuse) throw new Error('refused');
+                    for (const [id, data] of sets) store.gradingDecisions[id] = data;
+                } };
         },
     };
     const els = { 'mc-pending-submissions': { innerHTML: '' }, 'mc-graded-submissions': { innerHTML: '' } };
     const AppState = { getSelectedClassName: () => 'Class A', getSelectedClassSpecId: () => 'C01' };
     const now = { value: '2026-11-20T10:00:00Z' };
     const ctx = {
-        console: { log() {}, warn() {}, error(...what) { throw new Error(what.join(' ')); } }, setTimeout, clearTimeout, AppState, db,
+        console: { log() {}, warn() {}, error(...what) { if (!say.refuse) throw new Error(what.join(' ')); } }, setTimeout, clearTimeout, AppState, db,
         document: { getElementById: (id) => els[id] || null, querySelector: () => null },
         firebase: {
             firestore: { FieldPath: { documentId: () => DOC_ID }, FieldValue: { serverTimestamp: () => at(now.value) } },
@@ -118,7 +121,7 @@ test('the later save says which grade is there, since when, and replaces it only
     assert.deepEqual(laptop.docReads, [['gradingDecisions', 'first', 'server']], 'one document, from the server');
 });
 
-test('"Keep the saved grade" writes nothing and shows that grade; Cancel writes nothing', async () => {
+test('"Keep the saved grade" shows that grade; Cancel leaves everything as it was', async () => {
     for (const choice of [null, false]) {
         const store = server();
         const pc = await computer(store), laptop = await computer(store);
@@ -129,6 +132,41 @@ test('"Keep the saved grade" writes nothing and shows that grade; Cancel writes 
         assert.deepEqual(laptop.toasts, []);
         assert.equal(/15\/20/.test(laptop.els['mc-graded-submissions'].innerHTML), choice === null);
     }
+});
+
+// The other computer graded the report before its second submission came in, so
+// the grade stood on the first only, and the card waited as if it had none.
+test('"Keep the saved grade" covers a second submission, and the card leaves the waiting list', async () => {
+    const store = server();
+    const second = store.events.second;
+    delete store.events.second;
+    const pc = await computer(store);
+    store.events.second = second;
+    const laptop = await computer(store);   // sees both submissions, no grade yet
+    await pc.grade('15/20', 'Check the units.', true, '2026-11-20T10:00:00Z');
+    assert.equal(store.gradingDecisions.second, undefined);
+
+    await laptop.grade('17/20', 'Well argued.', null, '2026-11-20T11:00:00Z');
+    assert.equal(laptop.asked.length, 1);
+    assert.match(laptop.els['mc-graded-submissions'].innerHTML, /15\/20/);
+    assert.doesNotMatch(laptop.els['mc-pending-submissions'].innerHTML, /Team 1/, 'the card no longer waits');
+    const kept = store.gradingDecisions.second;
+    assert.deepEqual([kept.grade, kept.feedback, kept.teacherUid, kept.teamId], ['15/20', 'Check the units.', T, 'team_1']);
+    assert.equal(kept.gradedAt.toDate().toISOString(), '2026-11-20T10:00:00.000Z', 'given then, not now');
+    assert.equal(store.gradingDecisions.first.grade, '15/20');
+    assert.deepEqual(laptop.toasts, []);
+});
+
+test('a "Keep" that could not be saved is asked about again, and does not turn into a replacement', async () => {
+    const store = server();
+    const pc = await computer(store), laptop = await computer(store);
+    await pc.grade('15/20');
+    laptop.say.refuse = true;
+    await laptop.grade('17/20', '', null);
+    laptop.say.refuse = false;
+    await laptop.grade('17/20', '', null);
+    assert.equal(laptop.asked.length, 2);
+    assert.equal(store.gradingDecisions.first.grade, '15/20');
 });
 
 test('another comment under the same grade is asked about too', async () => {

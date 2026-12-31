@@ -14720,6 +14720,7 @@
             // nobody has graded, and offline the save goes on as it is.
             const mine = { grade, feedback };
             let there = null;
+            let kept = null;
             try {
                 const snap = await hubWithTimeout(
                     db.collection('gradingDecisions').doc(group.report).get({ source: 'server' }), HUB_TEAMS_CHECK_TIMEOUT_MS);
@@ -14750,10 +14751,16 @@
                 });
                 // Cancel goes back to the form, with what was typed in it.
                 if (choice === false) { restore(); return; }
-                if (choice === null) { saved(there); return; }
-                seen.push(there);
+                if (choice === null) kept = there;
+                else seen.push(there);   // a keep that fails is asked about again
             }
-            seen.push(mine);
+            if (!kept) seen.push(mine);
+            // The grade that stays covers the whole report. A submission handed
+            // in after it was given has no decision, and one such submission
+            // keeps the card in the waiting list, as if nobody had graded it.
+            const eventIds = kept ? group.eventIds.filter(eid => eid !== group.report) : group.eventIds;
+            if (kept) ({ grade, feedback } = kept);
+            if (!eventIds.length) { saved(kept); return; }
 
             let write;
             try {
@@ -14761,7 +14768,7 @@
                 // report. A batch keeps it atomic — all contributors get the
                 // grade together or none do.
                 const batch = db.batch();
-                group.eventIds.forEach(eid => {
+                eventIds.forEach(eid => {
                     batch.set(db.collection('gradingDecisions').doc(eid), {
                         graded: true,
                         grade: grade,
@@ -14780,7 +14787,7 @@
                         scenarioId: group.scenarioId || null,
                         locationIndex: (typeof group.locationIndex === 'number')
                             ? group.locationIndex : null,
-                        gradedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        gradedAt: (kept && kept.gradedAt) || firebase.firestore.FieldValue.serverTimestamp(),
                         // Ownership + stable identity. The gradebook joined
                         // by bare display name — so two teachers'
                         // identically-named teams ("Team 1") merged into one
@@ -14816,7 +14823,7 @@
                 // teacher hears anything at all.)
                 write = batch.commit();
                 await hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS);
-                saved();
+                saved(kept);
             } catch (error) {
                 if (error && error.message === 'timeout') {
                     // Deliberately NOT "the grade was lost". The commit is
@@ -14829,7 +14836,7 @@
                     // survive the teacher looking away. The list is NOT
                     // refreshed — the submission stays in Pending, which is
                     // the truthful state until the write is acknowledged.
-                    write.then(saved, failed);
+                    write.then(() => saved(kept), failed);
                     console.warn('[grading] team grade commit timed out:', teamLbl);
                     if (button) button.textContent = hubT('hub.mc.grading.saveTimeoutTitle', 'Grade not confirmed');
                     mvAlert(
