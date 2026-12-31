@@ -410,7 +410,8 @@ test('the lesson the window cuts part way is in no grade, and the merges keep it
     assert.match(d.get('team-table-body').innerHTML, /2\/2/);
     d.updateStats([whole, rest]);
     assert.equal(d.get('stat-words-written').textContent, '300');
-    assert.equal(d.get('stat-total-sessions').textContent, 2, 'the sessions loaded are still all counted');
+    // The table has no row for the lesson, so the figure above it counts it no more.
+    assert.equal(d.get('stat-total-sessions').textContent, 1);
 
     const ctx = vm.createContext({ console, readLocalSessionData: () => [], stripDemoSessions: (x) => x,
         localStorage: { getItem: () => null, removeItem() {} },

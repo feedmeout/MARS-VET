@@ -1543,7 +1543,8 @@
             const real = realSessions(allData);
 
             document.getElementById('stat-active-teams').textContent = activeTeams.length;
-            document.getElementById('stat-total-sessions').textContent = real.length;
+            // The sessions of the rows below: a lesson the window cuts is in neither.
+            document.getElementById('stat-total-sessions').textContent = teams.reduce((n, t) => n + t.sessionCount, 0);
             document.getElementById('teams-online').textContent = `${activeTeams.length} ${tdT('td.team.online')}`;
             const teamsOnline2 = document.getElementById('teams-online-2');
             // The teams-online badge sits directly above the team table, so a bare

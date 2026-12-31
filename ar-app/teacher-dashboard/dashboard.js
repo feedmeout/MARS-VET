@@ -582,12 +582,12 @@ const Dashboard = {
             .onSnapshot(snapshot => {
                 if (this._lessonFeeds !== feeds) return;
                 snapshot.docChanges().forEach(change => {
-                    // A learner mid-erasure must vanish from the live
-                    // dashboard too, not just from exports.
-                    if (window.MarsErasure.isErasing(change.doc)) return;
                     const data = { id: change.doc.id, ...change.doc.data() };
 
-                    if (!this._sessionBelongsToCurrentClass(data)) {
+                    // A learner mid-erasure must vanish from the live
+                    // dashboard too, not just from exports: also when the
+                    // request comes while the page counts the session.
+                    if (window.MarsErasure.isErasing(change.doc) || !this._sessionBelongsToCurrentClass(data)) {
                         // Only the member previously seen here can have left.
                         const previous = this._sessionTeam[data.id];
                         if (previous) this.removeSession({ ...data, teamName: previous });

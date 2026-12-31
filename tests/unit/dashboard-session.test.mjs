@@ -542,6 +542,23 @@ test('a session from a different class never removes the team with the same name
     }
 });
 
+// Fails against the unmodified tree: the card stays, with the deleted session.
+test('a session marked for deletion while it is on the page is counted no more', () => {
+    const { D, field, send, student } = liveCards();
+    send('sessions', 'stays', { ...student, userId: 'u1' });
+    send('sessions', 'goes', { ...student, userId: 'u2' });
+    send('sessions', 'alone', { ...student, teamName: 'Team Two', teamId: 'T002', userId: 'u3' });
+    assert.equal(field('kpi-active-groups').textContent, 2);
+    for (const [id, extra] of [['goes', { userId: 'u2' }], ['alone', { teamName: 'Team Two', teamId: 'T002', userId: 'u3' }]]) {
+        send('sessions', id, { ...student, ...extra, _erasurePending: true }, 'modified');
+    }
+    assert.deepEqual(Array.from(D.groups[student.teamName].sessions, s => s.id), ['stays']);
+    assert.deepEqual(Object.keys(D.groups), [student.teamName]);
+    assert.equal(field('kpi-active-groups').textContent, 1);
+    send('sessions', 'never', { ...student, teamName: 'Team Three', _erasurePending: true });
+    assert.deepEqual(Object.keys(D.groups), [student.teamName], 'one that comes marked is never shown');
+});
+
 test('in a live lesson, the wider admin feed cannot mix in another teacher’s C01', () => {
     const { D, send, student } = liveCards();
     D.teacherScope.isAdmin = true;

@@ -627,7 +627,7 @@ that begins at the window's end is whole and keeps no mark. When that read
 fails, the lesson of the window's oldest session is marked. The leaderboard
 asks for neither (`markCut: false`), because no figure of it uses the mark. The entries of a
 marked lesson stay in the window, and the dashboard's scored panels, its
-team table and the gradebook leave them out (`scoredSessions`), so a station
+team table with the counts above it ("Total Sessions", teams online) and the gradebook leave them out (`scoredSessions`), so a station
 whose report is outside the window does not count as not done. A team with no
 other lesson in the window is in the gradebook only when its teacher graded it
 by hand: that grade, with the calculated figures empty and the level "Incomplete
