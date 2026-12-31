@@ -124,9 +124,13 @@ test('nothing on screen names a slot, a participant code or a real address', () 
     }
 });
 
-test('Team A’s finished report is the one the evaluation showed, figures and all', () => {
+test('Team A’s finished report is the one the evaluation showed, with the one invoice of the story', () => {
     const { store, state } = seeded();
-    assert.equal(W.ORIENTATION_TEXT, fx.ORIENTATION_TEXT);
+    // The evaluation's report spoke of three unpaid suppliers; the story has one
+    // disputed invoice. The fixture stays as it was shown.
+    const shown = fx.ORIENTATION_TEXT.replace('Three suppliers are still waiting for payment.', 'One supplier invoice, €4,700, is still disputed.');
+    assert.notEqual(shown, fx.ORIENTATION_TEXT);
+    assert.equal(W.ORIENTATION_TEXT, shown);
     const pendings = Object.entries(store.pendingSubmissions);
     assert.equal(pendings.length, 1);
     const [pendingId, pending] = pendings[0];
@@ -135,8 +139,8 @@ test('Team A’s finished report is the one the evaluation showed, figures and a
     const scenario = fx.loadScenario(repo);
     const fxPending = fx.finalPendingSubmissionDoc({
         teamId: teamA, recorderStudentId: 'S903', scenarioId: 'tourism-04', locationIndex: 0,
-        text: fx.ORIENTATION_TEXT, timeSpentSec: fx.ORIENTATION_TIME_SPENT_SEC,
-        vocabUsed: fx.vocabUsedIn(scenario.locations[0].vocabulary, fx.ORIENTATION_TEXT),
+        text: shown, timeSpentSec: fx.ORIENTATION_TIME_SPENT_SEC,
+        vocabUsed: fx.vocabUsedIn(scenario.locations[0].vocabulary, shown),
         recordedAt: 'r', pendingUntilMs: 0, finalizedAt: 'f', finalizedBy: 'S903',
     });
     assert.deepEqual(keys(pending), keys(fxPending));
@@ -149,7 +153,7 @@ test('Team A’s finished report is the one the evaluation showed, figures and a
     const events = Object.values(store.events);
     const submission = events.filter((e) => e.eventType === 'writing_submission');
     assert.equal(submission.length, 1);
-    const metrics = fx.vocabularyMetrics(vocabSpec, fx.ORIENTATION_TEXT, 'tourism');
+    const metrics = fx.vocabularyMetrics(vocabSpec, shown, 'tourism');
     const fxData = fx.writingSubmissionData({ pending: fxPending, pendingId, metrics });
     assert.deepEqual(keys(submission[0].data), keys(fxData));
     for (const k of Object.keys(metrics).filter((m) => m in fxData)) {
