@@ -746,3 +746,24 @@ test('the customer\'s case: the articles say what the printout says, and the com
     assert.match(upgrade.en, /refrigerant charge for free, because that fault is ours, and we share the cost of moving/);
     assert.match(upgrade.el, /Διορθώνουμε δωρεάν.*δικό μας, και μοιραζόμαστε το κόστος/);
 });
+
+// The praised answer was water over a live switchboard as "the mature answer", and
+// the route without that risk was laughed at, while the finding and the scene of
+// the same station call the crossing dangerous. The scene cited a "clearance" that
+// was given in no text, and the real need of the fund was 13,900 and "maybe twelve".
+// Fails against the unmodified tree: 1 of 1.
+test('the data centre: the crossing has conditions, and the safest route is called the safest', () => {
+    const [, routing, fund] = story('hvac-refrigeration-06').decisionPoints;
+    const said = routing.feedbackByOptionId;
+    assert.match(said['protected-transit'].en, /only if no other route is possible\..*written approval, a drip tray, leak detection and a shut-off valve/);
+    assert.match(said['protected-transit'].el, /μόνο αν δεν υπάρχει άλλη διαδρομή\..*γραπτή έγκριση του επιθεωρητή, δίσκο συλλογής, ανίχνευση διαρροής και βάνα διακοπής/);
+    assert.match(said['full-reroute'].en, /This is the safest route: no water near the switchboard/);
+    assert.match(said['full-reroute'].el, /Αυτή είναι η ασφαλέστερη διαδρομή: κανένα νερό κοντά στον πίνακα/);
+    assert.match(fund.feedbackByOptionId['request-full-fund'].en, /maybe fourteen of real need/);
+    assert.match(fund.feedbackByOptionId['request-full-fund'].el, /ίσως για δεκατέσσερις/);
+
+    const pipe = scene('hvac-refrigeration-06', 1).visuals.hvac06_pipe_route_conflict;
+    assert.deepEqual(words(pipe).filter((t) => /IEC|clearance (is|breaks)|the standard|το πρότυπο|απόσταση ασφαλείας/.test(t)), []);
+    assert.match(pipe.note.post.en, /no water above live equipment/);
+    assert.match(pipe.note.post.el, /κανένα νερό πάνω από εξοπλισμό υπό τάση/);
+});

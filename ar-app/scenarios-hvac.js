@@ -8997,7 +8997,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "term": "cold aisle containment",
                 "cefr": "B2",
                 "definition": {"en": "Physical separation of cold supply air from hot return air", "el": "Φυσικός διαχωρισμός του ψυχρού αέρα προσαγωγής από τον θερμό αέρα επιστροφής"},
-                "greekTranslation": "περιορισμός ψυχρού διαδρόμου"
+                "greekTranslation": "περίκλειση ψυχρού διαδρόμου"
               },
               {
                 "term": "cable tray",
@@ -9449,7 +9449,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "term": "code compliance",
                 "cefr": "B2",
                 "definition": {"en": "Meeting requirements of building and safety regulations", "el": "Συμμόρφωση με τους οικοδομικούς κανονισμούς και τους κανόνες ασφαλείας"},
-                "greekTranslation": "συμμόρφωση κώδικα"
+                "greekTranslation": "συμμόρφωση με τους κανονισμούς"
               },
               {
                 "term": "PUE",
@@ -9677,12 +9677,12 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             ],
             "feedbackByOptionId": {
               "full-reroute": {
-                "en": "Client technical director Ioanna raises an eyebrow. 'Thirty-six thousand euros and four days of schedule to eliminate a risk that a protected transit already manages to code? That is an insurance premium, not an engineering decision. I would ask the board to justify it — and I do not see the justification yet.'",
-                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα σηκώνει το φρύδι. «Τριάντα έξι χιλιάδες ευρώ και τέσσερις μέρες στο πρόγραμμα για να εξαλείψεις έναν κίνδυνο που η προστατευμένη διέλευση ήδη διαχειρίζεται σύμφωνα με τον κανονισμό; Αυτό είναι ασφάλιστρο, όχι μηχανική απόφαση. Θα ζητούσα από το διοικητικό συμβούλιο να το αιτιολογήσει — και δεν βλέπω αιτιολόγηση ακόμα.»"
+                "en": "Client technical director Ioanna looks at the figures. 'This is the safest route: no water near the switchboard. But thirty-six thousand euros is far above our limit, and four days is all we have. If you want it, show the board what one flooded electrical room would cost.'",
+                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα κοιτάζει τα νούμερα. «Αυτή είναι η ασφαλέστερη διαδρομή: κανένα νερό κοντά στον πίνακα. Όμως οι τριάντα έξι χιλιάδες είναι πολύ πάνω από το όριό μας και οι τέσσερις μέρες είναι όλες όσες έχουμε. Αν τη θέλεις, δείξε στο διοικητικό συμβούλιο πόσο θα κόστιζε μία πλημμύρα στην ηλεκτρική αίθουσα.»"
               },
               "protected-transit": {
-                "en": "Client technical director Ioanna nods. 'Protected transit is the mature answer — we get code compliance, the inspector gets a defensible scope, and the ongoing monitoring commitment is something my facilities team can absorb. Six thousand and a day is a good trade. Put the monitoring plan in writing and I will approve.'",
-                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα γνέφει. «Η προστατευμένη διέλευση είναι η ώριμη απάντηση — έχουμε συμμόρφωση με τον κανονισμό, ο επιθεωρητής έχει ένα σαφές, τεκμηριωμένο πλαίσιο, και η δέσμευση συνεχούς παρακολούθησης είναι κάτι που η ομάδα εγκαταστάσεών μου μπορεί να απορροφήσει. Έξι χιλιάδες και μία μέρα είναι καλή ανταλλαγή. Βάλε το σχέδιο παρακολούθησης γραπτώς και εγκρίνω.»"
+                "en": "Client technical director Ioanna nods. 'It can be done, but only if no other route is possible. Water above a live switchboard needs the inspector's written approval, a drip tray, leak detection and a shut-off valve. Six thousand and a day is a good price, but put the risk and the monitoring plan in writing first.'",
+                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα γνέφει. «Γίνεται, αλλά μόνο αν δεν υπάρχει άλλη διαδρομή. Νερό πάνω από πίνακα υπό τάση θέλει γραπτή έγκριση του επιθεωρητή, δίσκο συλλογής, ανίχνευση διαρροής και βάνα διακοπής. Έξι χιλιάδες και μία μέρα είναι καλή τιμή, αλλά βάλε πρώτα γραπτώς τον κίνδυνο και το σχέδιο παρακολούθησης.»"
               },
               "hybrid-approach": {
                 "en": "Client technical director Ioanna considers the number. 'Eighteen thousand to split the difference means we are paying for half a reroute and still committing to monitoring on the protected section. You are buying the cost of both solutions and the benefits of neither in full. Pick a lane.'",
@@ -9743,8 +9743,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             ],
             "feedbackByOptionId": {
               "request-full-fund": {
-                "en": "Project manager Christos sighs. 'Asking for the full twenty-five when we have scoped maybe twelve of real need will burn our credibility with finance. Next time we need contingency, they will halve whatever we ask for. Scope the actual number and justify that.'",
-                "el": "Ο υπεύθυνος έργου Χρήστος αναστενάζει. «Το να ζητήσουμε ολόκληρες τις είκοσι πέντε όταν έχουμε πραγματική ανάγκη ίσως για δώδεκα θα κάψει την αξιοπιστία μας με το οικονομικό. Την επόμενη φορά που θα χρειαστούμε αποθεματικό, θα κόψουν στο μισό ό,τι ζητήσουμε. Προσδιόρισε τον πραγματικό αριθμό και αιτιολόγησέ τον.»"
+                "en": "Project manager Christos sighs. 'Asking for the full twenty-five when we have scoped maybe fourteen of real need will burn our credibility with finance. Next time we need contingency, they will halve whatever we ask for. Scope the actual number and justify that.'",
+                "el": "Ο υπεύθυνος έργου Χρήστος αναστενάζει. «Το να ζητήσουμε ολόκληρες τις είκοσι πέντε όταν έχουμε πραγματική ανάγκη ίσως για δεκατέσσερις θα κάψει την αξιοπιστία μας με το οικονομικό. Την επόμενη φορά που θα χρειαστούμε αποθεματικό, θα κόψουν στο μισό ό,τι ζητήσουμε. Προσδιόρισε τον πραγματικό αριθμό και αιτιολόγησέ τον.»"
               },
               "request-partial-fund": {
                 "en": "Project manager Christos leans back, satisfied. 'Fifteen thousand for integration and protection costs, ten thousand held for what we cannot yet see — that reads as disciplined engineering. Finance will approve it fast because it shows we have done the arithmetic, not just grabbed the whole envelope.'",
