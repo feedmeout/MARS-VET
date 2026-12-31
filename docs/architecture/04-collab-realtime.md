@@ -927,10 +927,11 @@ app hands it on by itself, and nothing on the screen asks the team to.
 - **The screen stays on.** The Recorder's device asks for a Screen Wake Lock
   while in the scenario, so a phone that would otherwise sleep does not hand
   the seat on; it is released on leaving.
-- **Cost.** Two check-ins a minute from each team's Recorder and a few per
-  station from each device, one roster read per write in the rules, and one read
-  per write for each device that follows the record, within the Spark plan for
-  a class at a time.
+- **Cost.** Three check-ins every two minutes from each team's Recorder and a
+  few per station from each device, one roster read per write in the rules, and
+  one read per write for each teammate's device (the Recorder's own does not
+  read its check-ins). What a whole lesson costs is in `docs/OPERATIONS.md`,
+  "What a lesson costs".
 
 ### Teacher → student channels: `hints`, `nudges`, `interventions`
 
