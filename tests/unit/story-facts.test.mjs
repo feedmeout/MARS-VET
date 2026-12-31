@@ -819,6 +819,32 @@ test('the conference: the cut of 30% is in the staffing budget, and Elena did no
     assert.match(record.el, /περικοπή προϋπολογισμού προσωπικού 30% και 14 παράπονα/);
 });
 
+// The 96 words of the six hotel stories had the same line for an example: Use "…" in
+// a professional hospitality context. An example is a short sentence that is true in
+// its station and uses the word; and a night auditor closes the accounts of the day.
+// Fails against the unmodified tree: 1 of 1.
+test('each word of the hotel stories has an example of its own', () => {
+    const seen = new Set();
+    let count = 0;
+    for (const id of ['tourism-01', 'tourism-02', 'tourism-03', 'tourism-04', 'tourism-05', 'tourism-06']) {
+        story(id).locations.forEach((loc, i) => {
+            for (const { term, example } of loc.content.vocabulary) {
+                const at = `${id} station ${i + 1}, ${term}`, length = String(example).split(/\s+/).length;
+                assert.ok(String(example).toLowerCase().includes(term.toLowerCase()), `${at}: the word is used`);
+                assert.doesNotMatch(example, /professional hospitality context/, at);
+                assert.ok(length >= 6 && length <= 14, `${at}: ${length} words`);
+                assert.ok(!seen.has(example), `${at}: said once`);
+                seen.add(example);
+                count++;
+            }
+        });
+    }
+    assert.equal(count, 96);
+    const auditor = story('tourism-04').locations[0].content.vocabulary.find((v) => v.term === 'night auditor').definition;
+    assert.match(auditor.en, /closes the day's accounts/);
+    assert.match(auditor.el, /κλείνει τους λογαριασμούς της ημέρας/);
+});
+
 // The overbooking story taught a rule that does not exist: 12 (and 14) hours'
 // notice to the guests, €5,000 for each guest and €15,000 for a late notice. The
 // law asks the hotel for a stay of the same category in the same area, with the

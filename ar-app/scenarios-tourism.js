@@ -1802,7 +1802,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Arrival at the hotel after the normal daytime reception hours, usually in the evening or night.",
                     "el": "Άφιξη στο ξενοδοχείο μετά τις κανονικές ώρες υποδοχής, συνήθως το βράδυ ή τη νύχτα."
                   },
-                  "example": "Use \"late check-in\" in a professional hospitality context."
+                  "example": "The reception team prepares for a late check-in at 23:15."
                 },
                 {
                   "term": "VIP guest",
@@ -1811,7 +1811,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A guest who receives priority treatment because of their status, frequent visits, or importance.",
                     "el": "Πελάτης που λαμβάνει προνομιακή μεταχείριση λόγω της θέσης του, των συχνών επισκέψεών του ή της σπουδαιότητάς του."
                   },
-                  "example": "Use \"VIP guest\" in a professional hospitality context."
+                  "example": "Mr. Harrington is a VIP guest, so his room must be right."
                 },
                 {
                   "term": "identity verification",
@@ -1820,7 +1820,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The process of confirming that a guest is who they claim to be using official documents.",
                     "el": "Η διαδικασία επιβεβαίωσης ότι ο πελάτης είναι αυτός που ισχυρίζεται, με τη χρήση επίσημων εγγράφων."
                   },
-                  "example": "Use \"identity verification\" in a professional hospitality context."
+                  "example": "Identity verification comes first, even for a VIP guest."
                 },
                 {
                   "term": "Property Management System (PMS)",
@@ -1829,7 +1829,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Computer software that helps hotels manage reservations, guests, rooms, and daily operations.",
                     "el": "Λογισμικό που βοηθά τα ξενοδοχεία να διαχειρίζονται κρατήσεις, πελάτες, δωμάτια και τις καθημερινές λειτουργίες."
                   },
-                  "example": "Use \"Property Management System (PMS)\" in a professional hospitality context."
+                  "example": "The Property Management System (PMS) shows no sea-view room for him yet."
                 },
                 {
                   "term": "key card",
@@ -1838,7 +1838,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A plastic card that guests use to unlock and open their hotel room door.",
                     "el": "Πλαστική κάρτα που χρησιμοποιούν οι πελάτες για να ξεκλειδώσουν την πόρτα του δωματίου τους."
                   },
-                  "example": "Use \"key card\" in a professional hospitality context."
+                  "example": "The guest gets a key card when the check-in is complete."
                 },
                 {
                   "term": "night manager",
@@ -1847,7 +1847,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A senior staff member who is responsible for hotel operations during evening and night hours.",
                     "el": "Ανώτερο μέλος του προσωπικού που είναι υπεύθυνο για τις λειτουργίες του ξενοδοχείου τις βραδινές και νυχτερινές ώρες."
                   },
-                  "example": "Use \"night manager\" in a professional hospitality context."
+                  "example": "At this hour the night manager makes the difficult decisions."
                 },
                 {
                   "term": "room assignment",
@@ -1856,7 +1856,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The process of deciding which specific bedroom a guest will stay in during their visit.",
                     "el": "Η διαδικασία με την οποία αποφασίζεται σε ποιο συγκεκριμένο δωμάτιο θα μείνει ένας πελάτης κατά τη διαμονή του."
                   },
-                  "example": "Use \"room assignment\" in a professional hospitality context."
+                  "example": "The room assignment is still open, so look at the booking first."
                 },
                 {
                   "term": "daily arrivals log",
@@ -1865,7 +1865,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A written record of all guests who check into the hotel on a specific day.",
                     "el": "Γραπτό αρχείο όλων των πελατών που φτάνουν στο ξενοδοχείο σε μια συγκεκριμένη ημέρα."
                   },
-                  "example": "Use \"daily arrivals log\" in a professional hospitality context."
+                  "example": "Write the time of his arrival in the daily arrivals log."
                 }
               ],
               "roleExclusiveInfo": {
@@ -2223,7 +2223,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A notice that informs staff about a problem in a room that needs to be repaired.",
                     "el": "Ειδοποίηση που ενημερώνει το προσωπικό για ένα πρόβλημα σε ένα δωμάτιο που χρειάζεται επισκευή."
                   },
-                  "example": "Use \"maintenance alert\" in a professional hospitality context."
+                  "example": "A maintenance alert for Room 507 appears on the screen."
                 },
                 {
                   "term": "room change",
@@ -2232,7 +2232,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "When a guest moves from one bedroom to another bedroom in the same hotel.",
                     "el": "Όταν ένας πελάτης μετακινείται από ένα δωμάτιο σε άλλο του ίδιου ξενοδοχείου."
                   },
-                  "example": "Use \"room change\" in a professional hospitality context."
+                  "example": "Explain a late room change calmly and politely."
                 },
                 {
                   "term": "complimentary upgrade",
@@ -2241,7 +2241,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A free improvement to a better room or higher service level at no extra cost to the guest.",
                     "el": "Δωρεάν αναβάθμιση σε καλύτερο δωμάτιο ή υψηλότερο επίπεδο υπηρεσιών, χωρίς επιπλέον κόστος για τον πελάτη."
                   },
-                  "example": "Use \"complimentary upgrade\" in a professional hospitality context."
+                  "example": "A complimentary upgrade gives the guest a better room for free."
                 },
                 {
                   "term": "guest recovery",
@@ -2250,7 +2250,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Actions taken to restore a guest's satisfaction after a problem or complaint during their stay.",
                     "el": "Ενέργειες που γίνονται για να αποκατασταθεί η ικανοποίηση ενός πελάτη μετά από πρόβλημα ή παράπονο κατά τη διαμονή του."
                   },
-                  "example": "Use \"guest recovery\" in a professional hospitality context."
+                  "example": "Good guest recovery starts with an honest apology."
                 },
                 {
                   "term": "guest satisfaction",
@@ -2259,7 +2259,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The degree to which guests feel happy with their experience and the services they received at the hotel.",
                     "el": "Ο βαθμός στον οποίο ένας πελάτης είναι ικανοποιημένος με την εμπειρία και τις υπηρεσίες που έλαβε στο ξενοδοχείο."
                   },
-                  "example": "Use \"guest satisfaction\" in a professional hospitality context."
+                  "example": "A quick solution protects guest satisfaction after a problem."
                 },
                 {
                   "term": "all-inclusive package",
@@ -2268,7 +2268,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A holiday offer where the room, meals, drinks, and many activities are already paid for in one price.",
                     "el": "Ένα πακέτο διακοπών όπου δωμάτιο, φαγητό, ποτά και δραστηριότητες περιλαμβάνονται σε μία συνολική τιμή."
                   },
-                  "example": "Use \"all-inclusive package\" in a professional hospitality context."
+                  "example": "With the all-inclusive package, guests pay one price for everything."
                 },
                 {
                   "term": "upselling",
@@ -2277,7 +2277,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A sales technique where staff encourage guests to upgrade to more expensive rooms or add premium services.",
                     "el": "Τεχνική πώλησης κατά την οποία το προσωπικό ενθαρρύνει τους πελάτες να αναβαθμιστούν σε ακριβότερα δωμάτια ή να προσθέσουν premium υπηρεσίες."
                   },
-                  "example": "Use \"upselling\" in a professional hospitality context."
+                  "example": "Upselling works only when the guest really wants the extra service."
                 },
                 {
                   "term": "dining reservation",
@@ -2286,7 +2286,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "An advance booking made for a table at a restaurant, usually with a specific time preference.",
                     "el": "Κράτηση που κάνει ένας πελάτης για τραπέζι σε εστιατόριο, συνήθως για συγκεκριμένη ώρα."
                   },
-                  "example": "Use \"dining reservation\" in a professional hospitality context."
+                  "example": "Would you like a dining reservation at one of our three restaurants?"
                 }
               ],
               "roleExclusiveInfo": {
@@ -3083,7 +3083,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The process of reserving a hotel or venue space for a conference, meeting, or group gathering.",
                     "el": "Η διαδικασία κράτησης χώρου σε ξενοδοχείο ή σε χώρο εκδηλώσεων για συνέδριο, σύσκεψη ή ομαδική συγκέντρωση."
                   },
-                  "example": "Use \"event booking\" in a professional hospitality context."
+                  "example": "The event booking includes a large hall and two breakout rooms."
                 },
                 {
                   "term": "AV equipment",
@@ -3092,7 +3092,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Machines used to show and record presentations, like projectors, screens, microphones, and cameras.",
                     "el": "Μηχανήματα για την προβολή και την καταγραφή παρουσιάσεων, όπως προβολείς, οθόνες, μικρόφωνα και κάμερες."
                   },
-                  "example": "Use \"AV equipment\" in a professional hospitality context."
+                  "example": "The contract promised full AV equipment with sound."
                 },
                 {
                   "term": "on-call support",
@@ -3101,7 +3101,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Staff or services available to help immediately when something goes wrong during an event.",
                     "el": "Προσωπικό ή υπηρεσίες σε ετοιμότητα για να βοηθήσουν άμεσα όταν κάτι πάει στραβά κατά τη διάρκεια εκδήλωσης."
                   },
-                  "example": "Use \"on-call support\" in a professional hospitality context."
+                  "example": "With on-call support, the technician comes only when somebody phones."
                 },
                 {
                   "term": "premium rate",
@@ -3110,7 +3110,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A higher price charged for special services or better rooms compared to standard hotel charges.",
                     "el": "Υψηλότερη τιμή που χρεώνεται για ειδικές υπηρεσίες ή καλύτερα δωμάτια σε σύγκριση με τις κανονικές χρεώσεις του ξενοδοχείου."
                   },
-                  "example": "Use \"premium rate\" in a professional hospitality context."
+                  "example": "The client paid a premium rate for a three-day event."
                 },
                 {
                   "term": "shift handover",
@@ -3119,7 +3119,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The process where one group of staff gives information to the next group starting their shift.",
                     "el": "Η διαδικασία κατά την οποία το προσωπικό μιας βάρδιας δίνει πληροφορίες στο προσωπικό που ξεκινά την επόμενη βάρδια."
                   },
-                  "example": "Use \"shift handover\" in a professional hospitality context."
+                  "example": "At the shift handover, tell the next team about every open order."
                 },
                 {
                   "term": "backup equipment",
@@ -3128,7 +3128,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Extra machines kept ready to use if the main equipment stops working or breaks.",
                     "el": "Επιπλέον εξοπλισμός έτοιμος να χρησιμοποιηθεί αν ο κύριος εξοπλισμός σταματήσει να λειτουργεί ή χαλάσει."
                   },
-                  "example": "Use \"backup equipment\" in a professional hospitality context."
+                  "example": "The projector failed, and there was no backup equipment in the hall."
                 },
                 {
                   "term": "satisfaction score",
@@ -3137,7 +3137,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A number that shows how happy or pleased guests were with the event and hotel services.",
                     "el": "Αριθμός που δείχνει πόσο ικανοποιημένοι ήταν οι φιλοξενούμενοι με την εκδήλωση και τις υπηρεσίες του ξενοδοχείου."
                   },
-                  "example": "Use \"satisfaction score\" in a professional hospitality context."
+                  "example": "The satisfaction score for the first day was very low."
                 },
                 {
                   "term": "complaint",
@@ -3146,7 +3146,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A statement by a guest saying something was wrong or did not meet their expectations.",
                     "el": "Δήλωση ενός φιλοξενούμενου ότι κάτι δεν ήταν σωστό ή δεν ανταποκρίθηκε στις προσδοκίες του."
                   },
-                  "example": "Use \"complaint\" in a professional hospitality context."
+                  "example": "Write down every complaint and send it to the right department."
                 }
               ],
               "roleExclusiveInfo": {
@@ -3503,7 +3503,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The process of moving a problem to a higher manager or more experienced person to solve.",
                     "el": "Η διαδικασία μεταφοράς ενός προβλήματος σε ανώτερο στέλεχος ή σε πιο έμπειρο άτομο για να το λύσει."
                   },
-                  "example": "Use \"escalation\" in a professional hospitality context."
+                  "example": "Fast escalation helps when a team cannot solve the problem alone."
                 },
                 {
                   "term": "formal complaint",
@@ -3512,7 +3512,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "An official statement of dissatisfaction that a guest makes to management.",
                     "el": "Επίσημη δήλωση δυσαρέσκειας που κάνει ένας πελάτης στη διοίκηση."
                   },
-                  "example": "Use \"formal complaint\" in a professional hospitality context."
+                  "example": "After such a day, the client can make a formal complaint."
                 },
                 {
                   "term": "menu substitution",
@@ -3521,7 +3521,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Replacing planned dishes with different ones because ingredients are not available.",
                     "el": "Αντικατάσταση προγραμματισμένων πιάτων με άλλα επειδή δεν υπάρχουν διαθέσιμα υλικά."
                   },
-                  "example": "Use \"menu substitution\" in a professional hospitality context."
+                  "example": "A menu substitution needs the client's written approval."
                 },
                 {
                   "term": "escalation procedure",
@@ -3530,7 +3530,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A step-by-step process for moving a serious problem up to higher managers if it cannot be solved quickly.",
                     "el": "Διαδικασία βήμα προς βήμα για τη μεταφορά ενός σοβαρού προβλήματος σε ανώτερα στελέχη, αν δεν μπορεί να λυθεί γρήγορα."
                   },
-                  "example": "Use \"escalation procedure\" in a professional hospitality context."
+                  "example": "The escalation procedure tells staff whom to call, and when."
                 },
                 {
                   "term": "incident report",
@@ -3539,7 +3539,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "An official document that records details about a problem or accident that happens during an event.",
                     "el": "Επίσημο έγγραφο που καταγράφει λεπτομέρειες για προβλήματα ή ατυχήματα κατά την εκδήλωση."
                   },
-                  "example": "Use \"incident report\" in a professional hospitality context."
+                  "example": "The incident report lists each failure with its time and cause."
                 },
                 {
                   "term": "breach of contract",
@@ -3548,7 +3548,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A failure to do what was promised in a written agreement between the client and the hotel.",
                     "el": "Αθέτηση ή μη τήρηση των υποχρεώσεων που συμφωνήθηκαν στο γραπτό συμβόλαιο μεταξύ πελάτη και ξενοδοχείου."
                   },
-                  "example": "Use \"breach of contract\" in a professional hospitality context."
+                  "example": "The missing breakout room is a breach of contract."
                 },
                 {
                   "term": "corrective action",
@@ -3557,7 +3557,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A plan to fix or prevent a problem that happened during an event from happening again.",
                     "el": "Σχέδιο για τη διόρθωση ενός προβλήματος που προέκυψε σε εκδήλωση ή για την αποτροπή της επανάληψής του."
                   },
-                  "example": "Use \"corrective action\" in a professional hospitality context."
+                  "example": "Every corrective action needs an owner and a deadline."
                 },
                 {
                   "term": "budget cut",
@@ -3566,7 +3566,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A reduction in the amount of money that a department is allowed to spend for its operations.",
                     "el": "Μείωση του ποσού που επιτρέπεται να ξοδέψει ένα τμήμα για τη λειτουργία του."
                   },
-                  "example": "Use \"budget cut\" in a professional hospitality context."
+                  "example": "The budget cut left the events department with less money."
                 }
               ],
               "roleExclusiveInfo": {
@@ -4453,7 +4453,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A physical or digital indicator that guests place outside their room to prevent staff from entering.",
                     "el": "Μια ένδειξη, έντυπη ή ψηφιακή, που βάζουν οι πελάτες έξω από το δωμάτιό τους για να μην μπει το προσωπικό."
                   },
-                  "example": "Use \"Do Not Disturb sign\" in a professional hospitality context."
+                  "example": "Nobody enters a room with a Do Not Disturb sign on the door."
                 },
                 {
                   "term": "electronic safe",
@@ -4462,7 +4462,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A secure lockable box in a room using a digital code or card instead of a mechanical key.",
                     "el": "Ένα ηλεκτρονικό χρηματοκιβώτιο σε δωμάτιο που ανοίγει με κωδικό ή κάρτα αντί για κλειδί."
                   },
-                  "example": "Use \"electronic safe\" in a professional hospitality context."
+                  "example": "Every room has an electronic safe for the guests' valuables."
                 },
                 {
                   "term": "inspection protocol",
@@ -4471,7 +4471,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A set of documented rules and steps that staff must follow when checking rooms or investigating incidents.",
                     "el": "Ένα σύνολο καταγεγραμμένων κανόνων και βημάτων που πρέπει να ακολουθεί το προσωπικό κατά τον έλεγχο δωματίων ή τη διερεύνηση περιστατικών."
                   },
-                  "example": "Use \"inspection protocol\" in a professional hospitality context."
+                  "example": "The inspection protocol says what to check, and in which order."
                 },
                 {
                   "term": "master key card",
@@ -4480,7 +4480,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A special electronic card that allows hotel staff to enter any guest room for cleaning or emergencies.",
                     "el": "Μια ειδική ηλεκτρονική κάρτα που επιτρέπει στο προσωπικό του ξενοδοχείου να μπαίνει σε οποιοδήποτε δωμάτιο πελάτη για καθαρισμό ή σε έκτακτη ανάγκη."
                   },
-                  "example": "Use \"master key card\" in a professional hospitality context."
+                  "example": "The room attendant opened the door with her master key card."
                 },
                 {
                   "term": "room attendant",
@@ -4489,7 +4489,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A housekeeping staff member who cleans and prepares guest rooms every day.",
                     "el": "Μέλος του προσωπικού ορόφων που καθαρίζει και ετοιμάζει κάθε μέρα τα δωμάτια των πελατών."
                   },
-                  "example": "Use \"room attendant\" in a professional hospitality context."
+                  "example": "The room attendant makes the beds and cleans the bathroom."
                 },
                 {
                   "term": "access log",
@@ -4498,7 +4498,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "An electronic record of every entry to a room, showing the exact time and the key card used.",
                     "el": "Ηλεκτρονικό αρχείο κάθε εισόδου σε ένα δωμάτιο, που δείχνει την ακριβή ώρα και την κάρτα-κλειδί που χρησιμοποιήθηκε."
                   },
-                  "example": "Use \"access log\" in a professional hospitality context."
+                  "example": "The access log shows which card opened the door, and when."
                 },
                 {
                   "term": "incident report",
@@ -4507,7 +4507,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A formal written document that records details of any unusual or problematic event that occurs at the hotel.",
                     "el": "Το επίσημο έγγραφο που καταγράφει λεπτομέρειες για οποιοδήποτε ασυνήθιστο ή προβληματικό συμβάν στο ξενοδοχείο."
                   },
-                  "example": "Use \"incident report\" in a professional hospitality context."
+                  "example": "Write only confirmed facts in the incident report."
                 },
                 {
                   "term": "valuables",
@@ -4516,7 +4516,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Small personal items of high value, such as jewellery or cash, that guests keep with them.",
                     "el": "Μικρά προσωπικά αντικείμενα μεγάλης αξίας, όπως κοσμήματα ή μετρητά, που έχουν μαζί τους οι πελάτες."
                   },
-                  "example": "Use \"valuables\" in a professional hospitality context."
+                  "example": "Mrs. Baxter says that her valuables are missing."
                 }
               ],
               "roleExclusiveInfo": {
@@ -4901,7 +4901,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Regular planned upkeep and repairs of hotel equipment, systems, and facilities to keep them functioning properly.",
                     "el": "Η τακτική, προγραμματισμένη φροντίδα και επισκευή του εξοπλισμού, των συστημάτων και των εγκαταστάσεων του ξενοδοχείου, ώστε να λειτουργούν σωστά."
                   },
-                  "example": "Use \"scheduled maintenance\" in a professional hospitality context."
+                  "example": "The camera was off for scheduled maintenance early in the morning."
                 },
                 {
                   "term": "night desk",
@@ -4910,7 +4910,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The reception counter or office that operates during night hours to check in guests and handle emergencies.",
                     "el": "Ο πάγκος ή το γραφείο υποδοχής που λειτουργεί τις νυχτερινές ώρες για να κάνει check-in σε πελάτες και να χειρίζεται έκτακτα περιστατικά."
                   },
-                  "example": "Use \"night desk\" in a professional hospitality context."
+                  "example": "The night desk passes its notes to the morning team."
                 },
                 {
                   "term": "video footage",
@@ -4919,7 +4919,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Recorded video material from security cameras that shows events that occurred at a specific time and location.",
                     "el": "Το βιντεοσκοπημένο υλικό από τις κάμερες ασφαλείας που δείχνει συμβάντα σε συγκεκριμένη ώρα και τοποθεσία."
                   },
-                  "example": "Use \"video footage\" in a professional hospitality context."
+                  "example": "Look at the video footage from the lobby camera again."
                 },
                 {
                   "term": "surveillance system",
@@ -4928,7 +4928,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The network of cameras, recorders, and monitoring equipment used to observe and record activities throughout the hotel.",
                     "el": "Το δίκτυο καμερών, καταγραφικών και εξοπλισμού επιτήρησης που χρησιμοποιείται για να παρακολουθεί και να καταγράφει τη δραστηριότητα σε όλο το ξενοδοχείο."
                   },
-                  "example": "Use \"surveillance system\" in a professional hospitality context."
+                  "example": "The surveillance system covers the lobby, the stairs, the lift and the entrance."
                 },
                 {
                   "term": "cross-reference",
@@ -4937,7 +4937,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Checking information from different sources to confirm it is correct and matches.",
                     "el": "Έλεγχος πληροφοριών από διαφορετικές πηγές για να επιβεβαιωθεί ότι είναι σωστές και συμφωνούν."
                   },
-                  "example": "Use \"cross-reference\" in a professional hospitality context."
+                  "example": "Cross-reference the call log with the times on the cameras."
                 },
                 {
                   "term": "evidence",
@@ -4946,7 +4946,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Physical items or information that proves what happened or shows what is true.",
                     "el": "Φυσικά αντικείμενα ή πληροφορίες που αποδεικνύουν τι συνέβη ή δείχνουν τι είναι αληθές."
                   },
-                  "example": "Use \"evidence\" in a professional hospitality context."
+                  "example": "The team needs evidence before it blames anyone."
                 },
                 {
                   "term": "formal closure",
@@ -4955,7 +4955,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The official and final step of ending a case or incident and declaring it complete.",
                     "el": "Το επίσημο και τελικό βήμα ολοκλήρωσης μιας υπόθεσης ή περιστατικού και δήλωσης ότι είναι ολοκληρωμένο."
                   },
-                  "example": "Use \"formal closure\" in a professional hospitality context."
+                  "example": "The case is ready for formal closure when every question has an answer."
                 },
                 {
                   "term": "incident report update",
@@ -4964,7 +4964,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Adding new information or changes to a written report about what happened during an event.",
                     "el": "Προσθήκη νέας πληροφορίας ή αλλαγών σε γραπτή αναφορά για το τι συνέβη κατά τη διάρκεια γεγονότος."
                   },
-                  "example": "Use \"incident report update\" in a professional hospitality context."
+                  "example": "Put each new fact in the incident report update."
                 }
               ],
               "roleExclusiveInfo": {
@@ -5932,7 +5932,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A written record of important events, handovers and problems that happen during a staff member's working period.",
                     "el": "Γραπτή καταγραφή των σημαντικών γεγονότων, των παραδόσεων και των προβλημάτων που συμβαίνουν κατά τη διάρκεια της βάρδιας ενός εργαζομένου."
                   },
-                  "example": "Use \"shift log\" in a professional hospitality context."
+                  "example": "Read the shift log before you start work at the front desk."
                 },
                 {
                   "term": "reservation system",
@@ -5941,7 +5941,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Software that records and manages all guest bookings, room availability and customer information for the hotel.",
                     "el": "Λογισμικό που καταγράφει και διαχειρίζεται όλες τις κρατήσεις, τη διαθεσιμότητα δωματίων και τα στοιχεία των πελατών."
                   },
-                  "example": "Use \"reservation system\" in a professional hospitality context."
+                  "example": "The summer reservation system is still active, but few new bookings arrive."
                 },
                 {
                   "term": "group booking",
@@ -5950,7 +5950,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A reservation made by one contact person for multiple rooms or guests coming to stay at the same time.",
                     "el": "Κράτηση που γίνεται από ένα άτομο για πολλά δωμάτια ή πελάτες που έρχονται ταυτόχρονα."
                   },
-                  "example": "Use \"group booking\" in a professional hospitality context."
+                  "example": "The wedding is a group booking for 45 guests."
                 },
                 {
                   "term": "loyalty programme",
@@ -5959,7 +5959,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A reward system that encourages customers to return by offering points, discounts or special benefits.",
                     "el": "Σύστημα επιβράβευσης που ενθαρρύνει τους πελάτες να επιστρέψουν με προσφορά πόντων, εκπτώσεων ή ειδικών προνομίων."
                   },
-                  "example": "Use \"loyalty programme\" in a professional hospitality context."
+                  "example": "Give the records of the loyalty programme to the winter crew."
                 },
                 {
                   "term": "off-season",
@@ -5968,7 +5968,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The period of the year when fewer tourists visit and the hotel receives fewer bookings and guests.",
                     "el": "Η περίοδος του χρόνου κατά την οποία έρχονται λιγότεροι τουρίστες και το ξενοδοχείο δέχεται λιγότερες κρατήσεις και λιγότερους πελάτες."
                   },
-                  "example": "Use \"off-season\" in a professional hospitality context."
+                  "example": "In the off-season, a small crew runs the whole hotel."
                 },
                 {
                   "term": "complimentary upgrade",
@@ -5977,16 +5977,16 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A free improvement to a better room or service that a hotel offers to a guest at no extra cost.",
                     "el": "Δωρεάν αναβάθμιση σε καλύτερο δωμάτιο ή υπηρεσία που προσφέρει το ξενοδοχείο χωρίς επιπλέον κόστος."
                   },
-                  "example": "Use \"complimentary upgrade\" in a professional hospitality context."
+                  "example": "Write every complimentary upgrade in the reservation system."
                 },
                 {
                   "term": "night auditor",
                   "cefr": "B2",
                   "definition": {
-                    "en": "A hotel worker who works during night hours to check rooms, manage guests and control the front desk operations.",
-                    "el": "Υπάλληλος ξενοδοχείου που εργάζεται κατά τις νυχτερινές ώρες για έλεγχο δωματίων, εξυπηρέτηση πελατών και διαχείριση της ρεσεψιόν."
+                    "en": "A hotel worker who runs the front desk at night and checks and closes the day's accounts.",
+                    "el": "Υπάλληλος ξενοδοχείου που κρατά τη ρεσεψιόν τη νύχτα και ελέγχει και κλείνει τους λογαριασμούς της ημέρας."
                   },
-                  "example": "Use \"night auditor\" in a professional hospitality context."
+                  "example": "The night auditor closes the day's accounts after midnight."
                 },
                 {
                   "term": "outstanding invoice",
@@ -5995,7 +5995,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A bill that a supplier or company has sent but the hotel has not yet paid for goods or services received.",
                     "el": "Τιμολόγιο που έστειλε προμηθευτής ή εταιρεία για αγαθά ή υπηρεσίες που παρελήφθησαν, αλλά το ξενοδοχείο δεν το έχει πληρώσει ακόμα."
                   },
-                  "example": "Use \"outstanding invoice\" in a professional hospitality context."
+                  "example": "Check every outstanding invoice before the summer team leaves."
                 }
               ],
               "roleExclusiveInfo": {
@@ -6327,7 +6327,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A daily summary of which guest rooms are occupied, vacant, clean, dirty or need repair or maintenance.",
                     "el": "Ημερήσια σύνοψη που δείχνει ποια δωμάτια είναι κατειλημμένα, κενά, καθαρά, βρώμικα ή χρειάζονται επισκευή ή συντήρηση."
                   },
-                  "example": "Use \"room status report\" in a professional hospitality context."
+                  "example": "The room status report shows 85 clean rooms and 18 flagged ones."
                 },
                 {
                   "term": "water damage",
@@ -6336,7 +6336,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Harm or destruction to walls, furniture or equipment caused by water leaks, flooding or high moisture.",
                     "el": "Ζημιά ή καταστροφή σε τοίχους, έπιπλα ή εξοπλισμό που προκαλείται από διαρροές νερού, πλημμύρα ή υψηλή υγρασία."
                   },
-                  "example": "Use \"water damage\" in a professional hospitality context."
+                  "example": "Report water damage at once, because it gets worse every day."
                 },
                 {
                   "term": "deep cleaning",
@@ -6345,7 +6345,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A thorough and complete washing and cleaning of a space or room including all corners, under items and surfaces.",
                     "el": "Ενδελεχής και ολοκληρωμένος καθαρισμός χώρου ή δωματίου συμπεριλαμβανομένων όλων των γωνιών, των σημείων κάτω από τα αντικείμενα και των επιφανειών."
                   },
-                  "example": "Use \"deep cleaning\" in a professional hospitality context."
+                  "example": "Empty rooms get a deep cleaning at the end of the season."
                 },
                 {
                   "term": "winterisation",
@@ -6354,7 +6354,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Preparing the hotel buildings and systems to protect them from cold weather and winter conditions.",
                     "el": "Προετοιμασία των κτιρίων και συστημάτων για να προστατευθούν από το κρύο και τις χειμερινές συνθήκες."
                   },
-                  "example": "Use \"winterisation\" in a professional hospitality context."
+                  "example": "The winterisation of the pool must be ready by 25 October."
                 },
                 {
                   "term": "insurance claim",
@@ -6363,7 +6363,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A formal request to an insurance company to pay for damage or loss covered by the policy.",
                     "el": "Επίσημο αίτημα προς ασφαλιστική εταιρεία να πληρώσει για ζημιά ή απώλεια που καλύπτει το ασφαλιστήριο."
                   },
-                  "example": "Use \"insurance claim\" in a professional hospitality context."
+                  "example": "An insurance claim needs good evidence of what happened."
                 },
                 {
                   "term": "off-season menu",
@@ -6372,7 +6372,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A simplified restaurant menu offered during months with fewer guests and reduced operations.",
                     "el": "Απλοποιημένο μενού εστιατορίου που προσφέρεται κατά τους μήνες με λιγότερους πελάτες και μειωμένη λειτουργία."
                   },
-                  "example": "Use \"off-season menu\" in a professional hospitality context."
+                  "example": "The restaurant changes to its off-season menu on 15 October."
                 },
                 {
                   "term": "supplier contract",
@@ -6381,7 +6381,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A legal agreement between the hotel and a company that provides food, drinks, or materials.",
                     "el": "Νομική συμφωνία μεταξύ του ξενοδοχείου και εταιρείας που παρέχει τρόφιμα, ποτά ή υλικά."
                   },
-                  "example": "Use \"supplier contract\" in a professional hospitality context."
+                  "example": "In winter the hotel orders less, so each supplier contract must change."
                 },
                 {
                   "term": "alcohol licence",
@@ -6390,7 +6390,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Official government permission to buy and sell alcoholic drinks at the hotel bar and restaurants.",
                     "el": "Επίσημη κρατική άδεια για να αγοράζει και να πωλεί το ξενοδοχείο αλκοολούχα ποτά στο μπαρ και στα εστιατόριά του."
                   },
-                  "example": "Use \"alcohol licence\" in a professional hospitality context."
+                  "example": "Check that the alcohol licence is valid before the wedding."
                 }
               ],
               "roleExclusiveInfo": {
@@ -7354,7 +7354,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A situation where a hotel reserves the same room for two different guests for the same dates.",
                     "el": "Περίπτωση κατά την οποία ένα δωμάτιο έχει κρατηθεί για δύο διαφορετικούς πελάτες στις ίδιες ημερομηνίες."
                   },
-                  "example": "Use \"double-booking\" in a professional hospitality context."
+                  "example": "The double-booking affects three rooms and six guest parties."
                 },
                 {
                   "term": "honeymoon couple",
@@ -7363,7 +7363,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Two people who have just married and travel together for leisure and celebration.",
                     "el": "Δύο άτομα που μόλις παντρεύτηκαν και ταξιδεύουν μαζί για ξεκούραση και εορτασμό."
                   },
-                  "example": "Use \"honeymoon couple\" in a professional hospitality context."
+                  "example": "The honeymoon couple booked a special beach package."
                 },
                 {
                   "term": "compensation voucher",
@@ -7372,7 +7372,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A certificate issued to a guest as payment or credit for a service problem or cancellation.",
                     "el": "Ένα πιστοποιητικό που εκδίδεται σε πελάτη ως αποζημίωση ή πίστωση για πρόβλημα στην εξυπηρέτηση ή για ακύρωση."
                   },
-                  "example": "Use \"compensation voucher\" in a professional hospitality context."
+                  "example": "A compensation voucher helps, but the guest still needs a room."
                 },
                 {
                   "term": "revenue loss",
@@ -7381,7 +7381,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The money a business fails to earn due to cancelled bookings, vacancies, or operational problems.",
                     "el": "Τα χρήματα που μια επιχείρηση δεν καταφέρνει να κερδίσει λόγω ακυρωμένων κρατήσεων, κενών δωματίων ή λειτουργικών προβλημάτων."
                   },
-                  "example": "Use \"revenue loss\" in a professional hospitality context."
+                  "example": "Every cancelled booking means a revenue loss for the hotel."
                 },
                 {
                   "term": "guest recovery",
@@ -7390,7 +7390,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Actions a hotel takes to restore a customer's satisfaction after a service failure or problem.",
                     "el": "Ενέργειες που κάνει το ξενοδοχείο για να αποκαταστήσει την ικανοποίηση ενός πελάτη μετά από αστοχία ή πρόβλημα στην εξυπηρέτηση."
                   },
-                  "example": "Use \"guest recovery\" in a professional hospitality context."
+                  "example": "Guest recovery starts tonight, before the guests arrive."
                 },
                 {
                   "term": "brand reputation",
@@ -7399,7 +7399,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The public opinion and trust that people have about a hotel or company name and quality.",
                     "el": "Η δημόσια γνώμη και εμπιστοσύνη που έχουν οι άνθρωποι για το όνομα και την ποιότητα ενός ξενοδοχείου ή μιας εταιρείας."
                   },
-                  "example": "Use \"brand reputation\" in a professional hospitality context."
+                  "example": "One bad week can damage the brand reputation of a hotel."
                 },
                 {
                   "term": "overbooking policy",
@@ -7408,7 +7408,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A hotel's official procedure for handling situations where more rooms are booked than available.",
                     "el": "Η επίσημη διαδικασία ξενοδοχείου για αντιμετώπιση περιπτώσεων όπου υπάρχουν περισσότερες κρατήσεις από δωμάτια."
                   },
-                  "example": "Use \"overbooking policy\" in a professional hospitality context."
+                  "example": "A clear overbooking policy tells staff what to do first."
                 },
                 {
                   "term": "formal complaint",
@@ -7417,7 +7417,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "An official written statement expressing dissatisfaction with a product or service.",
                     "el": "Μια επίσημη γραπτή δήλωση που εκφράζει δυσαρέσκεια με ένα προϊόν ή υπηρεσία."
                   },
-                  "example": "Use \"formal complaint\" in a professional hospitality context."
+                  "example": "A guest without a room can make a formal complaint."
                 }
               ],
               "roleExclusiveInfo": {
@@ -7770,7 +7770,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Another hotel that works together with the main hotel to accommodate guests when needed.",
                     "el": "Ένα άλλο ξενοδοχείο που συνεργάζεται με το κύριο ξενοδοχείο για να φιλοξενεί πελάτες όταν χρειάζεται."
                   },
-                  "example": "Use \"partner hotel\" in a professional hospitality context."
+                  "example": "The partner hotel now has only two rooms for us."
                 },
                 {
                   "term": "guest relocation",
@@ -7779,7 +7779,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Moving a customer to a different room or hotel when their original booking cannot be honoured.",
                     "el": "Μετακίνηση πελάτη σε άλλο δωμάτιο ή ξενοδοχείο όταν δεν μπορεί να τηρηθεί η αρχική κράτηση."
                   },
-                  "example": "Use \"guest relocation\" in a professional hospitality context."
+                  "example": "Guest relocation goes better when the guest agrees to it first."
                 },
                 {
                   "term": "alternative accommodation",
@@ -7788,7 +7788,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Different lodging or housing offered to a guest when their original booking is not available.",
                     "el": "Διαφορετικό κατάλυμα που προσφέρεται σε πελάτη όταν η αρχική κράτηση δεν είναι διαθέσιμη."
                   },
-                  "example": "Use \"alternative accommodation\" in a professional hospitality context."
+                  "example": "The hotel must find alternative accommodation for three guest parties."
                 },
                 {
                   "term": "accessibility",
@@ -7797,7 +7797,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The degree to which a building or service can be easily used by people with disabilities.",
                     "el": "Ο βαθμός στον οποίο ένα κτίριο ή υπηρεσία μπορεί εύκολα να χρησιμοποιηθεί από άτομα με αναπηρία."
                   },
-                  "example": "Use \"accessibility\" in a professional hospitality context."
+                  "example": "Ask about accessibility before you offer a guest another room."
                 },
                 {
                   "term": "crisis management",
@@ -7806,7 +7806,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The process of planning and controlling how a business responds to serious problems that damage its reputation or operations.",
                     "el": "Η διαδικασία σχεδιασμού και ελέγχου του τρόπου με τον οποίο μια επιχείρηση αντιδρά σε σοβαρά προβλήματα που βλάπτουν τη φήμη ή τη λειτουργία της."
                   },
-                  "example": "Use \"crisis management\" in a professional hospitality context."
+                  "example": "Good crisis management begins with one clear plan."
                 },
                 {
                   "term": "cost comparison",
@@ -7815,7 +7815,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Examining different solutions to see which one will cost the least money or provide the best value.",
                     "el": "Σύγκριση διαφορετικών λύσεων για να δούμε ποια θα κοστίσει λιγότερα ή θα προσφέρει την καλύτερη αξία."
                   },
-                  "example": "Use \"cost comparison\" in a professional hospitality context."
+                  "example": "The cost comparison shows what each plan costs the hotel."
                 },
                 {
                   "term": "compensation claim",
@@ -7824,7 +7824,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A guest's request for payment or free services from the hotel to cover losses caused by the double-booking mistake.",
                     "el": "Αίτημα πελάτη για πληρωμή ή δωρεάν υπηρεσίες από το ξενοδοχείο για να καλυφθούν οι απώλειες που προκάλεσε το λάθος της διπλής κράτησης."
                   },
-                  "example": "Use \"compensation claim\" in a professional hospitality context."
+                  "example": "Answer every compensation claim politely and in writing."
                 },
                 {
                   "term": "regulatory compliance",
@@ -7833,7 +7833,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Following all the laws and rules that governments set for hotels, especially about consumer protection and safety.",
                     "el": "Τήρηση όλων των νόμων και κανόνων που θέτουν τα κράτη για τα ξενοδοχεία, ιδίως για την προστασία του καταναλωτή και την ασφάλεια."
                   },
-                  "example": "Use \"regulatory compliance\" in a professional hospitality context."
+                  "example": "The manager checks the plan for regulatory compliance."
                 }
               ],
               "roleExclusiveInfo": {
@@ -8796,7 +8796,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "An elegant and formal dinner event with special food and entertainment for important guests.",
                     "el": "Ένα πολυτελές και επίσημο δείπνο με ειδικά φαγητά και ψυχαγωγία για σημαντικούς καλεσμένους."
                   },
-                  "example": "Use \"gala dinner\" in a professional hospitality context."
+                  "example": "The organiser wants a seated gala dinner for 200 people."
                 },
                 {
                   "term": "dietary requirement",
@@ -8805,7 +8805,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A special food need or restriction that a guest must follow for health, religion, or personal reasons.",
                     "el": "Μια ειδική διατροφική ανάγκη ή ένας περιορισμός που ένας καλεσμένος πρέπει να τηρεί για λόγους υγείας, θρησκείας ή προσωπικούς."
                   },
-                  "example": "Use \"dietary requirement\" in a professional hospitality context."
+                  "example": "Ask each visiting chef about any dietary requirement."
                 },
                 {
                   "term": "event timeline",
@@ -8814,7 +8814,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A detailed schedule showing all the important dates and times for planning and running the festival.",
                     "el": "Ένα λεπτομερές χρονοδιάγραμμα που δείχνει όλες τις σημαντικές ημερομηνίες και ώρες για τον σχεδιασμό και τη διεξαγωγή του φεστιβάλ."
                   },
-                  "example": "Use \"event timeline\" in a professional hospitality context."
+                  "example": "The event timeline shows four big events in one week."
                 },
                 {
                   "term": "kitchen capacity",
@@ -8823,7 +8823,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The maximum amount of food a kitchen can prepare at the same time.",
                     "el": "Η μέγιστη ποσότητα φαγητού που μια κουζίνα μπορεί να προετοιμάσει ταυτόχρονα."
                   },
-                  "example": "Use \"kitchen capacity\" in a professional hospitality context."
+                  "example": "Kitchen capacity decides how many chefs can cook together."
                 },
                 {
                   "term": "allergen management",
@@ -8832,7 +8832,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The system of controlling and tracking substances that can cause allergic reactions in guests.",
                     "el": "Το σύστημα ελέγχου και παρακολούθησης των ουσιών που μπορούν να προκαλέσουν αλλεργικές αντιδράσεις στους καλεσμένους."
                   },
-                  "example": "Use \"allergen management\" in a professional hospitality context."
+                  "example": "Good allergen management keeps guests with allergies safe."
                 },
                 {
                   "term": "food safety",
@@ -8841,7 +8841,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The practice of handling food correctly to prevent illness and keep guests healthy.",
                     "el": "Η πρακτική του σωστού χειρισμού των τροφίμων για την πρόληψη ασθενειών και την προστασία της υγείας των καλεσμένων."
                   },
-                  "example": "Use \"food safety\" in a professional hospitality context."
+                  "example": "The head chef is responsible for food safety in the kitchen."
                 },
                 {
                   "term": "sound permit",
@@ -8850,7 +8850,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "Official permission from the local government to make noise or play loud music at the event.",
                     "el": "Επίσημη άδεια από την τοπική αυτοδιοίκηση για θόρυβο ή δυνατή μουσική στην εκδήλωση."
                   },
-                  "example": "Use \"sound permit\" in a professional hospitality context."
+                  "example": "Live music after 23:00 needs a sound permit."
                 },
                 {
                   "term": "sponsor contract",
@@ -8859,7 +8859,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The legal agreement between the hotel and a company that provides money or help for the festival.",
                     "el": "Η νομική συμφωνία μεταξύ του ξενοδοχείου και μιας εταιρείας που παρέχει χρήματα ή βοήθεια για το φεστιβάλ."
                   },
-                  "example": "Use \"sponsor contract\" in a professional hospitality context."
+                  "example": "Read the sponsor contract before you change the plan."
                 }
               ],
               "roleExclusiveInfo": {
@@ -9212,7 +9212,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "An arrangement that lets only one group use a place during a set time.",
                     "el": "Ρύθμιση που επιτρέπει μόνο σε μία ομάδα να χρησιμοποιεί έναν χώρο για ορισμένο διάστημα."
                   },
-                  "example": "Use \"exclusive use\" in a professional hospitality context."
+                  "example": "Chef Dupont wants exclusive use of the rooftop for three hours."
                 },
                 {
                   "term": "open-flame station",
@@ -9221,7 +9221,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A cooking area where chefs use direct fire or flame to prepare and cook food.",
                     "el": "Ένας χώρος μαγειρέματος όπου οι σεφ χρησιμοποιούν άμεση φλόγα για να μαγειρέψουν."
                   },
-                  "example": "Use \"open-flame station\" in a professional hospitality context."
+                  "example": "Every open-flame station needs a fire extinguisher close to it."
                 },
                 {
                   "term": "safety distance",
@@ -9230,7 +9230,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The required space between an open flame and other objects or people to prevent accidents.",
                     "el": "Ο απαιτούμενος χώρος μεταξύ ανοιχτής φλόγας και άλλων αντικειμένων ή ανθρώπων για την αποφυγή ατυχημάτων."
                   },
-                  "example": "Use \"safety distance\" in a professional hospitality context."
+                  "example": "Measure the safety distance before you place the cooking stations."
                 },
                 {
                   "term": "sponsorship withdrawal",
@@ -9239,7 +9239,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "When a company decides to stop funding or supporting an event, taking away its money or resources.",
                     "el": "Όταν μια εταιρεία αποφασίζει να σταματήσει τη χρηματοδότηση ή την υποστήριξη μιας εκδήλωσης και αποσύρει τα χρήματα ή τους πόρους της."
                   },
-                  "example": "Use \"sponsorship withdrawal\" in a professional hospitality context."
+                  "example": "A sponsorship withdrawal would leave a big hole in the budget."
                 },
                 {
                   "term": "compromise proposal",
@@ -9248,7 +9248,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A suggestion that gives both sides some of what they want to settle a disagreement.",
                     "el": "Μια πρόταση που δίνει σε κάθε πλευρά μέρος των απαιτήσεών της για επίλυση διαφορών."
                   },
-                  "example": "Use \"compromise proposal\" in a professional hospitality context."
+                  "example": "The compromise proposal puts the sponsor's banners at the entrance."
                 },
                 {
                   "term": "contract obligation",
@@ -9257,7 +9257,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A legal duty that one party must perform according to the signed agreement.",
                     "el": "Η νομική υποχρέωση που προκύπτει από το συμβόλαιο και πρέπει να τηρηθεί."
                   },
-                  "example": "Use \"contract obligation\" in a professional hospitality context."
+                  "example": "Showing the sponsor's logo in every film is a contract obligation."
                 },
                 {
                   "term": "budget ceiling",
@@ -9266,7 +9266,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "The maximum amount of money that cannot be exceeded when planning and paying for the event.",
                     "el": "Το ανώτατο όριο του ποσού που δεν επιτρέπεται να ξεπεραστεί στον προϋπολογισμό."
                   },
-                  "example": "Use \"budget ceiling\" in a professional hospitality context."
+                  "example": "Extra costs above the budget ceiling need the owners' approval."
                 },
                 {
                   "term": "contingency plan",
@@ -9275,7 +9275,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A backup strategy and prepared responses ready to use if unexpected problems occur during the event.",
                     "el": "Ένα εναλλακτικό σχέδιο δράσης έτοιμο για χρήση αν παρουσιαστούν απρόβλεπτα προβλήματα."
                   },
-                  "example": "Use \"contingency plan\" in a professional hospitality context."
+                  "example": "The contingency plan says what we do if a chef leaves."
                 }
               ],
               "roleExclusiveInfo": {
