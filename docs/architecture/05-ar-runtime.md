@@ -1041,7 +1041,8 @@ demo's address for each station).
 decision of 26 November 2026) runs the mode whatever the switch says, for a viva or
 a visit: every station with a camera button per role, each station's card full
 screen (`?card=<key>`) and as A4 sheets whose QR codes open the station in the
-demo (`?station=<key>`). Once a station is open, any other station's card in
+demo (`?station=<key>`; an address with a station that does not exist says so,
+over the list of stations). Once a station is open, any other station's card in
 the camera opens that station (above). `js/camera-demo.js` makes its tab a demonstration tab
 (`marsvet-demo-mode`, so `firebase-config.js` swaps in the in-browser backend
 of `js/demo-mode.js`: sample data, nothing saved, no account) and sets

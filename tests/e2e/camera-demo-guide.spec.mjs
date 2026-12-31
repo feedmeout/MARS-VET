@@ -33,6 +33,24 @@ test.describe('camera demo: the page and the way back', () => {
         test.skip(testInfo.project.name !== 'chromium', 'one desktop run; the phone width is set where it matters');
     });
 
+    test('an address with a station that does not exist says so, over the list of the stations there are', async ({ page }) => {
+        await page.setViewportSize({ width: 360, height: 780 });
+        for (const [asked, said] of [
+            ['station=hvac-refrigeration-09_nowhere', 'This station does not exist. Choose one of the stations below.'],
+            ['card=nowhere&lang=el', 'Αυτός ο σταθμός δεν υπάρχει. Διάλεξε έναν από τους παρακάτω.'],
+        ]) {
+            await page.goto('/camera-demo.html?' + asked);
+            await expect(page.locator('#cd-note')).toHaveText(said);
+            await expect(page.locator('#cd-note')).toBeInViewport();
+            await expect(page.locator('#cd-all')).toHaveJSProperty('open', true);
+            await expect(page.locator('.st')).toHaveCount(30);
+            await expect(page.locator('.st').first()).toBeInViewport();
+        }
+        await page.goto('/camera-demo.html?lang=en');
+        await expect(page.locator('#cd-feat')).toBeVisible();
+        await expect(page.locator('#cd-note')).toBeEmpty();
+    });
+
     test('"← Back" from a station opened from the camera demo returns to the demo page, never to the consent form', async ({ page }) => {
         test.setTimeout(90000);
         const errors = [];
