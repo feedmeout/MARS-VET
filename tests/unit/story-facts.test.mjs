@@ -583,3 +583,24 @@ test('the hotel handover: the pressure test is 38 bar for 24 hours, on the card 
     assert.equal(said.filter((t) => /signed off|υπογράφεται|επικυρωμένη βάση/.test(t)).length, 0);
     assert.equal(said.filter((t) => /for 24 hours|για 24 ώρες/.test(t)).length, 2);
 });
+
+// No law sets +7 °C for a cooler: a restaurant sets its limits in its own
+// food-safety plan (HACCP). The story taught it as the "mandatory disposal
+// threshold", gave a false report a fine of €5,000, and had a second violation
+// within 12 months close the kitchen for 3–5 days by itself, on the picture too.
+// Fails against the unmodified tree: 1 of 1.
+test('the walk-in cooler: +7 °C is the limit of the restaurant\'s plan, and no rule closes it for a set time', () => {
+    const texts = words(story('hvac-refrigeration-05'));
+    const limit = texts.filter((t) => /7 ?°C/.test(t) && /limit|όριο|thrown away|πετιούνται/.test(t));
+    assert.equal(limit.length, 10, 'two findings, the Critic\'s key detail, and the later card with its scene, in English and in Greek');
+    for (const t of limit) assert.match(t, /plan|σχέδιο/i);
+    const falseReport = texts.filter((t) => /5[.,]?000/.test(t));
+    assert.equal(falseReport.length, 4, 'the card and its scene, in English and in Greek');
+    for (const t of falseReport) assert.match(t, /by contract|βάσει σύμβασης/);
+    const room = scene('hvac-refrigeration-05', 1);
+    const shown = [...texts, picture('hvac-refrigeration-05', 1), read(room.targetImg)];
+    const invented = /mandatory|υποχρεωτικής|disposal|όριο απόρριψης|12 months|12 μηνών|3[-–]5[ -](?:day|ημερ)|automatic|αυτόματη/;
+    assert.deepEqual(shown.map((t) => (invented.exec(t) || [])[0]).filter(Boolean), []);
+    for (const art of shown.slice(-2)) assert.match(art, /may be closed until put right/);
+    assert.doesNotMatch(read('js/guide-lines.js'), /legal limit|νόμιμο όριο/, 'the hint at the thermometer');
+});

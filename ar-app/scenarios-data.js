@@ -7521,12 +7521,12 @@ const SCENARIOS_DATA = {
               "el": "Πρέπει να ισορροπήσει την ενσυναίσθηση για την επιχείρηση με τους αυστηρούς κανονισμούς ασφάλειας τροφίμων που υπάρχουν για την προστασία της δημόσιας υγείας."
             },
             "keyInfo": {
-              "en": "Explains the disposal limit for seafood and reveals that documentation of the repair timeline could help justify temporary exceptions.",
-              "el": "Εξηγεί το όριο απόρριψης για τα θαλασσινά και αποκαλύπτει ότι η τεκμηρίωση του χρονολογίου της επισκευής θα μπορούσε να βοηθήσει στην αιτιολόγηση προσωρινών εξαιρέσεων."
+              "en": "Explains the limit for seafood in the restaurant's own food-safety plan and reveals that a record of the repair times helps the restaurant show what it did.",
+              "el": "Εξηγεί το όριο για τα θαλασσινά στο σχέδιο ασφάλειας τροφίμων του ίδιου του εστιατορίου και αποκαλύπτει ότι η καταγραφή των χρόνων της επισκευής βοηθά το εστιατόριο να δείξει τι έκανε."
             },
             "line": {
-              "en": "Above the disposal limit, seafood is thrown away. Record your repair times.",
-              "el": "Πάνω από το όριο απόρριψης, τα θαλασσινά πετιούνται. Καταγράψτε τους χρόνους της επισκευής."
+              "en": "Above the limit in the restaurant's plan, seafood is thrown away. Record your repair times.",
+              "el": "Πάνω από το όριο στο σχέδιο του εστιατορίου, τα θαλασσινά πετιούνται. Καταγράψτε τους χρόνους επισκευής."
             },
             "avatar": "inspector-female"
           }
@@ -7712,8 +7712,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["narrator", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Already above the 0–4 °C target for seafood. At the current rise rate the cooler reaches +7 °C (mandatory disposal threshold) within about 2.5 hours.",
-                    "el": "Ήδη πάνω από τον στόχο των 0–4 °C για τα θαλασσινά. Με τον τρέχοντα ρυθμό ανόδου, ο θάλαμος φτάνει τους +7 °C (όριο υποχρεωτικής απόρριψης) σε περίπου 2,5 ώρες."
+                    "en": "Already above the 0–4 °C target for seafood. At the current rise rate the cooler reaches +7 °C, the limit in the restaurant's own food-safety plan (HACCP), within about 2.5 hours.",
+                    "el": "Ήδη πάνω από τον στόχο των 0–4 °C για τα θαλασσινά. Με τον τρέχοντα ρυθμό ανόδου, ο θάλαμος φτάνει τους +7 °C, το όριο στο σχέδιο ασφάλειας τροφίμων (HACCP) του ίδιου του εστιατορίου, σε περίπου 2,5 ώρες."
                   },
                   "reportFieldKey": "cooler_temp_status",
                   "required": true,
@@ -7908,8 +7908,8 @@ const SCENARIOS_DATA = {
               "el": "Το αρχείο μου δείχνει ότι ένας χαλασμένος θάλαμος φτάνει τους +7°C σε περίπου 2,5 ώρες."
                   },
                   "keyDetail": {
-                    "en": "Above +7°C, all seafood is thrown away.",
-              "el": "Πάνω από τους +7°C, όλα τα θαλασσινά πετιούνται."
+                    "en": "The restaurant's plan: seafood above +7°C is thrown away.",
+              "el": "Σχέδιο του εστιατορίου: θαλασσινά πάνω από +7°C πετιούνται."
                   },
                   "emotionalTone": "professional_stern",
                   "arVisuals": {
@@ -8078,8 +8078,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "The restaurant received a food-safety warning 3 months ago. A second violation within 12 months triggers automatic inspection and potential 3–5 day closure — the earlier incident now amplifies tonight's stakes.",
-                    "el": "Το εστιατόριο έλαβε προειδοποίηση ασφάλειας τροφίμων πριν 3 μήνες. Δεύτερη παράβαση εντός 12 μηνών ενεργοποιεί αυτόματη επιθεώρηση και πιθανό κλείσιμο 3–5 ημερών — το παλιότερο περιστατικό ανεβάζει τώρα το διακύβευμα της αποψινής βραδιάς."
+                    "en": "The restaurant received a food-safety warning 3 months ago. If the inspectors find a serious violation again, they can order the restaurant to close until it is put right — the earlier incident now amplifies tonight's stakes.",
+                    "el": "Το εστιατόριο έλαβε προειδοποίηση ασφάλειας τροφίμων πριν 3 μήνες. Αν οι επιθεωρητές βρουν ξανά σοβαρή παράβαση, μπορούν να διατάξουν το κλείσιμο του εστιατορίου μέχρι να διορθωθεί — το παλιότερο περιστατικό ανεβάζει τώρα το διακύβευμα της αποψινής βραδιάς."
                   },
                   "reportFieldKey": "inspector_prior_warning",
                   "required": true,
@@ -8101,8 +8101,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["navigator", "narrator"],
                   "expectedDiagnosis": {
-                    "en": "Far above the +7 °C disposal threshold. All product must be discarded regardless of repair outcome — the cold-chain break is already irreversible.",
-                    "el": "Πολύ πάνω από το όριο απόρριψης των +7 °C. Όλα τα προϊόντα πρέπει να απορριφθούν ανεξάρτητα από το αποτέλεσμα της επισκευής — η ρήξη της ψυκτικής αλυσίδας είναι ήδη μη αναστρέψιμη."
+                    "en": "Far above the +7 °C limit in the restaurant's food-safety plan. All product must be discarded regardless of repair outcome — the cold-chain break is already irreversible.",
+                    "el": "Πολύ πάνω από το όριο των +7 °C στο σχέδιο ασφάλειας τροφίμων του εστιατορίου. Όλα τα προϊόντα πρέπει να απορριφθούν ανεξάρτητα από το αποτέλεσμα της επισκευής — η ρήξη της ψυκτικής αλυσίδας είναι ήδη μη αναστρέψιμη."
                   },
                   "reportFieldKey": "product_temp_consequence",
                   "required": true,
@@ -8192,8 +8192,8 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει προθεσμία ταχυμεταφοράς στις 8:15· ο προϊστάμενος απάντησε στις 8:45.\nΔεν δείχνει τι καλύπτει η ασφάλεια."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows a +7°C disposal limit; false reports cost €5000.\nIt does not show when the correct valve arrives.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει όριο απόρριψης +7°C· ψευδής αναφορά κοστίζει 5.000 €.\nΔεν δείχνει πότε φτάνει η σωστή βαλβίδα."
+                  "en": "CRITIC ONLY: My record shows the plan's +7°C limit; by contract, a false report costs €5000.\nIt does not show when the valve arrives.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει όριο +7°C στο σχέδιο· βάσει σύμβασης, ψευδής αναφορά κοστίζει 5.000 €.\nΔεν δείχνει πότε φτάνει η βαλβίδα."
                 }
               },
               "narrativePerspectives": {
@@ -8314,12 +8314,12 @@ const SCENARIOS_DATA = {
                     "el": "Βάσια Οικονόμου, υγειονομική επιθεωρήτρια."
                   },
                   "scene": {
-                    "en": "My record shows a +7°C disposal limit; false reports cost €5000.",
-                    "el": "Το αρχείο μου δείχνει όριο απόρριψης +7°C· ψευδής αναφορά κοστίζει 5.000 €."
+                    "en": "My record shows the plan's +7°C limit; by contract, a false report costs €5000.",
+                    "el": "Το αρχείο μου δείχνει όριο +7°C στο σχέδιο· βάσει σύμβασης, ψευδής αναφορά κοστίζει 5.000 €."
                   },
                   "keyDetail": {
                     "en": "A documented repair means a managed incident, not a violation.",
-                    "el": "Μια τεκμηριωμένη επισκευή σημαίνει διαχειρισμένο περιστατικό, όχι παράβαση."
+                    "el": "Τεκμηριωμένη επισκευή: διαχειρισμένο περιστατικό, όχι παράβαση."
                   },
                   "emotionalTone": "professional_stern",
                   "arVisuals": {

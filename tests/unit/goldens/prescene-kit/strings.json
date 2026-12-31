@@ -537,7 +537,7 @@
   "critic.timeframe": "8:15 PM",
   "critic.witness": "Vasia Economou, health inspector.",
   "critic.scene": "My record shows a failed cooler reaches +7°C in about 2.5 hours.",
-  "critic.keyDetail": "Above +7°C, all seafood is thrown away."
+  "critic.keyDetail": "The restaurant's plan: seafood above +7°C is thrown away."
  },
  "hvac-refrigeration-05#1 en": {
   "station": "The health inspector arrives mid-repair.",
@@ -557,10 +557,10 @@
   "recorder.scene": "My record shows the courier deadline at 8:15; my supervisor answered at 8:45.",
   "recorder.keyDetail": "Couriers need my supervisor's approval.",
   "recorder.job": "Map the chain of consequences.",
-  "critic.clue": ["My record shows a +7°C disposal limit; false reports cost €5000.","It does not show when the correct valve arrives."],
+  "critic.clue": ["My record shows the plan's +7°C limit; by contract, a false report costs €5000.","It does not show when the valve arrives."],
   "critic.timeframe": "10:30 PM",
   "critic.witness": "Vasia Economou, health inspector.",
-  "critic.scene": "My record shows a +7°C disposal limit; false reports cost €5000.",
+  "critic.scene": "My record shows the plan's +7°C limit; by contract, a false report costs €5000.",
   "critic.keyDetail": "A documented repair means a managed incident, not a violation."
  },
  "hvac-refrigeration-05#0 el": {
@@ -585,7 +585,7 @@
   "critic.timeframe": "8:15 μ.μ.",
   "critic.witness": "Βάσια Οικονόμου, υγειονομική επιθεωρήτρια.",
   "critic.scene": "Το αρχείο μου δείχνει ότι ένας χαλασμένος θάλαμος φτάνει τους +7°C σε περίπου 2,5 ώρες.",
-  "critic.keyDetail": "Πάνω από τους +7°C, όλα τα θαλασσινά πετιούνται."
+  "critic.keyDetail": "Σχέδιο του εστιατορίου: θαλασσινά πάνω από +7°C πετιούνται."
  },
  "hvac-refrigeration-05#1 el": {
   "station": "Η υγειονομική επιθεωρήτρια φτάνει στη μέση της επισκευής.",
@@ -605,11 +605,11 @@
   "recorder.scene": "Το αρχείο μου δείχνει προθεσμία ταχυμεταφοράς στις 8:15· ο προϊστάμενος απάντησε στις 8:45.",
   "recorder.keyDetail": "Για ταχυμεταφορά χρειάζεται έγκριση του προϊσταμένου.",
   "recorder.job": "Χαρτογράφησε την αλυσίδα των συνεπειών.",
-  "critic.clue": ["Το αρχείο μου δείχνει όριο απόρριψης +7°C· ψευδής αναφορά κοστίζει 5.000 €.","Δεν δείχνει πότε φτάνει η σωστή βαλβίδα."],
+  "critic.clue": ["Το αρχείο μου δείχνει όριο +7°C στο σχέδιο· βάσει σύμβασης, ψευδής αναφορά κοστίζει 5.000 €.","Δεν δείχνει πότε φτάνει η βαλβίδα."],
   "critic.timeframe": "10:30 μ.μ.",
   "critic.witness": "Βάσια Οικονόμου, υγειονομική επιθεωρήτρια.",
-  "critic.scene": "Το αρχείο μου δείχνει όριο απόρριψης +7°C· ψευδής αναφορά κοστίζει 5.000 €.",
-  "critic.keyDetail": "Μια τεκμηριωμένη επισκευή σημαίνει διαχειρισμένο περιστατικό, όχι παράβαση."
+  "critic.scene": "Το αρχείο μου δείχνει όριο +7°C στο σχέδιο· βάσει σύμβασης, ψευδής αναφορά κοστίζει 5.000 €.",
+  "critic.keyDetail": "Τεκμηριωμένη επισκευή: διαχειρισμένο περιστατικό, όχι παράβαση."
  },
  "hvac-refrigeration-06#0 en": {
   "station": "In the server room, two teams clash over a cable tray.",

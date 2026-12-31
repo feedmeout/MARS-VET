@@ -566,8 +566,8 @@
                           "Compare the suction reading with the normal range. Low suction with a warm box points somewhere specific.",
                           "Συγκρίνετε την πίεση αναρρόφησης με το κανονικό εύρος. Χαμηλή αναρρόφηση με ζεστό θάλαμο δείχνει κάπου συγκεκριμένα."),
                         H('hotspot:hvac05_temp_climbing',
-                          "Every degree costs time. Work out how long the seafood has before the legal limit.",
-                          "Κάθε βαθμός κοστίζει χρόνο. Υπολογίστε πόσο χρόνο έχουν τα θαλασσινά μέχρι το νόμιμο όριο."),
+                          "Every degree costs time. Work out how long the seafood has before the limit in the restaurant's plan.",
+                          "Κάθε βαθμός κοστίζει χρόνο. Υπολογίστε πόσο χρόνο έχουν τα θαλασσινά μέχρι το όριο στο σχέδιο του εστιατορίου."),
                         H('decision:dp-1-repair-strategy',
                           "Fast or right? Before you vote, ask each role what the risk is on their side.",
                           "Γρήγορα ή σωστά; Πριν ψηφίσετε, ρωτήστε κάθε ρόλο ποιος είναι ο κίνδυνος από τη δική του πλευρά.")
@@ -579,8 +579,8 @@
                                     "Ξέρεις τι θέλεις να γράφει η αναφορά σέρβις για τη βαλβίδα. Πες το στην ομάδα· τη γράφει ο τεχνικός."),
                         recorder: L("You know where the correct valve is and how long the courier window stays open. Say it now; the clock is running.",
                                     "Ξέρεις πού βρίσκεται η σωστή βαλβίδα και πόσο μένει ανοιχτό το περιθώριο για την ταχυμεταφορά. Πες το τώρα· ο χρόνος τρέχει."),
-                        critic: L("You know the food safety rule and how fast the temperature is rising. Tell the team how much time is left.",
-                                  "Ξέρεις τον κανόνα ασφάλειας τροφίμων και πόσο γρήγορα ανεβαίνει η θερμοκρασία. Πες στην ομάδα πόσος χρόνος απομένει.")
+                        critic: L("You know the limit in the restaurant's plan and how fast the temperature is rising. Tell the team how much time is left.",
+                                  "Ξέρεις το όριο στο σχέδιο του εστιατορίου και πόσο γρήγορα ανεβαίνει η θερμοκρασία. Πες στην ομάδα πόσος χρόνος απομένει.")
                     },
                     team: L("Everyone sees the whole cooler. Split the readings, then build one picture of the risk in the next few minutes.",
                             "Όλοι βλέπετε ολόκληρο τον θάλαμο. Μοιράστε τις μετρήσεις και φτιάξτε σε λίγα λεπτά μία εικόνα του κινδύνου.")

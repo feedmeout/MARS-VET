@@ -111,8 +111,8 @@
       <text x="10" y="46">Date: 3 months ago</text>
       <text x="10" y="62">Violation: temp logging</text>
       <text x="10" y="82">Outcome: WARNING</text>
-      <text x="10" y="102">Next offence → inspect</text>
-      <text x="10" y="118">Closure: 3-5 days</text>
+      <text x="10" y="98">Serious violation again:</text>
+      <text x="10" y="112">may be closed until put right</text>
     </g>
     <!-- Red flag stamp -->
     <g transform="translate(40,140) rotate(-12)">
