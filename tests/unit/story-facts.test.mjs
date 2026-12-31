@@ -567,3 +567,19 @@ test('the overbooking crisis: moving the journalist is not wrong in one answer a
     assert.match(outcome('cost_minimization').en, /Walking the journalist with no interview and no care virtually guarantees/);
     assert.match(outcome('cost_minimization').el, /Η μεταφορά της δημοσιογράφου χωρίς συνέντευξη και φροντίδα εγγυάται/);
 });
+
+// The rooftop card gave the nitrogen test of a VRF system at 28 bar. The high
+// side of such a system is tested at 38 bar, and the pressure is held for 24
+// hours, so the decision must not have ODU-1 signed off the same evening.
+// Fails against the unmodified tree: 1 of 1.
+test('the hotel handover: the pressure test is 38 bar for 24 hours, on the card and in the key', () => {
+    const texts = words(story('hvac-refrigeration-04'));
+    const given = texts.filter((t) => /\d+[ -]bar\b/.test(t));
+    assert.equal(given.length, 2, 'the finding, in English and in Greek');
+    for (const t of given) assert.match(t, /38 bar, held for 24 hours|38 bar για 24 ώρες/);
+    assert.equal(grade('hvac-refrigeration-04', 0, 1, '38 bar'), 'correct');
+    assert.notEqual(grade('hvac-refrigeration-04', 0, 1, '28 bar'), 'correct');
+    const said = words(story('hvac-refrigeration-04').decisionPoints[0]);
+    assert.equal(said.filter((t) => /signed off|υπογράφεται|επικυρωμένη βάση/.test(t)).length, 0);
+    assert.equal(said.filter((t) => /for 24 hours|για 24 ώρες/.test(t)).length, 2);
+});

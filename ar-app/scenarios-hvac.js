@@ -6060,8 +6060,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "ODU-1 is fully connected. Night shift can begin the 28-bar nitrogen pressure test immediately.",
-                    "el": "Η ODU-1 είναι πλήρως συνδεδεμένη. Η νυχτερινή βάρδια μπορεί να ξεκινήσει αμέσως τη δοκιμή πίεσης με άζωτο στα 28 bar."
+                    "en": "ODU-1 is fully connected. Night shift can begin the nitrogen pressure test immediately: 38 bar, held for 24 hours.",
+                    "el": "Η ODU-1 είναι πλήρως συνδεδεμένη. Η νυχτερινή βάρδια μπορεί να ξεκινήσει αμέσως τη δοκιμή πίεσης με άζωτο: 38 bar για 24 ώρες."
                   },
                   "reportFieldKey": "odu1_status_handover",
                   "required": true,
@@ -6376,7 +6376,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "template": "SHIFT HANDOVER - OUTDOOR UNITS\n═══════════════════════════════════════\n\nDate: _______________\nOutgoing Team: Day Shift (Giorgos A., Katerina M.)\nIncoming Team: Night Shift (Stavros E., Eleni T.)\nTime of Handover: 6:00 PM\n\n═══════════════════════════════════════\nOUTDOOR UNIT STATUS SUMMARY\n═══════════════════════════════════════\n\nODU-1 (Floors 1-3):\n┌─────────────────────────────────────┐\n│ Installation:    [X] COMPLETE       │\n│ Electrical:      [X] COMPLETE       │\n│ Piping:          [X] Connected      │\n│ Pressure Test:   [ ] NOT DONE       │\n│ Comm Wiring:     [X] COMPLETE       │\n└─────────────────────────────────────┘\nStatus: READY FOR PRESSURE TEST\nAction Required: _______________\nWarning: _______________\n\nODU-2 (Floors 4-6):\n┌─────────────────────────────────────┐\n│ Installation:    [X] COMPLETE       │\n│ Electrical:      [ ] WAITING        │\n│ Piping:          [X] Connected      │\n│ Pressure Test:   [ ] NOT DONE       │\n│ Comm Wiring:     [ ] IN PROGRESS    │\n└─────────────────────────────────────┘\nStatus: BLOCKED - Waiting for 63A breaker\nExpected Delivery: _______________\nAction When Breaker Arrives: _______________\nRemaining Wiring: _______________\n\nODU-3 (Floors 7-9 + Restaurant):\n┌─────────────────────────────────────┐\n│ Installation:    [X] COMPLETE       │\n│ Electrical:      [X] COMPLETE       │\n│ Piping:          [ ] 2/4 DONE       │\n│ Pressure Test:   [ ] NOT DONE       │\n│ Comm Wiring:     [ ] NOT STARTED    │\n└─────────────────────────────────────┘\nStatus: IN PROGRESS\nNext Steps:\n1. _______________\n2. _______________\nWARNING: _______________\n\n═══════════════════════════════════════\nMATERIALS ON SITE\n═══════════════════════════════════════\nNitrogen: _______________\nCopper 1/4\": _______________\nCopper 3/8\": _______________\nInsulation: _______________\nFittings: _______________\n\nMATERIALS NEEDED: _______________\n\n═══════════════════════════════════════\nPRIORITIES FOR NIGHT SHIFT\n═══════════════════════════════════════\n1. _______________\n2. _______________\n3. _______________",
                   "answers": [
                     null,
-                    {"accept":{"en":["pressure test","test","28 bar","nitrogen"],"el":["δοκιμη πιεσης","τεστ πιεσης","28 bar","αζωτο"]},"hint":{"en":"The ODU-1 status panel says what the night shift can begin immediately.","el":"Ο πίνακας κατάστασης ODU-1 λέει τι μπορεί να ξεκινήσει αμέσως η νυχτερινή βάρδια."}},
+                    {"accept":{"en":["pressure test","test","38 bar","nitrogen"],"el":["δοκιμη πιεσης","τεστ πιεσης","38 bar","αζωτο"]},"hint":{"en":"The ODU-1 status panel says what the night shift can begin immediately.","el":"Ο πίνακας κατάστασης ODU-1 λέει τι μπορεί να ξεκινήσει αμέσως η νυχτερινή βάρδια."}},
                     {"accept":{"en":["harness","edge","fall","safety"],"el":["ιμαντ","ζωνη","ακρη","πτωσ","ασφαλει","σημεία αγκύρωσης"],"also":["rail","guardrail","height","barrier"]},"hint":{"en":"Working near ODU-1 means working near which rooftop hazard? Check the safety protocol in your team's information.","el":"Η εργασία κοντά στην ODU-1 σημαίνει εργασία κοντά σε ποιον κίνδυνο της ταράτσας; Δείτε το πρωτόκολλο ασφαλείας στις πληροφορίες της ομάδας."}},
                     {"accept":{"en":["8","20:00","tonight","8:00"],"el":["8","20:00","αποψε"],"also":["this evening","in the evening"]},"hint":{"en":"When is the 63A breaker expected on site?","el":"Πότε αναμένεται ο διακόπτης 63A στο εργοτάξιο;"}},
                     {"accept":{"en":["electrical","install","connect","mcb","check","wire","fit","fitted","electrics"],"el":["ηλεκτρ","εγκαταστ","συνδεσ","ελεγ","καλωδ","τοποθετ"],"also":["put the breaker","put it in","replace the breaker","mount the breaker","mount it","power up","power on","turn on the power","switch on the power"]},"hint":{"en":"What work is ODU-2 waiting on before it can be tested?","el":"Ποια εργασία περιμένει η ODU-2 πριν μπορέσει να δοκιμαστεί;"}},
@@ -6956,8 +6956,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "el": "Κάνε τώρα τη δοκιμή πίεσης στην ODU-1: είναι έτοιμη και θα επιβεβαιώσει τις σωληνώσεις."
                 },
                 "consequence": {
-                  "en": "Good choice - completing a ready task first builds momentum and validates the day team's work",
-                  "el": "Καλή επιλογή - η ολοκλήρωση μιας έτοιμης εργασίας πρώτα δημιουργεί ορμή και επικυρώνει τη δουλειά της ημερήσιας ομάδας"
+                  "en": "Good choice - the test takes 24 hours, so start it first; it checks the day team's work while the team does other tasks",
+                  "el": "Καλή επιλογή - η δοκιμή κρατά 24 ώρες, άρα ξεκινά πρώτη· ελέγχει τη δουλειά της ημερήσιας ομάδας ενώ η ομάδα κάνει άλλες εργασίες"
                 },
                 "isOptimal": true
               },
@@ -6998,12 +6998,12 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             ],
             "feedbackByOptionId": {
               "pressure_test_first": {
-                "en": "Outgoing lead Giorgos taps the clipboard approvingly. 'Exactly — ODU-1 is tested and signed off before anything else opens up risk. My team goes home knowing the handover is clean, and yours has a validated baseline to build on tonight.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος χτυπάει το κλιπμπορντ εγκριτικά. 'Ακριβώς — η ODU-1 δοκιμάζεται και υπογράφεται πριν ανοίξει οτιδήποτε άλλο ρίσκο. Η ομάδα μου πάει σπίτι ξέροντας ότι η παράδοση είναι καθαρή, και η δική σου έχει επικυρωμένη βάση για να χτίσει απόψε.'"
+                "en": "Outgoing lead Giorgos taps the clipboard approvingly. 'Exactly — start the test on ODU-1 now, because it must hold its pressure for 24 hours. My team goes home knowing the handover is clean, and yours can work on the other units while the test runs.'",
+                "el": "Ο επικεφαλής βάρδιας Γιώργος χτυπάει το κλιπμπορντ εγκριτικά. 'Ακριβώς — ξεκίνα τώρα τη δοκιμή στην ODU-1, γιατί πρέπει να κρατήσει την πίεσή της για 24 ώρες. Η ομάδα μου πάει σπίτι ξέροντας ότι η παράδοση είναι καθαρή, και η δική σου μπορεί να δουλέψει στις άλλες μονάδες όσο τρέχει η δοκιμή.'"
               },
               "continue_odu3": {
-                "en": "Outgoing lead Giorgos winces. 'You will bury ODU-1 under fresh ODU-3 piping and if the pressure test fails later, you are tearing out tonight's work to get back to it. Finish what is testable before you add more unfinished surface area.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος μορφάζει. 'Θα θάψεις την ODU-1 κάτω από φρέσκες σωληνώσεις ODU-3 και αν η δοκιμή πίεσης αποτύχει αργότερα, θα ξηλώνεις τη σημερινή δουλειά για να επιστρέψεις σε αυτήν. Τελείωσε ό,τι είναι ελέγξιμο πριν προσθέσεις κι άλλη ημιτελή επιφάνεια.'"
+                "en": "Outgoing lead Giorgos winces. 'You will bury ODU-1 under fresh ODU-3 piping and if the pressure test fails later, you are tearing out tonight's work to get back to it. Start the test that is ready before you add more unfinished piping.'",
+                "el": "Ο επικεφαλής βάρδιας Γιώργος μορφάζει. 'Θα θάψεις την ODU-1 κάτω από φρέσκες σωληνώσεις ODU-3 και αν η δοκιμή πίεσης αποτύχει αργότερα, θα ξηλώνεις τη σημερινή δουλειά για να επιστρέψεις σε αυτήν. Ξεκίνα τη δοκιμή που είναι έτοιμη πριν προσθέσεις κι άλλες ημιτελείς σωληνώσεις.'"
               },
               "wait_for_breaker": {
                 "en": "Outgoing lead Giorgos shakes his head. 'Two idle hours on a hotel rooftop at night? The shift manager will have questions, and rightly so. Start work that is actually available now — the breaker will keep whether we are staring at the lift or not.'",
