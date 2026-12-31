@@ -2200,7 +2200,13 @@
                 note.dataset.small && hubT('hub.pm.print.smallAt', 'station {n}').replace('{n}', note.dataset.small),
                 note.dataset.smallTeacher && hubT('hub.pm.print.smallTeacher', 'teacher sheet')
             ].filter(Boolean).join(', ');
-            note.innerHTML = `<b>${hubT('hub.pm.print.perTeam', 'Each team gets {n} sheets of A4, printed on both sides: 2 for each station.').replace('{n}', stations * 2)}</b> ${
+            // Pictures by web address that did not come (cmReadPictures).
+            const output = document.getElementById('physical-cards-output');
+            const missing = JSON.parse((output && output.dataset.missing) || '[]').map((p) =>
+                `“${mcV2Escape(p.name)}” (${hubT('hub.pm.print.smallAt', 'station {n}').replace('{n}', p.station)})`).join(', ');
+            note.innerHTML = `${missing ? `<b>${hubT('hub.pm.print.missing', 'Pictures missing from the sheets: {where}.').replace('{where}', () => missing)}</b> ${
+                hubT('hub.pm.print.missingHow', 'They did not load from their web address. Save each picture and upload it in the Scene Builder, which holds one picture for each station. Then delete its address in the Scenario editor.')}<br>` : ''
+                }<b>${hubT('hub.pm.print.perTeam', 'Each team gets {n} sheets of A4, printed on both sides: 2 for each station.').replace('{n}', stations * 2)}</b> ${
                 hubT('hub.pm.print.how', 'Press “Print the team sheets”. In the print window, set Copies to the number of teams and choose to print on both sides, flipped on the long edge. The teacher sheet has a button of its own: print it once.')}${
                 where ? ` ${hubT('hub.pm.print.small', 'Small letters ({where}): the text is long. Shorten it in the Scenario editor.').replace('{where}', where)}` : ''}`;
         }
@@ -2333,6 +2339,7 @@
             doShareOut:  { en: 'Share out the four roles. The Narrator reads the evidence on the second sheet aloud.', el: 'Μοιράστε τους τέσσερις ρόλους. Ο Αφηγητής διαβάζει δυνατά τα στοιχεία από το δεύτερο φύλλο.' },
             doRoles:     { en: 'Share out the roles on sheet 2. The Narrator reads the case aloud.', el: 'Μοιράστε τους ρόλους του δεύτερου φύλλου. Ο Αφηγητής διαβάζει δυνατά την υπόθεση.' },
             doLook:      { en: 'Look at the picture.', el: 'Κοιτάξτε την εικόνα.' },
+            doLookAll:   { en: 'Look at the pictures.', el: 'Κοιτάξτε τις εικόνες.' },
             doTick:      { en: 'Tick your answers.', el: 'Απαντήστε στις ερωτήσεις.' },
             step2:       { en: 'Share', el: 'Ενημέρωση' },
             doRound:     { en: 'The Navigator gives each role the floor in turn. One speaks, the others listen and add what is missing.', el: 'Ο Πλοηγός δίνει τον λόγο με τη σειρά. Ένας μιλά, οι άλλοι ακούν και συμπληρώνουν.' },
@@ -2530,7 +2537,7 @@
             .cm-sheet [hidden] { display: none !important; }
             .cm-body { height: ${CM_SIDE.height}mm; display: flex; flex-direction: column; justify-content: space-between; gap: 2.2mm; }
             /* A long word breaks rather than push its column over the edge. */
-            :is(.cm-pieces, .cm-ev-list, .cm-report-grid, .cm-shared-clues, .cm-judge, .cm-check-list, .cm-sl-jobs, .cm-decisions, .cm-gets, .cm-guide, .cm-protocol) > * { min-width: 0; }
+            :is(.cm-pieces, .cm-ev-list, .cm-report-grid, .cm-shared-clues, .cm-judge, .cm-check-list, .cm-sl-jobs, .cm-decisions, .cm-gets, .cm-guide, .cm-protocol, .cm-media) > * { min-width: 0; }
             .cm-foot { position: absolute; left: 10mm; right: 10mm; bottom: 4.6mm; font-size: 9px; line-height: 1.2; color: #5a6672; text-align: right; }
             /* The preview shows them smaller (cmPreviewSize), the paper never. */
             @media screen { #physical-cards-output .cm-sheet { zoom: var(--cm-zoom, 1); } }
@@ -2571,6 +2578,11 @@
             .cm-scene-lines line { stroke: #0d5dc1; stroke-width: .6mm; stroke-linecap: round; }
             .cm-scene-lines circle { fill: #0d5dc1; stroke: #fff; stroke-width: .3mm; }
             .cm-scene-lines .is-edge { stroke: #fff; stroke-width: 1.3mm; }
+            /* The pictures given by web address: up to three side by side, each over its caption. */
+            .cm-media { display: grid; gap: 4mm; align-items: start; }
+            .cm-media figure { text-align: center; }
+            .cm-media img { display: block; margin: 0 auto; border: .3mm solid #18222e; border-radius: 1mm; }
+            .cm-media figcaption { margin-top: .8mm; font-size: .92em; line-height: 1.25; }
             .cm-ev-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8mm; }
             .cm-ev { display: flex; gap: 2mm; border: .3mm solid #18222e; border-radius: 1.4mm; padding: 1.3mm 2mm; break-inside: avoid; }
             .cm-ev.is-wide { grid-column: 1 / -1; }
@@ -2804,6 +2816,28 @@
             });
         }
 
+        // The pictures a teacher gave a station by their web address, which the
+        // app's students see under Station Info (scene-viewer/controller.js).
+        // They come from other people's servers, so one that does not come
+        // (`shape` 0) leaves the rest of the set whole, and the note over the
+        // pages names it before anybody prints (pmSyncPrintButtons). A row
+        // without an address is not filled in yet; an address without https is
+        // one that the app's pages cannot show either (unseenMedia).
+        function cmReadPictures(loc) {
+            const rows = (loc && (loc.arObjects || (loc.content && loc.content.arObjects))) || [];
+            return Promise.all(rows.filter((m) => m && (m.type === 'image' || m.type === 'diagram') && String(m.url || '').trim())
+                .map((m) => new Promise((done) => {
+                    const src = String(m.url).trim();
+                    const img = new Image();
+                    const tell = (shape) => done({ src, caption: m.caption, shape, img });
+                    if (!/^https:\/\/\S/i.test(src)) { tell(0); return; }
+                    img.onload = () => tell(img.naturalWidth / img.naturalHeight || 0);
+                    img.onerror = () => tell(0);
+                    setTimeout(() => tell(0), 8000);
+                    img.src = src;
+                })));
+        }
+
         // `mechanism` is the class's arm within the PAPER medium: 'ASYMMETRIC'
         // (each role holds private evidence) or 'SYMMETRIC' (every role holds
         // the same evidence). It mirrors what the AR arm already does in
@@ -2840,11 +2874,13 @@
             // and the model the cards take their text from (js/brief-model.js,
             // the AR station page's). A scene that cannot be read rejects, and
             // generatePrintKit() says so.
+            const picturesAsked = Promise.all((scenario.locations || []).map(cmReadPictures));
             const [sceneDocs, ...loaded] = await Promise.all([
                 Promise.all((scenario.locations || []).map((loc) => cmReadScene(scenario, loc))),
                 cmLoadSceneConfigs(scenario),
                 window.MARSVET_BriefModel ? true : cmLoadScript('js/brief-model.js')
             ]);
+            const pictures = await picturesAsked;
 
             if (output.dataset.run !== run) return;
             if (!loaded.every(Boolean)) { cmNoSet(); return; }
@@ -3203,6 +3239,13 @@
                         ${marked.map((it) => `<span class="cm-scene-dot" style="left:${it.x.toFixed(2)}%;top:${it.y.toFixed(2)}%;">${it.n}</span>`).join('')}
                     </div>` : '';
 
+                // The pictures by web address that came, three to a row.
+                const came = pictures[i].filter((p) => p.shape);
+                const picturesHtml = came.map((p, k) => (k % 3 ? '' : `
+                    <div class="cm-media" style="grid-template-columns: repeat(${Math.min(3, came.length - k)}, 1fr)">${came.slice(k, k + 3).map((q) =>
+                        `<figure><img src="${mcV2Escape(q.src)}" alt="" data-shape="${q.shape.toFixed(4)}">${tlx(q.caption) ? `<figcaption>${tlx(q.caption)}</figcaption>` : ''}</figure>`).join('')}</div>`)).join('');
+                const pictureCount = came.length + (sceneSrc ? 1 : 0);
+
                 const allDecisions = [scenario.decisionPoints, content.decisionPoints].find((l) => Array.isArray(l) && l.length) || [];
                 const locDecisions = allDecisions.filter(dp => {
                     const dpLoc = dp.location || dp.locationId;
@@ -3257,7 +3300,7 @@
                 const briefs = teamOrder.map(role => BM.forRole(location, role, cardLang));
                 const jobsOnly = !judged.length && !items.some(it => it.roles) && briefs.every(m => BM.isEmpty({ ...m, job: '' }));
                 if (jobsOnly) jobsOnlyAt++;
-                anyPicture = anyPicture || !!sceneSrc;
+                anyPicture = anyPicture || pictureCount > 0;
                 anyPoint = anyPoint || items.length > 0;
                 anyCheck = anyCheck || judged.length > 0;
                 const firstRead = symmetric ? (jobsOnly ? 'doRoles' : 'doShareOut') : judged.some(it => it.roles) ? 'doCardSides' : 'doCard';
@@ -3267,7 +3310,7 @@
                 const stepMins = [0.2, 0.35, 0.2].map(f => Math.max(1, Math.round(minutes * f)));
                 stepMins.push(Math.max(1, minutes - stepMins[0] - stepMins[1] - stepMins[2]));
                 const steps = [
-                    [L('step1'), words(judged.length && 'doCover', firstRead, sceneSrc && 'doLook', judged.length && 'doTick')],
+                    [L('step1'), words(judged.length && 'doCover', firstRead, pictureCount && (pictureCount > 1 ? 'doLookAll' : 'doLook'), judged.length && 'doTick')],
                     [L(compare ? 'stepCompare' : 'step2'), words(compare ? 'doCompare' : 'doRound', evidenceHtml.includes('cm-learned') && 'doLearned')],
                     [L('step3'), words('doGaps', items.length && 'doEvery', decisionsHtml.length && 'doDecide')],
                     [L(notesOnly ? 'teamNotes' : 'step4'), words(!decisionsHtml.length && 'doTurn', notesOnly ? 'doNotes' : jobsOnly ? 'doTell' : symmetric ? 'symDictate' : 'doDictate')]
@@ -3278,7 +3321,7 @@
                     ${topbar(L(skin), tl(location.name), scenarioLine, place)}
                     ${brief ? `<p class="cm-brief"><b>${L('situation')}:</b> ${brief}</p>` : ''}
                     <div class="cm-protocol">${steps.map(([name, text], k) => `<div class="cm-step"><b>${L('step')} ${k + 1}: ${name} ${stepMins[k]}′</b>${text}</div>`).join('')}</div>
-                    ${sceneHtml}
+                    ${sceneHtml}${picturesHtml}
                     ${items.length ? `<h4 class="cm-h2">${L('evidence')}<span>${words(marked.length && (marked.length < items.length ? 'findSome' : 'findCue'), asked.length && 'voteCue', 'doneCue')}</span></h4><div class="cm-ev-list">${evidenceHtml}</div>` : ''}
                     <div class="cm-team-notes"><p class="cm-notes-h">${L('teamNotes')}</p><div class="cm-lines"></div></div>
                     ${asked.length ? answersHtml(asked, 'answersTeam', true) : ''}`,
@@ -3643,6 +3686,8 @@
             const small = cmFitKit(stage);
             output.replaceChildren(...stage.childNodes);
             stage.remove();
+            output.dataset.missing = JSON.stringify(pictures.flatMap((of, i) => of.filter((p) => !p.shape).map((p) => ({
+                station: i + 1, name: (p.caption && (p.caption[cardLang] || p.caption.en || p.caption.el)) || p.src }))));
             output.dataset.title = scenario.name ? (scenario.name[cardLang] || scenario.name.en || scenario.name.el || String(scenario.name)) : '';
             cmPreviewSize();
             cmMaking(false);
@@ -3655,7 +3700,7 @@
         // are there; false when one fails or has not come after eight seconds.
         // A broken picture can be complete too.
         function cmPicturesReady(root) {
-            const come = [...root.querySelectorAll('.cm-scene img')].map((img) => new Promise((done) => {
+            const come = [...root.querySelectorAll('.cm-scene img, .cm-media img')].map((img) => new Promise((done) => {
                 if (img.complete) { done(img.naturalWidth > 0); return; }
                 img.onload = () => done(true);
                 img.onerror = () => done(false);
@@ -3786,20 +3831,31 @@
                 const img = scene && scene.querySelector('img');
                 const shape = scene ? (Number(scene.dataset.shape) || (img.naturalWidth / img.naturalHeight) || 1.5) : 0;
                 const full = scene ? Math.min(CM_SIDE.width / shape, 127) : 0;
-                const picture = (h) => {
-                    if (!scene) return;
-                    scene.style.height = `${h.toFixed(2)}mm`;
-                    scene.style.width = `${(h * shape).toFixed(2)}mm`;
+                // The pictures by web address stand under the scene, in rows.
+                const media = [...sheet.querySelectorAll('.cm-media')];
+                const rows = media.map((row) => {
+                    const each = (CM_SIDE.width - 4 * (row.children.length - 1)) / row.children.length;
+                    const imgs = [...row.querySelectorAll('img')].map((el) => ({ el, shape: Number(el.dataset.shape) }));
+                    return { each, imgs, full: Math.min(scene || media.length > 1 ? 45 : 127, Math.max(...imgs.map((p) => each / p.shape))) };
+                });
+                // All of them share the room that one picture has, so that the
+                // text keeps its letters. `part` of it: 1 is the largest.
+                const wanted = full + rows.reduce((sum, row) => sum + row.full, 0);
+                const share = Math.min(1, 127 / wanted);
+                const picture = (part) => {
+                    const size = (el, h, of) => { el.style.height = `${h.toFixed(2)}mm`; el.style.width = `${(h * of).toFixed(2)}mm`; };
+                    if (scene) size(scene, full * share * part, shape);
+                    rows.forEach((row) => row.imgs.forEach((p) => size(p.el, Math.min(row.full * share * part, row.each / p.shape), p.shape)));
                 };
                 const write = (n) => learned.forEach((box) => rule(box, Math.min(n, Number(box.dataset.most))));
-                const least = (s) => full * (s >= 10 ? 0.8 + (s - 10) * 0.1 : Math.max(0.2, 0.8 - (10 - s) * 0.2));
+                const least = (s) => (s >= 10 ? 0.8 + (s - 10) * 0.1 : Math.max(0.2, 0.8 - (10 - s) * 0.2));
                 const s = settle(sheet, [body], 12, (size) => {
                     body.style.fontSize = `${size}px`;
                     write(0);
                     picture(least(size));
                     return room(body, CM_SIDE.height) >= 0;
                 });
-                picture(Math.min(full, least(s) + Math.max(0, room(body, CM_SIDE.height))));
+                if (wanted) picture(Math.min(1, least(s) + Math.max(0, room(body, CM_SIDE.height)) / (wanted * share)));
                 const photo = scene && scene.querySelector('.cm-scene-lines:empty');
                 if (photo) photoNumbers(scene, photo);
                 for (let n = 1; n <= 2; n += 1) {

@@ -650,6 +650,55 @@ test('the teacher\'s sheet names only what the team\'s sheets hold: no picture, 
     }
 });
 
+// A picture that a teacher gave by its web address stands under Station Info in
+// the app and was on no sheet, and nothing said so: a paper team worked without it.
+test('a picture given by web address prints on the case with its caption, and one that did not come leaves the set whole', async () => {
+    const story = { id: 'custom-web', name: 'Web', week: 1, locations: [{ id: 'k', name: 'Kitchen', content: { scenario: 'It is warm.' }, writingTask: { instruction: 'Write.' } }] };
+    const plate = { src: 'https://pictures.test/plate.png?a=1&b="2"', caption: { en: 'The <b>plate</b>', el: '' }, shape: 1.5 };
+    const four = [plate, { ...plate, caption: undefined }, plate, plate];
+    const lost = { src: 'https://pictures.test/lost.png', caption: { en: 'The lost one', el: '' }, shape: 0 };
+    for (const lang of LANGS) {
+        for (const mechanism of MECHANISMS) {
+            const of = (k) => printSet(story, { lang, mechanism, pictures: { k } });
+            const one = sheetOf(await of([plate, lost]), 'case', 1);
+            assert.equal((one.html.match(/<img /g) || []).length, 1, `${lang} ${mechanism}: the one that came`);
+            assert.ok(one.html.includes('src="https://pictures.test/plate.png?a=1&amp;b=&quot;2&quot;"'), 'its address, and no more than that');
+            assert.match(one.html, /<figcaption>The &lt;b&gt;plate&lt;\/b&gt;<\/figcaption>/);
+            assert.ok(one.text.includes(LABEL.doLook[lang]), 'the first step sends the team to it');
+            const many = sheetOf(await of(four), 'case', 1);
+            assert.deepEqual(blocks(many.html, /<div class="cm-media"[^>]*>/g).map((row) => row.match(/<img /g).length), [3, 1], 'three to a row');
+            assert.equal((many.html.match(/<figcaption>/g) || []).length, 3, 'one has no caption');
+            assert.ok(many.text.includes(LABEL.doLookAll[lang]));
+            const none = await of([lost]);
+            assert.doesNotMatch(none.map((s) => s.html).join(''), /cm-media|The lost one/);
+            assert.deepEqual(none, await of([]), 'the set is the one without it');
+            const told = async (k) => sheetOf(await of(k), 'teacher', '', 'front').text;
+            assert.ok((await told([plate])).includes(textOf(LABEL.tGetsCasePicture[lang])) && (await told([lost])).includes(textOf(LABEL.tGetsCaseText[lang])));
+        }
+    }
+});
+
+test('the pictures by web address: images and diagrams over https, and one that does not come is known in eight seconds', async () => {
+    const made = [];
+    let late = [];
+    const read = new Function('Image', 'setTimeout', `${fn(HUB, 'cmReadPictures')}; return cmReadPictures;`)(
+        class { constructor() { made.push(this); } }, (f, ms) => { assert.equal(ms, 8000); late.push(f); });
+    const rows = [
+        { type: 'image', url: ' https://pictures.test/a.png ', caption: { en: 'A' } }, { type: 'diagram', url: 'https://pictures.test/b.png' },
+        { type: 'image', url: 'https://pictures.test/c.png' }, { type: 'image', url: 'http://pictures.test/d.png' }, { type: 'image', url: '' },
+        { type: 'video', url: 'https://pictures.test/e' }, { type: 'text_annotation' }, null,
+    ];
+    const asked = read({ arObjects: rows });
+    const sent = made.filter((img) => img.src);
+    assert.deepEqual(sent.map((img) => img.src), ['a', 'b', 'c'].map((x) => `https://pictures.test/${x}.png`), 'nothing is asked for over http');
+    Object.assign(sent[0], { naturalWidth: 300, naturalHeight: 200 }).onload();
+    sent[1].onerror();
+    late.forEach((f) => f());
+    assert.deepEqual((await asked).map((p) => [p.src.slice(-5), p.shape]), [['a.png', 1.5], ['b.png', 0], ['c.png', 0], ['d.png', 0]]);
+    assert.equal((await read({ content: { arObjects: [rows[3]] } })).length, 1, 'an older story keeps them with its texts');
+    assert.deepEqual([await read({}), await read({ content: {} })], [[], []]);
+});
+
 test('what a teacher types prints as typed: no tag of theirs reaches a sheet', async () => {
     const bad = (x) => ({ en: `${x} <b>1</b> & "2" <img src=x onerror=y>`, el: `${x} <i>α</i> & «β» <script>z</script>` });
     const roles = (f) => Object.fromEntries(ROLES.map((r) => [r, f(r)]));
@@ -741,7 +790,7 @@ test('the two buttons stand on the print screen, are known to the page, and name
     assert.doesNotMatch(HUB + actions, /printPhysicalCards\('(?:once|week)'\)|generatePrintKit\(\)"/, 'the runs of the old kit are gone');
     const table = repoSource('ar-app/js/hub-i18n.js');
     for (const key of ['hub.pm.btn.printTeam', 'hub.pm.btn.printTeacher', 'hub.pm.print.generateFirst', 'hub.pm.print.making', 'hub.pm.print.loadFailed', 'hub.pm.print.perTeam',
-        'hub.pm.print.how', 'hub.pm.print.small', 'hub.pm.paper.case', 'hub.pm.paper.cards', 'hub.pm.paper.shared', 'hub.pm.paper.teacher', 'hub.pm.paper.observer']) {
+        'hub.pm.print.how', 'hub.pm.print.small', 'hub.pm.print.missing', 'hub.pm.print.missingHow', 'hub.pm.paper.case', 'hub.pm.paper.cards', 'hub.pm.paper.shared', 'hub.pm.paper.teacher', 'hub.pm.paper.observer']) {
         const at = table.indexOf(`'${key}'`);
         assert.ok(at > 0, key);
         assert.match(table.slice(at, at + 700), /en: '[^']+'[\s\S]*?el: '[^']*[Ͱ-Ͽ]/, `${key}: English and Greek`);

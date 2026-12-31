@@ -1005,7 +1005,7 @@ ended and a demo that starts again set `window.hubLeaving` first.
 
     | Side | `data-cm` | What it holds |
     |---|---|---|
-    | 1 | `case` | The situation; the four steps with their minutes (check, share, connect, report: 4, 7, 4 and 5 of 20, the app's shares); the picture with every point's number on it and a line from the number to its object; a line of writing for each point, with a box the Critic ticks once the whole team has heard it. A clue that every role sees is asked here, with a column of boxes for each role; a point for some roles only says "Only on the cards of: …" and has room for what the team learned. At the foot, upside down, the answers to the questions asked here; the first step tells the team to cover them |
+    | 1 | `case` | The situation; the four steps with their minutes (check, share, connect, report: 4, 7, 4 and 5 of 20, the app's shares); the picture with every point's number on it and a line from the number to its object; under it the pictures the teacher gave by web address, with their captions; a line of writing for each point, with a box the Critic ticks once the whole team has heard it. A clue that every role sees is asked here, with a column of boxes for each role; a point for some roles only says "Only on the cards of: …" and has room for what the team learned. At the foot, upside down, the answers to the questions asked here; the first step tells the team to cover them |
     | 2 | `report` | The decision points of the station, for the vote before the writing, as in the app; the task with its language aim (seam `LANGUAGE-AIM`); the form in weeks 0 to 3 and for a library scenario, with a free line for what it does not ask, lines to write on otherwise; the hints; the sentence starters of the task's genre, in English in every set (seam `STARTERS-BY-GENRE`); the station's words; the check before signing; the four signatures. A Greek set says over the form that the report is written in English, as the app does. The team keeps the sheet, for the next station's report asks for facts of this one, and hands them all in at the end |
     | 3 and 4, Asymmetric | `cards`, `data-face` | Four cards to cut out, one for each role, printed front and back: what the role does, its piece of evidence, its key detail and job, and the question of every clue that only some roles see and this role is among |
     | 3 and 4, Symmetric | `evidence`, `data-face` | One sheet that the whole team reads: every role's piece, what each role does with its job, and the question of every clue, with a column of boxes for each role |
@@ -1025,6 +1025,17 @@ ended and a demo that starts again set `window.hubLeaving` first.
     label and prompt in the list. A point that a teacher adds to a copy of a built-in
     story comes after the others, with its label and prompt and without a number on
     the picture.
+
+    **A picture by web address prints too.** The images and diagrams of a station's
+    media (`arObjects`), which the app shows under Station Info, stand on the case,
+    three to a row; all the pictures of a side share the room that one has, so the
+    text keeps its letters. The hub's Content-Security-Policy lets a page show a
+    picture of any https address, and showing or printing it needs no permission
+    from its server. `cmReadPictures` waits eight seconds for each. One that does
+    not come (gone, refused, or an address without https) does not stop the set, as a
+    scene's own picture does: the note over the pages names it and its station before
+    anybody prints, and says to upload it in the Scene Builder. Videos and documents
+    are links in the app and are not printed. (Seam `PAPER-WEB-PICTURES`.)
 
     **One decision at a time.** The app tells a team where its choice led before it
     asks the next question. A side with more than one decision box therefore says to

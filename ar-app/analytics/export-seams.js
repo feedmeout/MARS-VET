@@ -4254,6 +4254,24 @@
         },
         notFolded: 'Stored rows stay as recorded. A phone with no connection cannot ask, and takes the answers as before. A wave ' +
             'sent within the lesson of a teacher who is not the team\'s own is not found.'
+    }, {
+        id: 'PAPER-WEB-PICTURES',
+        metric: 'what a paper team holds at a station of a teacher\'s own story with pictures by web address',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+        summary: 'A picture or diagram that a teacher gave a station by its web address prints on the case side of the set, ' +
+            'with its caption, for the whole team. Before, it stood in the app alone, under Station Info, and was on no ' +
+            'sheet, so a paper team worked without a picture that an app team had. A picture whose server does not give it ' +
+            'is still not printed, and the teacher reads its name over the pages.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'A set changes when it is printed with the new bundle; sheets printed before stay as they are.',
+        detection: 'Not detectable in the data: the printed set leaves no trace in any collection.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No value in the files changes, and no built-in story has such a picture.'
     }],
     };
     }

@@ -3,7 +3,7 @@
  * (js/pages/hub/controller.js generateCaseMats) run for a scenario, with the
  * page's own modules and data, and its sheets read back.
  *
- *   printSet(scenario, { lang, mechanism, observer, customScenes })
+ *   printSet(scenario, { lang, mechanism, observer, customScenes, pictures })
  *       the set's sheets, in print order: [{ kind, station, face, html, text }].
  *       kind is the sheet's data-cm: case, report, cards or evidence (front and
  *       back), teacher (front and, with something to answer, back), observer.
@@ -13,6 +13,9 @@
  *   numbered(scenarioId, location)      a station's points as they are numbered
  *   sees(hotspot, role, mechanism)      the AR arm's own visibility rule
  *   textOf(html)                        what a reader reads
+ *
+ * `pictures`: the pictures by web address of each station, by its id, as
+ * cmReadPictures() gives them ({ src, caption, shape }; shape 0: it did not come).
  *
  * There is no browser here, so nothing is measured: cmFitKit(), which sizes the
  * sides and moves the questions that fit to the front, is left out, and every
@@ -40,7 +43,7 @@ function page() {
         'physical-cards-output': { dataset: {}, html: '', replaceChildren(...nodes) { this.html = nodes.map((n) => n.innerHTML).join(''); } },
     };
     const ctx = {
-        console, alerts: [], observer: false, scenes: {}, db: {},
+        console, alerts: [], observer: false, scenes: {}, pictures: {}, db: {},
         document: {
             getElementById: (id) => controls[id] || null, addEventListener() {}, querySelectorAll: () => [],
             createElement: () => ({ innerHTML: '', className: '', style: {}, get childNodes() { return [this]; }, remove() {} }),
@@ -63,6 +66,7 @@ function page() {
         function cmLoadScript() { return Promise.resolve(true); }
         function cmLoadSceneConfigs() { return Promise.resolve(true); }
         function cmPicturesReady() { return Promise.resolve(true); }
+        function cmReadPictures(loc) { return Promise.resolve(pictures[loc.id] || []); }
         function hubWithTimeout(promise) { return promise; }
         function cmFitKit() { return []; }
         function cmPreviewSize() {}
@@ -146,12 +150,13 @@ export function blocks(html, open) {
 const attr = (html, name) => (new RegExp(`^<div[^>]*\\b${name}="([^"]*)"`).exec(html) || [])[1] || '';
 
 /** The set for a scenario, sheet by sheet. */
-export async function printSet(scenario, { lang = 'en', mechanism = 'ASYMMETRIC', observer = false, customScenes = {} } = {}) {
+export async function printSet(scenario, { lang = 'en', mechanism = 'ASYMMETRIC', observer = false, customScenes = {}, pictures = {} } = {}) {
     const { ctx, controls } = page();
     controls['cards-scenario-select'].value = JSON.stringify(scenario);
     controls['print-lang-select'].value = lang;
     ctx.observer = observer;
     ctx.scenes = customScenes;
+    ctx.pictures = pictures;
     const output = controls['physical-cards-output'];
     output.html = '';
     await ctx.generateCaseMats(mechanism);
