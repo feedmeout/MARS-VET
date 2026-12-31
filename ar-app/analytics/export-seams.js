@@ -4138,8 +4138,8 @@
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
         summary: 'The grade file holds every team of the teacher with all its lessons. Before, it was made from the newest ' +
             '500 sessions of the account: a team with none among them was missing, with the grade its teacher had given by ' +
-            'hand, and the others were graded on their latest lessons only. When the earlier lessons cannot be read, no ' +
-            'file is made. The Grades table counts the same lessons once its tab has been opened.',
+            'hand, and the others were graded on their latest lessons only. When the lessons or the teacher\'s own ' +
+            'grades cannot be read, no file is made. Before, it was made without them. The Grades table counts the same lessons once its tab has been opened.',
         fixCommittedUtc: '2026-12-31',
         boundaryIsApproximate: true,
         boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',

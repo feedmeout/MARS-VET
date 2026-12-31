@@ -401,12 +401,12 @@ test('the teacher\'s free-text grade does not overwrite the 1-20 column', () => 
     assert.match(body, /'Engagement Score', 'Final Grade \(1-20\)', 'Grade Level', 'Teacher Grade', 'Grade Source', 'Graded By'/);
 });
 
-test('an offline or unauthenticated read still exports the auto grades', () => {
-    // gradingDecisions is teacher-gated; a failed read must not take the
-    // whole gradebook down with it.
-    const overlay = fnOf(TD, 'fetchManualTeamGrades');
-    assert.match(overlay, /catch \(e\)/);
-    assert.match(overlay, /return byTeam;/);
+test('a failed read of the hand-entered grades is told, and never an empty answer', async () => {
+    // With none in hand the file called a team its teacher had graded "auto".
+    const run = (firebase) => loadFn(TD, 'fetchManualTeamGrades', { firebase, window: {}, console: { warn() {} } })();
+    const refused = { collection: () => ({ get: async () => { throw new Error('refused'); } }) };
+    await assert.rejects(run({ apps: [{}], firestore: () => refused, auth: () => ({ currentUser: null }) }), /refused/);
+    assert.equal((await run({ apps: [] })).size, 0, 'no Firebase on the page: there are none to read');
 });
 
 test('a team name with a quote and a comma is one cell, as the team typed it', async () => {

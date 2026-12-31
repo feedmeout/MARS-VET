@@ -193,6 +193,7 @@
                 // Submissions table
                 'td.sub.view': 'View report',
                 'td.sub.fromHub': 'graded in the hub',
+                'td.sub.gradeNotRead': 'could not be read',
                 // Grading modal
                 'td.modal.team': 'Team:',
                 'td.modal.role': 'Role:',
@@ -249,6 +250,7 @@
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Grades recalculated from current data.',
                 'td.alert.gradesNotRead': 'The file was not made: some of the lessons could not be read. Check your connection and try again.',
+                'td.alert.handGradesNotRead': 'The file was not made: the grades that you gave could not be read. Check your connection and try again.',
                 'td.alert.dataExportMissing': 'The export tool did not load. Reload the page and try again.',
                 'td.alert.analysisExportMissing': 'The analysis tool did not load. Reload the page and try again.',
                 'td.alert.analysisExportEmpty': 'No participants to export yet. The analysis dataset is built from sessions and questionnaire responses — sign in as a teacher and check that at least one of those exists.',
@@ -432,6 +434,7 @@
                 // Submissions table
                 'td.sub.view': 'Προβολή αναφοράς',
                 'td.sub.fromHub': 'βαθμολογήθηκε στον χώρο εκπαιδευτικού',
+                'td.sub.gradeNotRead': 'δεν διαβάστηκε',
                 // Grading modal
                 'td.modal.team': 'Ομάδα:',
                 'td.modal.role': 'Ρόλος:',
@@ -488,6 +491,7 @@
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Οι βαθμοί υπολογίστηκαν ξανά από τα τωρινά δεδομένα.',
                 'td.alert.gradesNotRead': 'Το αρχείο δεν φτιάχτηκε: δεν ήταν δυνατή η ανάγνωση κάποιων μαθημάτων. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.',
+                'td.alert.handGradesNotRead': 'Το αρχείο δεν φτιάχτηκε: δεν ήταν δυνατή η ανάγνωση των βαθμών που βάλατε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.',
                 'td.alert.dataExportMissing': 'Δεν φορτώθηκε το εργαλείο εξαγωγής. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.',
                 'td.alert.analysisExportMissing': 'Δεν φορτώθηκε το εργαλείο ανάλυσης. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.',
                 'td.alert.analysisExportEmpty': 'Δεν υπάρχουν ακόμη συμμετέχοντες για εξαγωγή. Το Σύνολο Δεδομένων Ανάλυσης φτιάχνεται από τις συνεδρίες και τις απαντήσεις στα ερωτηματολόγια: συνδεθείτε ως εκπαιδευτικός και ελέγξτε ότι υπάρχει τουλάχιστον ένα από τα δύο.',
@@ -2610,8 +2614,9 @@
          * stops recognising is a hand-entered grade silently discarded, which
          * is the defect fetchManualTeamGrades exists to close.
          *
-         * Returns roster id (or legacy name) -> { grade, gradedBy, count }, or an empty map when
-         * offline/unauthenticated — the auto grades still export.
+         * Returns roster id (or legacy name) -> { grade, gradedBy, count }, or an empty map where
+         * there is no Firebase. Throws when the grades cannot be read from the server:
+         * without them the file would call a team the teacher graded "auto".
          */
         async function fetchManualTeamGrades() {
             const byTeam = new Map();
@@ -2631,7 +2636,7 @@
                 const base = (FS && typeof FS._scopedCollection === 'function')
                     ? await FS._scopedCollection('gradingDecisions')
                     : firebase.firestore().collection('gradingDecisions');
-                const snap = await base.get();
+                const snap = await base.get({ source: 'server' });
                 // Drop other teachers' decisions. An admin still reads the
                 // whole collection and the join below buckets by display
                 // name, so another teacher's "Team 1" would merge into the current
@@ -2703,8 +2708,8 @@
                     });
                 });
             } catch (e) {
-                // Unauthenticated / offline — auto grades still export.
                 console.warn('[Grades] Could not read gradingDecisions for export:', e);
+                throw e;
             }
             return byTeam;
         }
@@ -2729,7 +2734,13 @@
             const scoredTeams = new Set(scored.map(d => dashboardTeamKey(d.session)));
             const allData = scored.concat(gathered.filter(d => d.cut && !isPracticeSession(d.session) &&
                 !scoredTeams.has(dashboardTeamKey(d.session))));
-            const manual = await fetchManualTeamGrades();
+            let manual;
+            try {
+                manual = await fetchManualTeamGrades();
+            } catch (_) {
+                mvAlert(tdT('td.alert.handGradesNotRead'));
+                return;
+            }
 
             // The file keeps its own 1-20 column rather than overwriting it
             // with the teacher's entry: the hub accepts free text ("A", "B",
@@ -3426,7 +3437,10 @@
             // an assessment saved on ANOTHER device (or via the hub's
             // grading panel) shows up here too. Grades live in the shared
             // collection, not only in the grading browser's localStorage, so "saved
-            // successfully" is not a same-device-only promise.
+            // successfully" is not a same-device-only promise. When the server
+            // did not answer, a report without a grade here may have one, and
+            // the list says so.
+            const gradeUnread = () => submissions.forEach(s => { s.gradeUnread = true; });
             try {
                 if (typeof firebase !== 'undefined' && firebase.firestore &&
                     firebase.apps && firebase.apps.length) {
@@ -3437,6 +3451,7 @@
                         ? await FS._scopedCollection('gradingDecisions')
                         : firebase.firestore().collection('gradingDecisions');
                     const decSnap = await base.get();
+                    if (decSnap.metadata?.fromCache) gradeUnread();
                     const byId = {};
                     decSnap.docs.forEach(d => { byId[d.id] = d.data(); });
                     // The overlay applied a decision ONLY when it carried a
@@ -3478,7 +3493,7 @@
                     }));
                 }
             } catch (e) {
-                // Unauthenticated / offline — local grades still render.
+                gradeUnread();
                 console.warn('[Grades] Could not overlay gradingDecisions:', e);
             }
 
@@ -3541,7 +3556,7 @@
                                         // page cannot enter one.
                                         ? `<span style="font-weight: bold; color: var(--secondary);">${escapeHtml(s.teacherGrade)}</span>
                                            <br><small style="color: var(--text-light);">${tdT('td.sub.fromHub')}</small>`
-                                        : '<span style="color: var(--text-light);">-</span>'}
+                                        : `<span style="color: var(--text-light);">${s.gradeUnread ? tdT('td.sub.gradeNotRead') : '-'}</span>`}
                                 </td>
                                 <td>
                                     <button data-index="${i}" data-on-click="openSubmissionModal(Number(this.dataset.index))" class="btn btn-outline btn-sm">

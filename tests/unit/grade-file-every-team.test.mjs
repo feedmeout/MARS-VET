@@ -35,6 +35,7 @@ function dashboard(s, { uid = 'me', isAdmin = false, fail = null } = {}) {
         IS_FIREBASE_CONFIGURED: false, document: { getElementById: (id) => (cells[id] ||= {}) },
         firebase: { apps: [{}], firestore: () => db, auth: () => ({ currentUser: { uid, isAnonymous: false } }) },
         tdT: (k) => k, escapeHtml: String, readLocalSessionData: () => [], renderSubmissions: (list) => { ctx.listed = list; },
+        tdRoleName: String, tdStoriesHtml: String, tdDateTime: String, tdLevelName: String,
         MARSVET_downloadDiscontinuityRegister() {}, mvAlert: (text) => { ctx.said = text; },
     };
     ctx.window = ctx;
@@ -165,4 +166,23 @@ test('the file is still made where there is no database to read', async () => {
     await d.exportGrades();
     assert.equal(d.file, undefined);
     assert.equal(d.said, 'td.alert.gradesNotRead');
+});
+
+test('no file is made when the teacher\'s own grades cannot be read, and the list says so', async () => {
+    const s = threeClasses();
+    grade(s, 'me-C01-T1', 'C01 Team 1', '18/20');
+    for (const how of [{}, { code: 'unavailable', kept: 0 }]) {
+        const d = dashboard(s);
+        breakReads(d, 'gradingDecisions', how);
+        await d.exportGrades();
+        assert.equal(d.file, undefined, 'the team would be in it as "auto"');
+        assert.equal(d.said, 'td.alert.handGradesNotRead');
+        await d.loadSubmissions();
+        vm.runInContext('let currentSubmissions;' + fn(TD, 'renderSubmissions'), d);
+        const cells = (list) => { d.renderSubmissions(list); return d.document.getElementById('submissions-list').innerHTML; };
+        assert.match(cells(d.listed), /td\.sub\.gradeNotRead/);
+        const fine = dashboard(s);
+        await fine.loadSubmissions();
+        assert.doesNotMatch(cells(fine.listed), /td\.sub\.gradeNotRead/);
+    }
 });
