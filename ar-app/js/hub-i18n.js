@@ -3029,6 +3029,8 @@
             el: 'Επιλέξτε πρώτα ένα σενάριο και μετά προσθέστε λεξιλόγιο.' },
         'hub.ee.err.pickFirst': { en: 'Please select a scenario first.',
             el: 'Επιλέξτε πρώτα ένα σενάριο.' },
+        'hub.ee.err.needTitle': { en: 'The story has no title. Write one before you save.',
+            el: 'Η ιστορία δεν έχει τίτλο. Γράψτε έναν πριν από την αποθήκευση.' },
         'hub.ee.err.load': { en: 'The scenario could not be opened. Check the connection and choose it again.',
             el: 'Το σενάριο δεν άνοιξε. Ελέγξτε τη σύνδεση και επιλέξτε το ξανά.' },
         'hub.ee.err.signIn': { en: 'You must be signed in to save a scenario.',

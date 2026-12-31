@@ -16963,7 +16963,7 @@
             const title = document.getElementById('edit-name-en');
             if (!title.value.trim()) {
                 goToEditTab(1);
-                await mvAlert(hubT('hub.ce.pub.needTitle', 'Please enter a story title before publishing.'));
+                await mvAlert(hubT('hub.ee.err.needTitle', 'The story has no title. Write one before you save.'));
                 title.focus();
                 return;
             }

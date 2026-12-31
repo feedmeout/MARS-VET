@@ -419,6 +419,7 @@ test('a question with a single option is not saved as finished', async () => {
 /**
  * The title emptied in the form of a story that has one: it was saved, and
  * students in English saw a story without a title. A new story asks for it.
+ * The message spoke of publishing, and the teacher had pressed Save.
  * Fails against the unmodified tree: 1 of 1.
  */
 test('an edited story is not saved without its title', async () => {
@@ -427,7 +428,7 @@ test('an edited story is not saved without its title', async () => {
         field('edit-name-en').value = title;
         await ctx.saveScenarioToFirebase();
         assert.equal(ctx.saved, undefined);
-        assert.deepEqual(alerts.splice(0), ['Please enter a story title before publishing.']);
+        assert.deepEqual(alerts.splice(0), ['The story has no title. Write one before you save.']);
     }
     field('edit-name-en').value = 'Our title';
     assert.deepEqual((await save()).name.en, 'Our title');
