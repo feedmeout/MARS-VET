@@ -6,8 +6,8 @@
  * the whole `events` collection on every click more than a minute after the last,
  * so two clicks could stop the platform for the day, and a read that hit the
  * day's limit began again at its first event the next day: one term could never
- * be exported. _openEventsCopy (research-analytics-export.js) keeps each
- * page in the LA dashboard's event store and reads only what was saved since.
+ * be exported. analytics/events-copy.js keeps each page in the LA dashboard's
+ * event store and reads only what was saved since.
  *
  * The figures may not move. Every case compares the tables with those of a
  * device that keeps nothing:
@@ -34,7 +34,16 @@
  *      sender's uid is never kept;
  *  12. a tagged learner's events are not kept, and no copy outlives seven days
  *      once the page opens or an export with dates runs;
- *  13. a read that began before a sign-out keeps nothing after it.
+ *  13. a read that began before a sign-out keeps nothing after it;
+ *  14. the server counts the events before a copy is used, and another number
+ *      than the copy's gives a whole read: an event put back from a backup with
+ *      its old savedAt is in the tables, and so is the day of a class deleted
+ *      by hand gone from them;
+ *  15. a page that opens leaves nobody else's copy on the device;
+ *  16. a store that never answers, or takes nothing, gives a whole read;
+ *  17. the hub's Admin export reads through the same copy, as an admin and as a
+ *      teacher, and the two pages share it;
+ *  18. both pages say why an export stopped and that the next one goes on.
  *
  * Without the copy, cases 1 and 2 fail on the number of reads, and case 3
  * because there is no copy to look into. Without the check for a write on its
@@ -51,12 +60,12 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, withMV } from './source.mjs';
+import { readSource, hubSource, withMV } from './source.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const FILES = ['ar-app/js/pseudonymised-ids.js', 'ar-app/analytics/erasure-filter.js',
-    'ar-app/analytics/firebase-service.js', 'ar-app/analytics/report-credit.js',
+    'ar-app/analytics/firebase-service.js', 'ar-app/analytics/events-copy.js', 'ar-app/analytics/report-credit.js',
     'ar-app/analytics/research-analytics-export.js'].map((f) => [f, read(f)]);
 
 const T0 = Date.parse('2026-03-02T09:00:00.000Z');
@@ -202,6 +211,22 @@ function page(data, idb, { uid = 'T1', isAdmin = false, later = 0 } = {}) {
             return { text: files.join('\n'), reads: bill.events - before };
         },
     };
+}
+/** The server's count of the events saved before a time (events-copy.js count()), for a page's fetch. */
+function counting(data, p, asked = []) {
+    p.ctx.firebase.app = () => ({ options: { projectId: 'demo-test' } });
+    const { currentUser } = p.ctx.firebase.auth();
+    p.ctx.firebase.auth = () => ({ currentUser: { ...currentUser, getIdToken: async () => 'token-of-' + currentUser.uid } });
+    p.ctx.fetch = async (url, { headers, body }) => {
+        asked.push({ url, headers });
+        const { where } = JSON.parse(body).structuredAggregationQuery.structuredQuery;
+        const is = Object.fromEntries(where.compositeFilter.filters.map(({ fieldFilter: f }) => [f.field.fieldPath, f]));
+        const before = Date.parse(is.savedAt.value.timestampValue);
+        const n = [...data.events.values()].filter((e) => e.savedAt < before &&
+            (!is.teacherUid || e.teacherUid === is.teacherUid.value.stringValue)).length;
+        return { json: async () => [{ result: { aggregateFields: { n: { integerValue: String(n) } } } }] };
+    };
+    return p;
 }
 const whole = async (data, who) => (await page(data, null, who).tables()).text;
 const kept = (idb) => JSON.stringify([...idb.meta()]);
@@ -451,15 +476,155 @@ test('13. a read that began before a sign-out keeps nothing after it', async () 
         const scoped = p.ctx.FirebaseService._scopedCollection.bind(p.ctx.FirebaseService);
         let n = 0;
         p.ctx.FirebaseService._scopedCollection = async (name) => {
-            // The second time for the events: the copy is open, no page is in.
-            if (name === 'events' && ++n === 2) {
-                idb.signOut();
-                if (cut === 'this tab') p.ctx.firebase.auth = () => ({ currentUser: null });
-            }
-            return scoped(name);
+            const query = await scoped(name);
+            const { orderBy } = query;
+            // The newest event is asked for once the copy is open, before the first page.
+            query.orderBy = (field, dir) => {
+                if (name === 'events' && field === 'savedAt') {
+                    n++;
+                    idb.signOut();
+                    if (cut === 'this tab') p.ctx.firebase.auth = () => ({ currentUser: null });
+                }
+                return orderBy(field, dir);
+            };
+            return query;
         };
         await p.tables();
-        assert.ok(n >= 2);
+        assert.ok(n >= 1);
         assert.doesNotMatch(kept(idb), /cases_info_sharing/, cut);
+    }
+});
+
+test('14. the server counts the events before a copy is used', async () => {
+    for (const isAdmin of [false, true]) {
+        const who = { uid: 'T1', isAdmin };
+        const data = term(400);
+        const idb = fakeIndexedDB();
+        const asked = [];
+        await counting(data, page(data, idb, who), asked).tables();
+        assert.equal(asked.length, 0, 'a whole read needs no count');
+        const same = await counting(data, page(data, idb, who), asked).tables();
+        assert.equal(asked.length, 1);
+        assert.match(asked[0].url, /^https:\/\/firestore\.googleapis\.com\/v1\/projects\/demo-test\/databases\/\(default\)\/documents:runAggregationQuery$/);
+        assert.equal(asked[0].headers.Authorization, 'Bearer token-of-T1');
+        assert.ok(same.reads < 400, 'the same number: the copy is used');
+
+        // Put back from a backup, with the time it was first saved.
+        event(data, 's1_back', 's1', T0 + 5000, 'cases_info_sharing');
+        const back = await counting(data, page(data, idb, who)).tables();
+        assert.equal(back.text, await whole(data, who));
+        assert.notEqual(back.text, same.text);
+        assert.ok(back.reads >= 2001, 'read whole');
+        assert.ok((await counting(data, page(data, idb, who)).tables()).reads < 400, 'and kept again');
+
+        for (const id of [...data.events.keys()]) if (/^s3_e00/.test(id)) data.events.delete(id);
+        assert.equal((await counting(data, page(data, idb, who)).tables()).text, await whole(data, who), 'deleted by hand, its session left');
+        assert.doesNotMatch(kept(idb), /s3_e00/);
+    }
+});
+
+test('15. a page that opens leaves nobody else\'s copy on the device', async () => {
+    const data = term();
+    for (const [who, stays] of [['T1', true], ['T2', false], [null, false]]) {
+        const idb = fakeIndexedDB();
+        await page(data, idb).tables();
+        const ctx = page(data, null, { uid: 'T1' }).ctx;
+        // As firebase-service.js init() leaves the service, once the sign-in is restored.
+        ctx.indexedDB = idb;
+        ctx.FirebaseService._authReady = Promise.resolve();
+        ctx.FirebaseService.auth = { currentUser: who && { uid: who } };
+        vm.runInContext(read('ar-app/analytics/events-copy.js'), ctx);
+        await new Promise((r) => setTimeout(r, 50));
+        assert.equal(/cases_info_sharing/.test(kept(idb)), stays, String(who));
+    }
+});
+
+test('16. a store that never answers, or takes nothing, gives a whole read', async () => {
+    const data = term();
+    const expected = await whole(data);
+    for (const _storeRun of [() => new Promise(() => {}), async () => false]) {
+        const p = page(data, fakeIndexedDB());
+        p.ctx.setTimeout = (fn, ms) => setTimeout(fn, Math.min(ms, 20));
+        p.ctx.FirebaseService._storeRun = _storeRun;
+        assert.equal((await p.tables()).text, expected);
+    }
+    // A disk that fills up after the first page.
+    const big = term(1200);
+    const idb = fakeIndexedDB();
+    const p = page(big, idb);
+    const run = p.ctx.FirebaseService._storeRun.bind(p.ctx.FirebaseService);
+    let n = 0;
+    p.ctx.FirebaseService._storeRun = async (...args) => (++n > 4 ? false : run(...args));
+    assert.equal((await p.tables()).text, await whole(big));
+    const next = await page(big, idb).tables();
+    assert.equal(next.text, await whole(big), 'and the next export goes on from the page that was kept');
+    assert.ok(next.reads < 4400, String(next.reads));
+});
+
+const HUB = hubSource();
+const hubPart = (from, to) => { const a = HUB.indexOf(from), b = HUB.indexOf(to, a); assert.ok(a > -1 && b > a, from); return HUB.slice(a, b); };
+/** The hub's Admin export reads on `p`'s page: what readAdminExport gives, and what it says. */
+function hub(p, { uid, isAdmin = false }) {
+    p.ctx.currentTeacher = { uid, isAdmin };
+    p.alerts = [];
+    p.ctx.mvAlert = (m) => p.alerts.push(m);
+    p.ctx.hubT = (key, en) => en;
+    p.ctx.fetchOwnedPaperProgress = p.ctx.fetchIdCrosswalk = async () => ({ docs: [] });
+    vm.runInContext(hubPart('function scopeResearchQuery(query)', '// The studies the Admin export can be cut to'), p.ctx);
+    p.read = async () => {
+        const before = p.bill.events;
+        const all = await vm.runInContext('readAdminExport(window.FirebaseService.db)', p.ctx);
+        // The document less the sender's account id, which no table holds and the copy leaves out.
+        return { events: all && Array.from(all[1].docs, (d) => { const { userId, ...e } = d.data(); return d.id + JSON.stringify(e); }), reads: p.bill.events - before };
+    };
+    return p;
+}
+
+test('17. the hub\'s Admin export reads through the same copy', async () => {
+    for (const who of [{ uid: 'T1' }, { uid: 'T1', isAdmin: true }]) {
+        const data = term(1200);
+        const fresh = () => hub(page(data, null, who), who).read();
+        const idb = fakeIndexedDB();
+        const today = hub(page(data, idb, who), who);
+        today.bill.left = 4500;
+        assert.equal((await today.read()).events, null, 'the day\'s limit: nothing is exported');
+        const tomorrow = await hub(page(data, idb, who), who).read();
+        assert.equal(tomorrow.events.length, 6000 + (who.isAdmin ? 1200 : 0));
+        assert.equal(tomorrow.events.join('\n'), (await fresh()).events.join('\n'));
+        assert.ok(tomorrow.reads < (who.isAdmin ? 3600 : 2400), `${tomorrow.reads}: it went on from where it stopped`);
+        event(data, 's0_new', 's0', T0 + 90000000, 'cases_info_sharing');
+        const later = await hub(page(data, idb, who), who).read();
+        assert.equal(later.events.join('\n'), (await fresh()).events.join('\n'));
+        assert.ok(later.reads < 1500, String(later.reads));
+        const dashboard = await page(data, idb, who).tables();
+        assert.equal(dashboard.text, await whole(data, who));
+        assert.ok(dashboard.reads < 100, 'the dashboard takes what the hub has read');
+    }
+});
+
+test('18. both pages say why an export stopped, and that the next one goes on', async () => {
+    const dash = read('ar-app/js/pages/analytics-dashboard/controller.js');
+    const said = (error, el) => {
+        const ctx = vm.createContext({ alerts: [], tdT: (key) => dash.split(`'${key}': '`)[el ? 2 : 1].split("',")[0] });
+        vm.runInContext('mvAlert = (m) => alerts.push(m);' + dash.slice(dash.indexOf('function reportResearchExportError('), dash.indexOf('// The manipulation check (research-analytics-export.js)')), ctx);
+        ctx.reportResearchExportError(error, 'td.alert.researchExportFailed');
+        return ctx.alerts[0];
+    };
+    const LIMIT = 'The app has reached its limit for today. It works again at 10:00 in the morning (Greek time).';
+    const LINE = 'Check the connection. If it works, the app may have reached its limit for today. It then works again at 10:00 in the morning (Greek time).';
+    const KEPT = 'The events read so far are kept on your device. The next export goes on from there.';
+    for (const [stop, words] of [[{ left: 4500 }, [LIMIT, KEPT]], [{ cutAfter: 2 }, [LINE, KEPT]], [{ left: 1500 }, [LIMIT]]]) {
+        const data = term(1200);
+        const p = page(data, fakeIndexedDB());
+        Object.assign(p.bill, stop);
+        const error = await p.tables().then(() => null, (e) => e);
+        assert.deepEqual(said(error).split('\n\n').slice(1), words);
+        assert.match(said(error), /^Export stopped\. No file was saved\. Could not read [^.]*events/);
+        assert.equal(said(error, true).split('\n\n').length, 1 + words.length);
+
+        const h = hub(page(data, fakeIndexedDB(), { uid: 'T1' }), { uid: 'T1' });
+        Object.assign(h.bill, stop);
+        await h.read();
+        assert.deepEqual(h.alerts[0].split('\n\n').slice(1), words);
     }
 });

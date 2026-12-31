@@ -57,6 +57,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const RAE = read('ar-app/analytics/research-analytics-export.js');
+const COPY = read('ar-app/analytics/events-copy.js');
 const PSEUDO = read('ar-app/js/pseudonymised-ids.js');
 const ERASURE = read('ar-app/analytics/erasure-filter.js');
 const HUB = hubSource();
@@ -480,7 +481,8 @@ function hubRealm({ who, data = DATA() }) {
     const ctx = {
         console: { log() {}, warn() {}, error() {} },
         db,
-        firebase: { auth: () => ({ currentUser: who.current ? { uid: who.current.uid } : null }) },
+        firebase: { auth: () => ({ currentUser: who.current ? { uid: who.current.uid } : null }),
+            firestore: { FieldPath: { documentId: () => '__name__' } } },
         setTimeout: () => 0,
         mvAlert() {},
         hubT: (key, fallback) => fallback,
@@ -490,6 +492,7 @@ function hubRealm({ who, data = DATA() }) {
         __skew: 0,
     };
     ctx.window = {
+        firebase: ctx.firebase,
         get currentTeacher() { return who.current; },
         MarsErasure: filterShim.window.MarsErasure,
         MARSVET_downloadDiscontinuityRegister() {},
@@ -508,6 +511,7 @@ function hubRealm({ who, data = DATA() }) {
     const stub = ctx.window.DataExport;
     vm.runInContext(DE, ctx);
     Object.assign(ctx.window.DataExport, stub);
+    vm.runInContext(COPY, ctx);
     const consts = HUB.match(/const ADMIN_EXPORT_READ_TTL_MS = [^\n]+\n\s*const adminExportReads = new Map\(\);/);
     assert.ok(consts, 'the Admin Export read memo must exist');
     vm.runInContext([
@@ -759,6 +763,8 @@ for (const action of ['exportDataCSV', 'exportDataJSON']) {
         assert.equal(bundles.length, 0);
         assert.equal(alerts.length, 1);
         for (const name of failed) assert.ok(alerts[0].includes(name), name);
+        // The events wait for the sessions, so with those refused they were never asked for.
+        data.failNext = {};
         await ctx[action]();
         assert.equal(merged.length, 1, 'a successful retry can download');
     });
@@ -848,7 +854,8 @@ test('hub: with the connection cut the Admin Export names what it could not read
         h.ctx.mvAlert = (message) => alerts.push(message);
         await h.ctx[run]();
         assert.deepEqual(h[out], [], run);
-        assert.deepEqual(alerts, ['Export stopped. Could not read events, paperProgress.']);
+        assert.equal(alerts.length, 1);
+        assert.match(alerts[0], /^Export stopped\. No file was saved\. Could not read events, paperProgress\.\n\nCheck the connection\. /);
         delete data.cut;
         await h.ctx[run]();
         assert.equal(h[out].length, 1, 'the line back, the same click exports');

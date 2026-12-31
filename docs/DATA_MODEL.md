@@ -1754,7 +1754,9 @@ the hub leaderboard's device store (`EVENT_STORE_DB` and `_storeRun` in
 `{teacherUid}|{sessionId}`, holds `{ v, events }`: the events of a session read
 whole once its doc was quiet, at that doc's version `v` (`_sessionVersion`), so
 a finished session is read once per teacher device. Store `meta` holds `order`,
-the keys oldest stored first, which caps it at `EVENT_STORE_SESSIONS` (2,000).
+the keys oldest stored first, which caps it at `EVENT_STORE_SESSIONS` (2,000),
+and the research exports' copy of the events (`export|{uid}|{all or own}|head` and
+one key per page; `ar-app/analytics/events-copy.js`).
 Written only for a page with a teacher scope; deleted at sign-out
 (`MARSVET_clearFirestoreCache`). See the read bound in
 `docs/architecture/06-research-analytics.md`.

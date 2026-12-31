@@ -268,9 +268,18 @@ disables its feature and nothing else.
 | 56 | `teacher-dashboard/attention-queue.js` | `AttentionQueue` | `HubI18n`, `currentTeacher`, `MARSVET_TEACHER_SCOPE`, `gotoTab`, `AppState`, `MARSVET_Connection`, `TeamManager`, `MarsErasure`, `MARSVET_CollabTrend` |
 | 57 | `js/erasure-requests.js` | `MARSVET_ErasureRequests` | nothing at load |
 | 58 | `js/pages/hub/update-notice.js` (update notice) | `dismissUpdate` | nothing |
+| 49 | `analytics/events-copy.js` | `MARSVET_EventsCopy` | `FirebaseService`, `MarsErasure` |
+| 50-51 | `js/leaderboard-system.js`, `js/leaderboard-ui.js` | `LeaderboardSystem`, `LeaderboardUI` | `SCENARIOS_DATA`, `MarsErasure`, `MARSVET_ContributionTypes`, `FirebaseService`, `MV.fb`; the UI needs `LeaderboardSystem` and `i18nT` |
+| 52-53 | `js/team-manager.js`, `js/team-manager-ui.js` | `TeamManager`, `TeamManagerUI` | `i18nT`, `PseudonymisedIds`, `AppState`, `FirebaseService`; the UI also `TeamManager` and `MCStudentRoster` |
+| 54 | `js/research-archive.js` | `MARSVET_ResearchArchive` | nothing at load |
+| 55 | `vendor/lucide/0.469.0/lucide.min.js`, with its `integrity` | `lucide` | nothing |
+| 56 | `js/connection-watch.js` | `MARSVET_Connection` (whether the platform still answers; announces `marsvet-connection`) | nothing |
+| 57 | `teacher-dashboard/attention-queue.js` | `AttentionQueue` | `HubI18n`, `currentTeacher`, `MARSVET_TEACHER_SCOPE`, `gotoTab`, `AppState`, `MARSVET_Connection`, `TeamManager`, `MarsErasure`, `MARSVET_CollabTrend` |
+| 58 | `js/erasure-requests.js` | `MARSVET_ErasureRequests` | nothing at load |
+| 59 | `js/pages/hub/update-notice.js` (update notice) | `dismissUpdate` | nothing |
 
 The hub controller (tag 37) sits before the analytics and team modules
-(tags 38-53) and still uses them: it only touches them from event handlers
+(tags 38-54) and still uses them: it only touches them from event handlers
 that run after the page has loaded, so their position after it is safe. Do not
 move anything the controller calls **at load** below it.
 
@@ -324,8 +333,9 @@ reads the scenario catalogue only once the document is ready.
 `analytics/erasure-filter.js`, `analytics/firebase-service.js`,
 `js/contribution-types.js`, `js/leaderboard-system.js`,
 `analytics/export-seams.js`, `analytics/data-export.js`,
-`js/observer-codes.js`, `analytics/research-analytics-export.js`
-(needs `ResearchConfig`, `PseudonymisedIds`, `MarsErasure`, `FirebaseService`,
+`js/observer-codes.js`, `analytics/events-copy.js`,
+`analytics/research-analytics-export.js`
+(needs `MARSVET_EventsCopy`, `ResearchConfig`, `PseudonymisedIds`, `MarsErasure`, `FirebaseService`,
 `MARSVET_ContributionTypes`, `MARSVET_exportSeams`) and the page controller,
 `js/pages/analytics-dashboard/controller.js`, which uses all of them.
 

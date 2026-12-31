@@ -255,7 +255,10 @@
                 'td.alert.manipExportEmpty': 'No team has AR sessions to export yet. The manipulation check is built from the teams\' AR sessions — sign in as a teacher and check that at least one exists.',
                 'td.alert.observerExportEmpty': 'No observer codes to export yet. They are typed in under Grading in the hub, for a paper class, from the observer coding sheet of the print kit.',
                 'td.alert.researchExportFailed': 'The export could not be built. Reading it needs a signed-in teacher account — sign in and try again.',
-                'td.alert.readFailed': 'Export stopped. Could not read {collections}.',
+                'td.alert.readFailed': 'Export stopped. No file was saved. Could not read {collections}.',
+                'td.alert.readLimit': 'The app has reached its limit for today. It works again at 10:00 in the morning (Greek time).',
+                'td.alert.readLine': 'Check the connection. If it works, the app may have reached its limit for today. It then works again at 10:00 in the morning (Greek time).',
+                'td.alert.readKept': 'The events read so far are kept on your device. The next export goes on from there.',
                 'td.confirm.clearData': 'Clear Data removes the sample data and the copy of the session records the dashboard keeps on the device. Nothing in the database is deleted. The dashboard reloads the available records. Sessions the device has not sent yet stay on it until they are sent.\n\nContinue?',
                 'td.alert.clearPartial': 'Some of the data on the device may not have been cleared. Reload the page and try again.'
             },
@@ -490,7 +493,10 @@
                 'td.alert.manipExportEmpty': 'Καμία ομάδα δεν έχει ακόμη συνεδρίες AR για εξαγωγή. Ο Έλεγχος Χειρισμού φτιάχνεται από τις συνεδρίες AR των ομάδων: συνδεθείτε ως εκπαιδευτικός και ελέγξτε ότι υπάρχει τουλάχιστον μία.',
                 'td.alert.observerExportEmpty': 'Δεν υπάρχει ακόμη κωδικοποίηση παρατήρησης για εξαγωγή. Καταχωρείται στη «Βαθμολόγηση» του χώρου εκπαιδευτικού, για τάξη που δουλεύει σε χαρτί, από το φύλλο κωδικοποίησης παρατήρησης του έντυπου σετ σταθμών.',
                 'td.alert.researchExportFailed': 'Η εξαγωγή δεν φτιάχτηκε. Χρειάζεται συνδεδεμένο λογαριασμό εκπαιδευτικού: συνδεθείτε και δοκιμάστε ξανά.',
-                'td.alert.readFailed': 'Η εξαγωγή διακόπηκε. Δεν ήταν δυνατή η ανάγνωση των συλλογών {collections}.',
+                'td.alert.readFailed': 'Η εξαγωγή διακόπηκε και δεν αποθηκεύτηκε κανένα αρχείο. Δεν ήταν δυνατή η ανάγνωση των συλλογών {collections}.',
+                'td.alert.readLimit': 'Η εφαρμογή έφτασε το όριό της για σήμερα. Θα λειτουργεί ξανά στις 10:00 το πρωί (ώρα Ελλάδας).',
+                'td.alert.readLine': 'Ελέγξτε τη σύνδεση. Αν λειτουργεί, ίσως η εφαρμογή έφτασε το όριό της για σήμερα. Τότε θα λειτουργεί ξανά στις 10:00 το πρωί (ώρα Ελλάδας).',
+                'td.alert.readKept': 'Τα συμβάντα που διαβάστηκαν έως τώρα φυλάσσονται σε αυτή τη συσκευή. Η επόμενη εξαγωγή συνεχίζει από εκεί.',
                 'td.confirm.clearData': 'Ο καθαρισμός αφαιρεί τα δοκιμαστικά δεδομένα και το αντίγραφο των συνεδριών που κρατά η σελίδα σε αυτή τη συσκευή. Από τη βάση δεδομένων δεν διαγράφεται τίποτα. Η σελίδα φορτώνει ξανά τις διαθέσιμες εγγραφές. Όσες συνεδρίες η συσκευή δεν έχει στείλει ακόμη μένουν σε αυτήν μέχρι να σταλούν.\n\nΝα γίνει ο καθαρισμός;',
                 'td.alert.clearPartial': 'Ίσως δεν καθαρίστηκαν όλα τα δεδομένα της συσκευής. Φορτώστε ξανά τη σελίδα και δοκιμάστε πάλι.'
             }
@@ -3970,7 +3976,11 @@
         }
 
         function reportResearchExportError(error, fallback) {
-            mvAlert(error?.collections ? tdT('td.alert.readFailed').replace('{collections}', error.collections) : tdT(fallback));
+            if (!error?.collections) { mvAlert(tdT(fallback)); return; }
+            const why = error.why || {};       // analytics/events-copy.js
+            mvAlert([tdT('td.alert.readFailed').replace('{collections}', error.collections),
+                why.limit && tdT('td.alert.readLimit'), why.line && tdT('td.alert.readLine'), why.kept && tdT('td.alert.readKept')
+            ].filter(Boolean).join('\n\n'));
         }
 
         // The manipulation check (research-analytics-export.js), one row per

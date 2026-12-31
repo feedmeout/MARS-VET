@@ -6,8 +6,9 @@
  * Every other browser test either blanks the API key (the e2e-smoke job), stubs
  * the SDK or swaps in tests/e2e/fixtures/fake-firebase.js, so none of them
  * runs the SDK the pages load (vendor/firebase/) against a backend. This rig
- * does, for e2e/emulator-flows.spec.mjs and e2e/sdk-upgrade.spec.mjs (the
- * IndexedDB of a device moving between SDK versions):
+ * does, for e2e/emulator-flows.spec.mjs, e2e/sdk-upgrade.spec.mjs (the
+ * IndexedDB of a device moving between SDK versions) and
+ * e2e/research-export-copy.spec.mjs (the events an export keeps on the device):
  *
  *   1. Boots the Firestore and Auth emulators as project demo-ar-vet-px
  *      through `firebase emulators:exec` (the firebase-tools in
@@ -49,7 +50,7 @@ const testsDir = join(repo, 'tests');
 const appDir = join(repo, 'ar-app');
 // The project ar-app/firebase-config.js gives a page in emulator mode.
 const PROJECT = 'demo-ar-vet-px';
-const SPECS = ['e2e/emulator-flows.spec.mjs', 'e2e/sdk-upgrade.spec.mjs'];
+const SPECS = ['e2e/emulator-flows.spec.mjs', 'e2e/sdk-upgrade.spec.mjs', 'e2e/research-export-copy.spec.mjs'];
 const port = (name, fallback) => Number(process.env[name]) || fallback;
 const PORTS = {
     fs: port('FLOWS_FS_PORT', 8180),

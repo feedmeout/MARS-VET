@@ -611,28 +611,41 @@ failure leaves the page with its memory cache only. It holds what the Firestore
 cache holds for the same reads, and `MARSVET_clearFirestoreCache`
 (`ar-app/firebase-config.js`) deletes it at sign-out with that cache.
 
-**The research exports' copy of the events.** The tables that read Firestore
-directly (`research-analytics-export.js`: the analysis pair, the manipulation
-check, Download all tables) need every event of the account, about 59,000 for a
-term of three classes. `_openEventsCopy` keeps each page of that read in the
-same store (`meta`, keys `export|{uid}|…`), so a read the day's limit stopped
-goes on from where it stopped, and a later export reads only the events saved
-since (`savedAt`), beside the sessions and questionnaires, which are read afresh.
-The erasure script deletes and redacts events without a trace a later read could
-ask for, and the compat library has no `count()`, so an event is kept only when an
-untagged session of the same learner, in the same account, vouches for it: the
-script takes the two together. Any other event (tagged, without its session, the
-hub's `condition_assigned`) is kept by its id alone and read again each time. The
-first vouching session found tagged or gone drops the whole copy, and so does a
+**The research exports' copy of the events.** The hub's Admin export and the
+tables that read Firestore directly (`research-analytics-export.js`: the analysis
+pair, the manipulation check, Download all tables) need every event of the
+account, about 59,000 for a term of three classes, more than the free plan's
+50,000 reads a day. `ar-app/analytics/events-copy.js` keeps each page of that read
+in the same store (`meta`, keys `export|{uid}|…`), so a read the day's limit
+stopped goes on from where it stopped, and a later export, from either page, reads
+only the events saved since (`savedAt`), beside the sessions and questionnaires,
+which are read afresh. A read with a date range keeps no copy and uses none.
+
+The files are those of a whole read, to the byte. Clients cannot change an event,
+but the erasure script tags, deletes and redacts them, so an event is kept only
+when an untagged session of the same learner, in the same account, vouches for it:
+the script takes the two together. Any other event (tagged, without its session,
+the hub's `condition_assigned`) is kept by its id alone and read again each time.
+The first vouching session found tagged or gone drops the whole copy, and so does a
 kept event that was tagged, or whose sender was redacted, since; the export then
-reads the term again. The sender's uid is not kept. A copy lives seven days, the grace between a tag and the deletion: an
-older one is deleted when the page opens and before any read of events, one with a
-date range included. A read that began before a sign-out keeps nothing after it.
-The whole-collection reads take the server's answer
-only: with the line cut the export stops and says which collection it could not
-read, where the Firestore cache's empty page had looked like the end. The first export of a term on a device still reads
-all of it, and a read with a date range keeps no copy
-(`tests/unit/research-export-event-copy.test.mjs`).
+reads the term again. Before a copy is used the server also counts the events up to
+the last minute read (`count()`, one read for every thousand), and any other number
+than the copy's drops it: that finds an event put back from a backup with its old
+`savedAt`, or a day deleted by hand. If the server gives no count, the export goes on
+with the checks above and says so in the console.
+
+The copy is one account's. It goes at sign-out, and one of another account, or older
+than seven days (the grace between a tag and the deletion), goes when a page opens
+and before any read of events. The sender's uid is not kept. A read that began
+before a sign-out keeps nothing after it. In a private window, or on a full disk,
+the export reads everything each time.
+
+The whole-collection reads take the server's answer only. With the line cut, or the
+day's reads used up, no file is saved: the page names the collections it could not
+read, says when the app works again and, when a page of events was kept, that the
+next export goes on from there. The Firestore cache's empty page had looked like the
+end (`tests/unit/research-export-event-copy.test.mjs`, and in a browser against the
+emulators `tests/e2e/research-export-copy.spec.mjs`).
 
 The hub's leaderboard pools a team run's sessions (`_aggregateTeamsFromSessions`)
 and does not score a run any of whose sessions is `eventsComplete: false`: it

@@ -13,7 +13,9 @@
  * read here goes through window.MarsErasure.keep() so docs mid-erasure never
  * reach an export. Without it the reads fail and the download stops.
  * analytics/teacher-dashboard.html loads the filter, then
- * export-seams.js, then research-analytics-export.js.
+ * export-seams.js, then research-analytics-export.js. With
+ * analytics/events-copy.js loaded too, the events of the account are read from
+ * the copy this device keeps, and only the rest from the server.
  *
  * Wrapped in an IIFE, and it has to stay wrapped. The three export
  * modules each carry their own copy of the O-07 correction (see below), which
@@ -136,13 +138,12 @@ function MARSVET_dedupeInfoSharing(infoEvents, windowMs) {
  */
 const READ_MEMO_TTL_MS = 60 * 1000;
 
-/** How long a device keeps its copy of the events (ResearchAnalyticsExport#_openEventsCopy). */
-const EVENTS_COPY_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-
 class ResearchAnalyticsExport {
     constructor() {
         this._db = null;
         this._readErrors = new Set();
+        // The errors behind them, for the reason the page gives.
+        this._readFailures = [];
         this.version = '2.0.0';
         // The study the tables are cut to (null: all dates) and every study
         // with days, for the overlap list. See setStudyScope.
@@ -195,12 +196,14 @@ class ResearchAnalyticsExport {
         if (this._exporting) throw new Error('Export already running');
         this._exporting = true;
         this._readErrors.clear();
+        this._readFailures = [];
         let files;
         try { files = await build(); }
         finally { this._exporting = false; }
         if (this._readErrors.size) {
             const collections = [...this._readErrors].join(', ');
-            throw Object.assign(new Error('Export read failed: ' + collections), { collections });
+            throw Object.assign(new Error('Export read failed: ' + collections),
+                { collections, why: window.MARSVET_EventsCopy?.why(this._readFailures) });
         }
         return files;
     }
@@ -3005,6 +3008,10 @@ class ResearchAnalyticsExport {
      * constraint applyRange adds. Each caller still filters the documents
      * itself, so the tables are what the repeated reads produced.
      *
+     * EVENTS. Every event of a term is more than the plan's reads of one day,
+     * so a read of them all goes through the copy this device keeps
+     * (analytics/events-copy.js). A read with a date range does not.
+     *
      * @param {string} name  'sessions' | 'events' | 'observer_codes'
      * @param {function} applyRange  adds the date-range constraints
      * @returns {Promise<Array>} the documents, or [] with a warning
@@ -3026,6 +3033,16 @@ class ResearchAnalyticsExport {
                 // denied, which the catch below reports honestly.
                 base = this.db.collection(name);
             }
+            const copy = name === 'events' && window.MARSVET_EventsCopy;
+            const scope = key[2];
+            if (copy && scope && scope.uid) {
+                if (key[3] && key[3].length === 0) {
+                    return copy.read({ uid: scope.uid, admin: scope.admin, events: base,
+                        // Every table reads the sessions as well, so they cost nothing (_memoRead).
+                        sessions: await this._readResearchCollection('sessions') });
+                }
+                await copy.dropOld(scope.uid);
+            }
             base = applyRange ? applyRange(base) : base;
             // A cursor needs a total order. __name__ is always available and is
             // the one field every document has. It is appended AFTER whatever
@@ -3035,12 +3052,8 @@ class ResearchAnalyticsExport {
             // tiebreaker. startAfter(doc) pages correctly over both.
             base = base.orderBy(firebase.firestore.FieldPath.documentId());
 
-            if (name === 'events') await this._dropOldEventCopies();
-            // The events of a whole term are kept on the device as they are read.
-            const copy = name === 'events' && key[3] && key[3].length === 0
-                ? await this._openEventsCopy(key[2]) : null;
-            let cursor = copy ? copy.cursor : null;
-            while (!copy || !copy.whole) {
+            let cursor = null;
+            for (;;) {
                 let q = base.limit(PAGE);
                 if (cursor) q = q.startAfter(cursor);
                 // From the server, or not at all: with the line cut, a plain
@@ -3049,7 +3062,6 @@ class ResearchAnalyticsExport {
                 const snap = await q.get({ source: 'server' });
                 if (snap.empty) break;
                 out.push(...snap.docs);
-                if (copy) await copy.page(snap);
                 cursor = snap.docs[snap.docs.length - 1];
                 if (snap.size < PAGE) break;
                 if (out.length >= HARD_STOP) {
@@ -3058,235 +3070,7 @@ class ResearchAnalyticsExport {
                     break;
                 }
             }
-            return copy ? copy.finish(out.length < HARD_STOP) : out;
-        });
-    }
-
-    /**
-     * The events this device keeps of the account's whole read, so an export
-     * reads from the server only what the last one did not.
-     *
-     * A term of three classes is about 59,000 events and production allows
-     * 50,000 document reads a day for every teacher and student together, so
-     * an export that read them all again on each click ended the day's reads,
-     * and one term could never be exported: every attempt began at its first
-     * event. Each page is now kept as it lands and an interrupted read goes on
-     * from there; a later export reads the events saved since (savedAt, the
-     * server's time), and the tables are those of a whole read.
-     *
-     * No client can change or delete an event (firestore.rules), but the erasure
-     * script tags, untags, deletes and redacts them, and the library here has no
-     * count() to compare with. So an event is kept only when a session of the
-     * account vouches for it: the same learner's, and neither of them tagged.
-     * The script takes that session together with the event, and the first such
-     * session found tagged or gone drops the whole copy, as does a kept event
-     * that was tagged, or whose sender was redacted, since. Any other event is
-     * kept by its id alone and read again each time. The uid of the sender
-     * (userId), which the script can remove as well, is in no table and is not
-     * kept. The copy lives EVENTS_COPY_MAX_AGE_MS at most, no longer than the
-     * grace between a tag and the deletion (process-deletion-requests.mjs), so
-     * the two cannot both pass unseen between two exports.
-     *
-     * The copy is in the LA dashboard's event store (FirebaseService._storeRun),
-     * per account, and goes with it at sign-out. Null when that store cannot
-     * be used, or no event has a savedAt: the read is then a whole one.
-     *
-     * @returns {Promise<?{whole: boolean, cursor: ?string, page: function, finish: function}>}
-     *   `cursor`, the document id the read goes on from; `whole`, nothing is
-     *   left to page through; `finish(end)`, all the events, in the order a
-     *   whole read returns them.
-     * @private
-     */
-    async _openEventsCopy(scope) {
-        const FS = (typeof window !== 'undefined') && window.FirebaseService;
-        if (!FS || !scope || !scope.uid || typeof FS._storeRun !== 'function' ||
-            typeof window.MarsErasure.tagged !== 'function') return null;
-        const prefix = `export|${scope.uid}|${scope.admin ? 'all' : 'own'}|`;
-        const PAGE = 2000;
-        const OVERLAP_MS = 60 * 1000;   // writes that crossed the newest event read
-        const erasing = (d) => window.MarsErasure.isErasing(d);
-        const savedAt = (d) => {
-            const t = d.get('savedAt');
-            return t && typeof t.toMillis === 'function' ? t.toMillis() : (typeof t === 'number' ? t : NaN);
-        };
-        // An answer of the server still carries this browser's own writes on
-        // their way to it: they have no savedAt yet and may be refused, so an
-        // answer that holds one is not kept.
-        const waiting = (snap) => !!(snap.metadata && snap.metadata.hasPendingWrites);
-
-        // The sessions before the events, so the list is never the newer of the
-        // two. Every table reads them as well, so they cost nothing (_memoRead).
-        const own = new Map((await this._readResearchCollection('sessions'))
-            .filter((d) => !erasing(d)).map((d) => [d.id, d]));
-
-        // One transaction, so the pages are the ones the head counts. With no
-        // copy it leaves its stamp: a sign-out deletes that with the store, and
-        // the read under way then finds it gone and keeps nothing (keep()).
-        let head = null;
-        let stamp = `${Date.now()}-${Math.random()}`;
-        const born = Date.now();
-        const pages = [];
-        const opened = await FS._storeRun('readwrite', (_, meta) => {
-            const req = meta.get(prefix + 'head');
-            req.onsuccess = () => {
-                if (!req.result || !req.result.sessions) {
-                    meta.put({ pages: 0, born, stamp }, prefix + 'head');
-                    return;
-                }
-                head = req.result;
-                stamp = head.stamp;
-                for (let n = 0; n < head.pages; n++) {
-                    const page = meta.get(prefix + n);
-                    page.onsuccess = () => { pages[n] = page.result; };
-                }
-            };
-        });
-        if (!opened) return null;
-
-        // The store keeps a Timestamp's fields and drops its class.
-        const Timestamp = firebase.firestore.Timestamp;
-        const revive = (t) => (Timestamp && t && typeof t.seconds === 'number' && !t.toMillis
-            ? new Timestamp(t.seconds, t.nanoseconds) : t);
-        const held = new Map();
-        for (const { id, data } of pages.flatMap((page) => page || [])) {
-            for (const f of ['savedAt', 'timestamp']) if (f in data) data[f] = revive(data[f]);
-            held.set(id, { id, data: () => ({ ...data }), get: (f) => data[f] });
-        }
-        const vouched = (e) => {
-            const session = own.get(e.get('sessionId'));
-            return !!session && !erasing(e) && session.get('participantId') === e.get('participantId');
-        };
-        // Asked for each time (few or none): the script tags the events before
-        // the sessions, and redacts a teammate's event without any tag.
-        const events = await FS._scopedCollection('events');
-        const idsOf = async (q) => new Set((await q.get({ source: 'server' })).docs.map((d) => d.id));
-        const marked = head ? await idsOf(window.MarsErasure.tagged(events)) : null;
-        const redacted = head ? await idsOf(events.where('data.recorderStudentId', '==', 'erased')) : null;
-        const stale = head && (pages.filter(Array.isArray).length !== head.pages ||
-            head.sessions.some((id) => !own.has(id)) ||
-            [...held.values()].some((e) => !vouched(e) || marked.has(e.id) ||
-                (redacted.has(e.id) && (e.get('data') || {}).recorderStudentId !== 'erased')));
-
-        // Keep one page (`docs`, or null for none) with the head that counts
-        // it, or neither; `next` null drops the copy. When another tab wrote
-        // meanwhile its copy stays, and after a sign-out there is none: this
-        // read then keeps nothing more.
-        let keeping = true;
-        const keep = async (docs, next) => {
-            if (!keeping || this._readerUid() !== scope.uid) { keeping = false; return; }
-            const mine = `${Date.now()}-${Math.random()}`;
-            let written = false;
-            const done = await FS._storeRun('readwrite', (_, meta) => {
-                const req = meta.get(prefix + 'head');
-                req.onsuccess = () => {
-                    const now = req.result;
-                    if (!now || now.stamp !== stamp) return;
-                    if (docs) {
-                        meta.put(docs.map((d) => {
-                            const { userId, ...data } = d.data();
-                            return { id: d.id, data };
-                        }), prefix + (next.pages - 1));
-                    }
-                    if (!next) for (let n = 0; n < now.pages; n++) meta.delete(prefix + n);
-                    meta.put(next ? { ...next, stamp: mine } : { pages: 0, born, stamp: mine }, prefix + 'head');
-                    written = true;
-                };
-            });
-            keeping = done && written;
-            stamp = mine;
-        };
-
-        if (stale) {
-            await keep(null, null);
-            head = null;
-            held.clear();
-        }
-        const resumed = !!head;
-        const sessions = [...own.keys()];
-        if (head) {
-            head = { ...head, sessions };
-        } else {
-            // Events saved from here on may sort before the page being read.
-            const newest = await events.orderBy('savedAt', 'desc').limit(1).get({ source: 'server' });
-            const at = newest.empty ? NaN : savedAt(newest.docs[0]);
-            if (!Number.isFinite(at)) return null;
-            head = { pages: 0, cursor: null, whole: false, since: at - OVERLAP_MS, born, sessions, left: [] };
-        }
-        const left = head.left;
-
-        return {
-            whole: head.whole,
-            cursor: head.cursor,
-            page: async (snap) => {
-                const docs = snap.docs;
-                docs.forEach((d) => held.set(d.id, d));
-                if (waiting(snap)) keeping = false;
-                head = { ...head, pages: head.pages + 1, cursor: docs[docs.length - 1].id,
-                    left: head.left.concat(docs.filter((d) => !vouched(d)).map((d) => d.id)) };
-                await keep(docs.filter(vouched), head);
-            },
-            finish: async (end) => {
-                const fresh = [];
-                const take = (snap) => {
-                    if (waiting(snap)) keeping = false;
-                    const unseen = snap.docs.filter((d) => !held.has(d.id));
-                    fresh.push(...unseen);
-                    for (const d of unseen) held.set(d.id, d);
-                };
-                let since = head.since;
-                // The events kept by their id alone, as they are now. 30 is the
-                // most ids one `in` takes.
-                for (let i = 0; i < left.length; i += 30) {
-                    take(await events.where(firebase.firestore.FieldPath.documentId(), 'in', left.slice(i, i + 30))
-                        .get({ source: 'server' }));
-                }
-                // The hub's condition_assigned events have no savedAt; their
-                // timestamp is the server's time. The others' is a string,
-                // which a range of times never matches.
-                for (const field of resumed ? ['savedAt', 'timestamp'] : []) {
-                    for (let cursor = null; ;) {
-                        let q = events.where(field, '>=', new Date(head.since)).orderBy(field, 'desc').limit(PAGE);
-                        if (cursor) q = q.startAfter(cursor);
-                        const snap = await q.get({ source: 'server' });
-                        const docs = snap.docs;
-                        const at = docs.length ? savedAt(docs[0]) - OVERLAP_MS : NaN;
-                        if (at > since) since = at;
-                        take(snap);
-                        if (docs.length < PAGE) break;
-                        cursor = docs[docs.length - 1];
-                    }
-                }
-                const all = [...held.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-                const add = fresh.filter(vouched);
-                head = { ...head, since, whole: head.whole || end, pages: head.pages + (add.length ? 1 : 0),
-                    left: all.filter((e) => !vouched(e)).map((e) => e.id) };
-                await keep(add.length ? add : null, head);
-                return all;
-            },
-        };
-    }
-
-    /**
-     * Delete every copy of the events (_openEventsCopy) past its age, whichever
-     * account's it is: when the page opens, and before every read of events,
-     * one with a date range included, which uses no copy. A copy from the
-     * future is one made under a wrong clock. Never throws.
-     * @private
-     */
-    async _dropOldEventCopies() {
-        const FS = (typeof window !== 'undefined') && window.FirebaseService;
-        if (!FS || typeof FS._storeRun !== 'function') return;
-        await FS._storeRun('readwrite', (_, meta) => {
-            const keys = meta.getAllKeys();
-            keys.onsuccess = () => keys.result.filter((k) => /^export\|.*\|head$/.test(k)).forEach((k) => {
-                const req = meta.get(k);
-                req.onsuccess = () => {
-                    const age = Date.now() - (req.result || {}).born;
-                    if (age > -60 * 60 * 1000 && age < EVENTS_COPY_MAX_AGE_MS) return;
-                    const prefix = k.slice(0, -'head'.length);
-                    keys.result.filter((p) => String(p).startsWith(prefix)).forEach((p) => meta.delete(p));
-                };
-            });
+            return out;
         });
     }
 
@@ -3344,6 +3128,7 @@ class ResearchAnalyticsExport {
         entry.promise = Promise.resolve().then(read).then(
             (value) => { settle(); return value; },
             (err) => {
+                this._readFailures.push(err);
                 if (err && err.code === 'permission-denied') settle();
                 else if (memo.get(key) === entry) memo.delete(key);
                 throw err;
@@ -4554,7 +4339,6 @@ class ResearchAnalyticsExport {
 
 // Create global instance
 window.ResearchAnalyticsExport = new ResearchAnalyticsExport();
-window.ResearchAnalyticsExport._dropOldEventCopies().catch(() => { /* the next read tries again */ });
 
 // Export for module usage
 if (typeof module !== 'undefined' && module.exports) {

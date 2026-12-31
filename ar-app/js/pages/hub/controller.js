@@ -17466,11 +17466,24 @@
             return entry.promise;
         }
 
+        // Every event of the account. A term of them is more than the free plan's
+        // reads of one day, so they come through the copy this device keeps
+        // (analytics/events-copy.js), which reads only what it lacks.
+        async function fetchExportEvents(db, sessions) {
+            const events = scopeResearchQuery(db.collection('events'));
+            const copy = window.MARSVET_EventsCopy;
+            const teacher = window.currentTeacher || {};
+            if (!copy || !teacher.uid) return events.get();
+            return { docs: await copy.read({ uid: teacher.uid, admin: teacher.isAdmin === true, events,
+                sessions: (await sessions).docs }) };
+        }
+
         // Wait for all six collections before starting even the first download.
         async function readAdminExport(db) {
+            const sessions = adminExportRead('sessions', () => scopeResearchQuery(db.collection('sessions')).get());
             const reads = {
-                sessions: adminExportRead('sessions', () => scopeResearchQuery(db.collection('sessions')).get()),
-                events: adminExportRead('events', () => scopeResearchQuery(db.collection('events')).get()),
+                sessions,
+                events: adminExportRead('events', () => fetchExportEvents(db, sessions)),
                 questionnaires: adminExportRead('questionnaires', () => scopeResearchQuery(db.collection('questionnaires')).get()),
                 paper_micro_surveys: adminExportRead('paper_micro_surveys', () => scopeResearchQuery(db.collection('paper_micro_surveys')).get()),
                 paperProgress: fetchOwnedPaperProgress(db),
@@ -17479,7 +17492,12 @@
             const results = await Promise.allSettled(Object.values(reads));
             const failed = Object.keys(reads).filter((name, i) => results[i].status === 'rejected');
             if (failed.length) {
-                mvAlert(hubT('hub.export.readFailed', 'Export stopped. Could not read {collections}.').replace('{collections}', failed.join(', ')));
+                const why = window.MARSVET_EventsCopy ? window.MARSVET_EventsCopy.why(results.map((r) => r.reason)) : {};
+                mvAlert([hubT('hub.export.readFailed', 'Export stopped. No file was saved. Could not read {collections}.').replace('{collections}', failed.join(', ')),
+                    why.limit && hubT('hub.export.limit', 'The app has reached its limit for today. It works again at 10:00 in the morning (Greek time).'),
+                    why.line && hubT('hub.export.line', 'Check the connection. If it works, the app may have reached its limit for today. It then works again at 10:00 in the morning (Greek time).'),
+                    why.kept && hubT('hub.export.kept', 'The events read so far are kept on your device. The next export goes on from there.')
+                ].filter(Boolean).join('\n\n'));
                 return null;
             }
             return results.map((r) => r.value);

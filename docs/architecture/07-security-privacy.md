@@ -978,6 +978,14 @@ unfiltered rows:
   until sign-out (`MARSVET_clearFirestoreCache` deletes the database with the
   Firestore cache) or until newer sessions push it out, the same as the
   Firestore cache's copy of the same reads.
+  The same database holds the research exports' copy of the events
+  (`ar-app/analytics/events-copy.js`): pseudonymous research data of the students
+  on the computer an administrator or a teacher exports from. It is bound to the
+  account that read it and leaves out the senders' account ids. It is deleted at
+  sign-out, when another account opens the hub or the dashboard, and after seven
+  days (when either page next opens). An export that finds a kept learner tagged
+  or deleted drops the whole copy before it makes a file; until that export, or
+  the seven days, the data of a learner who left stays on that computer.
 - `keepVisible()` in `ar-app/teacher-dashboard/attention-queue.js` —
   every snapshot the attention rail consumes, including the `client_errors`
   listener in the same file, a collection not in the cascade today; the rule the

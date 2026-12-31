@@ -129,6 +129,9 @@
          app at all, and the only thing exercising the module was its unit
          tests. It reads the same teacher-gated collections the panel already
          reads, so it belongs on the dashboard. -->
+    <!-- The copy of the events this device keeps for the exports. MUST load
+         before the export module, which reads them all again without it. -->
+    <script src="events-copy.js"></script>
     <script src="research-analytics-export.js"></script>
     <!-- Webfonts, loaded so they can NEVER block the page. See the note in
          scene-viewer.html: a CSS @import is script-blocking, so an unreachable

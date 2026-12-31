@@ -150,7 +150,9 @@ const SITES = [
         calls: { orderBy: 1 }, shapes: [] },
     // The newest event, and the events saved since the last export (by their
     // timestamp where they have no savedAt).
-    { file: 'ar-app/analytics/research-analytics-export.js', site: 'async _openEventsCopy(scope) {',
+    { file: 'ar-app/analytics/events-copy.js', site: 'async function readOnce({ uid, admin, events, sessions }, progress) {',
+        calls: { orderBy: 1 }, shapes: [] },
+    { file: 'ar-app/analytics/events-copy.js', site: 'async function openCopy({ uid, admin, events, sessions }, progress) {',
         calls: { orderBy: 2, range: 1 }, injected: ['teacherUid'],
         shapes: [{ collection: 'events', eq: ['teacherUid'], order: ['savedAt', DESC] },
             { collection: 'events', eq: ['teacherUid'], order: ['timestamp', DESC] }] },

@@ -911,12 +911,15 @@ window.MARSVET_clearFirestoreCache = async function MARSVET_clearFirestoreCache(
             // analytics/firebase-service.js) is a copy of the same reads,
             // kept by the app rather than the SDK so a teacher's next visit
             // does not read the term's history again: it goes with the cache.
-            // Its own connections are short-lived, so nothing holds it open.
+            // Its own connections are short-lived: one that is open now (an
+            // export under way in another tab) closes in a moment, and the
+            // delete goes through then.
             await new Promise(function (resolve) {
                 try {
                     if (typeof indexedDB === 'undefined') { resolve(); return; }
                     var del = indexedDB.deleteDatabase('marsvet-la-events');
-                    del.onsuccess = del.onerror = del.onblocked = function () { resolve(); };
+                    del.onsuccess = del.onerror = function () { resolve(); };
+                    del.onblocked = function () { setTimeout(resolve, 2000); };
                 } catch (e) { resolve(); }
             });
             try {

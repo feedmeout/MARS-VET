@@ -614,8 +614,10 @@ followed by a reload or navigation. The whole thing is raced against a 6 s guard
 and never blocks the sign-out. Inside the guard it first deletes
 `marsvet-la-events`, the IndexedDB database in which `firebase-service.js` keeps
 the events of finished sessions a teacher's dashboard or leaderboard has read
-(`EVENT_STORE_DB`; the read bound in `06-research-analytics.md`), so the next
-person at a staff-room browser finds neither copy.
+and the research exports' copy of the events
+(`EVENT_STORE_DB`; both in `06-research-analytics.md`), so the next
+person at a staff-room browser finds none of these copies. When another tab holds
+that database open, the sign-out waits up to two seconds for the deletion.
 
 ### What buffers, and how it commits
 
