@@ -1077,8 +1077,8 @@
                                     "Η αναφορά εγκαταστάσεων που έχεις ορίζει προθεσμία για το ανταλλακτικό του ανελκυστήρα. Πες την ημερομηνία και τι γίνεται αν χαθεί."),
                         recorder: L("Your staffing file shows one winter contract still unsigned. Share whose it is and the deadline.",
                                     "Ο φάκελος προσωπικού που έχεις δείχνει μια χειμερινή σύμβαση που δεν έχει υπογραφεί. Πες ποιανού είναι και την προθεσμία."),
-                        critic: L("One supplier invoice is disputed. Tell the team why it must be settled before 3 October.",
-                                  "Ένα τιμολόγιο προμηθευτή αμφισβητείται. Πες στην ομάδα γιατί πρέπει να διευθετηθεί πριν από τις 3 Οκτωβρίου.")
+                        critic: L("One supplier invoice is disputed. Tell the team who can check it, and when that person leaves.",
+                                  "Ένα τιμολόγιο προμηθευτή αμφισβητείται. Πες στην ομάδα ποιος μπορεί να το ελέγξει και πότε φεύγει.")
                     },
                     team: L("Everyone sees the front-desk handover. Turn every open item into a written line with an owner and a date.",
                             "Όλοι βλέπετε την παράδοση της ρεσεψιόν. Γράψτε κάθε εκκρεμότητα σε μία γραμμή, με υπεύθυνο και ημερομηνία.")
@@ -1100,8 +1100,8 @@
                                      "Η αναφορά δωματίων που έχεις συνδέει με μεγαλύτερο κίνδυνο ένα δωμάτιο με ζημιά από νερό. Πες στην ομάδα ποιο δωμάτιο και γιατί δεν περιμένει."),
                         narrator: L("One item in lost and found needs special handling. Share who may collect it, and by when.",
                                     "Ένα αντικείμενο στα απολεσθέντα χρειάζεται ειδικό χειρισμό. Πες ποιος μπορεί να το παραλάβει και μέχρι πότε."),
-                        recorder: L("Your maintenance schedule has one appointment the licence depends on. Tell the team which one and the date.",
-                                    "Το πρόγραμμα συντήρησης που έχεις περιλαμβάνει ένα ραντεβού από το οποίο εξαρτάται η άδεια λειτουργίας. Πες στην ομάδα ποιο και πότε."),
+                        recorder: L("Your maintenance schedule has one appointment the fire safety certificate depends on. Tell the team which one and the date.",
+                                    "Το πρόγραμμα συντήρησης που έχεις περιλαμβάνει ένα ραντεβού από το οποίο εξαρτάται το πιστοποιητικό πυρασφάλειας. Πες στην ομάδα ποιο και πότε."),
                         critic: L("An insurance claim needs a statement from someone who is leaving soon. Tell the team who, and the last day.",
                                   "Μια ασφαλιστική απαίτηση χρειάζεται κατάθεση από κάποια που φεύγει σύντομα. Πες στην ομάδα ποια είναι και ποια η τελευταία μέρα.")
                     },

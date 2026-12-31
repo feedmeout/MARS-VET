@@ -5559,12 +5559,12 @@ window.SCENARIOS_DATA["tourism"] = {
               "el": "Να συνεχίσει να εργάζεται ως νυχτερινός ελεγκτής του ξενοδοχείου κατά τη χαμηλή σεζόν χωρίς διακοπή της απασχόλησής του."
             },
             "obstacle": {
-              "en": "If his contract is not signed by 5 October, the hotel will have no qualified night auditor for the off-season, and Greek labour regulations require a minimum two-week notice period for new hires.",
-              "el": "Αν η σύμβασή του δεν υπογραφεί έως τις 5 Οκτωβρίου, το ξενοδοχείο δεν θα έχει εξειδικευμένο νυχτερινό ελεγκτή για τη χαμηλή σεζόν, και η ελληνική εργατική νομοθεσία απαιτεί ελάχιστη προειδοποίηση δύο εβδομάδων για νέες προσλήψεις."
+              "en": "If his contract is not signed by 5 October, the hotel will have no qualified night auditor for the off-season, and it takes time to find and train a new one.",
+              "el": "Αν η σύμβασή του δεν υπογραφεί έως τις 5 Οκτωβρίου, το ξενοδοχείο δεν θα έχει εξειδικευμένο νυχτερινό ελεγκτή για τη χαμηλή σεζόν, και χρειάζεται χρόνος για να βρεθεί και να εκπαιδευτεί άλλος."
             },
             "keyInfo": {
-              "en": "His unsigned contract is a hidden handover risk: human resources has flagged that without his signature in time, the hotel cannot legally fill the night auditor role before the winter season begins.",
-              "el": "Η ανυπόγραφη σύμβασή του αποτελεί κρυφό κίνδυνο της παράδοσης: το τμήμα ανθρώπινου δυναμικού έχει επισημάνει ότι χωρίς την υπογραφή του εγκαίρως, το ξενοδοχείο δεν μπορεί νομικά να καλύψει τη θέση του νυχτερινού ελεγκτή πριν ξεκινήσει η χειμερινή σεζόν."
+              "en": "His unsigned contract is a hidden handover risk: human resources has flagged that without his signature in time, the hotel will have nobody for the night auditor role when the winter season begins.",
+              "el": "Η ανυπόγραφη σύμβασή του αποτελεί κρυφό κίνδυνο της παράδοσης: το τμήμα ανθρώπινου δυναμικού έχει επισημάνει ότι χωρίς την υπογραφή του εγκαίρως, το ξενοδοχείο δεν θα έχει κανέναν για τη θέση του νυχτερινού ελεγκτή όταν ξεκινήσει η χειμερινή σεζόν."
             },
             "line": {
               "en": "I said yes to the winter contract, but I have not signed it yet.",
@@ -6221,7 +6221,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 {
                   "type": "info_panel",
                   "title": {"en":"End-of-Season Status","el":"Κατάσταση Τέλους Σεζόν"},
-                  "content": {"en":"120 rooms · 85 cleaned · 18 flagged\nFlagged rooms: complete before Oct events\nWinter menu: management sign-off by 15 Oct\nPool winterisation: by 25 Oct (freeze risk)\nSupplier contracts: renegotiate at off-season volumes","el":"120 δωμάτια · 85 καθαρά · 18 με σήμανση\nΔωμάτια με σήμανση: ολοκλήρωση πριν τις εκδηλώσεις Οκτ\nΧειμερινό μενού: έγκριση διοίκησης έως 15 Οκτ\nΧειμερινή προετοιμασία πισίνας: έως 25 Οκτ (κίνδυνος παγετού)\nΣυμβόλαια προμηθευτών: επαναδιαπραγμάτευση σε όγκους εκτός σεζόν"},
+                  "content": {"en":"120 rooms · 85 cleaned · 18 flagged\nFlagged rooms: complete before Oct events\nWinter menu: management sign-off by 15 Oct\nPool winterisation: by 25 Oct (storm season)\nSupplier contracts: renegotiate at off-season volumes","el":"120 δωμάτια · 85 καθαρά · 18 με σήμανση\nΔωμάτια με σήμανση: ολοκλήρωση πριν τις εκδηλώσεις Οκτ\nΧειμερινό μενού: έγκριση διοίκησης έως 15 Οκτ\nΧειμερινή προετοιμασία πισίνας: έως 25 Οκτ (εποχή καταιγίδων)\nΣυμβόλαια προμηθευτών: επαναδιαπραγμάτευση σε όγκους εκτός σεζόν"},
                   "style": "info"
                 }
               ],
@@ -6288,8 +6288,8 @@ window.SCENARIOS_DATA["tourism"] = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Pool must be winterised by 25 October. Delay risks freeze damage to plumbing and filtration system.",
-                    "el": "Η πισίνα πρέπει να προετοιμαστεί για τον χειμώνα έως τις 25 Οκτωβρίου. Αν η προετοιμασία καθυστερήσει, ο παγετός μπορεί να προκαλέσει ζημιά στις σωληνώσεις και στο σύστημα φιλτραρίσματος."
+                    "en": "Pool must be winterised by 25 October. Delay risks dirty water, algae and storm damage to the filtration system.",
+                    "el": "Η πισίνα πρέπει να προετοιμαστεί για τον χειμώνα έως τις 25 Οκτωβρίου. Αν η προετοιμασία καθυστερήσει, μένουν βρώμικο νερό και άλγη, και οι καταιγίδες μπορεί να προκαλέσουν ζημιά στο σύστημα φιλτραρίσματος."
                   },
                   "reportFieldKey": "pool_winterize_handover",
                   "required": true,
@@ -6395,8 +6395,8 @@ window.SCENARIOS_DATA["tourism"] = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: My record shows Room 412's leak needs fixing before the October rains.\nIt does not show the fire inspection date.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει διαρροή στο Δωμάτιο 412: θέλει επισκευή πριν τις βροχές του Οκτωβρίου.\nΔεν δείχνει πότε είναι ο έλεγχος πυρασφάλειας."
+                  "en": "NAVIGATOR ONLY: My record shows a leak in Room 412: power off now, repair before October rains.\nIt does not show the fire inspection date.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει διαρροή στο Δωμάτιο 412. Κόψε το ρεύμα, επισκευή πριν τις βροχές του Οκτωβρίου.\nΔεν δείχνει πότε είναι ο έλεγχος πυρασφάλειας."
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows 34 items, including Mr. Tanaka's passport.\nIt does not show any deadline before the passport pickup.",
@@ -6422,12 +6422,12 @@ window.SCENARIOS_DATA["tourism"] = {
                     "el": "Αναφορά κατάστασης δωματίων."
                   },
                   "scene": {
-                    "en": "My record shows Room 412's leak needs fixing before the October rains.",
-                    "el": "Το αρχείο μου δείχνει διαρροή στο Δωμάτιο 412: θέλει επισκευή πριν τις βροχές του Οκτωβρίου."
+                    "en": "My record shows a leak in Room 412: power off now, repair before October rains.",
+                    "el": "Το αρχείο μου δείχνει διαρροή στο Δωμάτιο 412. Κόψε το ρεύμα, επισκευή πριν τις βροχές του Οκτωβρίου."
                   },
                   "keyDetail": {
                     "en": "The leak is above electrical wiring: a short-circuit risk.",
-                    "el": "Η διαρροή είναι πάνω από ηλεκτρική καλωδίωση: κίνδυνος βραχυκυκλώματος."
+                    "el": "Στάζει πάνω από ηλεκτρική καλωδίωση: κίνδυνος βραχυκυκλώματος."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -6484,8 +6484,8 @@ window.SCENARIOS_DATA["tourism"] = {
                     "el": "Το αρχείο μου δείχνει τον έλεγχο πυρασφάλειας με τη SafetyFirst Hellas στις 15 Νοεμβρίου."
                   },
                   "keyDetail": {
-                    "en": "The operating licence cannot be renewed without it.",
-                    "el": "Χωρίς αυτόν δεν ανανεώνεται η άδεια λειτουργίας."
+                    "en": "Without it, the fire safety certificate is not valid.",
+                    "el": "Χωρίς αυτόν δεν ισχύει το πιστοποιητικό πυρασφάλειας."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -6547,9 +6547,9 @@ window.SCENARIOS_DATA["tourism"] = {
                     {"accept":{"en":["85","18","120","flagged"],"el":["85","18","120","επισημασμ"]},"hint":{"en":"The end-of-season panel gives the room counts — cleaned, flagged, total.","el":"Ο πίνακας τέλους σεζόν δίνει τους αριθμούς δωματίων — καθαρισμένα, επισημασμένα, σύνολο."}},
                     {"accept":{"en":["menu","approv","sign-off","285","wine","inventory","draft"],"el":["μενου","εγκρι","285","κρασ","απογραφ","προχειρ"],"also":["incomplete","not complete","not ready","pending","not signed","unsigned","not renewed","not yet renewed","not yet signed","contracts are not","contracts not","contracts have not","contracts need","contracts must","contracts to renew","contracts to be renewed","contract renewals","3 renewals","three renewals","renegotiat"]},"hint":{"en":"What state are the F&B records in — is the winter menu signed off?","el":"Σε τι κατάσταση είναι τα αρχεία εστίασης — έχει εγκριθεί το χειμερινό μενού;"}},
                     {"accept":{"en":["water damage","leak","ceiling","pipe","412"],"el":["διαρρο","νερ","οροφη","ταβανι","σωλην","412"],"also":["electric"]},"hint":{"en":"One room has a ceiling problem that rain will make worse — which, and why?","el":"Ένα δωμάτιο έχει πρόβλημα οροφής που η βροχή θα επιδεινώσει — ποιο, και γιατί;"}},
-                    {"accept":{"en":["fire","15 november","november 15","15/11","safetyfirst"],"el":["πυρ","15 νοεμβριου","15/11"],"also":["operating licence","operating license"]},"hint":{"en":"A certified inspection is booked for a specific November date — which inspection?","el":"Μια πιστοποιημένη επιθεώρηση είναι κλεισμένη για συγκεκριμένη ημερομηνία του Νοεμβρίου — ποια;"}},
+                    {"accept":{"en":["fire","15 november","november 15","15/11","safetyfirst","certificate"],"el":["πυρ","15 νοεμβριου","15/11","πιστοποιητικ"],"also":["operating licence","operating license"]},"hint":{"en":"A certified inspection is booked for a specific November date — which inspection?","el":"Μια πιστοποιημένη επιθεώρηση είναι κλεισμένη για συγκεκριμένη ημερομηνία του Νοεμβρίου — ποια;"}},
                     {"accept":{"en":["passport","34","lost and found","lost & found","laptop","watch"],"el":["διαβατηρι","34","απολεσθεντ","laptop","ρολο"],"also":["lost","tanaka"]},"hint":{"en":"The lost-and-found storage holds guest property — how many items, and which stand out?","el":"Ο χώρος απολεσθέντων φυλάσσει αντικείμενα πελατών — πόσα αντικείμενα, και ποια ξεχωρίζουν;"}},
-                    {"accept":{"en":["uniform","id badge","badge","id","statement","witness"],"el":["στολ","ταυτοτητ","καρτ","κονκαρδ","καταθεσ","μαρτυρ"],"also":["testimony"]},"hint":{"en":"What must seasonal staff hand in before they leave the island?","el":"Τι πρέπει να παραδώσει το εποχικό προσωπικό πριν φύγει από το νησί;"}},
+                    {"accept":{"en":["statement","witness"],"el":["καταθεσ","μαρτυρ"],"also":["testimony"]},"hint":{"en":"Which written document must the hotel get before the pool attendant leaves?","el":"Ποιο γραπτό έγγραφο πρέπει να πάρει το ξενοδοχείο πριν φύγει η υπάλληλος πισίνας;"}},
                     {"accept":{"en":["inventory","contacted","returned","scheduled","wine","22","pest","20 september","85 rooms cleaned","85 cleaned","18 flagged"],"el":["απογραφ","επικοινων","επιστραφ","προγραμματισ","κρασ","22","20 σεπτεμβριου","85 δωμάτια καθαρίστηκαν","85 καθαρά","18 με σήμανση"],"also":["85 rooms were cleaned","85 rooms are cleaned","85 rooms have been cleaned","85 rooms are clean","most rooms were cleaned","most rooms are cleaned","most rooms have been cleaned","most rooms are clean","^rooms were cleaned","^rooms are cleaned","^rooms have been cleaned","^rooms are clean","cleaned 85","^rooms cleaned","most rooms cleaned","^cleaned rooms","cleaned rooms$","cleaned most rooms","cleaned most of the rooms","18 rooms were flagged","18 rooms are flagged","18 rooms have been flagged","18 rooms flagged","some rooms were flagged","some rooms are flagged","some rooms have been flagged","some rooms flagged","^rooms were flagged","^rooms are flagged","^rooms have been flagged","^rooms flagged","flagged 18","^flagged rooms","flagged some rooms","inspection booked","inspection was booked","inspection is booked","inspection has been booked","booked inspection","booked the inspection","items logged","items listed","items were logged","items were listed","items are logged","items are listed","items have been logged","items have been listed","logged items","listed items","logged the items","listed the items"]},"hint":{"en":"Name one task the summer team already finished — an inventory, a booking, a contact round.","el":"Αναφέρετε μία εργασία που ολοκλήρωσε ήδη η θερινή ομάδα — απογραφή, κράτηση ή ενημέρωση."}},
                     {"accept":{"en":["inventory","contacted","returned","scheduled","wine","22","pest","20 september","donat","85 rooms cleaned","85 cleaned","18 flagged"],"el":["απογραφ","επικοινων","επιστραφ","προγραμματισ","κρασ","22","20 σεπτεμβριου","δωρε","85 δωμάτια καθαρίστηκαν","85 καθαρά","18 με σήμανση"],"also":["85 rooms were cleaned","85 rooms are cleaned","85 rooms have been cleaned","85 rooms are clean","most rooms were cleaned","most rooms are cleaned","most rooms have been cleaned","most rooms are clean","^rooms were cleaned","^rooms are cleaned","^rooms have been cleaned","^rooms are clean","cleaned 85","^rooms cleaned","most rooms cleaned","^cleaned rooms","cleaned rooms$","cleaned most rooms","cleaned most of the rooms","18 rooms were flagged","18 rooms are flagged","18 rooms have been flagged","18 rooms flagged","some rooms were flagged","some rooms are flagged","some rooms have been flagged","some rooms flagged","^rooms were flagged","^rooms are flagged","^rooms have been flagged","^rooms flagged","flagged 18","^flagged rooms","flagged some rooms","inspection booked","inspection was booked","inspection is booked","inspection has been booked","booked inspection","booked the inspection","items logged","items listed","items were logged","items were listed","items are logged","items are listed","items have been logged","items have been listed","logged items","listed items","logged the items","listed the items"]},"hint":{"en":"A second completed action — check the other roles' records.","el":"Μια δεύτερη ολοκληρωμένη ενέργεια — δείτε τα αρχεία των άλλων ρόλων."}},
                     null,
@@ -6690,8 +6690,8 @@ window.SCENARIOS_DATA["tourism"] = {
               "el": "Ιεράρχηση Κρίσιμων Προθεσμιών"
             },
             "situation": {
-              "en": "Multiple critical deadlines are approaching simultaneously: the night auditor's contract must be signed by 5 October, the pool attendant's witness statement for the insurance claim must be obtained before 30 September, the replacement part for the lift must be ordered by the end of October, and the fire safety inspection on 15 November cannot be missed. How should these be prioritized?",
-              "el": "Πολλαπλές κρίσιμες προθεσμίες πλησιάζουν ταυτόχρονα: η σύμβαση του νυχτερινού ελεγκτή πρέπει να υπογραφεί μέχρι τις 5 Οκτωβρίου, η μαρτυρική κατάθεση της υπαλλήλου πισίνας για την ασφαλιστική απαίτηση πρέπει να ληφθεί πριν τις 30 Σεπτεμβρίου, το ανταλλακτικό του ανελκυστήρα πρέπει να παραγγελθεί πριν από το τέλος Οκτωβρίου, και ο έλεγχος πυρασφάλειας στις 15 Νοεμβρίου δεν πρέπει να χαθεί. Πώς πρέπει να ιεραρχηθούν;"
+              "en": "The power in Room 412 is already off. Multiple critical deadlines are approaching simultaneously: the night auditor's contract must be signed by 5 October, the pool attendant's witness statement for the insurance claim must be obtained before 30 September, the replacement part for the lift must be ordered by the end of October, and the fire safety inspection on 15 November cannot be missed. How should these be prioritized?",
+              "el": "Το ρεύμα στο Δωμάτιο 412 έχει ήδη κοπεί. Πολλαπλές κρίσιμες προθεσμίες πλησιάζουν ταυτόχρονα: η σύμβαση του νυχτερινού ελεγκτή πρέπει να υπογραφεί μέχρι τις 5 Οκτωβρίου, η μαρτυρική κατάθεση της υπαλλήλου πισίνας για την ασφαλιστική απαίτηση πρέπει να ληφθεί πριν τις 30 Σεπτεμβρίου, το ανταλλακτικό του ανελκυστήρα πρέπει να παραγγελθεί πριν από το τέλος Οκτωβρίου, και ο έλεγχος πυρασφάλειας στις 15 Νοεμβρίου δεν πρέπει να χαθεί. Πώς πρέπει να ιεραρχηθούν;"
             },
             "options": [
               {
@@ -6701,16 +6701,16 @@ window.SCENARIOS_DATA["tourism"] = {
                   "el": "Πρώτα η πιο κοντινή προθεσμία: πάρε την κατάθεση της Μαρίας πριν φύγει στις 30 Σεπτεμβρίου."
                 },
                 "consequence": {
-                  "en": "Correct - this is the most time-sensitive item with an irreversible consequence if missed. Maria cannot provide the statement remotely, and the insurance claim may be denied",
-              "el": "Σωστό - αυτό είναι το πιο επείγον θέμα, με μη αναστρέψιμη συνέπεια αν χαθεί η προθεσμία. Η Μαρία δεν μπορεί να δώσει την κατάθεση εξ αποστάσεως, και η ασφαλιστική απαίτηση μπορεί να απορριφθεί."
+                  "en": "Correct - this is the most time-sensitive item with an irreversible consequence if missed. After 30 September Maria is hard to reach, and without her statement the insurance claim may be denied",
+              "el": "Σωστό - αυτό είναι το πιο επείγον θέμα, με μη αναστρέψιμη συνέπεια αν χαθεί η προθεσμία. Μετά τις 30 Σεπτεμβρίου η Μαρία δύσκολα θα βρεθεί, και χωρίς την κατάθεσή της η ασφαλιστική απαίτηση μπορεί να απορριφθεί."
                 },
                 "isOptimal": true
               },
               {
                 "id": "highest_impact_first",
                 "text": {
-                  "en": "Highest impact first: focus on the fire inspection; losing the licence closes the hotel.",
-                  "el": "Πρώτα η μεγαλύτερη επίπτωση: εστίασε στον έλεγχο πυρασφάλειας, γιατί χωρίς άδεια κλείνει το ξενοδοχείο."
+                  "en": "Highest impact first: focus on the fire inspection; without it the hotel may close.",
+                  "el": "Πρώτα η μεγαλύτερη επίπτωση: εστίασε στον έλεγχο πυρασφάλειας· χωρίς αυτόν το ξενοδοχείο μπορεί να κλείσει."
                 },
                 "consequence": {
                   "en": "The fire inspection has the highest impact, but it is not until 15 November — there is time to prepare. Meanwhile, the 30 September deadline will pass and the witness statement will be lost forever",
@@ -6818,8 +6818,8 @@ window.SCENARIOS_DATA["tourism"] = {
             ],
             "feedbackByOptionId": {
               "report_transparently": {
-                "en": "The incoming manager exhales with relief. 'Yes — the re-inspection passed, and a late report with full documentation looks like professional housekeeping. A concealed closure that surfaces later looks like a cover-up. Send it today, copy the GM as a courtesy, and attach the re-inspection certificate. Clean paper, clean conscience.'",
-                "el": "Ο εισερχόμενος διευθυντής αναπνέει με ανακούφιση. «Ναι — ο επανέλεγχος ήταν επιτυχής, και μια καθυστερημένη αναφορά με πλήρη τεκμηρίωση μοιάζει με επαγγελματικό νοικοκύρεμα. Ένα κρυμμένο κλείσιμο που αποκαλύπτεται αργότερα μοιάζει με συγκάλυψη. Στείλε την αναφορά σήμερα, κοινοποίησέ τη στη γενική διεύθυνση από ευγένεια και επισύναψε το πιστοποιητικό επανελέγχου. Καθαρό χαρτί, καθαρή συνείδηση.»"
+                "en": "The incoming manager exhales with relief. 'Yes — the re-inspection passed, and a late report with full documentation looks like professional housekeeping. A concealed closure that surfaces later looks like a cover-up. Tell the GM today and send it together, and attach the re-inspection certificate. Clean paper, clean conscience.'",
+                "el": "Ο εισερχόμενος διευθυντής αναπνέει με ανακούφιση. «Ναι — ο επανέλεγχος ήταν επιτυχής, και μια καθυστερημένη αναφορά με πλήρη τεκμηρίωση μοιάζει με επαγγελματικό νοικοκύρεμα. Ένα κρυμμένο κλείσιμο που αποκαλύπτεται αργότερα μοιάζει με συγκάλυψη. Ενημέρωσε σήμερα τη γενική διεύθυνση, στείλτε μαζί την αναφορά και επισύναψε το πιστοποιητικό επανελέγχου. Καθαρό χαρτί, καθαρή συνείδηση.»"
               },
               "follow_outgoing_instruction": {
                 "en": "The incoming manager considers it. 'Consulting the GM shows respect for hierarchy, I will grant that — but set a deadline. If the GM has not authorised reporting within seven days, you file anyway. The outgoing note was advisory; a silent shelf is how knowable issues become scandals.'",

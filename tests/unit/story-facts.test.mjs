@@ -672,6 +672,42 @@ test('the missing valuables: a belief is no confirmed fact, and each hint asks f
     for (const t of ['card 318-B at 11:15', "Mr Baxter's card", 'η κάρτα του κ. Baxter στις 11:15']) assert.equal(grade('tourism-03', 1, 5, t), 'correct', t);
 });
 
+// The Navigator holds water above live wiring and had to wait for the rains; no
+// deadline of the decision named the room. The Greek law on two weeks' notice for
+// a new hire does not exist, and a Greek hotel has no operating licence to renew:
+// what the inspection keeps valid is the fire safety certificate. Pipes do not
+// freeze on an island in October, and a statement can be signed anywhere.
+// Fails against the unmodified tree: 1 of 1.
+test('the hotel handover: the power goes off first, and no invented law or frost sets a deadline', () => {
+    const s = story('tourism-04'), second = s.locations[1].content;
+    assert.match(second.roleExclusiveInfo.navigator.en, /leak in Room 412: power off now, repair before October rains/);
+    assert.match(second.roleExclusiveInfo.navigator.el, /διαρροή στο Δωμάτιο 412\. Κόψε το ρεύμα, επισκευή πριν τις βροχές/);
+    const plan = s.decisionPoints[1];
+    assert.match(plan.situation.en, /^The power in Room 412 is already off\./);
+    assert.match(plan.situation.el, /^Το ρεύμα στο Δωμάτιο 412 έχει ήδη κοπεί\./);
+    assert.match(second.narrativePerspectives.recorder.keyDetail.en, /fire safety certificate/);
+    assert.match(second.narrativePerspectives.recorder.keyDetail.el, /πιστοποιητικό πυρασφάλειας/);
+    const options = plan.options.flatMap((o) => [o.text.en, o.text.el]).join(' ');
+    assert.doesNotMatch(options, /certificate|πιστοποιητικ/i, 'the certificate is the Recorder\'s to tell');
+    const texts = [...words(s), ...words(scene('tourism-04', 1))].filter((t) => !/^operating licen[cs]e$/.test(t));
+    assert.deepEqual(texts.filter((t) => /notice period for new hires|προειδοποίηση δύο εβδομάδων|legally fill|operating licence|άδεια λειτουργίας|losing the licence|freeze|παγετ|statement remotely|εξ αποστάσεως|courtesy|από ευγένεια/i.test(t)), []);
+    for (const art of [picture('tourism-04', 1), read(scene('tourism-04', 1).targetImg)]) {
+        assert.match(art, /storms in Nov!/);
+        assert.doesNotMatch(art, /freeze/i);
+    }
+});
+
+// "Document that must be collected before seasonal staff leave" took a uniform and a
+// badge. The guide gave the disputed invoice a last day that the story does not
+// know.
+// Fails against the unmodified tree: 1 of 1.
+test('the hotel handover: the document is the witness statement, and one invoice is disputed', () => {
+    for (const t of ['uniforms', 'ID badges', 'οι στολές', 'οι κάρτες']) assert.notEqual(grade('tourism-04', 1, 7, t), 'correct', t);
+    for (const t of ["Maria's witness statement", 'η κατάθεση της Μαρίας']) assert.equal(grade('tourism-04', 1, 7, t), 'correct', t);
+    for (const t of ['the fire safety certificate', 'το πιστοποιητικό πυρασφάλειας']) assert.equal(grade('tourism-04', 1, 5, t), 'correct', t);
+    assert.doesNotMatch(read('js/guide-lines.js'), /settled before 3 October|διευθετηθεί πριν από τις 3 Οκτωβρίου|appointment the licence depends on/);
+});
+
 // The overbooking story taught a rule that does not exist: 12 (and 14) hours'
 // notice to the guests, €5,000 for each guest and €15,000 for a late notice. The
 // law asks the hotel for a stay of the same category in the same area, with the

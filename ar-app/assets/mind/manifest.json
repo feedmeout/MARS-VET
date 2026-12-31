@@ -326,14 +326,14 @@
       "locationId": "tourism_04_loc2",
       "locationIndex": 1,
       "art": "images/scenes/tourism-04_tourism_04_loc2_target.svg",
-      "artSha256": "928d7c1955259d078320449dcf6f2811e721b59de1ec1277ca33101db54858bf",
+      "artSha256": "52b47f6d1a8f9f29c262c484409d2e3d3f833699b7b98bd2e12a53e91e43c5b7",
       "mind": "assets/mind/tourism-04_tourism_04_loc2.mind",
-      "mindSha256": "75d2dd874881c7a5a7e69508e4f9e70f605e8f8d402da789b8b8d7f06b048a7a",
-      "bytes": 429219,
+      "mindSha256": "6517e0d34111e2fbaa132d80dd41d14756916fef1c588bafe7df11fd5aaddd8e",
+      "bytes": 426149,
       "features": {
-        "fullScale": 261,
-        "allScales": 1687,
-        "tracking": 62
+        "fullScale": 258,
+        "allScales": 1664,
+        "tracking": 57
       }
     },
     "tourism-05_tourism_05_loc1": {
