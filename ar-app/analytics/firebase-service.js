@@ -1168,6 +1168,7 @@ class FirebaseService {
             if (strict && window.IS_FIREBASE_CONFIGURED) throw new Error('no database');
             return [];
         }
+        await this._cacheOwner();
 
         const markCut = !(opts && opts.markCut === false);
         if (opts && opts.classId) {
@@ -1268,8 +1269,10 @@ class FirebaseService {
      * of a class for all of it.
      */
     async getEarlierSessions(classId = null, limit = 2000) {
+        if (!this.db) return [];
+        await this._cacheOwner();
         const until = this._windowStart;
-        if (!this.db || !until) return [];
+        if (!until) return [];
         const before = this._earlierDocs.get(classId);
         const read = (async () => {
             const held = (before && await before.catch(() => null)) || { until: '', sessions: new Map(), full: false };
@@ -1382,20 +1385,33 @@ class FirebaseService {
         return pass;
     }
 
-    /** One pass of _windowEvents. @private */
-    async _windowEventsPass(sessions, changed) {
-        const keyOf = (session) => session.sessionId || session.id;
-        // The device store is per signed-in teacher: a page with no teacher
-        // scope (a student, the demo) keeps nothing there, and another
-        // teacher signing in on the same page starts from nothing. A null scope
-        // from a transient failure keeps the page's cache.
+    /**
+     * The signed-in teacher, for whom the page holds what it has read: another
+     * teacher signing in on the same page starts from nothing. A null scope
+     * from a transient failure keeps the page's cache. Asked before a window
+     * is read, or the new account's own would be cleared with the old one's.
+     * @private
+     */
+    async _cacheOwner() {
         const scope = await this.resolveTeacherScope();
         const owner = (scope && scope.uid) || null;
         if (owner && this._eventsOwner && owner !== this._eventsOwner) {
             this._eventsCache.clear();
             this._storeChecked.clear();
+            this._olderDocs.clear();
+            this._earlierDocs.clear();
+            this._windowStart = null;
         }
         if (owner) this._eventsOwner = owner;
+        return owner;
+    }
+
+    /** One pass of _windowEvents. @private */
+    async _windowEventsPass(sessions, changed) {
+        const keyOf = (session) => session.sessionId || session.id;
+        // The device store is per signed-in teacher: a page with no teacher
+        // scope (a student, the demo) keeps nothing there.
+        const owner = await this._cacheOwner();
         await this._loadFromStore(owner, sessions, keyOf);
 
         const jobs = [];
@@ -1786,7 +1802,7 @@ class FirebaseService {
         // the unsubscribe function synchronously.
         let unsub = null;
         let cancelled = false;
-        this._scopedCollection('sessions').then(base => {
+        this._cacheOwner().then(() => this._scopedCollection('sessions')).then(base => {
             if (cancelled) return;
             unsub = this._attachSessionsSnapshot(base, onChange, limit);
         });

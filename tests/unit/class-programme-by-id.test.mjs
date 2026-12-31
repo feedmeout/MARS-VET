@@ -190,6 +190,30 @@ test('a page that stays open reads a class\'s earlier lessons once', async () =>
     assert.ok(p.reads.history - read <= 28 + 2, `only what left the 500 since: ${p.reads.history - read}`);
 });
 
+test('another teacher who signs in on the same page starts from nothing, and has their own earlier lessons', async () => {
+    const s = threeClasses();
+    s.classes('other', ['C01', '5A'], ['C02', '5B'], ['C03', '5C']);
+    for (let w = 1; w <= 8; w++) for (const [id, name] of [['C01', '5A'], ['C02', '5B'], ['C03', '5C']]) s.lesson(w, id, name, { uid: 'other', prefix: 'Other ' + id });
+    const p = page(s);
+    const owners = (list) => [...new Set(Array.from(list, (e) => e.session.teacherUid))];
+    await p.svc.getAllSessionsWithEvents(500);
+    assert.deepEqual(owners(await p.svc.getEarlierSessions()), ['me']);
+    p.svc.resolveTeacherScope = async () => ({ uid: 'other', isAdmin: false });
+    // Before the new account's window is read there is none to be before.
+    assert.deepEqual(owners(await p.svc.getEarlierSessions()), []);
+    assert.equal(p.svc.windowIsFull, false);
+    assert.deepEqual(owners(await p.svc.getAllSessionsWithEvents(500)), ['other']);
+    assert.equal(p.svc.windowIsFull, true, 'the new account\'s own window is kept');
+    const earlier = await p.svc.getEarlierSessions();
+    assert.deepEqual(owners(earlier), ['other']);
+    assert.ok(earlier.length >= 672 - 500);
+    // And straight from one full window to the other.
+    p.svc.resolveTeacherScope = async () => ({ uid: 'me', isAdmin: false });
+    await p.svc.getAllSessionsWithEvents(500);
+    assert.equal(p.svc.windowIsFull, true);
+    assert.deepEqual(owners(await p.svc.getEarlierSessions()), ['me']);
+});
+
 test('while the index is being built the page works as before, and the standings are made again after', async () => {
     const s = threeClasses();
     const device = new Map();
