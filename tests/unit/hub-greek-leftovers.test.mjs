@@ -64,7 +64,7 @@ test('a student who cannot join a team: the roster says which reason it was', ()
     ];
     const add = (code) => {
         const { success, reason, team } = TeamManager.addToRoster.call(
-            { getStoredData: () => ({ teams }), setStoredData() {}, syncRosterEntryToFirebase() {} }, code, 'one@school.gr');
+            { getStoredData: () => ({ teams }), setStoredData() {}, _seatInCloud() {} }, code, 'one@school.gr');
         return { success, reason, team };
     };
     assert.deepEqual(add('BBB'), { success: false, reason: 'onTeam', team: 'Alpha' });

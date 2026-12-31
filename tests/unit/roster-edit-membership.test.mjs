@@ -220,7 +220,8 @@ test('only team CREATION still uses the full set()', () => {
     const src = read('ar-app/js/team-manager.js');
     const fullSync = (src.match(/this\.syncToFirebase\(/g) || []).length;
     const scoped = (src.match(/this\.syncTeacherFieldsToFirebase\(/g) || []).length;
-    const entry = (src.match(/this\.syncRosterEntryToFirebase\(/g) || []).length;
+    const removal = (src.match(/this\.syncRosterRemovalToFirebase\(/g) || []).length;
+    const seat = (src.match(/this\._seatInCloud\(/g) || []).length;
     const heal = (src.match(/this\.syncHealFieldsToFirebase\(/g) || []).length;
     assert.equal(fullSync, 1, 'createTeam alone keeps the full set()');
     // Two of the three teacher edits moved to a STRICTER write again.
@@ -228,9 +229,10 @@ test('only team CREATION still uses the full set()', () => {
     // array itself was still sent whole, which could resurrect an address the
     // erasure cascade had removed server-side. Those two now send a single
     // arrayUnion/arrayRemove entry. What remains on the field-scoped path is
-    // the condition restamp (line ~585) plus its own fallback.
-    assert.equal(entry, 2, 'addToRoster and removeFromRoster send one entry, not the array');
-    assert.equal(scoped, 2, 'the condition restamp, and the delta path\'s fallback');
+    // the condition restamp (line ~585) plus the fallback of each of the two.
+    assert.equal(removal, 1, 'removeFromRoster sends one entry, not the array');
+    assert.equal(seat, 1, 'and so does addToRoster, in the transaction that counts the seats');
+    assert.equal(scoped, 3, 'the condition restamp, and the two delta paths\' fallback');
     assert.equal(heal, 2, 'both ensureSandboxTeam heals use the heal-scoped update()');
     assert.match(src, /await db\.collection\('teams'\)\.doc\(team\.id\)\.set\(data, \{ merge: true \}\)/,
         'syncToFirebase itself must be untouched');

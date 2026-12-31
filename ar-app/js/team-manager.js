@@ -269,11 +269,16 @@ const TeamManager = {
      * the ONLY one the student's device can see (their roster listener), so
      * callers that paint an "assigned" state should await it and warn the
      * teacher on failure instead of showing a placement that never left the
-     * browser.
+     * browser. The write counts the seats on the server's own copy
+     * (_seatInCloud): when it is refused or lost, the local copy goes back to
+     * what it was, and `reason` ('full', 'gone') or `error` says why.
      * `reason` names a refusal, for the hub to say in the teacher's language.
-     * @returns {Object} - { success, message, reason?, team?, synced?: Promise<boolean> }
+     * `fromCode` is the team the student leaves for this one. Both rosters
+     * change in one write, so a team that filled up meanwhile does not cost
+     * the student the place they had.
+     * @returns {Object} - { success, message, reason?, team?, error?, synced?: Promise<boolean> }
      */
-    addToRoster(code, email) {
+    addToRoster(code, email, fromCode = null) {
         const e = (email || '').trim().toLowerCase();
         if (!e || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) {
             return { success: false, message: 'Enter a valid email address.' };
@@ -282,18 +287,133 @@ const TeamManager = {
         const team = stored.teams.find(t => t.code === (code || '').toUpperCase());
         if (!team) return { success: false, reason: 'gone', message: 'Team not found.' };
         if (!Array.isArray(team.roster)) team.roster = [];
+        const from = (fromCode && fromCode !== team.code && stored.teams.find(t => t.code === fromCode)) || null;
         // Don't roster the same email onto two teams in the same class.
-        const clash = stored.teams.find(t => t.classId === team.classId && t.code !== team.code
+        const clash = stored.teams.find(t => t.classId === team.classId && t.code !== team.code && t !== from
             && Array.isArray(t.roster) && t.roster.includes(e));
         if (clash) return { success: false, reason: 'onTeam', team: clash.name, message: `That email is already on team ${clash.name}.` };
         if (team.roster.includes(e)) return { success: false, reason: 'onTeam', team: team.name, message: 'Already on the team.' };
         team.roster.push(e);
+        if (from && Array.isArray(from.roster)) from.roster = from.roster.filter(x => x !== e);
         this.setStoredData(stored);
         // Field-scoped: a roster edit must not carry the device's
         // stale members[] over the students who have since joined.
         // And entry-scoped for the same reason: sending the whole cached
         // roster could resurrect an address an erasure had removed server-side.
-        return { success: true, message: `Added ${e}.`, synced: this.syncRosterEntryToFirebase(team, e, 'add') };
+        const res = { success: true, message: `Added ${e}.` };
+        res.synced = this._seatInCloud(team, e, from).then((out) => {
+            if (out.ok) return true;
+            if (out.reason) res.reason = out.reason;
+            if (out.error) res.error = out.error;
+            return false;
+        });
+        return res;
+    },
+
+    /** The e-mails that hold a seat of a team: its roster and its members together. */
+    _seated(team) {
+        const seen = new Set();
+        ((team && team.roster) || []).forEach(x => { if (x) seen.add(String(x).trim().toLowerCase()); });
+        ((team && team.members) || []).forEach(m => { if (m && m.email) seen.add(String(m.email).trim().toLowerCase()); });
+        return seen;
+    },
+
+    /**
+     * Give a student a seat in the CLOUD, counted there. This device's copy
+     * may be older than what the teacher's other device wrote a moment ago,
+     * and by an old copy each of the two put a student in the fourth seat.
+     *
+     * Students placed in the same moment (the bulk move, Form teams) go in
+     * one transaction, and the next one starts when it has settled: a second
+     * choice for the same student must land after the first.
+     * @returns {Promise<{ok: boolean, reason?: string, error?: *}>}
+     */
+    _seatInCloud(team, email, from) {
+        const seat = { to: team.id, from: from ? from.id : null, email, copies: from ? [team, from] : [team] };
+        if (!this._seatsAsked) {
+            const asked = this._seatsAsked = [];
+            this._seatsWritten = (this._seatsWritten || Promise.resolve()).catch(() => {}).then(() => {
+                this._seatsAsked = null;
+                return this._writeSeats(asked);
+            });
+        }
+        this._seatsAsked.push(seat);
+        return this._seatsWritten.then((outs) => outs.get(seat));
+    },
+
+    /** The write of _seatInCloud. Never rejects; a Map of seat -> outcome. */
+    async _writeSeats(asked) {
+        const all = (out) => new Map(asked.map((seat) => [seat, out]));
+        const db = this._getDb();
+        if (!db) return all({ ok: false });
+        const fv = window.firebase && window.firebase.firestore
+            && window.firebase.firestore.FieldValue;
+        // No FieldValue (an unexpected SDK shape): the whole-array write, as
+        // in syncRosterRemovalToFirebase.
+        if (!fv || !fv.arrayUnion || !fv.arrayRemove) {
+            const oks = await Promise.all(asked.flatMap((seat) => seat.copies).map(t => this.syncTeacherFieldsToFirebase(t)));
+            return all({ ok: oks.every(Boolean) });
+        }
+        let outs;
+        try {
+            if (window.FirebaseService && window.FirebaseService.ensureAuth) {
+                await window.FirebaseService.ensureAuth();
+            }
+            const ref = (id) => db.collection('teams').doc(id);
+            outs = await db.runTransaction(async (tx) => {
+                const ids = [...new Set(asked.map((seat) => seat.to))];
+                const cloud = new Map();
+                (await Promise.all(ids.map((id) => tx.get(ref(id))))).forEach((snap, i) => {
+                    if (snap.exists) cloud.set(ids[i], { team: snap.data() || {}, seated: this._seated(snap.data()) });
+                });
+                const updatedAt = new Date().toISOString();
+                return new Map(asked.map((seat) => {
+                    const { to, from, email } = seat;
+                    const there = cloud.get(to);
+                    if (!there) return [seat, { ok: false, reason: 'gone' }];
+                    if (!there.seated.has(email) && there.seated.size >= 4) {
+                        return [seat, { ok: false, reason: 'full', team: there.team }];
+                    }
+                    there.seated.add(email);
+                    // Already there: an earlier run of this same write whose
+                    // answer was lost, or the other device.
+                    if (!(there.team.roster || []).includes(email)) {
+                        tx.update(ref(to), { roster: fv.arrayUnion(email), updatedAt });
+                    }
+                    if (from) {
+                        tx.update(ref(from), { roster: fv.arrayRemove(email), updatedAt });
+                        if (cloud.has(from)) cloud.get(from).seated.delete(email);
+                    }
+                    return [seat, { ok: true }];
+                }));
+            });
+        } catch (error) {
+            // No line: a transaction is not kept for later, so nothing was changed.
+            console.warn('[TeamManager] Seat write failed:', error);
+            outs = all({ ok: false, error });
+        }
+        this._takeSeatsBack(asked.filter((seat) => !outs.get(seat).ok), outs);
+        return outs;
+    },
+
+    /** Seats that were not given leave this device's copy too: it is what the hub's list shows. */
+    _takeSeatsBack(seats, outs) {
+        if (!seats.length) return;
+        const stored = this.getStoredData();
+        seats.forEach((seat) => {
+            const { to, from, email } = seat;
+            const cloud = outs.get(seat).team;
+            const team = stored.teams.find(t => t.id === to);
+            if (team && cloud) {   // a full team: show who sits there
+                team.roster = cloud.roster || [];
+                team.members = cloud.members || [];
+            } else if (team && Array.isArray(team.roster)) {
+                team.roster = team.roster.filter(x => x !== email);
+            }
+            const old = from && stored.teams.find(t => t.id === from);
+            if (old && Array.isArray(old.roster) && !old.roster.includes(email)) old.roster.push(email);
+        });
+        this.setStoredData(stored);
     },
 
     /**
@@ -308,7 +428,7 @@ const TeamManager = {
         team.roster = team.roster.filter(x => x !== e);
         this.setStoredData(stored);
         // Field- and entry-scoped (see addToRoster).
-        return { success: true, synced: this.syncRosterEntryToFirebase(team, e, 'remove') };
+        return { success: true, synced: this.syncRosterRemovalToFirebase(team, e) };
     },
 
     /**
@@ -352,9 +472,12 @@ const TeamManager = {
      * The student's own device follows through its team-doc membership
      * watch, so the cloud write here IS the removal — which is why it reads
      * fresh instead of trusting any cache.
-     * @returns {Promise<{success: boolean, changed: boolean}>}
+     * `toId` is the team the student moves to: their seat there is taken in
+     * the same write, and when it is full ('full') or deleted ('gone') they
+     * keep the one they have.
+     * @returns {Promise<{success: boolean, changed: boolean, reason?: string}>}
      */
-    async stripMemberFromTeamCloud(teamId, email) {
+    async stripMemberFromTeamCloud(teamId, email, toId = null) {
         const db = this._getDb();
         const e = (email || '').trim().toLowerCase();
         if (!teamId || !e) return { success: false, changed: false };
@@ -372,8 +495,14 @@ const TeamManager = {
             // Firestore runs it again when the answer to a write is lost, and
             // finds the student gone: `done` is what that write took out.
             let done = null;
+            const fv = window.firebase && window.firebase.firestore && window.firebase.firestore.FieldValue;
+            const to = toId && fv && fv.arrayUnion ? db.collection('teams').doc(toId) : null;
             const txr = await db.runTransaction(async (tx) => {
                 const snap = await tx.get(ref);
+                const there = to ? await tx.get(to) : null;
+                if (there && !there.exists) return { refused: 'gone' };
+                const seated = there ? this._seated(there.data()) : new Set();
+                if (!seated.has(e) && seated.size >= 4) return { refused: 'full' };
                 if (!snap.exists) return { changed: false, gone: [] };   // gone is gone
                 const t = snap.data() || {};
                 const roster = Array.isArray(t.roster) ? t.roster : [];
@@ -393,8 +522,10 @@ const TeamManager = {
                     if (!keep.length) { upd.isConfigured = false; upd.maxSize = null; }
                 }
                 tx.update(ref, upd);
+                if (to) tx.update(to, { roster: fv.arrayUnion(e), updatedAt: upd.updatedAt });
                 return done = { changed: true, gone };
             });
+            if (txr.refused) return { success: false, changed: false, reason: txr.refused };
             if (!txr.changed) return { success: true, changed: false };
             const gone = txr.gone;
             // A freed seat takes the record's trace of the student with it
@@ -1146,7 +1277,11 @@ const TeamManager = {
         // The id is retired BEFORE the team doc goes, so a delete that lands
         // can never be left without its mark. A mark on a team whose delete
         // then fails costs nothing: a live team holds its number anyway.
-        return this._retireTeamIdIfPlayed(teamId, localTeam)
+        //
+        // A student placed on it a moment ago counts too: their write lands
+        // (or fails) first.
+        return Promise.resolve(this._seatsWritten).catch(() => {})
+            .then(() => this._retireTeamIdIfPlayed(teamId, localTeam))
             .then(() => this.deleteFromFirebase(teamId))
             .then((ok) => {
                 // The rail reads the class's teams once a minute in a lesson,
@@ -1552,7 +1687,9 @@ const TeamManager = {
     },
 
     /**
-     * Write a roster change as a DELTA, never as the whole array.
+     * Write a roster removal as a DELTA, never as the whole array. (An
+     * addition is one too, in the transaction that counts the seats:
+     * _writeSeats.)
      *
      * addToRoster / removeFromRoster mutate the browser's cached copy of the
      * team and then handing the entire cached `roster` to
@@ -1573,14 +1710,14 @@ const TeamManager = {
      * Demo mode materialises both sentinels (js/demo-mode.js), so the shopfront
      * journeys keep working.
      */
-    async syncRosterEntryToFirebase(team, email, action) {
+    async syncRosterRemovalToFirebase(team, email) {
         const db = this._getDb();
         if (!db) return false;
         const fv = window.firebase && window.firebase.firestore
             && window.firebase.firestore.FieldValue;
         // No FieldValue (an unexpected SDK shape) — fall back to the whole-array
         // write rather than silently not syncing the teacher's edit at all.
-        if (!fv || !fv.arrayUnion || !fv.arrayRemove) {
+        if (!fv || !fv.arrayRemove) {
             return this.syncTeacherFieldsToFirebase(team);
         }
         if (window.FirebaseService && window.FirebaseService.ensureAuth) {
@@ -1588,7 +1725,7 @@ const TeamManager = {
         }
         try {
             await db.collection('teams').doc(team.id).update({
-                roster: action === 'remove' ? fv.arrayRemove(email) : fv.arrayUnion(email),
+                roster: fv.arrayRemove(email),
                 updatedAt: new Date().toISOString()
             });
             return true;

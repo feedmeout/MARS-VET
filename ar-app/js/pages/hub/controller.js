@@ -7649,9 +7649,11 @@
                 // in, whose own device then found no seat there. The bulk
                 // move says the same (moveSelected).
                 const target = newCode && teams.find(t => t.code === newCode);
+                const saysFull = (n) => mvAlert(hubT('hub.roster.err.teamFull', '{team} would have {n} students; a team holds at most 4.')
+                    .replace('{team}', () => target.name).replace('{n}', n));
+                const saysGone = () => mvAlert(hubT('hub.roster.err.teamGone', 'The team no longer exists. Refresh the page and try again.'));
                 if (target && (this._statusFor(e, teams).team || {}).code !== newCode && this._teamCount(target) >= 4) {
-                    mvAlert(hubT('hub.roster.err.teamFull', '{team} would have {n} students; a team holds at most 4.')
-                        .replace('{team}', target.name).replace('{n}', this._teamCount(target) + 1));
+                    saysFull(this._teamCount(target) + 1);
                     repaint();
                     return;
                 }
@@ -7679,9 +7681,14 @@
                           okText: newCode ? hubT('hub.roster.moveOk', 'Move') : hubT('hub.students.remove', 'Remove'),
                           cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
                     if (!ok) { repaint(); return; }   // reset the select
-                    const res = await TeamManager.stripMemberFromTeamCloud(st.team.id, e);
+                    const res = await TeamManager.stripMemberFromTeamCloud(st.team.id, e, target ? target.id : null);
                     if (!res || !res.success) {
-                        if (typeof mvAlert === 'function') {
+                        // The team filled up, or was deleted, from another
+                        // device while the question was open: the student
+                        // still has the seat they had.
+                        if (res && res.reason === 'full') saysFull(5);
+                        else if (res && res.reason === 'gone') saysGone();
+                        else if (typeof mvAlert === 'function') {
                             mvAlert(hubT('team.memberRemoveUnsynced',
                                 "Couldn't update the team online — the student is still on it for their device. Check your connection and remove them again."));
                         }
@@ -7708,14 +7715,14 @@
                     (t.roster || []).some(x => (x || '').toLowerCase() === e));
                 if (current && current.code === newCode) return;   // no change
                 const syncs = [];
-                // Move/unassign: drop from the old team first so addToRoster's
-                // same-class clash guard doesn't reject the new placement.
-                if (current) {
+                let res = null;
+                if (current && !newCode) {
                     const rem = TeamManager.removeFromRoster(current.code, e);
                     if (rem && rem.synced) syncs.push(rem.synced);
                 }
                 if (newCode) {
-                    const res = TeamManager.addToRoster(newCode, e);
+                    // A move takes the student off the old team in the same write.
+                    res = TeamManager.addToRoster(newCode, e, current ? current.code : null);
                     if (!res || !res.success) {
                         const why = res && res.reason;
                         if (typeof mvAlert === 'function') mvAlert(
@@ -7732,7 +7739,13 @@
                 if (syncs.length) {
                     const results = await Promise.all(syncs.map(p => Promise.resolve(p).catch(() => false)));
                     if (results.some(ok => !ok) && typeof mvAlert === 'function') {
-                        mvAlert(hubT('team.roster.syncFailed',
+                        // A seat that was not given has left the local copy
+                        // again (TeamManager), so the list shows where the
+                        // student really is.
+                        if (newCode) repaint();
+                        if (res && res.reason === 'full') saysFull(5);
+                        else if (res && res.reason === 'gone') saysGone();
+                        else mvAlert(hubT('team.roster.syncFailed',
                             'Could not save that team assignment online — the student will not see it. Check your connection and try again.'));
                     }
                 }
@@ -8206,21 +8219,17 @@
                         return;
                     }
                     this._setBusy(true, 'hub.roster.busy.saving', 'Saving…');
-                    const failed = [];
+                    const failed = [], full = [];
                     const syncs = [];
                     moving.forEach(({ e, from }) => {
-                        if (from) {
-                            const rem = TeamManager.removeFromRoster(from.code, e);
-                            if (rem && rem.synced) syncs.push(Promise.resolve(rem.synced).then(ok => { if (!ok) failed.push(e); }, () => failed.push(e)));
-                        }
-                        const res = TeamManager.addToRoster(code, e);
+                        const res = TeamManager.addToRoster(code, e, from ? from.code : null);
                         if (!res || !res.success) { failed.push(e); return; }
-                        syncs.push(Promise.resolve(res.synced).then(ok => { if (!ok) failed.push(e); }, () => failed.push(e)));
+                        syncs.push(Promise.resolve(res.synced).then(ok => { if (!ok) (res.reason === 'full' ? full : failed).push(e); }, () => failed.push(e)));
                     });
                     await Promise.all(syncs);
                     this._selected.clear();
                     const lost = new Set(failed);
-                    const moved = moving.filter(m => !lost.has(m.e)).length;
+                    const moved = moving.filter(m => !lost.has(m.e) && !full.includes(m.e)).length;
                     // Success is a status line under the buttons; a dialog
                     // only when something needs the teacher's attention.
                     if (moved) {
@@ -8230,6 +8239,8 @@
                             .replace('{team}', target.name);
                     }
                     const lines = this._skipLines(skip);
+                    if (full.length) lines.push(hubT('hub.roster.err.filledUp', '{team} has just filled up from another device. Not placed there: {names}')
+                        .replace('{team}', () => target.name).replace('{names}', () => full.map(e => this._label(e)).join(', ')));
                     if (lost.size) lines.push(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}')
                         .replace('{names}', () => [...lost].map(e => this._label(e)).join(', ')));
                     this._finishBulk(className);

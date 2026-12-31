@@ -102,9 +102,11 @@ as "team no longer exists" unless the team was only ever local.
 
 ### Teacher-side removal and deletion
 
-- `stripMemberFromTeamCloud(teamId, email)` — the cloud strip shared by the
+- `stripMemberFromTeamCloud(teamId, email, toId)` — the cloud strip shared by the
   team card's member × and the roster panel's move/unassign, transactional so a
-  mid-flight student join cannot be erased. Afterwards, when it freed a seat,
+  mid-flight student join cannot be erased. In a move (`toId`) the same
+  transaction takes the seat on the new team, or refuses and leaves the student
+  where they were. Afterwards, when it freed a seat,
   it best-effort retires the team's `T###` (`PseudonymisedIds.retireTeamId`;
   see Retiring an id below), then best-effort releases the removed student's
   current-week role claims in `roleRotationHistory`; past weeks are retained
@@ -152,7 +154,7 @@ joins. Everything after creation is field-scoped:
 |---|---|
 | `syncMembershipToFirebase` | Student side, membership keys only |
 | `syncTeacherFieldsToFirebase` | `roster` plus conditionally `condition`/`name`; never `members`/`captainId` |
-| `syncRosterEntryToFirebase` | Per-entry `arrayUnion`/`arrayRemove` deltas, so a whole-array write cannot resurrect an email the erasure cascade removed |
+| `_writeSeats`, `syncRosterRemovalToFirebase` | Per-entry `arrayUnion`/`arrayRemove` deltas, so a whole-array write cannot resurrect an email the erasure cascade removed. The first is a transaction that counts the seats on the server and refuses a fifth |
 | `syncHealFieldsToFirebase` | `classId`/`condition` only, `update()` never `set()` — a heal must not resurrect a deleted team |
 
 `setClassCondition(classNameOrId, condition)` restamps every team in a

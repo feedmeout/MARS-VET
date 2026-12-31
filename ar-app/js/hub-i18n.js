@@ -2743,6 +2743,7 @@
         'hub.roster.err.pickTeam':      { en: 'Choose the team to move them to.',                     el: 'Διαλέξτε την ομάδα όπου θα πάνε.' },
         'hub.roster.err.nothingToMoveTo':{ en: 'None of the ticked students can be moved to {team}.', el: 'Κανείς από τους επιλεγμένους μαθητές δεν μπορεί να μετακινηθεί στην ομάδα {team}.' },
         'hub.roster.err.teamFull':      { en: '{team} would have {n} students; a team holds at most 4.', el: 'Η ομάδα {team} θα είχε {n} μαθητές· μια ομάδα έχει το πολύ 4.' },
+        'hub.roster.err.filledUp':      { en: '{team} has just filled up from another device. Not placed there: {names}', el: 'Η ομάδα {team} μόλις συμπληρώθηκε από άλλη συσκευή. Δεν μπήκαν σε αυτήν: {names}' },
         'hub.roster.skip.already':      { en: 'Already in that team: {names}', el: 'Είναι ήδη σε αυτή την ομάδα: {names}' },
         'hub.roster.skip.here':         { en: 'Already in a team of the class (Move to changes it): {names}', el: 'Είναι ήδη σε ομάδα της τάξης (αλλάζει με τη «Μετακίνηση σε»): {names}' },
         'hub.roster.skip.joined':       { en: 'Already joined a team (change it from their own menu): {names}', el: 'Μπήκαν ήδη σε ομάδα (αλλάζει από το δικό τους μενού): {names}' },

@@ -638,7 +638,7 @@ sandbox Reset) section. Every control carries an
   internally). Create teams with a condition picker locked to the class pin
   (`_conditionPickerHtml`), plus per-team management. All team CRUD writes
   the `teams` collection from `ar-app/js/team-manager.js` (set/update/delete in
-  `syncToFirebase`, `syncHealFieldsToFirebase`, `syncRosterEntryToFirebase`,
+  `syncToFirebase`, `syncHealFieldsToFirebase`, `_writeSeats`, `syncRosterRemovalToFirebase`,
   `syncTeacherFieldsToFirebase`, `syncMembershipToFirebase`,
   `deleteFromFirebase`); role claims live in `roleRotationHistory`
   (`stripMemberFromTeamCloud`, `deleteFromFirebase`).
@@ -655,6 +655,15 @@ sandbox Reset) section. Every control carries an
   The menu beside a name (`assign`) reads the class's teams again before it
   writes. It changes nothing when the chosen team is gone or full, or when a
   waiting student is on a team of another class by then (`_takenElsewhere`).
+  The seats are counted once more in the write itself: `_writeSeats` is a
+  transaction that reads the team on the server, refuses a fifth student
+  (roster and members together) and, in a move, takes the student off the old
+  team in the same commit. When two devices fill a last seat together, the
+  second reads that the team is full, and its list shows the four who sit
+  there. Without a line a transaction is not kept for later: nothing is
+  changed, and the teacher is told that the assignment was not saved.
+  Students placed together (the bulk move, **Form teams**) go in one
+  transaction.
 
 ### Session sub-tab (`mcRenderSessionSubtab`)
 
@@ -1601,7 +1610,7 @@ Line numbers are `ar-app/hub.html` unless another file is named.
 | `teacherConditions/{uid}` | pin hydration on every sign-in; `watchConditionPins` listener while the hub is open | `saveConditionAssignments` per-class merge; the listener's give-back; one-time migration write |
 | `settings/classes`, `settings/conditionAssignments` | legacy one-time migrations | legacy compatibility write, one release |
 | `classSessions` | recovery (`dashboard.js`), doc watchers (`dashboard.js`), grading class-code join, sandbox-reset sweep, student live-follow (`app.js`) | supersede-other-class end, prior-active sweep, publish, lock, unlock, end, end-on-class-delete; `dashboard.js` (end, lock and auto-lock paths); attention-queue unlock; revision marker delete-only |
-| `teams` | Teams-tab hydration; dashboard listener scoped by classId; `team-manager.js` reads (`fetchTeamFromFirebase`, `refreshClassTeamsFromCloud`, `syncTeamCounterFromCloud`, `loadTeamsFromFirebase`, `_retireTeamIdIfPlayed`) | `team-manager.js` CRUD (`syncToFirebase`, `syncHealFieldsToFirebase`, `syncRosterEntryToFirebase`, `syncTeacherFieldsToFirebase`, `syncMembershipToFirebase`, `deleteFromFirebase`); Students-tab roster/member strips |
+| `teams` | Teams-tab hydration; dashboard listener scoped by classId; `team-manager.js` reads (`fetchTeamFromFirebase`, `refreshClassTeamsFromCloud`, `syncTeamCounterFromCloud`, `loadTeamsFromFirebase`, `_retireTeamIdIfPlayed`) | `team-manager.js` CRUD (`syncToFirebase`, `syncHealFieldsToFirebase`, `_writeSeats`, `syncRosterRemovalToFirebase`, `syncTeacherFieldsToFirebase`, `syncMembershipToFirebase`, `deleteFromFirebase`); Students-tab roster/member strips |
 | `roleRotationHistory` | Students-tab claim lookup; `team-manager.js` (`stripMemberFromTeamCloud`, `deleteFromFirebase`) | current-week claim release; team-manager claim writes |
 | `sessions` | grading join (scoped `teacherUid`); dashboard groups listener (`dashboard.js`); exports | — student-written |
 | `events` | grading `writing_submission` + auto-grade validation events; dashboard feed (`dashboard.js`); attention-queue last-hour cache; exports | `condition_assigned` log |
