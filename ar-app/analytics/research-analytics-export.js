@@ -972,7 +972,7 @@ class ResearchAnalyticsExport {
         const formatted = surveys.map(s => {
             const score = this._scoreWave(s);
             return {
-                response_id: s.id,
+                response_id: window.PseudonymisedIds?.responseIdForExport?.(s.id) || null,
                 student_id: this.anonymizeId(s.studentId),
                 class_id: this._typedClassId(s.classId),   // typed by hand on paper
                 timestamp: s.timestamp ?? null,
@@ -1001,7 +1001,7 @@ class ResearchAnalyticsExport {
         const formatted = surveys.map(s => {
             const score = this._scoreWave(s);
             return {
-                response_id: s.id,
+                response_id: window.PseudonymisedIds?.responseIdForExport?.(s.id) || null,
                 student_id: this.anonymizeId(s.studentId),
                 class_id: this._typedClassId(s.classId),   // typed by hand on paper
                 timestamp: s.timestamp ?? null,
@@ -1035,7 +1035,7 @@ class ResearchAnalyticsExport {
         const formatted = surveys.map(s => {
             const score = this._scoreWave(s);
             return {
-                response_id: s.id,
+                response_id: window.PseudonymisedIds?.responseIdForExport?.(s.id) || null,
                 student_id: this.anonymizeId(s.studentId),
                 class_id: this._typedClassId(s.classId),   // typed by hand on paper
                 timestamp: s.timestamp ?? null,
@@ -2543,7 +2543,9 @@ class ResearchAnalyticsExport {
             return window.MarsErasure.keep(snapshot.docs).map((doc) => {
                 const d = doc.data() || {};
                 return {
-                    id: doc.id,
+                    // The code in the response_id of the teacher's answers,
+                    // never the account id. Seam NO-ACCOUNT-IDS.
+                    id: window.PseudonymisedIds?.accountCodeForExport?.(doc.id) || null,
                     role: d.role ?? null,
                     activated: d.activated ?? null,
                     isAdmin: d.isAdmin ?? null,

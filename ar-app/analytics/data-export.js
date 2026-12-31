@@ -841,7 +841,7 @@ class DataExportManager {
         const value = (r, c) => {
             if (c === 'duplicate_wave_count') return (dupes.get(r) || {}).count || 1;
             if (c === 'duplicate_wave_rank') return (dupes.get(r) || {}).rank || 1;
-            if (c === 'response_id') return r.id || null;
+            if (c === 'response_id') return window.PseudonymisedIds?.responseIdForExport?.(r.id) || null;
             if (c === 'student_id') return r.studentId || null;
             if (c === 'paper_student_id') return r.paperStudentId || null;
             // The class here is FREE TEXT (the questionnaire's own

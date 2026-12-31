@@ -263,6 +263,31 @@ const PseudonymisedIds = {
     },
 
     /**
+     * An account id for a research file: eight digits, the same for the same
+     * account in every export and on every device.
+     */
+    accountCodeForExport(uid) {
+        return uid ? this.opaqueLocalKey(uid).slice(2) : null;
+    },
+
+    /**
+     * The id of a questionnaire answer for a research file. The document's own
+     * id holds the account id of the teacher (q_<wave>_<uid>_<student code>);
+     * the file has the account's code in that place, so the ids stay unique
+     * and the tables of the hub and of the dashboard still join on them.
+     *
+     * @param {string} id
+     * @returns {string|null}
+     */
+    responseIdForExport(id) {
+        if (!id) return null;
+        // Without a student code at the end, all that follows the wave is folded.
+        const m = /^(q_[^_]+_)(.+?)(_(?:S\d|P\d|P_)[^_]*)?$/.exec(String(id));
+        if (!m || (m[2] === 'none' && m[3])) return String(id);
+        return m[1] + this.accountCodeForExport(m[2]) + (m[3] || '');
+    },
+
+    /**
      * Test whether a given ID matches a legacy random-format identifier
      * (e.g., "p_1708123456_ab12", "student_1708123456_abc12",
      * "team_1708123456_abc12"). Such IDs must be re-minted.

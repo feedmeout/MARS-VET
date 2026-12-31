@@ -4293,6 +4293,26 @@
         },
         notFolded: 'A teacher\'s own export holds the teacher\'s own classes, as before. teacher_id is empty for a log without ' +
             'an owner, for a teacher without a TCH# code, and in the file that a teacher takes from the hub.'
+    }, {
+        id: 'NO-ACCOUNT-IDS',
+        metric: 'response_id of questionnaires, pretest_surveys, posttest_surveys and delayed_posttest_surveys; id of teachers',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'No research file holds the account id of a teacher. response_id (q_T1_<account id>_S001) and the id column of ' +
+            'the teachers table did. Eight digits made from the account id stand in its place: the same for the same teacher ' +
+            'in every file and every export, so a response_id stays unique, the tables of the hub and of the dashboard still ' +
+            'join on it, and the teachers table shows whose digits they are (id beside teacher_id).',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including data from earlier weeks.',
+        detection: 'A response_id whose part between the wave and the student code, or an id in the teachers table, is longer ' +
+            'than eight characters.',
+        columns: {
+            raw: null,
+            corrected: 'response_id, teachers.id',
+            flag: null
+        },
+        notFolded: 'The stored answers keep their ids. A file from before does not match a new one on response_id: match the two ' +
+            'on student_id, the wave and timestamp.'
     }],
     };
     }
