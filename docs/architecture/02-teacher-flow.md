@@ -738,10 +738,16 @@ Two surfaces on one tab, switched by the class's pinned arm.
    the analytics dashboard. Reports from the Week-0 training scenario
    (`LeaderboardSystem.isPracticeScenario` on the session's scenario) are
    dropped before grouping: the training scenario is excluded from all
-   scoring, and the pane says so under its intro note.
+   scoring, and the pane says so under its intro note. A team's station can
+   hold two reports of one lesson: its end hands in the draft of the teammate
+   in the Recorder's seat while the report that the Recorder had sent is still
+   on a phone with no connection. The card shows the one that the team sent
+   itself (`pendingSubmissionId`), the latest first, and the latest of all
+   where none was sent.
 2. An **auto-grade overlay** joins `cases_info_integration_validation` events
    keyed by team + scenario + location, with a session fallback: a suggested
-   percentage plus a Facts/Open/Roles-integrated breakdown. `unvalidated`
+   percentage plus a Facts/Open/Roles-integrated breakdown. A sent report takes
+   its sender's own check first. `unvalidated`
    results ("could not be checked") are never pre-filled as a number.
 3. Submissions group into **one card per (team, scenario, location)** — a
    collaborative report is one shared artifact and whoever tapped submit is just

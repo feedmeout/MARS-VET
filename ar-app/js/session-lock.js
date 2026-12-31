@@ -416,7 +416,7 @@ const SessionLock = {
      * with the commit transaction can't double-process. Logs undoneByRole
      * for research analytics even though the doc itself is deleted.
      */
-    async undoSubmission(docId, undoneByRole, expectedVersion) {
+    async undoSubmission(docId, undoneByRole, expectedVersion, again = false) {
         if (!this.db || !docId) return { undone: false, reason: 'no-db' };
         const ref = this.db.collection(this.PENDING_COLLECTION).doc(docId);
         try {
@@ -429,7 +429,8 @@ const SessionLock = {
                 tx.delete(ref);
                 return { undone: true, data };
             });
-            if (result.undone && window.LA && typeof window.LA.logEvent === 'function') {
+            // One Undo is one event, also where the same version had come back.
+            if (result.undone && !again && window.LA && typeof window.LA.logEvent === 'function') {
                 window.LA.logEvent('writing_submission_undone_by_team', {
                     pendingSubmissionId: docId,
                     undoneByRole: undoneByRole || 'unknown',

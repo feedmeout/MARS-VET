@@ -4328,6 +4328,29 @@
         notFolded: 'The stored answers keep their ids. A file from before does not match a new one on response_id: match the two ' +
             'on student_id, the wave and timestamp.'
     }, {
+        id: 'SENT-REPORT-STAYS',
+        metric: 'which report a team hands in at a station where a teammate took the Recorder\'s seat while the Recorder\'s ' +
+            'phone had no connection (writing_submission, pendingSubmissions, teamDrafts)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A report that the Recorder had sent with no connection is the team\'s when it comes in, as long as no ' +
+            'teammate has sent one. Before, it was refused, and the teammate\'s older draft was handed in. The teammate ' +
+            'who was writing meanwhile sees which of their lines it lacks and can take it back with Undo; the lines then ' +
+            'go into its empty blanks. Where the lesson ended first, the station has two writing_submission events of ' +
+            'the team: the draft that the end handed in, and later the report that was sent.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Two writing_submission events of one team, story and station in one lesson: the one with a ' +
+            'data.pendingSubmissionId is the report that the team sent, and the one to analyse. A report lost before the ' +
+            'change has a recorder_seat_handover at the station and a writing_submission without that field.',
+        columns: {
+            raw: 'writing_submission.data.responseText',
+            corrected: null,
+            flag: 'writing_submission.data.pendingSubmissionId'
+        },
+        notFolded: 'Reports that were refused before the change stayed on the student\'s phone and cannot be brought back. ' +
+            'Exports list every event; none is dropped or merged.'
+    }, {
         id: 'ROOM-BUTTON-BAR',
         metric: 'what an AR student sees in the camera view before the 3D room\'s models (ar_camera_time: tapped_3d, ' +
             'models_s, tilt_s)',

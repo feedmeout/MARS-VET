@@ -533,8 +533,9 @@ The transactional 30 s team-undo window.
   id's. Teachers read; a `get` checks the id's team, a `list` must filter by `teamId`.
   `create` must satisfy `isValidPendingSubmission()` **and**
   `status == 'pending'`, and a report that names its lesson must come from the role in
-  that lesson's seat record for the station (`currentReportWriter()`), so a send queued
-  before a handover cannot replace the new writer's; `update` is either a full valid re-submit while the current doc
+  that lesson's seat record for the station, or from the Recorder while the station has no
+  report of a teammate's (`currentReportWriter()`): a send queued before a handover is
+  taken, and cannot replace the new writer's; `update` is either a full valid re-submit while the current doc
   is **not** `final` (a finalised report can never be rewritten) or a control flip whose
   diff `hasOnly(['status','finalizedAt','finalizedBy'])` **and lands on** `'final'`;
   `delete` only while the stored `status` is not `'final'` (or the doc does not exist) —

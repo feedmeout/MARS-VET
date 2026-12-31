@@ -1412,6 +1412,7 @@
         // On the report's page, once the team has sent it (_applyWritingRoleGate).
         'writing.reportSent': { en: 'Your team has sent the report.', el: 'Η ομάδα σου έστειλε την αναφορά.' },
         // A Recorder who was offline while the seat passed to a teammate (_showOwnAnswers, _tellSeatPassed).
+        'writing.ownAnswersUndo': { en: 'The Recorder had already sent the report. It does not have the lines below, which you wrote. To add them, press Undo.', el: 'Ο Καταγραφέας είχε ήδη στείλει την αναφορά. Δεν έχει τις γραμμές που βλέπεις εδώ και έγραψες εσύ. Για να μπουν, πάτησε «Αναίρεση».' },
         'writing.ownAnswers': { en: 'You wrote the lines below, but the report does not have them. Read them to your team.', el: 'Αυτά τα έγραψες εσύ, αλλά η αναφορά δεν τα έχει. Διάβασέ τα στην ομάδα σου.' },
         'writing.seatPassedTitle': { en: 'The {role} now writes the report', el: 'Την αναφορά τη γράφει τώρα ο {role}' },
         'writing.seatPassed': { en: "Your device was offline, so your report did not reach your team. The report's page still shows what you wrote. Read it to your team.",

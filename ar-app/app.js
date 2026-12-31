@@ -6722,6 +6722,13 @@ class MARSVETApp {
     _onPendingSubmissionAppeared(docId, data, meta) {
         // A server timestamp is null on the writer's unconfirmed local copy.
         if (data.recordedAt === null) return;
+        // Taken back from here a moment ago: on a weak line the phone that
+        // sent it can miss the server's answer and send the same version once
+        // more. The team's Undo stands.
+        if (this._takenBack?.has(docId + data.version)) {
+            window.SessionLock?.undoSubmission?.(docId, this.currentRole || 'unknown', data.version, true);
+            return;
+        }
         window.LA?.reportSession?.(data, true);
         // The station's report is sent, whoever sent it: its phase notices
         // stop on this device too. Display only, before any early return.
@@ -6745,11 +6752,14 @@ class MARSVETApp {
         if (previous && previous.version === data.version) return;
         if (previous) previous.clear();
         if (local) this._localFallbackUndo?.get(docId)?.strip?.confirm?.();
-        // Use the same time as the listener's close-tab recovery.
-        const remainingMs = meta?.remainingMs ?? window.SessionLock?.PENDING_WINDOW_MS ?? 30000;
+        // Use the same time as the listener's close-tab recovery. A report that
+        // waited on the Recorder's phone while the seat passed reaches the
+        // teammate who writes only now: they have the whole time for Undo.
+        const span = window.SessionLock?.PENDING_WINDOW_MS ?? 30000;
+        const remainingMs = local && this._seatMayHavePassed?.(data.locationIndex) ? span : (meta?.remainingMs ?? span);
         const stripUntil = Date.now() + remainingMs;
         const here = this._pendingDocIsForCurrentLocation(data);
-        const pending = { version: data.version, local };
+        const pending = { version: data.version, local, mine: !!(data.recorderStudentId && data.recorderStudentId === this.studentId) };
         pending.renderStrip = () => window.MarsStates.renderUndoStrip({
             // WHOSE submission the doc holds, and whether it is MINE.
             //
@@ -6767,7 +6777,8 @@ class MARSVETApp {
             pendingUntil: stripUntil,
             onUndo: () => {
                 if (window.SessionLock && typeof window.SessionLock.undoSubmission === 'function') {
-                    window.SessionLock.undoSubmission(docId, this.currentRole || 'unknown', pending.version);
+                    window.SessionLock.undoSubmission(docId, this.currentRole || 'unknown', pending.version)
+                        ?.then?.((r) => { if (r?.undone) (this._takenBack = this._takenBack || new Set()).add(docId + pending.version); });
                 }
             }
         });
@@ -6816,9 +6827,17 @@ class MARSVETApp {
     }
 
     _showPendingSubmission(pending) {
-        if (pending.local) return;
+        if (pending.local) { this._redrawWatcherLine?.(); return; }
         this._cancelSubmitReview?.();
-        this._redrawWatcherLine?.();
+        // The Recorder's report, sent before the seat passed to this student,
+        // who is writing: what they typed is kept on the device first
+        // (_ownAnswersLeftOut), and the page follows the report.
+        if (!pending.mine && this._isDesignatedWriter?.()
+            && document.getElementById('writing-screen')?.classList.contains('active')) {
+            this._flushDraftAutosave();
+            this._cancelDraftPublish();
+            this._applyWritingRoleGate();
+        } else this._redrawWatcherLine?.();
         pending.strip = pending.renderStrip();
         const ta = document.getElementById('team-response');
         if (ta) ta.dataset.prePendingValue = ta.value;
@@ -6913,6 +6932,7 @@ class MARSVETApp {
                 this.lastTextLength = ta.value.length;
             }
         }
+        if (sameLocation && canWrite) this._putOwnAnswersBack?.(docId);
         // While the report stood, the rules refused the draft of a team that
         // was writing on: share what the form holds now.
         if (sameLocation && canWrite) this._publishDraft?.();
@@ -11979,6 +11999,18 @@ class MARSVETApp {
         return !!(key && this._teamReportsFinal && this._teamReportsFinal.has(key));
     }
 
+    /** Is the report of the station on screen with the server, in its Undo time? Not one that this phone's own strip has. @private */
+    _reportOnItsWay() {
+        const pending = this._pendingSubmissions?.get(this._teamDraftId());
+        return !!pending && !pending.local;
+    }
+
+    /** Has the Recorder's seat at a station passed to a teammate, or may it have without this phone knowing? @private */
+    _seatMayHavePassed(loc) {
+        const holder = this._seatHolder?.(loc);
+        return (!!holder && holder !== 'recorder') || !!window.MARSVET_RecorderSeat?.unsure?.(loc);
+    }
+
     /** One line with an icon, the pen by default, built as nodes (no markup from text). @private */
     _penLine(text, css, name = 'square-pen') {
         const row = document.createElement('div');
@@ -12534,6 +12566,11 @@ class MARSVETApp {
                 if (since < lessonStart && this._openedAgainHere(docId)) return;
                 this._noteReportSentElsewhere(docId, since);
             };
+            // The report the Recorder had sent before the seat passed to this
+            // student, who had begun to write: the page shows it as it was sent,
+            // and what they wrote stays on the device (_ownAnswersLeftOut).
+            if (sentAt && data.role === 'recorder' && ownHas() && !['recorder', null].includes(this._seatHolder(loc))
+                && this._teamSentItself(this._writingSubmitKeyFor(scenId, loc))) { noteSent(); return false; }
             // Does it hold what the form had opened without? Asked for twice
             // (the station page, then the report), it is taken once.
             const had = this._hasRealWrittenContent(base.text, base.stash);
@@ -13400,7 +13437,9 @@ class MARSVETApp {
         // The demo (the open demo and its camera stations) follows the same
         // rule: a visitor who holds the Recorder's role writes, any other role
         // watches the simulated Recorder fill the form in (js/demo-mode.js, 7.).
-        const closed = this._reportClosed();
+        // A report with the server is read-only in its Undo time too: a seat
+        // that passed meanwhile opened the form under it.
+        const closed = this._reportClosed() || !!this._reportOnItsWay?.();
         const canWrite = this._isDesignatedWriter() && !closed;
         if (!canWrite) this._cancelSubmitReview?.();
         const el = (this.currentLanguage === 'el');
@@ -14047,18 +14086,26 @@ class MARSVETApp {
      * One on the list goes once the teammate has written it and moved on, so
      * it can be read out while they type. A free text goes once its last words
      * are in theirs.
+     *
+     * The other way round too (_recordersReportCame): the teammate in the seat
+     * had begun to write when the report the Recorder had sent came in.
      * @private
      */
     _ownAnswersLeftOut(data) {
         const seat = this._seatHolder();
         const scen = this.currentScenario && this.currentScenario.id;
         const loc = this.currentLocationIndex || 0;
-        if (!scen || !data || !seat || seat === 'recorder' || data.role !== seat || this._isDesignatedWriter()) return [];
+        if (!scen || !data || !seat || seat === 'recorder') return [];
         const docId = this._teamDraftId();
-        if (this._reportClosed() || this._pendingSubmissions?.has(docId)) return [];
+        if (!this._recordersReportCame(data)) {
+            if (data.role !== seat || this._isDesignatedWriter()) return [];
+            if (this._reportClosed() || this._pendingSubmissions?.has(docId)) return [];
+            if (this._localFallbackDocIds?.has(docId)) return [];   // sent, and the server has not answered yet
+        }
         if (this._liveSession && !this._writtenInTheLesson(loc)) return [];
         if (!this._leftOut || this._leftOut.docId !== docId) this._leftOut = { docId, open: new Set(), taken: new Set(), last: [] };
         const was = this._leftOut;
+        was.late = data.role !== seat;
         const held = (this.responses && this.responses[scen]) || {};
         const key = scen + '-loc' + loc;
         const flat = (v) => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -14084,7 +14131,49 @@ class MARSVETApp {
         }
         const text = String(held[key] || '').trim();
         if (flat(data.text).includes(flat(text).slice(-40))) was.taken.add(0);
+        else if (text) was.open.add(0);
         return was.taken.has(0) ? [] : [['', text]];
+    }
+
+    /** On the page of the teammate in the seat: is this the report the Recorder had sent before the seat passed? @private */
+    _recordersReportCame(data) {
+        const seat = this._seatHolder();
+        return !!data && data.submitted === true && data.role === 'recorder' && !!seat && seat !== 'recorder'
+            && this._isDesignatedWriter() && (this._reportClosed() || !!this._reportOnItsWay());
+    }
+
+    /**
+     * The team took that report back with Undo: the form holds it, and the
+     * lines the teammate in the seat had written meanwhile go into the blanks
+     * it left empty; a free text goes on after it.
+     * @private
+     */
+    _putOwnAnswersBack(docId) {
+        const was = this._leftOut;
+        const scen = this.currentScenario && this.currentScenario.id;
+        if (!scen || !was || was.docId !== docId || !was.late) return;
+        const key = scen + '-loc' + (this.currentLocationIndex || 0);
+        const held = (this.responses && this.responses[scen]) || {};
+        const structured = document.getElementById('structured-response');
+        if (structured && structured.style.display !== 'none') {
+            const mine = (held[key + '__structured'] || {}).fields || [];
+            structured.querySelectorAll('input.template-field').forEach((inp, i) => {
+                if (was.open.has(i) && !inp.value.trim()) inp.value = mine[i] || '';
+            });
+        } else {
+            const ta = document.getElementById('team-response');
+            const mine = String(held[key] || '');
+            if (ta && was.open.has(0) && mine) {
+                let alike = 0;
+                while (alike < mine.length && mine[alike] === ta.value[alike]) alike++;
+                ta.value = this._typedInto(ta.value, mine.slice(0, alike), mine);
+                this.lastTextLength = ta.value.length;
+            }
+        }
+        this._leftOut = null;
+        this._editedSinceOpen = true;     // the draft goes out with them
+        if (typeof this._updateFillCount === 'function') this._updateFillCount();
+        this.saveDraft(true, key);
     }
 
     /**
@@ -14103,8 +14192,12 @@ class MARSVETApp {
         box.className = 'mv-live-preview';
         box.dataset.report = this._teamDraftId();
         const lead = document.createElement('h4');
-        lead.textContent = window.i18nT('writing.ownAnswers',
-            'You wrote the lines below, but the report does not have them. Read them to your team.');
+        const late = this._recordersReportCame(data);
+        lead.textContent = late && !this._reportClosed()
+            ? window.i18nT('writing.ownAnswersUndo',
+                'The Recorder had already sent the report. It does not have the lines below, which you wrote. To add them, press Undo.')
+            : window.i18nT('writing.ownAnswers',
+                'You wrote the lines below, but the report does not have them. Read them to your team.');
         box.appendChild(lead);
         left.forEach(([blank, answer]) => {
             const row = document.createElement('p');
@@ -14119,7 +14212,7 @@ class MARSVETApp {
             box.appendChild(row);
         });
         if (old) old.replaceWith(box); else banner.after(box);
-        this._tellSeatPassed(this.currentScenario.id, this.currentLocationIndex || 0);
+        if (!late) this._tellSeatPassed(this.currentScenario.id, this.currentLocationIndex || 0);
     }
 
     /** Once per report: a teammate writes it now, as this device was offline. @private */
@@ -14168,6 +14261,7 @@ class MARSVETApp {
                 return;
             }
             this._retractTeamSubmission(station);
+            if (this._pendingDocIsForCurrentLocation(station)) this._showOwnAnswers?.(this._lastDraftData);
             this._tellSeatPassed(scenarioId, loc);
         }).catch(() => { /* the page names who writes */ });
     }
@@ -14280,7 +14374,7 @@ class MARSVETApp {
         // Not over what is being written. On the writer's page of a sent report
         // (_reportClosed) their own copy stays where the team's record is empty.
         if (this._isDesignatedWriter()
-            && !(this._reportClosed() && data && String(data.text || '').trim())) return;
+            && !((this._reportClosed() || this._reportOnItsWay?.()) && data && String(data.text || '').trim())) return;
         // Never replay a broadcast from another location/scenario into the current
         // form (e.g. a stale _lastDraftData after advancing to the next
         // location — the fresh template must stay blank until the Recorder
@@ -15985,21 +16079,31 @@ class MARSVETApp {
         // the write and Undo finish, in either order.
         let confirmed = false;
         let expired = false;
-        const seatUnconfirmed = docId && ctx.pendingWrite && window.MARSVET_RecorderSeat?.unsure?.(ctx.locationIndex);
+        const seatUnconfirmed = docId && ctx.pendingWrite && this._seatMayHavePassed?.(ctx.locationIndex);
         const finalize = () => window.SessionLock.commitSubmission(docId, ctx.version);
+        // Accepted long after Send. Where a teammate has the seat by now, the
+        // report reaches them only here, and the team's own time for Undo runs
+        // from there (_onPendingSubmissionAppeared).
+        const settle = () => {
+            const seat = window.MARSVET_RecorderSeat;
+            const go = () => { if ([undefined, null, 'recorder'].includes(this._seatHolder?.(ctx.locationIndex))) finalize(); };
+            if (seat?.whenRead && seat.unsure?.(ctx.locationIndex)) seat.whenRead(5000).then(go);
+            else go();
+        };
         if (docId && ctx.pendingWrite && ctx.version != null && window.SessionLock?.commitSubmission) {
             ctx.pendingWrite.then(id => {
                 if (ctx.teamId && this.teamId !== ctx.teamId) return;
                 if (id !== docId) { this._sendTurnedDown?.(sid, ctx.locationIndex); return; }
                 confirmed = true;
-                if (expired) finalize();
+                if (expired) settle();
             }, () => { /* no shared write */ });
         }
         const commit = () => {
             expired = true;
-            if (confirmed) { finalize(); return; }
-            // After a possible handover, only an accepted send counts.
-            if (seatUnconfirmed) return;
+            if (confirmed) { settle(); return; }
+            // After a possible handover, only an accepted send counts. Half a
+            // minute on, a phone still offline may have lost the seat too.
+            if (seatUnconfirmed || (docId && ctx.pendingWrite && this._seatMayHavePassed?.(ctx.locationIndex))) return;
             if (!this._markWritingAnalyticsCommitted(ctx.key)) return;
             if (!window.LA) return;
             const la = window.LA.reportSession?.(ctx) || window.LA;
@@ -16942,6 +17046,9 @@ class MARSVETApp {
             this._submittedLocations.has(submitKey)) {
             return;
         }
+        // Nor one a teammate sent, in its Undo time: the Recorder's may come in
+        // as the lesson ends, on the page of the teammate in the seat.
+        if (isAutoSubmit && this._reportOnItsWay?.()) return;
 
         // Defense-in-depth: if the student somehow re-entered a finished
         // scenario (stale URL, back-button, etc.), refuse the submission

@@ -873,11 +873,14 @@ app hands it on by itself, and nothing on the screen asks the team to.
   form opens with the Recorder's last broadcast carried over
   (`_seedFallbackFromRecorder`) and its Decide options open, everyone else's
   banner and cue name the heir, and a Recorder whose phone comes back watches and
-  suggests there and holds the seat again at the next station. A report they sent
-  while offline is refused: they are told so once (`_tellSeatPassed`), the check
+  suggests there and holds the seat again at the next station. A report they had
+  sent while offline is the team's when it comes in, as long as the heir has not
+  sent one ("A sent report stays", below). Where the heir has, it is refused:
+  they are told so once (`_tellSeatPassed`), the check
   of it, the mark that opens Next and a finished story are taken back
-  (`_sendTurnedDown`), and their writing page lists what they wrote that the heir's report does not have, to be
-  read out (`_showOwnAnswers`), until the heir sends it. Their own copy stays on
+  (`_sendTurnedDown`). Until the heir sends, the writing page of a Recorder who
+  had not sent lists what they wrote that the heir's report does not have, to be
+  read out (`_showOwnAnswers`). Their own copy stays on
   the phone: it takes no teammate's draft over it before it knows who writes
   (`_recoverDraftFromTeam`), and an answer that holds its own kept check-in alone,
   with no `firstAt`, is not taken for the record (`look`). A tap on the language
@@ -895,6 +898,22 @@ app hands it on by itself, and nothing on the screen asks the team to.
   with the rest of the team (seam `SEAT-TEAM-OFFLINE`). At the database's daily
   limit (`resource-exhausted`) it does the same and tries no second time before
   the next record arrives.
+- **A sent report stays** (seam `SENT-REPORT-STAYS`). The rules take a report
+  that the Recorder sent, and its sent draft, after the seat has passed too, for
+  as long as the station has none of a teammate's (`currentReportWriter`,
+  `keepsDraftSeat`). On the heir's page the form closes under the sent report
+  for its whole 30 s of Undo, counted from the moment it came in
+  (`_onPendingSubmissionAppeared`, `_reportOnItsWay`), and lists what the heir
+  had written that it does not have (`_showOwnAnswers`); after Undo those lines
+  go into the blanks that it left empty (`_putOwnAnswersBack`), and the heir
+  sends the whole. The phone that sent it, once it knows that its seat has passed,
+  leaves the end of that time to the others (`settle` in `_localSubmitFallback`).
+  The sending phone can miss the server's answer on a weak line and send the
+  same version again: one that was taken back is taken back once more, quietly
+  (`_takenBack`). Where the lesson ended first, the end hands in the heir's
+  draft and the sent report comes in later: Grading shows the sent one
+  ([02-teacher-flow.md](02-teacher-flow.md)). Before 31 Dec 2026 the report was
+  refused, and the heir's older draft was what the teacher got.
 - **What a page knows** (seam `SEAT-KNOWN-AT-END`). The station page does not
   follow the record: its check-in reads it, and a seat once read stays on the
   device for its next page (`marsvet-seats`), as a written seat never changes.

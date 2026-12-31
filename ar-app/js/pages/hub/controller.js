@@ -12114,6 +12114,7 @@
                         const keys = [
                             `t:${teamKeyFor(sess, e.participantId)}::${scen}::${loc}`,
                             `s:${e.sessionId}::${scen}::${loc}`,
+                            `p:${teamKeyFor(sess, e.participantId)}::${scen}::${loc}::${e.participantId}`,
                         ];
                         keys.forEach(key => {
                             const prev = autoGrades.get(key);
@@ -12184,11 +12185,17 @@
                         autoGrade: (() => {
                             const loc = e.data && e.data.locationIndex;
                             const scen = session.scenarioId || '';
-                            return autoGrades.get(`t:${teamKeyFor(session, e.participantId)}::${scen}::${loc}`)
+                            // A sent report has its sender's own check, not that of
+                            // the draft that the lesson's end handed in meanwhile.
+                            const sender = e.data && e.data.pendingSubmissionId && (e.data.recorderStudentId || e.participantId);
+                            return (sender && autoGrades.get(`p:${teamKeyFor(session, e.participantId)}::${scen}::${loc}::${sender}`))
+                                || autoGrades.get(`t:${teamKeyFor(session, e.participantId)}::${scen}::${loc}`)
                                 || autoGrades.get(`s:${e.sessionId}::${scen}::${loc}`) || null;
                         })(),
                         text: (e.data && e.data.responseText) || '',
                         wordCount: (e.data && e.data.wordCount) || 0,
+                        // Sent by the team itself, not handed in by the lesson's end.
+                        sent: !!(e.data && e.data.pendingSubmissionId),
                         saving: saving.has(e.id) || (e.docIds || []).some(id => saving.has(id)),
                         graded: !!(dec && dec.graded),
                         grade: dec ? dec.grade : null,
@@ -12251,7 +12258,11 @@
                 window._mcGradingGroups = {};
                 const groups = [...groupsMap.values()].map((g, i) => {
                     g.subs.sort((a, b) => tsMs(b.timestamp) - tsMs(a.timestamp));
-                    const canonical = g.subs[0] || {};          // latest report text
+                    // The latest report text; the one the team sent itself
+                    // where there is one. The lesson's end hands a teammate's
+                    // older draft in while the Recorder's phone, and the
+                    // report it sent, are still offline.
+                    const canonical = g.subs.find(s => s.sent) || g.subs[0] || {};
                     // Named for the class's own teacher outside a study.
                     const contributors = [...new Set(g.subs.map(s => mcGradingStudentName(s.sentBy, s.teamId, selected)).filter(Boolean))];
                     const eventIds = g.subs.map(s => s.id);

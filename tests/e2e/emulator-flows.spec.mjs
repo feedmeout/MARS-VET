@@ -1422,6 +1422,77 @@ test('a report the team sent itself is closed in a second lesson: there to read,
     await gradedWith(hub, team, ['answer 4']);
 });
 
+/** The Recorder has sent nothing for the whole wait: the seat passes to the teammate, who writes. */
+async function seatPassesTo(teammate, team, scen) {
+    const path = await lessonSeat(teammate, team, scen);
+    await teammate.evaluate(() => { window.DecisionSystem = { ...(window.DecisionSystem || {}), RECORDER_QUIET_MS: 1000 }; });
+    const seat = await emu.readDoc(path);
+    const earlier = (v) => new Date(Date.parse(v) - 130_000);
+    await emu.setDoc(path, {
+        ...seat, firstAt: earlier(seat.firstAt),
+        beats: Object.fromEntries(Object.entries(seat.beats).map(([role, at]) => [role, role === 'recorder' ? earlier(at) : new Date(at)])),
+    });
+    await expect(teammate.locator('#submit-btn')).toHaveText(/Submit Response/, { timeout: 40_000 });
+}
+
+/** The Recorder sends the whole report but one blank with no connection; the teammate takes the seat and fills that one in. */
+async function sentOffline(browser, name) {
+    const scen = 'hvac-refrigeration-01';
+    const lesson = await lessonOnStation(browser, name);
+    const { recorder, navigator, team } = lesson;
+    const blanks = (page) => page.locator('#structured-response input.template-field');
+    await writeDraft(recorder);
+    await teamDraftHasAnswers(team);
+    await navigator.locator('#writing-task-btn').click();
+    await expect(blanks(navigator).nth(2)).toHaveValue('6', { timeout: 20_000 });
+    await recorder.context().setOffline(true);
+    for (let i = 0; i < await blanks(recorder).count(); i++) if (![5, 7].includes(i)) await blanks(recorder).nth(i).fill(`answer ${i + 1}`);
+    await recorder.locator('#submit-btn').click();
+    await recorder.locator('.ms-submit-review button').filter({ hasText: /Submit response|Send anyway/ }).first().click();
+    await seatPassesTo(navigator, team, scen);
+    await blanks(navigator).nth(7).fill('seen by the teammate');
+    await expect.poll(() => draftText(team, scen), { timeout: 20_000 }).toMatch(/seen by the teammate/);
+    return { ...lesson, blanks, scen };
+}
+
+test('a report sent with no connection stays the team\'s though a teammate took the seat meanwhile; Undo keeps what the teammate wrote', async ({ browser }) => {
+    test.setTimeout(420_000);
+    const { hub, recorder, navigator, team, blanks, scen } = await sentOffline(browser, 'Flow 2m');
+    await recorder.context().setOffline(false);
+    await expect(navigator.locator('#writing-role-gate')).toHaveText('Your team has sent the report.', { timeout: 40_000 });
+    await expect(blanks(navigator).nth(3)).toHaveValue('answer 4');
+    await expect(blanks(navigator).nth(3)).toHaveJSProperty('readOnly', true);
+    const own = navigator.locator('#writing-own-answers');
+    await expect(own).toContainText('The Recorder had already sent the report.');
+    await expect(own).toContainText('seen by the teammate');
+    expect((await emu.readDoc(`pendingSubmissions/${team.id}__${scen}__loc0`)).status, 'the team has its time to undo').toBe('pending');
+
+    await navigator.locator('.ms-review-undo button').click();
+    await expect(navigator.locator('#submit-btn')).toHaveText(/Submit Response/, { timeout: 20_000 });
+    await expect(blanks(navigator).nth(3)).toHaveValue('answer 4');
+    await expect(blanks(navigator).nth(7)).toHaveValue('seen by the teammate');
+    await expect(own).toHaveCount(0);
+    await expect.poll(() => draftText(team, scen), { timeout: 20_000 }).toMatch(/answer 4[\s\S]*seen by the teammate/);
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+    await gradedWith(hub, team, ['answer 4', 'seen by the teammate']);
+});
+
+test('the lesson ends before the phone that sent the report is back: the older draft is handed in, and the sent report takes its place', async ({ browser }) => {
+    test.setTimeout(420_000);
+    const { hub, recorder, team, scen } = await sentOffline(browser, 'Flow 2n');
+    await recorder.waitForTimeout(25_000);
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+    await recorder.context().setOffline(false);
+    await expect.poll(async () => ((await emu.readDoc(`pendingSubmissions/${team.id}__${scen}__loc0`)) || {}).status,
+        { timeout: 90_000 }).toBe('final');
+    expect(await draftText(team, scen)).toMatch(/answer 4/);
+    await expect.poll(async () => (await emu.listDocs('events')).filter((e) => e.eventType === 'writing_submission').length, { timeout: 30_000 }).toBe(2);
+    await reportHandedIn(hub, team, scen, 2);
+    await gradedWith(hub, team, ['answer 4']);
+});
+
 test('findings 8 and 9: End from the live dashboard counts the team that played, and Open grading shows its report', async ({ browser }) => {
     test.setTimeout(300_000);
     const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 2i');
