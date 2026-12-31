@@ -36,7 +36,7 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
 
 const GRADE_FN = fnOf(HUB, 'gradeTeamReport');
-const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
+const TIMEOUT_FN = ['hubWithTimeout', 'hubErrorText', 'hubSaveRefused', 'hubAtDayLimit'].map(name => fnOf(HUB, name)).join('\n');
 
 // A turn of the microtask queue. gradeTeamReport awaits the grade row before it
 // ever reaches the commit, so the timer does not exist until the teacher saves.
@@ -51,7 +51,7 @@ const tick = () => new Promise((r) => setImmediate(r));
  *   - the clock is ours, so "10 seconds passed" is a decision the test makes
  *     instead of something it waits for.
  */
-function realm({ commit, source = GRADE_FN, waitForPendingWrites }) {
+function realm({ commit, source = GRADE_FN, waitForPendingWrites, runTransaction }) {
     const calls = { toast: [], alert: [], refresh: 0, warn: [], error: [], keys: [], sets: [] };
     const timers = new Map();
     let nextTimer = 1;
@@ -80,6 +80,7 @@ function realm({ commit, source = GRADE_FN, waitForPendingWrites }) {
         },
         db: {
             waitForPendingWrites,
+            runTransaction,
             collection: (c) => ({ doc: (id) => ({ _path: `${c}/${id}` }) }),
             batch: () => ({
                 set: (ref, data) => calls.sets.push({ path: ref._path, data }),
@@ -252,6 +253,45 @@ test('a real Firestore error still gets the failure message, not the offline one
     assert.equal(r.calls.error.length, 1, 'and it is still logged as an error');
     assert.equal(r.calls.refresh, 0);
     assert.equal(r.button.disabled, false, 'a rejected grade can be retried');
+});
+
+// The free plan's day. Firestore keeps the queued save and says nothing, so the teacher
+// read about a connection that was fine. Fails without the change: one dialog, no limit.
+test('a save that waits because the day\u2019s limit is used up says so, and when it goes on', async () => {
+    const asked = [];
+    const answers = {
+        limit: async work => {
+            await work({ set: (ref, data) => asked.push([ref._path, data.grade]) });
+            throw Object.assign(new Error('Quota exceeded.'), { code: 'resource-exhausted' });
+        },
+        offline: async () => { throw Object.assign(new Error('offline'), { code: 'unavailable' }); },
+        slow: async work => work({ set: () => {} })
+    };
+    for (const [line, runTransaction] of Object.entries(answers)) {
+        const r = realm({ commit: () => new Promise(() => {}), runTransaction });
+        const done = r.run();
+        for (let i = 0; i < 5; i++) await tick();
+        assert.deepEqual(asked, line === 'limit' ? [] : [['gradingDecisions/e1', '17/20'], ['gradingDecisions/e2', '17/20'], ['gradingDecisions/e3', '17/20']],
+            'asked only when the save does not answer, with the same grade');
+        r.fireTimers();
+        await done;
+        for (let i = 0; i < 5; i++) await tick();
+        assert.equal(r.calls.alert.length, line === 'limit' ? 2 : 1, line);
+        if (line !== 'limit') continue;
+        assert.match(r.calls.alert[1].msg, /Team Alpha is not saved yet: the app has reached its limit for today\. It works again at 10:00/);
+        assert.match(r.calls.alert[1].msg, /Keep the page open/);
+    }
+});
+
+test('a refused grade names the reason, and that what was typed is still there', async () => {
+    const reasons = { 'permission-denied': /not allowed/, unauthenticated: /signed out/, 'resource-exhausted': /limit for today.*10:00/ };
+    for (const [code, words] of Object.entries(reasons)) {
+        const r = realm({ commit: async () => { throw Object.assign(new Error('raw words'), { code }); } });
+        await r.run();
+        assert.match(r.calls.alert[0].msg, words);
+        assert.match(r.calls.alert[0].msg, /What you typed is still here/);
+        assert.doesNotMatch(r.calls.alert[0].msg, /raw words|try again\.\n.*try again/);
+    }
 });
 
 test('the grade is still fanned out atomically to every contributor', async () => {

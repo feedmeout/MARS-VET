@@ -77,13 +77,38 @@
         }
         // Why a save failed, in the teacher's language. The cloud service words
         // its errors in English only, so the ones a teacher can meet are said
-        // here; any other is shown as it came, for whoever looks into it.
-        function hubErrorText(err) {
+        // here; any other is shown as it came, for whoever looks into it, or as
+        // `other` where the caller has words of its own.
+        function hubErrorText(err, other) {
             const code = String((err && err.code) || '').split('/').pop();
+            // The free plan's day ends at midnight in California: by 10:00 in
+            // Greece it has, in winter and in summer.
+            if (code === 'resource-exhausted') return hubT('hub.common.err.limit', 'the app has reached its limit for today. It works again at 10:00 in the morning, Greek time. Try again then.');
             if (code === 'permission-denied') return hubT('hub.common.err.permission', 'your account is not allowed to do that.');
             if (code === 'unauthenticated') return hubT('hub.common.err.signedOut', 'you are signed out. Sign in and try again.');
             if (code === 'unavailable' || code === 'deadline-exceeded') return hubT('hub.common.err.offline', 'no connection. Check your internet and try again.');
-            return (err && err.message) || String(err || '');
+            return other !== undefined ? other : (err && err.message) || String(err || '');
+        }
+        // What a refused save says: `refused` with the reason in it, or `plain`
+        // when the reason is none that a teacher can use. `typed`: what the
+        // teacher wrote is still on the page.
+        function hubSaveRefused(plain, refused, err, typed) {
+            const why = hubErrorText(err, '');
+            if (!why) return plain;
+            return refused.replace('{why}', () => why) + (typed ? '\n\n' + hubT('hub.common.err.typedStays',
+                'What you typed is still here. Keep the page open, or write it down before you leave.') : '');
+        }
+        // Whether a save that does not answer waits because the day's limit is
+        // used up. Firestore keeps such a save and tries again without a word,
+        // as on a slow line. A transaction is told, so `put` writes the same
+        // data in one; if it gets through, the data is saved.
+        async function hubAtDayLimit(put) {
+            try {
+                await db.runTransaction(async tx => { put(tx); });
+                return false;
+            } catch (err) {
+                return !!err && err.code === 'resource-exhausted';
+            }
         }
         // The four roles by name.
         function hubRoleNames() {
@@ -4113,7 +4138,8 @@
                 if (window.currentTeacher?.uid !== ownerUid) return false;
                 if (!removed && !previousName && changed.name === window.AppState?.getSelectedClassName()
                     && typeof mcRenderSettingsSubtab === 'function') mcRenderSettingsSubtab();
-                mvAlert(hubT('hub.mc.settings.saveFailed', 'Could not save the class online. Please try again.'));
+                mvAlert(hubSaveRefused(hubT('hub.mc.settings.saveFailed', 'Could not save the class online. Please try again.'),
+                    hubT('hub.mc.settings.saveRefused', 'Could not save the class online: {why}'), err, creating || !!previousName));
                 return false;
             }).finally(() => { if (saveClasses.running === saving) saveClasses.running = null; });
             saveClasses.running = saving;
@@ -7745,8 +7771,9 @@
                         if (newCode) repaint();
                         if (res && res.reason === 'full') saysFull(5);
                         else if (res && res.reason === 'gone') saysGone();
-                        else mvAlert(hubT('team.roster.syncFailed',
-                            'Could not save that team assignment online — the student will not see it. Check your connection and try again.'));
+                        else mvAlert(hubSaveRefused(hubT('team.roster.syncFailed',
+                            'Could not save that team assignment online — the student will not see it. Check your connection and try again.'),
+                            hubT('hub.roster.err.refused', 'Not saved online for {names}: {why}').replace('{names}', () => this._label(e)), res && res.error));
                     }
                 }
             },
@@ -8220,11 +8247,12 @@
                     }
                     this._setBusy(true, 'hub.roster.busy.saving', 'Saving…');
                     const failed = [], full = [];
+                    let why = null;
                     const syncs = [];
                     moving.forEach(({ e, from }) => {
                         const res = TeamManager.addToRoster(code, e, from ? from.code : null);
                         if (!res || !res.success) { failed.push(e); return; }
-                        syncs.push(Promise.resolve(res.synced).then(ok => { if (!ok) (res.reason === 'full' ? full : failed).push(e); }, () => failed.push(e)));
+                        syncs.push(Promise.resolve(res.synced).then(ok => { why = why || res.error; if (!ok) (res.reason === 'full' ? full : failed).push(e); }, () => failed.push(e)));
                     });
                     await Promise.all(syncs);
                     this._selected.clear();
@@ -8241,7 +8269,8 @@
                     const lines = this._skipLines(skip);
                     if (full.length) lines.push(hubT('hub.roster.err.filledUp', '{team} has just filled up from another device. Not placed there: {names}')
                         .replace('{team}', () => target.name).replace('{names}', () => full.map(e => this._label(e)).join(', ')));
-                    if (lost.size) lines.push(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}')
+                    if (lost.size) lines.push(hubSaveRefused(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}'),
+                        hubT('hub.roster.err.refused', 'Not saved online for {names}: {why}'), why)
                         .replace('{names}', () => [...lost].map(e => this._label(e)).join(', ')));
                     this._finishBulk(className);
                     if (lines.length) mvAlert(lines.join('\n\n'));
@@ -8320,7 +8349,7 @@
                     made = made.map((t, i) => (landed[i] === true ? t : null));
                     // 2. Then the students, a team at a time.
                     const failed = [], unplaced = [], syncs = [];
-                    let at = 0, teamsUsed = 0;
+                    let at = 0, teamsUsed = 0, why = null;
                     sizes.forEach((n, ti) => {
                         const group = free.slice(at, at + n);
                         at += n;
@@ -8330,7 +8359,7 @@
                         group.forEach(e => {
                             const res = TeamManager.addToRoster(team.code, e);
                             if (!res || !res.success) { failed.push(e); return; }
-                            syncs.push(Promise.resolve(res.synced).then(okk => { if (!okk) failed.push(e); }, () => failed.push(e)));
+                            syncs.push(Promise.resolve(res.synced).then(okk => { why = why || res.error; if (!okk) failed.push(e); }, () => failed.push(e)));
                         });
                     });
                     await Promise.all(syncs);
@@ -8346,7 +8375,8 @@
                     if (unplaced.length) lines.push(hubT('hub.roster.err.teamsShort', 'New teams: {made} of {needed}. There were no team IDs left or a team could not be saved online. Students still waiting for a team: {names}')
                         .replace('{made}', made.filter(Boolean).length).replace('{needed}', sizes.length)
                         .replace('{names}', () => unplaced.map(e => this._label(e)).join(', ')));
-                    if (lost.size) lines.push(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}')
+                    if (lost.size) lines.push(hubSaveRefused(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}'),
+                        hubT('hub.roster.err.refused', 'Not saved online for {names}: {why}'), why)
                         .replace('{names}', () => [...lost].map(e => this._label(e)).join(', ')));
                     lines.push(...skipLines);
                     this._finishBulk(className);
@@ -11177,6 +11207,9 @@
             if (!_ppDoc || !db) return;
             mcPpCollect();
             if (!await mcPpScaleGrades(status)) return;
+            const refused = (e) => hubSaveRefused(hubT('hub.pp.saveFail', 'Save failed — check your connection.'),
+                hubT('hub.pp.saveRefused', 'Not saved: {why}'), e, true);
+            let write;
             try {
                 const doc = _ppDoc, dirty = _ppDirty, saving = new Map(dirty);
                 const uid = (firebase.auth().currentUser || {}).uid || null;
@@ -11228,7 +11261,7 @@
                     return { weeks, roster, removed };
                 });
                 if (status) status.textContent = hubT('hub.pp.saving', 'Saving…');
-                let result = await hubWithTimeout(commit(), HUB_SAVE_TIMEOUT_MS);
+                let result = await hubWithTimeout(write = commit(), HUB_SAVE_TIMEOUT_MS);
                 while (result.conflicts) {
                     if (_ppDoc !== doc || status !== document.getElementById('pp-status')) return;
                     const labels = { att: hubT('hub.pp.attended', 'Attended'), s1: hubT('hub.pp.s1', 'Station 1'),
@@ -11242,7 +11275,7 @@
                         if (status) status.textContent = hubT('hub.pp.unsaved', 'Changes not saved. Your entries are still here.');
                         return;
                     }
-                    result = await hubWithTimeout(commit(JSON.stringify(result.conflicts)), HUB_SAVE_TIMEOUT_MS);
+                    result = await hubWithTimeout(write = commit(JSON.stringify(result.conflicts)), HUB_SAVE_TIMEOUT_MS);
                 }
                 saving.forEach((edit, w) => {
                     // Input typed during the write still needs a save.
@@ -11276,11 +11309,14 @@
             } catch (e) {
                 if (e && e.message === 'timeout') {
                     console.warn('[paperProgress] save timed out');
-                    if (status) status.textContent = hubT('hub.pp.saveTimeout', 'Save not confirmed. Keep the tab open and try again when connected. If you close the tab before saving, the grades are lost.');
+                    const waiting = hubT('hub.pp.saveTimeout', 'Save not confirmed. Keep the tab open and try again when connected. If you close the tab before saving, the grades are lost.');
+                    if (status) status.textContent = waiting;
+                    // The answer may still come, and say why.
+                    write.catch((late) => { if (status && status.textContent === waiting) status.textContent = refused(late); });
                     return;
                 }
                 console.warn('[paperProgress] save failed:', e);
-                if (status) status.textContent = hubT('hub.pp.saveFail', 'Save failed — check your connection.');
+                if (status) status.textContent = refused(e);
             }
         };
 
@@ -14750,7 +14786,8 @@
             const failed = error => {
                 console.error('Error grading team report:', error);
                 restore();
-                mvAlert(hubT('hub.mc.grading.saveFail', 'The grade could not be saved. Please try again.'));
+                mvAlert(hubSaveRefused(hubT('hub.mc.grading.saveFail', 'The grade could not be saved. Please try again.'),
+                    hubT('hub.mc.grading.saveRefused', 'The grade could not be saved: {why}'), error, true));
             };
             // The same report may be open on another computer, and the later
             // save replaced the other grade without a word. One document tells:
@@ -14801,13 +14838,12 @@
             if (kept) ({ grade, feedback } = kept);
             if (!eventIds.length) { saved(kept); return; }
 
-            let write;
+            let write, put;
             try {
                 // One decision, fanned out across every submission in the team
                 // report. A batch keeps it atomic — all contributors get the
                 // grade together or none do.
-                const batch = db.batch();
-                eventIds.forEach(eid => {
+                put = batch => eventIds.forEach(eid => {
                     batch.set(db.collection('gradingDecisions').doc(eid), {
                         graded: true,
                         grade: grade,
@@ -14860,6 +14896,8 @@
                 // read races it — so the queued mutation may live only in
                 // the SDK's memory, and the bound is what guarantees the
                 // teacher hears anything at all.)
+                const batch = db.batch();
+                put(batch);
                 write = batch.commit();
                 await hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS);
                 saved(kept);
@@ -14875,7 +14913,14 @@
                     // survive the teacher looking away. The list is NOT
                     // refreshed — the submission stays in Pending, which is
                     // the truthful state until the write is acknowledged.
-                    write.then(() => saved(kept), failed);
+                    let waiting = true;
+                    write.finally(() => { waiting = false; }).then(() => saved(kept), failed);
+                    hubAtDayLimit(put).then(limit => {
+                        if (!limit || !waiting) return;
+                        mvAlert(hubT('hub.mc.grading.saveLimit',
+                            'The grade for {team} is not saved yet: the app has reached its limit for today. It works again at 10:00 in the morning, Greek time. Keep the page open and the grade will be saved then. If you have to close it, write the grade down and save it after 10:00.')
+                            .replace('{team}', () => teamLbl));
+                    });
                     console.warn('[grading] team grade commit timed out:', teamLbl);
                     if (button) button.textContent = hubT('hub.mc.grading.saveTimeoutTitle', 'Grade not confirmed');
                     mvAlert(

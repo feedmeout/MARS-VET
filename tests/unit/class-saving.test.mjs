@@ -102,6 +102,24 @@ test('a refused rename moves neither the lesson, the pin nor the classroom id', 
     assert.deepEqual(h.local(), initial);
 });
 
+// Every refusal said "try again". Fails without the change.
+test('a refused class save names the reason, and that the typed name is still there', async () => {
+    const reasons = { 'resource-exhausted': /limit for today\. It works again at 10:00 in the morning, Greek time/, 'permission-denied': /not allowed/, unauthenticated: /signed out/ };
+    for (const [code, words] of Object.entries(reasons)) {
+        const h = hub({ before: () => { throw Object.assign(new Error('raw words'), { code }); } });
+        await h.create('Beta');
+        await h.rename('Beta');
+        await h.ctx.mcSettingsDeleteClass();
+        assert.equal(h.alerts.length, 3);
+        for (const said of h.alerts) {
+            assert.match(said, /^Could not save the class online: /);
+            assert.match(said, words);
+            assert.doesNotMatch(said, /raw words/);
+        }
+        assert.deepEqual(h.alerts.map(said => /What you typed is still here/.test(said)), [true, true, false]);
+    }
+});
+
 // On a slow line nothing showed that the press had been heard, and a refusal left
 // no word where the teacher had pressed. Both fail without the change.
 test('renaming and deleting a class say that they are waiting, and what happened when they fail', async () => {

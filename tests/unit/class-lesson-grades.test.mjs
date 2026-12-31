@@ -14,7 +14,8 @@ const uid = 'teacher';
 const user = { uid, email: 'test@example.org' };
 const auth = () => ({ currentUser: user });
 const firebase = { auth, firestore: { FieldValue: { serverTimestamp: Date.now, arrayRemove: id => ({ remove: id }) } } };
-const bounded = { hubWithTimeout: loadFn(hub, 'hubWithTimeout'), HUB_SAVE_TIMEOUT_MS: 25 };
+const bounded = { hubWithTimeout: loadFn(hub, 'hubWithTimeout'), HUB_SAVE_TIMEOUT_MS: 25,
+    hubSaveRefused: loadFn(hub, 'hubSaveRefused', { hubT: t, hubErrorText: loadFn(hub, 'hubErrorText', { hubT: t }) }) };
 const pending = () => new Promise(() => {});
 const storage = () => {
     const data = new Map();

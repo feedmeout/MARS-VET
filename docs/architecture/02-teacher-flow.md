@@ -1658,6 +1658,12 @@ Line numbers are `ar-app/hub.html` unless another file is named.
   page has its own `withWriteDeadline`) and the UI distinguishes
   rejected, unconfirmed and confirmed. No hub page enables IndexedDB persistence,
   so a queued write dies with the tab — and the timeout copy says exactly that.
+  A refused class save, grade, paper grade or placement in a team names its
+  reason (`hubSaveRefused`): signed out, no right, no connection, or the free
+  plan's limit for the day (`resource-exhausted`), with the hour from which the
+  app works again (10:00 in Greece). At that limit Firestore refuses a
+  transaction but keeps a plain write waiting without a word, so a grade that
+  is not answered in 10 s asks once with a transaction (`hubAtDayLimit`).
   The dashboard is the exception: `Dashboard.init` enables offline persistence
   with `synchronizeTabs`.
 

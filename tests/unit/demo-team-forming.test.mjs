@@ -29,7 +29,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -107,7 +107,7 @@ function world({ teams = [], students = [], ticked = [], pin = null, opts = {} }
         addToRoster(code, e, fromCode) {
             const t = allTeams.find((x) => x.code === code);
             if (!t) return { success: false };
-            if (opts.refuse) return { success: true, reason: opts.refuse === 'lost' ? undefined : opts.refuse, synced: Promise.resolve(false) };
+            if (opts.refuse) return { success: true, reason: opts.refuse === 'lost' ? undefined : opts.refuse, error: opts.error, synced: Promise.resolve(false) };
             t.roster.push(e);
             const from = allTeams.find((x) => x.code === fromCode);
             if (from) from.roster = from.roster.filter((x) => x !== e);
@@ -163,6 +163,7 @@ function world({ teams = [], students = [], ticked = [], pin = null, opts = {} }
         Promise, Set, Map, Array, Object, String, Number, Math, JSON,
     };
     vm.createContext(ctx);
+    vm.runInContext(['hubErrorText', 'hubSaveRefused'].map((name) => fnOf(HUB, name)).join('\n'), ctx);
     ctx.selection = selection;
     ctx.log = log;
     const roster = vm.runInContext(`({
@@ -304,6 +305,16 @@ test('a team that fills up between the count and the write: the teacher reads it
     await bulk.roster.moveSelected();
     assert.deepEqual(bulk.log.alerts, ['Alpha has just filled up from another device. Not placed there: Student E <se@x.org>']);
     assert.deepEqual(bulk.log.removed, []);
+});
+
+// Fails without the change: the teacher was sent to look at a connection that was fine.
+test('students that the server refused are named with the reason', async () => {
+    const opts = { refuse: 'lost', moveTo: 'ONE', error: Object.assign(new Error('Quota exceeded.'), { code: 'resource-exhausted' }) };
+    const w = world({ teams: [{ id: 'T1', code: 'ONE', name: 'Alpha', classId: 'C01' }], students: [S('e')], ticked: ['se@x.org'], opts });
+    await w.roster.assign('se@x.org', 'ONE');
+    await w.roster.moveSelected();
+    const limit = 'Not saved online for Student E <se@x.org>: the app has reached its limit for today. It works again at 10:00 in the morning, Greek time. Try again then.';
+    assert.deepEqual(w.log.alerts, [limit, limit]);
 });
 
 // The menu waits a moment before it writes. A teacher who opened the next class in

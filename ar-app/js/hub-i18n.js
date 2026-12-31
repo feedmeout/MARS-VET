@@ -635,6 +635,9 @@
         // had no string at all, because the code could not detect it.
         'hub.mc.grading.you':      { en: 'you', el: 'εσείς' },
         'hub.mc.grading.confirm20': { en: 'Would you like to save the grade as {grade}?', el: 'Αποθήκευση ως {grade}. Επιβεβαιώνετε;' },
+        'hub.mc.grading.saveRefused': { en: 'The grade could not be saved: {why}', el: 'Ο βαθμός δεν αποθηκεύτηκε: {why}' },
+        'hub.mc.grading.saveLimit': { en: 'The grade for {team} is not saved yet: the app has reached its limit for today. It works again at 10:00 in the morning, Greek time. Keep the page open and the grade will be saved then. If you have to close it, write the grade down and save it after 10:00.',
+                                      el: 'Ο βαθμός για την ομάδα {team} δεν αποθηκεύτηκε ακόμα: η εφαρμογή έφτασε το όριό της για σήμερα. Λειτουργεί ξανά από τις 10:00 το πρωί. Αφήστε τη σελίδα ανοιχτή και ο βαθμός θα αποθηκευτεί τότε. Αν πρέπει να την κλείσετε, σημειώστε τον βαθμό και αποθηκεύστε τον μετά τις 10:00.' },
         'hub.mc.grading.saveFail':  { en: 'The grade could not be saved. Please try again.',
                                       el: 'Δεν ήταν δυνατή η αποθήκευση του βαθμού. Δοκιμάστε ξανά.' },
         'hub.mc.grading.saveTimeoutTitle': { en: 'Grade not confirmed',
@@ -1738,6 +1741,7 @@
                                     el: 'Δεν ήταν δυνατή η φόρτωση των βαθμών και των σημειώσεων. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.' },
         'hub.pp.tooLong':          { en: 'Week {w}, {id} — use up to 40 characters for the grade and 300 for the note. Your entries have not been saved.',
                                      el: 'Εβδομάδα {w}, {id} — γράψτε έως 40 χαρακτήρες για τον βαθμό και 300 για τη σημείωση. Οι καταχωρίσεις σας δεν έχουν αποθηκευτεί.' },
+        'hub.pp.saveRefused':      { en: 'Not saved: {why}',                                                      el: 'Δεν αποθηκεύτηκε: {why}' },
         'hub.pp.saveFail':         { en: 'Save failed — check your connection.',                                  el: 'Η αποθήκευση απέτυχε — ελέγξτε τη σύνδεση.' },
         'hub.pp.saving':           { en: 'Saving…',                                                               el: 'Αποθήκευση…' },
         'hub.pp.saveTimeout':      { en: 'Save not confirmed. Keep the tab open and try again when connected. If you close the tab before saving, the grades are lost.',
@@ -2686,6 +2690,7 @@
         'hub.mc.settings.renameFailed': { en: 'The class was not renamed.', el: 'Το όνομα της τάξης δεν άλλαξε.' },
         'hub.mc.settings.deleting': { en: 'Deleting the class…', el: 'Διαγραφή της τάξης…' },
         'hub.mc.settings.deleteFailed': { en: 'The class was not deleted.', el: 'Η τάξη δεν διαγράφηκε.' },
+        'hub.mc.settings.saveRefused': { en: 'Could not save the class online: {why}', el: 'Η τάξη δεν αποθηκεύτηκε στο διαδίκτυο: {why}' },
         'hub.mc.settings.saveFailed': { en: 'Could not save the class online. Please try again.', el: 'Δεν ήταν δυνατή η αποθήκευση της τάξης στο διαδίκτυο. Δοκιμάστε ξανά.' },
         'hub.mc.settings.condSyncFailed': { en: 'Saved, but syncing to some teams failed — students may still get ' +
                                     'the old condition. Check your connection and reopen the Teams ' +
@@ -2747,6 +2752,7 @@
         'hub.roster.err.pickTeam':      { en: 'Choose the team to move them to.',                     el: 'Διαλέξτε την ομάδα όπου θα πάνε.' },
         'hub.roster.err.nothingToMoveTo':{ en: 'None of the ticked students can be moved to {team}.', el: 'Κανείς από τους επιλεγμένους μαθητές δεν μπορεί να μετακινηθεί στην ομάδα {team}.' },
         'hub.roster.err.teamFull':      { en: '{team} would have {n} students; a team holds at most 4.', el: 'Η ομάδα {team} θα είχε {n} μαθητές· μια ομάδα έχει το πολύ 4.' },
+        'hub.roster.err.refused':       { en: 'Not saved online for {names}: {why}', el: 'Δεν αποθηκεύτηκε στο διαδίκτυο για {names}: {why}' },
         'hub.roster.err.filledUp':      { en: '{team} has just filled up from another device. Not placed there: {names}', el: 'Η ομάδα {team} μόλις συμπληρώθηκε από άλλη συσκευή. Δεν μπήκαν σε αυτήν: {names}' },
         'hub.roster.skip.already':      { en: 'Already in that team: {names}', el: 'Είναι ήδη σε αυτή την ομάδα: {names}' },
         'hub.roster.skip.here':         { en: 'Already in a team of the class (Move to changes it): {names}', el: 'Είναι ήδη σε ομάδα της τάξης (αλλάζει με τη «Μετακίνηση σε»): {names}' },
@@ -2948,6 +2954,10 @@
         'hub.common.unknownError': { en: 'unknown error',
             el: 'άγνωστο σφάλμα' },
         // Why a save failed; each follows a sentence that ends in a colon.
+        'hub.common.err.limit': { en: 'the app has reached its limit for today. It works again at 10:00 in the morning, Greek time. Try again then.',
+            el: 'η εφαρμογή έφτασε το όριό της για σήμερα. Λειτουργεί ξανά από τις 10:00 το πρωί. Δοκιμάστε τότε.' },
+        'hub.common.err.typedStays': { en: 'What you typed is still here. Keep the page open, or write it down before you leave.',
+            el: 'Ό,τι γράψατε είναι ακόμα εδώ. Αφήστε τη σελίδα ανοιχτή ή σημειώστε το πριν φύγετε.' },
         'hub.common.err.permission': { en: 'your account is not allowed to do that.',
             el: 'ο λογαριασμός σας δεν έχει αυτό το δικαίωμα.' },
         'hub.common.err.signedOut': { en: 'you are signed out. Sign in and try again.',
