@@ -788,8 +788,9 @@ const LeaderboardSystem = {
     // reads it back (public read, same posture as teamDrafts) and merges its
     // own device-local evidence on top.
 
-    // The testing sandbox ("Default Class"): PseudonymisedIds.DEFAULT_CLASSROOM_ID.
+    // The testing sandbox: PseudonymisedIds.DEFAULT_CLASSROOM_ID and _NAME.
     SANDBOX_CLASS_ID: 'C00',
+    SANDBOX_CLASS_NAME: 'Default Class',
     // The device's record of the standings it published for a class with lessons
     // before the window: { snapshot doc id: what they were computed from }.
     PUBLISHED_KEY: 'marsvet-published-standings',
@@ -834,17 +835,15 @@ const LeaderboardSystem = {
             // class list; a class with a research pin scores with the default,
             // the same lock its Settings row shows. Each session's own arm is
             // checked on top of that (_presetForSession).
-            const { presets: presetByClass, names } = await this._fetchClassPresets(db, user.uid);
+            const { presets: presetByClass, names, gone } = await this._fetchClassPresets(db, user.uid);
 
             // A run keeps the name its class had that day. The class's id
             // survives a rename and no other class gets it, so the runs before
             // and after a rename stand on one board, under today's name.
             const nameOf = (s) => (s && s.teacherUid === user.uid && names.get(s.classId)) || (s && s.className) || null;
-            // A deleted class's runs keep its name too, and stay off the board
-            // of the class that has it now. The sandbox's can carry any id.
-            const taken = new Set(names.values());
-            const ofDeleted = (s) => !!s && s.teacherUid === user.uid && !!s.classId && !names.has(s.classId) &&
-                taken.has(s.className) && s.className !== names.get(this.SANDBOX_CLASS_ID);
+            // A deleted class's runs keep its name too, and make no board: it
+            // would wait there for the next class that gets the name.
+            const ofDeleted = (s) => !!s && s.teacherUid === user.uid && gone(s.classId, s.className);
 
             const byClass = new Map();
             for (const entry of feed) {
@@ -864,7 +863,7 @@ const LeaderboardSystem = {
             // one entry per paper team so they rank alongside AR teams — and
             // make sure a class that is ENTIRELY paper (the usual case: one
             // condition per class) still gets its snapshot published.
-            const paperByClass = await this._fetchPaperTeamEntries(db, user.uid, names);
+            const paperByClass = await this._fetchPaperTeamEntries(db, user.uid, names, gone);
             for (const [key] of paperByClass) {
                 if (!byClass.has(key)) {
                     byClass.set(key, { className: key === 'default' ? null : key, entries: [], ids: new Set() });
@@ -966,9 +965,11 @@ const LeaderboardSystem = {
     },
 
     /**
-     * { presets, names } of the signed-in teacher's classes. `names` is
-     * Map<classId, today's class name>. `presets` is Map<className, presetId>
-     * of the classes that chose a non-default leaderboard preset and carry no
+     * { presets, names, gone } of the signed-in teacher's classes. `names` is
+     * Map<classId, today's class name>. `gone(classId, className)` tells a
+     * class that is no longer in the list; the sandbox's runs can carry any
+     * id, and nothing is gone while the list could not be read. `presets` is
+     * Map<className, presetId> of the classes that chose a non-default leaderboard preset and carry no
      * research pin. The class list is teacherClasses/{uid}; the pins are teacherConditions/{uid}
      * plus the ones the browser holds (marsvet-condition-assignments, the
      * hub's map on the same origin), and a class pinned in either scores
@@ -978,6 +979,8 @@ const LeaderboardSystem = {
     async _fetchClassPresets(db, uid) {
         const out = new Map();
         const names = new Map();
+        const withoutId = [this.SANDBOX_CLASS_NAME];
+        let listed = false;
         const ARMS = ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'];
         const pinned = (map, name) => !!(map && map[name] && ARMS.indexOf(map[name].condition) !== -1);
         try {
@@ -989,9 +992,11 @@ const LeaderboardSystem = {
             let localPins = {};
             try { localPins = JSON.parse(localStorage.getItem('marsvet-condition-assignments') || '{}') || {}; } catch (e) { localPins = {}; }
             const classes = (classesSnap && classesSnap.exists && (classesSnap.data() || {}).classes) || [];
+            listed = Array.isArray(classes) && classes.length > 0;
             (Array.isArray(classes) ? classes : []).forEach((c) => {
                 if (!c || typeof c.name !== 'string') return;
                 if (c.specId && c.name) names.set(c.specId, c.name);
+                else withoutId.push(c.name);
                 if (out.has(c.name)) return;
                 const preset = this.presetId(c.leaderboardWeights);
                 if (!preset || preset === 'default') return;
@@ -1002,7 +1007,8 @@ const LeaderboardSystem = {
             console.warn('[Leaderboard] class scoring presets unavailable, publishing with the default:', e);
             out.clear();
         }
-        return { presets: out, names };
+        const gone = (id, name) => listed && !!id && !names.has(id) && !withoutId.includes(name);
+        return { presets: out, names, gone };
     },
 
     /**
@@ -1014,7 +1020,7 @@ const LeaderboardSystem = {
      * appears on the board from week 1. Best-effort: any failure returns
      * what was collected so the AR publish is never blocked.
      */
-    async _fetchPaperTeamEntries(db, uid, names) {
+    async _fetchPaperTeamEntries(db, uid, names, gone) {
         const out = new Map();
         try {
             // Owner-scoped. paperProgress docs are keyed {uid}__{classId}
@@ -1033,6 +1039,8 @@ const LeaderboardSystem = {
                 const docIdClass = String(doc.id).indexOf('__') !== -1
                     ? String(doc.id).split('__')[1] : doc.id;
                 const classId = pp.classId || docIdClass;
+                // An old progress log can carry the class's name for its id.
+                if (gone && classId !== pp.className && gone(classId, pp.className)) continue;
 
                 // Per-student aggregates across every logged week.
                 const byStudent = {};
@@ -1141,6 +1149,32 @@ const LeaderboardSystem = {
             ? 'default'
             : (String(key).replace(/[\/\\#?%]+/g, '_').slice(0, 100) || 'default');
         return teacherUid + '__' + safeClass;
+    },
+
+    /**
+     * The published standings of a class that was deleted or renamed. Left
+     * under the old name, they would be shown to the students of the next
+     * class that gets it. A renamed class takes its own along to the new name,
+     * so its students have them until they are published again. Best-effort:
+     * the class itself is saved by then.
+     */
+    async retireClassSnapshot(oldName, newName = null) {
+        try {
+            if (typeof firebase === 'undefined' || !firebase.firestore ||
+                !firebase.apps || !firebase.apps.length) return;
+            const user = (firebase.auth && firebase.auth().currentUser) || null;
+            if (!user || user.isAnonymous) return;
+            const boards = firebase.firestore().collection('classLeaderboards');
+            const from = this._snapshotDocId(user.uid, oldName);
+            const to = newName && this._snapshotDocId(user.uid, newName);
+            const snap = await boards.doc(from).get();
+            // 'A/B' and 'A_B' share a doc: it can be the other class's.
+            if (!snap.exists || (snap.data() || {}).className !== oldName) return;
+            if (to) await boards.doc(to).set({ ...snap.data(), className: newName });
+            if (to !== from) await boards.doc(from).delete();
+        } catch (e) {
+            console.warn('[Leaderboard] the standings under the old class name could not be removed:', e);
+        }
     },
 
     fetchPublishedClassTeams() {

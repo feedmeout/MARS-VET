@@ -612,7 +612,7 @@ sandbox Reset) section. Every control carries an
   failure; removes the class from `marsvet-classes`/`teacherClasses`, releases its
   device-local name → C## mapping (so a class re-created under the same name
   mints a fresh C## instead of inheriting the deleted class's teams), deletes its
-  condition assignment, clears the selection. Teams and research data in Firebase
+  condition assignment and its published standings, clears the selection. Teams and research data in Firebase
   are deliberately untouched.
 - **Sandbox only** — **Reset sandbox** (`mcV2ResetDefaultClass`) replaces
   Delete for the built-in `Default Class`. Deletes the teacher's own

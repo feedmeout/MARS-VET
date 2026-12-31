@@ -102,6 +102,21 @@ test('a refused rename moves neither the lesson, the pin nor the classroom id', 
     assert.deepEqual(h.local(), initial);
 });
 
+// The next class with the name showed the old one's teams to its students.
+test('the standings of a class go with its name, once the server has saved the change and not before', async () => {
+    const retired = h => { const said = []; h.ctx.LeaderboardSystem = { retireClassSnapshot: (...a) => said.push(plain(a)) }; return said; };
+    const refused = hub({ before: denied });
+    const none = retired(refused);
+    await refused.rename('Beta');
+    await refused.ctx.mcSettingsDeleteClass();
+    assert.deepEqual(none, []);
+    const h = hub();
+    const said = retired(h);
+    await h.rename('Beta');
+    await h.ctx.mcSettingsDeleteClass();
+    assert.deepEqual(said, [['Alpha', 'Beta'], ['Beta']]);
+});
+
 // The code of a paper student is made of their name and the class name: after a
 // rename the first questionnaire no longer joined the next. Fails without the change.
 test('a paper class is renamed only after the teacher has read what happens to the codes', async () => {

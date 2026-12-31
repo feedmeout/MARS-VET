@@ -10344,6 +10344,8 @@
                 return;
             }
 
+            window.LeaderboardSystem?.retireClassSnapshot(selected, newName);
+
             // Migrate condition assignment so the new name keeps the same condition.
             // Both names change: the old one is cleared, so the teacher's
             // other browsers drop its pin, and the new one is set.
@@ -10498,6 +10500,8 @@
                 }
                 return;
             }
+
+            window.LeaderboardSystem?.retireClassSnapshot(selected);
 
             // Release the device-local name → C## mapping, mirroring the
             // rename block above. Kept, it handed a class re-created under the

@@ -84,6 +84,42 @@ test('a new class with a deleted class\'s name starts empty, on the teacher\'s b
     assert.deepEqual(published(s, 'me__3A'), all('C02', 1));
 });
 
+test('the published standings of a deleted class go, and do not come back for the next class with its name', async () => {
+    const s = school();
+    s.classes('me', ['C01', '3A'], ['C02', '3B']);
+    s.docs.paperProgress.set('me__C09', { teacherUid: 'me', classId: 'C09', className: 'Paper', weeks: { W1: { x: { att: true } } } });
+    s.docs.teams.set('p1', { classId: 'C09', createdBy: 'me', teamName: 'Paper Team', condition: 'PAPER_SYMMETRIC', students: [{ id: 'x' }] });
+    for (const w of [1, 2]) { s.lesson(w, 'C01', '3A'); s.lesson(w, 'C02', '3B'); }
+    const p = page(s);
+    await p.open();
+    assert.ok(s.docs.classLeaderboards.has('me__3A'));
+    s.classes('me', ['C02', '3B']);                       // the hub deletes 3A
+    await p.LB.retireClassSnapshot('3A');
+    assert.deepEqual([...s.docs.classLeaderboards.keys()], ['me__3B']);
+    p.LB._lastPublishedAt = 0;                            // its runs are still among the newest 500
+    await p.open();
+    assert.deepEqual([...s.docs.classLeaderboards.keys()], ['me__3B']);
+});
+
+test('a renamed class takes its published standings along, and leaves none under the old name', async () => {
+    const s = school();
+    s.classes('me', ['C01', '3A']);
+    s.lesson(1, 'C01', '3A');
+    const p = page(s);
+    await p.open();
+    await p.LB.retireClassSnapshot('3A', '3A morning');
+    assert.deepEqual([...s.docs.classLeaderboards.keys()], ['me__3A morning']);
+    assert.equal(s.docs.classLeaderboards.get('me__3A morning').className, '3A morning');
+    assert.deepEqual(published(s, 'me__3A morning'), all('C01', 1));
+    // One doc for 'A/B' and 'A_B': the other class's standings stay.
+    s.docs.classLeaderboards.set('me__A_B', { className: 'A_B', teams: [] });
+    await p.LB.retireClassSnapshot('A/B');
+    assert.ok(s.docs.classLeaderboards.has('me__A_B'));
+    // Two spellings with one doc id: it keeps the new name, and is not deleted.
+    await p.LB.retireClassSnapshot('A_B', 'A/B');
+    assert.equal(s.docs.classLeaderboards.get('me__A_B').className, 'A/B');
+});
+
 test('the published standings count every week of each class, past the newest 500 sessions', async () => {
     const s = threeClasses();
     assert.equal(s.docs.sessions.size, 672);

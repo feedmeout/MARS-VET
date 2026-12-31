@@ -321,7 +321,7 @@ test('case 8: a team entry carries the weights of its shown score; paper and old
         assert.ok(f in plain, f);
     }
     // Paper entries are grade means, not weighted composites: no weights.
-    const paper = body(LBS, 'async _fetchPaperTeamEntries(db, uid, names) {');
+    const paper = body(LBS, 'async _fetchPaperTeamEntries(db, uid, names, gone) {');
     assert.doesNotMatch(paper, /weights/);
 });
 
@@ -570,7 +570,7 @@ test('after a rename a class keeps one board, under its new name, with its own p
     assert.equal(fb.writes[0].data.teams[0].weights.preset, 'collaboration');
 });
 
-test('a run of a deleted class or without a class id keeps its own name; one of another teacher is not published', async () => {
+test('a run without a class id keeps its own name; one of a deleted class or of another teacher is not published', async () => {
     const feed = [
         run({ team: 'A', className: 'Other teacher', sessionId: 'a' }),
         run({ team: 'B', className: 'Deleted', sessionId: 'b' }),
@@ -583,7 +583,13 @@ test('a run of a deleted class or without a class id keeps its own name; one of 
     const LB = engine(storage(), { firebase: fb.firebase });
     LB.init({});
     assert.equal(await LB.publishClassSnapshots(feed), true);
-    assert.deepEqual(fb.writes.map((w) => w.data.className), ['Deleted', 'No id']);
+    assert.deepEqual(fb.writes.map((w) => w.data.className), ['No id']);
+    // With no answer on the class list nothing is taken for deleted.
+    const fb2 = fakeFirebase({ failClasses: true });
+    const LB2 = engine(storage(), { firebase: fb2.firebase });
+    LB2.init({});
+    await LB2.publishClassSnapshots(feed);
+    assert.deepEqual(fb2.writes.map((w) => w.data.className), ['Deleted', 'No id']);
 });
 
 // ── the hub ─────────────────────────────────────────────────────────────────

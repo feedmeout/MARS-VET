@@ -4120,7 +4120,7 @@
         summary: 'The standings count every lesson of the class. Before, the ones that students see counted the newest 500 ' +
             'sessions of all the teacher\'s classes, so with three classes of 28 the first weeks fell out after six, and ' +
             'the hub\'s counted only the lessons since the class was last renamed. A new class with the name of a deleted ' +
-            'one no longer has that one\'s teams among its own.',
+            'one no longer has that one\'s teams among its own, and the standings of a deleted class are removed.',
         fixCommittedUtc: '2026-12-31',
         boundaryIsApproximate: true,
         boundaryNote: 'Applies when the teacher\'s dashboard loads the new bundle and publishes the standings again.',

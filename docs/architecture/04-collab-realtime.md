@@ -1343,8 +1343,8 @@ quality per scenario; its channel key mirrors `marsvetTeamChannelKey`.
 the doc id's `__`-prefix to equal the caller's uid and pin `publishedBy` to it),
 throttled by `PUBLISH_THROTTLE_MS`
 (5 min), `demo_`-prefixed sessions and, for an admin, who reads them all, other
-teachers' sessions filtered out (`_ownLessons`), the sessions of a deleted class
-kept off the board of the class that has its name now, a class's lessons from
+teachers' sessions filtered out (`_ownLessons`), the sessions and
+paper marks of a deleted class left out, a class's lessons from
 before the newest 500 added (`docs/architecture/06-research-analytics.md`,
 "A class's whole programme"), and paper-arm teams
 overlaid from the hub's `paperProgress` log (`_fetchPaperTeamEntries`;
@@ -1359,6 +1359,9 @@ and station boxes and stays out of the class mean and top score. Document id `{t
 so teachers never clobber each other. `fetchPublishedClassTeams` reads
 it back scoped: student context matches by own-team presence; teacher context
 only among the owning teacher's documents, never cross-teacher by class name.
+When a class is deleted the hub deletes its document, and when it is renamed it
+moves it to the new name (`retireClassSnapshot`), so the next class that gets
+the old name does not show these teams to its students.
 
 ### UI (`ar-app/js/leaderboard-ui.js`)
 

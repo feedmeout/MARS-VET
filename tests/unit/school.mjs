@@ -73,6 +73,7 @@ export function firestoreOf(s, { fail = null } = {}) {
         doc: (id) => ({
             get: async () => ({ exists: s.docs[name].has(id), data: () => s.docs[name].get(id) }),
             set: async (d) => { s.docs[name].set(id, d); writes.push(id); },
+            delete: async () => { s.docs[name].delete(id); },
         }),
     });
     return { db: { collection: (name) => query(name) }, reads, writes };
