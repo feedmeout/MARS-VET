@@ -12134,7 +12134,9 @@
                         const keys = [
                             `t:${teamKeyFor(sess, e.participantId)}::${scen}::${loc}`,
                             `s:${e.sessionId}::${scen}::${loc}`,
-                            `p:${teamKeyFor(sess, e.participantId)}::${scen}::${loc}::${e.participantId}`,
+                            // The check of a student whose data was deleted has no code any more
+                            // (scripts/team-record.mjs).
+                            `p:${teamKeyFor(sess, e.participantId)}::${scen}::${loc}::${e.participantId || 'erased'}`,
                         ];
                         keys.forEach(key => {
                             const prev = autoGrades.get(key);
@@ -12208,7 +12210,8 @@
                             // A sent report has its sender's own check, not that of
                             // the draft that the lesson's end handed in meanwhile.
                             const sender = e.data && e.data.pendingSubmissionId && (e.data.recorderStudentId || e.participantId);
-                            return (sender && autoGrades.get(`p:${teamKeyFor(session, e.participantId)}::${scen}::${loc}::${sender}`))
+                            const own = `p:${teamKeyFor(session, e.participantId)}::${scen}::${loc}::`;
+                            return (sender && (autoGrades.get(own + sender) || autoGrades.get(own + 'erased')))
                                 || autoGrades.get(`t:${teamKeyFor(session, e.participantId)}::${scen}::${loc}`)
                                 || autoGrades.get(`s:${e.sessionId}::${scen}::${loc}`) || null;
                         })(),

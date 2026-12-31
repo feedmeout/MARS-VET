@@ -4336,7 +4336,9 @@
             'teammate has sent one. Before, it was refused, and the teammate\'s older draft was handed in. The teammate ' +
             'who was writing meanwhile sees which of their lines it lacks and can take it back with Undo; the lines then ' +
             'go into its empty blanks. Where the lesson ended first, the station has two writing_submission events of ' +
-            'the team: the draft that the end handed in, and later the report that was sent.',
+            'the team: the draft that the end handed in, and later the report that was sent. A report sent less than a ' +
+            'minute after the connection was lost may be there twice with the same data.pendingSubmissionId, once from ' +
+            'the Recorder\'s phone (data.finalizedVia local-offline) and once from the phone of the teammate.',
         fixCommittedUtc: '2026-12-31',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
@@ -4349,7 +4351,8 @@
             flag: 'writing_submission.data.pendingSubmissionId'
         },
         notFolded: 'Reports that were refused before the change stayed on the student\'s phone and cannot be brought back. ' +
-            'Exports list every event; none is dropped or merged.'
+            'Exports list every event; none is dropped or merged. The change holds for the Recorder: a report that a ' +
+            'teammate in the Recorder\'s seat sent with no connection is still refused once a third student has the seat.'
     }, {
         id: 'ROOM-BUTTON-BAR',
         metric: 'what an AR student sees in the camera view before the 3D room\'s models (ar_camera_time: tapped_3d, ' +

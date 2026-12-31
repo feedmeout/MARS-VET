@@ -159,6 +159,26 @@ test('the reports stay in Grading and in the marks, to the digit, from the mark 
     assert.deepEqual(docs.gradingDecisions, was.gradingDecisions);
 });
 
+// The report keeps the check of its own sender. A teammate's older draft, handed in
+// by the lesson's end, has a check of its own and a later time: without the leaver's
+// code the suggestion fell back to that one. Fails without the change: 1 of 1.
+test('the suggested mark stays that of the report the leaver sent, whichever phone recorded it', async () => {
+    for (const phone of ['sess_1', 'sess_2']) {
+        const docs = lesson();
+        docs.events.lateCheck = { ...structuredClone(docs.events.check), sessionId: 'sess_2', participantId: 'S002', userId: 'u-S002',
+            timestamp: '2026-11-20T09:39:00.000Z', data: { ...docs.events.check.data, score: 0.25, factualCorrect: 1 } };
+        if (phone === 'sess_2') Object.assign(docs.events.first, { sessionId: 'sess_2', participantId: 'S002', userId: 'u-S002' });
+        delete docs.gradingDecisions.first;   // not graded yet: the suggestion is shown
+        const suggested = async () => (await cards(docs)).filter((c) => /Rovers/.test(c)).map((c) => (c.match(/suggestion: (\d+)\/100/) || [])[1]).filter(Boolean);
+        assert.deepEqual(await suggested(), ['75'], phone);
+        const h = processor(REQUEST, docs);
+        await h.mark();
+        assert.deepEqual(await suggested(), ['75'], phone + ', the days of grace');
+        await h.purge();
+        assert.deepEqual(await suggested(), ['75'], phone + ', after the purge');
+    }
+});
+
 test('the student’s own measures go; a teammate who wrote the report keeps theirs', async () => {
     const docs = lesson();
     await processor(REQUEST, docs).mark();
