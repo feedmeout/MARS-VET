@@ -13,7 +13,8 @@
  *      erasure, and another's data deleted between two exports; then with an
  *      event put back under its old time, which only the server's count shows.
  *      The later exports read what is new, and nothing of a student who left
- *      stays in the browser's store;
+ *      stays in the browser's store. The files hold every teacher's paper logs,
+ *      and no account id or address;
  *   2. with the day's reads used up in the middle: no file, the words on the
  *      page, and the next try reads only the rest;
  *   3. with the line cut: no file, though a plain get() of the questionnaires
@@ -79,8 +80,10 @@ function idMaker(state) {
     return () => {
         let id = '';
         for (let i = 0; i < 20; i++) {
-            state = (state * 1103515245 + 12345) % 2147483648;
-            id += 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[(state >> 12) % 62];
+            state = (state + 0x6D2B79F5) | 0;   // mulberry32
+            let t = Math.imul(state ^ (state >>> 15), 1 | state);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            id += 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[((t ^ (t >>> 14)) >>> 0) % 62];
         }
         return id;
     };
@@ -139,10 +142,12 @@ async function seed() {
     for (let n = 1; n <= STUDENTS; n++) {
         const items = Object.fromEntries([...Array(8)].map((_, i) => [`sflcas_${i + 1}`, 1 + ((n + i) % 5)]));
         for (const timepoint of ['T1', 'T2']) {
-            docs.push([`questionnaires/q_${timepoint}_${n}`, { timepoint, studentId: student(n), teacherUid: TEACHERS[n <= STUDENTS / 2 ? 0 : 1], classId: n <= STUDENTS / 2 ? 'C01' : 'C02',
+            docs.push([`questionnaires/q_${timepoint}_${TEACHERS[n <= STUDENTS / 2 ? 0 : 1]}_${student(n)}`, { timepoint, studentId: student(n), teacherUid: TEACHERS[n <= STUDENTS / 2 ? 0 : 1], classId: n <= STUDENTS / 2 ? 'C01' : 'C02',
                 age: 16, gender: 'f', l1: 'Greek', ...items, timestamp: new Date(START + n * 1000).toISOString(), savedAt: new Date(START + n * 1000) }]);
         }
     }
+    TEACHERS.forEach((uid, i) => docs.push([`paperProgress/${uid}__C01`, { teacherUid: uid, classId: 'C01', students: [`P_0000000${i}`],
+        weeks: { 1: { [`P_0000000${i}`]: { att: true, s1: true, s2: false, grade: '15', note: `seen by ${uid}` } } }, updatedAt: now.toISOString() }]));
     const newId = idMaker(7);
     for (let week = 1; week <= LESSONS; week++) {
         for (let n = 1; n <= STUDENTS; n++) docs.push(...lesson(n, week, START + week * 7 * DAY, newId));
@@ -254,6 +259,7 @@ test('every later export gives the files of a computer that reads everything, an
     kept.on('console', (m) => { if (m.text().includes('[events-copy]')) said.push(m.text()); });
     /** The exports on the computer that keeps the events and on one that has none of them: the same files. Returns the events the first read. */
     const same = async (why, runs = [hubExport, dashboardExport]) => {
+        expect((await emu.listDocs('events')).length, `${why}: the database holds the events the test counts on`).toBe(total);
         const other = await computer(browser);
         let read = 0;
         for (const run of runs) {
@@ -262,7 +268,10 @@ test('every later export gives the files of a computer that reads everything, an
             const theirs = await run(other);
             expect(theirs.events, `${why}: the other computer reads every event`).toBeGreaterThanOrEqual(total);
             expect(Object.keys(mine.files), why).toEqual(Object.keys(theirs.files));
-            for (const [name, text] of Object.entries(theirs.files)) expect(mine.files[name] === text, `${why}: ${name}`).toBe(true);
+            for (const [name, text] of Object.entries(theirs.files)) {
+                expect(mine.files[name] === text, `${why}: ${name}`).toBe(true);
+                expect(/flow-|uid-|example\.test/.exec(text), `${name}: an account id or an address`).toBeNull();
+            }
             read += mine.events;
         }
         await other.context().close();
@@ -274,6 +283,8 @@ test('every later export gives the files of a computer that reads everything, an
     const bundle = JSON.parse(Object.values(first.files)[0]);
     expect(bundle.session_log.length).toBe(STUDENTS * LESSONS);
     expect(bundle.learning_analytics.length).toBeGreaterThan(0);
+    // The two teachers' paper classes, which are both a C01.
+    expect(bundle.paper_progress.map((row) => [row.student_id, row.teacher_id])).toEqual([['P_00000000', 'TCH2'], ['P_00000001', 'TCH3']]);
 
     const again = await hubExport(kept);
     expect(again.files).toEqual(first.files);
