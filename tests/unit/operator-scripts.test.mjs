@@ -68,7 +68,7 @@ test('the participant-data collections that were missing are now wiped', () => {
     const wiped = new Set(listOf(WIPE, 'WIPE_COLLECTIONS'));
     for (const c of ['questionnaires', 'paperProgress', 'teamShares', 'teamDecisions',
                      'teamDrafts', 'teacherConditions', 'teacherClasses', 'customScenes',
-                     'erasureAudit']) {
+                     'erasureAudit', 'erasureHeld']) {
         assert.ok(wiped.has(c), `${c} holds participant data and must be cleared by a wipe`);
     }
 });

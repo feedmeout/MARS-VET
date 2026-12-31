@@ -73,11 +73,16 @@ learner's pseudonym:
 
 | Key field | Collections |
 |---|---|
-| `participantId` | `events`, `sessions` |
+| `participantId` | `events`, `sessions`, `erasureHeld` |
 | `pseudonym` | `consents`, `diagnosticResults`, `writingSubmissions` |
 | `studentId` | `questionnaires`, `paper_micro_surveys`, `help-requests` |
 | `pseudoId` | `pseudonymised_ids` |
 | auth uid (doc id) | `users`, `students`, `studentIdClaims` — `UID_KEYED` |
+
+A team's report is not tagged. `keepTeamReport` rewrites its event in place as the
+team's own record, without the student (`scripts/team-record.mjs`), and keeps the
+original in `erasureHeld` until the purge, so Grading and the grade file keep the
+report from the mark on.
 
 For an approved final `S###` without `authUid`, `markRequest` uses the document id
 of a unique `studentIdClaims.pseudoId` match. It records that uid on the request
@@ -357,6 +362,7 @@ Client-side substitute for an Admin-SDK account delete (Cloud Functions are not 
 | `_truncated` | `true`, optional | the device's storage was full and events not yet sent were dropped from its copy (event `storage_truncated`) |
 | `userId` | string | auth uid of the first writer |
 | `savedAt` | server timestamp | last save |
+| `teamRecord` | `true`, optional | not a visit: the team's session for a report whose student had their data erased (`teamrecord_<hash>`). It has the team, class and scenario fields and the lesson's hour, and no `participantId`; written by the erasure processor |
 
 ### classSessions
 
@@ -455,6 +461,7 @@ Immutable, append-only research log.
 | `data` | map | event-type-specific payload; for `writing_submission` it includes the full response text |
 | `userId` | string | auth uid at save |
 | `savedAt` | server timestamp | ingest time |
+| `teamRecord` | `true`, optional | the team's own record of a report whose student had their data erased: no `participantId` and no `userId`, `sessionId` is the team's `teamrecord_<hash>` (written by the erasure processor) |
 
 ### conditions
 
@@ -1493,6 +1500,15 @@ The GDPR right-to-erasure queue.
   recoverable during the grace window.
 - **Readers**: the hub's Admin tab › Erasure requests (the completed list, and the
   downloaded erasure record, joined with `deletionRequests` by request id).
+
+### erasureHeld
+
+- **Path**: `erasureHeld/{eventId}` — the id of the `events` document it was copied from.
+- **Writer**: the erasure processor only (`keepTeamReport`). It holds the event of a team's
+  report as the student's phone logged it, with the three erasure tags, for the days in
+  which the request can be cancelled. The purge deletes it; `--cancel` writes it back to
+  `events` and removes the team's session.
+- **Rules**: none, so every client is denied.
 
 ## Research archive
 

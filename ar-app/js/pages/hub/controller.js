@@ -17289,7 +17289,7 @@
                     study: scope.study
                 });
 
-                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables. Sessions: {n}. Questionnaire responses: {q}. CSV files: {files}, plus the register of known dataset discontinuities.').replace('{n}', merged.length).replace('{q}', questionnaires.length).replace('{files}', tables.length) + ' ' + paperLogScopeText());
+                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables. Sessions: {n}. Questionnaire responses: {q}. CSV files: {files}, plus the register of known dataset discontinuities.').replace('{n}', merged.filter(r => !r.session.teamRecord).length).replace('{q}', questionnaires.length).replace('{files}', tables.length) + ' ' + paperLogScopeText());
             } catch (error) {
                 console.error('Export error:', error);
                 mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));
@@ -17352,7 +17352,7 @@
                 a.click();
                 URL.revokeObjectURL(url);
 
-                mvAlert(hubT('hub.export.bundleDone', 'The research bundle has been exported. Sessions: {n}. Questionnaire responses: {q}.').replace('{n}', merged.length).replace('{q}', bundle.questionnaires.length) + ' ' + paperLogScopeText());
+                mvAlert(hubT('hub.export.bundleDone', 'The research bundle has been exported. Sessions: {n}. Questionnaire responses: {q}.').replace('{n}', merged.filter(r => !r.session.teamRecord).length).replace('{q}', bundle.questionnaires.length) + ' ' + paperLogScopeText());
             } catch (error) {
                 console.error('Export error:', error);
                 mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));

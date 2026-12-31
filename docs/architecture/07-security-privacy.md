@@ -743,7 +743,7 @@ Three modes, all idempotent, all needing Google credentials (keyless federation 
 |---|---|---|
 | MARK (default) | `node scripts/process-deletion-requests.mjs` | tag matching docs `_erasurePending` / `_erasureRequestId` / `_erasureMarkedAt`, write an `erasureAudit` record, move the request to `status:'marked'` with a `purgeAfter` deadline |
 | PURGE | `… --purge` | `purgeExpired` repeats `markRequest` for each expired request using its original id and deadline. It redacts shared documents, deletes tagged records and the learner's account, then sets `status:'done'` and drops the request's identifiers. The audit loses them after `ERASURE_KEEP_PAIR_DAYS` (35 days by default). Until then `purgeLateRows` deletes, on every run, what a second phone of the learner still sends under the old pseudonym; never for a paper code, or for a number that an account holds now. |
-| CANCEL | `… --cancel <requestId>` | strip the three tags from every doc marked for that request, `status:'cancelled'` |
+| CANCEL | `… --cancel <requestId>` | strip the three tags from every doc marked for that request, put the held team reports back (`releaseHeldReports`), `status:'cancelled'` |
 
 `--dry-run` works in all three. `ERASURE_GRACE_DAYS` defaults to 7.
 
@@ -783,6 +783,7 @@ marked, then hard-deleted:
 | `diagnosticResults` | `pseudonym` |
 | `writingSubmissions` | `pseudonym` |
 | `help-requests` | `studentId` |
+| `erasureHeld` | `participantId` |
 | `pseudonymised_ids` | `pseudoId` |
 
 The field names are **not** uniformly `pseudonym`, and once were: the cascade
@@ -811,7 +812,7 @@ documents are **never marked**, only redacted at purge, and the document is kept
 | `redactTeamShares` | `teamShares` | `shares.<role>` entries whose `by` is the pseudonym |
 | `redactReportField` | `teamDrafts` | only `writerUid` matching the account. The team keeps the text. |
 | `redactReportField` | `events`, `sessions` | After the participant's rows are deleted, purge removes their `userId` from any remaining rows they uploaded for a classmate on a shared device. |
-| `redactReportEvents` | `events` | In reports recorded, or taken back, on a teammate's device, the value of `data.recorderStudentId` becomes `erased`. The event stays the teammate's; the Grading card then names nobody as the sender. |
+| `redactReportEvents` | `events`, `erasureHeld` | In reports recorded, or taken back, on a teammate's device, the value of `data.recorderStudentId` becomes `erased`, and the writer's time on it goes (`data.timeSpentSeconds`, `data.recorderSubmittedAtMs`). The event stays the teammate's; the Grading card then names nobody as the sender. |
 | `redactReportField` and `redactFinalizedBy` | `pendingSubmissions` | only `recorderStudentId` and `finalizedBy` values matching the pseudonym or uid. The team keeps the text and any other teammate's attribution. Purge and cancel also clear tags left by earlier processor versions. |
 | `scrubDeletedStudentTombstone` | `deletedStudents` | `name` and `email`. The doc itself must survive — it is what blocks a re-registration. |
 
@@ -820,13 +821,24 @@ the withdrawing learner stays visible in their team, because tagging the
 document would make the team disappear for the three teammates who did not
 withdraw.
 
-A second cost falls on the teammates' marks. Grading and the grade file count a
-report by the `writing_submission` event of the device that sent it, as a rule
-the Recorder's, and that event is hidden from the mark step on and deleted at the
-purge. The team keeps the text in `pendingSubmissions` and `teamDrafts`, but the
-report leaves Grading, and the automatic columns of the grade file fall for the
-whole team. A grade that the teacher entered stays in the file's Teacher Grade
-column (`fetchManualTeamGrades`).
+**The team's reports stay the team's.** Grading and the grade file count a report
+by the `writing_submission` event of the device that sent it, as a rule the
+Recorder's. The mark step does not hide that event. It rewrites it in place as
+the team's own record (`keepTeamReport`; `scripts/team-record.mjs` lists the
+fields that may stay): the text, the counts made from it, the automatic mark, the
+station and the team. The student's code, account, session and times are not on
+it. Its document id stays, because the teacher's grade is kept under it, and it
+gets a session of the team (`sessions/teamrecord_<hash>`, `teamRecord: true`)
+that names no student and gives the lesson's hour. A teammate who wrote the
+report stays named as its writer. The original event waits, tagged, in
+`erasureHeld`, a collection that the rules open to nobody: the purge deletes it
+and a cancel puts it back. The three writes are one batch, so a run that stops
+half way leaves each report as it was or done. So the report, its automatic mark
+and its hand grade stay through the seven days and after them. The team's session
+does not count as a visit on the dashboard, and the research tables, whose rows
+are students, leave it out. A report handed in without a team goes with its
+student. The part of the calculated grade that counts the actions of each student
+is worked out from the students who remain.
 
 **Deliberately excluded:** `learnerProfiles` — keyed by sanitised email, which
 erasure-by-pseudonym cannot reach, and resolving pseudonym→email here would

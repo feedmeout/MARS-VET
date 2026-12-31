@@ -1871,7 +1871,7 @@ class FirebaseService {
             // All sessions the caller may read (own stamp, or all for admin)
             const base = await this._scopedCollection('sessions');
             const sessionsSnapshot = await base.get();
-            const sessions = this._visibleDocs(sessionsSnapshot).map(doc => doc.data());
+            const sessions = this._visibleDocs(sessionsSnapshot).map(doc => doc.data()).filter(s => !s.teamRecord);
 
             // Calculate stats
             const totalSessions = sessions.length;

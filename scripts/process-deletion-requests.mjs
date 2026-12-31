@@ -20,7 +20,9 @@
  *                        then, for each approved request, tag the matching docs with
  *                        `_erasurePending` + `_erasureRequestId` + a timestamp,
  *                        write an `erasureAudit` record, and move the request
- *                        to status="marked" with a `purgeAfter` deadline.
+ *                        to status="marked" with a `purgeAfter` deadline. The
+ *                        team's reports among them stay, without the student
+ *                        (keepTeamReport).
  *   --purge            — repeat the mark and delete tagged docs for requests whose
  *                        grace window has elapsed (status="marked",
  *                        purgeAfter <= now), delete the learner's Firebase
@@ -76,6 +78,7 @@ import { initializeApp, applicationDefault } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { deleteAuthAccount } from './erasure-auth-account.mjs';
+import { WRITER_FIELDS, isTeamReport, teamIdOf, teamReport, teamSession, teamSessionId } from './team-record.mjs';
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'ar-vet';
 const GRACE_DAYS = Number(process.env.ERASURE_GRACE_DAYS || 7);
@@ -144,6 +147,10 @@ const CASCADE = [
     // for ever, keyed to their pseudonym. Free text a student writes when
     // they are struggling is exactly what erasure is for.
     { collection: 'help-requests',          keyField: 'studentId' },
+    // The student's own copy of a team report, for the days in which the
+    // erasure can be cancelled (keepTeamReport). Written tagged, by this job
+    // only, in a collection that the rules open to nobody.
+    { collection: 'erasureHeld',            keyField: 'participantId' },
     { collection: 'pseudonymised_ids',      keyField: 'pseudoId' },
 ];
 
@@ -172,6 +179,83 @@ const UID_KEYED = ['users', 'students', 'studentIdClaims'];
 // tagged but present.
 const TAGGED_COLLECTIONS = [...CASCADE.map((c) => c.collection), ...UID_KEYED];
 
+// ---- THE TEAM'S REPORTS ------------------------------------------------
+
+/**
+ * A report belongs to the team, whoever's phone recorded it. Hidden with the
+ * student who leaves, it left Grading and the grade file, and the marks of the
+ * teammates who stayed fell.
+ *
+ * So the mark rewrites the report's event as the team's own record, without
+ * the student (team-record.mjs says what stays), under a session of the team.
+ * The document id stays the same: the teacher's grade is kept under it, and
+ * one report can never become two. The original waits in `erasureHeld`, tagged
+ * like every other row of the student: the purge deletes it, a cancel puts it
+ * back. All of it is one batch, so a run that stops half way leaves each
+ * report either as it was or done, and the next run goes on from there.
+ *
+ * Without a requestId (rows that arrive after the purge) nothing is held.
+ * Returns false for an event that is not a team's report.
+ */
+async function keepTeamReport(doc, pseudonym, requestId) {
+    const event = doc.data();
+    if (!isTeamReport(event)) return false;
+    const sessions = db.collection('sessions');
+    const own = await sessions.doc(event.sessionId).get();
+    const teams = sessions.doc(teamSessionId(event.sessionId));
+    let session = null;
+    if (own.exists) session = teamSession(event.sessionId, own.data(), teamIdOf(event));
+    // The student's session went with an earlier purge, the team's is there.
+    else if ((await teams.get()).exists) session = {};
+    if (!session) return false;
+    if (dryRun) return true;
+    const batch = db.batch();
+    // The time tells a Grading page that is open since before to read it.
+    batch.set(teams, { ...session, savedAt: FieldValue.serverTimestamp() }, { merge: true });
+    if (requestId) {
+        batch.set(db.collection('erasureHeld').doc(doc.id), {
+            ...event,
+            ...(event._erasurePending === true ? {} : {
+                _erasurePending: true,
+                _erasureRequestId: requestId,
+                _erasureMarkedAt: FieldValue.serverTimestamp(),
+            }),
+        });
+    }
+    batch.set(doc.ref, {
+        ...teamReport(event, new Set([pseudonym])),
+        // A late row is new to the backups too: they read what was saved since.
+        ...(requestId ? {} : { savedAt: FieldValue.serverTimestamp() }),
+    });
+    await batch.commit();
+    return true;
+}
+
+/** Cancel: each held report goes back as it was, and the team's session goes. */
+async function releaseHeldReports(requestId) {
+    let total = 0;
+    for (;;) {
+        const snap = await db.collection('erasureHeld')
+            .where('_erasureRequestId', '==', requestId).limit(200).get();
+        if (snap.empty) break;
+        if (dryRun) return snap.size;
+        const batch = db.batch();
+        for (const doc of snap.docs) {
+            const event = { ...doc.data() };
+            for (const tag of ['_erasurePending', '_erasureRequestId', '_erasureMarkedAt']) delete event[tag];
+            batch.set(db.collection('events').doc(doc.id), event);
+            batch.delete(doc.ref);
+        }
+        for (const id of new Set(snap.docs.map((d) => d.get('sessionId')))) {
+            batch.delete(db.collection('sessions').doc(teamSessionId(id)));
+        }
+        await batch.commit();
+        total += snap.size;
+        if (snap.size < 200) break;
+    }
+    return total;
+}
+
 // ---- MARK -------------------------------------------------------------
 
 // Tag every doc matching (keyField == value) for soft-deletion. Returns count.
@@ -196,7 +280,13 @@ async function markWhere(collection, keyField, value, requestId, paper) {
         if (paper) {
             for (const doc of plain.docs) paper.teachers.add(doc.get('teacherUid') || null);
         }
-        const docs = plain.docs.filter((d) => d.get('_erasurePending') !== true);
+        // The tagged ones too: before this step existed, a mark hid the reports.
+        const kept = new Set();
+        if (collection === 'events' && !paper) {
+            for (const doc of plain.docs) if (await keepTeamReport(doc, value, requestId)) kept.add(doc.id);
+        }
+        total += kept.size;
+        const docs = plain.docs.filter((d) => !kept.has(d.id) && d.get('_erasurePending') !== true);
         if (docs.length > 0) {
             if (dryRun) {
                 total += docs.length;
@@ -276,6 +366,9 @@ async function markRequest(reqDoc) {
     const paper = /^P_/.test(pseudonym) ? { teachers: new Set(), batches: [] } : null;
     if (pseudonym) {
         for (const { collection, keyField } of CASCADE) {
+            // A session hidden before its reports became the team's would take
+            // them out of Grading until the next run.
+            if (collection === 'sessions' && failures.length) continue;
             try {
                 counts[collection] = await markWhere(collection, keyField, pseudonym, requestId, paper);
             } catch (err) {
@@ -476,7 +569,10 @@ async function purgeLateRows() {
                 counts[collection] = (counts[collection] || 0) + snap.size;
                 if (dryRun) break;
                 const batch = db.batch();
-                snap.docs.forEach((d) => batch.delete(d.ref));
+                for (const d of snap.docs) {
+                    // A team report that a phone sent late is the team's as well.
+                    if (collection !== 'events' || !await keepTeamReport(d, pseudonym, null)) batch.delete(d.ref);
+                }
                 await batch.commit();
                 if (snap.size < 500) break;
             }
@@ -830,10 +926,17 @@ async function redactReportField(collection, field, ...values) {
  */
 async function redactReportEvents(pseudonym) {
     if (!pseudonym) return 0;
-    return redactMatchingField('events', 'data.recorderStudentId', pseudonym, 'erased');
+    // How long the student wrote, and when they pressed Send, go with the name.
+    const writer = Object.fromEntries(WRITER_FIELDS.map((f) => [`data.${f}`, FieldValue.delete()]));
+    let total = 0;
+    // A held copy (keepTeamReport) goes back to `events` when its own request is cancelled.
+    for (const collection of ['events', 'erasureHeld']) {
+        total += await redactMatchingField(collection, 'data.recorderStudentId', pseudonym, 'erased', writer);
+    }
+    return total;
 }
 
-async function redactMatchingField(collection, field, value, to = FieldValue.delete()) {
+async function redactMatchingField(collection, field, value, to = FieldValue.delete(), more = {}) {
     let total = 0;
     let cursor = null;
     for (;;) {
@@ -844,7 +947,7 @@ async function redactMatchingField(collection, field, value, to = FieldValue.del
         const snap = await q.get();
         if (snap.empty) break;
         for (const doc of snap.docs) {
-            if (!dryRun) await doc.ref.update({ [field]: to }, { lastUpdateTime: doc.updateTime });
+            if (!dryRun) await doc.ref.update({ [field]: to, ...more }, { lastUpdateTime: doc.updateTime });
             total++;
         }
         cursor = snap.docs[snap.docs.length - 1];
@@ -881,6 +984,11 @@ async function unmarkRequest(requestId, collections = [...TAGGED_COLLECTIONS, 'p
     const counts = {};
     for (const collection of collections) {
         let total = 0;
+        if (collection === 'erasureHeld') {
+            const released = await releaseHeldReports(requestId);
+            if (released) counts[collection] = released;
+            continue;
+        }
         for (;;) {
             const snap = await db.collection(collection)
                 .where('_erasureRequestId', '==', requestId).limit(500).get();

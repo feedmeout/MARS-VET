@@ -551,7 +551,8 @@ class DataExportManager {
             const snapshot = await query.orderBy('timestamp', 'desc').get();
             // Drop docs mid-erasure before they reach the export.
             let events = window.MarsErasure.keep(snapshot.docs)
-                .map(doc => ({ id: doc.id, ...doc.data() }));
+                .map(doc => ({ id: doc.id, ...doc.data() }))
+                .filter(e => !e.teamRecord);
 
             // Filter by group if specified
             if (groupIds && groupIds.length > 0) {
@@ -634,7 +635,8 @@ class DataExportManager {
 
             const snapshot = await query.get();
             let sessions = window.MarsErasure.keep(snapshot.docs)
-                .map(doc => ({ id: doc.id, ...doc.data() }));
+                .map(doc => ({ id: doc.id, ...doc.data() }))
+                .filter(s => !s.teamRecord);
 
             // Filter by date range
             if (dateRange) {
@@ -2315,6 +2317,10 @@ class DataExportManager {
         // dedupe (see _dedupeByEventId) is applied here — the path the
         // hub and dashboard exports take — and not only inside getEvents.
         if (Array.isArray(injectedSessions)) {
+            // A report whose student's data was erased waits in a session of the
+            // team's own (`teamRecord`, scripts/team-record.mjs). Credited to
+            // the teammate who wrote it, it is theirs; the rest of that
+            // session is no student's row.
             return this._creditTeamReportRecords(injectedSessions.map(rec => ({
                 session: (rec && rec.session) || {},
                 eventsComplete: rec && rec.eventsComplete,
@@ -2324,7 +2330,7 @@ class DataExportManager {
                     String(a.eventId || '').localeCompare(String(b.eventId || ''))),
                 _sessionId: (rec && rec.session &&
                     (rec.session.sessionId || rec.session.id)) || null
-            })));
+            }))).filter(rec => !rec.session.teamRecord);
         }
         const ids = safeParseStored('la_sessions', []);
         const out = [];

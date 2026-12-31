@@ -145,6 +145,7 @@ const WIPE_COLLECTIONS = [
     'teacherClasses',
     'customScenes',
     'erasureAudit',
+    'erasureHeld',            // team reports held while an erasure can be cancelled
     // Observability + ops
     'client_errors',
     'deletionRequests',
@@ -223,6 +224,7 @@ const DEMO_RESET_COLLECTIONS = [
     'teacherClasses',
     'customScenes',
     'erasureAudit',
+    'erasureHeld',            // team reports held while an erasure can be cancelled
     // Observability
     'client_errors',
 ];

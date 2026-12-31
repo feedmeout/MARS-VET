@@ -2948,6 +2948,9 @@ class ResearchAnalyticsExport {
                     if (this._isDemoSessionId(doc.id)) return;
                     if (this._isE2eProbe(doc.data())) { this._e2eProbeSessionIds.add(doc.id); return; }
                     const data = { id: doc.id, sessionId: doc.id, ...doc.data() };
+                    // The team's own record of a report whose student's data
+                    // was erased (scripts/team-record.mjs) is no student's row.
+                    if (data.teamRecord) return;
                     sessions.push(data);
                 });
             } catch (e) {
@@ -3283,7 +3286,9 @@ class ResearchAnalyticsExport {
      * table built from getEvents reads the report's text, word count and
      * vocabulary as the Recorder's, not as the teammate's whose device
      * committed it. The sessions are the same read getSessions makes for the
-     * same days (_memoRead), so crediting costs no read.
+     * same days (_memoRead), so crediting costs no read. A report that is the
+     * team's own (`teamRecord`) and is credited to nobody has no student, so it
+     * is in no table.
      * @private
      */
     async _creditTeamReports(events, dateRange) {
@@ -3292,9 +3297,10 @@ class ResearchAnalyticsExport {
         if (!RC || typeof RC.creditTeamReports !== 'function') {
             console.error('[ResearchAnalyticsExport] analytics/report-credit.js is not loaded — ' +
                 'each team report stays in the session of the device that committed it');
-            return events;
+            return events.filter(e => !e.teamRecord);
         }
-        return RC.creditTeamReports(events, await this.getSessions({ dateRange }));
+        return RC.creditTeamReports(events, await this.getSessions({ dateRange }))
+            .filter(e => !e.teamRecord || e.participantId);
     }
 
     /**

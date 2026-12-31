@@ -29,7 +29,8 @@ const PROCESSOR = read('scripts/process-deletion-requests.mjs');
 const HEADER = CLIENT.slice(0, CLIENT.indexOf('*/') + 2);
 
 test('case 1: the header does not describe a sessionId match the processor never does', () => {
-    assert.ok(!/sessionId/.test(PROCESSOR), 'the processor now keys on sessionId — re-check this pin');
+    // It follows a team report to its session (keepTeamReport), and finds no row by one.
+    assert.ok(!/(keyField:|where\() ?'sessionId'/.test(PROCESSOR), 'the processor now keys on sessionId — re-check this pin');
     assert.ok(!/sessionId/.test(HEADER), 'events/sessions are matched by participantId, not sessionId');
     assert.ok(!/fanning out deletes across/.test(HEADER));
 });

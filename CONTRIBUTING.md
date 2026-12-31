@@ -93,7 +93,9 @@ The mark step tags the matching documents and starts a grace window (7 days
 by default). When it expires, `purgeExpired` repeats the checks and marks
 late arrivals under the same request before deleting tagged documents.
 `redactReportField` keeps the team's text in `teamDrafts` and
-`pendingSubmissions` and removes only matching author identifiers. A teacher's
+`pendingSubmissions` and removes only matching author identifiers. A team
+report's event stays in Grading as the team's own record, without the student
+(`keepTeamReport`, `scripts/team-record.mjs`). A teacher's
 roster-only e-mail stays. `.github/workflows/erasure-processor.yml` runs the
 review, mark and purge steps every day on `main`, then checks whether any request has
 waited more than 14 days for review and fails the run if so. It can also be

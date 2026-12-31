@@ -4063,6 +4063,27 @@
         },
         notFolded: 'Stored validation scores and teacher grades stay as recorded. A report written from the earlier cards is ' +
             'right for the text its team had, so check it with the earlier key.'
+    }, {
+        id: 'TEAM-REPORT-STAYS',
+        metric: 'Submissions, Completion %, Writing Score and Final Grade (1-20) in student-grades-<date>.csv, and the report ' +
+            'columns of the research tables (written_output_text, word_count, the vocabulary columns)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A report that a team handed in stays with the team when the student whose phone sent it has their data ' +
+            'deleted, from the request on. Before, the report left Grading and the gradebook with that student, so the ' +
+            'marks of the teammates fell, and it left the research tables when the phone of one student had sent the ' +
+            'report of another. Now it stays in the gradebook, and in the row of the teammate who wrote it. The report ' +
+            'of a student whose own data was deleted is in no row of the research tables, as before.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies to requests processed after the daily job is updated. A report that a finished deletion had ' +
+            'already removed does not come back.',
+        detection: 'In an earlier gradebook: a team with fewer reports in Submissions than in the export before a deletion request.',
+        columns: {
+            raw: 'Submissions, Completion %, Writing Score, Final Grade (1-20), written_output_text, word_count',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'The Engagement Score, and its part of the final grade, are counted from the students who remain.'
     }],
     };
     }

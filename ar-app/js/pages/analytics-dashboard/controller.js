@@ -1506,14 +1506,17 @@
                         session: d.session,
                         events: [...d.events],
                         runs: [d],
-                        sessionCount: 1,
+                        // `teamRecord`: the session that keeps a report whose
+                        // student's data was erased (scripts/team-record.mjs).
+                        // It is nobody's visit.
+                        sessionCount: d.session.teamRecord ? 0 : 1,
                         scenarios: new Set([d.session.scenarioId].filter(Boolean)),
                         roles: new Set([d.session.role].filter(Boolean))
                     });
                 } else {
                     cur.events.push(...d.events);
                     cur.runs.push(d);
-                    cur.sessionCount++;
+                    if (!d.session.teamRecord) cur.sessionCount++;
                     if (d.session.scenarioId) cur.scenarios.add(d.session.scenarioId);
                     if (d.session.role) cur.roles.add(d.session.role);
                     // Keep the newest session's metadata (status/endTime/role).
@@ -2339,7 +2342,8 @@
                 const s = data.sessions[0].session;
                 const teamName = s.teamName || 'Unknown';
                 const teamLabel = [teamName, s.className || s.classId, teamCode(s)].filter(Boolean).join(' · ');
-                const sessionCount = data.sessions.length;
+                // Not the team's own record of a report (groupByTeam).
+                const sessionCount = data.sessions.filter(d => !d.session.teamRecord).length;
                 const participantCount = Math.max(1, data.participants.size);
                 const team = { teamName, teamLabel, teamId: s.teamId, sessionCount, participantCount };
                 // Only the exported file asks for a team of the lesson the window
