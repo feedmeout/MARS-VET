@@ -1301,7 +1301,9 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   live cards via a MutationObserver, so the KPI and the rail cannot disagree; it
   is a button that brings the rail into view (`showNeedsAttention`). On a phone
   the four sit in one short row.
-- **Teams Overview grid**: one card per team; clicking selects. On a phone a card
+- **Teams Overview grid**: one card per team; clicking selects. While it waits for
+  teams it also says that students who take no part in the research are not shown (the
+  app signs them out and writes nothing, so the page cannot see them). On a phone a card
   is a short row (name, status, station and progress). Its progress, its
   details' and the KPI's Avg Progress are the share of the lesson's reports
   that the team has sent (`_displayProgress`, from the drafts feed);

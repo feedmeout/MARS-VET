@@ -338,6 +338,21 @@ test('the next lesson: the teams list stops saying that the lesson has ended', (
     assert.match(els['groups-grid'].innerHTML, /Waiting for teams/);
 });
 
+// A class of students who take no part waited for its teams for ever, and the teacher
+// looked for a fault. Fails against the unmodified tree.
+test('while it waits, the teams list says who will not come up, in both languages', () => {
+    const { D, ctx } = loadDashboard();
+    const grid = stubElement();
+    ctx.document.getElementById = () => grid;
+    D.renderGroups();
+    const words = /Students who take no part in the research are not shown here, because the app saves nothing from them\./;
+    assert.match(grid.innerHTML, words);
+    assert.match(readSource(HTML, 'utf8'), words, 'and before the script has drawn it');
+    const table = readSource(resolve(here, '..', '..', 'ar-app/teacher-dashboard/dashboard-i18n.js'), 'utf8');
+    assert.match(table, words);
+    assert.match(table, /Όσοι δεν συμμετέχουν στην έρευνα δεν φαίνονται εδώ/);
+});
+
 // ─── m5: spatial labels come from the active scenario ─────────────────────
 
 test('renderSpatialMarkers labels stations from the active scenario, generic fallback otherwise', async () => {

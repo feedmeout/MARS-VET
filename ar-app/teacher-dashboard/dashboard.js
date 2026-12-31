@@ -1750,7 +1750,7 @@ const Dashboard = {
                     <div class="empty-title">${ended ? T('dash.teams.endedTitle', 'The session has ended') : T('dash.teams.waitingTitle', 'Waiting for teams')}</div>
                     <div class="empty-text">${ended
                         ? T('dash.teams.endedText', 'Teams appear here when the next session starts.')
-                        : T('dash.teams.waitingText', 'Teams appear here when students join the session.')}</div>
+                        : T('dash.teams.waitingText', 'Teams appear here when students join the session. Students who take no part in the research are not shown here, because the app saves nothing from them.')}</div>
                 </div>
             `;
             restore();
