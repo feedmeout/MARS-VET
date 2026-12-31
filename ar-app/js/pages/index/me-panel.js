@@ -46,9 +46,13 @@
                 return allSent(5000).then(function (sent) {
                     if (sent || typeof window.mvConfirm !== 'function') return true;
                     if (window.closeMePanel) window.closeMePanel();
+                    // At the database's limit for the day the connection is fine (js/offline-manager.js).
+                    var atLimit = !!(window.OfflineManager && window.OfflineManager.limit);
                     return window.mvConfirm(
-                        t('Your latest work has not been sent yet. If you log out now, it is lost. Check your connection first.',
-                            'Η τελευταία δουλειά σου δεν έχει σταλεί ακόμα. Αν αποσυνδεθείς τώρα, θα χαθεί. Έλεγξε πρώτα τη σύνδεσή σου.'),
+                        atLimit ? t('Your latest work has not been sent yet. If you log out now, it is lost. Do not log out: open the app here in the morning, after 10:00.',
+                            'Η τελευταία δουλειά σου δεν έχει σταλεί ακόμα. Αν αποσυνδεθείς τώρα, θα χαθεί. Μην αποσυνδεθείς και άνοιξε εδώ την εφαρμογή το πρωί, μετά τις 10:00.')
+                            : t('Your latest work has not been sent yet. If you log out now, it is lost. Check your connection first.',
+                                'Η τελευταία δουλειά σου δεν έχει σταλεί ακόμα. Αν αποσυνδεθείς τώρα, θα χαθεί. Έλεγξε πρώτα τη σύνδεσή σου.'),
                         { title: t('Log out now?', 'Αποσύνδεση τώρα;'), okText: t('Log out anyway', 'Αποσύνδεση παρ’ όλα αυτά'),
                           cancelText: t('Cancel', 'Ακύρωση'), danger: true })
                         .then(function (yes) { return yes && 'unsent'; });

@@ -337,6 +337,13 @@
         try { return !!(c.over && c.over()); } catch (e) { return false; }
     }
 
+    // The day's free quota is used up: what the student writes waits on the
+    // device (js/offline-manager.js says so). A queued write is told nothing,
+    // so the writer's phone hears of it here.
+    function tellLimit(err) {
+        if (err && err.code === 'resource-exhausted' && global.OfflineManager) global.OfflineManager.limitReached();
+    }
+
     /**
      * Check in: the scenario's record gets this device's roles at the
      * server's time, and is made, with `firstAt`, when it is not there yet.
@@ -370,9 +377,10 @@
                 // Read as the check-in was made: on a page that does not
                 // follow the record, all the device knows of the seat.
                 if (!c.unsub) takeIn(seen);
-            }).catch(function () {
+            }).catch(function (err) {
                 // Offline or refused: the next check-in tries again.
                 c.checking = false;
+                tellLimit(err);
                 if (cur !== c) return;
                 keepUp();
                 if (!c.unsub) look();
@@ -636,6 +644,7 @@
             // limit no check-in gets through either: wait for that record.
             if (cur !== c) return;
             c.taking = false;
+            tellLimit(err);
             var code = err && err.code;
             if (['unavailable', 'deadline-exceeded', 'resource-exhausted'].indexOf(code) !== -1) c.cutAt = -Infinity;
             if (code === 'resource-exhausted' || c.tries >= RETRIES) return;

@@ -2667,6 +2667,11 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     display: block;
 }
 
+/* The day's free quota is used up: nothing is lost and nothing is to be done now, so not in red. */
+.offline-indicator.at-limit {
+    background: #3E4A57;
+}
+
 .offline-indicator-icon {
     margin-right: 8px;
 }

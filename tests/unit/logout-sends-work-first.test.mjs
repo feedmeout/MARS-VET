@@ -25,8 +25,8 @@ import { repoSource } from './source.mjs';
 const PANEL = repoSource('ar-app/js/pages/index/me-panel.js');
 
 /** The real me-panel.js on a page whose Firestore queue empties when `queue` settles. */
-function panel({ queue, answer }) {
-    const calls = [];
+function panel({ queue, answer, limit = false }) {
+    const calls = [], asked = [];
     const auth = { currentUser: { uid: 'u1' }, signOut: async () => { calls.push('signOut'); } };
     const db = { waitForPendingWrites: () => { calls.push('wait'); return queue(); } };
     const window = {
@@ -38,7 +38,8 @@ function panel({ queue, answer }) {
         LA: { isActive: true, endSession: () => { calls.push('endSession'); window.LA.isActive = false; } },
         MARSVET_clearStudentState: () => calls.push('sweep'),
         MARSVET_clearFirestoreCache: async () => { calls.push('clearCache'); },
-        mvConfirm: async (message) => { calls.push('ask'); assert.match(message, /has not been sent/); return answer; },
+        mvConfirm: async (message) => { calls.push('ask'); asked.push(message); assert.match(message, /has not been sent/); return answer; },
+        OfflineManager: { limit },
         location: { replace: (url) => calls.push(url) },
         MV: { html: { escape: String } },
     };
@@ -49,7 +50,7 @@ function panel({ queue, answer }) {
     // The waits run at a hundredth of their length.
     const soon = (f, ms) => setTimeout(f, ms / 100);
     vm.runInNewContext(PANEL, { window, document, firebase, localStorage: store, sessionStorage: store, setTimeout: soon, Promise, JSON, console, MV: window.MV });
-    return { window, calls };
+    return { window, calls, asked };
 }
 
 test('the draft and the queued writes go out before anything is deleted', async () => {
@@ -79,4 +80,16 @@ test('with no connection the student can still leave the phone to the next one',
     await window.logoutStudent();
     await new Promise((r) => setTimeout(r, 100));
     assert.deepEqual(calls.slice(3), ['ask', 'endSession', 'signOut', 'clearCache', 'sweep', 'student-login.html']);
+});
+
+// Fails without the words for the limit: "Check your connection first" sent a
+// student whose connection was fine to log out and lose the work.
+test('at the database\'s limit for the day the question says to stay logged in, and until when', async () => {
+    const held = () => new Promise(() => {});
+    const offline = panel({ queue: held, answer: false });
+    await offline.window.logoutStudent();
+    assert.match(offline.asked[0], /Check your connection first\.$/);
+    const { window, asked } = panel({ queue: held, answer: false, limit: true });
+    await window.logoutStudent();
+    assert.match(asked[0], /If you log out now, it is lost\. Do not log out: open the app here in the morning, after 10:00\.$/);
 });

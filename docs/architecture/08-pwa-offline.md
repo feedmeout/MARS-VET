@@ -738,6 +738,26 @@ card ("Your work is safe…"). On reconnect, a 3-second `offline.reconnected`
 toast. All copy is bilingual via `LoginI18n`, falling back to a page-local
 `window.i18nT` shim on `scene-viewer.html`, which has no `LoginI18n`.
 
+**The day's free quota is used up** (`resource-exhausted`): the network works
+and the database refuses every call until midnight in California, 10:00 in
+Greece. Firestore takes the refusal for a passing one: a queued write stays in
+its IndexedDB queue and is tried again every minute or so, for as long as a page
+of the app is open, and goes out when a page is opened after the reset. A queued
+write tells the page nothing, so where one of the report's has no answer after 20 seconds though the phone has a
+network, one read asks why (`OfflineManager.watchWrite`, from `_sendDraftNow` and
+`_finalizeTeamDraft`). The calls that hear an answer themselves call
+`limitReached()`: the check-in for the Recorder's seat (`recorder-seat.js`
+`tellLimit`) and the commit of a report (`session-lock.js`).
+While `waitForPendingWrites()` is unsettled, the bar then says, in grey with a
+clock, that the app has reached its limit for today, that the work is safe on
+this device, and that it is sent by opening the app here the next day after
+10:00 (`offline.limit`; before 10:00, `offline.limitMorning` says the same
+morning). The report's page says the same right under its Submit bar
+(`_limitBySubmit`). Both go as soon as nothing waits. A team's
+answer at a decision is a transaction, which does not queue: it waits on the page
+and on the device for as long as the lesson runs, tried every two minutes, and
+its line names the limit too (`decision.waitingForLimit`).
+
 **A cold offline boot** (device has the shell cached, no network at all): the
 Firebase SDK comes from the precache with the rest of the shell, so the page
 starts Firebase as it does online, on Firestore's offline cache. Only a page

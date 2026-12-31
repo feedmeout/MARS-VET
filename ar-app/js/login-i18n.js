@@ -1237,6 +1237,10 @@
         // Offline/online + in-app SW update toasts (js/offline-manager.js)
         'offline.banner':             { en: "You're offline. Changes will sync when connection is restored.",
                                           el: 'Είσαι εκτός σύνδεσης. Οι αλλαγές θα συγχρονιστούν όταν επανέλθει η σύνδεση.' },
+        'offline.limit':              { en: 'The app has reached its limit for today. Your work is safe on this device. To send it, open the app here tomorrow after 10:00.',
+                                          el: 'Η εφαρμογή έφτασε το όριό της για σήμερα. Η δουλειά σου είναι ασφαλής σε αυτή τη συσκευή. Για να σταλεί, άνοιξε εδώ την εφαρμογή αύριο μετά τις 10:00.' },
+        'offline.limitMorning':       { en: 'The app has reached its limit for now. Your work is safe on this device. To send it, open the app here after 10:00.',
+                                          el: 'Η εφαρμογή έφτασε το όριό της για την ώρα. Η δουλειά σου είναι ασφαλής σε αυτή τη συσκευή. Για να σταλεί, άνοιξε εδώ την εφαρμογή μετά τις 10:00.' },
         'offline.reconnected':        { en: 'Back online! Your work is being synced.',                     el: 'Επανασύνδεση! Η εργασία σου συγχρονίζεται.' },
         'offline.unsaved':            { en: "You're offline. Keep the report open.",                       el: 'Είσαι εκτός σύνδεσης. Κράτησε ανοιχτή την αναφορά.' },
         'offline.retrySave':          { en: 'Back online. Save your draft again.',                         el: 'Η σύνδεση επανήλθε. Αποθήκευσε ξανά το πρόχειρό σου.' },

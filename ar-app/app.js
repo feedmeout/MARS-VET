@@ -14026,7 +14026,10 @@ class MARSVETApp {
             const writerUid = this._draftWriterUid();
             if (writerUid) payload.writerUid = writerUid;
             if (form) Object.assign(payload, form);
-            db.collection('teamDrafts').doc(this._teamDraftId()).set(payload).then(() => {
+            const ref = db.collection('teamDrafts').doc(this._teamDraftId());
+            const sent = ref.set(payload);
+            window.OfflineManager?.watchWrite?.(sent, ref);
+            sent.then(() => {
                 this._noteSharedDraft?.(payload, true);
             }).catch((err) => {
                 // A silent write failure makes the live view look idle
@@ -18412,6 +18415,7 @@ class MARSVETApp {
                         }
                     } catch (e) { /* analytics must never break the submit */ }
                 });
+            window.OfflineManager?.watchWrite?.(sent, db.collection('teamDrafts').doc(this._teamDraftId()));
         } catch (err) {
             console.warn('[Writing] Team submission sync skipped:', err);
         }

@@ -897,7 +897,8 @@ app hands it on by itself, and nothing on the screen asks the team to.
   90 s from its return, because a router without internet cuts the Recorder off
   with the rest of the team (seam `SEAT-TEAM-OFFLINE`). At the database's daily
   limit (`resource-exhausted`) it does the same and tries no second time before
-  the next record arrives.
+  the next record arrives, and the page tells the student (`tellLimit`,
+  [08-pwa-offline.md](08-pwa-offline.md)).
 - **A sent report stays** (seam `SENT-REPORT-STAYS`). The rules take a report
   that the Recorder sent, and its sent draft, after the seat has passed too, for
   as long as the station has none of a teammate's (`currentReportWriter`,

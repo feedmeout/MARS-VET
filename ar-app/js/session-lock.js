@@ -483,6 +483,7 @@ const SessionLock = {
             });
         } catch (err) {
             console.error('[SessionLock] commitSubmission failed:', err);
+            if (err?.code === 'resource-exhausted') window.OfflineManager?.limitReached?.();
             if (owner && this._pendingListenerCtx === owner &&
                 ['unavailable', 'deadline-exceeded', 'aborted', 'resource-exhausted'].includes(err?.code)) {
                 this._retryCommit(docId, expectedVersion, err.code === 'resource-exhausted' ? 120000 : 10000);
