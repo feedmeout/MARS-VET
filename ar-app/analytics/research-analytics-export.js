@@ -654,7 +654,7 @@ class ResearchAnalyticsExport {
             ar_camera_picture_sec: cameraTime ? cameraTime.picture : null,
             // Appended: of the room's time, the seconds its parts were drawn
             // as their 3D models and the seconds the phone's motion sensors
-            // turned it, and whether "Tap to see in 3D" had been tapped on the
+            // turned it, and whether "See in 3D" had been tapped on the
             // page by a visit's last report (MODELS-3D). null where nothing was
             // reported, or the reports predate these fields.
             ar_camera_models_sec: cameraTime ? cameraTime.models : null,

@@ -4327,6 +4327,25 @@
         },
         notFolded: 'The stored answers keep their ids. A file from before does not match a new one on response_id: match the two ' +
             'on student_id, the wave and timestamp.'
+    }, {
+        id: 'ROOM-BUTTON-BAR',
+        metric: 'what an AR student sees in the camera view before the 3D room\'s models (ar_camera_time: tapped_3d, ' +
+            'models_s, tilt_s)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The button that shows the 3D models stands in the bottom bar, before Decide, and reads "See in 3D". ' +
+            'Before, it lay on the picture as "Tap to see in 3D" and could cover a sign of the scene or a clue\'s reading ' +
+            'until it was tapped. What a tap does is unchanged.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when it loads the page deployed after the merge.',
+        detection: 'Not marked in the data: date AR rows by the deploy.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'How often the button was tapped may differ on the two sides of the date. The screen view and paper ' +
+            'rows are untouched.'
     }],
     };
     }
