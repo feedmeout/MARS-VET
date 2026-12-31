@@ -17503,7 +17503,11 @@
         let storyHeld = false;    // the story form holds a draft, or text of the teacher's
         let publishedStory = null;   // the story the form published last, as it went out
         let editChanged = false;  // the ready scenario was changed since it was opened or saved
-        window.hubLeaving = false;   // the teacher has said yes to leaving, or cannot stay
+        // The teacher has said yes to leaving, or cannot stay. The gate (boot.js)
+        // can have said so already, while the files before this one still loaded:
+        // its word stands, or its "no answer yet" notice comes over a page that
+        // is on its way to the login page.
+        window.hubLeaving = window.hubLeaving === true;
         const storyUnsaved = () => storyHeld && (savedStoryState === null || storyWizardState() !== savedStoryState);
         const sceneUnsaved = () => !!sbState && sbState.kept !== undefined && sbState.kept !== sbContent();
         /** Where something waits to be saved, each place by the name it has on the page. Empty: nowhere. */

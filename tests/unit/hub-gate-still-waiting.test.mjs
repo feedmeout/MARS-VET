@@ -21,6 +21,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const BOOT = readFileSync(new URL('../../ar-app/js/pages/hub/boot.js', import.meta.url), 'utf8');
+const HUB = readFileSync(new URL('../../ar-app/js/pages/hub/controller.js', import.meta.url), 'utf8');
 const settle = () => new Promise((r) => setImmediate(r));
 
 /** hub.html as the gate sees it: a root, a body, a held network. */
@@ -185,4 +186,28 @@ test('case 6: an answer in time shows no notice, whoever the teacher is', async 
     await signedOut.wait(60000);
     assert.deepEqual(signedOut.replaced, ['teacher-login.html']);
     assert.equal(signedOut.notice(), null);
+});
+
+/**
+ * The gate runs in the head, the hub's own script at the foot, after some
+ * megabytes of stories. It set window.hubLeaving back to false, so a teacher who had
+ * signed out and whose login page was slow to come was told that the account
+ * had not been checked yet. Fails against the unmodified tree: 1 of 1.
+ */
+test('case 7: signed out before the hub\'s own script has run: no notice while the login page comes', async () => {
+    const line = HUB.match(/^ {8}window\.hubLeaving = .*$/m)[0];
+    const page = openHub();
+    page.signInAnswers(null);
+    await settle();
+    vm.runInContext(line, page.window);
+    await page.wait(9000);
+    assert.deepEqual(page.replaced, ['teacher-login.html']);
+    assert.equal(page.notice(), null);
+
+    // A page that stays starts as one that nobody is leaving.
+    const stays = openHub();
+    vm.runInContext(line, stays.window);
+    assert.equal(stays.window.hubLeaving, false);
+    await stays.wait(9000);
+    assert.ok(stays.notice());
 });

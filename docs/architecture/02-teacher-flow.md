@@ -157,8 +157,9 @@ reveals only after the gate. When the sign-in state or the teacher's doc has
 not answered after 9 seconds (`GATE_ANSWER_WAIT_MS`), `showHubStillWaiting` lays a
 notice over the hidden page: the connection is not responding, and one **Try
 again** button that reloads. The gate goes on waiting under it, so a late answer
-is treated like a prompt one, and the notice itself lets nobody in. Firestore
-gives a held read up after about 10 seconds: the browser's cached copy of the doc
+is treated like a prompt one, and the notice itself lets nobody in. A page on its
+way to the login page (`window.hubLeaving`) shows none. Firestore gives
+a held read up after about 10 seconds: the browser's cached copy of the doc
 answers if there is one, and otherwise the read has failed (step 3).
 
 1. **SDK sanity.** If Firebase is configured but the CDN script never arrived,
