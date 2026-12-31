@@ -9221,7 +9221,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "en": "A cooking area where chefs use direct fire or flame to prepare and cook food.",
                     "el": "Ένας χώρος μαγειρέματος όπου οι σεφ χρησιμοποιούν άμεση φλόγα για να μαγειρέψουν."
                   },
-                  "example": "Every open-flame station needs a fire extinguisher close to it."
+                  "example": "An open-flame station is a fire risk, so plan its place carefully."
                 },
                 {
                   "term": "safety distance",
