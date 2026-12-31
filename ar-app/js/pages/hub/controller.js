@@ -10244,6 +10244,26 @@
                 return;
             }
 
+            // The code of a student who works on paper is made of the typed name
+            // and the class (js/pseudonymised-ids.js freeTextIdentityKey): under
+            // another class name the same student counts as a new one.
+            const pin = ((typeof getConditionAssignments === 'function') ? (getConditionAssignments() || {}) : {})[selected];
+            const ids = window.PseudonymisedIds;
+            const sameCode = ids && ids.typedClassKey && ids.typedClassKey(selected) === ids.typedClassKey(newName);
+            if (/^PAPER_/.test((pin && pin.condition) || pin || '') && !sameCode) {
+                const ok = await mvConfirm(hubT('hub.mc.settings.renamePaperBody',
+                    'On paper, the research code of each student is made of their name and the class name. With another class name every student gets a new code, and the answers before and after the change can no longer be joined.\n\nChange the name only if the class has not answered a questionnaire or a station survey yet.'), {
+                    title: hubT('hub.mc.settings.renamePaperTitle', 'Change the name of a paper class?'),
+                    okText: hubT('hub.mc.settings.renamePaperOk', 'Change the name'),
+                    cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
+                if (AppState.getSelectedClassName() !== selected) return;
+                if (!ok) {
+                    input.value = selected;
+                    mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.renameFailed', 'The class was not renamed.'), 'info');
+                    return;
+                }
+            }
+
             // A slow line keeps the save waiting, and nothing showed that the
             // press had been heard.
             mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.renaming', 'Saving the new name…'), 'info');

@@ -102,6 +102,30 @@ test('a refused rename moves neither the lesson, the pin nor the classroom id', 
     assert.deepEqual(h.local(), initial);
 });
 
+// The code of a paper student is made of their name and the class name: after a
+// rename the first questionnaire no longer joined the next. Fails without the change.
+test('a paper class is renamed only after the teacher has read what happens to the codes', async () => {
+    const h = hub();
+    const asked = [];
+    let answer = false;
+    h.ctx.mvConfirm = async (body, options) => { asked.push([options.title, body]); return answer; };
+    await h.rename('Beta');
+    assert.equal(asked.length, 1);
+    assert.match(asked[0].join(' '), /name of a paper class.*every student gets a new code/s);
+    assert.deepEqual([h.selected(), h.field('mc-settings-rename-input').value, h.changes], ['Alpha', 'Alpha', []]);
+    // The same code for the same name in other letters: nothing to ask.
+    await h.rename('ALPHA');
+    assert.deepEqual([h.selected(), asked.length], ['ALPHA', 1]);
+    answer = true;
+    h.pins.ALPHA = h.pins.ALPHA || { condition: 'PAPER_SYMMETRIC' };
+    await h.rename('Beta');
+    assert.deepEqual([h.selected(), asked.length], ['Beta', 2]);
+    // On phones the code is the account's.
+    h.pins.Beta = { condition: 'AR_SYMMETRIC' };
+    await h.rename('Gamma');
+    assert.deepEqual([h.selected(), asked.length], ['Gamma', 2]);
+});
+
 // Every refusal said "try again". Fails without the change.
 test('a refused class save names the reason, and that the typed name is still there', async () => {
     const reasons = { 'resource-exhausted': /limit for today\. It works again at 10:00 in the morning, Greek time/, 'permission-denied': /not allowed/, unauthenticated: /signed out/ };
