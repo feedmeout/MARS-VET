@@ -1208,7 +1208,7 @@ coded", never 0.
 | `id`, `timepoint`, `timestamp` | doc identity, wave (T1/T2/T3), ISO time |
 | `studentId` | `S###` for signed-in students (LA pseudonym), or a `P_`/`k_`-derived free-text pseudonym at a kiosk |
 | `paperStudentId` | bridge field: the paper-arm student's kiosk `P_<hex8>`, so psychometrics join to micro-surveys |
-| `classId`, `condition` | signed in: class and arm from the `marsvet-team` / `marsvet-condition` blobs (a class the student typed comes first). Kiosk: `classId` is the class as typed, and there is no `condition` |
+| `classId`, `condition` | signed in: class and arm from the `marsvet-team` / `marsvet-condition` blobs (a class the student typed comes first). Kiosk: `classId` is the class's name, chosen from the paper classes of the device's teacher (`ar-app/js/paper-classes.js`) or typed where it holds none, and there is no `condition` |
 | `teacherUid` | **ownership stamp**, absent when no owner is known (then admin-only). Signed in: the class-session link `marsvet-active-class-session.teacherUid`, the value stamped on the student's sessions and events. Kiosk: the teacher signed into the hub on the device (`marsvet-classes-owner-uid`), then the class-session link; with neither, the kiosk keeps the answers in the form and sends nothing until a teacher signs in (seam `KIOSK-OWNER-REQUIRED`) |
 | `sflcas_*`, `wtc_*`, `icl/ecl/gcl_*`, `manip_*` | Likert item scores — the study's primary outcome measures |
 | `age, gender, l1, years_english, prior_ar_experience, prior_vr_experience` | demographics (T1) |
@@ -1239,7 +1239,7 @@ coded", never 0.
 |---|---|---|
 | `id` | string `micro_*` | doc id mirror |
 | `stationId` | string `paper_<class>_W<week>_S<station>` | kiosk setup stamp (`ar-app/js/paper-kiosk-setup.js`) |
-| `studentId` | string `P_<hex8>` | canonical paper pseudonym, from the typed class and name; a device keeps a code it gave before (`S###`) |
+| `studentId` | string `P_<hex8>` | canonical paper pseudonym, from the chosen or typed class and the typed name; a device keeps a code it gave before (`S###`) |
 | `timestamp` | ISO string | response time |
 | `selfSharedInfo` | bool | manipulation check |
 | `speakingAmount` | number | turn-balance proxy |

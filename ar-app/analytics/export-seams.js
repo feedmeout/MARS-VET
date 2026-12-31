@@ -4175,6 +4175,26 @@
         },
         notFolded: 'A session without the number counts as in OWN-STORY-REPORTS: what the open hub knows of the story, else two ' +
             'reports. Saved events, teacher marks and research outcome tables stay as recorded.'
+    }, {
+        id: 'PAPER-CLASS-CHOSEN',
+        metric: 'student_id (P_ codes) and station_id of paper_micro_surveys, student_id, paperStudentId and classId of questionnaires',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+        summary: 'On a device where a teacher is signed in to the hub, the station survey and the questionnaire offer that ' +
+            'teacher\'s paper classes, and the class\'s own name goes in the student\'s code and the station id. Before, the class ' +
+            'was typed at every station and wave, a class that uses the app was taken too, and two spellings gave one student two ' +
+            'codes. For a paper student signed in on their own phone, paperStudentId is made from the name of the class their ' +
+            'team is in; before, from what they typed.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A P_ code that answered at one station or wave only, while the class has another with as few answers.',
+        columns: {
+            raw: 'student_id, station_id',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored rows stay as recorded. The class is still typed where the device holds no paper class of a signed-in ' +
+            'teacher, and on a paper student\'s phone that has no connection or no team.'
     }],
     };
     }

@@ -96,12 +96,12 @@ whole install. Three consequences visible in the list:
   specific research cost — the AR arm kept collecting on a dead network while
   the paper arm silently stopped.
 
-`OPTIONAL_CACHE_FILES` is 75 entries cached **best-effort**: `assets/scenes-spec.json`
+`OPTIONAL_CACHE_FILES` is 76 entries cached **best-effort**: `assets/scenes-spec.json`
 (fetched by `ar-app/js/ar-hotspots.js`), `assets/illustrations.svg`, the 30 scene
 illustrations (26 for the twelve scenarios and training, 2 each for `tourism-x1`
 and `hvac-refrigeration-x1`), the 30 matching `*_target.svg` marker images (swapped in by
 `ensureTarget()` in `ar-app/js/ar-overlay.js`), `js/boot-watchdog.js`,
-`js/paper-kiosk-setup.js`, the four icons `manifest.json` declares plus the iOS
+`js/paper-kiosk-setup.js`, `js/paper-classes.js`, the four icons `manifest.json` declares plus the iOS
 touch icon, and six subject thumbnails. The rationale
 in the file is explicit: art degrades gracefully, the shell does not, so a
 missing illustration must not be able to fail the install. `js/boot-watchdog.js`
@@ -439,7 +439,7 @@ Loaded by ten pages: `index.html`, `scene-viewer.html`, `student-progress.html`,
 `teacher-dashboard/index.html`, `analytics/teacher-dashboard.html`. Not loaded by
 `offline.html` or `demo.html`, neither of which has a third-party dependency.
 
-On `ar-app/paper-survey.html` it is followed immediately by
+On `ar-app/paper-survey.html` it is followed by `js/paper-classes.js` and
 `js/paper-kiosk-setup.js` — the form is already typeable while the Firebase
 tags hang, the watchdog's only affordance is a reload, and with the saver below the
 third-party tags everything the teacher typed was discarded by that reload.

@@ -255,6 +255,42 @@
         return src;
     }
 
+    // ── The class. Half of a paper student's code, and typed in as many ways
+    //    as there are hands. At the teacher's device it is chosen from their
+    //    paper classes (js/paper-classes.js). A paper student who signed in on
+    //    their own phone has a class already, the one of the team their teacher
+    //    put them in, and that name goes into paperStudentId and not what they
+    //    would type: the code of their station surveys was made from it. It
+    //    takes one read, of the teacher's class list, which holds no student.
+    //    With no connection, or no team on the phone, the class is typed.
+    function paintClassField(name) {
+        if (name) {
+            const box = document.getElementById('class-name');
+            box.value = name;
+            box.readOnly = true;
+        } else if (!AUTO_ID && window.MARSVET_PaperClasses) {
+            window.MARSVET_PaperClasses.field();
+        }
+        const field = document.getElementById('class-name');
+        const known = field.tagName === 'SELECT' || field.readOnly === true;
+        document.getElementById('hint-class-typed').hidden = known;
+        document.getElementById('hint-class-known').hidden = !known;
+    }
+    async function accountClassName() {
+        try {
+            const arm = JSON.parse(localStorage.getItem('marsvet-condition') || 'null') || {};
+            const joined = JSON.parse(localStorage.getItem('marsvet-team') || 'null') || {};
+            const held = JSON.parse(localStorage.getItem('marsvet_teams') || 'null') || {};
+            const team = (held.teams || []).find((t) => t && t.id && t.id === (arm.teamId || joined.teamId));
+            if (!dbReady || !team || !team.classId || !team.createdBy) return '';
+            const list = await withTimeout(
+                firebase.firestore().collection('teacherClasses').doc(team.createdBy).get(), SAVE_TIMEOUT_MS);
+            const own = ((list.exists && list.data().classes) || [])
+                .filter((c) => c && c.name && c.specId === team.classId);
+            return own.length === 1 ? String(own[0].name) : '';
+        } catch (e) { return ''; }
+    }
+
     function currentWave() { return document.getElementById('timepoint').value; }
 
     // ── One-time lock (signed-in students only). Each wave is answered
@@ -1297,6 +1333,8 @@
             showOwner();
             window.addEventListener('storage', (e) => {
                 if (!e || e.key === null || e.key === 'marsvet-classes-owner-uid' || e.key === 'marsvet-active-class-session') showOwner();
+                // The class list follows the hub too.
+                if (window.MARSVET_PaperClasses && window.MARSVET_PaperClasses.concerns(e)) paintClassField();
             });
         }
         if (AUTO_ID) {
@@ -1309,6 +1347,7 @@
                 _paperArm = !!_c && String(_c.condition || _c).indexOf('PAPER_') === 0;
             } catch (e) { _paperArm = false; }
             document.getElementById('manual-identity').style.display = _paperArm ? 'contents' : 'none';
+            if (_paperArm) accountClassName().then((name) => { if (name) paintClassField(name); });
             document.getElementById('auto-identity').style.display = 'block';
             document.getElementById('auto-identity-code').textContent = AUTO_ID;
             // Signed-in device: the way back is the student profile, and the
@@ -1333,6 +1372,7 @@
             hideDraftOffer();
             renderForm();
         });
+        if (typeof paintClassField === 'function') paintClassField();
         applyLang();
         flushQueue();
     })();

@@ -113,6 +113,8 @@
         window.addEventListener('storage', function (e) {
             if (!e || e.key === null || e.key === 'marsvet-classes-owner-uid' || e.key === 'marsvet-active-class-session' ||
                 e.key === 'marsvet_guest_mode' || e.key === 'marsvet_research_consent') showOwner();
+            // The class list follows the hub too (js/paper-classes.js).
+            if (window.MARSVET_PaperClasses && MARSVET_PaperClasses.concerns(e)) window.MARSVET_PaperKioskSetup.refreshClass();
         });
 
         // ── Teacher setup survives a reload ────────────────────────────────
@@ -151,6 +153,17 @@
                 updateStatus(document.documentElement.lang === 'el'
                     ? 'Συμπλήρωσε πρώτα την τάξη — είναι μέρος του ερευνητικού κωδικού.'
                     : 'Enter the class first — it is part of the research code.');
+                document.getElementById('class-name').focus();
+                return;
+            }
+            // Typed where the device's teacher has no paper class to choose: a
+            // class of theirs that uses the app has no station survey.
+            const arm = window.MARSVET_PaperClasses ? MARSVET_PaperClasses.armOf(rawCls) : '';
+            if (arm.startsWith('AR_')) {
+                statusEl.style.color = '#B3261E';
+                updateStatus(document.documentElement.lang === 'el'
+                    ? `Η τάξη ${rawCls} χρησιμοποιεί την εφαρμογή. Αυτή η έρευνα είναι για τάξεις με έντυπο υλικό.`
+                    : `Class ${rawCls} uses the app. The survey is for paper classes.`);
                 document.getElementById('class-name').focus();
                 return;
             }

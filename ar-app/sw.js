@@ -272,7 +272,7 @@ const CACHE_FILES = [
 // overlays — was missing too, so the hotspots themselves stopped working.
 //
 // SEPARATE from CACHE_FILES because the optional files are cached BEST-EFFORT. The list
-// below is 75 files; folding them into the all-or-nothing addAll would mean
+// below is 76 files; folding them into the all-or-nothing addAll would mean
 // one missing illustration blocks the entire app shell from installing, and
 // The install step (below) now makes that a hard install failure rather than a silent one.
 // Art degrades gracefully; the app shell does not.
@@ -375,6 +375,7 @@ const OPTIONAL_CACHE_FILES = [
     // at the top of paper-survey.html (the kiosk page is precached above, so
     // its every local dependency must be too — paper-arm-instrument).
     '/js/paper-kiosk-setup.js',
+    '/js/paper-classes.js',
     // Tab and home-screen icons — every icon manifest.json declares, plus the
     // iOS touch icon. Best-effort rather than part of the shell: a missing
     // icon costs a blank tab, not a broken app, so it must not be able to

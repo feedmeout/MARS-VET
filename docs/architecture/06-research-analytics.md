@@ -1395,6 +1395,7 @@ every page that loads an export module must load it first. It publishes
 | `GRADEBOOK-WHOLE-CLASS` (discontinuity) | The grade file holds every team of the teacher with all its lessons, and the Grades table counts the same ones once its tab has been opened. Before, both came from the newest 500 sessions of the account: a team with none among them was missing, with the grade its teacher had given by hand, and the others were graded on their latest lessons only. When the earlier lessons cannot be read, no file is made. In an administrator's file the teams of other teachers still come from the newest 500. Applies when the dashboard reloads and the teacher exports again; the research tables are unchanged. |
 | `TEACHER-FILES-EXCEL` (discontinuity) | The files made for teachers (the grade file, the leaderboard, the team list) are Excel workbooks and no longer CSV, with the same columns in the same order. Excel changed some text of the CSV on opening: a teacher's grade 10/20 could become a date, a code 007 became 7, and a name that starts with = + - or @ carried a leading apostrophe. In the workbook each is as typed. Applies when the hub reloads and the teacher exports again; the research exports stay CSV and JSON. |
 | `STORY-REPORTS-RECORDED` (discontinuity) | `session_start` and `session_resume` hold `storyReports`, how many reports the story asks for as the student plays it, and completion, Team Progress and the calculated grade count by it. Before, a colleague's own story in an administrator's Analytics and a story deleted since the lesson were expected to have two reports, also when they ask for one or three. An edited story counts for each lesson as it was played. The ready stories read as before. A session without the number counts as in `OWN-STORY-REPORTS`. Each device changes when it loads the new bundle |
+| `PAPER-CLASS-CHOSEN` (discontinuity) | Both paper arms. On a device where a teacher is signed in to the hub, the station survey and the questionnaire offer that teacher's paper classes, and the class's own name goes in the student's `P_` code and in the station id. Before, the class was typed at every station and wave, a class that uses the app was taken too, and two spellings gave one student two codes. For a paper student signed in on their own phone, `paperStudentId` is made from the name of the class their team is in; before, from what they typed. The class is still typed where the device holds no paper class of a signed-in teacher, and on a phone with no connection or no team. Each device changes when it loads the new bundle; stored rows stay as recorded. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker
@@ -1630,10 +1631,18 @@ Identity has two branches:
   AUTO_ID`; `classId` falls back to `marsvet-team`'s `classId` when no class was
   typed, and `condition` is stamped from `marsvet-condition`. The name/class
   boxes are hidden **unless** the device's stored condition is `PAPER_*`, in
-  which case they stay visible on purpose: with both name and class typed,
+  which case they stay visible on purpose: with both name and class filled in,
   `PseudonymisedIds.resolveFreeTextStudentId(cls, name)` also fills
-  `paperStudentId` — the bridge to that child's kiosk micro-survey rows.
-- **Kiosk** (no `AUTO_ID`): both class and name are required, and
+  `paperStudentId` — the bridge to that child's kiosk micro-survey rows. The
+  class is then the one the account holds and not the student's typing: the
+  stored team's `createdBy` and `classId` name one class of
+  `teacherClasses/{createdBy}` (`accountClassName()`, one read for each opened
+  questionnaire). Offline, or with no team on the phone, it is typed.
+- **Kiosk** (no `AUTO_ID`): both class and name are required. On the device of a
+  teacher signed in to the hub the class is chosen from their paper classes
+  (`ar-app/js/paper-classes.js`: `marsvet-classes` of the owner in
+  `marsvet-classes-owner-uid`, with a `PAPER_*` arm in
+  `marsvet-condition-assignments`), and typed anywhere else;
   `studentId = resolveFreeTextStudentId(class, name)`. No `condition` is stamped,
   which is why kiosk rows resolve to `UNKNOWN` in the exports.
 
@@ -1677,7 +1686,9 @@ been phrased in the second-person plural, so it was being answered at group leve
 by some students; both were corrected before any data was collected.
 
 Station id is `paper_${cls}_W${week}_S${station}` (week 0–6, station 1–2, both
-from selects) where `cls` is the typed class with every run of characters
+from selects) where `cls` is the class, chosen from the signed-in teacher's paper
+classes (`js/paper-classes.js`, as on the questionnaire) or typed where the
+device holds none, with every run of characters
 outside `\p{L}\p{N}_-` replaced by `_` and truncated to 40 chars — note the rule
 keeps existing underscores and hyphens, unlike `freeTextIdentityKey`'s stricter
 class rule below. Both
