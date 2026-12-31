@@ -657,9 +657,10 @@ const LeaderboardSystem = {
                 // Scope the 500-session fetch budget to the class being
                 // viewed (when one is selected) — otherwise every class the
                 // teacher runs shares one window and the selected class's
-                // history shrinks over the term.
+                // history shrinks over the term. No figure here asks which
+                // lesson the window cuts, so the read that finds it is left out.
                 const sessionsWithEvents = await window.FirebaseService.getAllSessionsWithEvents(
-                    500, { className: this.className || undefined });
+                    500, { className: this.className || undefined, markCut: false });
                 let uid = null;
                 try { uid = (firebase.auth().currentUser || {}).uid || null; } catch (e) { /* no sign-in: every lesson read */ }
                 const teams = this._aggregateTeamsFromSessions(

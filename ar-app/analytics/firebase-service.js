@@ -54,7 +54,8 @@ const EVENT_WRITE_CHUNK = 450;
 //     event held.
 // Worst case per page: 3,000 history reads, plus the live lesson (each of its
 // events about once, and one read per heartbeat), plus the sessions query
-// (<= 500, unchanged) and, past a full one, LESSON_LOOK_BACK once. The hub runs two pages (itself and the dashboard frame),
+// (<= 500, unchanged) and, past a full one, LESSON_LOOK_BACK once, on the
+// dashboard only. The hub runs two pages (itself and the dashboard frame),
 // so a visit on a device that holds nothing costs at most 6,000 history
 // reads, and one that holds the history costs only the live lesson. A class of
 // 30 logs about 30 sessions of ~60 events a lesson (~1,800 reads), so a cold
@@ -75,6 +76,8 @@ const EVENT_READ_TIMEOUT_MS = 20 * 1000;
 // of a full window to find the lessons that go on there (_olderSessions).
 const LESSON_SPAN_MS = 12 * 60 * 60 * 1000;
 const LESSON_LOOK_BACK = 200;
+// How long a page leaves that read alone after it failed.
+const LESSON_LOOK_BACK_PAUSE_MS = 10 * 60 * 1000;
 // The most sessions whose events one page keeps in memory: one full window
 // (500) and room to switch class, least recently read dropped first, and
 // never a session of the window being returned.
@@ -1141,7 +1144,9 @@ class FirebaseService {
      * shows up for any teacher that opens the dashboard.
      *
      * @param {number} [limit=500] - Upper bound on sessions returned.
-     * @param {{className?: string}} [opts] - When className is given, the
+     * @param {{className?: string, markCut?: boolean}} [opts] - markCut: false
+     *   for a caller that never looks at `cut` (_markCut): it saves the read
+     *   past a full window. When className is given, the
      *   fetch window is scoped to that class SERVER-SIDE. Without it, the
      *   newest `limit` sessions across ALL the caller's classes share one
      *   budget — a few weeks into a term the early weeks fall out of the
@@ -1151,6 +1156,7 @@ class FirebaseService {
     async getAllSessionsWithEvents(limit = 500, opts = {}) {
         if (!this.db) return [];
 
+        const markCut = !(opts && opts.markCut === false);
         let sessionDocs = [];
         let older = [];
         try {
@@ -1165,7 +1171,7 @@ class FirebaseService {
                 .orderBy('startTime', 'desc')
                 .limit(limit)
                 .get();
-            older = this._olderSessions(scoped, snap, limit, (opts && opts.className) || '');
+            if (markCut) older = this._olderSessions(scoped, snap, limit, (opts && opts.className) || '');
             sessionDocs = this._visibleDocs(snap);
         } catch (err) {
             // The class-scoped shape needs its composite index; if that (or a
@@ -1180,7 +1186,7 @@ class FirebaseService {
                         .orderBy('startTime', 'desc')
                         .limit(limit)
                         .get();
-                    older = this._olderSessions(base, snap, limit);
+                    if (markCut) older = this._olderSessions(base, snap, limit);
                     sessionDocs = this._visibleDocs(snap);
                 } catch (err2) {
                     console.warn('[Firebase] getAllSessionsWithEvents sessions query failed:', err2);
@@ -1230,7 +1236,8 @@ class FirebaseService {
      * The sessions of the half day before a full window, newest first; none
      * for a window that holds everything, null when they could not be read.
      * One read per page and class: as new sessions push the window on, those
-     * that leave it are already held.
+     * that leave it are already held. The live view asks at every snapshot, so
+     * a read that failed is left alone for LESSON_LOOK_BACK_PAUSE_MS.
      * @private
      */
     async _olderSessions(base, snap, limit, className = '') {
@@ -1242,8 +1249,12 @@ class FirebaseService {
         };
         try {
             const held = this._olderDocs.get(className);
-            const known = held && past(await held.catch(() => []));
-            if (known) return known;
+            if (held && held.failedAt) {
+                if (Date.now() - held.failedAt < LESSON_LOOK_BACK_PAUSE_MS) return null;
+            } else if (held) {
+                const known = past(await held);
+                if (known) return known;
+            }
             const since = new Date(Date.parse(oldest.data().startTime) - LESSON_SPAN_MS).toISOString();
             const read = this._timedRead(base.where('startTime', '>', since)
                 .orderBy('startTime', 'desc')
@@ -1251,6 +1262,7 @@ class FirebaseService {
                 .limit(LESSON_LOOK_BACK)
                 .get()).then((got) => snap.docs.concat(got.docs));
             this._olderDocs.set(className, read);
+            read.catch(() => this._olderDocs.set(className, { failedAt: Date.now() }));
             return past(await read);
         } catch (err) {
             console.warn('[Firebase] the sessions before the window could not be read:', err);

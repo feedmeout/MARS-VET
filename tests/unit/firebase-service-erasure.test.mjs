@@ -108,7 +108,7 @@ test('the leaderboard really does source through this module', () => {
     // getAllSessionsWithEvents call ever goes away the risk changes shape, and
     // the assertion should be revisited, not deleted.
     const lb = code(read('ar-app/js/leaderboard-system.js'));
-    assert.match(lb, /window\.FirebaseService\.getAllSessionsWithEvents\(\s*500, \{ className: this\.className \|\| undefined \}\)/,
+    assert.match(lb, /window\.FirebaseService\.getAllSessionsWithEvents\(\s*500, \{ className: this\.className \|\| undefined, markCut: false \}\)/,
         'leaderboard-system.js takes its third data source from here');
     const td = code(read('ar-app/analytics/teacher-dashboard.html'));
     assert.match(td, /window\.FirebaseService\.subscribeToAllSessions\(/,
