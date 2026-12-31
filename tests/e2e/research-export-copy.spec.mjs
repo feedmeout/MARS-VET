@@ -327,7 +327,8 @@ test('every later export gives the files of a computer that reads everything, an
 
     await kept.goto('/hub.html');
     await expect(kept.locator('#teacher-name')).toHaveText(OWNER.name, { timeout: 20_000 });
-    await kept.evaluate(() => handleLogout());
+    // Not awaited in the page: it leaves for the login page, and an answer still on its way then fails the test.
+    await kept.evaluate(() => { handleLogout(); });
     await kept.waitForURL(/teacher-login\.html/, { timeout: 30_000 });
     expect(await kept.evaluate(async () => (await indexedDB.databases()).map((d) => d.name))).not.toContain('marsvet-la-events');
 });
