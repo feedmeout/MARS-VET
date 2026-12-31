@@ -124,7 +124,7 @@ const CARDS = {
         ['refills until 9:05', 'the attendant left for the Argolida Walkers'],
         ['she paid the 46 euro dinner of room 350', '€46 dinner']],
     'tourism-x1/2': [['refund 46 euros and a free night', 'a free night of 165 euros'],
-        ['17 rooms per attendant, not 13', '17 rooms each'],
+        ['18 rooms per attendant, not 12', '18 rooms each'],
         ['the attendant left at 9:10', 'left for the Argolida Walkers'],
         ['complaints at 20:40', 'complaints at 8:40 pm and on 15 May']],
     'hvac-refrigeration-05/1': [['the hotel had 4200 euros damage after 48 hours', 'in 48 h the hotel lost €4,200'],

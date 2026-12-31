@@ -401,10 +401,10 @@
       "locationId": "tourism_x1_loc1",
       "locationIndex": 0,
       "art": "images/scenes/tourism-x1_tourism_x1_loc1_target.svg",
-      "artSha256": "51db90303e9edbf298bdd53db652acf8eb28ac053d643108ae41a72fb352367f",
+      "artSha256": "881fc0a981f5e883783304abe5fb7e52429835643cec72ccb9006d8a0a61ed0a",
       "mind": "assets/mind/tourism-x1_tourism_x1_loc1.mind",
-      "mindSha256": "aeb4e92a7d392211d02beddcf778bc43bc94ad69ba8cd45d080987b120766b17",
-      "bytes": 501748,
+      "mindSha256": "f706c529fc05c51bc208d9b1ceae1fc477af79eb8500e666365eef1d916058da",
+      "bytes": 502068,
       "features": {
         "fullScale": 333,
         "allScales": 2079,
@@ -416,14 +416,14 @@
       "locationId": "tourism_x1_loc2",
       "locationIndex": 1,
       "art": "images/scenes/tourism-x1_tourism_x1_loc2_target.svg",
-      "artSha256": "132dd70471b9394836d0975c847b952837b075ab96da47b1fc6e3c5eb3c6a2dd",
+      "artSha256": "6c44c7edfb3b6e73148ffd658d0c75bf9d7ff243517c98dee07da63331d9437e",
       "mind": "assets/mind/tourism-x1_tourism_x1_loc2.mind",
-      "mindSha256": "90ca5dbc9a283d304e8ff4cd0cc2085394cf6383bbe8f16723cc44fedb20f5f4",
-      "bytes": 497849,
+      "mindSha256": "9f76385af74de32ed2a53e0514a452bde3bd4ca82397f9a2c0da35efd8925d9c",
+      "bytes": 493982,
       "features": {
-        "fullScale": 336,
-        "allScales": 2053,
-        "tracking": 51
+        "fullScale": 341,
+        "allScales": 2032,
+        "tracking": 48
       }
     },
     "week0-ministry-01_calibration_office": {

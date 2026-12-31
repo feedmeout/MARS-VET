@@ -97,18 +97,18 @@
       <g font-size="9" font-weight="bold" fill="#3a3f45"><text x="14" y="42">ATTENDANT</text><text x="100" y="42">STATUS</text><text x="196" y="42">ROOMS</text></g>
       <line x1="8" y1="47" x2="242" y2="47" stroke="#9aa1aa"/>
       <g font-size="10" fill="#222">
-        <text x="14" y="64">RA-1</text><text x="100" y="64" fill="#222">On duty</text><text x="196" y="64">17</text>
-        <text x="14" y="82">RA-2</text><text x="100" y="82" fill="#222">On duty</text><text x="196" y="82">17</text>
+        <text x="14" y="64">RA-1</text><text x="100" y="64" fill="#222">On duty</text><text x="196" y="64">18</text>
+        <text x="14" y="82">RA-2</text><text x="100" y="82" fill="#222">On duty</text><text x="196" y="82">18</text>
         <text x="14" y="100">RA-3</text><text x="100" y="100" fill="#2a2d30">Sick</text><text x="196" y="100">—</text>
-        <text x="14" y="118">RA-4</text><text x="100" y="118" fill="#222">On duty</text><text x="196" y="118">17</text>
+        <text x="14" y="118">RA-4</text><text x="100" y="118" fill="#222">On duty</text><text x="196" y="118">18</text>
         <text x="14" y="136">RA-5</text><text x="100" y="136" fill="#2a2d30">Sick</text><text x="196" y="136">—</text>
-        <text x="14" y="154">RA-6</text><text x="100" y="154" fill="#222">On duty</text><text x="196" y="154">17</text>
+        <text x="14" y="154">RA-6</text><text x="100" y="154" fill="#222">On duty</text><text x="196" y="154">18</text>
       </g>
       <line x1="8" y1="164" x2="242" y2="164" stroke="#9aa1aa"/>
       <text x="14" y="181" font-size="10.5" fill="#222" font-weight="bold">Planned: 6 · On duty: 4</text>
       <rect x="8" y="188" width="234" height="17" fill="#f2f2ea"/>
       <text x="14" y="201" font-size="10" fill="#222">Agency cover:</text><text x="98" y="201" font-size="10" fill="#2a2d30" font-weight="bold">none</text>
-      <text x="14" y="220" font-size="9.5" fill="#3a3f45">Normal load: 13 rooms each</text>
+      <text x="14" y="220" font-size="9.5" fill="#3a3f45">Normal load: 12 rooms each</text>
     </g>
   </g>
 

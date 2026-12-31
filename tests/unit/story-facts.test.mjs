@@ -638,3 +638,24 @@ test('the overbooking crisis: the law asks for the same category and area, not f
     }
     assert.doesNotMatch(read('js/guide-lines.js'), /notification rule|κανόνα ειδοποίησης/, 'the guide to the Critic');
 });
+
+// Six attendants were planned and four came. 17 rooms each made 68 rooms and 13
+// each made 78, so the card and the roster on the wall told of two different
+// days. 4 × 18 and 6 × 12 are both 72.
+// Fails against the unmodified tree: 1 of 1.
+test('the housekeeping roster shares out the same rooms with four attendants as with six', () => {
+    const roster = picture('tourism-x1', 1).match(/HOUSEKEEPING ROSTER[\s\S]*?Normal load: (\d+) rooms each/);
+    const each = [...roster[0].matchAll(/On duty<\/text><text[^>]*>(\d+)</g)].map((m) => Number(m[1]));
+    const [, planned, present] = roster[0].match(/Planned: (\d+) · On duty: (\d+)/).map(Number);
+    assert.equal(each.length, present, 'the attendants on duty');
+    assert.equal(each.reduce((a, b) => a + b, 0), planned * Number(roster[1]), 'the rooms of the day');
+    assert.deepEqual([...new Set(each), Number(roster[1])], [18, 12]);
+    assert.match(picture('tourism-x1', 0), /2 attendants off sick — 18 rooms each/);
+
+    const texts = [...words(story('tourism-x1')), ...words(scene('tourism-x1', 1))];
+    assert.deepEqual(texts.filter((t) => /\b1[37] (?:rooms|δωμ)|seventeen|thirteen|δεκαεπτά|δεκατρία/.test(t)), []);
+    assert.equal(texts.filter((t) => /18 rooms|18 δωμ|eighteen rooms|δεκαοκτώ δωμάτια/.test(t)).length, 11,
+        'the finding, the card and its scene, the decision, the scene\'s reading (English and Greek) and the word example');
+    for (const t of ['18 rooms each', 'eighteen rooms', '18 δωμάτια', 'δεκαοκτώ δωμάτια']) assert.equal(grade('tourism-x1', 1, 4, t), 'correct', t);
+    for (const t of ['17 rooms each', '17 δωμάτια']) assert.notEqual(grade('tourism-x1', 1, 4, t), 'correct', t);
+});

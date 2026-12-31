@@ -22764,8 +22764,8 @@ const SCENARIOS_DATA = {
                     "recorder"
                   ],
                   "expectedDiagnosis": {
-                    "en": "Six room attendants were planned but only four worked: two were off sick and no agency cover was booked, so each attendant cleaned 17 rooms instead of 13. The gap explains why inspections were missed.",
-                    "el": "Είχαν προγραμματιστεί έξι καμαριέρες αλλά δούλεψαν μόνο τέσσερις: δύο είχαν άδεια ασθενείας και δεν κλείστηκε εξωτερική κάλυψη, οπότε κάθε καμαριέρα καθάρισε 17 δωμάτια αντί για 13. Το κενό εξηγεί γιατί παραλείφθηκαν οι επιθεωρήσεις."
+                    "en": "Six room attendants were planned but only four worked: two were off sick and no agency cover was booked, so each attendant cleaned 18 rooms instead of 12. The gap explains why inspections were missed.",
+                    "el": "Είχαν προγραμματιστεί έξι καμαριέρες αλλά δούλεψαν μόνο τέσσερις: δύο είχαν άδεια ασθενείας και δεν κλείστηκε εξωτερική κάλυψη, οπότε κάθε καμαριέρα καθάρισε 18 δωμάτια αντί για 12. Το κενό εξηγεί γιατί παραλείφθηκαν οι επιθεωρήσεις."
                   },
                   "reportFieldKey": "staffing_gap",
                   "required": true,
@@ -22910,7 +22910,7 @@ const SCENARIOS_DATA = {
                     "en": "A situation in which fewer staff are working than the job needs.",
                     "el": "Κατάσταση στην οποία δουλεύει λιγότερο προσωπικό από όσο χρειάζεται η δουλειά."
                   },
-                  "example": "A staff shortage on Monday meant seventeen rooms for each attendant.",
+                  "example": "A staff shortage on Monday meant eighteen rooms for each attendant.",
                   "pronunciation": "/stɑːf ˈʃɔː.tɪdʒ/"
                 },
                 {
@@ -22968,8 +22968,8 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει επιστροφή €46 και δωρεάν διανυκτέρευση €165.\nΔεν δείχνει γιατί."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: My record shows 17 rooms per attendant, not 13.\nIt does not show the breakfast.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει 17 δωμάτια ανά καμαριέρα αντί για 13.\nΔεν δείχνει το πρωινό."
+                  "en": "NARRATOR ONLY: My record shows 18 rooms per attendant, not 12.\nIt does not show the breakfast.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει 18 δωμάτια ανά καμαριέρα αντί για 12.\nΔεν δείχνει το πρωινό."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows the breakfast attendant left at 09:10 for the Argolida Walkers.\nIt does not show the complaints.",
@@ -23020,8 +23020,8 @@ const SCENARIOS_DATA = {
                     "el": "Τμήμα ορόφων."
                   },
                   "scene": {
-                    "en": "My record shows 17 rooms per attendant, not 13.",
-                    "el": "Το αρχείο μου δείχνει 17 δωμάτια ανά καμαριέρα αντί για 13."
+                    "en": "My record shows 18 rooms per attendant, not 12.",
+                    "el": "Το αρχείο μου δείχνει 18 δωμάτια ανά καμαριέρα αντί για 12."
                   },
                   "keyDetail": {
                     "en": "The Argolis Staffing agency contract had run out in April.",
@@ -23161,7 +23161,7 @@ const SCENARIOS_DATA = {
                         "en": [
                           "inspect",
                           "sick",
-                          "17",
+                          "18",
                           "shortage",
                           "cover",
                           "short",
@@ -23175,7 +23175,7 @@ const SCENARIOS_DATA = {
                         "el": [
                           "επιθεωρ",
                           "ασθεν",
-                          "17",
+                          "18",
                           "ελλειψ",
                           "καλυψ",
                           "υποστελεχ",
@@ -23183,7 +23183,7 @@ const SCENARIOS_DATA = {
                           "4 από τις 6",
                           "4 από 6"
                         ],
-                        "also":["few attendants","ill","absent","not checked","not sign","no signature","no final check","check was not","check was missed","4 out of 6","four people","missing staff","missing attendant","missing worker","missing maid","missing employee","missing people","missing signature","attendants missing","people missing","two missing","2 missing","not enough staff","not enough attendants","not enough room attendants","not enough people","not enough workers","not enough employees","not enough cleaners","not enough maids","not enough housekeepers","not enough personnel","attendants were missing","people were missing","staff were missing","workers were missing","two were missing","2 were missing","nobody checked","no one checked"]
+                        "also":["eighteen","δεκαοκτ","δεκαοχτ","few attendants","ill","absent","not checked","not sign","no signature","no final check","check was not","check was missed","4 out of 6","four people","missing staff","missing attendant","missing worker","missing maid","missing employee","missing people","missing signature","attendants missing","people missing","two missing","2 missing","not enough staff","not enough attendants","not enough room attendants","not enough people","not enough workers","not enough employees","not enough cleaners","not enough maids","not enough housekeepers","not enough personnel","attendants were missing","people were missing","staff were missing","workers were missing","two were missing","2 were missing","nobody checked","no one checked"]
                       },
                       "hint": {
                         "en": "Six rooms, Room 305 among them, were released without the final inspection.",
@@ -23713,8 +23713,8 @@ const SCENARIOS_DATA = {
                 "el": "Η Δάφνη αφήνει κάτω τον μαρκαδόρο. «Ήρθε νωρίς, κι όμως το δωμάτιο άργησε πενήντα λεπτά. Ένα σημείωμα που κατηγορεί την επισκέπτρια δεν διδάσκει τίποτα στα τμήματα.»"
               },
               "opt_one_attendant": {
-                "en": "Daphne shakes her head. 'The attendant cleaned seventeen rooms instead of thirteen. Blame her and nothing changes; the roster is what failed.'",
-                "el": "Η Δάφνη κουνάει το κεφάλι. «Η καμαριέρα καθάρισε δεκαεπτά δωμάτια αντί για δεκατρία. Αν την κατηγορήσουμε, δεν αλλάζει τίποτα· αυτό που απέτυχε είναι το πρόγραμμα.»"
+                "en": "Daphne shakes her head. 'The attendant cleaned eighteen rooms instead of twelve. Blame her and nothing changes; the roster is what failed.'",
+                "el": "Η Δάφνη κουνάει το κεφάλι. «Η καμαριέρα καθάρισε δεκαοκτώ δωμάτια αντί για δώδεκα. Αν την κατηγορήσουμε, δεν αλλάζει τίποτα· αυτό που απέτυχε είναι το πρόγραμμα.»"
               }
             }
           }
