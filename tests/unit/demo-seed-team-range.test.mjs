@@ -245,6 +245,24 @@ test('a real team that happens to be T900 is NOT deleted', () => {
     assert.equal(store.teams.T900.code, 'MARS-4711');
 });
 
+test('the teams whose work the demo shows have their students, as a class of joined teams has', () => {
+    const { store } = runSeed(undefined);
+    for (const id of ['T002', 'T003']) {
+        const team = store.teams[id];
+        // All of it: the card reads "Waiting" with four of four without these.
+        assert.deepEqual([team.maxSize, team.isConfigured, team.isFull], [4, true, true], id);
+        assert.deepEqual(team.members.map((m) => m.email), team.roster, id + ': the students on the roster');
+        assert.equal(team.captainId, team.members[0].id);
+        for (const m of team.members) {
+            const student = Object.values(store.students).find((s) => s.email === m.email);
+            assert.equal(m.name, student && student.name, 'one name on every page');
+        }
+    }
+    const report = Object.values(store.events).find((e) => e.eventType === 'writing_submission' && e.teamId === 'T002');
+    assert.ok(store.teams.T002.members.some((m) => m.id === report.participantId), 'the report in Grading is by one of them');
+    assert.deepEqual(store.teams.T001.members, [], 'the visitor joins Team Demo');
+});
+
 test('re-seeding does not duplicate or reset the teams', () => {
     // demo-mode.js runs on every demo page load.
     const first = runSeed(undefined).store;

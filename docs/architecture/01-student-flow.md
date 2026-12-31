@@ -1095,7 +1095,8 @@ at the top of every page (in the page's flow, so it covers nothing), and seeds t
 in three teams of four: `T001` "Team Demo" (code `MARS-DEMO`: the visitor's
 own account plus Students A–C on the roster, a sample captain and size four,
 so the visitor joins as a member with no size question and can pick any
-role), `T002` "Team Phoenix" and `T003` "Team Odyssey". The open demo carries no research arm (no pin, no
+role), `T002` "Team Phoenix" and `T003` "Team Odyssey", whose students have
+joined. The open demo carries no research arm (no pin, no
 team condition), so its Information, Deliberation and Leaderboard settings can
 be changed; the research controls sit behind the hub's research mode. A
 `DEMO_SEED_VERSION` in `js/demo-storage.js` empties an older open-demo

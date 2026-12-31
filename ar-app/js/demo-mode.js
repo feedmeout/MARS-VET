@@ -2184,7 +2184,9 @@
         // Its captain is Student A, a sample teammate who never joins: every
         // join gate asks the FIRST student for a team size while a team has
         // neither members nor a captain (app.js, team-manager.js), and a demo
-        // visitor should not meet that question. Teams 2 and 3 are roster only.
+        // visitor should not meet that question. Phoenix and Odyssey have
+        // joined, as their work is shown; their ids go on from the one the
+        // report in Grading was sent under (REPORT_BY, Student F).
         //
         // And four more who are in no team yet (Students L to O), so "Form
         // teams" can be tried at once: with everyone placed the panel read
@@ -2194,6 +2196,12 @@
         var SAMPLE = 'abcdefghijk'.split('');
         var WAITING = 'lmno'.split('');
         var sampleEmail = function (l) { return 'student' + l + '@classroom.local'; };
+        var sampleMember = function (l) {
+            return {
+                id: 'S' + String(SAMPLE.indexOf(l) + 1).padStart(3, '0'), name: 'Student ' + l.toUpperCase(),
+                email: sampleEmail(l), joinedAt: nowIso, role: null
+            };
+        };
         if (!sampleSeeded && !store.teams.T001) {
             store.teams.T001 = {
                 id: 'T001', name: 'Team Demo', code: 'MARS-DEMO', classId: 'C00',
@@ -2210,12 +2218,13 @@
         [['T002', 'Team Phoenix', 'MARS-DEMO2', ['d', 'e', 'f', 'g']],
          ['T003', 'Team Odyssey', 'MARS-DEMO3', ['h', 'i', 'j', 'k']]].forEach(function (t) {
             if (sampleSeeded || store.teams[t[0]]) return;
+            var joined = t[3].map(sampleMember);
             store.teams[t[0]] = {
                 id: t[0], name: t[1], code: t[2], classId: 'C00',
                 condition: null, createdAt: nowIso,
-                createdBy: DEMO_TEACHER_UID, maxSize: null, isConfigured: false,
-                roster: t[3].map(sampleEmail), members: [], captainId: null,
-                isFull: false, isActive: true
+                createdBy: DEMO_TEACHER_UID, maxSize: 4, isConfigured: true,
+                roster: t[3].map(sampleEmail), members: joined, captainId: joined[0].id,
+                isFull: true, isActive: true
             };
         });
         if (!store.students) store.students = {};
