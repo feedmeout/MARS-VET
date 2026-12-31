@@ -1377,6 +1377,9 @@
         'progress.research.t1':       { en: 'T1 — before the programme',                                    el: 'T1 — πριν από το πρόγραμμα' },
         'progress.research.t2':       { en: 'T2 — after the programme',                                     el: 'T2 — μετά το πρόγραμμα' },
         'progress.research.t3':       { en: 'T3 — follow-up',                                               el: 'T3 — επαναμέτρηση' },
+        // Under the consent button of a paper student's page.
+        'progress.paper.withdrawNote': { en: '“Delete my data” also deletes your answers at the shared computer, if you wrote the same name and class in the questionnaire here. If you did not, tell your teacher.',
+                                          el: 'Η «Διαγραφή των δεδομένων μου» διαγράφει και τις απαντήσεις σου στον κοινόχρηστο υπολογιστή, αν έγραψες το ίδιο όνομα και την ίδια τάξη στο ερωτηματολόγιο εδώ. Αν δεν τα έγραψες, πες το στον εκπαιδευτικό σου.' },
         'progress.research.done':     { en: 'Completed',                                                    el: 'Ολοκληρώθηκε' },
         'app.draftSaved':             { en: 'Draft saved!',                                                el: 'Το πρόχειρο αποθηκεύτηκε!' },
         // The revision phase. Shown when a student who has finished

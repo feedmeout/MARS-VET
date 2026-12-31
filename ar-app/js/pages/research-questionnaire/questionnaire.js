@@ -676,8 +676,8 @@
         host.innerHTML = '<div class="card" style="text-align:center; padding:28px 20px;"><div id="not-in-research" style="font-weight:600;"></div></div>';
         document.getElementById('not-in-research').textContent = AUTO_ID
             ? (lang === 'el'
-                ? 'Δεν συμμετέχεις στην έρευνα, οπότε δεν έχεις ερωτηματολόγιο να συμπληρώσεις. Αν άλλαξες γνώμη, πάτησε «Παροχή Συγκατάθεσης» στην εφαρμογή, στη σελίδα «Η ομάδα σου».'
-                : 'You are not taking part in the research, so you have no questionnaire to fill in. If you have changed your mind, choose “Give Consent” in the app, on the Team Setup page.')
+                ? 'Δεν συμμετέχεις στην έρευνα, οπότε δεν έχεις ερωτηματολόγιο να συμπληρώσεις. Αν άλλαξες γνώμη, πάτησε «Παροχή Συγκατάθεσης» στην εφαρμογή, στη σελίδα «Η ομάδα σου» ή, σε τάξη με έντυπο υλικό, στο προφίλ σου.'
+                : 'You are not taking part in the research, so you have no questionnaire to fill in. If you have changed your mind, choose “Give Consent” in the app, on the Team Setup page or, in a class that works on paper, on your profile.')
             : withdrawnText();
         document.getElementById('setup-card').style.display = 'none';
         document.getElementById('submit-btn').parentElement.style.display = 'none';

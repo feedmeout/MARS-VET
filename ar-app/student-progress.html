@@ -549,9 +549,10 @@
            English never. */
         [data-i18n="progress.paper.kpiNote"], [data-i18n="progress.demo.sampleNote"],
         [data-i18n="progress.research.body"], .feedback-text { text-align: justify; }
+        [data-i18n="progress.paper.withdrawNote"] { text-align: justify; text-align-last: center; }
         .empty-state p { text-align: justify; text-align-last: center; }
         :is([data-i18n="progress.paper.kpiNote"], [data-i18n="progress.demo.sampleNote"],
-            [data-i18n="progress.research.body"], .feedback-text, .empty-state p):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
+            [data-i18n="progress.research.body"], [data-i18n="progress.paper.withdrawNote"], .feedback-text, .empty-state p):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
     </style>
 </head>
 <body>
@@ -790,6 +791,14 @@
                     <span class="qwave-badge" style="font-size: .78rem; font-weight: 600; color: #1B7A4B; padding-left: 2px;" hidden></span>
                 </div>
             </div>
+        </div>
+        <!-- A signed-in student of a paper class opens no lesson, so the choice
+             that the others have on Team Setup is offered here
+             (js/pages/student-progress/progress.js showPaperConsent). -->
+        <div id="paper-consent" hidden style="text-align: center; margin-bottom: 28px;">
+            <p id="paper-consent-status" style="color: #3E4A57; font-size: .8rem; margin: 0 0 8px;"></p>
+            <a id="paper-consent-link" href="index.html?consent=1" style="display: inline-block; border: 1px solid; padding: 12px 14px; border-radius: 6px; font-size: .8rem; text-decoration: none;"></a>
+            <p style="color: #3E4A57; font-size: .8rem; line-height: 1.5; margin: 10px 0 0;" data-i18n="progress.paper.withdrawNote">“Delete my data” also deletes your answers at the shared computer, if you wrote the same name and class in the questionnaire here. If you did not, tell your teacher.</p>
         </div>
         </section>
     </div>

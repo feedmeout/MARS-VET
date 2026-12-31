@@ -7397,6 +7397,9 @@ details.symc-fold > summary.symc-kick-tasks {
     margin-top: 0;
 }
 
+/* The consent buttons on the notice of a paper class: the tour shows lessons it has not got. */
+#paper-condition-notice #replay-tour-btn { display: none; }
+
 /* Touch targets: 44 px on a phone or tablet. Only where the main pointer is a finger, so the
    desktop layouts stay as they are. */
 @media (pointer: coarse) {

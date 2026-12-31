@@ -567,6 +567,8 @@ const MV_LIVE_ENDED_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 function maybeStartTour() {
     if (!window.MarsTour || !window.TOUR_STEPS) return;
     if (window.MarsTour.isSeen()) return;
+    // Its steps show the lessons in the app, which a paper class has not got.
+    if (window.ConditionSystem?.isPaperAuthoritative?.()) return;
     // Never arm on top of a scenario the app is about to resume into. Every
     // step targets a LANDING-screen element (#start-btn, .subject-role-group,
     // #a11y-settings), so a student whose reload drops them straight back at
@@ -779,7 +781,9 @@ function updateConsentManagementUI() {
             : window.i18nT('app.consentStatus.guest', 'Guest mode — no data is being collected.');
         revokeBtn.style.display = ConsentManager.erasureSaveFailed ? 'inline-block' : 'none';
         grantBtn.style.display = 'inline-block';
-    } else if (ConsentManager.hasConsent()) {
+    } else if (ConsentManager.hasConsent() || window.app?._isPaperStudent?.()) {
+        // A paper student is sent to their profile before the form is shown:
+        // their consent is on paper, and they can withdraw it here as well.
         statusText.textContent = window.i18nT('app.consentStatus.active', 'Data collection is active.');
         revokeBtn.style.display = 'inline-block';
         grantBtn.style.display = 'none';
@@ -5064,6 +5068,7 @@ class MARSVETApp {
     // no AR machinery keeps running as we navigate away.
     _routeToPaperLanding() {
         if (this._routingToPaper) return;
+        if (this._paperConsentView()) { this.maybeShowPaperNotice(); return; }
         this._routingToPaper = true;
         try { if (window.SessionTimer && typeof window.SessionTimer.stop === 'function') window.SessionTimer.stop(); } catch (_) {}
         // replace() (not href) so the AR entry point isn't stacked in history —
@@ -5079,6 +5084,13 @@ class MARSVETApp {
         } else {
             go();
         }
+    }
+
+    // The profile of a paper student opens the app with ?consent=1 for the choice
+    // that the other students have on Team Setup. The notice that covers the app
+    // then stays, with those same buttons on it.
+    _paperConsentView() {
+        try { return new URLSearchParams(window.location.search).get('consent') === '1'; } catch (e) { return false; }
     }
 
     // Best-effort membership record for a paper student. The AR join flow
@@ -5408,6 +5420,11 @@ class MARSVETApp {
         });
         const screen = document.getElementById(screenId);
         screen.classList.add('active');
+        // "Give Consent" opens the form, which the paper notice would cover.
+        if (this._isPaperStudent?.()) {
+            this._consentFormOpen = screenId === 'consent-screen';
+            this.maybeShowPaperNotice();
+        }
         try { window.CollabUI?.carryNotice?.(); } catch (e) { /* non-fatal */ }
         // The writing screen has just been left (or was never on):
         // the screen switch is the earliest moment a deferred role-coordination
@@ -8182,15 +8199,21 @@ class MARSVETApp {
             && typeof window.ConditionSystem.isPaper === 'function'
             && window.ConditionSystem.isPaper());
         let host = document.getElementById('paper-condition-notice');
-        if (!isPaper) { if (host) host.remove(); return; }
+        const consent = document.getElementById('consent-management');
+        if (!isPaper || this._consentFormOpen) {
+            if (host?.contains(consent)) document.getElementById('a11y-settings').before(consent);
+            if (host) host.remove();
+            return;
+        }
         if (host) return;
         host = document.createElement('div');
         host.id = 'paper-condition-notice';
         host.setAttribute('role', 'alertdialog');
+        // A column that scrolls: a question (js/ui-dialogs.js) opens above the card.
         host.style.cssText = 'position:fixed;inset:0;z-index:12000;background:#F4F6F8;display:flex;'
-            + 'align-items:center;justify-content:center;padding:24px;text-align:center;';
+            + 'flex-direction:column;align-items:center;overflow:auto;padding:24px;text-align:center;';
         host.innerHTML = `
-            <div style="max-width:460px;background:#fff;border:1px solid #D0D7DE;border-radius:14px;padding:28px 24px;box-shadow:0 8px 30px rgba(18,26,36,.12);">
+            <div style="margin:auto;max-width:460px;background:#fff;border:1px solid #D0D7DE;border-radius:14px;padding:28px 24px;box-shadow:0 8px 30px rgba(18,26,36,.12);">
                 <div style="font-size:2.2rem;margin-bottom:10px;"><span class="micon micon-printer" aria-hidden="true"></span></div>
                 <h2 style="font-size:1.15rem;margin:0 0 10px;color:#121A24;">${window.i18nT('paper.notice.title', 'Your class works on paper')}</h2>
                 <p style="color:#3E4A57;line-height:1.55;margin:0;">${window.i18nT('paper.notice.body',
@@ -8202,6 +8225,11 @@ class MARSVETApp {
                 <p style="color:#5B6573;font-size:.8rem;line-height:1.5;margin:12px 0 0;">${window.i18nT('paper.notice.surveyHint2', 'Fill the research questionnaire from your profile when your teacher asks — your answers link to your research code automatically.')}</p>
             </div>`;
         document.body.appendChild(host);
+        if (this._paperConsentView() && consent) {
+            host.firstElementChild.appendChild(consent);
+            // This runs while the app starts too, before window.app is set.
+            setTimeout(updateConsentManagementUI, 0);
+        }
     }
 
     // Get current week (from localStorage or default to 1).

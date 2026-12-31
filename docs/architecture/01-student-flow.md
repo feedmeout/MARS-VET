@@ -181,7 +181,8 @@ elements toggled by an `active` class.
    coordination); session-window bookkeeping and `_restoreSessionEndedLock`;
    adopt `_liveClassId` from a still-open `marsvet-live-cache`; paper-arm
    routing (`maybeShowPaperNotice`, `_routeToPaperLanding` — a PAPER_*
-   student is ejected before any AR content); `_resolveConditionAuthoritative()`
+   student is ejected before any AR content, except with `?consent=1`, which
+   keeps the notice open with the consent buttons); `_resolveConditionAuthoritative()`
    and only then `maybeResumeARScene()`; `_initConditionWatch()`;
    `_attemptRosterAutoPlace()` (for a restored team its auth callback arms
    the team-doc watch instead of the roster listener); `_initWeekWatch()`;

@@ -48,7 +48,7 @@
 
     function placeCard(entry) {
         const { card, before } = entry;
-        const screen = d.querySelector('.session-locked-screen') || d.querySelector('.screen.active');
+        const screen = d.querySelector('.session-locked-screen, #paper-condition-notice') || d.querySelector('.screen.active');
         const host = screen || d.querySelector('main, [role="main"], .tab-content.active, .dashboard-container, body > .container') || d.body;
         const anchor = before && (!screen || screen.contains(before)) ? before : null;
         const parent = anchor ? anchor.parentNode : host;

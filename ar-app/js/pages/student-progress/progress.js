@@ -239,6 +239,30 @@
             } catch (e) { /* asked again the next time the page opens */ }
         }
 
+        // Withdraw or give consent, for a signed-in student of a paper class.
+        // The app does it (app.js, on the notice of a paper class), so that the
+        // questions, the request and what leaves the device are the same for all.
+        async function showPaperConsent() {
+            const box = document.getElementById('paper-consent');
+            if (!box || isProgressDemoMode()) return;
+            if (typeof firebase === 'undefined' || !firebase.apps?.length || typeof firebase.auth !== 'function') return;
+            await signInRestored();
+            if (!firebase.auth().currentUser?.email) return;
+            const out = localStorage.getItem('marsvet_guest_mode') === 'true';
+            const link = document.getElementById('paper-consent-link');
+            const say = (el, key, fallback) => { el.setAttribute('data-i18n', key); el.textContent = tProg(key, fallback); };
+            if (out) {
+                say(document.getElementById('paper-consent-status'), 'app.consentStatus.notInStudy',
+                    'You are not taking part in the research. You can keep working with your team, and nothing is saved from you for the research.');
+                say(link, 'consent.give', 'Give Consent');
+            } else {
+                say(document.getElementById('paper-consent-status'), 'app.consentStatus.active', 'Data collection is active.');
+                say(link, 'consent.withdraw', 'Withdraw Consent');
+            }
+            link.style.color = out ? '#11657D' : '#B3261E';
+            box.hidden = false;
+        }
+
         // The stories of the teacher whose class the device joined, laid over
         // the catalogue as in the app (app.js loadCustomScenarios). Without them
         // a story that the teacher wrote stood on the page by its id, and its
