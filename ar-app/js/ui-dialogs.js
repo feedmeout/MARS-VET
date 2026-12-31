@@ -192,6 +192,15 @@
         };
     };
 
+    // Cancels the card on top, as Escape does, so whoever waits for it gets an
+    // answer. False when none is open. (The browser's Back button in the hub.)
+    w.mvCancelCard = () => {
+        const entry = cards[cards.length - 1];
+        if (!entry || !entry.cancel) return false;
+        entry.cancel();
+        return true;
+    };
+
     let restoreScreen;
     w.mvSessionScreen = (page) => {
         if (restoreScreen) restoreScreen();

@@ -431,9 +431,31 @@
             const inner = document.querySelector('.tab-content.active .data-tab-btn.active[data-cl-tab], .tab-content.active .data-tab-btn.active[data-ah-tab]');
             return { tab, sub: inner ? inner.dataset.clTab || inner.dataset.ahTab : null };
         }
+        let hubStep = 0;   // the number of the step that the page shows
         function hubKeepPlace(place, step) {
             if (JSON.stringify(place) === JSON.stringify(history.state && history.state.hubPlace)) return;
-            try { history[step ? 'pushState' : 'replaceState']({ hubPlace: place }, ''); } catch (_) { /* Back works as before */ }
+            const n = hubStep + (step ? 1 : 0);
+            try {
+                history[step ? 'pushState' : 'replaceState']({ hubPlace: place, hubStep: n }, '');
+                hubStep = n;
+            } catch (_) { /* Back works as before */ }
+        }
+        // Back over an open question or the New class form closes that first, as
+        // Cancel does: the browser has moved already, so it is sent back to the
+        // step the page shows, and the tab stays.
+        async function hubOnBack(e) {
+            const state = e.state;
+            if (!state || !state.hubPlace || state.hubStep === hubStep) return;
+            const form = document.getElementById('mc-v2-create-class-modal');
+            const question = mvCancelCard();
+            if (!question && !(form && form.getClientRects().length)) {
+                hubStep = state.hubStep;
+                hubGoToPlace(state.hubPlace);
+                return;
+            }
+            history.go(hubStep - state.hubStep);
+            if (question) return;
+            if (!mcV2NewClassTyped() || await hubLoseChanges([hubT('hub.mc.modal.title', 'New class')])) mcV2CloseCreateClassModal();
         }
         function hubGoToPlace(place) {
             const now = hubPlace();
@@ -462,9 +484,8 @@
                     if (JSON.stringify(to) !== JSON.stringify(from)) hubKeepPlace(to, true);
                 }, 0);
             }, true);
-            window.addEventListener('popstate', e => {
-                if (e.state && e.state.hubPlace) hubGoToPlace(e.state.hubPlace);
-            });
+            hubStep = (history.state && history.state.hubStep) || 0;   // a page loaded again
+            window.addEventListener('popstate', hubOnBack);
         });
 
         // ---------- Students tab — all students + remove ----------
@@ -13193,6 +13214,12 @@
         }
         window.mcV2SyncNewClassLocks = mcV2SyncNewClassLocks;
 
+        // The New class form is open with a name in it.
+        function mcV2NewClassTyped() {
+            const form = document.getElementById('mc-v2-create-class-modal');
+            return !!form && form.style.display !== 'none' && !!document.getElementById('mc-v2-new-name').value.trim();
+        }
+
         // A reader on the keyboard goes back to the button the form opens from,
         // not to the top of the page.
         function mcV2CloseCreateClassModal() {
@@ -17787,6 +17814,7 @@
                 () => sceneUnsaved() && hubT('hub.cl.subtab.sceneBuilder', 'Scene Builder'),
                 () => subjectUnsaved() && hubT('hub.cl.subtab.subjects', 'Subjects'),
                 () => Object.values(window._mcGradeDrafts || {}).some(draft => draft.changed) && hubT('hub.mc.tab.grading', 'Grading'),
+                () => mcV2NewClassTyped() && hubT('hub.mc.modal.title', 'New class'),
                 mcPpUnsaved
             ].flatMap(place => { try { return place() || []; } catch (_) { return []; } }))];
         }

@@ -93,3 +93,64 @@ test('Back does not open a class that is no longer there, and a page loaded agai
     expect(page.url()).toMatch(/\/hub\.html$/);
     expect(errors).toEqual([]);
 });
+
+// Both stayed open while the tab behind them changed.
+test('Back closes an open question or the New class form first, and the tab stays', async ({ page }) => {
+    const classes = page.locator('.mc-class-btn'), title = page.locator('#mc-detail-title'), dialog = page.locator('.mv-dialog');
+    const classTab = page.locator('#mc-class-tabs [aria-selected="true"]'), form = page.locator('#mc-v2-create-class-modal'), name = page.locator('#mc-v2-new-name');
+    const names = await classes.evaluateAll((all) => all.map((b) => b.dataset.className));
+    // The demo's own class cannot be deleted.
+    const own = await page.evaluate(() => getClasses().findIndex((c) => !c.isDefault)), other = own ? 0 : 1;
+    await classes.nth(other).click();
+    await classes.nth(own).click();
+    await page.locator('#mc-class-tabs [data-tab="settings"]').click();
+    const stays = async () => {
+        await expect(title).toContainText(names[own]);
+        await expect(classTab).toHaveAttribute('data-tab', 'settings');
+        await expect(classes).toHaveCount(names.length);
+    };
+
+    await page.locator('[data-on-click="mcSettingsDeleteClass()"]').click();
+    await expect(dialog).toBeVisible();
+    await page.goBack();
+    await expect(dialog).toHaveCount(0);
+    await stays();
+
+    await page.locator('#mc-v2-new-class-btn').click();
+    await expect(name).toBeVisible();
+    await page.goBack();
+    await expect(form).toBeHidden();
+    await stays();
+
+    await page.locator('#mc-v2-new-class-btn').click();
+    await name.fill('Γ Μηχανικών');
+    await page.goBack();
+    await expect(dialog).toContainText('New class');
+    // Back again answers this question as «Stay here» does.
+    await page.goBack();
+    await expect(dialog).toHaveCount(0);
+    await expect(name).toHaveValue('Γ Μηχανικών');
+    await stays();
+    await page.goBack();
+    await dialog.locator('[data-act="ok"]').click();
+    await expect(form).toBeHidden();
+    await stays();
+
+    // Nothing is open: the steps are as they were.
+    await page.goBack();
+    await expect(classTab).not.toHaveAttribute('data-tab', 'settings');
+    await expect(title).toContainText(names[own]);
+    await page.goBack();
+    await expect(title).toContainText(names[other]);
+});
+
+test('leaving the hub with a name in the New class form is asked about', async ({ page }) => {
+    await page.locator('#mc-v2-new-class-btn').click();
+    await page.locator('#mc-v2-new-name').fill('Beta');
+    const asked = page.waitForEvent('dialog');
+    page.reload().catch(() => {});
+    const question = await asked;
+    expect(question.type()).toBe('beforeunload');
+    await question.dismiss();
+    await expect(page.locator('#mc-v2-new-name')).toHaveValue('Beta');
+});
