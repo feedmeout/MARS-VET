@@ -197,7 +197,7 @@
         'dash.analytics.integration': { en: 'Info Integration',                   el: 'Συνδυασμός πληροφοριών' },
         'dash.analytics.words':     { en: 'Words Submitted',                      el: 'Λέξεις που στάλθηκαν' },
         'dash.analytics.hints':     { en: 'Hints Used',                           el: 'Υποδείξεις' },
-        'dash.analytics.sinceOpening': { en: 'since opening',                     el: 'από το άνοιγμα της σελίδας' },
+        'dash.analytics.inLesson':  { en: 'in the lesson',                        el: 'στο μάθημα' },
         'dash.analytics.hintsNote': { en: '{sent} sent by you · {opened} opened by the team',
                                       el: '{sent} από εσάς · {opened} άνοιξε η ομάδα' },
 

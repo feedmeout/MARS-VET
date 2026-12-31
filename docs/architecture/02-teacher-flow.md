@@ -1309,7 +1309,7 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   `getSessionDuration`), Members, Last Active — then the **per-role share of
   logged contributions** (a stacked bar and each role's name and percentage beside its
   icon, from `_teamTurnCounts`, the canonical turn set over the team's events of the
-  lesson, `_lessonEvents`: the rail's feed of the last hour with this page's own, which
+  lesson, `_lessonEvents`: the rail's feed of the lesson with this page's own, which
   keeps only the class's last 500; dashes when nothing is
   logged; `_roleShareHTML`; an icon is lit when a member's seat holds the
   role, so in a team of two or three a paired seat lights both of its roles,
@@ -1325,8 +1325,9 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   a dialog, and **Open grading**, `_teamReportsHTML` / `openTeamReport`), the actions
   card ("Send to <team>") and Collaboration Analytics (turn-taking doughnut via
   Chart.js over the canonical `contribution-types.js` turn set, turn balance, info
-  integration, word count (each station's newest report), hints used — the hints the teacher sent from the page
-  plus the help the team opened, each named under the figure). Narrower than
+  integration, word count (each station's newest report), hints used — the hints the teacher sent in the lesson
+  plus the help the team opened, each named under the figure; those sent before the
+  page was loaded are read once from `hints` when the team is chosen, `_readHintsSent`). Narrower than
   1200 px the rail comes before the teams, and the team panel opens as a sheet
   titled with the team's name when a team is chosen (`selectGroup` →
   `_showTeamPanel` → `_openTeamSheet`; a dialog while open, Escape or Close shut
@@ -1349,7 +1350,7 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
 - **Alert engine** (`checkGroupAlerts`): **stuck** (`stuck_group`), the
   rail's own team-stuck rule read through `AttentionQueue.stuckTeams()` (nothing
   from the team for 5 minutes: no event, no change to its open draft, no help
-  request, no report; over the rail's events of the last hour), raised for the teams the rule names (matched by
+  request, no report; over the rail's events of the lesson), raised for the teams the rule names (matched by
   team id, `_stuckByRule`) and cleared when it stops naming them
   (`_clearRuleAlerts`); while the rule has no reading (the rail not mounted, or its
   events not yet arrived) nothing is raised. The rail's re-render is the cue
@@ -1499,9 +1500,12 @@ stopped again, or a later pause was forgotten (`isDismissed`).
   **codes** are included as `code_XXXX` ids (`teamIdsFor`) because a device whose roster
   read was denied publishes under them. No teams resolved means **no listener at
   all**, not an unscoped one.
-- `events` from the last hour, and from no more than ten minutes before the lesson
-  started, scoped `teacherUid == uid` for non-admins. The time
-  it starts from goes by ten minutes and stays for the lesson (`eventsSince`), and the
+- `events` from ten minutes before the lesson started (from an hour back with no
+  lesson, or an hour after the time of one that nobody ended was up), scoped
+  `teacherUid == uid` for non-admins. The time
+  it starts from goes by ten minutes and is the same whenever a page opens in the
+  lesson (`eventsSince`), so a page loaded again within half an hour pays only for
+  what is new, and the
   live dashboard's feed asks with the same one: two equal queries on a page are one listener, so
   the database delivers and counts each event once. The
   queue **waits for `window.MARSVET_TEACHER_SCOPE`** (`waitForTeacherScope`)

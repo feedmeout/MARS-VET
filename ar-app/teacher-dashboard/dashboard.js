@@ -113,10 +113,12 @@ const Dashboard = {
     // aggregated for the Collaboration Analytics tiles and the shared
     // "active" definition below.
     _teamEvents: [],
-    // Hints the teacher sent from the page, per team: Send hint, and the
+    // Hints the teacher sent in the lesson, per team: Send hint, and the
     // Needs attention list's Send hint (the 'mv:teacher-hint-sent' event
     // attention-queue.js fires). The "sent by you" half of Hints Used.
     _hintsSent: {},
+    // The teams whose earlier hints of the lesson were read (_readHintsSent).
+    _hintsRead: {},
     // Which encouragement each team gets next, so the button can show the
     // words before they are sent (they are not picked at random on send).
     _encourageNext: {},
@@ -544,6 +546,7 @@ const Dashboard = {
             this._teamTotals = {};
             this._countedEventIds = new Set();
             this._hintsSent = {};
+            this._hintsRead = {};
             this._encourageNext = {};
             this._scaffoldSet = {};
             this._clearSelection();
@@ -2163,6 +2166,36 @@ const Dashboard = {
         if (previous !== groupId) this._paintScaffold(this._scaffoldSet[groupId] || null);
         this._renderTeamActions();
         this._showTeamPanel();
+        this._readHintsSent(groupId);
+    },
+
+    /**
+     * The hints that went to the team in this lesson, from the messages
+     * themselves: the page's own count starts at 0 after a reload, and misses
+     * what the hub sent. Asked once a lesson, for a team the teacher chooses:
+     * a read for each message of the lesson to that team, and two or three for
+     * the rules.
+     */
+    async _readHintsSent(groupId) {
+        const teamId = this._realTeamId(groupId);
+        const start = this.classSession?.startTime;
+        const read = this._hintsRead;
+        if (!this.db || !teamId || !start || read[teamId]) return;
+        read[teamId] = true;
+        try {
+            const snap = await this.db.collection('hints')
+                .where('teamId', '==', teamId).where('createdAt', '>=', start).get();
+            if (this._hintsRead !== read) return;   // another lesson now
+            // The browser's own copy may lack some: ask again next time.
+            if (snap.metadata?.fromCache) read[teamId] = false;
+            // The kinds the page counts as it sends them (sendHint, the rail's Send hint).
+            const sent = snap.docs.filter((doc) => ['hint', 'location'].includes(doc.data().kind)).length;
+            this._hintsSent[groupId] = Math.max(this._hintsSent[groupId] || 0, sent);
+            if (this.selectedGroupId === groupId) this.updateCollaborationChart(this.groups[groupId]);
+        } catch (error) {
+            read[teamId] = false;
+            console.warn('[Dashboard] The hints of the lesson could not be read:', error);
+        }
     },
 
     /**
@@ -2779,7 +2812,7 @@ const Dashboard = {
     /**
      * The team-stuck rule's reading for one group, from the attention rail
      * on the page (attention-queue.js stuckTeams), which reads the class's
-     * events of the last hour. The rule's teams are team docs; a group is a
+     * events of the lesson. The rule's teams are team docs; a group is a
      * team on screen, matched by team id (_groupIdForTeamId), never by name.
      *
      * @returns {{teamId: string, minutes: number}|false|null} the rule's entry
@@ -5078,7 +5111,7 @@ const Dashboard = {
         // row with ×N) applies as events arrive, not only after a filter
         // change. The feed's cap of 50 items is renderActivityFeed's
         // .slice(-50). One repaint per burst: the events listener's first
-        // snapshot brings the last hour's events in one synchronous loop.
+        // snapshot brings the lesson's events in one synchronous loop.
         if (this._activityRepaintPending) return;
         this._activityRepaintPending = true;
         const repaint = () => {
@@ -5683,7 +5716,7 @@ const Dashboard = {
 
     /**
      * Is an event part of the lesson on screen? The events listener reads
-     * the teacher's last hour of events from any lesson, so an HVAC lesson's
+     * the teacher's events from ten minutes before the lesson on, so an HVAC lesson's
      * feed listed the Tourism lesson's earlier events (#1068). With a class
      * session on screen, an event stamped with another class session is
      * left out; one with no stamp stays when its session belongs to one of
@@ -5838,7 +5871,7 @@ const Dashboard = {
      * One team's events of this lesson, each once. This page's own feed keeps
      * 500 for the whole class, a few minutes of a lesson, so shares counted there alone forgot who had
      * taken part before. The attention rail on the page reads the class's
-     * last hour (AttentionQueue.getTeamEvents).
+     * lesson so far (AttentionQueue.getTeamEvents).
      */
     _lessonEvents(groupId) {
         const aq = window.AttentionQueue;

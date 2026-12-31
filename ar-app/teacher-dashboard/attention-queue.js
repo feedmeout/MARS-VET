@@ -425,7 +425,7 @@
     var caches = {
         helpRequests: [],     // { id, teamId, studentId, note: {en,el}, createdAtMs, seenMs }
         permissionErrors: [], // { id, sessionId, studentId, timestamp }
-        recentEvents: [],     // { teamId, eventType, timestamp }  (last hour)
+        recentEvents: [],     // { teamId, eventType, timestamp }  (the lesson so far, eventsSince)
         submissions: [],      // { id, teamId, scenarioId, locationIndex, wordCount, status, finalizedAt }
         teamDrafts: [],       // { id, teamKey, scenarioId, locationIndex, words, text, submitted, wordCount, updatedAtMs }
         // LA session id -> team id (or null) for every session that logged an
@@ -1881,6 +1881,7 @@
                 writeHintDoc(meta.teamId, {
                     text: 'Teacher note: make sure every role gets a turn — ask your quietest teammate what their role found.',
                     textEl: 'Σημείωση εκπαιδευτικού: φροντίστε να πάρει τον λόγο κάθε ρόλος — ρωτήστε το πιο σιωπηλό μέλος της ομάδας τι βρήκε ο ρόλος του.',
+                    kind: 'turns',   // not one of the hints the live page counts
                 }).then(function (ok) {
                     toast(ok
                         ? (lang === 'el' ? 'Υπενθύμιση στάλθηκε' : 'Nudge sent')
@@ -2221,7 +2222,7 @@
             drawCards();
         });
 
-        // events — last hour, used by team-stuck. The events collection is
+        // events — the lesson so far, used by team-stuck. The events collection is
         // teacher-scoped server-side (firestore.rules): a non-admin teacher
         // may only query their own teacherUid stamp, so wait for the host
         // page (hub.html or dashboard.js) to publish the resolved scope on
@@ -2321,14 +2322,16 @@
     function now() { return Date.now(); }
 
     /**
-     * From when on the events are read: an hour back, to the ten minutes,
-     * and no more than ten minutes before the lesson started (the time a
-     * device's clock may be slow, dashboard.js CLASS_MEMBERSHIP_SKEW_MS):
-     * nothing on the page counts an earlier lesson's events, and an hour back
-     * from a lesson that follows another read the whole of the other. For the
-     * lesson's first three quarters of an hour the time is also the same
-     * whenever a page opens, so a page opened again asks the same question,
-     * which the browser's own copy answers but for what is new.
+     * From when on the events are read: ten minutes before the lesson started
+     * (the time a device's clock may be slow, dashboard.js
+     * CLASS_MEMBERSHIP_SKEW_MS), to the ten minutes. Nothing on the page counts
+     * an earlier lesson's events, and an hour back from a lesson that follows
+     * another read the whole of the other. The time is the same whenever a page
+     * opens, so a page opened again asks the same question, which the browser's
+     * own copy answers but for what is new; in a double period an hour back was
+     * another question every ten minutes, paid in full, and left out the first
+     * part of the lesson. An hour after its time is up a lesson that nobody
+     * ended is history: then, and with no lesson, an hour back.
      * The live dashboard's feed (dashboard.js) asks from the same time, so
      * the two are one query, and the database delivers and counts each event
      * once: a class of 28 logs some 3,300 in a lesson, and its plan has
@@ -2341,7 +2344,10 @@
         var id = session.sessionId || null;
         if (id && state.eventsFrom && state.eventsFrom.id === id) return state.eventsFrom.since;
         var slot = 10 * 60 * 1000;
-        var from = Math.max(now() - 60 * 60 * 1000, (Math.min(Date.parse(session.startTime), now()) || 0) - slot);
+        var hourAgo = now() - 60 * 60 * 1000;
+        var start = Math.min(Date.parse(session.startTime), now()) || 0;
+        var length = Number(session.durationMs) || Number(session.autoLockAfterMinutes) * 60000 || 0;
+        var from = start + length >= hourAgo ? start - slot : hourAgo;
         var since = new Date(Math.floor(from / slot) * slot).toISOString();
         state.eventsFrom = { id: id, since: since };
         return since;

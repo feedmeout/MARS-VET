@@ -1553,12 +1553,14 @@ The GDPR right-to-erasure queue.
 
 - **Path**: `hints/{teamId}__{ts}` (`teacher-dashboard/attention-queue.js` `writeHintDoc()`) or a
   dashboard-minted `docId` (`teacher-dashboard/dashboard.js` `sendMessageToGroup()`).
-- **Writers** (teacher): `{teamId, text, url | null, kind ('hint' | 'location' | a
-  broadcast type), createdAt: ISO}`; the dashboard broadcast adds `textEl` (Greek text)
+- **Writers** (teacher): `{teamId, text, url | null, kind ('hint' | 'location' |
+  'turns' | a broadcast type), createdAt: ISO}`; the dashboard broadcast adds `textEl` (Greek text)
   and `sound` (chime flag).
 - **Reader**: the student app subscribes `where('teamId','==', this.teamId)`
   (`ar-app/app.js` `_listenTeacherChannel`) and surfaces the hint in-app, with an optional chime.
-- **Rules**: `read: if true`; `write` teacher.
+  The live page reads the lesson's messages to a team once, when the teacher chooses the
+  team (`_readHintsSent`), and counts the kinds `hint` and `location` in Hints Used.
+- **Rules**: `read` the team and its teacher; `write` the team's teacher.
 
 ### nudges
 

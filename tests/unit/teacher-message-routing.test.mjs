@@ -109,9 +109,11 @@ test('all six quick actions and Broadcast share the fixed path', () => {
     // bypass the resolver and silently regress.
     const calls = (SRC.match(/this\.sendMessageToGroup\(/g) || []).length;
     assert.ok(calls >= 6, `expected every action to route through it, found ${calls}`);
-    // And only sendMessageToGroup may address the hints collection.
-    const hintWrites = (SRC.match(/collection\('hints'\)/g) || []).length;
+    // And only sendMessageToGroup may write to the hints collection (the page
+    // also reads there what the lesson's teams were sent: _readHintsSent).
+    const hintWrites = (SRC.match(/collection\('hints'\)\s*\.doc\(/g) || []).length;
     assert.equal(hintWrites, 1, 'only one place may write hints');
+    assert.equal((SRC.match(/collection\('hints'\)\s*\.(?!doc\()\w+/g) || []).join(), "collection('hints')\n                .where", 'and one reads them');
 });
 
 test('broadcast doc ids cannot collide', () => {

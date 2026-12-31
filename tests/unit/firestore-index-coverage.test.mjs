@@ -159,6 +159,10 @@ const SITES = [
     { file: 'ar-app/teacher-dashboard/dashboard.js', site: '_watchForNextLesson() {',
         calls: { orderBy: 1 },
         shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },
+    // The hints of the lesson to the chosen team, on the student app's index.
+    { file: 'ar-app/teacher-dashboard/dashboard.js', site: 'async _readHintsSent(groupId) {',
+        calls: { range: 1 },
+        shapes: [{ collection: 'hints', eq: ['teamId'], order: ['createdAt', ASC] }] },
     // The class's newest ended lesson (state == 'ended'), on the same index.
     { file: 'ar-app/teacher-dashboard/dashboard.js', site: 'async _restoreEndedView() {',
         calls: { orderBy: 1 },
