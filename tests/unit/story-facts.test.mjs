@@ -670,7 +670,9 @@ test('the register dates the corrected facts, and the check has a new version fo
     vm.runInContext(read('analytics/export-seams.js'), ctx);
     const seam = ctx.window.MARSVET_exportSeams().knownDiscontinuities.find((s) => s.id === 'STORY-FACTS-LAW');
     assert.ok(seam, 'the entry of this correction');
-    for (const id of ['hvac-refrigeration-04', 'hvac-refrigeration-05', 'tourism-05', 'tourism-x1']) assert.ok(seam.summary.includes(id), id);
+    for (const sector of ['hvac-refrigeration', 'tourism']) for (let n = 1; n <= 6; n++) assert.ok(seam.summary.includes(`${sector}-0${n}:`), `${sector}-0${n}`);
+    for (const id of ['tourism-x1', 'week0-ministry-01']) assert.ok(seam.summary.includes(id), id);
+    assert.ok(read('../docs/architecture/06-research-analytics.md').includes(seam.summary), 'the row of the docs says the same');
     const from = Number(seam.detection.match(/answerMatchVersion of (\d+) or higher/)[1]);
     assert.equal(from, 26);
     assert.ok(ctx.window.MARSVET_AnswerMatch.version >= from);

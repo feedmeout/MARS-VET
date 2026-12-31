@@ -3991,23 +3991,46 @@
             'session names no week either, and class_id when no class fits the typed name or the week\'s surveys name two.'
     }, {
         id: 'STORY-FACTS-LAW',
-        metric: 'what students read at seven stations of four built-in scenarios, and factualCorrect, integrationMatched ' +
-            'and score of the structured reports of three of them',
+        metric: 'what students read in fourteen built-in scenarios, and factualCorrect, integrationMatched and score ' +
+            'of the structured reports of eight of them',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
-        summary: 'Four stories tell the facts of the trade and of the law as they are. hvac-refrigeration-04 st. 1: the nitrogen ' +
-            'pressure test is 38 bar for 24 hours; before, 28 bar. hvac-refrigeration-05: +7 °C is the limit of the ' +
-            'restaurant\'s own food-safety plan, €5,000 for a false report is a term of the contract, and after a second ' +
-            'serious violation the restaurant may close until it is put right; before, all three were told as fixed rules, ' +
-            'with 12 months and 3 to 5 days. tourism-05: the law asks for accommodation of the same category in the same area, the ' +
-            'transfer and any price difference paid, with a fine of up to €5,000, and the limit of 1 km is a term of the ' +
-            'journalist\'s booking; before, the story had 12 and 14 hours of legal notice, €5,000 for each guest, €15,000 for ' +
-            'a late notice and the policy of a real booking site. tourism-x1: four attendants cleaned 18 rooms each ' +
-            'instead of 12; before, 17 instead of 13. The keys follow: hvac-refrigeration-04 st. 1 blank 2 takes 38 bar and ' +
-            'not 28; tourism-05 st. 1 blank 9, now "What the law asks the hotel to do", takes the category, the area, the ' +
-            'transfer, the price difference and the fine, and no notice in hours; st. 2 blank 7, now "Fact ' +
-            'about insurance or booking terms", takes no notice; blank 5 also takes the booking terms in Greek; tourism-x1 ' +
-            'st. 2 blank 5 takes 18 and not 17. The terms that show the Critic\'s card in a report of tourism-05 and the ' +
-            'Narrator\'s in one of tourism-x1 st. 2 change with the cards. The options and the right choices are the same.',
+        summary: 'The built-in stories tell the facts of the trade and of the law as they are, and their numbers agree ' +
+            'inside each story. hvac-refrigeration-01: the gasket and the defrost timer both let the ice come ' +
+            'back; before, only the gasket. hvac-refrigeration-02: everything thawed in one long failure; before, ' +
+            'it had partly frozen again. hvac-refrigeration-03: the articles of the Civil Code are 535A and 542; ' +
+            'before, 534 and 540; the company corrects the refrigerant charge for free. hvac-refrigeration-04: ' +
+            'the nitrogen pressure test is 38 bar for 24 hours, with the open branches capped; before, 28 bar; ' +
+            'the kinked pipe is cut out, the water in the tray comes from a drain test, and the temporary breaker ' +
+            'is removed. hvac-refrigeration-05: a valve that is too small cools too little; before, it made the ' +
+            'system hunt; the compressor is off during the repair, the fish is at +8 °C and not +12 °C, and the ' +
+            'option to wait for the correct valve no longer names Monday; +7 °C is the limit of the restaurant\'s ' +
+            'own food-safety plan, €5,000 for a false report is a term of the contract, and after a second ' +
+            'serious violation the restaurant may close until it is put right; before, all three were told as ' +
+            'fixed rules, with 12 months and 3 to 5 days. hvac-refrigeration-06: the route without water near the ' +
+            'switchboard is called the safest, and the protected crossing has its conditions. tourism-01: a room ' +
+            'under repair cannot be freed by an override. tourism-02: the 30% is a cut in the staffing budget. ' +
+            'tourism-03: no camera films the bedroom corridor or the pool. tourism-04: the power goes off at once ' +
+            'under the leak, and no law sets two weeks\' notice or an operating licence. tourism-05: the law asks ' +
+            'for accommodation of the same category in the same area, the transfer and any price difference paid, ' +
+            'with a fine of up to €5,000, and the limit of 1 km is a term of the journalist\'s booking; before, ' +
+            'the story had 12 and 14 hours of legal notice, €5,000 for each guest, €15,000 for a late notice and ' +
+            'the policy of a real booking site. tourism-06: the private dining room is for a food journalist and ' +
+            'not a guide\'s inspector, the municipality gives the sound permit, and the plan has five gas ' +
+            'stations. tourism-x1: four attendants cleaned 18 rooms each instead of 12; before, 17 instead of 13. ' +
+            'week0-ministry-01: the Greek word for the clipboard. Word lists: hunting, superheat, airflow, ' +
+            'escalation and night auditor have new definitions, liquid slugging and two terms of ' +
+            'hvac-refrigeration-06 a new Greek word, and the words of the Tourism stories real examples. The keys ' +
+            'follow: hvac-refrigeration-02 st. 1 blank 8 also takes the alarm, and blank 20 no second freezing; ' +
+            'hvac-refrigeration-04 st. 1 blank 2 takes 38 bar and not 28; tourism-01 st. 2 blank 8 takes no room ' +
+            '504, and blank 10 also the honest reason; tourism-03 st. 1 blanks 6 to 9 take no 08:00 and no 17:00, ' +
+            'and st. 2 blanks 3 to 6 the new camera\'s time; tourism-04 st. 2 blank 6 also takes the certificate, ' +
+            'and blank 8 only the witness statement; tourism-05 st. 1 blank 9, now "What the law asks the hotel ' +
+            'to do", takes the category, the area, the transfer, the price difference and the fine, and no notice ' +
+            'in hours; st. 2 blank 7, now "Fact about insurance or booking terms", takes no notice; blank 5 also ' +
+            'takes the booking terms in Greek; the keys of tourism-06 follow its new facts; tourism-x1 st. 2 ' +
+            'blank 5 takes 18 and not 17. Where a role\'s card changed, the terms that show the card in a report ' +
+            'changed with it. The right choices are the same; the wording of one option changed in ' +
+            'hvac-refrigeration-05 and in tourism-06.',
         fixCommittedUtc: '2026-12-31',
         boundaryIsApproximate: true,
         boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +

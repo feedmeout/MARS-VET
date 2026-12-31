@@ -322,8 +322,8 @@ test('every seam is published, including the two that were stranded', () => {
     // LESSON-END-RIGHT-CLOCK: a wrong clock no longer ends a running lesson; dated by the deploy.
     // LESSON-SAYS-WEEK: a lesson's roles are those of the class week at its Start; dated by the deploy.
     // STATION-TIME-NEW-TEAM: the station's clock starts anew with a new team; dated by the deploy.
-    // STORY-FACTS-LAW: the pressure test, the +7 °C limit, the duty of an overbooked
-    // hotel and the housekeeping roster; dated by the deploy and by version 26 of the check.
+    // STORY-FACTS-LAW: the facts of the trade and of the law in all the built-in stories;
+    // dated by the deploy and by version 26 of the check.
     // STORY-WORDS-TRADE: a few words of trade and law in the stories, two of
     // them on role cards; dated by the deploy.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
