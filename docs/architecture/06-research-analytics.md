@@ -640,11 +640,20 @@ that begins at the window's end is whole and keeps no mark. When that read
 fails, the lesson of the window's oldest session is marked. The leaderboard
 asks for neither (`markCut: false`), because no figure of it uses the mark. The entries of a
 marked lesson stay in the window, and the dashboard's scored panels, its
-team table with the counts above it ("Total Sessions", teams online) and the gradebook leave them out (`scoredSessions`), so a station
-whose report is outside the window does not count as not done. A team with no
-other lesson in the window is in the gradebook only when its teacher graded it
-by hand: that grade, with the calculated figures empty and the level "Incomplete
-data". The research tables keep them.
+team table with the counts above it ("Total Sessions", teams online) and the gradebook
+leave them out (`scoredSessions`), so a station
+whose report is outside the window does not count as not done. The research
+tables keep them.
+
+A grade counts the whole programme. The Grades tab and the grade file add the
+teacher's own sessions from before a full window (`getEarlierSessions` with no
+class id: also the classes since renamed or deleted), read once per page, and
+the teacher's cut lessons are whole with them. When that read fails, the page
+goes on with the window and no grade file is made: one with teams missing would
+look complete. In an administrator's file the teams of other teachers come from
+the window alone. One of those whose only lesson there is cut, and which the
+administrator graded by hand, has that grade, with the calculated figures empty
+and the level "Incomplete data".
 
 The LA dashboard's three research tables (`learning_analytics`,
 `rashomon_sharing`, `session_log`) are built from that same window — the newest
@@ -1375,6 +1384,7 @@ every page that loads an export module must load it first. It publishes
 | `TEAM-REPORT-STAYS` (discontinuity) | A report that a team handed in stays with the team when the student whose phone sent it has their data deleted, from the request on: in Grading, in the gradebook CSV and, in the research tables, in the row of the teammate who wrote it. Before, it left all of them and the marks of the teammates fell. The report of a student whose own data was deleted is in no row of the research tables, as before. |
 | `PAPER-ANSWERS-ERASED` (discontinuity) | Both paper arms. What a student answered at the shared computer can be deleted: with the request of a student who also signed in and typed the same name and class there, or at the teacher's request in the Grading tab. The rows leave `paper_micro_surveys`, `questionnaires` and `analysis_main` from the day after the request. Before, they stayed. A signed-in student of a paper class can also withdraw in the app, on their profile. |
 | `STANDINGS-WHOLE-CLASS` (discontinuity) | The class standings count every lesson of the class. Before, those that students see counted the newest 500 sessions of all the teacher's classes, so with three classes of 28 the first weeks fell out after six, and the hub's Team Leaderboard counted only the lessons since the class was last renamed. A new class with the name of a deleted one no longer has that one's teams among its own. Applies when the teacher's dashboard loads the new bundle and publishes the standings again; the research tables are unchanged. |
+| `GRADEBOOK-WHOLE-CLASS` (discontinuity) | The grade file holds every team of the teacher with all its lessons, and the Grades table counts the same ones once its tab has been opened. Before, both came from the newest 500 sessions of the account: a team with none among them was missing, with the grade its teacher had given by hand, and the others were graded on their latest lessons only. When the earlier lessons cannot be read, no file is made. In an administrator's file the teams of other teachers still come from the newest 500. Applies when the dashboard reloads and the teacher exports again; the research tables are unchanged. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker

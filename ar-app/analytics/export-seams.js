@@ -4118,6 +4118,25 @@
         },
         notFolded: 'Stored sessions and events and the research tables are unchanged. A standing published earlier is ' +
             'replaced at the next one, not kept.'
+    }, {
+        id: 'GRADEBOOK-WHOLE-CLASS',
+        metric: 'The teams in student-grades-<date> and every figure on their lines, and the Grades table of the dashboard',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The grade file holds every team of the teacher with all its lessons. Before, it was made from the newest ' +
+            '500 sessions of the account: a team with none among them was missing, with the grade its teacher had given by ' +
+            'hand, and the others were graded on their latest lessons only. When the earlier lessons cannot be read, no ' +
+            'file is made. The Grades table counts the same lessons once its tab has been opened.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',
+        detection: 'Before the change the Sessions column of a teacher\'s file adds up to 500 at most.',
+        columns: {
+            raw: 'Team, Sessions, Students, Submissions, Completion %, Writing Score, Engagement Score, Final Grade (1-20), Teacher Grade',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored sessions and events, saved teacher marks and the research tables are unchanged. In an ' +
+            'administrator\'s file the teams of other teachers still come from the newest 500 sessions.'
     }],
     };
     }

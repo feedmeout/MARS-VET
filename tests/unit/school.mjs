@@ -11,7 +11,7 @@ const stamp = (ms) => ({ toMillis: () => ms });
 /** A school: classes of seven teams of four phones, a lesson a week. */
 export function school() {
     const docs = { sessions: new Map(), events: new Map(), teacherClasses: new Map(), teacherConditions: new Map(),
-        paperProgress: new Map(), teams: new Map(), classLeaderboards: new Map() };
+        paperProgress: new Map(), teams: new Map(), classLeaderboards: new Map(), gradingDecisions: new Map(), teachers: new Map() };
     const s = {
         docs,
         classes: (uid, ...list) => docs.teacherClasses.set(uid, { classes: list.map(([specId, name]) => ({ specId, name })) }),

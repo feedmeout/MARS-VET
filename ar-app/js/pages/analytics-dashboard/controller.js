@@ -246,6 +246,7 @@
                 'td.research.study.programme.student-evaluation': 'Student evaluation',
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Grades recalculated from current data.',
+                'td.alert.gradesNotRead': 'The file was not made: some of the earlier lessons could not be read. Check your connection and try again.',
                 'td.alert.dataExportMissing': 'The export tool did not load. Reload the page and try again.',
                 'td.alert.analysisExportMissing': 'The analysis tool did not load. Reload the page and try again.',
                 'td.alert.analysisExportEmpty': 'No participants to export yet. The analysis dataset is built from sessions and questionnaire responses — sign in as a teacher and check that at least one of those exists.',
@@ -479,6 +480,7 @@
                 'td.research.study.programme.student-evaluation': 'Αξιολόγηση από μαθητές',
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Οι βαθμοί υπολογίστηκαν ξανά από τα τωρινά δεδομένα.',
+                'td.alert.gradesNotRead': 'Το αρχείο δεν φτιάχτηκε: δεν ήταν δυνατή η ανάγνωση κάποιων παλαιότερων μαθημάτων. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.',
                 'td.alert.dataExportMissing': 'Δεν φορτώθηκε το εργαλείο εξαγωγής. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.',
                 'td.alert.analysisExportMissing': 'Δεν φορτώθηκε το εργαλείο ανάλυσης. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.',
                 'td.alert.analysisExportEmpty': 'Δεν υπάρχουν ακόμη συμμετέχοντες για εξαγωγή. Το Σύνολο Δεδομένων Ανάλυσης φτιάχνεται από τις συνεδρίες και τις απαντήσεις στα ερωτηματολόγια: συνδεθείτε ως εκπαιδευτικός και ελέγξτε ότι υπάρχει τουλάχιστον ένα από τα δύο.',
@@ -1280,6 +1282,19 @@
             return (allData || []).filter(d => !(d && (d.cut || isPracticeSession(d.session))));
         }
 
+        // The sessions of the whole programme, once the Grades tab or the grade
+        // file has read the ones before the window (gatherAllSessionData). A
+        // grade counts them all; the other panels show the window.
+        let _programmeData = [];
+
+        /** The window's sessions, with those that it leaves out or cuts part way. */
+        function withWholeProgramme(entries) {
+            const held = new Set(entries.filter(d => !d.cut).map(d => d.session.sessionId || d.session.id));
+            const rest = _programmeData.filter(d => !held.has(d.session.sessionId || d.session.id));
+            const known = new Set(rest.map(d => d.session.sessionId || d.session.id));
+            return entries.filter(d => !known.has(d.session.sessionId || d.session.id)).concat(rest);
+        }
+
         function renderAllPanels(allData) {
             // The panels that score read the practice-free set; the live
             // panels (who is online, the team table, the activity feed, the
@@ -1300,7 +1315,7 @@
                 collaboration: updateCollaborativeMetrics,
                 storytelling: updateStorytellingMetrics,
                 languageLearning: updateLanguageLearningMetrics,
-                grades: updateGradesTable,
+                grades: () => updateGradesTable(scoredSessions(withWholeProgramme(allData))),
             };
             Object.keys(panels).forEach(name => {
                 try { panels[name](SCORED_PANELS.has(name) ? scored : allData); }
@@ -2479,8 +2494,10 @@
         // Local + Firestore merge. Used by the export helpers so exports
         // include student-originated sessions the teacher's browser has
         // never seen. Falls back to local-only when FirebaseService is
-        // unavailable.
-        async function gatherAllSessionData(submissionIds, onScreen) {
+        // unavailable. `whole`: with the teacher's sessions from before the
+        // window, for the grades. When those cannot be read the page goes on
+        // with the window and the grade file is not made (the error is thrown).
+        async function gatherAllSessionData(submissionIds, onScreen, whole) {
             // stripDemoSessions: the raw dump and the gradebook must not
             // carry the Demo button's fabricated sessions (see above). The
             // list of reports on the page shows them, like its other panels.
@@ -2497,6 +2514,24 @@
                 return local;
             }
             if (!Array.isArray(remote) || remote.length === 0) return local;
+            let earlier = [];
+            if (whole && typeof window.FirebaseService.getEarlierSessions === 'function') {
+                try {
+                    earlier = await window.FirebaseService.getEarlierSessions();
+                    if (!earlier) throw new Error('the index is not ready');
+                } catch (err) {
+                    if (!onScreen) throw err;
+                    earlier = [];
+                    console.warn('[Grades] The lessons before the window could not be read:', err);
+                }
+            }
+            if (earlier.length) {
+                // A lesson of the teacher's that the window cuts is whole with them.
+                const own = earlier[0].session.teacherUid;
+                const inWindow = new Set(remote.map(d => d.session.sessionId || d.session.id));
+                remote = remote.map(d => (d.cut && d.session.teacherUid === own) ? { ...d, cut: false } : d)
+                    .concat(earlier.filter(d => !inWindow.has(d.session.sessionId || d.session.id)));
+            }
 
             const bySessionId = new Map();
             for (const entry of local) {
@@ -2518,11 +2553,17 @@
                 const events = mergeEventArrays(prior ? prior.events : [], entry.events || []);
                 bySessionId.set(id, { session: entry.session, events, eventsComplete: entry.eventsComplete, cut: entry.cut });
             }
-            return Array.from(bySessionId.values()).sort((a, b) => {
+            const all = Array.from(bySessionId.values()).sort((a, b) => {
                 const ta = new Date(a.session.startTime || 0).getTime();
                 const tb = new Date(b.session.startTime || 0).getTime();
                 return tb - ta;
             });
+            if (earlier.length) {
+                // The Grades table counts them from now on, as the file does.
+                _programmeData = stripDemoSessions(all);
+                updateGradesTable(scoredSessions(withWholeProgramme(_lastMergedData)));
+            }
+            return all;
         }
 
         /**
@@ -2644,7 +2685,18 @@
             // The same practice-free set the on-screen gradebook reads, and the
             // teams whose only lesson is the one the window cuts: a grade that
             // the teacher gave them is in the file, without calculated figures.
-            const gathered = await gatherAllSessionData();
+            // The window is the account's newest sessions; the lessons before it
+            // are read too, so every team is here with its whole programme. A
+            // file with some of them missing would look complete, so none is
+            // made when they cannot be read.
+            let gathered;
+            try {
+                gathered = await gatherAllSessionData(null, false, true);
+            } catch (err) {
+                console.warn('[Grades] The lessons before the window could not be read:', err);
+                mvAlert(tdT('td.alert.gradesNotRead'));
+                return;
+            }
             const scored = scoredSessions(gathered);
             const scoredTeams = new Set(scored.map(d => dashboardTeamKey(d.session)));
             const allData = scored.concat(gathered.filter(d => d.cut && !isPracticeSession(d.session) &&
@@ -3298,7 +3350,7 @@
             // the actual text to e.data.responseText. The panel could never
             // find anything.
             const submissionIds = new Map();
-            const read = await gatherAllSessionData(submissionIds, true);
+            const read = await gatherAllSessionData(submissionIds, true, true);
             // Any phone of the team can log the report once Undo closes, in its
             // own session. The list names the role of the student who sent it,
             // as the exports and the hub's Grading do (report-credit.js).
