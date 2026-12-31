@@ -173,7 +173,7 @@ test('the paper log keeps the entries of a class the teacher leaves before savin
         getClasses().forEach((c) => { pins[c.name] = { condition: 'PAPER_ASYMMETRIC' }; });
         localStorage.setItem('marsvet-condition-assignments', JSON.stringify(pins));
     });
-    // The class with students, and one without any.
+    // Two classes, each with students of its own.
     const grading = async (name) => {
         await classes.filter({ hasText: name }).click();
         await page.locator('.mc-class-tab', { hasText: 'Grading' }).click();
@@ -193,7 +193,8 @@ test('the paper log keeps the entries of a class the teacher leaves before savin
     await row.locator('.pp-att').check();
     await row.locator('.pp-grade').fill('17/20');
     await grading('HVAC');
-    await expect(page.locator('#pp-grid')).toContainText('No students are listed yet.');
+    await expect(row).toBeVisible();
+    await expect(row, 'the students of the other class').not.toHaveAttribute('data-pp-id', student);
     await page.locator('#pp-week').selectOption('W3');
     expect(await reloadAsks(page), 'entries of the other class').toBe(true);
 
