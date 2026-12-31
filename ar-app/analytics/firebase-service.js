@@ -1149,8 +1149,10 @@ class FirebaseService {
      * shows up for any teacher that opens the dashboard.
      *
      * @param {number} [limit=500] - Upper bound on sessions returned.
-     * @param {{classId?: string, className?: string, markCut?: boolean}} [opts] -
-     *   markCut: false for a caller that never looks at `cut` (_markCut): it
+     * @param {{classId?: string, className?: string, markCut?: boolean, strict?: boolean}} [opts] -
+     *   strict: from the server, or an error: for a file that would look
+     *   complete. Any other read may be answered from the device's own copy,
+     *   and one that fails gives an empty list. markCut: false for a caller that never looks at `cut` (_markCut): it
      *   saves the read past a full window. With a classId the window is that
      *   class's own, and its lessons from before a rename are in it. When
      *   className is given (or the read by id fails), the
@@ -1161,7 +1163,11 @@ class FirebaseService {
      *   shrink, because the post-hoc class filter ran only after the fetch.
      */
     async getAllSessionsWithEvents(limit = 500, opts = {}) {
-        if (!this.db) return [];
+        const strict = !!(opts && opts.strict);
+        if (!this.db) {
+            if (strict && window.IS_FIREBASE_CONFIGURED) throw new Error('no database');
+            return [];
+        }
 
         const markCut = !(opts && opts.markCut === false);
         if (opts && opts.classId) {
@@ -1187,14 +1193,15 @@ class FirebaseService {
             const scoped = (opts && opts.className)
                 ? base.where('className', '==', opts.className)
                 : base;
-            const snap = await scoped
+            const newest = scoped
                 .orderBy('startTime', 'desc')
-                .limit(limit)
-                .get();
+                .limit(limit);
+            const snap = await (strict ? this._timedRead(newest.get({ source: 'server' })) : newest.get());
             if (markCut) older = this._olderSessions(scoped, snap, limit, (opts && opts.className) || '');
             sessionDocs = this._visibleDocs(snap);
             if (scoped === base) this._noteWindow(snap, limit);
         } catch (err) {
+            if (strict) throw err;
             // The class-scoped shape needs its composite index; if that (or a
             // transient failure) rejects, fall back to the unscoped window —
             // the consumers' post-hoc class filter still applies, so the fallback

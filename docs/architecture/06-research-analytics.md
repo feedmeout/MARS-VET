@@ -696,7 +696,8 @@ teacher's own sessions from before a full window (`getEarlierSessions` with no
 class id: also the classes since renamed or deleted), read once per page, and
 the teacher's cut lessons are whole with them. When that read fails, the page
 goes on with the window and no grade file is made: one with teams missing would
-look complete. In an administrator's file the teams of other teachers come from
+look complete. For the file the window too is read from the server, never from
+the device's own copy, and no file is made when it cannot be. In an administrator's file the teams of other teachers come from
 the window alone. One of those whose only lesson there is cut, and which the
 administrator graded by hand, has that grade, with the calculated figures empty
 and the level "Incomplete data".

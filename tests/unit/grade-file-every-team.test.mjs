@@ -7,7 +7,9 @@
  * team was graded on its latest lessons only. The sessions before the 500 are
  * read too now (FirebaseService.getEarlierSessions), once per page, and the
  * Grades table on the screen counts the same ones. When they cannot be read no
- * file is made: it would look complete.
+ * file is made: it would look complete. The newest 500 are held to the same: a
+ * refused read made a file of what the browser had kept, and one with no
+ * connection a file of the device's own copy, both without a word.
  *
  * The page's own functions and the real FirebaseService run here over an
  * in-memory Firestore (school.mjs).
@@ -55,6 +57,26 @@ function dashboard(s, { uid = 'me', isAdmin = false, fail = null } = {}) {
 /** A teacher's hand grade for the first report of a team. */
 const grade = (s, teamId, team, mark, teacherUid = 'me') => s.docs.gradingDecisions.set('d' + teamId,
     { teacherUid, teamId, team, grade: mark, scenarioId: 'hvac-refrigeration-01', locationIndex: 0 });
+/**
+ * The reads of one collection go wrong: refused, or, with no connection,
+ * answered from the device's copy (its first `kept` documents) unless the
+ * server is asked for.
+ */
+function breakReads(d, collection, { code = 'resource-exhausted', kept = null } = {}) {
+    const real = d.FirebaseService.db;
+    const broken = (q) => ({
+        ...Object.fromEntries(['where', 'orderBy', 'limit', 'startAfter'].map((m) => [m, (...a) => broken(q[m](...a))])),
+        doc: q.doc,
+        get: async (o) => {
+            if (kept === null || o?.source === 'server') throw Object.assign(new Error('refused'), { code });
+            const docs = (await q.get()).docs.slice(0, kept);
+            return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: true } };
+        },
+    });
+    const db = { collection: (n) => (n === collection ? broken(real.collection(n)) : real.collection(n)) };
+    d.FirebaseService.db = db;
+    d.firebase.firestore = () => db;
+}
 const row = (file, team) => (file.find(([label]) => label.includes(team)) || ['no row']).slice(1);
 
 test('a team whose class ended before the newest 500 sessions is in the file, with its hand grade', async () => {
@@ -116,4 +138,31 @@ test('the earlier lessons are read once per page, and not at all while the 500 h
     const small = dashboard(threeClasses({ weeks: 5 }));
     await small.exportGrades();
     assert.deepEqual([small.reads.history, small.file.length], [0, 21]);
+});
+
+test('no file is made of what the browser had kept when the newest lessons cannot be read', async () => {
+    for (const how of [{}, { code: 'unavailable', kept: 300 }]) {
+        const d = dashboard(threeClasses());
+        d.readLocalSessionData = () => [{ session: { sessionId: 'old', teamName: 'Old Team', scenarioId: 'hvac-refrigeration-01' }, events: [] }];
+        breakReads(d, 'sessions', how);
+        await d.exportGrades();
+        assert.equal(d.file, undefined, JSON.stringify(how));
+        assert.equal(d.said, 'td.alert.gradesNotRead');
+        await d.loadSubmissions();
+        assert.ok(d.listed, 'the page itself goes on with what it has');
+    }
+});
+
+test('the file is still made where there is no database to read', async () => {
+    const d = dashboard(threeClasses());
+    d.FirebaseService.db = null;                                                          // no Firebase on the page
+    d.firebase.apps = [];
+    d.readLocalSessionData = () => [{ session: { sessionId: 's', teamName: 'Local Team', scenarioId: 'hvac-refrigeration-01' }, events: [] }];
+    await d.exportGrades();
+    assert.equal(d.file.length, 1);
+    delete d.file;
+    d.IS_FIREBASE_CONFIGURED = true;                                                      // there is one, and it did not open
+    await d.exportGrades();
+    assert.equal(d.file, undefined);
+    assert.equal(d.said, 'td.alert.gradesNotRead');
 });

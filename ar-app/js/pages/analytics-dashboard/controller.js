@@ -248,7 +248,7 @@
                 'td.research.study.programme.student-evaluation': 'Student evaluation',
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Grades recalculated from current data.',
-                'td.alert.gradesNotRead': 'The file was not made: some of the earlier lessons could not be read. Check your connection and try again.',
+                'td.alert.gradesNotRead': 'The file was not made: some of the lessons could not be read. Check your connection and try again.',
                 'td.alert.dataExportMissing': 'The export tool did not load. Reload the page and try again.',
                 'td.alert.analysisExportMissing': 'The analysis tool did not load. Reload the page and try again.',
                 'td.alert.analysisExportEmpty': 'No participants to export yet. The analysis dataset is built from sessions and questionnaire responses — sign in as a teacher and check that at least one of those exists.',
@@ -487,7 +487,7 @@
                 'td.research.study.programme.student-evaluation': 'Αξιολόγηση από μαθητές',
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Οι βαθμοί υπολογίστηκαν ξανά από τα τωρινά δεδομένα.',
-                'td.alert.gradesNotRead': 'Το αρχείο δεν φτιάχτηκε: δεν ήταν δυνατή η ανάγνωση κάποιων παλαιότερων μαθημάτων. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.',
+                'td.alert.gradesNotRead': 'Το αρχείο δεν φτιάχτηκε: δεν ήταν δυνατή η ανάγνωση κάποιων μαθημάτων. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.',
                 'td.alert.dataExportMissing': 'Δεν φορτώθηκε το εργαλείο εξαγωγής. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.',
                 'td.alert.analysisExportMissing': 'Δεν φορτώθηκε το εργαλείο ανάλυσης. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.',
                 'td.alert.analysisExportEmpty': 'Δεν υπάρχουν ακόμη συμμετέχοντες για εξαγωγή. Το Σύνολο Δεδομένων Ανάλυσης φτιάχνεται από τις συνεδρίες και τις απαντήσεις στα ερωτηματολόγια: συνδεθείτε ως εκπαιδευτικός και ελέγξτε ότι υπάρχει τουλάχιστον ένα από τα δύο.',
@@ -2521,8 +2521,9 @@
         // include student-originated sessions the teacher's browser has
         // never seen. Falls back to local-only when FirebaseService is
         // unavailable. `whole`: with the teacher's sessions from before the
-        // window, for the grades. When those cannot be read the page goes on
-        // with the window and the grade file is not made (the error is thrown).
+        // window, for the grades. When they or the window cannot be read from
+        // the server, the page goes on with what it has and the grade file is
+        // not made (the error is thrown).
         async function gatherAllSessionData(submissionIds, onScreen, whole) {
             // stripDemoSessions: the raw dump and the gradebook must not
             // carry the Demo button's fabricated sessions (see above). The
@@ -2534,8 +2535,9 @@
             }
             let remote = [];
             try {
-                remote = await window.FirebaseService.getAllSessionsWithEvents(500);
+                remote = await window.FirebaseService.getAllSessionsWithEvents(500, { strict: !!whole && !onScreen });
             } catch (err) {
+                if (whole && !onScreen) throw err;
                 console.warn('[Export] Firestore fetch failed; exporting local-only data:', err);
                 return local;
             }
@@ -2719,7 +2721,7 @@
             try {
                 gathered = await gatherAllSessionData(null, false, true);
             } catch (err) {
-                console.warn('[Grades] The lessons before the window could not be read:', err);
+                console.warn('[Grades] The lessons could not be read:', err);
                 mvAlert(tdT('td.alert.gradesNotRead'));
                 return;
             }
