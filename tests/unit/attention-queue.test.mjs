@@ -496,6 +496,47 @@ test('without a connection no team is judged, and a card can still be put away',
     assert.equal(api._state.signals.length, 0);
 });
 
+// The database refuses the page the teams' news (its rules, or the day's free reads
+// used up). Every team would read as stuck, and the panel said "Live". Fails without the change.
+test('while the database refuses the teams\' news, their silence is not judged and a request for help still comes', () => {
+    const now = Date.now();
+    const session = sessionFixture(now, { startTime: new Date(now - 30 * MIN).toISOString() });
+    const teams = [teamFixture({ members: ['a', 'b', 'c', 'd'] }), teamFixture({ id: 'team_2', name: 'Late Team', code: 'MARS-5678', members: ['e'] })];
+    const { api, win } = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify(session) }, teams });
+    api._state.eventsLoaded = true;
+    api._caches.recentEvents.push({ teamId: 'team_1', eventType: 'hotspot_tap', timestamp: new Date(now - 9 * MIN).toISOString() });
+    let refused = ['events'];
+    win.MARSVET_Connection = { offlineSince: null, backAt: 0, limitReached: false, refusedSince: new Date(2026, 11, 23, 10, 42).getTime(),
+        refused: (names) => (names.some((n) => refused.includes(n)) ? win.MARSVET_Connection.refusedSince : null) };
+    const text = draw(api);
+    const cards = () => Array.from(api._state.signals, (s) => s.id).join();
+    api.refresh();
+    assert.equal(cards(), 'not-joined:team_2', 'who has joined is still read');
+    assert.equal(api.stuckTeams(), null);
+    assert.match(text(), /No news since \S*10:42/);
+
+    win.MARSVET_Connection.limitReached = true;    // then the teams are not read again either
+    teams[0].members = ['a'];
+    api.refresh();
+    assert.equal(cards(), 'not-joined:team_2', 'the cards stay as they were');
+    api._caches.helpRequests.push({ id: 'h1', teamId: 'team_1', role: 'recorder', note: 'Help', createdAtMs: now, seenMs: now });
+    api.refresh();
+    assert.match(cards(), /help-requested/);
+    api.dismissAll();
+    assert.match(text(), /No news from the teams The app has reached its limit for today\. It works again at 10:00 in the morning, Greek time, and the page keeps trying by itself\./);
+    win.MARSVET_Connection.limitReached = false;
+    teams[0].members = ['a', 'b', 'c', 'd'];
+    api.refresh();
+    assert.match(text(), /The database does not answer this page, and the page keeps trying by itself\./);
+    assert.doesNotMatch(text(), /No current alerts|Live/);
+
+    // Only the requests for help are refused: the teams are judged as ever.
+    refused = ['help-requests'];
+    api._caches.helpRequests.length = 0;
+    api.refresh();
+    assert.match(cards(), /team-stuck:team_1/);
+});
+
 // Found 25 Dec 2026: beside "Start unconfirmed", and after a reload with the Wi-Fi
 // out, the rail said "No active session … alerts paused". Fails without the change.
 test('a lesson started or a page opened without a connection is not called idle', () => {

@@ -67,6 +67,29 @@ test('opening a map dot shows its full station even when the map name is abbrevi
     }
 });
 
+// The day's free reads are used up: the page stood still, "Connected", until it was loaded again.
+test('a refused listener: the page says since when there is no news, and goes on when it is heard again', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    await page.evaluate(() => {
+        window.refusedFeed = { onSnapshot(...args) { [this.answer, this.refuse] = args.slice(-2); return () => {}; } };
+        window.stopFeed = MARSVET_Connection.listen(refusedFeed, () => {}, { news: 'events' });
+        refusedFeed.refuse({ code: 'resource-exhausted' });
+    });
+    const bar = page.locator('#alert-bar'), status = page.locator('#connection-status'), rail = page.locator('#attn-panel');
+    await expect(status).toHaveText('No news');
+    await expect(bar).toContainText('the app has reached its limit for today. It works again at 10:00 in the morning, Greek time');
+    await expect(rail).toContainText('No news since');
+    await page.locator('.dashboard-header [data-lang=el]').press('Enter');
+    await expect(status).toHaveText('Χωρίς νέα');
+    await expect(bar).toContainText('η εφαρμογή έφτασε το όριό της για σήμερα. Λειτουργεί ξανά από τις 10:00 το πρωί');
+    await expect(rail).toContainText('Χωρίς νέα από τις');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.evaluate(() => stopFeed());
+    await expect(status).toHaveText('Συνδεδεμένο');
+    await expect(bar).not.toContainText('το όριό της');
+});
+
 // «Χρειάζονται προσοχή» left its last letter on a line of its own at 360 px.
 test('phone, in Greek: no word of the four figures\' labels is cut in two', async ({ page }) => {
     await openDashboard(page);

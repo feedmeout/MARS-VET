@@ -53,6 +53,7 @@ const { chunkTeamIds, subscribeByTeam } = (() => {
         'var warnedNoFilter = false;',
         fnOf(AQ, 'chunkTeamIds'),
         fnOf(AQ, 'keepVisible'),
+        fnOf(AQ, 'listen'),
         fnOf(AQ, 'subscribeByTeam'),
     ].join('\n');
     // eslint-disable-next-line no-new-func

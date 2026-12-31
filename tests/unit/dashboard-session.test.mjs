@@ -530,6 +530,27 @@ test('the previous lesson in the same class cannot fill the new lesson with old 
     assert.equal(field('kpi-active-groups').textContent, 1);
 });
 
+// Fails against the unmodified tree: nothing asks again.
+test('a listener the database refused is asked for again, and what closed meanwhile goes', () => {
+    const { D, win, field, send, student } = liveCards();
+    const opened = [];
+    win.MARSVET_Connection = { feed() {}, listen: (query, next, how) => {
+        opened.push({ news: how.news, next });
+        return () => {};
+    } };
+    D.setupRealtimeListeners();
+    D._watchClassSessionDoc();
+    D._watchForNextLesson();
+    assert.deepEqual(opened.map((o) => String(o.news)), ['sessions', 'events', 'teams', 'teams', 'lesson', 'null']);
+    const sessions = { emit: opened[0].next };
+    send(sessions, 'stays', { ...student, userId: 'u1' });
+    send(sessions, 'closed', { ...student, userId: 'u2' });
+    const doc = { id: 'stays', data: () => ({ ...student, userId: 'u1' }) };
+    opened[0].next({ docs: [doc], docChanges: () => [{ type: 'added', doc }] }, true);
+    assert.deepEqual(Array.from(D.groups[student.teamName].sessions, s => s.id), ['stays']);
+    assert.equal(field('kpi-active-groups').textContent, 1);
+});
+
 test('a session from a different class never removes the team with the same name', () => {
     const { D, field, send, student } = liveCards();
     send('sessions', 'here', student);

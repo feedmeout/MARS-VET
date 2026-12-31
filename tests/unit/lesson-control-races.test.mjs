@@ -49,7 +49,7 @@ function page(surface) {
         vm.runInNewContext(['watchClassSessionDoc', 'endClassSession', 'lockClassSession',
             'unlockClassSession', 'endSessionForDeletedClass'].map(name => fn(hub, name)).join('\n'), env);
     } else {
-        for (const name of ['_watchClassSessionDoc', 'endCurrentSession', 'lockCurrentSession', 'unlockCurrentSession']) {
+        for (const name of ['_listen', '_watchClassSessionDoc', 'endCurrentSession', 'lockCurrentSession', 'unlockCurrentSession']) {
             env[name] = loadMethod(dash, name, env);
         }
     }

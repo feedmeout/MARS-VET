@@ -314,8 +314,8 @@ test('firestore.rules imposes no key set on events, so the new field writes', ()
 // The cards count each role's share in these events. Drawn before they came,
 // a card read "Recorder 100%" until the next heartbeat, up to 30 seconds.
 test('the first delivery has the dashboard draw its cards again; later events reach them by its own feed', () => {
-    const from = AQ.indexOf('.onSnapshot(function (snap) {', AQ.indexOf('var evtQuery'));
-    const body = AQ.slice(AQ.indexOf('{', from) + 1, AQ.indexOf('}, function (err) {', from));
+    const from = AQ.indexOf(', function (snap) {', AQ.indexOf("var unsubEvts = listen('events'"));
+    const body = AQ.slice(AQ.indexOf('{', from) + 1, AQ.indexOf('});\n                state.unsubFns.push(unsubEvts)', from));
     assert.match(body, /caches\.recentEvents = \[\];/, 'the events listener');
     let drawn = 0;
     const listeners = [];

@@ -261,7 +261,7 @@ disables its feature and nothing else.
 | 51-52 | `js/team-manager.js`, `js/team-manager-ui.js` | `TeamManager`, `TeamManagerUI` | `i18nT`, `PseudonymisedIds`, `AppState`, `FirebaseService`; the UI also `TeamManager` and `MCStudentRoster` |
 | 53 | `js/research-archive.js` | `MARSVET_ResearchArchive` | nothing at load |
 | 54 | `vendor/lucide/0.469.0/lucide.min.js`, with its `integrity` | `lucide` | nothing |
-| 55 | `js/connection-watch.js` | `MARSVET_Connection` (whether the platform still answers; announces `marsvet-connection`) | nothing |
+| 55 | `js/connection-watch.js` | `MARSVET_Connection` (whether the platform still answers, and `listen`, which asks again after a refusal; announces `marsvet-connection`) | nothing |
 | 56 | `teacher-dashboard/attention-queue.js` | `AttentionQueue` | `HubI18n`, `currentTeacher`, `MARSVET_TEACHER_SCOPE`, `gotoTab`, `AppState`, `MARSVET_Connection`, `TeamManager`, `MarsErasure`, `MARSVET_CollabTrend` |
 | 57 | `js/erasure-requests.js` | `MARSVET_ErasureRequests` | nothing at load |
 | 58 | `js/pages/hub/update-notice.js` (update notice) | `dismissUpdate` | nothing |

@@ -477,9 +477,11 @@ const Dashboard = {
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
         this._connStatus = status;
         const lost = !!this._connectionLostSince();
-        dot.className = 'status-dot ' + (lost ? 'offline' : status);
-        statusEl.classList.toggle('connection-lost', lost);
+        const refused = !!this._newsRefusedSince();
+        dot.className = 'status-dot ' + (lost || refused ? 'offline' : status);
+        statusEl.classList.toggle('connection-lost', lost || refused);
         text.textContent = lost ? T('dash.conn.lost', 'No connection') :
+                          refused ? T('dash.conn.refused', 'No news') :
                           status === 'online' ? T('dash.conn.online', 'Connected') :
                           status === 'connecting' ? T('dash.conn.connecting', 'Connecting...') : T('dash.conn.offline', 'Offline');
     },
@@ -491,6 +493,22 @@ const Dashboard = {
     _connectionLostSince() {
         const c = window.MARSVET_Connection;
         return (this._connStatus === 'online' && c && c.offlineSince) || null;
+    },
+
+    /** Since when the database refuses the page its news, with a connection; or null. */
+    _newsRefusedSince() {
+        return (!this._connectionLostSince() && window.MARSVET_Connection?.refusedSince) || null;
+    },
+
+    /**
+     * query.onSnapshot(next), asked again by itself after a refusal
+     * (js/connection-watch.js listen). `told` false: the page does without it.
+     */
+    _listen(news, query, next, { told = true, options } = {}) {
+        const refused = error => console.warn(`[Dashboard] ${news} listener error:`, error);
+        const listen = window.MARSVET_Connection?.listen;
+        if (listen) return listen(query, next, { news: told ? news : null, options, refused });
+        return options ? query.onSnapshot(options, next, refused) : query.onSnapshot(next, refused);
     },
 
     /**
@@ -584,10 +602,15 @@ const Dashboard = {
         }
 
         // Listen to active sessions (groups)
-        const sessionsUnsubscribe = sessionsQuery
-            .where('endTime', '==', null)
-            .onSnapshot(snapshot => {
+        const sessionsUnsubscribe = this._listen('sessions',
+            sessionsQuery.where('endTime', '==', null), (snapshot, again) => {
                 if (this._lessonFeeds !== feeds) return;
+                // Heard again after a refusal: the sessions that closed
+                // meanwhile are only missing from the answer.
+                if (again) {
+                    const open = new Set(snapshot.docs.map(doc => doc.id));
+                    Object.keys(this._sessionTeam).filter(id => !open.has(id)).forEach(id => this._sessionClosed({ id }));
+                }
                 snapshot.docChanges().forEach(change => {
                     const data = { id: change.doc.id, ...change.doc.data() };
 
@@ -627,8 +650,6 @@ const Dashboard = {
 
                 this.updateKPIs();
                 this.updateSpatialVisualization();
-            }, error => {
-                console.error('Sessions listener error:', error);
             });
 
         this.unsubscribers.push(sessionsUnsubscribe);
@@ -639,8 +660,7 @@ const Dashboard = {
         const since = window.AttentionQueue?.eventsSince?.();
         eventsQuery = since ? eventsQuery.where('timestamp', '>=', since)
             : eventsQuery.orderBy('timestamp', 'desc').limit(100);
-        const eventsUnsubscribe = eventsQuery
-            .onSnapshot(snapshot => {
+        const eventsUnsubscribe = this._listen('events', eventsQuery, snapshot => {
                 if (this._lessonFeeds !== feeds) return;
                 const bumpedGroups = new Set();
                 snapshot.docChanges().forEach(change => {
@@ -667,8 +687,6 @@ const Dashboard = {
                 // Word-count / hints tiles follow the selected group's events.
                 const sel = this.selectedGroupId && this.groups[this.selectedGroupId];
                 if (sel) this.updateCollaborationChart(sel);
-            }, error => {
-                console.error('Events listener error:', error);
             });
 
         this.unsubscribers.push(eventsUnsubscribe);
@@ -764,12 +782,9 @@ const Dashboard = {
                     }
                 });
             };
-        const onTeamsError = error => {
-                console.error('Teams listener error:', error);
-            };
         const unsubs = ownerUid
             ? [ownerUid, 'teacher'].map((owner) =>
-                teamsQuery.where('createdBy', '==', owner).onSnapshot(onTeams, onTeamsError))
+                this._listen('teams', teamsQuery.where('createdBy', '==', owner), onTeams))
             : [];
         this._teamsUnsub = () => unsubs.forEach((u) => { try { u(); } catch (_) { /* gone */ } });
 
@@ -1028,12 +1043,11 @@ const Dashboard = {
         const uid = this.teacherScope && this.teacherScope.uid;
         if (!this.db || !uid || this._nextLessonUnsub) return;
         let newest = null;
-        this._nextLessonUnsub = this.db.collection('classSessions')
+        this._nextLessonUnsub = this._listen('next lesson', this.db.collection('classSessions')
             .where('teacherId', '==', uid)
             .where('state', 'in', ['active', 'locked'])
             .orderBy('startTime', 'desc')
-            .limit(1)
-            .onSnapshot({ includeMetadataChanges: true }, snapshot => {
+            .limit(1), snapshot => {
                 // A Start of this browser counts once the server has it.
                 if (snapshot.metadata?.fromCache || snapshot.metadata?.hasPendingWrites) return;
                 const doc = snapshot.docs[0];
@@ -1048,9 +1062,7 @@ const Dashboard = {
                 if (late) this._classSessionRecoveryFailed = false;
                 this._takeNextLesson();
                 if (late) this.updateSessionLockUI();
-            }, error => {
-                console.warn('[Dashboard] Next lesson listener error:', error);
-            });
+            }, { told: false, options: { includeMetadataChanges: true } });
         this.unsubscribers.push(this._nextLessonUnsub);
     },
 
@@ -1190,9 +1202,7 @@ const Dashboard = {
         if (!this.db || !this.classSession || !this.classSession.sessionId) return;
 
         const watchedId = this.classSession.sessionId;
-        this._classSessionUnsub = this.db.collection('classSessions')
-            .doc(watchedId)
-            .onSnapshot({ includeMetadataChanges: true }, doc => {
+        this._classSessionUnsub = this._listen('lesson', this.db.collection('classSessions').doc(watchedId), doc => {
                 if (this.classSession?.sessionId !== watchedId) return;
                 window.MARSVET_Connection?.feed?.(!doc.metadata?.fromCache);
                 if (doc.metadata?.hasPendingWrites || doc.metadata?.fromCache) return;
@@ -1221,9 +1231,7 @@ const Dashboard = {
                 this._refreshTeamsListenerScope();
                 this.updateSessionLockUI();
                 if (this.classSession) this.renderSpatialMarkers();
-            }, error => {
-                console.warn('[Dashboard] Class session listener error:', error);
-            });
+            }, { options: { includeMetadataChanges: true } });
         this.unsubscribers.push(this._classSessionUnsub);
     },
 
@@ -2949,9 +2957,11 @@ const Dashboard = {
         const alertBar = document.getElementById('alert-bar');
         const alertBarInner = document.getElementById('alert-bar-inner');
         const lostSince = this._connectionLostSince();
+        const refusedSince = this._newsRefusedSince();
+        const silentSince = lostSince || refusedSince;
         const restore = this._keepLiveFocus(alertBarInner, 'kpi-alerts-card');
 
-        if (activeAlerts.length === 0 && !lostSince) {
+        if (activeAlerts.length === 0 && !silentSince) {
             alertBar.classList.remove('active');
             alertBarInner.textContent = '';
             restore();
@@ -2978,12 +2988,17 @@ const Dashboard = {
             : '';
         // First of all, that nothing on the page is live any more.
         const core = window.MarsI18n || null;
-        const clock = !lostSince ? '' : core && typeof core.formatTime === 'function' ? core.formatTime(lostSince)
-            : new Date(lostSince).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const lost = lostSince
+        const clock = !silentSince ? '' : core && typeof core.formatTime === 'function' ? core.formatTime(silentSince)
+            : new Date(silentSince).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const words = lostSince
+            ? T('dash.conn.lostSince', 'No connection since {time}. The teams are shown as they were then.', { time: clock })
+            : window.MARSVET_Connection?.limitReached
+                ? T('dash.conn.limitSince', 'No news from the teams since {time}: the app has reached its limit for today. It works again at 10:00 in the morning, Greek time, and the page keeps trying by itself.', { time: clock })
+                : T('dash.conn.refusedSince', 'No news from the teams since {time}. The page keeps trying by itself; until then, the teams are shown as they were.', { time: clock });
+        const lost = silentSince
             ? `<div class="alert-item alert-note">
                 <span><span class="micon micon-wifi-off" aria-hidden="true"></span></span>
-                <span>${T('dash.conn.lostSince', 'No connection since {time}. The teams are shown as they were then.', { time: clock })}</span>
+                <span>${words}</span>
             </div>`
             : '';
         alertBarInner.innerHTML = lost + items + overflowChip;

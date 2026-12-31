@@ -51,11 +51,12 @@ function database() {
 
 function feed(db, scope, queue) {
     loadMethod(DASH, 'setupRealtimeListeners', { window: { AttentionQueue: queue }, document: {} })
-        .call({ db, teacherScope: scope, unsubscribers: [], _armTeamsListener() {}, _refreshClassSessionCutoff() {} });
+        .call({ db, teacherScope: scope, unsubscribers: [], _armTeamsListener() {}, _refreshClassSessionCutoff() {},
+            _listen: loadMethod(DASH, '_listen', { window: {}, console }) });
 }
 
 function panel(db, scope, clock, lesson = () => 's1', started = () => '2026-05-01T10:00:00.000Z', length = {}) {
-    const src = ['chunkTeamIds', 'authUid', 'keepVisible', 'subscribeByTeam', 'eventsSince', 'subscribeAll']
+    const src = ['chunkTeamIds', 'authUid', 'keepVisible', 'listen', 'subscribeByTeam', 'eventsSince', 'subscribeAll']
         .map((name) => fnOf(AQ, name)).join('\n');
     // eslint-disable-next-line no-new-func
     return new Function('window', 'console', 'caches', 'state', 'refresh', 'now', 'getDb', 'getCurrentSession', 'teamIdsFor', 'waitForTeacherScope',

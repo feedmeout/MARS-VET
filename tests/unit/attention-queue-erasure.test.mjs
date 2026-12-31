@@ -79,6 +79,7 @@ function runSubscribeAll(docsByCollection, { window: win = { MarsErasure: loadFi
         fnOf(AQ, 'authUid'),
         fnOf(AQ, 'chunkTeamIds'),
         fnOf(AQ, 'keepVisible'),
+        fnOf(AQ, 'listen'),
         fnOf(AQ, 'subscribeByTeam'),
         fnOf(AQ, 'eventsSince'),
         fnOf(AQ, 'subscribeAll'),
@@ -127,7 +128,8 @@ test('help requests and events are tagged, shared reports are redacted', () => {
 
 test('every snapshot handler routes through the filter', () => {
     const body = code(AQ);
-    const handlers = body.match(/\.onSnapshot\(function \(snap\) \{/g) || [];
+    const handlers = body.match(/= listen\([^;]*?, function \(snap\) \{/g) || [];
+    assert.equal((body.match(/\.onSnapshot\(/g) || []).length, 1, 'every listener is opened by listen()');
     // Call sites only — the definition `function keepVisible(snap)` is not a
     // guard, and counting it would let a handler go unguarded unnoticed.
     const guards = body.match(/(?<!function\s)keepVisible\(snap\)/g) || [];

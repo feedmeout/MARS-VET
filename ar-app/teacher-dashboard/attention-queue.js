@@ -991,9 +991,37 @@
         var c = (typeof window !== 'undefined' && window.MARSVET_Connection) || null;
         return (c && c.offlineSince) || null;
     }
+    function refusedSince() {
+        var c = (typeof window !== 'undefined' && window.MARSVET_Connection) || null;
+        return (c && c.refusedSince) || null;
+    }
     function cannotHear() {
         var c = (typeof window !== 'undefined' && window.MARSVET_Connection) || null;
         return !!(c && (c.offlineSince || (c.backAt && Date.now() - c.backAt < HEAR_AGAIN_MS)));
+    }
+
+    // The rules that wait, by the card each raises, while the database refuses
+    // the page what shows a team at work: its silence says nothing then, and
+    // their cards stay as they were. The other rules go on, a request for help
+    // above all.
+    function waitingRules() {
+        var c = (typeof window !== 'undefined' && window.MARSVET_Connection) || null;
+        if (!c || !c.refused || !c.refused(['events', 'teamDrafts', 'pendingSubmissions'])) return {};
+        var rules = { 'team-stuck': evalTeamStuck, 'idle-writer': evalIdleWriter, 'collab-dropping': evalCollabDropping };
+        // With the day's limit reached the teams are not read again either
+        // (hydrateTeamsIfStale), so who has joined is not known.
+        if (c.limitReached) rules['not-joined'] = evalNotJoined;
+        return rules;
+    }
+
+    // Listen, and ask again after a refusal (js/connection-watch.js). Not
+    // before the sign-in is back: that refusal is right, and syncSubscriptions
+    // asks again with the account.
+    function listen(news, query, next, untold) {
+        function warn(err) { console.warn('[AttentionQueue] ' + news + ' listener:', err); }
+        var c = window.MARSVET_Connection;
+        if (!c || !c.listen || !authUid()) return query.onSnapshot(next, warn);
+        return c.listen(query, next, { news: untold ? null : news, refused: warn });
     }
 
     // The pauses of the lesson: the one that runs, and those that are over,
@@ -1042,9 +1070,11 @@
             state.signals = [];
             return;
         }
-        var all = [];
+        var waiting = waitingRules();
+        var all = state.signals.filter(function (s) { return waiting[s.signal]; });
         var atWork = teamsAtWork(session, teams);
         EVALUATORS.forEach(function (fn) {
+            if (Object.keys(waiting).some(function (card) { return waiting[card] === fn; })) return;
             // No reading of the events yet, so no team-stuck card: the rule
             // reads an empty cache as nobody having moved (state.eventsLoaded).
             if (fn === evalTeamStuck && state.eventsLoaded === false) return;
@@ -1133,6 +1163,15 @@
             body = lang === 'el'
                 ? 'Η σελίδα έχασε τη σύνδεση και συνεχίζει μόνη της μόλις επιστρέψει. Ως τότε, κοιτάξτε τις ομάδες στην τάξη.'
                 : 'The page has lost its connection and goes on by itself when it is back. Until then, look at the teams in the classroom.';
+        } else if (silence === 'refused') {
+            title = lang === 'el' ? 'Δεν έρχονται νέα από τις ομάδες' : 'No news from the teams';
+            body = window.MARSVET_Connection.limitReached
+                ? (lang === 'el'
+                    ? 'Η εφαρμογή έφτασε το όριό της για σήμερα. Λειτουργεί ξανά από τις 10:00 το πρωί, και η σελίδα ξαναδοκιμάζει μόνη της. Ως τότε, κοιτάξτε τις ομάδες στην τάξη.'
+                    : 'The app has reached its limit for today. It works again at 10:00 in the morning, Greek time, and the page keeps trying by itself. Until then, look at the teams in the classroom.')
+                : (lang === 'el'
+                    ? 'Η βάση δεδομένων δεν απαντά σε αυτή τη σελίδα, και η σελίδα ξαναδοκιμάζει μόνη της. Ως τότε, κοιτάξτε τις ομάδες στην τάξη.'
+                    : 'The database does not answer this page, and the page keeps trying by itself. Until then, look at the teams in the classroom.');
         } else if (silence === 'over') {
             title = lang === 'el' ? 'Ο χρόνος τελείωσε' : 'Time is up';
             body = lang === 'el'
@@ -1334,11 +1373,14 @@
 
         var footerLabel;
         var offline = live && offlineSince();
-        var silence = offline ? 'offline' : live && timeRanOut(session, Date.now()) ? 'over' : '';
-        if (offline) {
+        var over = live && timeRanOut(session, Date.now());
+        var refused = !offline && !over && live && refusedSince();
+        var silence = offline ? 'offline' : over ? 'over' : refused ? 'refused' : '';
+        if (offline || refused) {
             var clock = (window.MarsI18n && typeof window.MarsI18n.formatTime === 'function')
-                ? window.MarsI18n.formatTime(offline) : new Date(offline).toTimeString().slice(0, 5);
-            footerLabel = (lang === 'el' ? 'Χωρίς σύνδεση από τις ' : 'No connection since ') + clock;
+                ? window.MarsI18n.formatTime(offline || refused) : new Date(offline || refused).toTimeString().slice(0, 5);
+            footerLabel = (offline ? (lang === 'el' ? 'Χωρίς σύνδεση από τις ' : 'No connection since ')
+                : (lang === 'el' ? 'Χωρίς νέα από τις ' : 'No news since ')) + clock;
         } else if (silence === 'over') {
             footerLabel = lang === 'el' ? 'Ο χρόνος του μαθήματος τελείωσε' : 'The session time is up';
         } else if (live) {
@@ -1609,17 +1651,14 @@
         var slices = chunks.map(function () { return []; });
         chunks.forEach(function (chunk, i) {
             try {
-                var unsub = db.collection(collection)
-                    .where('teamId', 'in', chunk)
-                    .onSnapshot(function (snap) {
+                var unsub = listen(collection, db.collection(collection)
+                    .where('teamId', 'in', chunk), function (snap) {
                         if (listeners !== state.unsubFns) return;
                         var rows = [];
                         keepVisible(snap).forEach(function (doc) { rows.push(mapDoc(doc)); });
                         slices[i] = rows;
                         onCache(Array.prototype.concat.apply([], slices));
                         refresh();
-                    }, function (err) {
-                        console.warn('[AttentionQueue] ' + collection + ' listener:', err);
                     });
                 state.unsubFns.push(unsub);
             } catch (e) {
@@ -2054,10 +2093,9 @@
         try {
             // Scoped to this teacher as well as the class: the rules let a
             // teacher read only the requests stamped with their own uid.
-            var unsubHelp = db.collection('help-requests')
+            var unsubHelp = listen('help-requests', db.collection('help-requests')
                 .where('classCode', '==', session.classCode || '__none__')
-                .where('teacherUid', '==', authUid() || '__none__')
-                .onSnapshot(function (snap) {
+                .where('teacherUid', '==', authUid() || '__none__'), function (snap) {
                     if (listeners !== state.unsubFns) return;
                     var before = caches.helpRequests;
                     caches.helpRequests = [];
@@ -2080,8 +2118,6 @@
                         });
                     });
                     refresh();
-                }, function (err) {
-                    console.warn('[AttentionQueue] help-requests listener:', err);
                 });
             state.unsubFns.push(unsubHelp);
         } catch (e) { console.warn('[AttentionQueue] help-requests subscribe failed:', e); }
@@ -2093,10 +2129,9 @@
         // so evalPermissionDenied still attributes each report through the
         // teacher-scoped events feed (caches.sessionTeams) before it can card.
         try {
-            var unsubErrs = db.collection('client_errors')
+            var unsubErrs = listen('client_errors', db.collection('client_errors')
                 .where('teacherUid', '==', authUid() || '__none__')
-                .where('timestamp', '>=', new Date(sessionStartMs).toISOString())
-                .onSnapshot(function (snap) {
+                .where('timestamp', '>=', new Date(sessionStartMs).toISOString()), function (snap) {
                     if (listeners !== state.unsubFns) return;
                     caches.permissionErrors = [];
                     keepVisible(snap).forEach(function (doc) {
@@ -2111,9 +2146,7 @@
                         });
                     });
                     refresh();
-                }, function (err) {
-                    console.warn('[AttentionQueue] client_errors listener:', err);
-                });
+                }, true);
             state.unsubFns.push(unsubErrs);
         } catch (e) { console.warn('[AttentionQueue] client_errors subscribe failed:', e); }
 
@@ -2237,9 +2270,8 @@
                 if (scope && !scope.isAdmin) {
                     evtQuery = evtQuery.where('teacherUid', '==', scope.uid);
                 }
-                var unsubEvts = evtQuery
-                    .where('timestamp', '>=', sinceIso)
-                    .onSnapshot(function (snap) {
+                var unsubEvts = listen('events', evtQuery
+                    .where('timestamp', '>=', sinceIso), function (snap) {
                         if (listeners !== state.unsubFns) return;
                         var first = !state.eventsLoaded;
                         state.eventsLoaded = true;
@@ -2301,8 +2333,6 @@
                         // (getTeamEvents). Later ones reach them by the
                         // page's own feed.
                         if (first) drawCards();
-                    }, function (err) {
-                        console.warn('[AttentionQueue] events listener:', err);
                     });
                 state.unsubFns.push(unsubEvts);
             } catch (e) { console.warn('[AttentionQueue] events subscribe failed:', e); }
@@ -2525,7 +2555,7 @@
          * @returns {Array<{teamId: string, who: string, minutes: number}>|null}
          */
         stuckTeams: function () {
-            if (!state.mountEl || state.eventsLoaded !== true || cannotHear()) return null;
+            if (!state.mountEl || state.eventsLoaded !== true || cannotHear() || waitingRules()['team-stuck']) return null;
             var session = getCurrentSession();
             var teams = getTeams(session);
             var t = Date.now();

@@ -1226,7 +1226,8 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   the class id, then time with a 10-minute
   clock-skew tolerance — so a lagging school tablet does not erase a present
   student and a concurrent second class does not leak in.
-- **`events`** ordered desc, limit 100, plus the teacherUid scope. Feeds the
+- **`events`** from ten minutes before the lesson (the rail's own question,
+  `eventsSince`; the newest 100 without the rail), plus the teacherUid scope. Feeds the
   activity feed, per-team stats, the "active within 10 min" definition
   (`ACTIVE_WINDOW_MS`, 85) and the selected team's collaboration tiles.
 - **`teams`** scoped `where classId == <current class>` once a session resolves —
@@ -1239,6 +1240,11 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   a reload. When the startup question had no answer, the listener's first one stands
   for it and lifts "Session unknown".
 - All listeners drop docs mid-erasure via `MarsErasure.isErasing`.
+- The database ends a listener that it refuses (its rules, or the free plan's reads of
+  the day used up) for good. `_listen`, and `listen` on the rail, ask again by
+  themselves (`js/connection-watch.js` `listen`): after 1, 2, 4 and 8 minutes, then
+  every 15, as each try counts as a read, and not in a tab behind another one. The
+  first answer after a refusal also closes the sessions that ended meanwhile.
 
 ### Panels
 
@@ -1274,7 +1280,9 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   announces each change (`marsvet-connection`). The strip under the header then
   says since when, and that the teams are shown as they were at that time. While it
   lasts no alert is raised about a team, and the page goes on by itself when the
-  connection is back.
+  connection is back. With a connection but refused listeners it reads "No news", and
+  the strip says since when, that the page keeps trying, and, with the day's limit
+  reached, that the app works again at 10:00 in the morning, Greek time.
   On a phone (up to 600 px) the header is four short rows: the way back beside
   the language switch, the title and its connection, the session code, then
   the buttons side by side, each an icon over its word.
@@ -1529,7 +1537,11 @@ stopped again, or a later pause was forgotten (`isDismissed`).
   nothing arrives from any team, and the rules would name them all as stuck. So the
   queue judges nothing until 20 s after the connection is back: the cards stay as
   they were, a card can still be dismissed, `stuckTeams()` returns null, and the
-  footer and the empty panel say that the page has no connection.
+  footer and the empty panel say that the page has no connection. While the database
+  refuses the events, the drafts or the reports, only the rules that read a team's
+  silence wait (`waitingRules`; with the day's limit reached `not-joined` too, as the
+  teams are not read again either). A request for help still raises its card, and the
+  footer and the empty panel say since when there is no news.
 - All snapshots pass the erasure filter.
 
 ### Signals

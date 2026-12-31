@@ -217,6 +217,6 @@ test('team docs really do carry classId and createdBy, and the rules now refuse 
     assert.match(block,
         /allow list: if [\s\S]*?\|\| \(isTeacher\(\) && resource\.data\.createdBy in \['teacher', request\.auth\.uid\]\)/,
         'a teacher lists only teams whose createdBy is their uid or the legacy stamp');
-    assert.match(DASH, /\[ownerUid, 'teacher'\]\.map\(\(owner\) =>\s*teamsQuery\.where\('createdBy', '==', owner\)\.onSnapshot\(/,
+    assert.match(DASH, /\[ownerUid, 'teacher'\]\.map\(\(owner\) =>\s*this\._listen\('teams', teamsQuery\.where\('createdBy', '==', owner\), onTeams\)/,
         'so the listener asks for exactly that: one query per owner value');
 });
