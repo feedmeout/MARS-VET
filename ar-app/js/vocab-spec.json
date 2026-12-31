@@ -1057,8 +1057,8 @@
       "el": "ασταθής ταλάντωση",
       "ipa": "/ˈhʌn.tɪŋ/",
       "def": {
-        "en": "Unstable oscillation in temperature or pressure control",
-        "el": "Ασταθής ταλάντωση στον έλεγχο θερμοκρασίας ή πίεσης"
+        "en": "When a valve keeps opening and closing too much, often because it is too large",
+        "el": "Όταν μια βαλβίδα ανοίγει και κλείνει συνεχώς, συχνά επειδή είναι πολύ μεγάλη"
       }
     },
     "identity-verification": {
@@ -1180,7 +1180,7 @@
     },
     "liquid-slugging": {
       "en": "liquid slugging",
-      "el": "επιστροφή υγρού ψυκτικού",
+      "el": "υγρό πλήγμα",
       "ipa": "/ˈlɪk.wɪd ˈslʌɡ.ɪŋ/",
       "def": {
         "en": "Dangerous condition where liquid refrigerant enters the compressor",
@@ -1705,8 +1705,8 @@
       "el": "υπερθέρμανση",
       "ipa": "/ˈsuː.pə.hiːt/",
       "def": {
-        "en": "Temperature of refrigerant vapour above its saturation temperature",
-        "el": "Θερμοκρασία των ατμών ψυκτικού πάνω από τη θερμοκρασία κορεσμού"
+        "en": "How many degrees the refrigerant vapour is above its saturation temperature",
+        "el": "Πόσους βαθμούς πάνω από τη θερμοκρασία κορεσμού είναι οι ατμοί του ψυκτικού"
       }
     },
     "supplier-contract": {

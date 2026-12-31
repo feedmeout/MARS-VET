@@ -7505,8 +7505,8 @@ const SCENARIOS_DATA = {
             },
             "type": "stakeholder",
             "description": {
-              "en": "Municipal health inspector conducting routine Saturday night checks. Her assessment of the situation will determine if the restaurant can continue operating.",
-              "el": "Δημοτική επιθεωρήτρια υγείας που διεξάγει τακτικούς ελέγχους Σαββάτου βράδυ. Η αξιολόγησή της θα καθορίσει αν το εστιατόριο μπορεί να συνεχίσει τη λειτουργία."
+              "en": "Health inspector of the Region conducting routine Saturday night checks. Her assessment of the situation will determine if the restaurant can continue operating.",
+              "el": "Υγειονομική επιθεωρήτρια της Περιφέρειας που διεξάγει τακτικούς ελέγχους Σαββάτου βράδυ. Η αξιολόγησή της θα καθορίσει αν το εστιατόριο μπορεί να συνεχίσει τη λειτουργία."
             },
             "personality": {
               "en": "Professional and thorough, but reasonable. Appreciates transparency and proactive problem-solving. Will work with businesses that show good faith efforts.",
@@ -7666,8 +7666,8 @@ const SCENARIOS_DATA = {
               "recorder"
             ],
                   "expectedDiagnosis": {
-                    "en": "TEV stuck closed. Previous wrench-tap fix likely damaged the valve seat — this failure was a predictable consequence of that earlier shortcut.",
-                    "el": "Η TEV κόλλησε κλειστή. Η προηγούμενη «επισκευή» με κλειδί πιθανώς κατέστρεψε την έδρα της βαλβίδας — αυτή η βλάβη ήταν αναμενόμενη συνέπεια εκείνης της συντόμευσης."
+                    "en": "TEV stuck closed. Previous wrench-tap fix likely damaged the valve — this failure was a predictable consequence of that earlier shortcut.",
+                    "el": "Η TEV κόλλησε κλειστή. Η προηγούμενη «επισκευή» με κλειδί πιθανώς χάλασε τη βαλβίδα — αυτή η βλάβη ήταν αναμενόμενη συνέπεια εκείνης της συντόμευσης."
                   },
                   "reportFieldKey": "tev_valve_condition",
                   "required": true,
@@ -7738,8 +7738,8 @@ const SCENARIOS_DATA = {
               "recorder"
             ],
                   "expectedDiagnosis": {
-                    "en": "TES-5 rated at 4 kW versus the 6 kW the system needs — 33 % undersized. Risk of valve hunting and bearing damage within days.",
-                    "el": "TES-5 στα 4 kW έναντι 6 kW που χρειάζεται το σύστημα — 33 % μικρότερη. Κίνδυνος ταλάντωσης της βαλβίδας και φθοράς των ρουλεμάν μέσα σε λίγες μέρες."
+                    "en": "TES-5 is rated at 4 kW, but the system needs 6 kW: 33 % too small. It lets too little refrigerant through, so cooling is weak and the compressor runs hot.",
+                    "el": "Η TES-5 δίνει 4 kW, ενώ το σύστημα χρειάζεται 6 kW: 33 % μικρότερη. Περνά λίγο ψυκτικό, άρα η ψύξη είναι αδύναμη και ο συμπιεστής ζεσταίνεται πολύ."
                   },
                   "reportFieldKey": "substitute_valve_assessment",
                   "required": true,
@@ -7764,8 +7764,8 @@ const SCENARIOS_DATA = {
               "critic"
             ],
                   "expectedDiagnosis": {
-                    "en": "Dent marks from a previous technician who tapped the valve open with a wrench — a temporary fix that masked progressive valve-seat damage and made tonight's failure inevitable.",
-                    "el": "Σημάδια κρούσης από προηγούμενο τεχνικό που άνοιξε τη βαλβίδα χτυπώντας τη με κλειδί — μια προσωρινή λύση που έκρυψε τη σταδιακή φθορά της έδρας και κατέστησε αναπόφευκτη τη σημερινή βλάβη."
+                    "en": "Dent marks from a previous technician who tapped the valve open with a wrench — a temporary fix that masked progressive damage to the valve and made tonight's failure inevitable.",
+                    "el": "Σημάδια κρούσης από προηγούμενο τεχνικό που άνοιξε τη βαλβίδα χτυπώντας τη με κλειδί — μια προσωρινή λύση που έκρυψε τη σταδιακή φθορά της βαλβίδας και κατέστησε αναπόφευκτη τη σημερινή βλάβη."
                   },
                   "reportFieldKey": "previous_repair_evidence",
                   "required": false,
@@ -7805,8 +7805,8 @@ const SCENARIOS_DATA = {
                     "el": "Το αρχείο μου δείχνει περιστατικό σε ξενοδοχείο: 48 ώρες, μετά ζημιά 4.200 €."
                   },
                   "keyDetail": {
-                    "en": "A smaller valve caused hunting, then bearing damage.",
-                    "el": "Μια μικρότερη βαλβίδα προκάλεσε ταλάντωση και μετά ζημιά στα ρουλεμάν."
+                    "en": "A smaller valve cooled badly; the compressor overheated.",
+                    "el": "Μια μικρότερη βαλβίδα έψυχε άσχημα· ο συμπιεστής υπερθερμάνθηκε."
                   },
                   "emotionalTone": "focused_experienced",
                   "arVisuals": {
@@ -7947,7 +7947,7 @@ const SCENARIOS_DATA = {
               {
                 "term": "superheat",
                 "cefr": "B2",
-                "definition": {"en": "Temperature of refrigerant vapour above its saturation temperature", "el": "Θερμοκρασία των ατμών ψυκτικού πάνω από τη θερμοκρασία κορεσμού"},
+                "definition": {"en": "How many degrees the refrigerant vapour is above its saturation temperature", "el": "Πόσους βαθμούς πάνω από τη θερμοκρασία κορεσμού είναι οι ατμοί του ψυκτικού"},
                 "greekTranslation": "υπερθέρμανση"
               },
               {
@@ -7965,14 +7965,14 @@ const SCENARIOS_DATA = {
               {
                 "term": "hunting",
                 "cefr": "B2",
-                "definition": {"en": "Unstable oscillation in temperature or pressure control", "el": "Ασταθής ταλάντωση στον έλεγχο θερμοκρασίας ή πίεσης"},
+                "definition": {"en": "When a valve keeps opening and closing too much, often because it is too large", "el": "Όταν μια βαλβίδα ανοίγει και κλείνει συνεχώς, συχνά επειδή είναι πολύ μεγάλη"},
                 "greekTranslation": "ταλάντωση"
               },
               {
                 "term": "callback",
                 "cefr": "B1",
                 "definition": {"en": "Return visit to fix a problem that wasn't properly resolved", "el": "Επαναληπτική επίσκεψη για πρόβλημα που δεν λύθηκε σωστά"},
-                "greekTranslation": "επανάκληση"
+                "greekTranslation": "επαναληπτική επίσκεψη"
               },
               {
                 "term": "liquid slugging",
@@ -8088,8 +8088,8 @@ const SCENARIOS_DATA = {
                 {
                   "id": "hvac05_product_temp_12c",
                   "label": {
-                    "en": "Product temperature now 12 °C",
-                    "el": "Θερμοκρασία προϊόντων τώρα 12 °C"
+                    "en": "Product temperature now 8 °C",
+                    "el": "Θερμοκρασία προϊόντων τώρα 8 °C"
                   },
                   "observationPrompt": {
                     "en": "Determine what this means for the seafood inventory.",
@@ -8101,8 +8101,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["navigator", "narrator"],
                   "expectedDiagnosis": {
-                    "en": "Far above the +7 °C limit in the restaurant's food-safety plan. All product must be discarded regardless of repair outcome — the cold-chain break is already irreversible.",
-                    "el": "Πολύ πάνω από το όριο των +7 °C στο σχέδιο ασφάλειας τροφίμων του εστιατορίου. Όλα τα προϊόντα πρέπει να απορριφθούν ανεξάρτητα από το αποτέλεσμα της επισκευής — η ρήξη της ψυκτικής αλυσίδας είναι ήδη μη αναστρέψιμη."
+                    "en": "Above the +7 °C limit in the restaurant's food-safety plan. All product must be discarded regardless of repair outcome — the cold-chain break is already irreversible.",
+                    "el": "Πάνω από το όριο των +7 °C στο σχέδιο ασφάλειας τροφίμων του εστιατορίου. Όλα τα προϊόντα πρέπει να απορριφθούν ανεξάρτητα από το αποτέλεσμα της επισκευής — η ρήξη της ψυκτικής αλυσίδας είναι ήδη μη αναστρέψιμη."
                   },
                   "reportFieldKey": "product_temp_consequence",
                   "required": true,
@@ -8124,8 +8124,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Recording substitute parts accurately protects the technician's F-Gas certification. Falsifying the report (as the owner requested earlier) creates personal liability — a direct consequence of the ethical pressure from Location 1.",
-                    "el": "Η ακριβής καταγραφή υποκατάστατων εξαρτημάτων προστατεύει την πιστοποίηση F-Gas του τεχνικού. Η παραποίηση (όπως ζήτησε νωρίτερα η ιδιοκτήτρια) δημιουργεί προσωπική ευθύνη — άμεση συνέπεια της πίεσης από τον Σταθμό 1."
+                    "en": "Recording substitute parts accurately protects the customer and the technician: everyone can see what was fitted, and the gas added goes in the F-Gas record. Falsifying the report (as the owner requested earlier) creates personal liability — a direct consequence of the ethical pressure from Location 1.",
+                    "el": "Η ακριβής καταγραφή των υποκατάστατων προστατεύει και τον πελάτη και τον τεχνικό: όλοι βλέπουν τι τοποθετήθηκε, και το ψυκτικό που προστέθηκε γράφεται στο αρχείο F-Gas. Η παραποίηση (όπως ζήτησε νωρίτερα η ιδιοκτήτρια) δημιουργεί προσωπική ευθύνη — άμεση συνέπεια της πίεσης από τον Σταθμό 1."
                   },
                   "reportFieldKey": "documentation_decision",
                   "required": true,
@@ -8147,8 +8147,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "recorder"],
                   "expectedDiagnosis": {
-                    "en": "Running without effective load causes oil overheating and accelerated bearing wear. The longer the repair takes, the more compressor damage accumulates — a second ripple from the initial valve failure.",
-                    "el": "Η λειτουργία χωρίς αποτελεσματικό φορτίο προκαλεί υπερθέρμανση λαδιού και επιτάχυνση φθοράς ρουλεμάν. Όσο περισσότερο διαρκεί η επισκευή, τόσο περισσότερη ζημιά συσσωρεύεται στον συμπιεστή — ένας δεύτερος κυματισμός από την αρχική βλάβη της βαλβίδας."
+                    "en": "It ran for hours with almost no refrigerant, so the oil overheated and the bearings wore. Switch it off and isolate it before you open the system: running it longer only adds damage.",
+                    "el": "Δούλευε ώρες σχεδόν χωρίς ψυκτικό, γι' αυτό υπερθερμάνθηκε το λάδι και φθάρηκαν τα ρουλεμάν. Σβήστε τον και απομονώστε τον πριν ανοίξετε το κύκλωμα: αν συνεχίσει, η ζημιά μεγαλώνει."
                   },
                   "reportFieldKey": "compressor_condition",
                   "required": true,
@@ -8211,8 +8211,8 @@ const SCENARIOS_DATA = {
                     "el": "Το αρχείο μου δείχνει ότι η TES-12 φτάνει Δευτέρα στις 10 π.μ."
                   },
                   "keyDetail": {
-                    "en": "The substitute hunts like the hotel case on my phone.",
-                    "el": "Το υποκατάστατο ταλαντώνεται, όπως στο περιστατικό του ξενοδοχείου στο κινητό μου."
+                    "en": "The substitute cools badly, like the hotel case I saved.",
+                    "el": "Το υποκατάστατο ψύχει άσχημα, όπως στο ξενοδοχείο που έχω καταγράψει."
                   },
                   "emotionalTone": "tense_focused",
                   "arVisuals": {
@@ -8365,7 +8365,7 @@ const SCENARIOS_DATA = {
                 "term": "temperature abuse",
                 "cefr": "B2",
                 "definition": {"en": "Exposure of food to unsafe temperature ranges", "el": "Έκθεση τροφίμων σε μη ασφαλείς θερμοκρασίες"},
-                "greekTranslation": "κατάχρηση θερμοκρασίας"
+                "greekTranslation": "θερμοκρασιακή κατάχρηση"
               },
               {
                 "term": "cold chain",
@@ -8383,7 +8383,7 @@ const SCENARIOS_DATA = {
                 "term": "erratic cycling",
                 "cefr": "B2",
                 "definition": {"en": "Irregular starting and stopping of equipment", "el": "Ακανόνιστες εκκινήσεις και παύσεις του εξοπλισμού"},
-                "greekTranslation": "ακανόνιστη κύκλωση"
+                "greekTranslation": "ακανόνιστοι κύκλοι λειτουργίας"
               },
               {
                 "term": "transparency",
@@ -8489,8 +8489,8 @@ const SCENARIOS_DATA = {
               "el": "Στρατηγική Επείγουσας Επισκευής"
             },
             "description": {
-              "en": "Choose between immediate repair with available parts, waiting for correct parts, or attempting a risky temporary bypass.",
-              "el": "Διαλέξτε ανάμεσα σε άμεση επισκευή με τα διαθέσιμα ανταλλακτικά, αναμονή για τα σωστά ανταλλακτικά ή μια επικίνδυνη προσωρινή παράκαμψη."
+              "en": "Choose between immediate repair with available parts, waiting for the correct valve, or attempting a risky temporary bypass.",
+              "el": "Διαλέξτε ανάμεσα σε άμεση επισκευή με τα διαθέσιμα ανταλλακτικά, αναμονή για τη σωστή βαλβίδα ή μια επικίνδυνη προσωρινή παράκαμψη."
             },
             "location": "walk-in-cooler",
             "options": [
@@ -8501,20 +8501,20 @@ const SCENARIOS_DATA = {
                   "el": "Άμεση επισκευή με μικρότερη βαλβίδα"
                 },
                 "consequences": {
-                  "en": "May work but risks hunting, poor performance, or failure. Quick resolution if successful.",
-                  "el": "Μπορεί να λειτουργήσει, αλλά υπάρχει κίνδυνος ταλάντωσης, κακής απόδοσης ή αστοχίας. Γρήγορη επίλυση αν επιτύχει."
+                  "en": "May hold for a short time, but cooling is weak and the compressor may overheat. Quick if it works.",
+                  "el": "Μπορεί να κρατήσει για λίγο, αλλά η ψύξη είναι αδύναμη και ο συμπιεστής μπορεί να υπερθερμανθεί. Γρήγορη λύση, αν πετύχει."
                 },
                 "riskLevel": "medium"
               },
               {
                 "id": "option-b",
                 "label": {
-                  "en": "Wait for correct parts (Monday)",
-                  "el": "Αναμονή για σωστά ανταλλακτικά (Δευτέρα)"
+                  "en": "Wait for the correct valve",
+                  "el": "Αναμονή για τη σωστή βαλβίδα"
                 },
                 "consequences": {
-                  "en": "Safe repair but 3,000 EUR product loss guaranteed. Restaurant closes for weekend.",
-                  "el": "Ασφαλής επισκευή αλλά εγγυημένη απώλεια προϊόντος 3.000 EUR. Το εστιατόριο κλείνει για το Σαββατοκύριακο."
+                  "en": "Safe repair. The fish must stay cold until the valve comes.",
+                  "el": "Ασφαλής επισκευή. Τα ψάρια πρέπει να μείνουν κρύα μέχρι να έρθει η βαλβίδα."
                 },
                 "riskLevel": "low"
               },
@@ -8537,12 +8537,12 @@ const SCENARIOS_DATA = {
             },
             "feedbackByOptionId": {
               "option-a": {
-                "en": "Dispatcher Thanasis mulls it over the radio. 'Undersized valve tonight means you are fighting hunting cycles all weekend and crossing your fingers on product temperature. If it holds, you look like a hero; if it does not, we are on the hook for spoilage and a callback. I can live with it — document the interim spec clearly.'",
-                "el": "Ο συντονιστής Θανάσης το σκέφτεται στον ασύρματο. «Μικρότερη βαλβίδα απόψε σημαίνει ότι θα παλεύεις με ταλαντώσεις όλο το Σαββατοκύριακο και θα σταυρώνεις τα δάχτυλα για τη θερμοκρασία του προϊόντος. Αν κρατήσει, φαίνεσαι ήρωας· αν όχι, φορτωνόμαστε την αλλοίωση και μια επανεπίσκεψη. Μπορώ να το δεχτώ — τεκμηρίωσε καθαρά την προσωρινή προδιαγραφή.»"
+                "en": "Dispatcher Thanasis mulls it over the radio. 'Undersized valve tonight means weak cooling all weekend and crossing your fingers on product temperature. If it holds, you look like a hero; if it does not, we are on the hook for spoilage and a callback. I can live with it — document the interim spec clearly.'",
+                "el": "Ο συντονιστής Θανάσης το σκέφτεται στον ασύρματο. «Μικρότερη βαλβίδα απόψε σημαίνει αδύναμη ψύξη όλο το Σαββατοκύριακο και θα σταυρώνεις τα δάχτυλα για τη θερμοκρασία του προϊόντος. Αν κρατήσει, φαίνεσαι ήρωας· αν όχι, φορτωνόμαστε την αλλοίωση και μια επανεπίσκεψη. Μπορώ να το δεχτώ — τεκμηρίωσε καθαρά την προσωρινή προδιαγραφή.»"
               },
               "option-b": {
-                "en": "Dispatcher Thanasis exhales. 'Three grand of food and a closed weekend is brutal, but it is a repair that will actually last and a conversation with Chrysa we can defend to the inspector. Get her on the line now — she needs to hear the reasoning from us before the insurer calls her.'",
-                "el": "Ο συντονιστής Θανάσης αναστενάζει. «Τρία χιλιάρικα σε προϊόντα και κλειστό Σαββατοκύριακο είναι σκληρό, αλλά είναι επισκευή που θα αντέξει πραγματικά και μια συζήτηση με τη Χρύσα που μπορούμε να υπερασπιστούμε μπροστά στην επιθεωρήτρια. Πάρ' την τώρα — πρέπει να ακούσει τη λογική από εμάς πριν τηλεφωνήσει η ασφαλιστική.»"
+                "en": "Dispatcher Thanasis exhales. 'This is the repair that will actually last, and we can defend it to the inspector. The Recorder's note has the way: book the courier by 8:15 PM and the valve is here by 10 PM, not on Monday. I will ask my supervisor to approve it now. Put the fish on ice, and call Chrysa: she must hear the plan from us first.'",
+                "el": "Ο συντονιστής Θανάσης αναστενάζει. «Αυτή είναι η επισκευή που θα αντέξει πραγματικά, και μπορούμε να την υπερασπιστούμε μπροστά στην επιθεωρήτρια. Το αρχείο του Καταγραφέα δείχνει τον τρόπο: κλείσε την ταχυμεταφορά ως τις 8:15 μ.μ. και η βαλβίδα είναι εδώ ως τις 10 μ.μ., όχι τη Δευτέρα. Θα ζητήσω τώρα έγκριση από τον προϊστάμενό μου. Βάλε τα ψάρια σε πάγο και τηλεφώνησε στη Χρύσα: πρέπει να ακούσει το σχέδιο πρώτα από εμάς.»"
               },
               "option-c": {
                 "en": "Dispatcher Thanasis goes quiet. 'Michalis — a capillary bypass on a TEV system is how compressors die. One liquid slug and we are buying Chrysa a new unit on top of the spoilage. I will not sign off on that call.'",

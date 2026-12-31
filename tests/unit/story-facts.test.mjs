@@ -676,3 +676,28 @@ test('the register dates the corrected facts, and the check has a new version fo
     assert.ok(ctx.window.MARSVET_AnswerMatch.version >= from);
     assert.match(read('js/demo-mode.js'), new RegExp('answerMatchVersion: ' + ctx.window.MARSVET_AnswerMatch.version + ','));
 });
+
+// The story blamed a valve that is too SMALL for "hunting", which a valve that is
+// too large does; let the compressor run on through the repair; had a fish at
+// +12 °C two and a half hours after +5 °C, with a rise that gives +7 °C; and gave
+// away in an option for everybody, wrongly, that the valve comes on Monday.
+// Fails against the unmodified tree: 1 of 1.
+test('the walk-in cooler: a small valve cools too little, and the best repair is on the list', () => {
+    const texts = words(story('hvac-refrigeration-05')), all = [...texts, ...words(scene('hvac-refrigeration-05', 1))];
+    assert.deepEqual(texts.filter((t) => /hunt|ταλάντ|ταλαντ/i.test(t)).sort(), ['hunting', 'ταλάντωση'], 'only the word of the list');
+    const inList = story('hvac-refrigeration-05').locations[0].vocabulary.find((v) => v.term === 'hunting').definition;
+    assert.match(inList.en, /too large/);
+    assert.match(inList.el, /πολύ μεγάλη/);
+    assert.equal(JSON.stringify(JSON.parse(read('js/vocab-spec.json')).dict.hunting.def), JSON.stringify(inList), 'the same definition in the dictionary');
+    assert.equal(texts.filter((t) => /cooling is weak|weak cooling|ψύξη είναι αδύναμη|αδύναμη ψύξη|cool(?:s|ed) badly|ψύχει άσχημα|έψυχε άσχημα/.test(t)).length, 10);
+
+    assert.deepEqual(all.filter((t) => /12 ?°C/.test(t)), [], 'no product at +12 °C');
+    assert.match(picture('hvac-refrigeration-05', 1), />\+8°C<\/text>/);
+    assert.equal(scene('hvac-refrigeration-05', 1).visuals.hvac05_product_temp_12c.readout.to, 8);
+    assert.match(story('hvac-refrigeration-05').locations[1].content.hotspots[3].expectedDiagnosis.en, /Switch it off and isolate it before you open the system/);
+
+    const [, wait] = story('hvac-refrigeration-05').decisionPoints[0].options;
+    assert.doesNotMatch(words(wait).join(' '), /Monday|Δευτέρα|courier|ταχυμεταφορ|10 PM|guaranteed|εγγυημένη/, 'the option keeps the Recorder\'s fact for the Recorder');
+    assert.match(story('hvac-refrigeration-05').decisionPoints[0].feedbackByOptionId['option-b'].en, /courier by 8:15 PM.*by 10 PM, not on Monday.*fish on ice.*call Chrysa/);
+    assert.deepEqual(texts.filter((t) => /Municipal|Δημοτική|protects the technician's F-Gas|valve-seat|the valve seat|έδρα/.test(t)), []);
+});
