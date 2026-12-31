@@ -176,9 +176,10 @@ test('a joined member gets a badge AND a move-capable select', () => {
     assert.ok(!/hub\.roster\.joined'/.test(body), 'the dead pill key must not linger');
     const at = body.indexOf('async assign(email, newCode, className = this._className()) {');
     assert.notEqual(at, -1);
-    const fn = body.slice(at, at + 3500);
+    const fn = body.slice(at, at + 4500);
     assert.match(fn, /st\.kind === 'member'/);
-    assert.match(fn, /stripMemberFromTeamCloud\(st\.team\.id, e\)/);
+    // The new team's seat is taken in the same write (team-seats-two-devices.test.mjs).
+    assert.match(fn, /stripMemberFromTeamCloud\(st\.team\.id, e, /);
     // The confirms interpolate — never concatenate — all their slots.
     for (const key of ['hub.roster.moveConfirm', 'hub.roster.unassignConfirm']) {
         const e = entry(key);
