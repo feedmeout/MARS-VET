@@ -996,18 +996,32 @@
         return !!(c && (c.offlineSince || (c.backAt && Date.now() - c.backAt < HEAR_AGAIN_MS)));
     }
 
+    // The pauses of the lesson: the one that runs, and those that are over,
+    // which its record keeps (js/app-state.js changeLesson). A page loaded
+    // after a pause would otherwise count it as silence.
+    function notePauses(session, now) {
+        if (!session) return;
+        function note(from, to) {
+            var held = caches.pauses.filter(function (p) {
+                return p.id === session.sessionId && p.from === from;
+            })[0];
+            if (held) held.to = to;
+            else caches.pauses.push({ id: session.sessionId, from: from, to: to });
+        }
+        (Array.isArray(session.pauses) ? session.pauses : []).forEach(function (p) {
+            var from = Date.parse(p && p.from), to = Math.min(Date.parse(p && p.to), now);
+            if (to > from) note(from, to);
+        });
+        if (session.state === 'locked') {
+            note(Math.min(session.lockedAtMs || Date.parse(session.lockedAt || '') || now, now), now);
+        }
+    }
+
     function computeSignals() {
         ensureDismissedLoaded();
         var session = getCurrentSession();
         var now = Date.now();
-        if (session && session.state === 'locked') {
-            var from = Math.min(session.lockedAtMs || Date.parse(session.lockedAt || '') || now, now);
-            var pause = caches.pauses[caches.pauses.length - 1];
-            if (!pause || pause.id !== session.sessionId || pause.from !== from) {
-                caches.pauses.push(pause = { id: session.sessionId, from: from, to: now });
-            }
-            pause.to = now;
-        }
+        notePauses(session, now);
         if (cannotHear()) {
             state.signals = state.signals.filter(function (s) { return !isDismissed(s); });
             // A lesson started, or a page opened, without a connection: the

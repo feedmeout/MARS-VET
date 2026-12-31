@@ -313,6 +313,36 @@ test('Unlock after a long pause does not name every team as stuck and every Reco
     assert.equal(api._test.evalTeamStuck(next, teams, now).length, 1);
 });
 
+// Fails against the unmodified tree: team-stuck and idle-writer. The page kept
+// the pause in its memory, so after a reload the pause was silence.
+test('a page loaded after the pause takes it from the lesson, and names no team for it', () => {
+    const now = Date.now();
+    const at = (minAgo) => new Date(now - minAgo * MIN).toISOString();
+    const teams = [teamFixture({ maxSize: 1 })];
+    const reload = (session) => {
+        const { api } = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify(session) }, teams });
+        api._caches.recentEvents = [{ teamId: 'team_1', eventType: 'hotspot_view', timestamp: at(9) }];
+        api._caches.teamDrafts = [{ id: 'd1', teamKey: 'team_1', submitted: false, updatedAtMs: now - 9 * MIN, words: 5 }];
+        api._test.computeSignals();
+        api._test.computeSignals();
+        return { api, cards: api._state.signals.map((s) => s.signal).join() };
+    };
+    const paused = sessionFixture(now, { pauses: [{ from: at(18), to: at(16) }, { from: at(8), to: at(1) }] });
+    const { api, cards } = reload(paused);
+    assert.equal(cards, '', 'two of the nine minutes were silence');
+    assert.equal(api._test.evalTeamStuck(paused, teams, now + 4 * MIN)[0].agoMin, 6, 'and six four minutes later');
+    assert.match(reload(sessionFixture(now)).cards, /team-stuck/, 'without a pause the team is named');
+    assert.match(reload(sessionFixture(now, { pauses: [{ from: 'x' }, null] })).cards, /team-stuck/, 'nor does a broken record hide it');
+    // The page that saw the pause itself counts it once.
+    const store = { 'marsvet-active-session': JSON.stringify({ ...sessionFixture(now), state: 'locked', lockedAt: at(8) }) };
+    const open = loadQueue({ storage: store, teams }).api;
+    open._test.computeSignals();
+    store['marsvet-active-session'] = JSON.stringify(sessionFixture(now, { pauses: [{ from: at(8), to: at(1) }] }));
+    open._caches.recentEvents = [{ teamId: 'team_1', eventType: 'hotspot_view', timestamp: at(9) }];
+    open._test.computeSignals();
+    assert.equal(open._test.evalTeamStuck(sessionFixture(now), teams, now + 3 * MIN)[0].agoMin, 5);
+});
+
 // The end of the pause restarted the count: the card of a team silent for twenty
 // minutes went for five more, and with a pause now and then a team that never
 // began was not named at all.

@@ -369,7 +369,8 @@ The teacher-side live lesson: class code, scenario, shared clock, lock state.
   (`teacherEmail` was deliberately removed); a prior-active sweep scoped
   `where('teacherId','==',uid)` then per-doc `update({state:'ended',
   endedReason:'superseded'})`; lock `update({state:'locked', lockedAt, pausedCount: FieldValue.increment(1)})`; unlock
-  `update({state:'active', lockedAt: FieldValue.delete()})`; end `update({state:'ended',
+  `update({state:'active', lockedAt: FieldValue.delete(), pauses})` (`AppState.changeLesson` adds
+  the pause that ends); end `update({state:'ended',
   endTime})`; a class-deleted end adds `endedReason:'class-deleted'`; class rename
   updates `className`. The revision-marker path
   only deletes `revision_*` docs. `dashboard.js` writes the same shapes;
@@ -402,6 +403,7 @@ The teacher-side live lesson: class code, scenario, shared clock, lock state.
 | `state` | `'active'` \| `'locked'` \| `'ended'` (also `'revision'` in the disabled path) | lifecycle |
 | `lockedAt` | ISO string | set on Lock, deleted on Unlock |
 | `pausedCount` | number | the lesson's Locks, counted (absent before the first); a team answer confirmed by a device that had not seen every one is not sent (seam `DECISION-ONE-ANSWER`) |
+| `pauses` | array of `{from, to}` (ISO strings) | the lesson's pauses that are over, one added by each Unlock (the time of its Lock and its own); the "Needs attention" rail takes them off a team's silent minutes, also after a reload |
 | `endedReason` | string | `'superseded'`, `'class-deleted'`, `'superseded-by-other-class'` |
 | `submissions` | array | initialised `[]` (hub.html `startClassSession`, dashboard.js `startNewSession`); no writer that appends to it was found |
 
