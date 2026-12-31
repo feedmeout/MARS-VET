@@ -1703,6 +1703,10 @@ sweep over `marsvet-`, `marsvet_`, `marsvet:`, `mvet:`, `mvet_`, `mvet-`, `mars-
 
 ### localStorage — queues (unsynced data; always preserved on handover)
 
+A student who refused the research takes their own rows of the questionnaire,
+station-survey and event queues along: `MARSVET_clearStudentState` drops them
+together with the refusal that had held them back.
+
 | Key | Contents |
 |---|---|
 | `marsvet-erasure-queue` | pending GDPR deletion requests (`ar-app/js/data-erasure.js`) |

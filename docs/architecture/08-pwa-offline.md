@@ -677,7 +677,8 @@ still-open session is re-synced on the next load.
   `flushQueue()` runs once on load, returns early if
   `consentWithdrawn()` (a withdrawal must stop the queue, or answers given
   before it are transmitted after it; at a teacher's kiosk only the `S###`
-  answers stay), stops at the first timeout rather than
+  answers stay; when the next student signs in on the device they are dropped,
+  `MARSVET_clearStudentState`), stops at the first timeout rather than
   serially timing out on ten items, sets the per-wave completion lock only for
   responses that actually landed, and re-reads the queue before writing
   back so a response queued *during* the flush is not erased. Doc ids are

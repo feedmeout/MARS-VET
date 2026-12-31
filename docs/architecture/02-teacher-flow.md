@@ -597,7 +597,10 @@ sandbox Reset) section. Every control carries an
   board. See `04-collab-realtime.md` § Scoring.
 - **Class name** (`mcSettingsRenameClass`): uniqueness and reserved-name
   guards; migrates the condition assignment and the PseudonymisedIds classroom
-  mapping so teams keep the same C##.
+  mapping so teams keep the same C##. A class of a paper condition asks first:
+  the `P_` code of its students is made of their name and the class name
+  (`freeTextIdentityKey`), so a new name gives every one of them a new code and
+  the answers of before no longer join.
   While the server has not answered, the line under the field says that the new
   name is being saved; when the save fails, the dialog says why and the line
   that the class was not renamed. **Delete class** does the same.
