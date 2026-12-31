@@ -858,7 +858,7 @@ test('the overbooking crisis: the law asks for the same category and area, not f
     assert.deepEqual(all.filter((t) => /missed-notification|legal notification|νομική προθεσμία ειδοποίησης|cannot legally be relocated/.test(t)), []);
 
     const card = texts.filter((t) => /same category|ίδιας κατηγορίας/.test(t) && /same area|ίδια περιοχή/.test(t));
-    assert.equal(card.length, 4, 'the Critic\'s card and its scene, in English and in Greek');
+    assert.equal(card.length, 6, 'the Critic\'s card, its scene and what is read out after the first vote, in English and in Greek');
     const fines = texts.filter((t) => /(?:^|[^\d])5[.,]000/.test(t));
     assert.equal(fines.length, 10, 'the key detail, the manager\'s problem, two texts on asking the owner and the last decision');
     for (const t of fines) assert.match(t, /up to (?:€5,000|5,000 euro)|reach €5,000|έως (?:€5\.000|5\.000 ευρώ)|φτάνει τα €5\.000/);
@@ -997,8 +997,8 @@ test('the customer\'s case: the articles say what the printout says, and the com
 test('the data centre: the crossing has conditions, and the safest route is called the safest', () => {
     const [, routing, fund] = story('hvac-refrigeration-06').decisionPoints;
     const said = routing.feedbackByOptionId;
-    assert.match(said['protected-transit'].en, /only if no other route is possible\..*written approval, a drip tray, leak detection and a shut-off valve/);
-    assert.match(said['protected-transit'].el, /μόνο αν δεν υπάρχει άλλη διαδρομή\..*γραπτή έγκριση του επιθεωρητή, δίσκο συλλογής, ανίχνευση διαρροής και βάνα διακοπής/);
+    assert.match(said['protected-transit'].en, /only if no other route fits our limits\..*written approval, a drip tray, leak detection and a shut-off valve/);
+    assert.match(said['protected-transit'].el, /μόνο αν καμία άλλη διαδρομή δεν χωρά στα όριά μας\..*γραπτή έγκριση του επιθεωρητή, δίσκο συλλογής, ανίχνευση διαρροής και βάνα διακοπής/);
     assert.match(said['full-reroute'].en, /This is the safest route: no water near the switchboard/);
     assert.match(said['full-reroute'].el, /Αυτή είναι η ασφαλέστερη διαδρομή: κανένα νερό κοντά στον πίνακα/);
     assert.match(fund.feedbackByOptionId['request-full-fund'].en, /maybe fourteen of real need/);
@@ -1070,4 +1070,25 @@ test('the dictionary: the definitions are right, and the stories use the same on
     const week0 = [...words(story('week0-ministry-01')), ...words(scene('week0-ministry-01', 0))];
     assert.deepEqual(week0.filter((t) => /σημειωματάριο/.test(t)), []);
     assert.equal(words(story('week0-ministry-01')).filter((t) => /ντοσιέ με κλιπ/.test(t)).length, 5);
+});
+
+// Found by the reader of the changed stories: a hint asked for words that its key
+// refused, and the paper arms heard a fact of the next station's Critic after the
+// first vote. Fails without the changes: 1 of 1.
+test('a key takes the direct answer to its own hint, and a first vote gives away no later card', () => {
+    const says = [
+        ['tourism-03', 1, 9, ['Mr Baxter moved them. Nothing was stolen.', 'Δεν κλάπηκε τίποτα', 'Δεν έγινε κλοπή', 'Δεν φταίει κανείς'], ['yes, she stole them', 'Ναι, κλάπηκαν']],
+        ['tourism-06', 0, 6, ['The sponsor wants 10 or more', 'a minimum of 10', 'ελάχιστο 10', '10 ή περισσότεροι'], ['8 or more']],
+        ['tourism-06', 1, 8, ['15 October', 'the city hall', 'Από τον δήμο, ως 15 Οκτωβρίου'], ['16 November']],
+        ['tourism-05', 0, 8, ['ίδια αστέρια', 'παρόμοιο ξενοδοχείο', 'διαφορά στην τιμή'], []],
+        ['hvac-refrigeration-03', 0, 11, ['Yes, it passed', 'Ναι, πέρασε'], []],
+    ];
+    for (const [id, at, n, right, wrong] of says) {
+        const spec = story(id).locations[at].writingTask.scaffolding.high.answers[n];
+        for (const answer of right) assert.equal(AM.gradeAgainstSpec(spec, answer), 'correct', `${id}: ${answer}`);
+        for (const answer of wrong) assert.notEqual(AM.gradeAgainstSpec(spec, answer), 'correct', `${id}: ${answer}`);
+    }
+    const walk = story('tourism-05').decisionPoints[0].options[0].consequence;
+    assert.doesNotMatch(walk.en, /4 stars|1 ?km/);
+    assert.doesNotMatch(walk.el, /4 αστέρια|1 ?χλμ/);
 });
