@@ -279,7 +279,7 @@ const LeaderboardSystem = {
             ? (wordScore + balanceScore + sharingScore) * (total / applicable)
             : 0;
 
-        // Composite score (max 100). Leaderboard/CSV only — the composite
+        // Composite score (max 100). Leaderboard and its file only — the composite
         // appears nowhere under analytics/, so no research export is rescaled.
         const composite = weighted + consensusBonus;
 
@@ -2466,10 +2466,11 @@ const LeaderboardSystem = {
     },
 
     // ========================================
-    // CSV EXPORT (TEACHER) - Uses 6 Core LA Metrics
+    // EXCEL EXPORT (TEACHER) - Uses 6 Core LA Metrics
     // ========================================
 
-    async exportToCSV() {
+    /** The header and one row per team, for MV.xlsx (js/shared/mv-xlsx.js). */
+    async exportRows() {
         const teams = await this.getAllTeams();
 
         // Headers reflect the 6 core LA metrics per Implementation Guide.
@@ -2518,38 +2519,22 @@ const LeaderboardSystem = {
             ];
         });
 
-        // CSV-safe cell: neutralise formula injection (=,+,-,@ / tab / CR) and
-        // RFC-4180 quote. team.teamName is attacker-supplied free text. A real
-        // number stays a number: the guard would make a negative delta text.
-        // MV.csv.cell, js/shared/mv-core.js.
-        const csvCell = (val) => MV.csv.cell(val);
-        const csv = [
-            headers.join(','),
-            ...rows.map(row => row.map(csvCell).join(','))
-        ].join('\n');
-
-        return csv;
+        return [headers, ...rows];
     },
 
-    downloadCSV(filename = 'leaderboard.csv') {
-        this.exportToCSV().then(csv => {
-            const blob = new Blob([csv], { type: 'text/csv' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            a.click();
-            URL.revokeObjectURL(url);
-            // The standings are computed from the event stream, so the CSV
+    downloadTeams(filename, sheet) {
+        this.exportRows().then(rows => {
+            MV.xlsx.download(filename, sheet, rows);
+            // The standings are computed from the event stream, so the file
             // ships the register of its known discontinuities beside it. The
             // helper lives in analytics/data-export.js, which the hub (the
-            // only page with the teacher's Export CSV) loads; a page without
-            // it says so rather than shipping the CSV bare in silence.
+            // only page with the teacher's export) loads; a page without
+            // it says so rather than shipping the file bare in silence.
             if (typeof window.MARSVET_downloadDiscontinuityRegister === 'function') {
                 window.MARSVET_downloadDiscontinuityRegister({ files: [filename], delayMs: 500 });
             } else {
                 console.error('[LeaderboardSystem] analytics/data-export.js is not loaded — ' +
-                    'the CSV was saved without its discontinuity register');
+                    'the file was saved without its discontinuity register');
             }
         });
     },

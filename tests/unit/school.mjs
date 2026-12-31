@@ -19,7 +19,7 @@ export function school() {
             const start = NOW - (10 - week) * 7 * DAY - 2 * 60 * 60 * 1000 + Number(specId.slice(1)) * 60000;
             for (let t = 1; t <= teams; t++) for (let phone = 0; phone < 4; phone++) {
                 const id = `${uid}-${specId}-w${week}-t${t}-p${phone}`;
-                docs.sessions.set(id, { sessionId: id, teacherUid: uid, classId: specId, className,
+                docs.sessions.set(id, { sessionId: id, participantId: `${uid}-${specId}-t${t}-p${phone}`, teacherUid: uid, classId: specId, className,
                     teamId: `${uid}-${specId}-T${t}`, teamName: `${prefix} Team ${t}`, scenarioId: `hvac-refrigeration-0${week}`,
                     startTime: iso(start + t * 4000 + phone * 1000), savedAt: stamp(start + 60 * 60 * 1000) });
                 docs.events.set(id + '-e', { sessionId: id, teacherUid: uid, eventId: id + '-e',

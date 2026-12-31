@@ -1,7 +1,8 @@
-// The same class can see the hub table, its CSV and a published weekly snapshot.
+// The same class can see the hub table, its Excel file and a published weekly snapshot.
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { loadUmd, MV_CORE } from './source.mjs';
+import { linesOf } from './xlsx.mjs';
 
 function board() {
     const store = new Map();
@@ -37,7 +38,7 @@ test('equal scores share their place in class and in the published comparison', 
         ])
     });
     assert.deepEqual(Array.from(await lb.getAllTeams(), t => t.rank), [1, 1, 3, 3, 5, 5]);
-    assert.deepEqual((await lb.exportToCSV()).split('\n').slice(1).map(row => Number(row.split(',')[0])),
+    assert.deepEqual(linesOf(await lb.exportRows()).slice(1).map(row => Number(row.split(',')[0])),
         [1, 1, 3, 3, 5, 5]);
     const window = await lb.getAdjacentTeams('A');
     assert.equal(window.adjacentTeams.length, 2);
@@ -78,7 +79,7 @@ test('a change needs two results and the first can be a genuine zero', async () 
     const teacher = ui._buildTeacherView([first, flat, up], [], false);
     assert.equal((teacher.match(/\+0%/g) || []).length, 1);
     lb.getAllTeams = async () => [first, flat, up];
-    const csv = (await lb.exportToCSV()).split('\n').slice(1);
+    const csv = linesOf(await lb.exportRows()).slice(1);
     assert.deepEqual(csv.map(r => r.split(',')[9]), ['', '0', '45']);
 });
 
@@ -97,7 +98,7 @@ test('the shared brief never displays a zero for a button the class did not have
     const teacher = ui._buildTeacherView(rows, [], false);
     assert.equal((teacher.match(/lb8-mini-fill--purple/g) || []).length, 1);
     lb.getAllTeams = async () => rows;
-    const csv = (await lb.exportToCSV()).split('\n').slice(1).map(row => row.split(','));
+    const csv = linesOf(await lb.exportRows()).slice(1).map(row => row.split(','));
     assert.equal(csv[0][5], '');
     assert.equal(csv[1][5], '0');
     assert.deepEqual(csv[0].slice(12, 16), ['49.58', '35.42', '0', '15']);
@@ -162,14 +163,14 @@ test('paper participation is separate from writing grades and app-only health si
     await ui.renderClassStandings('here', { teamName: 'Waiting' });
     assert.match(box.innerHTML, /Participation 67%/);
     assert.match(box.innerHTML, /Writing 42%/);
-    const rows = (await lb.exportToCSV()).split('\n').map(r => r.split(','));
+    const rows = linesOf(await lb.exportRows()).map(r => r.split(','));
     assert.equal(rows[0][16], 'Score Basis');
     assert.deepEqual(rows[1].slice(3, 16), Array(13).fill(''));
     assert.equal(rows[1][16], 'Writing grade');
     assert.equal(rows[2][16], 'Participation');
 });
 
-test('the CSV labels normalised scores and single-run percentage units', async () => {
+test('the file labels normalised scores and single-run percentage units', async () => {
     const { lb } = board();
     const events = [
         { eventType: 'writing_submission', data: { locationIndex: 0, wordCount: 85, professionalVocabRatio: 0.2 } },
@@ -178,7 +179,7 @@ test('the CSV labels normalised scores and single-run percentage units', async (
     ];
     const records = lb._aggregateTeamsFromSessions([{ session: { teamName: 'Red', scenarioId: 'tourism-02' }, events }]);
     lb.getAllTeams = async () => lb.processTeamsForLeaderboard(records);
-    const [header, data] = (await lb.exportToCSV()).split('\n').map(r => r.split(','));
+    const [header, data] = linesOf(await lb.exportRows()).map(r => r.split(','));
     assert.equal(header.length, data.length);
     assert.deepEqual(header.slice(3, 6), ['Word Count Score (%)', 'Turn Balance Score (%)', 'Info Sharing Score (%)']);
     assert.equal(data[3], '50');
@@ -197,7 +198,7 @@ test('a report without a vocabulary measurement cannot lower the measured mean',
         }));
         lb.getAllTeams = async () => lb.processTeamsForLeaderboard(
             lb._aggregateTeamsFromSessions([{ session, events: events.concat(done) }]));
-        return (await lb.exportToCSV()).split('\n')[1].split(',')[8];
+        return linesOf(await lb.exportRows())[1].split(',')[8];
     };
     assert.equal(await read(), '');
     assert.equal(await read(0.2, null), '20');
@@ -274,7 +275,7 @@ test('Growth and the local board count only the current team when two classes re
     assert.ok(storage.getItem('la_session_a'));
 });
 
-test('the class breakdown and CSV count requested vocabulary help in hints used', async () => {
+test('the class breakdown and the file count requested vocabulary help in hints used', async () => {
     const { lb } = board();
     const session = { teamName: 'Red', scenarioId: 'tourism-02', condition: 'AR_SYMMETRIC' };
     const requests = ['tap', 'audio_play', 'view', 'definition_expand', 'close'].map(action => ({
@@ -292,5 +293,5 @@ test('the class breakdown and CSV count requested vocabulary help in hints used'
     assert.equal(teams[0].breakdown.hintsUsed, 5);
     assert.equal(teams[0].compositeScore, read([])[0].compositeScore);
     lb.getAllTeams = async () => teams;
-    assert.equal((await lb.exportToCSV()).split('\n')[1].split(',')[7], '5');
+    assert.equal(linesOf(await lb.exportRows())[1].split(',')[7], '5');
 });

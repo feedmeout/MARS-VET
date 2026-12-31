@@ -800,15 +800,8 @@ const TeamManagerUI = {
         const teams = TeamManager.getAllTeams(classId);
         if (teams.length === 0) { mvAlert(this._t('team.none.export', 'No teams to export.')); return; }
 
-        // CSV-safe cell: neutralise formula injection (=,+,-,@ / tab / CR) and
-        // RFC-4180 quote (the previous "${team.name}" neither escaped internal
-        // quotes nor guarded formulas). team.name is attacker-supplied.
-        // MV.csv.cell (js/shared/mv-core.js), as this export has always
-        // written a cell: a number is text like any other, and a lone CR does
-        // not make the cell quoted.
-        const csvCell = (val) => MV.csv.cell(val, { numbers: 'text', quoteCR: false });
-        const csv = [
-            ['Team Name', 'Code', 'Condition', 'Size', 'Members', 'Status'].join(','),
+        MV.xlsx.download(`marsvet-teams-${new Date().toISOString().split('T')[0]}.xlsx`, this._t('team.label.teams', 'Teams'), [
+            ['Team Name', 'Code', 'Condition', 'Size', 'Members', 'Status'],
             ...teams.map(team => [
                 team.name,
                 team.code,
@@ -816,16 +809,8 @@ const TeamManagerUI = {
                 team.maxSize || 'Not Set',
                 team.members.length,
                 team.isFull ? 'Full' : team.isConfigured ? 'Partial' : 'Empty'
-            ].map(csvCell).join(','))
-        ].join('\n');
-
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `marsvet-teams-${new Date().toISOString().split('T')[0]}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
+            ])
+        ]);
     },
 
     // The legacy student "join by code" view (renderStudentJoinForm /

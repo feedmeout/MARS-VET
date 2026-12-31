@@ -14,9 +14,9 @@
  * the original files' SHA-256.
  *
  * The writers keep their own rules but share one cell writer,
- * MV.csv.cell in js/shared/mv-core.js, where the guard now lives; the last two
- * cases run it through the leaderboard's csvCell and check that every writer
- * calls it.
+ * MV.csv.cell in js/shared/mv-core.js, where the guard now lives; the last case
+ * checks that every writer calls it. The three files made for teachers are Excel
+ * workbooks, whose cells say what they hold (js/shared/mv-xlsx.js).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -26,7 +26,8 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource, withMV, loadFn, loadMV, MV_CORE } from './source.mjs';
+import { readSource, hubSource, withMV, loadMV, MV_CORE } from './source.mjs';
+import { loadXlsxMV, cellsOf } from './xlsx.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -204,24 +205,34 @@ test('research-analytics-export guards every non-number, and writes no NaN', () 
     assert.equal(r.flag, 'TRUE');
 });
 
-test('the leaderboard writes a negative delta as a number, and text through the guard', () => {
-    const csvCell = loadFn(read('ar-app/js/leaderboard-system.js'), 'csvCell', { MV: loadMV() }, { in: 'exportToCSV' });
-    assert.equal(csvCell(-3), '-3');
-    assert.equal(csvCell(NaN), '');
-    assert.equal(csvCell('=x'), "'=x");
-    assert.equal(csvCell('a\rb'), '"a\rb"');
+test('the leaderboard writes a negative delta as a number, and text as text', () => {
+    const cells = cellsOf(loadXlsxMV().xlsx.build('x', [['a', 'b', 'c', 'd'], [-3, NaN, '=x', 'a\rb']]));
+    assert.equal(cells.A2, -3);
+    assert.equal(cells.B2, undefined);
+    assert.equal(cells.C2, '=x');
+    assert.equal(cells.D2, 'a\nb');
 });
 
 test('every CSV writer has the guard, but the research archive, whose files are hash-checked', () => {
     for (const [file, why] of [
         ['ar-app/analytics/data-export.js', 'escapeCSV'],
         ['ar-app/analytics/research-analytics-export.js', 'formatExport'],
-        ['ar-app/analytics/teacher-dashboard.html', 'exportGrades'],
-        ['ar-app/js/leaderboard-system.js', 'exportToCSV'],
-        ['ar-app/js/team-manager-ui.js', 'exportTeams'],
         ['ar-app/js/erasure-requests.js', 'csvField'],
     ]) {
         assert.match(read(file), /MV\.csv\.cell\(/, `${file} (${why}) no longer writes its cells through MV.csv.cell`);
+    }
+    // The files made for teachers build no CSV: they go through MV.xlsx.
+    for (const [file, name] of [
+        ['ar-app/analytics/teacher-dashboard.html', 'exportGrades() {'],
+        ['ar-app/js/leaderboard-system.js', 'downloadTeams(filename, sheet) {'],
+        ['ar-app/js/team-manager-ui.js', 'exportTeams(classId) {'],
+    ]) {
+        const src = read(file);
+        const body = src.slice(src.indexOf(name), src.indexOf(name) + 6000);
+        assert.match(body, /MV\.xlsx\.download\(/, `${file} (${name}) no longer writes a workbook`);
+    }
+    for (const file of ['ar-app/js/leaderboard-system.js', 'ar-app/js/team-manager-ui.js']) {
+        assert.doesNotMatch(read(file), /text\/csv|MV\.csv/, file);
     }
     // The guard itself, once, in the shared cell writer.
     assert.ok(read(MV_CORE).includes('/^[=+\\-@\\t\\r]/'), `${MV_CORE} lost the formula guard`);

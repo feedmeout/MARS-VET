@@ -41,7 +41,7 @@
                 'td.btn.clearData': 'Clear Data',
                 'td.btn.recalculate': 'Recalculate',
                 'td.btn.exportGrades': 'Export Grades',
-                'td.btn.exportGrades.title': 'Download a CSV file with one line per team: the grade the app works out and, beside it, your own grade where you gave one. Not the same as the exports above.',
+                'td.btn.exportGrades.title': 'Download an Excel file with one line per team: the grade the app works out and, beside it, your own grade where you gave one. Not the same as the exports above.',
                 'td.btn.cancel': 'Cancel',
                 'td.btn.close': 'Close',
                 // KPI labels
@@ -209,7 +209,8 @@
                 'td.modal.gradedBy': 'Graded by',
                 'td.modal.unknown': 'Unknown',
                 // Rubric options
-                // Grade labels (CSV export + getGradeLabel)
+                // Grade labels (the grade file + getGradeLabel)
+                'td.grade.sheet': 'Grades',
                 'td.grade.excellent': 'Excellent',
                 'td.grade.veryGood': 'Very Good',
                 'td.grade.good': 'Good',
@@ -275,7 +276,7 @@
                 'td.btn.clearData': 'Καθαρισμός δεδομένων',
                 'td.btn.recalculate': 'Νέος υπολογισμός',
                 'td.btn.exportGrades': 'Εξαγωγή βαθμών',
-                'td.btn.exportGrades.title': 'Λήψη αρχείου CSV με μία γραμμή για κάθε ομάδα: ο βαθμός που υπολογίζει η εφαρμογή και, δίπλα, ο δικός σας βαθμός όπου έχετε βάλει. Είναι άλλο αρχείο από τις εξαγωγές παραπάνω.',
+                'td.btn.exportGrades.title': 'Λήψη αρχείου Excel με μία γραμμή για κάθε ομάδα: ο βαθμός που υπολογίζει η εφαρμογή και, δίπλα, ο δικός σας βαθμός όπου έχετε βάλει. Είναι άλλο αρχείο από τις εξαγωγές παραπάνω.',
                 'td.btn.cancel': 'Ακύρωση',
                 'td.btn.close': 'Κλείσιμο',
                 // KPI labels
@@ -443,7 +444,8 @@
                 'td.modal.gradedBy': 'Βαθμολόγηση από',
                 'td.modal.unknown': 'Άγνωστη',
                 // Rubric options
-                // Grade labels (CSV export + getGradeLabel)
+                // Grade labels (the grade file + getGradeLabel)
+                'td.grade.sheet': 'Βαθμοί',
                 'td.grade.excellent': 'Άριστα',
                 'td.grade.veryGood': 'Πολύ καλά',
                 'td.grade.good': 'Καλά',
@@ -2299,7 +2301,7 @@
          * Same team, two sets of inputs to calculateGreekGrade, two different
          * final grades. A solo student who reloads once mid-scenario halves
          * all three exported components while the on-screen grade does not
-         * move. The teacher hands in the CSV, so the student is graded on a
+         * move. The teacher hands in the file, so the student is graded on a
          * deflated number they were never shown.
          *
          * One function now, used by both. Anything that changes the grade
@@ -2662,7 +2664,7 @@
                     }
                 });
 
-                // Flatten to what the CSV needs. Distinct grades, in insertion
+                // Flatten to what the file needs. Distinct grades, in insertion
                 // order, so a single-report team is byte-identical to before.
                 byTeam.forEach((t, team) => {
                     const grades = [...new Set(t.reports.values())];
@@ -2703,21 +2705,14 @@
                 !scoredTeams.has(dashboardTeamKey(d.session))));
             const manual = await fetchManualTeamGrades();
 
-            // The CSV keeps its own 1-20 column rather than overwriting it
+            // The file keeps its own 1-20 column rather than overwriting it
             // with the teacher's entry: the hub accepts free text ("A", "B",
             // "85/100"), so coercing that into a column labelled 1-20 would
             // put two different scales under one heading. Teacher Grade and
             // Grade Source make the hand-entered value present AND
             // distinguishable — which is what a gradebook has to be.
-            let csv = 'Team,Sessions,Students,Submissions,Completion %,Writing Score,' +
-                'Engagement Score,Final Grade (1-20),Grade Level,Teacher Grade,Grade Source,Graded By\n';
-            // CSV/formula-injection guard, as in data-export.js escapeCSV:
-            // Excel/Sheets execute a cell beginning with = + - @ (or a
-            // leading tab/CR) as a formula, quoted or not. Team names and
-            // grade strings are free text, so they get the guard, and are
-            // always quoted (MV.csv.cell, js/shared/mv-core.js); a missing
-            // name is written as "null", as it always has been.
-            const textCell = (v) => MV.csv.cell(v, { quote: 'always', numbers: 'text', nullText: true });
+            const table = [['Team', 'Sessions', 'Students', 'Submissions', 'Completion %', 'Writing Score',
+                'Engagement Score', 'Final Grade (1-20)', 'Grade Level', 'Teacher Grade', 'Grade Source', 'Graded By']];
             const rows = computeTeamGradeMetrics(allData);
             const names = new Map();
             rows.forEach(m => names.set(m.teamName, (names.get(m.teamName) || 0) + 1));
@@ -2733,8 +2728,8 @@
                     : hand.conflict ? 'teacher (conflicting)'
                     : hand.reportCount > 1 ? `teacher (${hand.reportCount} reports)`
                     : 'teacher';
-                csv += [
-                    textCell(m.teamLabel || m.teamName),
+                table.push([
+                    m.teamLabel || m.teamName,
                     m.sessionCount,
                     m.participantCount,
                     m.submissionCount,
@@ -2743,15 +2738,17 @@
                     m.engagementScore,
                     m.grade,
                     m.grade === null ? tdT('td.grade.incomplete') : getGradeLabel(m.grade),
-                    hand ? textCell(hand.grade) : '',
+                    hand ? hand.grade : '',
                     source,
-                    hand ? textCell(hand.gradedBy) : ''
-                ].join(',') + '\n';
+                    hand ? hand.gradedBy : ''
+                ]);
             });
 
-            const gradesFile = `student-grades-${new Date().toISOString().split('T')[0]}.csv`;
-            downloadFile(csv, gradesFile, 'text/csv');
-            // Every CSV ships the register of known dataset discontinuities
+            // A workbook and not a CSV: a Greek Excel shows a comma file in one
+            // column and reads the grade "10/20" as a date (js/shared/mv-xlsx.js).
+            const gradesFile = `student-grades-${new Date().toISOString().split('T')[0]}.xlsx`;
+            MV.xlsx.download(gradesFile, tdT('td.grade.sheet'), table);
+            // Every export ships the register of known dataset discontinuities
             // beside it (analytics/data-export.js).
             window.MARSVET_downloadDiscontinuityRegister({ files: [gradesFile], delayMs: 500 });
         }

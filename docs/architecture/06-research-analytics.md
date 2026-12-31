@@ -1227,12 +1227,20 @@ leaves real numbers alone, and every numeric column (scores, durations, location
 indices, counts) goes through `csvNumber`, a number or a blank, because those
 values come from the pupils' devices and a string stored there must not reach a
 spreadsheet as a formula or as a comma that moves the later columns. The
-leaderboard, team, gradebook and erasure-record CSVs guard their text too. All
-of them write their cells through `MV.csv.cell` (`ar-app/js/shared/mv-core.js`),
+erasure-record CSV guards its text too. All of them write their cells through `MV.csv.cell` (`ar-app/js/shared/mv-core.js`),
 with options for the rules each writer has of its own (the words for true and
 false, a number written as text, every cell quoted). The
 research archive's tables are the one exception: they are rebuilt byte for byte
 and checked against the original files' SHA-256, so they are written as stored.
+
+The three files made for teachers are Excel workbooks and not CSV: the grade
+file, the leaderboard and the team list of the hub (`MV.xlsx`,
+`ar-app/js/shared/mv-xlsx.js`). A Greek Excel shows a comma file in one column,
+and Excel reads a grade `10/20` in a CSV as a date and a code `007` as 7. Our own
+writer makes a stored ZIP of six small XML parts, with no library: numbers are
+number cells, every other value is a text cell as typed (a text cell is never
+run as a formula, so it carries no guard), the header row stands out and stays
+in view, and each column is as wide as its longest text, up to 60 characters.
 
 `anonymizeId(id)` is the same fail-closed contract as `data-export.js`:
 `translate()` then `isExportablePseudonym()`, else `null`. `teamIdOf(row)` asks
@@ -1385,6 +1393,7 @@ every page that loads an export module must load it first. It publishes
 | `PAPER-ANSWERS-ERASED` (discontinuity) | Both paper arms. What a student answered at the shared computer can be deleted: with the request of a student who also signed in and typed the same name and class there, or at the teacher's request in the Grading tab. The rows leave `paper_micro_surveys`, `questionnaires` and `analysis_main` from the day after the request. Before, they stayed. A signed-in student of a paper class can also withdraw in the app, on their profile. |
 | `STANDINGS-WHOLE-CLASS` (discontinuity) | The class standings count every lesson of the class. Before, those that students see counted the newest 500 sessions of all the teacher's classes, so with three classes of 28 the first weeks fell out after six, and the hub's Team Leaderboard counted only the lessons since the class was last renamed. A new class with the name of a deleted one no longer has that one's teams among its own. Applies when the teacher's dashboard loads the new bundle and publishes the standings again; the research tables are unchanged. |
 | `GRADEBOOK-WHOLE-CLASS` (discontinuity) | The grade file holds every team of the teacher with all its lessons, and the Grades table counts the same ones once its tab has been opened. Before, both came from the newest 500 sessions of the account: a team with none among them was missing, with the grade its teacher had given by hand, and the others were graded on their latest lessons only. When the earlier lessons cannot be read, no file is made. In an administrator's file the teams of other teachers still come from the newest 500. Applies when the dashboard reloads and the teacher exports again; the research tables are unchanged. |
+| `TEACHER-FILES-EXCEL` (discontinuity) | The files made for teachers (the grade file, the leaderboard, the team list) are Excel workbooks and no longer CSV, with the same columns in the same order. Excel changed some text of the CSV on opening: a teacher's grade 10/20 could become a date, a code 007 became 7, and a name that starts with = + - or @ carried a leading apostrophe. In the workbook each is as typed. Applies when the hub reloads and the teacher exports again; the research exports stay CSV and JSON. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker
@@ -1540,7 +1549,7 @@ only a name needs a single team of that name in the export.
   is unreachable), so they read 0 outside demo data. Story Refs and
   the vocabulary's "In Writing" are gone too: nothing ever filled them.
 - Grades: while a team has a session with `eventsComplete: false`, its calculated
-  grade and progress are unavailable. The grade CSV leaves the calculated fields
+  grade and progress are unavailable. The grade file leaves the calculated fields
   blank and keeps the teacher grade. The gradebook on the Greek 1–20 scale, exported by `exportGrades()` —
   explicitly *not* the research export. `computeTeamGradeMetrics()` weighs
   completion 40%, writing 35% (100% at 150 words a report) and engagement 25%

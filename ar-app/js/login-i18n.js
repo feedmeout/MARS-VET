@@ -717,7 +717,8 @@
         'leaderboard.demo.teamsCount':  { en: '{n} teams', el: '{n} ομάδες' },
         'leaderboard.demo.noData':      { en: 'No data to show', el: 'Δεν υπάρχουν δεδομένα ακόμη' },
         'leaderboard.demo.enable':      { en: 'Demo', el: 'Επίδειξη' },
-        'leaderboard.demo.exportCsv':   { en: 'Export CSV', el: 'Εξαγωγή CSV' },
+        'leaderboard.demo.exportExcel': { en: 'Export to Excel', el: 'Εξαγωγή σε Excel' },
+        'leaderboard.demo.sheet':       { en: 'Leaderboard', el: 'Κατάταξη' },
         'leaderboard.demo.exitConfirm': { en: 'Exit demo mode? The mock data will be cleared.', el: 'Έξοδος από τη λειτουργία επίδειξης; Θα διαγραφούν τα δοκιμαστικά δεδομένα.' },
         'leaderboard.demo.exitTitle':   { en: 'Exit demo mode', el: 'Έξοδος από επίδειξη' },
         // ---- The student demo tells one story ----
@@ -753,8 +754,8 @@
         'leaderboard.scoring.default':  { en: 'Standard', el: 'Τυπική' },
         'leaderboard.scoring.writing':  { en: 'Writing first', el: 'Πρώτα το γράψιμο' },
         'leaderboard.scoring.collaboration': { en: 'Collaboration first', el: 'Πρώτα η συνεργασία' },
-        'leaderboard.scoring.mixed':    { en: "Teams with a research condition always score with Standard; Export CSV lists each team's weights.",
-                                          el: 'Οι ομάδες με ερευνητική συνθήκη βαθμολογούνται πάντα με την Τυπική· η Εξαγωγή CSV δείχνει τα βάρη κάθε ομάδας.' },
+        'leaderboard.scoring.mixed':    { en: "Teams with a research condition always score with Standard; the Excel file lists each team's weights.",
+                                          el: 'Οι ομάδες με ερευνητική συνθήκη βαθμολογούνται πάντα με την Τυπική· το αρχείο Excel δείχνει τα βάρη κάθε ομάδας.' },
         'leaderboard.scoring.published': { en: 'Standings last published with {published}; the next publish uses {preset}.',
                                           el: 'Η κατάταξη δημοσιεύτηκε τελευταία με τη ρύθμιση «{published}»· η επόμενη δημοσίευση θα χρησιμοποιήσει τη ρύθμιση «{preset}».' },
         // Above the teacher's table while runs are still loading on the local

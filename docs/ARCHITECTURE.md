@@ -128,7 +128,9 @@ Rules that hold on every page:
   (`js/research-archive.js`) does not use it: its tables are checked against
   the study files' checksums. `tests/unit/mv-core.test.mjs` checks the
   helpers, each page's translator against its copy as it was, and the load
-  order.
+  order. After it, on `hub.html` and `analytics/teacher-dashboard.html` alone,
+  comes `js/shared/mv-xlsx.js`: `MV.xlsx.download(filename, sheet, rows)`, the
+  writer of the Excel files that teachers download.
 - Right after `firebase-config.js`, on every page that loads it, comes
   `js/fb/fb-init.js`, which adds `MV.fb.ensure(opts)`: the one place a page
   starts Firebase. Each file used to start it with its own copy of the same
@@ -233,6 +235,7 @@ disables its feature and nothing else.
 | 3 | `js/event-actions.js` | `MVActions`; runs the markup's `data-on-<event>` handlers | nothing |
 | 4 | `js/actions/hub.js` | nothing; registers the handlers of the page's markup | `MVActions` |
 | 5 | `js/shared/mv-core.js` | `MV` (`MV.json`, `MV.html`, `MV.csv`, `MV.i18n`), `safeParseStored` | nothing at load; `MV.i18n.loginT` reads `LoginI18n` when called |
+| 5a | `js/shared/mv-xlsx.js` | `MV.xlsx` | `MV` |
 | 6 | `vendor/qrcode.min.js` | `QRCode` | nothing |
 | 7-10 | Firebase SDK (app, app-check, auth, firestore), 12.14.0 compat, from `vendor/firebase/12.14.0/` | `firebase` | nothing |
 | 11 | `firebase-config.js` | the same set as on `index.html` | `firebase` (**at load**) |
@@ -313,7 +316,7 @@ reads the scenario catalogue only once the document is ready.
 
 `analytics/teacher-dashboard.html` (the learning-analytics dashboard) loads:
 `js/boot-watchdog.js`, `js/csp-report.js`, `js/event-actions.js`,
-`js/actions/analytics-dashboard.js`, `js/shared/mv-core.js`,
+`js/actions/analytics-dashboard.js`, `js/shared/mv-core.js`, `js/shared/mv-xlsx.js`,
 `vendor/chart.js/4.4.1/chart.umd.js`, the Firebase SDK,
 `firebase-config.js`, `js/fb/fb-init.js`, `js/pages/analytics-dashboard/gate.js`, which sets `__LA_PUBLIC_DEMO`,
 `js/ui-dialogs.js`, `js/lang-switch.js`, `js/i18n-core.js`,

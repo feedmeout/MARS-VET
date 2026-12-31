@@ -1020,7 +1020,7 @@ The transactional 30 s team-undo window.
   gives no answer (nobody has graded the report, or no connection), the save goes on.
 - **Readers**: the hub Grading tab (`mcLoadPendingSubmissions`,
   `where('teacherUid','==',uid)`, joined to the class's events by doc id),
-  `analytics/teacher-dashboard.html` (`fetchManualTeamGrades` for the gradebook CSV and
+  `analytics/teacher-dashboard.html` (`fetchManualTeamGrades` for the grade file and
   `loadSubmissions`, both through `FirebaseService._scopedCollection`, so scoped by
   `teacherUid` for a non-admin and unscoped for an admin), and **students** —
   `ar-app/student-progress.html` reads `where('teamId','==', myTeamId)` for

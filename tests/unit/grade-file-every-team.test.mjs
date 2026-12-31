@@ -19,6 +19,7 @@ import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
 import { repoSource, fn, withMV } from './source.mjs';
 import { school, threeClasses, firestoreOf } from './school.mjs';
+import { loadXlsxMV } from './xlsx.mjs';
 
 const TD = repoSource('ar-app/analytics/teacher-dashboard.html');
 
@@ -33,10 +34,10 @@ function dashboard(s, { uid = 'me', isAdmin = false, fail = null } = {}) {
         firebase: { apps: [{}], firestore: () => db, auth: () => ({ currentUser: { uid, isAnonymous: false } }) },
         tdT: (k) => k, escapeHtml: String, readLocalSessionData: () => [], renderSubmissions: (list) => { ctx.listed = list; },
         MARSVET_downloadDiscontinuityRegister() {}, mvAlert: (text) => { ctx.said = text; },
-        downloadFile: (csv) => { ctx.file = csv.trim().split('\n').slice(1).map((line) => line.split(',')); },
     };
     ctx.window = ctx;
     withMV(vm.createContext(ctx));
+    ctx.MV.xlsx = loadXlsxMV(({ rows }) => { ctx.file = Array.from(rows.slice(1), (row) => Array.from(row)); }).xlsx;
     for (const file of ['erasure-filter.js', 'firebase-service.js']) vm.runInContext(repoSource('ar-app/analytics/' + file), ctx);
     vm.runInContext('this.__S = FirebaseService; let _programmeData = []; let _lastMergedData = []; const LA_DEMO_IDS_KEY = "la_demo_session_ids";'
         + 'this.shown = (data) => { _lastMergedData = data; updateGradesTable(scoredSessions(typeof withWholeProgramme === "function" ? withWholeProgramme(data) : data)); };'
@@ -65,8 +66,8 @@ test('a team whose class ended before the newest 500 sessions is in the file, wi
     await d.exportGrades();
     assert.equal(d.file.length, 28, 'seven teams of each of four classes');
     // Eight sessions of four students, two reports of four, words 100 of 150.
-    assert.deepEqual(row(d.file, 'C01 Team 3').slice(0, 5), ['8', '1', '2', '50', '67']);
-    assert.deepEqual(row(d.file, 'C01 Team 3').slice(8, 10), ['"18/20"', 'teacher']);
+    assert.deepEqual(row(d.file, 'C01 Team 3').slice(0, 5), [8, 4, 2, 50, 67]);
+    assert.deepEqual(row(d.file, 'C01 Team 3').slice(8, 10), ['18/20', 'teacher']);
 });
 
 test('every team is graded on its whole programme, in the file and on the page alike', async () => {
@@ -92,9 +93,9 @@ test('an administrator\'s file has their own teams whole, whatever the colleague
     const d = dashboard(s, { isAdmin: true });
     await d.exportGrades();
     const mine = d.file.filter(([label]) => label.includes('Mine'));
-    assert.deepEqual(mine.map((r) => r[1]), Array(7).fill('32'));
-    assert.equal(row(d.file, 'Mine Team 1')[8], '"19"');
-    assert.ok(!d.file.flat().includes('"11"'), 'a colleague\'s grade is not in it');
+    assert.deepEqual(mine.map((r) => r[1]), Array(7).fill(32));
+    assert.equal(row(d.file, 'Mine Team 1')[8], '19');
+    assert.ok(!d.file.flat().includes('11'), 'a colleague\'s grade is not in it');
 });
 
 test('no file is made when the earlier lessons cannot be read, and the page says so', async () => {

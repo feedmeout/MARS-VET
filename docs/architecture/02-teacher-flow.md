@@ -1134,7 +1134,7 @@ ended and a demo that starts again set `window.hubLeaving` first.
   is selected. Above the table a line states the weights in force, e.g.
   "Scoring: Standard (word count 35 · turn balance 25 · info sharing 25 ·
   consensus +15)", the documented defaults where an educator sees the board; its
-  Export CSV appends each team's preset and weights as five last columns. The
+  The Excel file appends each team's preset and weights as five last columns. The
   board pools every run of the class (its newest 500 sessions, by the class's id,
   so the lessons from before a rename count too), and a
   device that does not hold their events yet reads them a lesson or two per

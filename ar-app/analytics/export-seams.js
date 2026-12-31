@@ -4137,6 +4137,23 @@
         },
         notFolded: 'Stored sessions and events, saved teacher marks and the research tables are unchanged. In an ' +
             'administrator\'s file the teams of other teachers still come from the newest 500 sessions.'
+    }, {
+        id: 'TEACHER-FILES-EXCEL',
+        metric: 'The files made for teachers: student-grades-<date>, leaderboard-<date> and marsvet-teams-<date>',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'They are Excel workbooks (.xlsx) and no longer CSV, with the same columns in the same order. Excel changed ' +
+            'some text of the CSV on opening: a teacher\'s grade 10/20 could become a date, a code 007 became 7, and a name that starts ' +
+            'with = + - or @ carried a leading apostrophe. In the workbook each is as typed.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the hub reloads and the teacher exports again.',
+        detection: 'The file name ends in .csv before the change and in .xlsx after it.',
+        columns: {
+            raw: 'Team, Team Name, Code, Teacher Grade, Graded By',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'The research exports stay CSV and JSON. A CSV that was opened and saved in Excel keeps what Excel made of it.'
     }],
     };
     }

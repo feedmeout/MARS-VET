@@ -12,7 +12,7 @@
  *
  * Now the team is marked pending: its row reads "Pending" with no score,
  * trend or health verdict; it counts in no average, top score or health
- * count; no alert is raised for it; the CSV leaves its score cells empty.
+ * count; no alert is raised for it; the Excel file leaves its score cells empty.
  * Scoring and the completion gate are unchanged.
  *
  * Run via:  cd tests && npm run test:unit
@@ -24,6 +24,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { withMV } from './source.mjs';
+import { linesOf } from './xlsx.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(resolve(here, '..', '..', rel), 'utf8');
@@ -104,11 +105,10 @@ test('a team that needs attention is called so in the page\'s language, in its r
     assert.deepEqual(badges.sort(), ['Προσοχή', 'Σοβαρό']);
 });
 
-test('the CSV leaves a pending team\'s score cells empty', async () => {
+test('the file leaves a pending team\'s score cells empty', async () => {
     const { LS } = load();
     LS.getAllTeams = async () => LS.processTeamsForLeaderboard([openTeam, scoredTeam]);
-    const csv = await LS.exportToCSV();
-    const lines = csv.split('\n');
+    const lines = linesOf(await LS.exportRows());
     assert.match(lines[1], /^1,Falcons,72,/);
     assert.equal(lines[2], ',Owls,,,,,,,,,0,,,,,,');
 });

@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { repoSource, hubSource, fn, loadFn, loadMV, loadUmd } from './source.mjs';
+import { repoSource, hubSource, fn, loadFn, loadUmd } from './source.mjs';
+import { loadXlsxMV, linesOf } from './xlsx.mjs';
 
 const src = repoSource('ar-app/analytics/teacher-dashboard.html');
 
@@ -17,9 +18,8 @@ function dashboard(rows, decisions = []) {
         console, ACTIVE_WINDOW_MS: 600000, window: { MARSVET_downloadDiscontinuityRegister() {} },
         document: { getElementById: get }, get, isLADemoModeEnabled: () => false,
         firebase: { apps: [{}], firestore: () => db, auth: () => ({ currentUser: { uid: 'teacher' } }) },
-        MV: loadMV(), tdT: k => k, tdNumber: String, tdRoleName: String, tdStoriesHtml: () => '',
+        MV: loadXlsxMV(file => { ctx.gradeFile = linesOf(file.rows).join('\n'); }), tdT: k => k, tdNumber: String, tdRoleName: String, tdStoriesHtml: () => '',
         escapeHtml: String, gatherAllSessionData: async () => rows,
-        downloadFile: csv => { ctx.csv = csv; },
     });
     const functions = ['isPracticeSession', 'scoredSessions', 'isFixtureTeam', 'realSessions', 'sessionLeft',
         'sessionLastActivityMs', 'isSessionLive', 'groupByTeam', 'wordCountForSubmission', 'newestReports',
@@ -90,10 +90,10 @@ test('two grades on the same station follow their team ids in the gradebook', as
     for (const data of [paired, [...paired].reverse()]) {
         const d = dashboard(data, [mark('T001', '17/20'), mark('T002', '12/20')]);
         await d.exportGrades();
-        const lines = d.csv.trim().split('\n');
+        const lines = d.gradeFile.trim().split('\n');
         assert.equal(lines.length, 3);
-        assert.match(lines.find(s => s.includes('B2')), /,2,100,100,0,15,.*,"17\/20",teacher,/);
-        assert.match(lines.find(s => s.includes('B9')), /,1,50,20,0,6,.*,"12\/20",teacher,/);
+        assert.match(lines.find(s => s.includes('B2')), /,2,100,100,0,15,.*,17\/20,teacher,/);
+        assert.match(lines.find(s => s.includes('B9')), /,1,50,20,0,6,.*,12\/20,teacher,/);
     }
 });
 
@@ -101,13 +101,13 @@ test('a grade keyed only by name needs a single match', async () => {
     const teacher = [mark(null, '13/20')];
     const both = dashboard(paired, teacher);
     await both.exportGrades();
-    assert.doesNotMatch(both.csv, /13\/20/);
+    assert.doesNotMatch(both.gradeFile, /13\/20/);
     const one = dashboard([paired[0]], teacher);
     await one.exportGrades();
-    assert.match(one.csv, /13\/20/);
+    assert.match(one.gradeFile, /13\/20/);
     const other = dashboard([paired[0]], [mark('T002', '12/20')]);
     await other.exportGrades();
-    assert.doesNotMatch(other.csv, /12\/20/);
+    assert.doesNotMatch(other.gradeFile, /12\/20/);
 });
 
 test('progress covers all the stories named on the row, once each, including a new start', () => {
@@ -262,7 +262,7 @@ test('the submissions list names the role of the student who sent the report', a
     assert.deepEqual(Array.from(d.submissions, s => s.role + ' ' + s.wordCount), ['recorder 90']);
 });
 
-test('unread activity is not a failing grade on screen or in a fresh CSV', async () => {
+test('unread activity is not a failing grade on screen or in a fresh file', async () => {
     const unloaded = { ...session('T001', 'B2', [], { sessionId: 'old', scenarioId: 'hvac-02' }), eventsComplete: false };
     const rows = [unloaded, { ...paired[1], session: { ...paired[1].session, sessionId: 'other' } }];
     const d = dashboard(rows, [mark('T001', '17/20')]);
@@ -271,8 +271,8 @@ test('unread activity is not a failing grade on screen or in a fresh CSV', async
     d.stripDemoSessions = v => v;
     for (const name of ['mergeEventArrays', 'gatherAllSessionData']) vm.runInContext(fn(src, name), d);
     await d.exportGrades();
-    const lines = d.csv.trim().split('\n');
-    assert.match(lines[1], /,1,1,,,,,,.*,"17\/20",teacher,/);
+    const lines = d.gradeFile.trim().split('\n');
+    assert.match(lines[1], /,1,1,,,,,,.*,17\/20,teacher,/);
     assert.match(lines[2], /,1,1,1,50,20,0,6,/);
     d.updateGradesTable(rows);
     d.updateTeamTable(rows);
@@ -288,7 +288,7 @@ test('unread activity is not a failing grade on screen or in a fresh CSV', async
     assert.equal(d.get('activity-limits').hidden, true);
     assert.equal(d.get('stat-completion').textContent, '0%');
     await d.exportGrades();
-    assert.match(d.csv, /,1,1,0,0,0,0,1,/);
+    assert.match(d.gradeFile, /,1,1,0,0,0,0,1,/);
 });
 
 test('no observations leave a rate empty, observed zeros still count', () => {
@@ -379,7 +379,7 @@ test('Demo lists the sample reports with the level of each, and the gradebook le
         assert.equal(d.submissions.length, remote ? 2 : 1);
         assert.equal(d.submissions.find(s => s.sessionId === 'demo_1').scaffoldingLevel, 'high');
         await d.exportGrades();
-        assert.equal(d.csv.trim().split('\n').length, remote ? 2 : 1, 'no sample team among the grades');
+        assert.equal(d.gradeFile.trim().split('\n').length, remote ? 2 : 1, 'no sample team among the grades');
     }
 });
 
@@ -435,10 +435,10 @@ test('a grade given by hand is in the gradebook of a team whose only lesson the 
     ];
     const d = dashboard(rows, [mark('T001', '18'), mark('T002', '17'), mark('T004', '16')]);
     await d.exportGrades();
-    const lines = d.csv.trim().split('\n').slice(1);
+    const lines = d.gradeFile.trim().split('\n').slice(1);
     assert.equal(lines.length, 2, 'no row for a team without a grade, nor for the training lesson');
-    assert.match(lines[0], /^"Team 1 · B2",1,1,2,100,100,\d+,[\d.]+,[^,]+,"18",teacher,/, 'the cut lesson adds nothing to a team with a whole one');
-    assert.match(lines[1], /^"Team 1 · B9",,,,,,,,td\.grade\.incomplete,"17",teacher,/);
+    assert.match(lines[0], /^Team 1 · B2,1,1,2,100,100,\d+,[\d.]+,[^,]+,18,teacher,/, 'the cut lesson adds nothing to a team with a whole one');
+    assert.match(lines[1], /^Team 1 · B9,,,,,,,,td\.grade\.incomplete,17,teacher,/);
 });
 
 // An older grade carries the team's name and no code. Two teams of that name
@@ -447,8 +447,8 @@ test('a grade by name alone goes to neither of two teams, also where the window 
     const rows = [session('T001', 'B2', [report(0)]), { ...session('T002', 'B9', [report(0)]), cut: true }];
     const d = dashboard(rows, [mark(null, '17')]);
     await d.exportGrades();
-    assert.equal(d.csv.trim().split('\n').length, 2);
-    assert.ok(!d.csv.includes('"17"'));
+    assert.equal(d.gradeFile.trim().split('\n').length, 2);
+    assert.ok(!d.gradeFile.includes(',17,'));
 });
 
 // The badge above the table counted a team whose only lesson in the window is
@@ -481,7 +481,7 @@ async function figures(data, parent) {
     d.updateGradesTable(data);
     await d.exportGrades();
     return { done: d.get('stat-completion').textContent, table: d.get('team-table-body').innerHTML,
-        grades: d.get('grades-table-body').innerHTML, csv: d.csv, marks: Array.from(d.computeTeamGradeMetrics(data), m => [m.completionPct, m.grade]) };
+        grades: d.get('grades-table-body').innerHTML, file: d.gradeFile, marks: Array.from(d.computeTeamGradeMetrics(data), m => [m.completionPct, m.grade]) };
 }
 
 test('a team that sent the one report of its teacher’s story has finished, on the page and in the gradebook', async () => {
@@ -491,7 +491,7 @@ test('a team that sent the one report of its teacher’s story has finished, on 
     assert.equal(own.done, '100%');
     assert.match(own.table, /100% \(1\/1 /);
     assert.deepEqual(own.marks, [[100, 15]]);
-    assert.match(own.csv, /,1,100,100,0,15,/);
+    assert.match(own.file, /,1,100,100,0,15,/);
     const both = await figures([played('custom-lab', 1), played('hvac-refrigeration-01', 0)], hub([lab]));
     assert.match(both.table, /67% \(2\/3 /, 'one report of the lab and two of the ready story');
     assert.deepEqual(both.marks, [[67, 13]]);

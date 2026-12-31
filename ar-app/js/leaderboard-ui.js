@@ -434,7 +434,7 @@ const LeaderboardUI = {
         }
         if (armed) {
             out += ' ' + this._esc(this._t('leaderboard.scoring.mixed',
-                "Teams with a research condition always score with Standard; Export CSV lists each team's weights."));
+                "Teams with a research condition always score with Standard; the Excel file lists each team's weights."));
         }
         return out;
     },
@@ -583,7 +583,7 @@ const LeaderboardUI = {
                         : `<span class="lb8-demo-label">${teams.length > 0 ? (teams.length === 1 ? this._t('leaderboard.demo.oneTeam', '{n} team') : this._t('leaderboard.demo.teamsCount', '{n} teams')).replace('{n}', teams.length) : this._t('leaderboard.demo.noData', 'No data to show')}</span>
                            <button class="lb8-btn-text" data-on-click="LeaderboardUI.enableDemoMode()">${this._t('leaderboard.demo.enable', 'Demo')}</button>`
                     }
-                    ${teams.length > 0 ? `<button class="lb8-btn-text" data-on-click="LeaderboardUI.exportCSV()">${this._t('leaderboard.demo.exportCsv', 'Export CSV')}</button>` : ''}
+                    ${teams.length > 0 ? `<button class="lb8-btn-text" data-on-click="LeaderboardUI.exportTeams()">${this._t('leaderboard.demo.exportExcel', 'Export to Excel')}</button>` : ''}
                 </div>
 
                 <!-- The weights this board is scored with (hub Settings →
@@ -780,8 +780,9 @@ const LeaderboardUI = {
         if (containerId) this.renderStudentDashboard(containerId, (last && last.options) || {});
     },
 
-    exportCSV() {
-        LeaderboardSystem.downloadCSV(`leaderboard-${new Date().toISOString().split('T')[0]}.csv`);
+    exportTeams() {
+        LeaderboardSystem.downloadTeams(`leaderboard-${new Date().toISOString().split('T')[0]}.xlsx`,
+            this._t('leaderboard.demo.sheet', 'Leaderboard'));
     },
 
     enableDemoMode() {
@@ -1029,8 +1030,8 @@ if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
     "LeaderboardUI.enableDemoMode()": function (event) {
         LeaderboardUI.enableDemoMode()
     },
-    "LeaderboardUI.exportCSV()": function (event) {
-        LeaderboardUI.exportCSV()
+    "LeaderboardUI.exportTeams()": function (event) {
+        LeaderboardUI.exportTeams()
     },
     "LeaderboardUI.toggleDetail(this)": function (event) {
         LeaderboardUI.toggleDetail(this)
