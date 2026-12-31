@@ -569,6 +569,56 @@ test('in a live lesson, the wider admin feed cannot mix in another teacher’s C
     assert.equal(D.groups[student.teamName].sessions.length, 1);
 });
 
+// Fails against the unmodified tree: one card, with the words of both. An
+// administrator's page with no lesson of its own shows every teacher's teams.
+test('two teachers\u2019 teams with one name have a card each, with their own words, hints and phones', () => {
+    const { D, send, student } = liveCards();
+    D.classSession = null;
+    D.teacherScope = { uid: 'admin', isAdmin: true };
+    D.setupRealtimeListeners();
+    const mine = { ...student, className: 'A1', userId: 'u1' };
+    const theirs = { ...mine, teamId: 'T002', teacherUid: 'colleague', className: 'B1', userId: 'u2' };
+    const words = (id, sessionId, teamId, wordCount) => send('events', id, { eventId: id, sessionId, teamId, teamName: student.teamName,
+        timestamp: Date.now(), eventType: 'writing_submission', data: { wordCount, locationIndex: 0 } });
+    send('sessions', 'mine', mine);
+    words('late', 'closed', 'T002', 11);          // read before its session
+    send('sessions', 'theirs', theirs);
+    send('sessions', 'theirs-too', { ...theirs, teamId: null, userId: 'u3' });   // a phone with no roster
+    const [a, b] = ['Team Unity', 'Team Unity \u00b7 B1'];
+    assert.deepEqual(Object.keys(D.groups), [a, b]);
+    assert.deepEqual([a, b].map(id => D._memberCount(D.groups[id])), [1, 2]);
+    assert.deepEqual([a, b].map(id => D._realTeamId(id)), ['T001', 'T002']);
+    words('one', 'mine', 'T001', 40);
+    assert.deepEqual([a, b].map(id => D._teamEventStats(id).wordsSubmitted), [40, 11]);
+    assert.equal(D._groupIdForTeamId('T002'), b, 'the hint, the help request and the draft of the second go to it');
+    send('teams', 'T002', { name: student.teamName, classId: 'C01', createdBy: 'colleague', maxSize: 3 });
+    send('teams', 'T001', { name: student.teamName, classId: 'C01', createdBy: 'teacher', maxSize: 2 });
+    assert.deepEqual([a, b].map(id => D._teamSizeForGroup(D.groups[id])), [2, 4], 'a team another teacher formed is not read');
+
+    D.removeSession({ id: 'mine', ...mine });
+    assert.deepEqual(Object.keys(D.groups), [b], 'the first one left, not its namesake');
+    send('sessions', 'back', { ...mine, userId: 'u4' });
+    assert.deepEqual(Object.keys(D.groups).sort(), [a, b], 'and comes back as itself');
+    assert.equal(D._teamEventStats(a).wordsSubmitted, 40);
+});
+
+test('two teams of one class with one name are told apart by their code', () => {
+    const { D, send, student } = liveCards();
+    send('sessions', 'one', { ...student, className: 'A1' });
+    send('sessions', 'two', { ...student, className: 'A1', teamId: 'T002' });
+    send('sessions', 'one-again', { ...student, className: 'A1' });
+    assert.deepEqual(Object.keys(D.groups), ['Team Unity', 'Team Unity \u00b7 T002']);
+    assert.equal(D.groups['Team Unity'].sessions.length, 2);
+    // A phone that sent no team id took the first team of its name; its
+    // teammate's phone then says which one it is.
+    const other = liveCards();
+    other.send('sessions', 'no-roster', { ...student, teamId: null });
+    other.send('teams', 'T001', { name: student.teamName, classId: 'C01', createdBy: 'teacher' });
+    assert.equal(other.D._realTeamId('Team Unity'), 'T001');
+    other.send('sessions', 'two', { ...student, teamId: 'T002' });
+    assert.equal(other.D._realTeamId('Team Unity'), 'T002', 'so the messages go to that one');
+});
+
 test('adopting a different lesson clears the selection, cards, reports and activity, including another turn of the same class', () => {
     for (const classId of ['C01', 'C02']) {
         const { D, field, localStorage, send, student } = liveCards();

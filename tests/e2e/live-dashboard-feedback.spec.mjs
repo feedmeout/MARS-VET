@@ -92,7 +92,8 @@ test('all seven teams at one station can be reached on the map of a small phone'
     await page.evaluate(() => {
         const session = Dashboard.groups['Team B'].sessions[0];
         for (const letter of 'ABCDEFG') {
-            Dashboard.updateGroup({ ...session, teamName: 'Team ' + letter, id: letter, currentLocationIndex: 0 }, true);
+            const teamId = Dashboard.groups['Team ' + letter]?.sessions[0]?.teamId || 'T-' + letter;
+            Dashboard.updateGroup({ ...session, teamName: 'Team ' + letter, teamId, id: letter, currentLocationIndex: 0 }, true);
         }
         Dashboard.updateSpatialVisualization();
     });

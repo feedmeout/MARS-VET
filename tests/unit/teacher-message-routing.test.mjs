@@ -145,11 +145,11 @@ test('the teams listener reads the field team docs actually have', () => {
     assert.notEqual(end, -1, 'the scope refresher follows it');
     const listener = SRC.slice(start, end);
     assert.ok(listener.length > 400, 'the extracted listener must not be empty');
-    assert.match(listener, /this\.groups\[data\.name\]/,
+    assert.match(listener, /this\._teamOf\(\{ teamId: data\.id, teamName: data\.name,/,
         'the guard must read data.name');
-    assert.ok(!/this\.groups\[data\.teamName\]/.test(listener),
+    assert.ok(!/\bdata\.teamName\]/.test(listener) && !/teamName: data\.teamName/.test(listener),
         'data.teamName is always undefined on a team doc');
-    assert.match(listener, /renderGroupCard\(data\.name\)/,
+    assert.match(listener, /this\.groups\[groupId\]\.teamData = data;[\s\S]*renderGroupCard\(groupId\)/,
         'the re-render must use the same key — it passed undefined before');
 });
 

@@ -106,6 +106,9 @@ const Dashboard = {
     // sessionId (sessions/{id} doc id) → group id, so events (which carry
     // only sessionId) can be attributed to a team.
     _sessionTeam: {},
+    // group id → the team it stands for { name, teamId, classId, className,
+    // teacherUid } (_teamOf), kept while the page shows one lesson.
+    _teamWho: {},
     // Compact per-team event records (word counts, hint usage, timestamps)
     // aggregated for the Collaboration Analytics tiles and the shared
     // "active" definition below.
@@ -535,6 +538,7 @@ const Dashboard = {
             this.activityLog = [];
             this._sessionTeam = {};
             this._teamIdName = {};
+            this._teamWho = {};
             this._teamColors = {};
             this._teamEvents = [];
             this._teamTotals = {};
@@ -589,8 +593,7 @@ const Dashboard = {
                     // request comes while the page counts the session.
                     if (window.MarsErasure.isErasing(change.doc) || !this._sessionBelongsToCurrentClass(data)) {
                         // Only the member previously seen here can have left.
-                        const previous = this._sessionTeam[data.id];
-                        if (previous) this.removeSession({ ...data, teamName: previous });
+                        if (this._sessionTeam[data.id]) this.removeSession(data);
                         return;
                     }
 
@@ -603,9 +606,8 @@ const Dashboard = {
                     } else if (change.type === 'removed') {
                         // The wrong key, and the wrong unit.
                         //
-                        // Groups are keyed by `teamName || id` everywhere they
-                        // are created and looked up — including the map
-                        // that tracks each session by id.
+                        // Groups are keyed by the team (_teamOf), not by the
+                        // session.
                         // The 'removed' branch passed the raw doc id, so removeGroup
                         // deleted this.groups[<docId>], which never exists:
                         // a session leaving the endTime==null query left its
@@ -749,11 +751,13 @@ const Dashboard = {
                     // takes the doc kept here.
                     if (change.type === 'removed') delete this._teamDocs[data.id];
                     else this._teamDocs[data.id] = data;
-                    if (this.groups[data.name]) {
-                        this.groups[data.name].teamData = data;
+                    const groupId = this._teamOf({ teamId: data.id, teamName: data.name, classId: data.classId,
+                        teacherUid: owner === 'teacher' ? null : owner });
+                    if (this.groups[groupId]) {
+                        this.groups[groupId].teamData = data;
                         // Was renderGroupCard(data.teamName) — undefined, so
                         // even a group that DID match never re-rendered.
-                        this.renderGroupCard(data.name);
+                        this.renderGroupCard(groupId);
                     }
                 });
             };
@@ -1353,6 +1357,47 @@ const Dashboard = {
     },
 
     /**
+     * The group of the team that `who` names (a session, an event, a team
+     * document), or null when the page has none. A team is known by its id.
+     * A phone that could not read its roster sends no id: then the name
+     * decides, unless the class or the teacher is another one.
+     */
+    _teamOf(who) {
+        const all = Object.keys({ ...this._teamWho, ...this.groups });
+        const known = (id) => this._teamWho[id] || { name: id };
+        const differ = (a, b) => !!a && !!b && String(a) !== String(b);
+        if (who.teamId) {
+            const same = all.find((id) => known(id).teamId === who.teamId);
+            if (same) return same;
+        }
+        return (who.teamName && all.find((id) => {
+            const team = known(id);
+            return team.name === who.teamName &&
+                ['teamId', 'classId', 'teacherUid'].every((key) => !differ(team[key], who[key]));
+        })) || null;
+    },
+
+    /**
+     * The id of a new group: the team's name, which the cards show and the
+     * messages quote. Two teams can have one name (two teachers' on an
+     * administrator's page, two classes' with no lesson on screen), and shared
+     * one card, with the words, the alerts and the hints of both. The second
+     * one's name says its class, or its code in the same class.
+     */
+    _newGroupId(session) {
+        const name = session.teamName || session.id;
+        const className = session.className || session.classId;
+        const namesakes = Object.values(this._teamWho).filter((team) => team.name === name);
+        const parts = [namesakes.some((team) => team.className === className) ? null : className, session.teamId, session.id];
+        let id = name;
+        for (const part of parts) {
+            if (!this._teamWho[id]) break;
+            if (part) id = `${name} · ${part}`;
+        }
+        return id;
+    },
+
+    /**
      * Update or add a group.
      *
      * `isLiveChange` marks a session-doc change observed while the page
@@ -1362,7 +1407,9 @@ const Dashboard = {
      * snapshot replays docs that may be arbitrarily old.
      */
     updateGroup(sessionData, isLiveChange = false) {
-        const groupId = sessionData.teamName || sessionData.id;
+        const groupId = this._teamOf(sessionData) || this._newGroupId(sessionData);
+        const who = this._teamWho[groupId] || (this._teamWho[groupId] = { name: sessionData.teamName || sessionData.id });
+        for (const key of ['teamId', 'classId', 'className', 'teacherUid']) who[key] = who[key] || sessionData[key] || null;
         const isNewSession = !this.groups[groupId]
             || (!!sessionData.id && this._sessionTeam[sessionData.id] !== groupId);
 
@@ -1392,12 +1439,6 @@ const Dashboard = {
                 locationHistory: [],
                 color: this._teamColors[teamKey]
             };
-            // The team as the teacher formed it, when it was read first: the
-            // roles the card lights follow its size (_seatSizeForGroup). By
-            // the id, as another class may have a team of the same name.
-            const formed = this._teamDocs && this._teamDocs[sessionData.teamId];
-            if (formed) this.groups[groupId].teamData = formed;
-
             // At the time the team's session started, not when this page first saw
             // it: on load
             const startedMs = this._activityMs(sessionData.startTime)
@@ -1414,13 +1455,17 @@ const Dashboard = {
         // Let events (which carry only sessionId) resolve to the group.
         if (sessionData.id) this._sessionTeam[sessionData.id] = groupId;
         // …and the feed's rows, which carry the team's id.
-        if (sessionData.teamId && sessionData.teamName) {
+        if (sessionData.teamId) {
             if (!this._teamIdName) this._teamIdName = {};
             this._teamIdName[sessionData.teamId] = groupId;
         }
 
         // Update group data
         const group = this.groups[groupId];
+        // The team as the teacher formed it, when it was read first: the
+        // roles the card lights follow its size (_seatSizeForGroup). By
+        // the id, as another class may have a team of the same name.
+        if (who.teamId && group.teamData?.id !== who.teamId) group.teamData = this._teamDocs?.[who.teamId];
         // The group.sessions push is conditional, because updateGroup runs on
         // 'added' AND 'modified' and la-module re-saves each session doc every
         // 60s: an unconditional push would accumulate ONE COPY PER HEARTBEAT
@@ -1563,7 +1608,7 @@ const Dashboard = {
      * chosen one with what the teacher is writing to it.
      */
     _sessionClosed(data) {
-        const groupId = data.teamName || data.id;
+        const groupId = this._sessionTeam[data.id] || data.teamName || data.id;
         const group = this.groups[groupId];
         const isLast = !!group && !!(group.sessions || []).length
             && group.sessions.every((s) => (s.id || s.sessionId) === data.id);
@@ -1596,12 +1641,12 @@ const Dashboard = {
      * One member's session ended. Drop that session, keep the group
      * until its last one goes.
      *
-     * Keyed the same way every other lookup is (`teamName || id`), and
+     * The group is the one updateGroup gave the session, and the session is
      * matched by the same session key updateGroup dedupes on, so a doc that
      * arrived as `added` and leaves as `removed` is the same row both times.
      */
     removeSession(sessionData) {
-        const groupId = sessionData.teamName || sessionData.id;
+        const groupId = this._sessionTeam[sessionData.id] || sessionData.teamName || sessionData.id;
         const group = this.groups[groupId];
         if (!group) return;
         const key = sessionData.id || sessionData.sessionId || null;
@@ -3302,7 +3347,7 @@ const Dashboard = {
     /**
      * Resolve a group key to the REAL team doc id.
      *
-     * Groups are keyed by display name. Students listen on
+     * Groups are keyed by the name on their card. Students listen on
      * `where('teamId', '==', this.teamId)` where this.teamId is the team DOC
      * ID, so a display name never matches and every teacher message — hints,
      * Encourage, Attention, group message, Broadcast — silently went nowhere.
@@ -3500,8 +3545,8 @@ const Dashboard = {
 
     /**
      * Would a message to this team reach the signed-in teacher's own students?
-     * Judged by the team the message is written to (_realTeamId), as two
-     * teachers' teams of one name share a card on an admin's page.
+     * Judged by the team the message is written to (_realTeamId), as an
+     * admin's page has other teachers' teams too.
      */
     _isOwnTeam(groupId) {
         const uid = this.teacherScope?.uid;
@@ -5268,11 +5313,13 @@ const Dashboard = {
         const data = event.data || {};
         // The team's name: the students' LA
         // events carry their session id, which the sessions listener maps to
-        // the team (updateGroup, _sessionTeam), not the team's name.
+        // the team (updateGroup, _sessionTeam), not the team's name. A name
+        // that an event does carry may be another class's team's too, so it
+        // stands only where neither id is known.
         const sessionTeam = (event.sessionId && Dashboard._sessionTeam && Dashboard._sessionTeam[event.sessionId]) || null;
         const tid = event.teamId || data.teamId || data.team_id || null;
         const idTeam = (tid && Dashboard._teamIdName && Dashboard._teamIdName[tid]) || null;
-        const teamName = event.teamName || data.teamName || event.groupId || sessionTeam || idTeam || null;
+        const teamName = event.groupId || sessionTeam || idTeam || event.teamName || data.teamName || null;
 
         // The station by its title, from the scenario, as the Spatial
         // Overview names it, in the page's language; "Station N" when the
@@ -5656,19 +5703,19 @@ const Dashboard = {
     },
 
     /**
-     * Resolve an event to a group id: explicit teamName (top-level or in
-     * data), else via the sessionId → team map built from session docs, else
-     * by the team's id: the page never sees a session that was closed before
-     * it opened, and a Recorder who had sent the report and put the phone
-     * away left the team at 0 words.
+     * Resolve an event to a group id: via the sessionId → team map built
+     * from session docs, else by the team's id: the page never sees a session
+     * that was closed before it opened, and a Recorder who had sent the report
+     * and put the phone away left the team at 0 words. The name an event
+     * carries comes last, as two teams can have the same one (_teamOf).
      */
     _eventGroupId(ev) {
         if (!ev) return null;
-        return ev.teamName ||
-            (ev.data && ev.data.teamName) ||
-            (ev.sessionId && this._sessionTeam[ev.sessionId]) ||
+        const teamName = ev.teamName || (ev.data && ev.data.teamName) || null;
+        return (ev.sessionId && this._sessionTeam[ev.sessionId]) ||
             (ev.teamId && this._teamIdName && this._teamIdName[ev.teamId]) ||
-            null;
+            (teamName && this._teamOf({ teamId: ev.teamId, teamName, teacherUid: ev.teacherUid })) ||
+            (ev.teamId ? null : teamName);
     },
 
     /**
@@ -5686,6 +5733,7 @@ const Dashboard = {
             sessionId: (event && event.sessionId) || null,
             teamName: (event && event.teamName) || data.teamName || null,
             teamId: (event && event.teamId) || data.teamId || null,
+            teacherUid: (event && event.teacherUid) || null,
             eventType: (event && event.eventType) || null,
             // WHO took the turn. Without it the collaboration doughnut
             // had nothing role-shaped to count and fell back to counting

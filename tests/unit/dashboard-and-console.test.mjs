@@ -84,8 +84,8 @@ test('a removed session is removed by the key groups are stored under', () => {
     const at = b.indexOf('removeSession(sessionData) {');
     assert.notEqual(at, -1);
     const fn = b.slice(at, b.indexOf('\n    },', at));
-    assert.match(fn, /const groupId = sessionData\.teamName \|\| sessionData\.id;/,
-        'the same expression updateGroup and the stale branch both use');
+    assert.match(fn, /const groupId = this\._sessionTeam\[sessionData\.id\] \|\| sessionData\.teamName \|\| sessionData\.id;/,
+        'the group that updateGroup gave the session');
 });
 
 test('one member finishing does not clear the whole team', () => {

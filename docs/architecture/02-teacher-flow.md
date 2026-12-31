@@ -8,7 +8,7 @@ no bundler:
 |---|---|---|
 | Teacher login | `ar-app/teacher-login.html` | Sign-in, registration, PIN activation request, pending-approval waiting room |
 | Teacher hub | `ar-app/hub.html` (~25,200 lines, HTML + its own scripts in `ar-app/js/pages/hub/`) | Classes, rosters, sessions, grading, authoring, print kits, analytics, admin |
-| Orchestration dashboard | `ar-app/teacher-dashboard/index.html` + `dashboard.js` (~5,500) | Live monitoring and interventions |
+| Orchestration dashboard | `ar-app/teacher-dashboard/index.html` + `dashboard.js` (~6,200) | Live monitoring and interventions |
 | Attention queue | `ar-app/teacher-dashboard/attention-queue.js` (~2,550) + `attention-spec.json` | "Who needs help now" rail, mounted on **both** the hub and the dashboard; its team-stuck rule is also the dashboard's stuck alert (`stuckTeams`) |
 | Collaboration rule | `ar-app/js/collab-trend.js` | "Collaboration dropping", one rule read by the dashboard's per-team alert and the rail's `collab-dropping` card |
 
@@ -1214,8 +1214,12 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
 ### Live listeners and scoping (`setupRealtimeListeners`)
 
 - **`sessions`** `where endTime == null`, plus `where teacherUid == uid` for
-  non-admins. Each doc is a student's LA session; docs group into team cards keyed
-  `teamName || doc id` (`updateGroup`). A team's last session stays for a minute
+  non-admins. Each doc is a student's LA session; docs group into one card a team
+  (`_teamOf`: by the team's id, and for a phone that sent none by the name, unless the
+  class or the teacher is another). The card's key is the name it shows; when another
+  team on the page has the same name (another teacher's, on an admin's page), the class
+  or the team's code is added to it (`_newGroupId`). Events, team documents, drafts and
+  hints find their card by the session or the team's id. A team's last session stays for a minute
   after it closes (`_sessionClosed`): every page change closes it, and the AR view opens it
   again. `_sessionBelongsToCurrentClass`
   checks the teacher and lesson code first. Where the code is missing, it uses

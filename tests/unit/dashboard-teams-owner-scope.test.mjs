@@ -155,6 +155,7 @@ test('case 6: teams that are read before their students\' sessions keep their si
 
     // By the id: another class can have a team of the same name.
     D.groups = {};
+    D._teamWho = {};
     D.updateGroup({ id: 's-3', teamName: 'Team Beta', teamId: 'T009', role: 'navigator' });
     assert.equal(D.groups['Team Beta'].teamData, undefined);
     assert.equal(D._realTeamId('Team Beta'), 'T009');

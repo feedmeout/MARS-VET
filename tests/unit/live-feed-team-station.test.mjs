@@ -71,8 +71,10 @@ test('a row names its team from the session id or the team id', () => {
     const { D } = dashboard();
     assert.equal(D._normalizeActivityEvent({ eventType: 'hotspot_tap', sessionId: 'sess1', data: {} }).groupId, 'Team Phoenix');
     assert.equal(D._normalizeActivityEvent({ eventType: 'hotspot_tap', teamId: 'T007', data: {} }).groupId, 'Team Odyssey');
+    assert.equal(D._normalizeActivityEvent({ eventType: 'hotspot_tap', teamName: 'Team A', data: {} }).groupId,
+        'Team A', 'an event that only names its team keeps that name');
     assert.equal(D._normalizeActivityEvent({ eventType: 'hotspot_tap', teamName: 'Team A', sessionId: 'sess1', data: {} }).groupId,
-        'Team A', 'an event that names its team keeps that name');
+        'Team Phoenix', 'the session comes first: two teams can have one name');
 });
 
 test('the station by its title, beside the team, once', () => {
