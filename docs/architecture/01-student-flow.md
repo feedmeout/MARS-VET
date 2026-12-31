@@ -883,7 +883,9 @@ line, with the button to write unchanged.
   anything out of range HIGH. There is no MEDIUM. A teacher "Add scaffolding"
   intervention can raise it per team (`_getScaffoldOverride`, app.js).
 - **HIGH** renders a fill-in-the-blank template. **LOW** shows a textarea.
-  `extractChecklistFromTemplate` builds the checklist from the HIGH template.
+  `extractChecklistFromTemplate` builds the checklist from the HIGH template:
+  the parts the team writes, without the report's own title and the lines that
+  come filled in ("Location: …", "Case: …").
   It skips underscore dividers, keeps each
   checkbox's original tracking index and shows every heading beyond
   the first eight slots as plain text. With a task prompt and no template,

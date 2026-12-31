@@ -16324,13 +16324,20 @@ class MARSVETApp {
         // headers. Section headers are either ALL CAPS or "Label: …" lines.
         const BOX_CHARS = /[┌┐└┘─│┬┴├┤┼═║╔╗╚╝]/;
         const lines = template.split('\n').filter(line => !BOX_CHARS.test(line) && !/^\s*\|/.test(line));
+        const [top, ...rest] = template.trim().split(/\n\s*\n/);
+        const ownTitle = !rest.length || /___|\[ ?\]|:\s*$/m.test(top) ? [] : top.split('\n');
         // Assign the original event index before removing divider rows.
         // Only the original first eight slots ever had tick events.
         const sections = lines.filter(line =>
             (line === line.toUpperCase() && line.trim().length > 3) ||
             (line.includes(':') && !line.includes('___'))
         ).map((line, idx) => ({ line, idx }))
-            .filter(({ line }) => !/^(?:[-•]|\d+[.)])?_+$/.test(line.replace(/\s/g, '')));
+            .filter(({ line }) => !/^(?:[-•"]|\d+[.)])?_+"?$/.test(line.replace(/\s/g, '')))
+            // Only what the team writes: not the report's own title (its first
+            // lines, with no blank among them), nor a line that comes filled
+            // in ("Location: Guest Arrival and Welcome"; a <placeholder> does not).
+            .filter(({ line }) => !ownTitle.includes(line)
+                && (line === line.toUpperCase() || /:\s*$|\[ ?\]|<[^>]+>/.test(line)));
 
         if (sections.length === 0) {
             const includeAll = window.i18nT ? window.i18nT('writing.checklistIncludeAll', 'Include all required information from the task.') : 'Include all required information from the task.';

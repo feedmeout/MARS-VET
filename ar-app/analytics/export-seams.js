@@ -4346,6 +4346,25 @@
         },
         notFolded: 'How often the button was tapped may differ on the two sides of the date. The screen view and paper ' +
             'rows are untouched.'
+    }, {
+        id: 'CHECKLIST-OWN-PARTS',
+        metric: 'checklist_tick, and the list "What to include" that a student sees where the report has no form to fill in',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The list names only the parts that the team writes. Before, it began with the report\'s own title and ' +
+            'named lines that come filled in ("Location: Guest Arrival and Welcome", "Outgoing Team: ..."), each with a ' +
+            'tick box. Every other line keeps its itemIndex.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when it loads the page deployed after the merge.',
+        detection: 'A checklist_tick with itemIndex 0 in a built-in story comes from before the change, as its first ' +
+            'line was the title.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Ticks never counted toward hints_used, and saved ticks stay as recorded. The forms of weeks 0 to 3 ' +
+            'are untouched.'
     }],
     };
     }
