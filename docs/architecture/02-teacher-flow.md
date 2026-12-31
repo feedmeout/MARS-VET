@@ -703,7 +703,8 @@ Two surfaces on one tab, switched by the class's pinned arm.
    for the selected class (scoped `teacherId == uid`; the admin waiver was
    deliberately removed) → class codes → `sessions` docs (`where classCode in …`,
    unioned with `className ==` and `classId == specId`, all scoped `teacherUid ==
-   uid`) → LA session ids → `events` with `eventType == 'writing_submission'`
+   uid`; of these only the ones whose team or lesson has the class's id count,
+   because a name comes back when a class is deleted or renamed) → LA session ids → `events` with `eventType == 'writing_submission'`
    (chunked `in` queries with index-fallback tiers, deduped by logical event
    identity across live and replay copies) → the teacher's own
    `gradingDecisions` (`where teacherUid == uid`, every class's, joined to the

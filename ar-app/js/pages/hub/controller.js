@@ -11648,6 +11648,18 @@
                     const scopeSessions = (q) => scopeToSelf(q, 'teacherUid');
                     const specId = (window.AppState && AppState.getSelectedClassSpecId)
                         ? AppState.getSelectedClassSpecId() : null;
+                    // A report belongs to a class by its id, which survives a
+                    // rename and which no later class gets: its team's, or its
+                    // lesson's (a team of another class, handed this lesson's
+                    // code). A name comes back, so the name alone listed the
+                    // reports of a deleted or renamed class in the next one
+                    // called that. It decides only when neither id is known,
+                    // and for the sandbox, whose name no other class can take.
+                    const lessonClass = new Map(classSnap.docs.map(d => d.data() || {}).map(l => [l.classCode, l.classId]));
+                    const ofClass = (s) => {
+                        const ids = [s.classId, lessonClass.get(s.classCode)].filter(Boolean);
+                        return !specId || selected === 'Default Class' || !ids.length || ids.includes(specId);
+                    };
                     // The teacher's sessions from `since` on, or the newest one;
                     // null when the server has not said.
                     const savedSince = async (since) => {
@@ -11675,8 +11687,8 @@
                         const docs = new Map(held.docs);
                         saved.forEach(d => {
                             const s = d.data() || {};
-                            if (classCodes.includes(s.classCode) || s.className === selected ||
-                                (specId && s.classId === specId)) docs.set(d.id, d);
+                            if (ofClass(s) && (classCodes.includes(s.classCode) || s.className === selected ||
+                                (specId && s.classId === specId))) docs.set(d.id, d);
                             else docs.delete(d.id);
                         });
                         hold(upTo(saved, held.since), docs);
@@ -11717,7 +11729,8 @@
                                 .catch(() => { whole = false; return { docs: [] }; })
                         );
                     }
-                    const results = await Promise.all(laSessionBatches);
+                    const results = (await Promise.all(laSessionBatches)).map(r =>
+                        ({ metadata: r.metadata, docs: r.docs.filter(d => ofClass(d.data() || {})) }));
                     const known = whole && !results.some(r => r.metadata?.fromCache);
                     hold(known ? upTo(await newest) : 0, new Map(results.flatMap(r => r.docs).map(d => [d.id, d])));
                     return results;
