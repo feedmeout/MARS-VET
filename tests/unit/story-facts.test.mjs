@@ -701,3 +701,28 @@ test('the walk-in cooler: a small valve cools too little, and the best repair is
     assert.match(story('hvac-refrigeration-05').decisionPoints[0].feedbackByOptionId['option-b'].en, /courier by 8:15 PM.*by 10 PM, not on Monday.*fish on ice.*call Chrysa/);
     assert.deepEqual(texts.filter((t) => /Municipal|Δημοτική|protects the technician's F-Gas|valve-seat|the valve seat|έδρα/.test(t)), []);
 });
+
+// The night shift was sent to press nitrogen into a network with open room ends, the
+// tray filled with condensate before the system had ever cooled, the kinked pipe
+// was to be cured with a bender, and a breaker that is not there kept tripping.
+// Fails against the unmodified tree: 1 of 1.
+test('the hotel handover: the open branches are capped, and the kinked pipe is cut out', () => {
+    const [roof, rooms] = story('hvac-refrigeration-04').locations;
+    assert.match(roof.content.hotspots[0].expectedDiagnosis.en, /open room branches are capped\..*Test again after the last rooms are connected/);
+    assert.match(roof.content.hotspots[0].expectedDiagnosis.el, /ανοιχτές διακλαδώσεις των δωματίων έχουν κλείσει με τάπες\..*νέα δοκιμή/);
+    for (const [panel, open] of [[rooms.content.arContent[0], ['108']], [rooms.content.arContent[1], ['207', '208']], [rooms.content.arContent[2], ['Floor 3', 'Floor 4']]]) {
+        for (const room of open) assert.match(panel.content.en.split('\n').find((l) => l.startsWith(room)), /capped/, room);
+        assert.equal(panel.content.el.match(/με τάπες/g).length, open.length);
+    }
+
+    assert.match(rooms.content.hotspots[0].expectedDiagnosis.en, /water from the drain test stays in the temporary tray\. Once the cooling runs/);
+    assert.match(rooms.content.hotspots[0].expectedDiagnosis.el, /νερό από τη δοκιμή αποστράγγισης.*Μόλις δουλέψει η ψύξη/);
+    assert.match(rooms.content.introduction.en, /8-10 hours after the cooling starts/);
+    assert.doesNotMatch(rooms.writingTask.scaffolding.high.template, /Tested/, 'no unit has run, so none is tested');
+
+    assert.match(roof.content.hotspots[2].expectedDiagnosis.en, /already kinked.*cut out this piece and make a new, wider bend/);
+    assert.match(roof.content.hotspots[2].expectedDiagnosis.el, /ήδη τσακισμένη.*να κόψει αυτό το κομμάτι/);
+    const texts = words(story('hvac-refrigeration-04'));
+    assert.deepEqual(texts.filter((t) => /requiring a spring bender|απαιτεί κουρμπαδόρο|60%|tripping|πέφτει κάθε|closes a live circuit/.test(t)), []);
+    assert.equal(texts.filter((t) => /tripped every 45 minutes; removed today|έπεφτε κάθε 45 λεπτά· σήμερα αφαιρέθηκε/.test(t)).length, 4);
+});

@@ -492,8 +492,8 @@
                     roles: {
                         navigator: L("You know about a problem on ODU-3 that never reached the written handover. Tell the team before tonight's work starts.",
                                      "Ξέρεις για ένα πρόβλημα στην ODU-3 που δεν γράφτηκε ποτέ στην παράδοση. Πες το στην ομάδα πριν ξεκινήσει η αποψινή δουλειά."),
-                        narrator: L("You have been dealing with the ODU-2 breaker all day. Share how often it trips and what you suspect.",
-                                    "Ασχολείσαι όλη μέρα με τον αυτόματο της ODU-2. Πες πόσο συχνά πέφτει και τι υποψιάζεσαι."),
+                        narrator: L("You have been dealing with the ODU-2 breaker all day. Share how often it tripped and what you suspect.",
+                                    "Ασχολείσαι όλη μέρα με τον αυτόματο της ODU-2. Πες πόσο συχνά έπεφτε και τι υποψιάζεσαι."),
                         recorder: L("You compared the handover form with the rooftop. Tell the team where the paperwork and the units disagree.",
                                     "Σύγκρινες το έντυπο παράδοσης με την ταράτσα. Πες στην ομάδα πού διαφωνούν τα χαρτιά με τις μονάδες."),
                         critic: L("Your inspection found a labelling problem on ODU-1's piping. Explain it before anyone pressurises the system.",
@@ -505,8 +505,8 @@
                 indoor_units_area: {
                     hints: [
                         H('hotspot:hvac04_room105_drain',
-                          "A drain problem can flood a guest room overnight. Note the room, the problem and who follows it up.",
-                          "Ένα πρόβλημα αποχέτευσης μπορεί να πλημμυρίσει ένα δωμάτιο μέσα στη νύχτα. Σημειώστε το δωμάτιο, το πρόβλημα και ποιος το παρακολουθεί."),
+                          "A drain problem can flood a guest room once the cooling runs. Note the room, the problem and who follows it up.",
+                          "Ένα πρόβλημα αποχέτευσης μπορεί να πλημμυρίσει ένα δωμάτιο μόλις δουλέψει η ψύξη. Σημειώστε το δωμάτιο, το πρόβλημα και ποιος το παρακολουθεί."),
                         H('hotspot:hvac04_floor3_available',
                           "Check the access plan against the work plan. Where can the night shift actually start?",
                           "Ελέγξτε το πρόγραμμα πρόσβασης σε σχέση με το πλάνο εργασιών. Από πού μπορεί πραγματικά να ξεκινήσει η νυχτερινή βάρδια;"),

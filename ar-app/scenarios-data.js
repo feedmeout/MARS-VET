@@ -6064,12 +6064,12 @@ const SCENARIOS_DATA = {
               "el": "Πολλαπλές ημιτελείς εργασίες σε διάφορες περιοχές καθιστούν δύσκολη τη σαφή σύνοψη"
             },
             "keyInfo": {
-              "en": "Reveals the overall project status (60% complete), the breaker delivery time (8 PM), and the tight bend warning for ODU-3 line 3",
-              "el": "Αποκαλύπτει τη συνολική κατάσταση του έργου (60% ολοκληρωμένο), τον χρόνο παράδοσης του διακόπτη (8 μ.μ.) και την προειδοποίηση για την κλειστή καμπή στη γραμμή 3 της ODU-3"
+              "en": "Reveals the overall project status (about half done), the breaker delivery time (8 PM), and the tight bend warning for ODU-3 line 3",
+              "el": "Αποκαλύπτει τη συνολική κατάσταση του έργου (περίπου το μισό έτοιμο), τον χρόνο παράδοσης του διακόπτη (8 μ.μ.) και την προειδοποίηση για την κλειστή καμπή στη γραμμή 3 της ODU-3"
             },
             "line": {
-              "en": "60% done, breaker at 8 PM. Mind the tight bend on ODU-3, line 3.",
-              "el": "Έγινε το 60%, ο διακόπτης έρχεται στις 20:00. Προσοχή στην κλειστή καμπή, ODU-3 γραμμή 3."
+              "en": "About half done, breaker at 8 PM. Mind the tight bend on ODU-3, line 3.",
+              "el": "Έγινε σχεδόν το μισό, ο διακόπτης στις 20:00. Προσοχή στην κλειστή καμπή, ODU-3 γραμμή 3."
             },
             "avatar": "technician_male_senior"
           },
@@ -6282,8 +6282,8 @@ const SCENARIOS_DATA = {
                     "el": "Κατάσταση ODU-1"
                   },
                   "content": {
-                    "en": "Floors 1-3\nInstall: COMPLETE\nElectrical: COMPLETE (OFF)\nPiping: Connected\nTest: READY\nAction: Pressure test",
-                    "el": "Όροφοι 1-3\nΕγκατάσταση: ΟΛΟΚΛΗΡΩΜΕΝΗ\nΗλεκτρικά: ΟΛΟΚΛΗΡΩΜΕΝΑ (OFF)\nΣωληνώσεις: Συνδεδεμένες\nΔοκιμή: ΕΤΟΙΜΗ\nΕνέργεια: Δοκιμή πίεσης"
+                    "en": "Floors 1-3\nInstall: COMPLETE\nElectrical: COMPLETE (OFF)\nPiping: Connected, open ends capped\nTest: READY\nAction: Pressure test",
+                    "el": "Όροφοι 1-3\nΕγκατάσταση: ΟΛΟΚΛΗΡΩΜΕΝΗ\nΗλεκτρικά: ΟΛΟΚΛΗΡΩΜΕΝΑ (OFF)\nΣωληνώσεις: Συνδεδεμένες, ανοιχτά άκρα με τάπες\nΔοκιμή: ΕΤΟΙΜΗ\nΕνέργεια: Δοκιμή πίεσης"
                   },
                   "position": {
                     "x": 0.3,
@@ -6300,8 +6300,8 @@ const SCENARIOS_DATA = {
                     "el": "Κατάσταση ODU-2"
                   },
                   "content": {
-                    "en": "Floors 4-6\nInstall: COMPLETE\nElectrical: WAITING\n(Breaker at 8PM)\nPiping: Connected\nAction: Wait for breaker",
-                    "el": "Όροφοι 4-6\nΕγκατάσταση: ΟΛΟΚΛΗΡΩΜΕΝΗ\nΗλεκτρικά: ΑΝΑΜΟΝΗ\n(Διακόπτης 8 μ.μ.)\nΣωληνώσεις: Συνδεδεμένες\nΕνέργεια: Αναμονή διακόπτη"
+                    "en": "Floors 4-6\nInstall: COMPLETE\nElectrical: WAITING\n(Breaker at 8PM)\nPiping: Connected, open ends capped\nAction: Wait for breaker",
+                    "el": "Όροφοι 4-6\nΕγκατάσταση: ΟΛΟΚΛΗΡΩΜΕΝΗ\nΗλεκτρικά: ΑΝΑΜΟΝΗ\n(Διακόπτης 8 μ.μ.)\nΣωληνώσεις: Συνδεδεμένες, ανοιχτά άκρα με τάπες\nΕνέργεια: Αναμονή διακόπτη"
                   },
                   "position": {
                     "x": -0.2,
@@ -6346,8 +6346,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "ODU-1 is fully connected. Night shift can begin the nitrogen pressure test immediately: 38 bar, held for 24 hours.",
-                    "el": "Η ODU-1 είναι πλήρως συνδεδεμένη. Η νυχτερινή βάρδια μπορεί να ξεκινήσει αμέσως τη δοκιμή πίεσης με άζωτο: 38 bar για 24 ώρες."
+                    "en": "ODU-1 is connected and its open room branches are capped. Night shift can begin the nitrogen pressure test immediately: 38 bar, held for 24 hours. Test again after the last rooms are connected.",
+                    "el": "Η ODU-1 είναι συνδεδεμένη και οι ανοιχτές διακλαδώσεις των δωματίων έχουν κλείσει με τάπες. Η νυχτερινή βάρδια μπορεί να ξεκινήσει αμέσως τη δοκιμή πίεσης με άζωτο: 38 bar για 24 ώρες. Μετά τη σύνδεση των τελευταίων δωματίων χρειάζεται νέα δοκιμή."
                   },
                   "reportFieldKey": "odu1_status_handover",
                   "required": true,
@@ -6392,8 +6392,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Line 3 bend radius is below minimum. Night shift must use the spring bender or the line may kink and restrict refrigerant flow.",
-                    "el": "Η ακτίνα κάμψης γραμμής 3 είναι κάτω από το ελάχιστο. Η νυχτερινή βάρδια πρέπει να χρησιμοποιήσει κουρμπαδόρο ελατηρίου, αλλιώς η γραμμή μπορεί να τσακίσει και να περιορίσει τη ροή του ψυκτικού."
+                    "en": "Line 3 is bent too tightly and is already kinked, so it restricts refrigerant flow. Night shift must cut out this piece and make a new, wider bend with the spring bender.",
+                    "el": "Η γραμμή 3 έχει πολύ κλειστή καμπή και είναι ήδη τσακισμένη, άρα περιορίζει τη ροή του ψυκτικού. Η νυχτερινή βάρδια πρέπει να κόψει αυτό το κομμάτι και να κάνει νέα, πιο ανοιχτή καμπή με κουρμπαδόρο ελατηρίου."
                   },
                   "reportFieldKey": "odu3_hazard_handover",
                   "required": true,
@@ -6489,8 +6489,8 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει άκρη χωρίς προστατευτικό δίπλα στην ODU-1· σημεία αγκύρωσης C3, C4.\nΔεν δείχνει πού πάνε οι σωλήνες."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: My record shows ODU-2's temporary breaker tripping every 45 minutes.\nIt does not show if Giorgos logged it.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει ότι ο προσωρινός διακόπτης της ODU-2 πέφτει κάθε 45 λεπτά.\nΔεν δείχνει αν το κατέγραψε ο Γιώργος."
+                  "en": "NARRATOR ONLY: My record shows ODU-2's temporary breaker tripped every 45 minutes; removed today.\nIt does not show if Giorgos logged it.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: ο προσωρινός διακόπτης της ODU-2 έπεφτε κάθε 45 λεπτά· σήμερα αφαιρέθηκε.\nΔεν δείχνει αν το κατέγραψε ο Γιώργος."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows 18m of liquid-line pipe; suction is 7m short.\nIt does not show why ODU-3 is taped.",
@@ -6546,8 +6546,8 @@ const SCENARIOS_DATA = {
                     "el": "Κατερίνα Μανιάτη, τεχνικός ημερήσιας βάρδιας."
                   },
                   "scene": {
-                    "en": "My record shows ODU-2's temporary breaker tripping every 45 minutes.",
-                    "el": "Το αρχείο μου δείχνει ότι ο προσωρινός διακόπτης της ODU-2 πέφτει κάθε 45 λεπτά."
+                    "en": "My record shows ODU-2's temporary breaker tripped every 45 minutes; removed today.",
+                    "el": "Το αρχείο μου δείχνει: ο προσωρινός διακόπτης της ODU-2 έπεφτε κάθε 45 λεπτά· σήμερα αφαιρέθηκε."
                   },
                   "keyDetail": {
                     "en": "I suspect undersized wiring, not the heat.",
@@ -6720,8 +6720,8 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/hvac-refrigeration-04_indoor_units_area.svg",
             "content": {
               "introduction": {
-                "en": "Katerina worked on indoor units on floors 1-4 today. Her report must show which rooms are done and which have problems. Room 105's temporary drip tray will overflow in 8-10 hours.",
-                "el": "Η Κατερίνα δούλεψε σήμερα σε εσωτερικές μονάδες στους ορόφους 1-4. Η αναφορά της πρέπει να δείχνει ποια δωμάτια είναι έτοιμα και ποια έχουν προβλήματα. Ο προσωρινός δίσκος συμπυκνωμάτων στο Δωμάτιο 105 θα ξεχειλίσει σε 8-10 ώρες."
+                "en": "Katerina worked on indoor units on floors 1-4 today. Her report must show which rooms are done and which have problems. Room 105's temporary drip tray will overflow 8-10 hours after the cooling starts.",
+                "el": "Η Κατερίνα δούλεψε σήμερα σε εσωτερικές μονάδες στους ορόφους 1-4. Η αναφορά της πρέπει να δείχνει ποια δωμάτια είναι έτοιμα και ποια έχουν προβλήματα. Ο προσωρινός δίσκος στο Δωμάτιο 105 θα ξεχειλίσει 8-10 ώρες μετά την έναρξη της ψύξης."
               },
               "scenario": {
                 "en": "Handover on the hotel floors.",
@@ -6736,8 +6736,8 @@ const SCENARIOS_DATA = {
                     "el": "Κατάσταση Ορόφου 1"
                   },
                   "content": {
-                    "en": "101-104: DONE\n105: Drain issue\n106-107: DONE\n108: Blocked\n\nTotal: 6/8 complete",
-                    "el": "101-104: ΕΓΙΝΑΝ\n105: Πρόβλημα αποστράγγισης\n106-107: ΕΓΙΝΑΝ\n108: Μπλοκαρισμένο\n\nΣύνολο: 6/8 ολοκληρωμένα"
+                    "en": "101-104: DONE\n105: Drain issue\n106-107: DONE\n108: Blocked, pipes capped\n\nTotal: 6/8 complete",
+                    "el": "101-104: ΕΓΙΝΑΝ\n105: Πρόβλημα αποστράγγισης\n106-107: ΕΓΙΝΑΝ\n108: Μπλοκαρισμένο, σωλήνες με τάπες\n\nΣύνολο: 6/8 ολοκληρωμένα"
                   },
                   "position": {
                     "x": 0.3,
@@ -6754,8 +6754,8 @@ const SCENARIOS_DATA = {
                     "el": "Κατάσταση Ορόφου 2"
                   },
                   "content": {
-                    "en": "201-206: DONE\n207: Mounted only\n208: No access\n\nTotal: 6/8 complete",
-                    "el": "201-206: ΕΓΙΝΑΝ\n207: Μόνο τοποθέτηση\n208: Χωρίς πρόσβαση\n\nΣύνολο: 6/8 ολοκληρωμένα"
+                    "en": "201-206: DONE\n207: Mounted only, pipes capped\n208: No access, pipes capped\n\nTotal: 6/8 complete",
+                    "el": "201-206: ΕΓΙΝΑΝ\n207: Μόνο τοποθέτηση, σωλήνες με τάπες\n208: Χωρίς πρόσβαση, σωλήνες με τάπες\n\nΣύνολο: 6/8 ολοκληρωμένα"
                   },
                   "position": {
                     "x": -0.2,
@@ -6772,8 +6772,8 @@ const SCENARIOS_DATA = {
                     "el": "Κατάσταση Ορόφων 3-4"
                   },
                   "content": {
-                    "en": "Floor 3: 3/8 complete\nFloor 4: 0/8 complete\n\nNight shift can access:\nRooms 304-308\nRooms 401-408",
-                    "el": "Όροφος 3: 3/8 ολοκληρωμένα\nΌροφος 4: 0/8 ολοκληρωμένα\n\nΗ νυχτερινή βάρδια έχει πρόσβαση σε:\nΔωμάτια 304-308\nΔωμάτια 401-408"
+                    "en": "Floor 3: 3/8 complete, rest capped\nFloor 4: 0/8 complete, capped\n\nNight shift can access:\nRooms 304-308\nRooms 401-408",
+                    "el": "Όροφος 3: 3/8 ολοκληρωμένα, τα υπόλοιπα με τάπες\nΌροφος 4: 0/8 ολοκληρωμένα, με τάπες\n\nΗ νυχτερινή βάρδια έχει πρόσβαση σε:\nΔωμάτια 304-308\nΔωμάτια 401-408"
                   },
                   "position": {
                     "x": 0.5,
@@ -6800,8 +6800,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Temporary drip tray in Room 105 will overflow in 8-10 hours. Night shift must empty tray or re-route drain.",
-                    "el": "Ο προσωρινός δίσκος συμπυκνωμάτων στο δωμάτιο 105 θα υπερχειλίσει σε 8-10 ώρες. Η νυχτερινή βάρδια πρέπει να τον αδειάσει ή να αλλάξει διαδρομή αποστράγγισης."
+                    "en": "Room 105's drain runs uphill: water from the drain test stays in the temporary tray. Once the cooling runs, the tray will overflow in 8-10 hours. Night shift must empty it and re-route the drain before start-up.",
+                    "el": "Η αποχέτευση στο δωμάτιο 105 πάει ανηφορικά: το νερό από τη δοκιμή αποστράγγισης μένει στον προσωρινό δίσκο. Μόλις δουλέψει η ψύξη, ο δίσκος θα ξεχειλίσει σε 8-10 ώρες. Η νυχτερινή βάρδια πρέπει να τον αδειάσει και να αλλάξει διαδρομή αποστράγγισης πριν από την εκκίνηση."
                   },
                   "reportFieldKey": "room105_drain_handover",
                   "required": true,
@@ -7113,7 +7113,7 @@ const SCENARIOS_DATA = {
               },
               "scaffolding": {
                 "high": {
-                  "template": "INDOOR UNIT INSTALLATION STATUS\n═══════════════════════════════════════\n\nTechnician: Katerina Maniatis\nDate: _______________\nHandover To: Eleni Theodorou\n\n═══════════════════════════════════════\nFLOOR 1 (Rooms 101-108)\n═══════════════════════════════════════\n\n| Room | Mounted | Piped | Wired | Tested | Notes |\n|------|---------|-------|-------|--------|-------|\n| 101  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 102  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 103  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 104  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 105  | [X]     | [X]   | [X]   | [X]    | ⚠️ ___ |\n| 106  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 107  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 108  | [ ]     | [ ]   | [ ]   | [ ]    | ⛔ ___ |\n\nFloor 1 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOOR 2 (Rooms 201-208)\n═══════════════════════════════════════\n\n| Room | Status      | Notes                      |\n|------|-------------|----------------------------|\n| 201  | COMPLETE    |                            |\n| 202  | COMPLETE    |                            |\n| 203  | COMPLETE    |                            |\n| 204  | COMPLETE    |                            |\n| 205  | COMPLETE    |                            |\n| 206  | COMPLETE    |                            |\n| 207  | PARTIAL     | _______________            |\n| 208  | NO ACCESS   | _______________            |\n\nFloor 2 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOORS 3-4 STATUS\n═══════════════════════════════════════\n\nFloor 3: Rooms 301-303 COMPLETE, 304-308 _______________\nFloor 4: All rooms _______________, keys at _______________\n\n═══════════════════════════════════════\nPROBLEM ROOMS - DETAILED\n═══════════════════════════════════════\n\nRoom 105 Issue:\n• Problem: _______________\n• Temporary Fix: _______________\n• Permanent Fix Needed: _______________\n• Action for Night Shift: _______________\n\nRoom 207 Issue:\n• Problem: _______________\n• Parts Needed: _______________\n• When Available: _______________\n\nRoom 108 Issue:\n• Problem: _______________\n• Resolution: _______________\n• When Accessible: _______________\n\n═══════════════════════════════════════\nTOOL LOCATIONS\n═══════════════════════════════════════\n\nFloor 3 corridor: _______________\nFloor 4 storage: _______________\n\n═══════════════════════════════════════\nRECOMMENDED WORK ORDER FOR NIGHT SHIFT\n═══════════════════════════════════════\n\n1. _______________\n2. _______________\n3. _______________",
+                  "template": "INDOOR UNIT INSTALLATION STATUS\n═══════════════════════════════════════\n\nTechnician: Katerina Maniatis\nDate: _______________\nHandover To: Eleni Theodorou\n\n═══════════════════════════════════════\nFLOOR 1 (Rooms 101-108)\n═══════════════════════════════════════\n\n| Room | Mounted | Piped | Wired | Check  | Notes |\n|------|---------|-------|-------|--------|-------|\n| 101  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 102  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 103  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 104  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 105  | [X]     | [X]   | [X]   | [X]    | ⚠️ ___ |\n| 106  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 107  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 108  | [ ]     | [ ]   | [ ]   | [ ]    | ⛔ ___ |\n\nFloor 1 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOOR 2 (Rooms 201-208)\n═══════════════════════════════════════\n\n| Room | Status      | Notes                      |\n|------|-------------|----------------------------|\n| 201  | COMPLETE    |                            |\n| 202  | COMPLETE    |                            |\n| 203  | COMPLETE    |                            |\n| 204  | COMPLETE    |                            |\n| 205  | COMPLETE    |                            |\n| 206  | COMPLETE    |                            |\n| 207  | PARTIAL     | _______________            |\n| 208  | NO ACCESS   | _______________            |\n\nFloor 2 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOORS 3-4 STATUS\n═══════════════════════════════════════\n\nFloor 3: Rooms 301-303 COMPLETE, 304-308 _______________\nFloor 4: All rooms _______________, keys at _______________\n\n═══════════════════════════════════════\nPROBLEM ROOMS - DETAILED\n═══════════════════════════════════════\n\nRoom 105 Issue:\n• Problem: _______________\n• Temporary Fix: _______________\n• Permanent Fix Needed: _______________\n• Action for Night Shift: _______________\n\nRoom 207 Issue:\n• Problem: _______________\n• Parts Needed: _______________\n• When Available: _______________\n\nRoom 108 Issue:\n• Problem: _______________\n• Resolution: _______________\n• When Accessible: _______________\n\n═══════════════════════════════════════\nTOOL LOCATIONS\n═══════════════════════════════════════\n\nFloor 3 corridor: _______________\nFloor 4 storage: _______________\n\n═══════════════════════════════════════\nRECOMMENDED WORK ORDER FOR NIGHT SHIFT\n═══════════════════════════════════════\n\n1. _______________\n2. _______________\n3. _______________",
                   "answers": [
                     null,
                     {"accept":{"en":["drain","condensate","drip tray","tray","standing water","stagnating"],"el":["αποστραγγισ","συμπυκνωμ","δισκ","λεκαν","αποχετ","αποχ.","λιμνάζον νερό","λιμνάζει"],"also":["water","condensation","slope","leaking","a leak"]},"hint":{"en":"The Floor 1 status panel flags Room 105 with a specific issue.","el":"Ο πίνακας κατάστασης 1ου ορόφου επισημαίνει το Δωμάτιο 105 με συγκεκριμένο πρόβλημα."}},
@@ -7306,8 +7306,8 @@ const SCENARIOS_DATA = {
               "el": "Επικοινωνία Πληροφοριών Ασφαλείας"
             },
             "situation": {
-              "en": "The outgoing team has several safety-critical pieces of information: electrical breakers are OFF and must not be energized without testing, there is a tight bend on ODU-3 line 3 requiring a spring bender, and hotel guests require quiet hours after 10 PM. How should these safety points be communicated?",
-              "el": "Η εξερχόμενη ομάδα έχει πολλές κρίσιμες για την ασφάλεια πληροφορίες: οι ηλεκτρικοί διακόπτες είναι OFF και δεν πρέπει να ενεργοποιηθούν χωρίς δοκιμή, υπάρχει κλειστή καμπή στη γραμμή 3 της ODU-3 που απαιτεί κουρμπαδόρο ελατηρίου, και οι πελάτες του ξενοδοχείου απαιτούν ώρες κοινής ησυχίας μετά τις 10 μ.μ. Πώς πρέπει να κοινοποιηθούν αυτά τα σημεία ασφαλείας;"
+              "en": "The outgoing team has several safety-critical pieces of information: electrical breakers are OFF and must not be energized without testing, a kinked bend on ODU-3 line 3 must be cut out and made again, and hotel guests require quiet hours after 10 PM. How should these safety points be communicated?",
+              "el": "Η εξερχόμενη ομάδα έχει πολλές κρίσιμες για την ασφάλεια πληροφορίες: οι ηλεκτρικοί διακόπτες είναι OFF και δεν πρέπει να ενεργοποιηθούν χωρίς δοκιμή, μια τσακισμένη καμπή στη γραμμή 3 της ODU-3 πρέπει να κοπεί και να ξαναγίνει, και οι πελάτες του ξενοδοχείου απαιτούν ώρες κοινής ησυχίας μετά τις 10 μ.μ. Πώς πρέπει να κοινοποιηθούν αυτά τα σημεία ασφαλείας;"
             },
             "options": [
               {
@@ -7363,8 +7363,8 @@ const SCENARIOS_DATA = {
                 "el": "Ο επικεφαλής βάρδιας Γιώργος υπογράφει το φύλλο παράδοσης. 'Τέλεια — μια πλαισιωμένη ενότητα ασφαλείας που ο Σταύρος διαβάζει φωναχτά και μονογράφει, συν γραπτό αρχείο αν το ζητήσει κανείς αύριο. Κατάσταση διακόπτη, κίνδυνος στην καμπή, ώρες ησυχίας — όλα αδύνατο να παραβλεφθούν. Έτσι αποφεύγονται τραυματισμοί στις παραδόσεις.'"
               },
               "inline_mentions": {
-                "en": "Outgoing lead Giorgos hesitates. 'Scattering the warnings through the normal status lines means the incoming tech is reading about materials and stumbling onto a de-energised breaker in the same paragraph. One missed bullet at 3 AM and somebody closes a live circuit. Pull safety out and put it first.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. 'Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Μία σημείωση να χαθεί στις 3 π.μ. και κάποιος δίνει ρεύμα στο κύκλωμα. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.'"
+                "en": "Outgoing lead Giorgos hesitates. 'Scattering the warnings through the normal status lines means the incoming tech is reading about materials and stumbling onto a de-energised breaker in the same paragraph. One missed bullet at 3 AM and somebody switches on a circuit that must stay off. Pull safety out and put it first.'",
+                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. 'Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Μία σημείωση να χαθεί στις 3 π.μ. και κάποιος δίνει ρεύμα σε κύκλωμα που πρέπει να μείνει εκτός τάσης. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.'"
               },
               "verbal_only": {
                 "en": "Outgoing lead Giorgos stops the pen mid-air. 'No — not for breaker status. If there is no signature, there is no handover. Six months from now an insurance investigator is going to ask who was told what, and 'I said it at the meeting' is not an answer. Write it down or we do not sign off.'",
