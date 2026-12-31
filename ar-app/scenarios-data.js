@@ -21767,8 +21767,8 @@ const SCENARIOS_DATA = {
               "el": "Η απάντηση πρέπει να δοθεί μέσα σε 72 ώρες, και κάθε ένα από τα τέσσερα τμήματα πιστεύει ότι το πρόβλημα ξεκίνησε αλλού."
             },
             "keyInfo": {
-              "en": "Knows the platform's reply rules: reply within 72 hours, and never publish room numbers, staff names, booking details or compensation.",
-              "el": "Γνωρίζει τους κανόνες απάντησης της πλατφόρμας: απάντηση μέσα σε 72 ώρες, και ποτέ δημοσίευση αριθμών δωματίων, ονομάτων προσωπικού, στοιχείων κράτησης ή αποζημίωσης."
+              "en": "Knows the hotel's own reply rules: reply within 72 hours, and never publish room numbers, staff names, booking details or compensation.",
+              "el": "Γνωρίζει τους κανόνες απάντησης του ξενοδοχείου: απάντηση μέσα σε 72 ώρες, και ποτέ δημοσίευση αριθμών δωματίων, ονομάτων προσωπικού, στοιχείων κράτησης ή αποζημίωσης."
             },
             "line": {
               "en": "We reply within 72 hours, and never publish room numbers, staff names or compensation.",

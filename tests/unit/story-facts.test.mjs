@@ -784,6 +784,14 @@ test('the festival: the keys take the condition, the policy and the rule that th
     assert.equal(grade('tourism-06', 1, 11, '5 stations'), 'correct');
 });
 
+// No review platform makes a hotel answer within 72 hours: that rule is the hotel's.
+// Fails against the unmodified tree: 1 of 1.
+test('the guest review: the rule on the reply is the hotel\'s own', () => {
+    const texts = words(story('tourism-x1'));
+    assert.deepEqual(texts.filter((t) => /platform's reply rules|κανόνες απάντησης της πλατφόρμας/.test(t)), []);
+    assert.equal(texts.filter((t) => /hotel's own reply rules|κανόνες απάντησης του ξενοδοχείου/.test(t)).length, 2);
+});
+
 // The overbooking story taught a rule that does not exist: 12 (and 14) hours'
 // notice to the guests, €5,000 for each guest and €15,000 for a late notice. The
 // law asks the hotel for a stay of the same category in the same area, with the
