@@ -160,7 +160,7 @@ test('every seam is published, including the two that were stranded', () => {
     // gap is permanent and disclosure is the whole remedy.
     // Without it a paper row's empty turn_balance reads as a zero — "the team
     // never took turns" — which is a finding, not an absence.
-    assert.equal(s.knownGaps.map((g) => g.id).join(','), 'R16-AR-ONLY-PROCESS,C1-DNT');
+    assert.equal(s.knownGaps.map((g) => g.id).join(','), 'R16-AR-ONLY-PROCESS,C1-DNT,FLCAS-EIGHT-ITEMS');
     // The PAPER_SYMMETRIC print-kit seam: the kit was the asymmetric one for
     // every paper class, so rows labelled mechanism=SYMMETRIC describe a
     // manipulation that did not happen. Undetectable from the data — the app

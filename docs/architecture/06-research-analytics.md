@@ -1293,6 +1293,7 @@ every page that loads an export module must load it first. It publishes
 |---|---|
 | `R16-AR-ONLY-PROCESS` (gap) | The process measures come from different instruments — the app for AR arms, self-report micro-surveys for paper arms — and the app-side set is null for paper rows in every app-side table. Neither null is a zero; do not pool or difference them. Paper lessons the teacher or an observer coded also appear in `observer_codes` (`data_source = OBSERVER_CODED`, same column names and keys, construct-equivalent but a different instrument); a lesson nobody coded has no observer row. The columns that *do* support a clean four-cell contrast are named explicitly. |
 | `C1-DNT` (gap) | Do Not Track / GPC students contribute no `sessions` or `events` rows, while their work and questionnaires appear normally. |
+| `FLCAS-EIGHT-ITEMS` (gap; a note on a name) | `sflcas_1` to `sflcas_8` are eight items from the Foreign Language Classroom Anxiety Scale (Horwitz, Horwitz and Cope, 1986), not the published S-FLCAS. Do not report them as the S-FLCAS; no item is reversed; report the reliability from the study's own data. No value and no column name has changed. |
 | `33b-paper-id-namespace` (discontinuity) | Two seams in the paper id space; `howToTell` explains `P_<hex8>` vs `P###` vs `S###` and names `questionnaires.paper_student_id` as the bridge. |
 | `O-07` (discontinuity) | One "Mark shared" press logged twice, **AR_ASYMMETRIC only** — a condition-correlated error. Raw `info_sharing_events` is never altered; `info_sharing_events_deduped` and `info_sharing_double_counted` ship beside it. Affected rows are **detected** (same role, same location, timestamps within `DEDUPE_WINDOW_MS = 2000`), not inferred from a date, because the fix reaches each device when that device loads the new bundle. |
 | `R14-PAPER-SYM-KIT` (discontinuity) | The printed station kit took no condition and produced the asymmetric layout for every paper class, so `PAPER_SYMMETRIC` rows may be labelled symmetric while receiving the asymmetric treatment. Not detectable from the data — establish it from the teacher's printing record. |
@@ -1411,7 +1412,7 @@ every page that loads an export module must load it first. It publishes
 | `ANSWER-OUTSIDE-LESSON` (discontinuity) | A signed-in student's questionnaire answered outside a live lesson names no teacher: every student on paper, and a pre-test before the first lesson. It now joins the one teacher whose answers, sessions, teams or paper log hold the `S###`, and a class left blank or typed in words takes the one class that lists it, so the admin's `analysis_main` has one row for the student. Before, the scores stood in a second row with no teacher and `never_joined_class` `TRUE`. The hub's `questionnaires.csv` keeps every answer as given, its class included, and now counts such an answer with the student's other answers of the wave in `duplicate_wave_count` and `duplicate_wave_rank`. The change applies to new exports, including answers from earlier weeks. |
 | `TRAINING-OUTSIDE-LESSON` (discontinuity) | A device that has joined no lesson yet writes the training mission of the waiting room with no teacher. That session now joins the one teacher whose answers, sessions, teams or paper log hold the `S###`; it adds nothing to the student's averages, attendance or arm, and no row to `manipulation_check`. Before, the admin's `analysis_main` held a second row for the student, with no teacher and `never_joined_class` `TRUE`, and `manipulation_check` one more row for the team, for week 0. The session, station and longitudinal tables keep its rows. The change applies to new exports, including earlier weeks. |
 | `ARM-CHECK-TWO-ARMS` (discontinuity) | A student whose lessons were played in more than one of the four arms, as when the teacher changes the arm of the class between two lessons, reads `mismatch` in `arm_check`. Before, `analysis_main` compared only the newest arm with the pin of the class: such a row read `match`, though its averages take in the lessons of both arms. No row is dropped and no other column changes. The change applies to new exports, including earlier weeks. |
-| `CHANGE-SCORE-DECIMALS` (discontinuity) | The four change scores of `analysis_main` have the three decimals of the means they are taken from. Before, they were rounded to two, and the mean of the eight S-FLCAS items moves in steps of 0.125: a rise of 0.125 read 0.13 and a fall of 0.125 read -0.12, so every second possible S-FLCAS change stood 0.005 too high. The means and the WTC changes were right. The change applies to new exports, including earlier answers. |
+| `CHANGE-SCORE-DECIMALS` (discontinuity) | The four change scores of `analysis_main` have the three decimals of the means they are taken from. Before, they were rounded to two, and the mean of the eight anxiety items moves in steps of 0.125: a rise of 0.125 read 0.13 and a fall of 0.125 read -0.12, so every second possible anxiety change stood 0.005 too high. The means and the WTC changes were right. The change applies to new exports, including earlier answers. |
 | `EARLY-SEAT-JOINED` (discontinuity) | A student who took a seat before the `S###` was reserved (consent given later in the lesson, or a slow network) stays in the team record under a provisional code, and `never_joined_class` read `TRUE`. The export follows the reservation to the `S###`, and the flag reads `FALSE`. The change applies to new exports, including earlier weeks. |
 | `SEATS-FOLLOW-LIST` (discontinuity) | In a team that has lost a student for good, the holder of a pair of roles sees both pieces of the story and the clues of both, and "Mark shared" shares both. Before, the card, the clues and the shares counted the size the team was formed with: one piece was out of the team's reach and its share was missing, while the role history credited both roles. Each device changes when it loads the new bundle; stored shares are not corrected. |
 | `KIOSK-NAME-ACCENTS` (discontinuity) | Both paper arms. The `P_` code a kiosk makes from the typed class and name ignores accents, as it ignores capitals and spaces. Before, a Greek student who typed the name in capitals (which carry no accent) at one station and in small letters at the next got two codes and stood in the data as two participants. Of the class only letters and digits count, and the Greek and Latin capitals that look the same are one letter: `P 7` and `P7` gave two codes. The exports find the class of a typed name in the same way; before, a class whose name holds a space was never found, and its stations had the id `paper_W#_S#` of an unmapped class. A device keeps a code it has given. |
@@ -1655,16 +1656,25 @@ Instruments and waves (`SECTIONS` in the page):
 
 | Construct | Codes | Waves | Scale |
 |---|---|---|---|
-| S-FLCAS | `sflcas_1..8` | T1, T2, T3 | 5-point agreement |
+| Foreign language anxiety | `sflcas_1..8` | T1, T2, T3 | 5-point agreement |
 | WTC | `wtc_meaning_1..5`, `wtc_form_1..5` | T1, T2, T3 | 5-point |
 | Cognitive load | `icl_1..2`, `ecl_1..3`, `gcl_1..2` | T2 only | 7-point |
 | Condition checks | `manip_asymmetry`, `manip_sharing`, `manip_role_clarity` | T2, T3 | 5-point agreement |
 | Demographics | `age, gender, l1, years_english, prior_ar_experience, prior_vr_experience` | T1 only | — |
 
 Scoring lives in the export, not the page: `research-analytics-export._scoreWave()`
-takes **per-item means** with **no reverse-coded S-FLCAS items** —
+takes **per-item means** with **no reverse-coded anxiety items** —
 `sflcas_total`, `wtc_meaning_total`, `wtc_form_total`, `wtc_total` (all ten WTC
 items), `icl_mean`, `ecl_mean`, `gcl_mean`.
+
+The anxiety items are eight items from the Foreign Language Classroom Anxiety
+Scale (Horwitz, Horwitz and Cope, 1986), chosen for this study. The column names
+read like the published short form, the S-FLCAS (Botes et al., 2022,
+doi 10.1093/applin/amac018), but the set is not that instrument: the S-FLCAS has
+two reverse-scored items and one on volunteering answers, and none of the three
+is here. The scores must not be reported as the S-FLCAS, and the reliability of
+the set must be reported from the study's own data (register note
+`FLCAS-EIGHT-ITEMS`).
 
 Identity has two branches:
 
@@ -2005,8 +2015,8 @@ data exists.
 
 The questions the research subsystem leaves open — whether the live project
 holds any legacy `classes` documents; whether anything populates the `students` fields `getStudents()`
-reads; whether the S-FLCAS and WTC item sets are complete instruments or short
-forms; and the `story_completeness` denominator — are collected under
+reads; whether the WTC item set is a complete instrument or a short
+form; and the `story_completeness` denominator — are collected under
 *Research and analytics* in [known-unknowns.md](known-unknowns.md).
 
 ---

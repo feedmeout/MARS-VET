@@ -42,8 +42,9 @@
     //    written under exactly the same name so exports align with the analysis
     //    workbooks column-for-column. Greek wording follows the study's
     //    back-translated administration versions; the English source text
-    //    (Botes et al. 2022; Peng & Woodrow 2010; Klepsch et al. 2017) is
-    //    kept for the EN toggle.
+    //    (Horwitz, Horwitz & Cope 1986; Peng & Woodrow 2010; Klepsch et al.
+    //    2017) is kept for the EN toggle. The sflcas_ items are eight items of
+    //    the FLCAS, not the published S-FLCAS (note FLCAS-EIGHT-ITEMS).
     const SCALES = {
         agree5: {
             n: 5,
@@ -655,7 +656,7 @@
      * ("There are unfinished answers on the device. Are they yours?") is by
      * then literally true of B's own work. adopt() merges A's values over B's
      * on every shared item code, re-stamps the draft as B's, and B submits
-     * A's S-FLCAS and WTC answers under B's research code with their own
+     * A's anxiety and WTC answers under B's research code with their own
      * destroyed. The same button stayed live after a submit and after "Next
      * student", so a third student could adopt A's answers too.
      */

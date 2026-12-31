@@ -11,14 +11,14 @@
  *     ignore the bar, answer items of their own, then tap "Yes, continue them", and the
  *     question ("There are unfinished answers on the device. Are they yours?") would by
  *     then be literally true of B's own work: adopt() merges A's values over B's on every
- *     shared item code and re-stamps the draft as B's, so B submits A's S-FLCAS and WTC
+ *     shared item code and re-stamps the draft as B's, so B submits A's anxiety and WTC
  *     answers under B's research code with their own destroyed. With A answering five items
  *     with 1, B ignoring the bar and answering the same five with 5, then tapping yes, the
  *     screen shows B's five 5s, and the bar is gone after "Next student".
  *  2. The identity hint states what is stored. #paper-bridge-hint must not read "Neither
  *     is stored with your answers": the NAME is folded into an opaque pseudonym, but
  *     submitQuestionnaire sets doc.classId to the raw typed text on the same document as
- *     age, gender, l1, years_english and every S-FLCAS/WTC score, and firestore.rules
+ *     age, gender, l1, years_english and every anxiety/WTC score, and firestore.rules
  *     whitelists it. A data-handling statement shown next to the consent copy, to minors,
  *     must be true.
  *  3. "Reset sandbox" keeps every class's condition pin. mcV2ResetDefaultClass sweeps any

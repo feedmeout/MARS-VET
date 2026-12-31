@@ -760,7 +760,7 @@ class DataExportManager {
      * it files as a genuine create rather than overwriting. That page's own
      * source says it twice: "nothing in the export dedupes them."
      *
-     * Two contradictory S-FLCAS rows for one participant at one timepoint is
+     * Two contradictory anxiety rows for one participant at one timepoint is
      * not a cosmetic problem. Loaded into SPSS it double-weights that student
      * in the between-groups tests, and a paired T1→T2 merge on student_id
      * fans out into a many-to-many join that silently multiplies their rows.

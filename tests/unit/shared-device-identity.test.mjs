@@ -94,7 +94,7 @@ const MUST_SURVIVE = [
     'marsvet-erasure-queue', 'marsvet-offline-queue',
     // Research data that exists NOWHERE ELSE until it flushes, and all
     // three were being swept. The questionnaire queue holds a wave submitted
-    // on dropped wifi (S-FLCAS / WTC / cognitive load — the study's primary
+    // on dropped wifi (anxiety / WTC / cognitive load — the study's primary
     // outcome measures); the paper key IS the record for a micro-survey answer
     // by its own module's account; the fb queue holds analytics events not yet
     // written. A shared classroom tablet is exactly where dropped wifi and a

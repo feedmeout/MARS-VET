@@ -1185,7 +1185,7 @@ coded", never 0.
   each scoped `where('teacherUid','==',uid)` for a non-admin, unscoped for an admin.
 - **Erasure**: cascade key `studentId`.
 - **Rules**: `update` accepts only an identical retry. On `create`, `isValidQuestionnaire()`
-  requires the ID, wave, student ID, class ID, timestamp and all S-FLCAS and WTC items.
+  requires the ID, wave, student ID, class ID, timestamp and all anxiety and WTC items.
   T1 also requires demographics, T2 requires cognitive load and manipulation checks,
   and T3 requires manipulation checks. Allowed keys are `id, timepoint,
   studentId, paperStudentId, classId, condition, timestamp, teacherUid`, `sflcas_1..8`,
@@ -1210,7 +1210,7 @@ coded", never 0.
 | `paperStudentId` | bridge field: the paper-arm student's kiosk `P_<hex8>`, so psychometrics join to micro-surveys |
 | `classId`, `condition` | signed in: class and arm from the `marsvet-team` / `marsvet-condition` blobs (a class the student typed comes first). Kiosk: `classId` is the class's name, chosen from the paper classes of the device's teacher (`ar-app/js/paper-classes.js`) or typed where it holds none, and there is no `condition` |
 | `teacherUid` | **ownership stamp**, absent when no owner is known (then admin-only). Signed in: the class-session link `marsvet-active-class-session.teacherUid`, the value stamped on the student's sessions and events. Kiosk: the teacher signed into the hub on the device (`marsvet-classes-owner-uid`), then the class-session link; with neither, the kiosk keeps the answers in the form and sends nothing until a teacher signs in (seam `KIOSK-OWNER-REQUIRED`) |
-| `sflcas_*`, `wtc_*`, `icl/ecl/gcl_*`, `manip_*` | Likert item scores — the study's primary outcome measures |
+| `sflcas_*`, `wtc_*`, `icl/ecl/gcl_*`, `manip_*` | Likert item scores — the study's primary outcome measures. `sflcas_*` are eight items from the Foreign Language Classroom Anxiety Scale (Horwitz, Horwitz and Cope, 1986), not the published S-FLCAS (register note `FLCAS-EIGHT-ITEMS`) |
 | `age, gender, l1, years_english, prior_ar_experience, prior_vr_experience` | demographics (T1) |
 
 ### paper_micro_surveys

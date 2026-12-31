@@ -10,12 +10,15 @@
  *   1. every answer of every wave reaches its column, in both exports, with the
  *      number the student chose, and the rules let each item in;
  *   2. every scale is the plain mean of its own items, no more and no fewer:
- *      8 S-FLCAS, 5 + 5 WTC, 2 ICL, 3 ECL, 2 GCL, none of them turned round
+ *      8 anxiety, 5 + 5 WTC, 2 ICL, 3 ECL, 2 GCL, none of them turned round
  *      (every item is worded in the direction of its scale);
  *   3. a change score is exactly the later mean minus the T1 mean. Rounded to
- *      two decimals, a rise of one point on one of the eight S-FLCAS items read
- *      0.13 and a fall of one point -0.12. Fails on that code, for the S-FLCAS;
- *      1 and 2 pass either way.
+ *      two decimals, a rise of one point on one of the eight anxiety items read
+ *      0.13 and a fall of one point -0.12. Fails on that code, for the anxiety score;
+ *      1 and 2 pass either way;
+ *   4. the anxiety items go by their true name. The labels of the statistics
+ *      file called them the S-FLCAS, a published short form that they are not.
+ *      Fails on that code.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -154,4 +157,22 @@ test('3. a change score is exactly the later mean minus the T1 mean', async () =
         }
     }
     assert.ok(rises && falls, 'the invented answers hold changes in both directions');
+});
+
+test('4. the anxiety items are named as eight items of the FLCAS, never as the published short form', async () => {
+    const ctx = realm();
+    vm.runInContext(read('ar-app/analytics/export-seams.js'), ctx);
+    const { knownGaps, knownDiscontinuities } = ctx.MARSVET_exportSeams();
+    const note = knownGaps.find((g) => g.id === 'FLCAS-EIGHT-ITEMS');
+    assert.match(note.summary, /eight items from the Foreign Language Classroom Anxiety Scale \(Horwitz, Horwitz and Cope, 1986\)/);
+    assert.match(note.summary, /NOT the published short form, the S-FLCAS/);
+    assert.match(note.summary, /No item is reversed/);
+    assert.match(note.summary, /reliability of the set from the data of the study/);
+    const others = JSON.stringify([knownGaps.filter((g) => g !== note), knownDiscontinuities]);
+    assert.ok(!others.includes('S-FLCAS'), 'another register entry');
+    // Every other mention, in the export and in the docs that describe it, says that the set is not that instrument.
+    for (const f of ['ar-app/analytics/research-analytics-export.js', 'ar-app/js/pages/research-questionnaire/questionnaire.js',
+        'ar-app/research-questionnaire.html', 'docs/DATA_MODEL.md']) {
+        for (const line of read(f).split('\n').filter((l) => l.includes('S-FLCAS'))) assert.match(line, /not the published S-FLCAS/i, f);
+    }
 });

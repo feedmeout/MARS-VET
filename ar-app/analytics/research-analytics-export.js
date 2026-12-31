@@ -936,7 +936,7 @@ class ResearchAnalyticsExport {
 
     /**
      * Score one questionnaire wave. Item codes and scoring follow the study
-     * appendix and the analysis workbooks exactly: NO reverse-coded S-FLCAS
+     * appendix and the analysis workbooks exactly: NO reverse-coded anxiety
      * items, WTC split 5 meaning / 5 form, subscale scores are per-item
      * means. Missing components resolve to null, never NaN.
      */
@@ -965,7 +965,7 @@ class ResearchAnalyticsExport {
     }
 
     /**
-     * Export pretest (T1) questionnaires: demographics + S-FLCAS + WTC.
+     * Export pretest (T1) questionnaires: demographics + anxiety + WTC.
      */
     async exportPretestSurveys(options = {}) {
         const surveys = await this.getPretestSurveys(options);
@@ -993,7 +993,7 @@ class ResearchAnalyticsExport {
     }
 
     /**
-     * Export immediate-posttest (T2) questionnaires: S-FLCAS + WTC +
+     * Export immediate-posttest (T2) questionnaires: anxiety + WTC +
      * cognitive load (ICL/ECL/GCL) + the three condition checks.
      */
     async exportPosttestSurveys(options = {}) {
@@ -1027,7 +1027,7 @@ class ResearchAnalyticsExport {
     }
 
     /**
-     * Export delayed-posttest (T3) questionnaires: S-FLCAS + WTC + the
+     * Export delayed-posttest (T3) questionnaires: anxiety + WTC + the
      * three condition checks.
      */
     async exportDelayedSurveys(options = {}) {
@@ -4184,9 +4184,11 @@ class ResearchAnalyticsExport {
             cefr_level: 'CEFR level of the class (most recent session)',
             years_english: 'Years of prior English study',
             prior_ar_experience: 'Self-reported prior AR experience',
-            sflcas_total: 'S-FLCAS foreign-language anxiety, pre (T1)',
-            sflcas_total_post: 'S-FLCAS foreign-language anxiety, post',
-            sflcas_change: 'S-FLCAS change (post minus pre)',
+            // Not the published S-FLCAS, whatever the column names suggest.
+            // Note FLCAS-EIGHT-ITEMS.
+            sflcas_total: 'Foreign language anxiety, mean of eight FLCAS items (not the published S-FLCAS), pre (T1)',
+            sflcas_total_post: 'Foreign language anxiety, mean of eight FLCAS items, post',
+            sflcas_change: 'Foreign language anxiety change (post minus pre)',
             wtc_total: 'Willingness to communicate, pre (T1)',
             wtc_total_post: 'Willingness to communicate, post',
             wtc_change: 'WTC change (post minus pre)',
@@ -4207,9 +4209,9 @@ class ResearchAnalyticsExport {
             // The delayed wave. Change scores are measured against the
             // PRE-test, not against T2: retention asks what survived from
             // baseline. Empty for a student who did not sit T3 — not zero.
-            sflcas_total_delayed: 'S-FLCAS foreign-language anxiety, delayed post (T3)',
+            sflcas_total_delayed: 'Foreign language anxiety, mean of eight FLCAS items, delayed post (T3)',
             wtc_total_delayed: 'Willingness to communicate, delayed post (T3)',
-            sflcas_change_delayed: 'S-FLCAS change, T3 minus T1 (retention)',
+            sflcas_change_delayed: 'Foreign language anxiety change, T3 minus T1 (retention)',
             wtc_change_delayed: 'WTC change, T3 minus T1 (retention)',
             duplicate_waves_pre: 'Responses filed at T1 (1 = clean; >1 collapsed to earliest)',
             duplicate_waves_post: 'Responses filed at T2 (1 = clean; >1 collapsed to earliest)',
@@ -4292,7 +4294,7 @@ class ResearchAnalyticsExport {
             '*   do not contrast a behavioural count against a Likert self-report.',
             '*   word_count is app-instrumented too and is empty for the paper arms.',
             '*   The clean four-cell comparisons are the questionnaire battery',
-            '*   (S-FLCAS, WTC, cognitive load) and attendance.',
+            '*   (anxiety, WTC, cognitive load) and attendance.',
             '*   Paper lessons a teacher or observer coded carry their process',
             '*   measures in a separate table, observer_codes (data_source =',
             '*   OBSERVER_CODED), never in the two tables here.',

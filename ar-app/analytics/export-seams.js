@@ -173,7 +173,7 @@
             'week x station), so the share of paper lessons coded can be read off ' +
             'it against the paper classes\' teams and weeks. What supports a clean ' +
             'four-cell contrast without either instrument is the questionnaire ' +
-            'battery (S-FLCAS, WTC, cognitive load at T1/T2/T3), attendance, and ' +
+            'battery (anxiety, WTC, cognitive load at T1/T2/T3), attendance, and ' +
             'the teacher-graded written output.',
     }, {
         id: 'C1-DNT',
@@ -189,6 +189,20 @@
         whyNotQuantified: 'Counting suppressed sessions would require the suppressed ' +
             'device to report itself, which is the collection the signal refuses. ' +
             'The gap is disclosed instead of measured.',
+    }, {
+        // A note on a name, not a gap in the data and not a break in time.
+        id: 'FLCAS-EIGHT-ITEMS',
+        summary: 'sflcas_1 to sflcas_8 are eight items from the Foreign Language Classroom Anxiety Scale (Horwitz, Horwitz ' +
+            'and Cope, 1986), chosen for this study. They are NOT the published short form, the S-FLCAS (Botes et al., 2022, ' +
+            'doi 10.1093/applin/amac018), which has two reverse-scored items and one on volunteering answers; none of the ' +
+            'three is here. Do not report the scores as the S-FLCAS, and do not compare them with its norms or its published ' +
+            'reliability. No item is reversed: a score is the plain mean of the eight, and higher means more anxious. Report ' +
+            'the reliability of the set from the data of the study. The column names stay as they are.',
+        affects: ['sflcas_1 to sflcas_8', 'sflcas_total', 'sflcas_total_post', 'sflcas_change',
+                  'sflcas_total_delayed', 'sflcas_change_delayed'],
+        doesNotAffect: ['wtc_total', 'wtc_total_post', 'wtc_change', 'icl_mean', 'ecl_mean', 'gcl_mean'],
+        quantified: false,
+        whyNotQuantified: 'Nothing is missing and no value has changed: the note says what the items are.',
     }],
         knownDiscontinuities: [MARSVET_PAPER_ID_SEAM, {
         id: 'O-07',
@@ -3730,8 +3744,8 @@
         metric: 'sflcas_change, wtc_change, sflcas_change_delayed, wtc_change_delayed in analysis_main',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
         summary: 'A change score is the later mean minus the T1 mean, with the three decimals of the means. Before, it was ' +
-            'rounded to two, and the mean of the eight S-FLCAS items moves in steps of 0.125: a rise of 0.125 read 0.13 and ' +
-            'a fall of 0.125 read -0.12, so every second possible S-FLCAS change stood 0.005 too high. The WTC changes, in ' +
+            'rounded to two, and the mean of the eight anxiety items moves in steps of 0.125: a rise of 0.125 read 0.13 and ' +
+            'a fall of 0.125 read -0.12, so every second possible anxiety change stood 0.005 too high. The WTC changes, in ' +
             'steps of 0.1, were right.',
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,

@@ -820,7 +820,7 @@ demo class looks unopened, while preserving `teachers`, `users`, `students`,
 `deletionRequests` compliance records. Two deliberate non-obvious choices are
 recorded in the file:
 
-- `questionnaires` **is** in the default wipe set. It holds T1/T2/T3 (S-FLCAS,
+- `questionnaires` **is** in the default wipe set. It holds T1/T2/T3 (anxiety,
   WTC, cognitive load) keyed by the `S###` pseudonym that `pseudonymised_ids`
   mints. Deleting the registry while keeping the responses left orphaned
   psychometric rows under pseudonyms the next cohort would be reissued.

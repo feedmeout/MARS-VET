@@ -16,7 +16,7 @@ useRulesTestEnv('demo-rules-research-responses');
 //
 // All six used `allow read: if request.auth != null`. Every student signs in
 // anonymously, so that was effectively public: one console query returned the
-// whole cohort's age, gender, L1, years_english and S-FLCAS / WTC /
+// whole cohort's age, gender, L1, years_english and anxiety / WTC /
 // cognitive-load scores, keyed by a pseudonym that joins across all of them.
 //
 // `create` stays open to every signed-in session on purpose — anonymous

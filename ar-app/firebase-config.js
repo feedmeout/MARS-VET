@@ -209,7 +209,7 @@ window.MARSVET_clearStudentState = function (opts) {
             // queues the answers, and the flush runs on the NEXT load of
             // research-questionnaire.html. A shared classroom tablet — exactly
             // where dropped wifi and a student handover coincide — deleted the
-            // S-FLCAS / WTC / cognitive-load response of the student before.
+            // anxiety / WTC / cognitive-load response of the student before.
             // Those are the study's primary outcome measures, and the loss is
             // silent: the student saw the done card, because the queue write
             // succeeded.

@@ -8,7 +8,7 @@
  * the schema fails the build until someone decides, in writing, whether a wipe
  * should clear it.
  *
- * It matters because collections such as `questionnaires` (T1/T2/T3: S-FLCAS, WTC,
+ * It matters because collections such as `questionnaires` (T1/T2/T3: anxiety, WTC,
  * cognitive load, the study's primary dependent variables) are keyed by the S###
  * pseudonym minted by `pseudonymised_ids`. Clearing the registry and keeping the
  * rows would orphan psychometric data whose pseudonyms the next cohort would be

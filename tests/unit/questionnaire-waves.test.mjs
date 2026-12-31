@@ -17,7 +17,7 @@
  * a cleared browser or a kiosk double-submit each file a genuine second
  * document (the doc id carries Date.now()). research-questionnaire.html says
  * so in its own source, twice: "nothing in the export dedupes them." Two
- * S-FLCAS rows for one participant at one timepoint double-weight that
+ * anxiety rows for one participant at one timepoint double-weight that
  * student in SPSS and fan a paired T1→T2 merge into a many-to-many join.
  *
  * The two exports treat duplicates differently on purpose, and the tests
