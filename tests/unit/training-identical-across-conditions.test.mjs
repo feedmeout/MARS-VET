@@ -313,6 +313,7 @@ test('LA dashboard: the scoring panels and the gradebook export read a practice-
     const seen = {};
     vm.runInContext(fnOf(TD, 'isPracticeSession')
         + fnOf(TD, 'scoredSessions')
+        + 'let _programmeData = [];' + fnOf(TD, 'withWholeProgramme')
         + fnOf(TD, 'renderAllPanels')
         + ['updateStats', 'updateTeamTable', 'updateCharts', 'updateActivityFeed', 'updateScaffolding',
             'updateCollaborativeMetrics', 'updateStorytellingMetrics', 'updateLanguageLearningMetrics',
@@ -336,6 +337,7 @@ test('LA dashboard: the scoring panels and the gradebook export read a practice-
     assert.match(stats, /newestReports\(scoredReal\)\.forEach\(/, 'words');
     assert.equal((stats.match(/scoredReal\.forEach\(/g) || []).length, 2, 'time and completion');
     const gradebook = fnOf(TD, 'exportGrades');
-    assert.match(gradebook, /const gathered = await gatherAllSessionData\(\);\s+const scored = scoredSessions\(gathered\);/);
+    assert.match(gradebook, /gathered = await gatherAllSessionData\(null, false, true\);/, 'every lesson, not the window alone');
+    assert.match(gradebook, /const scored = scoredSessions\(gathered\);/);
     assert.match(gradebook, /const allData = scored\.concat\(gathered\.filter\(d => d\.cut && !isPracticeSession\(d\.session\)/);
 });

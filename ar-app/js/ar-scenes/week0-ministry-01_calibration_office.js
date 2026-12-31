@@ -127,7 +127,7 @@
                     q: { en: 'How many signatures does calibration need?', el: 'Πόσες υπογραφές χρειάζεται η βαθμονόμηση;' },
                     opts: [
                         { label: { en: 'One from every role', el: 'Μία από κάθε ρόλο' }, ok: true },
-                        { label: { en: 'Just the captain’s', el: 'Μόνο του αρχηγού' }, ok: false, why: { en: '“Just the captain’s” would mean one box — but the clipboard has four, one per role.', el: 'το «Μόνο του αρχηγού» θα σήμαινε ένα κουτάκι — όμως το σημειωματάριο έχει τέσσερα, ένα ανά ρόλο.' } }
+                        { label: { en: 'Just the captain’s', el: 'Μόνο του αρχηγού' }, ok: false, why: { en: '“Just the captain’s” would mean one box — but the clipboard has four, one per role.', el: 'το «Μόνο του αρχηγού» θα σήμαινε ένα κουτάκι — όμως το ντοσιέ έχει τέσσερα, ένα ανά ρόλο.' } }
                     ]
                 },
                 note: {

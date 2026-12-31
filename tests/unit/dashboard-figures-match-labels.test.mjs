@@ -197,18 +197,18 @@ test('an event with no eventId is still counted', () => {
 });
 
 test('the label says which window the figure covers', () => {
-    // The number is monotone now but still starts when the dashboard was
-    // opened, so an unqualified "total" would still overclaim.
+    // Both count from the lesson's start, also after a reload
+    // (attention-queue.js eventsSince, _readHintsSent), and hold no other lesson.
     // Each word in its own span for the teacher language layer (data-i18n).
-    assert.match(PAGE, /Words Submitted(?:<\/span>)?\s*\n\s*<span class="stat-qualifier"[^>]*>since opening<\/span>/);
-    assert.match(PAGE, /Hints Used(?:<\/span>)?\s*\n\s*<span class="stat-qualifier"[^>]*>since opening<\/span>/);
+    assert.match(PAGE, /Words Submitted(?:<\/span>)?\s*\n\s*<span class="stat-qualifier"[^>]*>in the lesson<\/span>/);
+    assert.match(PAGE, /Hints Used(?:<\/span>)?\s*\n\s*<span class="stat-qualifier"[^>]*>in the lesson<\/span>/);
     assert.match(CSS, /\.stat-qualifier \{/, 'and it is styled to read as a qualifier');
 });
 
 test('the qualifier is visible text, not a tooltip', () => {
     // title= never surfaces on a tablet, which is what a teacher runs a
     // lesson from.
-    assert.ok(!/title="[^"]*since opening/i.test(PAGE));
+    assert.ok(!/title="[^"]*in the lesson/i.test(PAGE));
     const rule = CSS.slice(CSS.indexOf('.stat-qualifier {'));
     assert.match(rule.slice(0, 200), /display: block;/);
 });

@@ -119,6 +119,6 @@ test('the new columns are documented in the SPSS labels', () => {
                      'sflcas_change_delayed', 'wtc_change_delayed']) {
         assert.match(RAE, new RegExp(c + ": '[^']+'"), `${c} needs a label`);
     }
-    assert.match(RAE, /sflcas_change_delayed: 'S-FLCAS change, T3 minus T1 \(retention\)'/,
+    assert.match(RAE, /sflcas_change_delayed: 'Foreign language anxiety change, T3 minus T1 \(retention\)'/,
         'and the label must state which baseline it is against');
 });

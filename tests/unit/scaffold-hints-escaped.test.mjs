@@ -188,11 +188,12 @@ test('case 6: the documented example — an angle-bracket placeholder — no lon
 });
 
 test('MV-X-40: table rows take no checklist slots and times and ranges keep their punctuation', () => {
-    const template = '  | ROOM | FAN |\n'.repeat(8) + 'Time of Handover: 6:00 PM\nODU-1 (Floors 1-3):';
+    const template = '  | ROOM | FAN |\n'.repeat(8) + 'Time of Handover: 6:00 PM\nWhat we saw at 6:00 PM:\nODU-1 (Floors 1-3):';
     const s = screen({ high: { template }, low: {} });
     s.app.switchScaffoldLevel('low');
     const html = s.els['checklist-items'].innerHTML;
-    assert.ok(html.includes('<span>Time of Handover: 6:00 PM</span>'));
+    assert.ok(html.includes('<span>What we saw at 6:00 PM</span>'));
+    assert.ok(!html.includes('Time of Handover'), 'a line that comes filled in is nothing to write');
     assert.ok(html.includes('<span>ODU-1 (Floors 1-3)</span>'));
     assert.ok(!html.includes('|'));
 });

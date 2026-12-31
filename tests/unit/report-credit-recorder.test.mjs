@@ -15,6 +15,8 @@
  *   - the helper: which session a report goes to, and when it stays put;
  *   - the stations table and analysis_main credit the Recorder, end to end
  *     over a fake Firestore, and the teammate's row no longer carries the text;
+ *   - once the student whose phone recorded it had their data deleted, the
+ *     report stays the Recorder's; a Recorder's who left is no student's row;
  *   - the hub's and the dashboard's tables (DataExport over injected records);
  *   - without report-credit.js the exports say so and keep the old placement;
  *   - both pages load report-credit.js before the export modules;
@@ -35,6 +37,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { withMV, appSource, method } from './source.mjs';
+import { teamReport, teamSession } from '../../scripts/team-record.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -170,7 +173,7 @@ function fakeDb(data) {
     return { collection: (name) => query(name, []) };
 }
 
-function researchRealm({ credit = true } = {}) {
+function researchRealm({ credit = true, sessions = SESSIONS, events = EVENTS } = {}) {
     const errors = [];
     const ctx = {
         console: { log() {}, warn() {}, error: (...a) => errors.push(a.join(' ')) },
@@ -191,8 +194,8 @@ function researchRealm({ credit = true } = {}) {
     if (credit) vm.runInContext(CREDIT, ctx);
     vm.runInContext(RAE, ctx);
     const db = fakeDb({
-        sessions: SESSIONS.map((s) => ({ id: s.sessionId, data: s })),
-        events: EVENTS.map((e) => ({ id: e.eventId, data: e })),
+        sessions: sessions.map((s) => ({ id: s.sessionId, data: s })),
+        events: events.map((e) => ({ id: e.eventId, data: e })),
         teachers: [{ id: 'teacherA', data: { pseudonymousTeacherId: 'TCH1', activated: true } }],
     });
     ctx.window.FirebaseService = {
@@ -271,6 +274,46 @@ test('the hub and dashboard tables credit the report to the Recorder\'s record',
     assert.deepEqual(plain(resolved.map((r) => r.events.map((e) => e.eventId))),
         [['evt_v1'], [], ['evt_v2', 'evt_report'], []]);
     assert.equal(records[0].events.length, 2, 'the records handed in are not changed');
+});
+
+// ─── 3b. The phone's student had their data deleted (scripts/team-record.mjs) ──
+
+/** What the erasure of `leaver` leaves of the lesson, or of these events. */
+function afterErasureOf(leaver, events = EVENTS) {
+    const old = events.find((e) => e.eventType === 'writing_submission');
+    const team = teamSession(old.sessionId, SESSIONS.find((s) => s.sessionId === old.sessionId));
+    return {
+        sessions: SESSIONS.filter((s) => s.participantId !== leaver).concat([plain(team)]),
+        events: events.filter((e) => e.participantId !== leaver).concat([plain(teamReport(old, new Set([leaver])))]),
+    };
+}
+
+test('the Recorder keeps their report when the student whose phone sent it had their data deleted', async () => {
+    const left = afterErasureOf('S002');
+    const de = dataExportRealm();
+    const la = plain(JSON.parse(de.exportLearningAnalytics('json',
+        left.sessions.map((s) => ({ session: s, events: left.events.filter((e) => e.sessionId === s.sessionId) })))));
+    assert.deepEqual(la.map((r) => [r.student_id, r.word_count]), [[de.pseudonymiseId('S001'), 10]]);
+    const { ex } = researchRealm(left);
+    const rows = JSON.parse(await ex.exportStations({ format: 'json' }));
+    assert.deepEqual([...new Set(rows.map((r) => r.student_id))], [ex.anonymizeId('S001')]);
+    assert.equal(rows.filter((r) => r.written_output_text === TEXT).length, 1);
+});
+
+test('the report of a Recorder whose data was deleted is no student\'s row in the research files', async () => {
+    const own = EVENTS.slice(0, 2).concat([report({ sessionId: 'sess_rec_b', participantId: 'S001' })]);
+    const left = afterErasureOf('S001', own);
+    const de = dataExportRealm();
+    const records = left.sessions.map((s) => ({ session: s, events: left.events.filter((e) => e.sessionId === s.sessionId) }));
+    for (const table of ['exportLearningAnalytics', 'exportSessionLog']) {
+        const rows = plain(JSON.parse(de[table]('json', records)));
+        assert.deepEqual([...new Set(rows.map((r) => r.student_id))], [de.pseudonymiseId('S002')], table);
+    }
+    const { ex } = researchRealm(left);
+    assert.deepEqual(plain((await ex.getSessions()).map((s) => s.participantId)), ['S002']);
+    assert.ok(!JSON.stringify(await ex.getEvents()).includes(TEXT));
+    const rows = JSON.parse(await ex.exportAnalysisMain({ format: 'json' }));
+    assert.deepEqual(rows.map((r) => r.student_id), [ex.anonymizeId('S002')]);
 });
 
 // ─── 4. The pages ──────────────────────────────────────────────────────────

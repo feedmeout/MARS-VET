@@ -2667,6 +2667,11 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     display: block;
 }
 
+/* The day's free quota is used up: nothing is lost and nothing is to be done now, so not in red. */
+.offline-indicator.at-limit {
+    background: #3E4A57;
+}
+
 .offline-indicator-icon {
     margin-right: 8px;
 }
@@ -7396,6 +7401,9 @@ details.symc-fold > summary.symc-kick-persp,
 details.symc-fold > summary.symc-kick-tasks {
     margin-top: 0;
 }
+
+/* The consent buttons on the notice of a paper class: the tour shows lessons it has not got. */
+#paper-condition-notice #replay-tour-btn { display: none; }
 
 /* Touch targets: 44 px on a phone or tablet. Only where the main pointer is a finger, so the
    desktop layouts stay as they are. */

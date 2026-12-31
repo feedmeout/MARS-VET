@@ -126,7 +126,7 @@ const WIPE_COLLECTIONS = [
     // apostrophes in these comments: the unit tests read the list by quotes.)
     'studentIdClaims',
     // Absent, and absent in the dangerous direction. `questionnaires`
-    // holds T1/T2/T3 (S-FLCAS, WTC, cognitive load): the study's primary
+    // holds T1/T2/T3 (anxiety, WTC, cognitive load): the study's primary
     // dependent variables. Every row is keyed by the S### pseudonym that
     // `pseudonymised_ids` above mints - and that WAS on the list. So the
     // documented clean start deleted the registry and kept the responses,
@@ -145,6 +145,7 @@ const WIPE_COLLECTIONS = [
     'teacherClasses',
     'customScenes',
     'erasureAudit',
+    'erasureHeld',            // team reports held while an erasure can be cancelled
     // Observability + ops
     'client_errors',
     'deletionRequests',
@@ -223,6 +224,7 @@ const DEMO_RESET_COLLECTIONS = [
     'teacherClasses',
     'customScenes',
     'erasureAudit',
+    'erasureHeld',            // team reports held while an erasure can be cancelled
     // Observability
     'client_errors',
 ];

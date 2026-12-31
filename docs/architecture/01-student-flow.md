@@ -181,7 +181,8 @@ elements toggled by an `active` class.
    coordination); session-window bookkeeping and `_restoreSessionEndedLock`;
    adopt `_liveClassId` from a still-open `marsvet-live-cache`; paper-arm
    routing (`maybeShowPaperNotice`, `_routeToPaperLanding` — a PAPER_*
-   student is ejected before any AR content); `_resolveConditionAuthoritative()`
+   student is ejected before any AR content, except with `?consent=1`, which
+   keeps the notice open with the consent buttons); `_resolveConditionAuthoritative()`
    and only then `maybeResumeARScene()`; `_initConditionWatch()`;
    `_attemptRosterAutoPlace()` (for a restored team its auth callback arms
    the team-doc watch instead of the roster listener); `_initWeekWatch()`;
@@ -426,6 +427,11 @@ Start runs `enterAfterTeamSetup()` (app.js):
    ran out takes the lock-out when it is back (`_lessonEndMissed`).
    `_followClassAfterLockout` (app.js) keeps a `classSessions` listener
    alive so a teacher Unlock re-admits.
+   A page back from the AR view with no lesson to go on with (last week's
+   story, the training before the Start) follows the class for its next Start
+   (`_followForTheNextStart`); the story stays open until then. Where the phone
+   does not know its class yet, the team's record starts it
+   (`_keepTeamForTheClass`).
 3. **`ended-stale`** — an 'active' doc past its clock (teacher tab closed
    before auto-lock) shows the "Session ended" waiting room with a
    check-your-device-clock hint, on a device that was not in that lesson.
@@ -521,8 +527,8 @@ guest, demo or revision device), its writing runs at the class week's
 scaffolding level, and `_courseComplete()` does not count it.
 
 Header buttons: progress (`student-progress.html`) and the **Me panel**
-(profile dialog with name, team, role, progress, a link to the progress page,
-and **Log out** — `window.logoutStudent`, `js/pages/index/me-panel.js`, which
+(profile dialog with name, team, role, the scenarios completed on this device, a
+link to the progress page, which counts the team's record, and **Log out** — `window.logoutStudent`, `js/pages/index/me-panel.js`, which
 first sends the draft and waits up to 5 s for the queued writes, asks before it
 leaves when they did not go out, ends the analytics session, removes
 `marsvet-entered`, sweeps student state, clears the Firestore cache and
@@ -877,7 +883,9 @@ line, with the button to write unchanged.
   anything out of range HIGH. There is no MEDIUM. A teacher "Add scaffolding"
   intervention can raise it per team (`_getScaffoldOverride`, app.js).
 - **HIGH** renders a fill-in-the-blank template. **LOW** shows a textarea.
-  `extractChecklistFromTemplate` builds the checklist from the HIGH template.
+  `extractChecklistFromTemplate` builds the checklist from the HIGH template:
+  the parts the team writes, without the report's own title and the lines that
+  come filled in ("Location: …", "Case: …").
   It skips underscore dividers, keeps each
   checkbox's original tracking index and shows every heading beyond
   the first eight slots as plain text. With a task prompt and no template,
@@ -1050,7 +1058,8 @@ Journey, Standings, Feedback, Research (`?tab=` deep-linkable;
   owning `teacherUid` from `marsvet-active-class-session`.
 - **Research** — links the T1/T2/T3 questionnaire waves
   (`research-questionnaire.html?t=N`), with done-state from `localStorage
-  marsvet_questionnaire_done`.
+  marsvet_questionnaire_done`. The state goes with a sign-out; a wave that was
+  sent before is ticked again, without a date, once its link has been opened.
 - **Paper-arm students** (`?paper=1` or a persisted PAPER condition): Growth,
   Journey and Feedback are hidden and Research is the default tab.
 - Growth and Journey are computed from local evidence (`la_session_*` archives,
@@ -1088,7 +1097,8 @@ at the top of every page (in the page's flow, so it covers nothing), and seeds t
 in three teams of four: `T001` "Team Demo" (code `MARS-DEMO`: the visitor's
 own account plus Students A–C on the roster, a sample captain and size four,
 so the visitor joins as a member with no size question and can pick any
-role), `T002` "Team Phoenix" and `T003` "Team Odyssey". The open demo carries no research arm (no pin, no
+role), `T002` "Team Phoenix" and `T003` "Team Odyssey", whose students have
+joined. The open demo carries no research arm (no pin, no
 team condition), so its Information, Deliberation and Leaderboard settings can
 be changed; the research controls sit behind the hub's research mode. A
 `DEMO_SEED_VERSION` in `js/demo-storage.js` empties an older open-demo

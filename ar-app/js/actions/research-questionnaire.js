@@ -21,4 +21,10 @@ MVActions.define({
     "marsvetLeaveQuestionnaire()": function (event) {
         marsvetLeaveQuestionnaire()
     },
+    "answerRefusal('no')": function (event) {
+        answerRefusal('no')
+    },
+    "answerRefusal('yes')": function (event) {
+        answerRefusal('yes')
+    },
 });

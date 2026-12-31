@@ -31,7 +31,8 @@
         paper-survey.html.
 
         Instruments (dataset variable codes match the analysis workbooks):
-          - S-FLCAS, 8 items, 5-point agreement  -> sflcas_1..8   (T1,T2,T3)
+          - Anxiety, 8 FLCAS items, 5-point      -> sflcas_1..8   (T1,T2,T3)
+            (not the published S-FLCAS: note FLCAS-EIGHT-ITEMS)
           - WTC, 5 meaning + 5 form, 5-pt        -> wtc_meaning_1..5,
                                                     wtc_form_1..5 (T1,T2,T3)
           - Cognitive load, 2+3+2 items, 7-pt    -> icl_1..2, ecl_1..3,
@@ -64,6 +65,7 @@
         label { display: block; font-size: .85rem; font-weight: 600; color: #3E4A57; margin: 10px 0 4px; }
         input[type=text], input[type=number], select {
             width: 100%; padding: 10px 12px; border: 1px solid #B6C0CA; border-radius: 8px; font-size: 1rem; background: #fff; }
+        input[readonly] { background: #EDF1F5; }
         .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
         .setup-grid .full, .setup-grid > .note, .setup-grid > .warn { grid-column: 1 / -1; }
         @media (max-width: 400px) {
@@ -107,8 +109,10 @@
            mark and the warning palette already used by .warn, so it does not
            read as the green tick that means "sent". */
         .done-card .big.pending { color: #7A5A10; }
-        .done-card button { margin-top: 16px; padding: 12px 22px; border: 1px solid #11657D; color: #11657D;
+        .done-card button, .plain-btn { padding: 12px 22px; border: 1px solid #11657D; color: #11657D;
                             background: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; }
+        .done-card button { margin-top: 16px; }
+        .plain-btn { margin-right: 8px; }
         /* Running text is justified (one policy for prose, full
            justification where possible): the questions, the
            stems, the scale keys, the notes and the warning. The wording is
@@ -146,10 +150,18 @@
                           data-en="You are recognised automatically — research code: "
                           data-el="Αναγνωρίστηκες αυτόματα — ερευνητικός κωδικός: ">Αναγνωρίστηκες αυτόματα — ερευνητικός κωδικός: </span><strong id="auto-identity-code" style="font-family:monospace;"></strong>
                 </div>
-                <p class="note" id="paper-bridge-hint" style="display:none;"
-                   data-en="Type your class and your name exactly the same way every time — that is what links the questionnaire to your other rounds and to your station surveys. Your name is not saved with your answers; it is turned into a code. Your class is saved, so answers can be grouped by class."
-                   data-el="Γράψε την τάξη και το όνομά σου ακριβώς με τον ίδιο τρόπο κάθε φορά — έτσι συνδέεται αυτό το ερωτηματολόγιο με τις άλλες μετρήσεις σου και με τις έρευνες των σταθμών. Το όνομά σου δεν αποθηκεύεται μαζί με τις απαντήσεις σου· μετατρέπεται σε κωδικό. Η τάξη αποθηκεύεται, ώστε οι απαντήσεις να ομαδοποιούνται ανά τάξη.">
-                   Γράψε την τάξη και το όνομά σου ακριβώς με τον ίδιο τρόπο κάθε φορά — έτσι συνδέεται αυτό το ερωτηματολόγιο με τις άλλες μετρήσεις σου και με τις έρευνες των σταθμών. Το όνομά σου δεν αποθηκεύεται μαζί με τις απαντήσεις σου· μετατρέπεται σε κωδικό. Η τάξη αποθηκεύεται, ώστε οι απαντήσεις να ομαδοποιούνται ανά τάξη.</p>
+                <!-- The first sentence is one of two: a class that the page
+                     knows (questionnaire.js paintClassField) is not typed. -->
+                <p class="note" id="paper-bridge-hint" style="display:none;">
+                    <span id="hint-class-typed"
+                          data-en="Type your class and your name exactly the same way every time — that is what links the questionnaire to your other rounds and to your station surveys."
+                          data-el="Γράψε την τάξη και το όνομά σου ακριβώς με τον ίδιο τρόπο κάθε φορά — έτσι συνδέεται αυτό το ερωτηματολόγιο με τις άλλες μετρήσεις σου και με τις έρευνες των σταθμών.">Γράψε την τάξη και το όνομά σου ακριβώς με τον ίδιο τρόπο κάθε φορά — έτσι συνδέεται αυτό το ερωτηματολόγιο με τις άλλες μετρήσεις σου και με τις έρευνες των σταθμών.</span>
+                    <span id="hint-class-known" hidden
+                          data-en="Type your name exactly the same way every time — that is what links the questionnaire to your other rounds and to your station surveys."
+                          data-el="Γράψε το όνομά σου ακριβώς με τον ίδιο τρόπο κάθε φορά — έτσι συνδέεται αυτό το ερωτηματολόγιο με τις άλλες μετρήσεις σου και με τις έρευνες των σταθμών.">Γράψε το όνομά σου ακριβώς με τον ίδιο τρόπο κάθε φορά — έτσι συνδέεται αυτό το ερωτηματολόγιο με τις άλλες μετρήσεις σου και με τις έρευνες των σταθμών.</span>
+                    <span data-en="Your name is not saved with your answers; it is turned into a code. Your class is saved, so answers can be grouped by class."
+                          data-el="Το όνομά σου δεν αποθηκεύεται μαζί με τις απαντήσεις σου· μετατρέπεται σε κωδικό. Η τάξη αποθηκεύεται, ώστε οι απαντήσεις να ομαδοποιούνται ανά τάξη.">Το όνομά σου δεν αποθηκεύεται μαζί με τις απαντήσεις σου· μετατρέπεται σε κωδικό. Η τάξη αποθηκεύεται, ώστε οι απαντήσεις να ομαδοποιούνται ανά τάξη.</span>
+                </p>
                 <!-- Where the answers go (questionnaire.js showOwner, kiosk mode only):
                      only one is shown. With no owner the answers are not sent. -->
                 <p class="note" id="owner-hub" style="display:none;" data-en="Answers go to the teacher signed in to the Teacher Hub on this device." data-el="Οι απαντήσεις πηγαίνουν στον/στην εκπαιδευτικό που έχει συνδεθεί στον χώρο εκπαιδευτικού (Teacher Hub) σε αυτή τη συσκευή.">Οι απαντήσεις πηγαίνουν στον/στην εκπαιδευτικό που έχει συνδεθεί στον χώρο εκπαιδευτικού (Teacher Hub) σε αυτή τη συσκευή.</p>
@@ -193,6 +205,21 @@
             <button type="button" id="draft-resume-no"
                     style="padding:8px 16px; border-radius:8px; border:1px solid #A05F12;
                            background:#fff; color:#6B4514; font-weight:600; cursor:pointer;"></button>
+        </div>
+        <!-- On a teacher's device that holds an app student's refusal. The device
+             does not know who refused, so each student says it for themselves
+             before the questions (questionnaire.js paintRefusal). -->
+        <div class="card" id="refusal-card" hidden>
+            <div id="refusal-ask" tabindex="-1">
+                <p style="margin-bottom:12px;" data-en="In the app, did you choose “Continue without the research”, or withdraw from the research later?"
+                   data-el="Στην εφαρμογή, επέλεξες «Συνέχεια χωρίς την έρευνα» ή αποσύρθηκες αργότερα από την έρευνα;">Στην εφαρμογή, επέλεξες «Συνέχεια χωρίς την έρευνα» ή αποσύρθηκες αργότερα από την έρευνα;</p>
+                <button type="button" class="plain-btn" id="refusal-no" data-on-click="answerRefusal('no')" data-en="No" data-el="Όχι">Όχι</button>
+                <button type="button" class="plain-btn" id="refusal-yes" data-on-click="answerRefusal('yes')" data-en="Yes" data-el="Ναι">Ναι</button>
+            </div>
+            <div id="refusal-said" tabindex="-1" hidden>
+                <p style="margin-bottom:12px; font-weight:600;" data-en="You are not taking part in the research, so you have no questionnaire to fill in." data-el="Δεν συμμετέχεις στην έρευνα, οπότε δεν έχεις ερωτηματολόγιο να συμπληρώσεις.">Δεν συμμετέχεις στην έρευνα, οπότε δεν έχεις ερωτηματολόγιο να συμπληρώσεις.</p>
+                <button type="button" class="plain-btn" data-on-click="resetForNextStudent()" data-en="Next student" data-el="Επόμενος μαθητής">Επόμενος μαθητής</button>
+            </div>
         </div>
         <div id="form-host"></div>
 
@@ -251,6 +278,8 @@
     <script src="js/fb/fb-init.js"></script>
     <script src="js/kiosk-auth.js"></script>
     <script src="js/pseudonymised-ids.js"></script>
+    <!-- The class field: the paper classes of the device's teacher, or a text box. -->
+    <script src="js/paper-classes.js"></script>
     <script src="js/pages/research-questionnaire/questionnaire.js"></script>
     <!-- Service-worker registration + offline indicator. Only
          index.html loaded offline-manager.js, so a device whose first visit was a

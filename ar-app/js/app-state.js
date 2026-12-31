@@ -142,6 +142,14 @@
                     (fields.lockedReason === 'time-expired' && !AppState.lessonTimeIsUp(live))
                 ))) throw new Error('lesson-changed');
                 sent = true;
+                // Unlock removes lockedAt. The same write leaves the pause in
+                // the lesson, so a teacher page opened later still knows that
+                // the teams could not work then (attention-queue.js).
+                if (fields.state === 'active' && live.lockedAt) {
+                    fields = Object.assign({}, fields, {
+                        pauses: (live.pauses || []).concat({ from: live.lockedAt, to: new Date().toISOString() })
+                    });
+                }
                 tx.update(ref, fields);
             });
         },

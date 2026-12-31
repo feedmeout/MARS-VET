@@ -681,6 +681,11 @@
             flex-grow: 2.5; max-width: 360px;
             flex-direction: row; flex-wrap: wrap; column-gap: 6px;
         }
+        /* With "See in 3D" in the bar too, a cue beside three buttons was a
+           column of single words on a phone: Decide takes a row of its own. */
+        @media (max-width: 599px) {
+            .cam-3d-btn ~ #decide-btn.has-cue { flex-basis: 100%; }
+        }
         /* The next decision is a later station's (updateDecideButtonState):
            the button opens nothing here and says where it opens. */
         #decide-btn.is-later { background: rgba(255,255,255,0.18); cursor: default; }

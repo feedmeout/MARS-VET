@@ -88,11 +88,19 @@ const SITES = [
             { collection: 'sessions', eq: ['teacherUid', 'specialization'], order: ['startTime', DESC] },
         ] },
     { file: 'ar-app/analytics/firebase-service.js', site: 'async getAllSessionsWithEvents(limit = 500, opts = {}) {',
-        calls: { orderBy: 2 }, injected: ['teacherUid'],
+        calls: { orderBy: 3 }, injected: ['teacherUid', 'classId'],
         shapes: [
             { collection: 'sessions', eq: ['teacherUid'], order: ['startTime', DESC] },
+            { collection: 'sessions', eq: ['teacherUid', 'classId'], order: ['startTime', DESC] },
             { collection: 'sessions', eq: ['className'], order: ['startTime', DESC] },
             { collection: 'sessions', eq: ['teacherUid', 'className'], order: ['startTime', DESC] },
+        ] },
+    // `own` is _ownSessions(classId): both fields come from there.
+    { file: 'ar-app/analytics/firebase-service.js', site: 'async getEarlierSessions(classId = null, limit = 2000) {',
+        calls: { orderBy: 1, range: 2 }, injected: ['teacherUid', 'classId'],
+        shapes: [
+            { collection: 'sessions', eq: ['teacherUid', 'classId'], order: ['startTime', DESC] },
+            { collection: 'sessions', eq: ['teacherUid'], order: ['startTime', DESC] },
         ] },
     // `base` is subscribeToAllSessions's _scopedCollection('sessions').
     { file: 'ar-app/analytics/firebase-service.js', site: '_attachSessionsSnapshot(base, onChange, limit) {',
@@ -104,12 +112,13 @@ const SITES = [
             { collection: 'sessions', eq: ['teamName'], order: ['startTime', DESC] },
             { collection: 'sessions', eq: ['teacherUid', 'teamName'], order: ['startTime', DESC] },
         ] },
-    // `base` is the query of the window it goes on from (both of the above).
+    // `base` is the query of the window it goes on from.
     { file: 'ar-app/analytics/firebase-service.js',
         site: "async _olderSessions(base, snap, limit, className = '') {",
-        calls: { orderBy: 1, range: 1 }, injected: ['teacherUid', 'className'],
+        calls: { orderBy: 1, range: 1 }, injected: ['teacherUid', 'className', 'classId'],
         shapes: [
             { collection: 'sessions', eq: ['teacherUid'], order: ['startTime', DESC] },
+            { collection: 'sessions', eq: ['teacherUid', 'classId'], order: ['startTime', DESC] },
             { collection: 'sessions', eq: ['className'], order: ['startTime', DESC] },
             { collection: 'sessions', eq: ['teacherUid', 'className'], order: ['startTime', DESC] },
         ] },
@@ -139,6 +148,14 @@ const SITES = [
     // alone is served by its single-field index.
     { file: 'ar-app/analytics/research-analytics-export.js', site: 'async _readResearchCollection(name, applyRange) {',
         calls: { orderBy: 1 }, shapes: [] },
+    // The newest event, and the events saved since the last export (by their
+    // timestamp where they have no savedAt).
+    { file: 'ar-app/analytics/events-copy.js', site: 'async function readOnce({ uid, admin, events, sessions }, progress) {',
+        calls: { orderBy: 1 }, shapes: [] },
+    { file: 'ar-app/analytics/events-copy.js', site: 'async function openCopy({ uid, admin, events, sessions }, progress) {',
+        calls: { orderBy: 2, range: 1 }, injected: ['teacherUid'],
+        shapes: [{ collection: 'events', eq: ['teacherUid'], order: ['savedAt', DESC] },
+            { collection: 'events', eq: ['teacherUid'], order: ['timestamp', DESC] }] },
 
     // ── ar-app/analytics/data-export.js ───────────────────────────────────
     { file: 'ar-app/analytics/data-export.js', site: 'async getEvents(dateRange = null, groupIds = null) {',
@@ -159,6 +176,10 @@ const SITES = [
     { file: 'ar-app/teacher-dashboard/dashboard.js', site: '_watchForNextLesson() {',
         calls: { orderBy: 1 },
         shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },
+    // The hints of the lesson to the chosen team, on the student app's index.
+    { file: 'ar-app/teacher-dashboard/dashboard.js', site: 'async _readHintsSent(groupId) {',
+        calls: { range: 1 },
+        shapes: [{ collection: 'hints', eq: ['teamId'], order: ['createdAt', ASC] }] },
     // The class's newest ended lesson (state == 'ended'), on the same index.
     { file: 'ar-app/teacher-dashboard/dashboard.js', site: 'async _restoreEndedView() {',
         calls: { orderBy: 1 },

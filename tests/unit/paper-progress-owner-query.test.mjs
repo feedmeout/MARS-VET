@@ -1,6 +1,7 @@
 /**
  * Every paperProgress QUERY carries the owner clause, because the rule denies a
- * list without one.
+ * teacher a list without one. An administrator's research exports alone ask for
+ * every log.
  *
  * The doc id is owner-keyed ({uid}__{classId}). A single rule for both read verbs,
  *
@@ -89,51 +90,50 @@ test('the leaderboard queries its own logs', () => {
         'the owner clause has to be in the query');
 });
 
-test('both hub exports go through one owner-scoped read', () => {
-    // They had a copy each, and both were unfiltered. One helper now, so they
-    // cannot drift apart again.
-    assert.match(HUB, /async function fetchOwnedPaperProgress\(db\)/);
-    const helperAt = HUB.indexOf('async function fetchOwnedPaperProgress(db)');
-    const helper = HUB.slice(helperAt, helperAt + 700);
-    assert.match(helper, /\.where\('teacherUid', '==', uid\)/);
-    assert.match(HUB, /paperProgress: fetchOwnedPaperProgress\(db\)/);
+test('the hub exports share one read: every log for an administrator, the owner\'s for anyone else', () => {
+    const owned = HUB.slice(HUB.indexOf('async function fetchOwnedPaperProgress(db)')).slice(0, 700);
+    assert.match(owned, /\.where\('teacherUid', '==', uid\)/);
+    assert.match(HUB, /paperProgress: fetchPaperProgress\(db\)/);
     assert.equal(HUB.split('await readAdminExport(db)').length - 1, 2,
         'both formats use the shared reads');
-    for (const r of reads(HUB)) {
-        assert.ok(/\.where\(/.test(r) || /\.doc\(/.test(r),
-            'no bare collection read may survive: ' + r.slice(0, 80));
-    }
+    const all = HUB.slice(HUB.indexOf('async function fetchPaperProgress(db)')).slice(0, 700);
+    assert.match(all, /isAdmin === true\) \{\s*try \{\s*return await adminExportRead\(\['paperProgress'\], \(\) => db\.collection\('paperProgress'\)\.get\(\)\);/);
+    assert.match(all, /fetchOwnedPaperProgress\(db\)/);
+    const bare = reads(HUB).filter((r) => !/\.where\(/.test(r) && !/\.doc\(/.test(r));
+    assert.equal(bare.length, 1, 'no other bare read: the rules refuse it to a teacher');
 });
 
-test('an administrator is told, in both languages, that the paper log is this account\'s alone', () => {
-    // The other tables of the export hold every teacher's records, and the export
-    // asks for this account's logs, so without a word the file reads as complete.
+test('the analysis export asks for every log as an administrator alone', () => {
+    const found = reads(RAE);
+    assert.equal(found.length, 2);
+    assert.match(found[0], /^collection\('paperProgress'\)\.get\(\)/);
+    assert.match(RAE, /if \(\(await this\._classScope\(\)\)\?\.isAdmin\) \{\s*try \{\s*snap = await this\._memoRead\(\['paperProgress'\]/);
+    assert.match(found[1], /\.where\('teacherUid', '==', uid\)/);
+});
+
+test('the pages say whose paper logs the files hold, in both languages', () => {
     const I18N = read('ar-app/js/hub-i18n.js');
-    const [, en, el] = I18N.match(/'hub\.admin\.export\.paperLog': \{ en: '((?:[^'\\]|\\.)*)',\s*el: '((?:[^'\\]|\\.)*)' \}/);
-    assert.match(en, /holds only the classes of your own account/);
-    assert.match(el, /μόνο τις τάξεις αυτού του λογαριασμού/);
+    const text = (key) => I18N.match(new RegExp(`'${key.replace(/\./g, '\\.')}': \\{ en: '((?:[^'\\\\]|\\\\.)*)',\\s*el: '((?:[^'\\\\]|\\\\.)*)' \\}`)).slice(1);
+    const [en, el] = text('hub.admin.export.paperLog');
+    assert.match(en, /the paper classes of every teacher/);
+    assert.match(el, /τις τάξεις όλων των εκπαιδευτικών/);
     const page = read('ar-app/hub.html');
     const note = page.slice(page.indexOf('data-i18n="hub.admin.export.paperLog">'));
-    assert.equal(note.slice(note.indexOf('>') + 1, note.indexOf('</p>')).trim(), en.replace(/\\'/g, "'"));
+    assert.equal(note.slice(note.indexOf('>') + 1, note.indexOf('</p>')).trim(), en);
+    const [ownEn, ownEl] = text('hub.export.paperLogOwn');
+    assert.match(ownEn, /holds only the classes of your own account/);
+    assert.match(ownEl, /μόνο τις τάξεις αυτού του λογαριασμού/);
+    assert.ok(HUB.includes(`hubT('hub.export.paperLogOwn', '${ownEn}')`));
 
     const TD = read('ar-app/js/pages/analytics-dashboard/controller.js');
-    const lines = TD.match(/'td\.research\.paperLog': '[^\n]*/g);
-    assert.equal(lines.length, 2, 'English and Greek');
-    assert.match(lines[0], /only the classes of your own account/);
-    assert.match(lines[1], /μόνο τις τάξεις αυτού του λογαριασμού/);
-    assert.match(TD, /<p [^>]*>\$\{tdT\('td\.research\.paperLog'\)\}<\/p>/);
-});
-
-test('the analysis export queries its own logs too', () => {
-    const found = reads(RAE);
-    assert.equal(found.length, 1, 'exactly one query in the module');
-    assert.match(found[0], /\.where\('teacherUid', '==', uid\)/);
-});
-
-test('an unauthenticated caller reads nothing rather than everything', () => {
-    // Falling back to an unfiltered read when there is no uid would be denied
-    // anyway, and would look like "the teacher has no paper classes".
-    const at = RAE.indexOf('async _getPaperProgressDocs()');
-    const body = RAE.slice(at, RAE.indexOf('async _paperAttendanceByStudent()'));
-    assert.match(body, /if \(!uid\) return \[\];/);
+    const lines = (key) => TD.match(new RegExp(`'td\\.research\\.${key}': '[^\\n]*`, 'g'));
+    assert.equal(lines('paperLog').length, 2, 'English and Greek');
+    assert.match(lines('paperLog')[0], /only the classes of your own account/);
+    assert.match(lines('paperLog')[1], /μόνο τις τάξεις αυτού του λογαριασμού/);
+    assert.match(lines('paperLogAll')[0], /the paper classes of every teacher/);
+    assert.match(lines('paperLogAll')[1], /τις τάξεις όλων των εκπαιδευτικών/);
+    assert.match(TD, /<p id="research-paper-log" [^>]*>\$\{tdT\('td\.research\.paperLog'\)\}<\/p>/);
+    assert.match(TD, /scope && scope\.isAdmin\) note\.textContent = tdT\('td\.research\.paperLogAll'\)/);
+    assert.equal(TD.split("if (ex.paperLogsRefused) mvAlert(tdT('td.research.paperLog'));").length - 1, 2,
+        'both exports that hold paper logs say when the rules gave this account\'s alone');
 });

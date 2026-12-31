@@ -1,5 +1,5 @@
 /**
- * Every CSV download ships the register of known dataset discontinuities.
+ * Every table download ships the register of known dataset discontinuities.
  *
  * Paper 3 (Cross-cutting infrastructure): "Every export ships a
  * machine-readable register of known dataset discontinuities, so an analyst
@@ -8,19 +8,19 @@
  * The JSON exports carry `knownDiscontinuities` in their metadata. A CSV has no
  * metadata block, so the hub's seven-file Admin export,
  * DataExport.exportAllTables('csv'), interaction_logs.csv, the analytics
- * dashboard's per-table CSVs and student-grades CSV, the leaderboard CSV and
- * ResearchAnalyticsExport's multi-file downloads each ship the register beside the
- * stream.
+ * dashboard's per-table CSVs and ResearchAnalyticsExport's multi-file downloads
+ * each ship the register beside the stream. So do the two Excel files drawn from
+ * it, the grade file and the leaderboard (MV.xlsx, js/shared/mv-xlsx.js).
  *
  * ONE helper, analytics/data-export.js marsvetDownloadDiscontinuityRegister
  * (window.MARSVET_downloadDiscontinuityRegister), saves
- * `known_discontinuities_<date>.json` beside every CSV download. The analysis pair
+ * `known_discontinuities_<date>.json` beside every such download. The analysis pair
  * (exportAnalysisDataset) ships its own register, analysis_seams_<date>.json, built
  * from the same seams, and keeps it.
  *
- * The sweep below finds CSV download sites by reading the code, not from a list,
- * so a new CSV path that forgets the register fails here. Two CSV downloads are
- * deliberately outside it, with the reason beside each.
+ * The sweep below finds the download sites, CSV and Excel, by reading the code,
+ * not from a list, so a new path that forgets the register fails here. Two
+ * downloads are deliberately outside it, with the reason beside each.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -73,7 +73,7 @@ const SITES = [
     { file: 'ar-app/analytics/teacher-dashboard.html', sig: 'async function exportObserverCodingDataset(format) {' },
     { file: 'ar-app/analytics/teacher-dashboard.html', sig: 'async function downloadAllResearchTables() {',
       via: /await ex\.downloadAllExports\(\{ format: 'csv' \}\)/ },
-    { file: 'ar-app/js/leaderboard-system.js', sig: "downloadCSV(filename = 'leaderboard.csv') {" },
+    { file: 'ar-app/js/leaderboard-system.js', sig: 'downloadTeams(filename, sheet) {' },
     { file: 'ar-app/analytics/research-analytics-export.js', sig: 'async downloadAllExports(options = {}) {' },
     { file: 'ar-app/analytics/research-analytics-export.js', sig: 'async downloadResearchExports(options = {}) {' },
     // The Admin tab's erasure record ships the register as its own sidecar
@@ -121,7 +121,7 @@ function appFiles() {
 test('every CSV download site ships the register', () => {
     for (const s of SITES) {
         const b = code(body(read(s.file), s.sig));
-        assert.match(b, /\.csv|text\/csv|downloadFile|exportAllTables|format/, `${s.file} ${s.sig} is not a CSV site`);
+        assert.match(b, /\.csv|text\/csv|MV\.xlsx\.download|downloadFile|exportAllTables|format/, `${s.file} ${s.sig} is not a CSV site`);
         if (s.via) assert.match(b, s.via, `${s.file} ${s.sig} no longer ships its register via ${s.via}`);
         else assert.match(b, CALLS_HELPER, `${s.file} ${s.sig} downloads a CSV without the discontinuity register`);
     }
@@ -136,7 +136,7 @@ test('the sweep — no CSV download anywhere in ar-app sits outside the known si
     for (const rel of appFiles()) {
         const src = read(rel);
         const spans = known.filter((k) => k.file === rel).map((k) => span(src, k.sig));
-        const re = /text\/csv|this\.downloadFile\(|downloadFile\([^)]*\.csv/g;
+        const re = /text\/csv|MV\.xlsx\.download\(|this\.downloadFile\(|downloadFile\([^)]*\.csv/g;
         let m;
         while ((m = re.exec(src))) {
             const at = m.index;

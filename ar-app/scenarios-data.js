@@ -339,7 +339,7 @@ const SCENARIOS_DATA = {
             "type": "mentor",
             "description": {
               "en": "A hovering clipboard-carrying drone who certifies new field teams. Extremely proud of Ministry procedure, secretly delighted whenever a team works well together.",
-              "el": "Ένα ιπτάμενο drone με σημειωματάριο που πιστοποιεί νέες ομάδες πεδίου. Εξαιρετικά περήφανο για τις διαδικασίες του Υπουργείου, κρυφά ενθουσιασμένο όποτε μια ομάδα συνεργάζεται καλά."
+              "el": "Ένα ιπτάμενο drone που κρατά ντοσιέ με κλιπ και πιστοποιεί νέες ομάδες πεδίου. Εξαιρετικά περήφανο για τις διαδικασίες του Υπουργείου, κρυφά ενθουσιασμένο όποτε μια ομάδα συνεργάζεται καλά."
             },
             "personality": {
               "en": "Pompous but kind. Speaks in stamps and regulations: 'Per Regulation 4.4, every voice must be heard.' Beeps happily when checklists are completed.",
@@ -556,7 +556,7 @@ const SCENARIOS_DATA = {
             "type": "interior",
             "description": {
               "en": "The Ministry office where new field teams are calibrated. A stamping machine called the Bureau-Tron 3000 hums in the corner, a wall of licence plaques watches you, and Inspector Pixel's clipboard waits on the desk.",
-              "el": "Το γραφείο του Υπουργείου όπου βαθμονομούνται οι νέες ομάδες πεδίου. Μια μηχανή σφραγίδων, η Bureau-Tron 3000, βουίζει στη γωνία, ένας τοίχος με πλακέτες αδειών σας παρακολουθεί, και το σημειωματάριο του Επιθεωρητή Pixel περιμένει στο γραφείο."
+              "el": "Το γραφείο του Υπουργείου όπου βαθμονομούνται οι νέες ομάδες πεδίου. Μια μηχανή σφραγίδων, η Bureau-Tron 3000, βουίζει στη γωνία, ένας τοίχος με πλακέτες αδειών σας παρακολουθεί, και το ντοσιέ με κλιπ του Επιθεωρητή Pixel περιμένει στο γραφείο."
             },
             "markerId": "marker_week0_office",
             "sceneImage": "images/scenes/week0-ministry-01_calibration_office.svg",
@@ -613,11 +613,11 @@ const SCENARIOS_DATA = {
                   "id": "inspectors_clipboard",
                   "label": {
                     "en": "Inspector Pixel's clipboard",
-                    "el": "Το σημειωματάριο του Επιθεωρητή Pixel"
+                    "el": "Το ντοσιέ με κλιπ του Επιθεωρητή Pixel"
                   },
                   "observationPrompt": {
                     "en": "Find the clipboard on the desk and mark it. How many signature boxes does the Calibration Checklist have?",
-                    "el": "Βρείτε το σημειωματάριο στο γραφείο και σημειώστε το. Πόσα κουτάκια υπογραφής έχει η Λίστα Βαθμονόμησης;"
+                    "el": "Βρείτε το ντοσιέ με κλιπ στο γραφείο και σημειώστε το. Πόσα κουτάκια υπογραφής έχει η Λίστα Βαθμονόμησης;"
                   },
                   "position": {
                     "x": 0,
@@ -963,7 +963,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Count the signature boxes on Inspector Pixel's clipboard — re-check that hotspot.",
-                        "el": "Μετρήστε τα κουτάκια υπογραφής στο σημειωματάριο του Επιθεωρητή Pixel — ξαναδείτε εκείνο το σημείο."
+                        "el": "Μετρήστε τα κουτάκια υπογραφής στο ντοσιέ με κλιπ του Επιθεωρητή Pixel — ξαναδείτε εκείνο το σημείο."
                       }
                     },
                     {
@@ -2391,8 +2391,8 @@ const SCENARIOS_DATA = {
               }
             },
             "keyDiscovery": {
-              "en": "Temperature is 6°C (above target 2-4°C), evaporator coils have ice buildup, and door gasket is worn. These symptoms suggest warm air infiltration causing the evaporator to overwork and freeze up.",
-              "el": "Η θερμοκρασία είναι 6°C (πάνω από τον στόχο 2-4°C), τα πηνία εξατμιστή έχουν συσσώρευση πάγου και το λάστιχο πόρτας είναι φθαρμένο. Αυτά τα συμπτώματα υποδεικνύουν διείσδυση θερμού αέρα, που αναγκάζει τον εξατμιστή να υπερφορτώνεται και να παγώνει."
+              "en": "Temperature is 6°C (above target 2-4°C), evaporator coils have ice buildup, and door gasket is worn. Warm, humid air comes in and the short defrost does not clear the ice, so the evaporator freezes up.",
+              "el": "Η θερμοκρασία είναι 6°C (πάνω από τον στόχο 2-4°C), τα πηνία εξατμιστή έχουν συσσώρευση πάγου και το λάστιχο πόρτας είναι φθαρμένο. Μπαίνει ζεστός, υγρός αέρας και η σύντομη απόψυξη δεν λιώνει όλο τον πάγο, γι' αυτό ο εξατμιστής παγώνει."
             },
             "transitionHook": {
               "en": "You have identified indoor symptoms. Now check the outdoor condenser unit - it may reveal additional problems contributing to the cooling issues.",
@@ -2637,8 +2637,8 @@ const SCENARIOS_DATA = {
                   "term": "airflow",
                   "cefr": "B1",
                   "definition": {
-                    "en": "The movement of air through the condenser for heat exchange",
-                    "el": "Η κίνηση αέρα μέσω του συμπυκνωτή για ανταλλαγή θερμότητας"
+                    "en": "The movement of air through equipment or a room",
+                    "el": "Η κίνηση του αέρα μέσα από μια συσκευή ή έναν χώρο"
                   },
                   "example": "Blocked airflow through the condenser causes high head pressure.",
                   "pronunciation": "/ˈeərfləʊ/"
@@ -2876,8 +2876,8 @@ const SCENARIOS_DATA = {
               "el": "Τα βρώμικα πηνία συμπυκνωτή προκαλούν αυξημένη υψηλή πίεση (22 bar έναντι κανονικής 16-18 bar), κάνοντας τον συμπιεστή να δουλεύει σκληρότερα. Η βλάβη στο εξωτερικό συνδέεται με το πρόβλημα ψύξης στο εσωτερικό - το σύστημα δεν μπορεί να αποβάλει αρκετή θερμότητα προς τα έξω."
             },
             "transitionHook": {
-              "en": "You have identified two root causes: a dirty condenser (outdoor) and a worn door gasket (indoor). Now complete the professional documentation to present your findings and recommendations to the owner.",
-              "el": "Εντοπίσατε δύο βασικές αιτίες: βρώμικο συμπυκνωτή (εξωτερικά) και φθαρμένο λάστιχο πόρτας (εσωτερικά). Τώρα ολοκληρώστε την επαγγελματική τεκμηρίωση για να παρουσιάσετε τα ευρήματα και τις συστάσεις σας στην ιδιοκτήτρια."
+              "en": "You have identified three causes: a dirty condenser (outdoor), a worn door gasket and a faulty defrost timer (indoor). Now complete the professional documentation to present your findings and recommendations to the owner.",
+              "el": "Εντοπίσατε τρεις αιτίες: βρώμικο συμπυκνωτή (εξωτερικά), φθαρμένο λάστιχο πόρτας και χαλασμένο χρονοδιακόπτη απόψυξης (εσωτερικά). Τώρα ολοκληρώστε την επαγγελματική τεκμηρίωση για να παρουσιάσετε τα ευρήματα και τις συστάσεις σας στην ιδιοκτήτρια."
             },
             "timelineOrder": [
               "navigator",
@@ -2987,8 +2987,8 @@ const SCENARIOS_DATA = {
             ],
             "correctAnswer": "opt2_ice_buildup",
             "explanation": {
-              "en": "The ice buildup is the most urgent because it directly restricts cooling. However, the door gasket is the root cause that should be fixed to prevent recurrence.",
-              "el": "Η συσσώρευση πάγου είναι το πιο επείγον γιατί περιορίζει άμεσα την ψύξη. Ωστόσο, το λάστιχο πόρτας είναι η βασική αιτία που πρέπει να διορθωθεί για να μην ξανασυμβεί το πρόβλημα."
+              "en": "The ice buildup is the most urgent because it directly restricts cooling. However, the door gasket and the defrost timer must both be fixed, or the ice will come back.",
+              "el": "Η συσσώρευση πάγου είναι το πιο επείγον γιατί περιορίζει άμεσα την ψύξη. Ωστόσο, πρέπει να διορθωθούν και το λάστιχο πόρτας και ο χρονοδιακόπτης απόψυξης, αλλιώς ο πάγος θα ξανάρθει."
             },
             "feedbackByOptionId": {
               "opt1_temperature": {
@@ -2996,12 +2996,12 @@ const SCENARIOS_DATA = {
                 "el": "Η Μαρία κουνάει απαλά το κεφάλι. 'Η ένδειξη 6°C μας λέει ότι κάτι δεν πάει καλά, αλλά είναι σύμπτωμα — όχι αυτό που διορθώνουμε. Κυνηγώντας το θερμόμετρο δεν θα εμποδίσεις τον πάγο να επιστρέψει αύριο. Κοίτα πέρα από τον αριθμό, σε αυτό που τον παράγει.'"
               },
               "opt2_ice_buildup": {
-                "en": "Maria smiles approvingly. 'Exactly — the ice is actively choking airflow right now, so that is what we tackle first to restore cooling. Good triage. Once the coils are clear we will chase the gasket so this does not happen again.'",
-                "el": "Η Μαρία χαμογελά επιδοκιμαστικά. 'Ακριβώς — ο πάγος πνίγει αυτή τη στιγμή τη ροή αέρα, οπότε αυτό αντιμετωπίζουμε πρώτο για να αποκαταστήσουμε την ψύξη. Καλή ιεράρχηση. Μόλις καθαρίσουν τα πηνία, πιάνουμε το λάστιχο για να μην ξανασυμβεί.'"
+                "en": "Maria smiles approvingly. 'Exactly — the ice is actively choking airflow right now, so that is what we tackle first to restore cooling. Good triage. Once the coils are clear we will fix the gasket and the defrost timer so this does not happen again.'",
+                "el": "Η Μαρία χαμογελά επιδοκιμαστικά. 'Ακριβώς — ο πάγος πνίγει αυτή τη στιγμή τη ροή αέρα, οπότε αυτό αντιμετωπίζουμε πρώτο για να αποκαταστήσουμε την ψύξη. Καλή ιεράρχηση. Μόλις καθαρίσουν τα πηνία, πιάνουμε το λάστιχο και τον χρονοδιακόπτη απόψυξης για να μην ξανασυμβεί.'"
               },
               "opt3_door_gasket": {
-                "en": "Maria tilts her head. 'You have spotted the root cause — that is real diagnostic thinking. But if we replace the gasket while the coils are still iced over, the customer sits in the warm zone for hours. Clear the ice first, then fix the gasket so it does not return.'",
-                "el": "Η Μαρία γέρνει το κεφάλι. 'Εντόπισες τη βασική αιτία — αυτό είναι πραγματική διαγνωστική σκέψη. Αλλά αν αντικαταστήσουμε το λάστιχο ενώ τα πηνία είναι ακόμα παγωμένα, ο πελάτης μένει για ώρες με ζεστό θάλαμο. Πρώτα βγάζουμε τον πάγο, μετά φτιάχνουμε το λάστιχο ώστε να μην επιστρέψει.'"
+                "en": "Maria tilts her head. 'You have spotted one root cause — that is real diagnostic thinking. But if we replace the gasket while the coils are still iced over, the customer sits in the warm zone for hours. Clear the ice first, then fix the gasket and the defrost timer so it does not return.'",
+                "el": "Η Μαρία γέρνει το κεφάλι. 'Εντόπισες μία βασική αιτία — αυτό είναι πραγματική διαγνωστική σκέψη. Αλλά αν αντικαταστήσουμε το λάστιχο ενώ τα πηνία είναι ακόμα παγωμένα, ο πελάτης μένει για ώρες με ζεστό θάλαμο. Πρώτα βγάζουμε τον πάγο, μετά φτιάχνουμε το λάστιχο και τον χρονοδιακόπτη απόψυξης ώστε να μην επιστρέψει.'"
               }
             }
           },
@@ -3049,8 +3049,8 @@ const SCENARIOS_DATA = {
             ],
             "correctAnswer": "opt2_quarterly",
             "explanation": {
-              "en": "Quarterly professional service is industry standard for commercial refrigeration. Monthly self-checks by the owner (temperature logs, visual inspection) catch problems early.",
-              "el": "Η τριμηνιαία επαγγελματική συντήρηση είναι το πρότυπο του κλάδου για την εμπορική ψύξη. Μηνιαίοι αυτοέλεγχοι από την ιδιοκτήτρια (αρχεία θερμοκρασίας, οπτική επιθεώρηση) εντοπίζουν τα προβλήματα έγκαιρα."
+              "en": "Quarterly professional service is common practice for commercial refrigeration. Monthly self-checks by the owner (temperature logs, visual inspection) catch problems early.",
+              "el": "Η τριμηνιαία επαγγελματική συντήρηση είναι συνηθισμένη πρακτική για την εμπορική ψύξη. Μηνιαίοι αυτοέλεγχοι από την ιδιοκτήτρια (αρχεία θερμοκρασίας, οπτική επιθεώρηση) εντοπίζουν τα προβλήματα έγκαιρα."
             },
             "feedbackByOptionId": {
               "opt1_monthly": {
@@ -3428,8 +3428,8 @@ const SCENARIOS_DATA = {
                     "el": "Ξεπαγωμένο κρέας και φουσκωμένα δοχεία παγωτού"
                   },
                   "observationPrompt": {
-                    "en": "Mark the damaged inventory. Note anything that refroze and then thawed again.",
-                    "el": "Σημειώστε το κατεστραμμένο απόθεμα. Σημειώστε ό,τι ξαναπάγωσε και μετά ξεπάγωσε."
+                    "en": "Mark the damaged inventory. Note what is soft, wet or bulging.",
+                    "el": "Σημειώστε το κατεστραμμένο απόθεμα. Γράψτε τι είναι μαλακό, βρεγμένο ή φουσκωμένο."
                   },
                   "position": { "x": -0.2, "y": 0.3, "z": 0.5 },
                   "sceneX": 75,
@@ -3437,8 +3437,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Bulging ice-cream containers indicate a partial refreeze after an initial thaw — the failure was not continuous from the start.",
-                    "el": "Τα φουσκωμένα δοχεία παγωτού δείχνουν μερικό ξαναπάγωμα μετά το αρχικό λιώσιμο — η βλάβη δεν ήταν συνεχής από την αρχή."
+                    "en": "Soft meat and bulging ice-cream containers show that everything thawed during one long failure. Nothing can be sold or frozen again.",
+                    "el": "Το μαλακό κρέας και τα φουσκωμένα δοχεία παγωτού δείχνουν ότι όλα ξεπάγωσαν σε μία μεγάλη διακοπή. Τίποτα δεν μπορεί να πουληθεί ή να ξαναπαγώσει."
                   },
                   "reportFieldKey": "inventory_damage_state",
                   "required": true,
@@ -3552,7 +3552,7 @@ const SCENARIOS_DATA = {
                     "en": "Physical signs or data that help prove what happened",
                     "el": "Φυσικά σημάδια ή δεδομένα που βοηθούν να αποδειχθεί τι συνέβη"
                   },
-                  "example": "The bulging ice cream containers are evidence of temperature cycling.",
+                  "example": "The bulging ice cream containers are evidence of a long failure.",
                   "pronunciation": "/ˈevɪdəns/"
                 }
               ],
@@ -3760,7 +3760,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["wet","water","flooded","standing water","covered in water","meltwater","pooled"],"el":["νερ","βρεγμεν","πλημμυρισ","λιωμεν"],"also":["puddle","soaked"]},"hint":{"en":"What did you observe on the freezer floor?","el":"Τι παρατηρήσατε στο πάτωμα του θαλάμου;"}},
                     {"accept":{"en":["thawed","spoiled","ruined","defrosted","melted","damaged","bulging","15,000","15.000","15000","soften"],"el":["ξεπαγωμ","χαλασμ","λιωμ","κατεστραμμ","φουσκωμ","15.000","15,000","15000","μαλακ"],"also":["thaw","defrost","melting","spoilt","soft","destroyed","lost","warm","gone bad","went bad","bad condition"]},"hint":{"en":"Describe the state of the stored food — the damage panel summarises it.","el":"Περιγράψτε την κατάσταση των αποθηκευμένων τροφίμων — ο πίνακας ζημιών τη συνοψίζει."}},
                     {"accept":{"en":["dry","no frost","frost-free","without frost","not frosted","no ice","bare"],"el":["στεγν","ξηρ","χωρις παγο","γυμν","χωρίς καθόλου πάγο","κατάξερος"],"also":["ice-free","not frozen","without ice","without any ice"]},"hint":{"en":"Look at the evaporator coils — is there any frost on them?","el":"Κοιτάξτε τα πηνία εξατμιστή — υπάρχει πάγος πάνω τους;"}},
-                    {"accept":{"en":["rattling","grinding","strange noise","noise","loud","bang"],"el":["θορυβ","τριξιμ","κροταλισμ","δυνατ","κρότο"],"also":["rattle","strange sound","heard a sound","heard sounds"]},"hint":{"en":"What did the guard hear near the freezer around midnight? Ask the teammate who has the witness statement.","el":"Τι άκουσε ο φύλακας κοντά στον θάλαμο γύρω στα μεσάνυχτα; Ρωτήστε το μέλος της ομάδας με την κατάθεση του μάρτυρα."}},
+                    {"accept":{"en":["rattling","grinding","strange noise","noise","loud","bang","alarm"],"el":["θορυβ","τριξιμ","κροταλισμ","δυνατ","κρότο","συναγερμ"],"also":["rattle","strange sound","heard a sound","heard sounds"]},"hint":{"en":"What did the guard hear near the freezer around midnight? Ask the teammate who has the witness statement.","el":"Τι άκουσε ο φύλακας κοντά στον θάλαμο γύρω στα μεσάνυχτα; Ρωτήστε το μέλος της ομάδας με την κατάθεση του μάρτυρα."}},
                     {"accept":{"en":["2:47","02:47","2.47"],"el":["2:47","02:47","2.47"]},"hint":{"en":"At what exact time did the high-temperature alarm go off?","el":"Ποια ακριβώς ώρα χτύπησε ο συναγερμός υψηλής θερμοκρασίας;"}},
                     {"accept":{"en":["alarm","called the manager","called","voicemail","phone","tried calling"],"el":["συναγερμ","καλεσε","τηλεφων","ειδοποιησε","κάλεσα","κλήση του φύλακα"],"also":["rang","telephoned","left a message"]},"hint":{"en":"What did the guard do when the alarm sounded?","el":"Τι έκανε ο φύλακας όταν χτύπησε ο συναγερμός;"}},
                     {"accept":{"en":["-17","normal","last normal"],"el":["-17","κανονικ","φυσιολογικ"],"also":["temperature was fine","temperature was ok","freezer was fine","freezer was ok","it was fine","it was ok","everything was fine","everything was ok","still fine","still ok","everything ok","everything fine","^ok$","^fine$"]},"hint":{"en":"The timeline placard shows what was logged at 9:45 PM.","el":"Η πινακίδα χρονολογίου δείχνει τι καταγράφηκε στις 9:45 μ.μ."}},
@@ -3772,7 +3772,7 @@ const SCENARIOS_DATA = {
                     null,
                     null,
                     {"accept":{"en":["stopped","failed","no refrigerant","not running","quit","shut down","compressor failure"],"el":["σταματησ","χαλασ","επαψε","αστοχ","δεν λειτουργουσε","δεν κυκλοφορουσε","δεν έρεε"],"also":["stops","broke down","no cooling","not cooling","not flowing","no flow","compressor problem","compressor is broken","compressor was broken","compressor broken","compressor had broken","broken compressor","compressor was not working","compressor is not working","compressor not working","compressor did not work","compressor does not work","system was not working","system is not working","system not working","system did not work","system does not work","cooling system was not working","cooling system is not working","cooling system not working","cooling system did not work","cooling system does not work","unit was not working","unit is not working","unit not working","unit did not work","unit does not work","cooling was not working","cooling is not working","cooling not working","cooling did not work","cooling does not work","refrigerant did not flow","refrigerant was not moving"]},"hint":{"en":"Dry coils prove something about the refrigerant flow — what had the compressor done?","el":"Τα στεγνά πηνία αποδεικνύουν κάτι για τη ροή του ψυκτικού — τι είχε κάνει ο συμπιεστής;"}},
-                    {"accept":{"en":["thaw","refreeze","refroze","refrozen","melted","partial","temperature cycling"],"el":["ξεπαγωσ","ξαναπαγωσ","λιωσ","ελιωσ","μερικ"],"also":["defrosted","defrosting","melting","temperature rose","temperature went up","temperature rise","warmed up","got warm","became warm","was warm"]},"hint":{"en":"What does bulging packaging tell you about what happened to the ice cream before it was found?","el":"Τι δείχνει η φουσκωμένη συσκευασία για το τι έπαθε το παγωτό πριν βρεθεί;"}},
+                    {"accept":{"en":["thaw","melted","long failure"],"el":["ξεπαγωσ","λιωσ","ελιωσ","μεγαλη διακοπη"],"also":["defrosted","defrosting","melting","temperature rose","temperature went up","temperature rise","warmed up","got warm","became warm","was warm"]},"hint":{"en":"What does bulging packaging tell you about what happened to the ice cream before it was found?","el":"Τι δείχνει η φουσκωμένη συσκευασία για το τι έπαθε το παγωτό πριν βρεθεί;"}},
                     {"accept":{"en":["compressor","machinery room","machine room","plant room"],"el":["συμπιεστ","μηχανοστασ"]},"hint":{"en":"Where does senior engineer Dimitris suggest looking for the cause?","el":"Πού προτείνει ο ανώτερος μηχανικός Δημήτρης να αναζητήσετε την αιτία;"}}
                   ],
                   "hints": [
@@ -3836,8 +3836,8 @@ const SCENARIOS_DATA = {
                     "el": "Πίνακας Ελέγχου"
                   },
                   "content": {
-                    "en": "Error: E07\n'Overload Protection Tripped'\nTime logged: 00:23 AM\nCompressor status: STOPPED",
-                    "el": "Σφάλμα: E07\n'Ενεργοποιήθηκε Προστασία Υπερφόρτωσης'\nΏρα καταγραφής: 00:23 π.μ.\nΚατάσταση συμπιεστή: ΣΤΑΜΑΤΗΜΕΝΟΣ"
+                    "en": "Error: E07\n'Overload Protection Tripped'\nTime logged: 00:23\nCompressor status: STOPPED",
+                    "el": "Σφάλμα: E07\n'Ενεργοποιήθηκε Προστασία Υπερφόρτωσης'\nΏρα καταγραφής: 00:23\nΚατάσταση συμπιεστή: ΣΤΑΜΑΤΗΜΕΝΟΣ"
                   },
                   "position": {
                     "x": 0.3,
@@ -4184,8 +4184,8 @@ const SCENARIOS_DATA = {
                     "el": "Το αρχείο μου δείχνει σέρβις πριν 14 μήνες· η εντολή αλλαγής λαδιού WO-4471 δεν εγκρίθηκε."
                   },
                   "keyDetail": {
-                    "en": "Oil was last checked 8 months ago.",
-                    "el": "Το λάδι ελέγχθηκε τελευταία φορά πριν 8 μήνες."
+                    "en": "Oil was last checked 14 months ago.",
+                    "el": "Το λάδι ελέγχθηκε τελευταία φορά πριν 14 μήνες."
                   },
                   "emotionalTone": "methodical_focused",
                   "arVisuals": {
@@ -4258,7 +4258,7 @@ const SCENARIOS_DATA = {
               "scaffolding": {
                 "high": {
                   "example": "TECHNICAL ANALYSIS - ROOT CAUSE INVESTIGATION\n\nCOMPRESSOR ROOM FINDINGS:\nThe condenser fan was seized and the compressor was very hot.\nError Code Analysis: E03 (high pressure), logged at 01:40.\n\nMAINTENANCE HISTORY REVIEW:\nThe fan bearings were last greased 20 months ago; the plan says every 6 months.\n\nCHAIN OF EVENTS (Cause → Effect):\nFirst, the dry bearings wore out. The worn bearings stopped the fan. As a result, the pressure rose. Eventually, the system shut down.\n\nTIMELINE UPDATE:\n• 01:40: E03 logged. • 03:15: Temperature alarm.\n\nCONCLUSION:\nThe evidence indicates that the failure was caused by missed lubrication. It was preventable.",
-                  "template": "TECHNICAL ANALYSIS - ROOT CAUSE INVESTIGATION\n\nCOMPRESSOR ROOM FINDINGS:\n\nEquipment Condition:\n• Compressor status: _______________ (not running)\n• Compressor temperature: _______________ (unusual for a stopped unit)\n• Oil level: _______________\n• Contactor condition: _______________\n\nError Code Analysis:\n• Code: E07 - _______________\n• Time logged: _______________\n• This indicates that: _______________\n\nMAINTENANCE HISTORY REVIEW:\n• Last service was performed: _______________\n• Service was overdue by: _______________\n• Previous technician noted: _______________\n• This warning was: _______________ (followed/ignored)\n\nCHAIN OF EVENTS (Cause → Effect):\n1. First, _______________\n2. This caused _______________\n3. As a result, _______________\n4. Eventually, _______________\n5. Finally, the freezer _______________\n\nTIMELINE UPDATE:\n• 00:23 AM: Compressor _______________ (E07 logged)\n• 00:23 - 2:47 AM: Freezer maintained cold due to _______________\n• 2:47 AM: Temperature rose above alarm threshold because _______________\n\nCONCLUSION:\nThe evidence indicates that the failure was caused by _______________\nThis failure was / was not preventable because _______________",
+                  "template": "TECHNICAL ANALYSIS - ROOT CAUSE INVESTIGATION\n\nCOMPRESSOR ROOM FINDINGS:\n\nEquipment Condition:\n• Compressor status: _______________ (not running)\n• Compressor temperature: _______________ (unusual for a stopped unit)\n• Oil level: _______________\n• Contactor condition: _______________\n\nError Code Analysis:\n• Code: E07 - _______________\n• Time logged: _______________\n• This indicates that: _______________\n\nMAINTENANCE HISTORY REVIEW:\n• Last service was performed: _______________\n• Service was overdue by: _______________\n• Previous technician noted: _______________\n• This warning was: _______________ (followed/ignored)\n\nCHAIN OF EVENTS (Cause → Effect):\n1. First, _______________\n2. This caused _______________\n3. As a result, _______________\n4. Eventually, _______________\n5. Finally, the freezer _______________\n\nTIMELINE UPDATE:\n• 00:23: Compressor _______________ (E07 logged)\n• 00:23 - 2:47 AM: Freezer maintained cold due to _______________\n• 2:47 AM: Temperature rose above alarm threshold because _______________\n\nCONCLUSION:\nThe evidence indicates that the failure was caused by _______________\nThis failure was / was not preventable because _______________",
                   "answers": [
                     {"accept":{"en":["stopped","not running","off","silent","shut down","0 a","0a","inert"],"el":["σταματημεν","εκτος λειτουργιας","σταματησ","σβηστ","σε στάση","αδρανής","ανενεργός"],"also":["not working","failed","tripped","broken","out of order"]},"hint":{"en":"Check the compressor's running state in the machinery-room scene.","el":"Ελέγξτε την κατάσταση λειτουργίας του συμπιεστή στη σκηνή του μηχανοστασίου."}},
                     {"accept":{"en":["hot","warm","high","elevated"],"el":["ζεστ","καυτ","υψηλ","θερμ"],"also":["hotter","overheated","heated"]},"hint":{"en":"A stopped unit should be cool — what did the team notice about the compressor housing?","el":"Μια σταματημένη μονάδα θα έπρεπε να είναι κρύα — τι παρατήρησε η ομάδα για το σώμα του συμπιεστή;"}},
@@ -4297,8 +4297,8 @@ const SCENARIOS_DATA = {
               }
             },
             "keyDiscovery": {
-              "en": "The control panel error code E07 was logged at 00:23 AM - over two hours before the temperature alarm. Combined with the burnt contactor, low oil level, and overdue maintenance, this proves the compressor failed due to overheating from insufficient lubrication.",
-              "el": "Ο κωδικός σφάλματος πίνακα ελέγχου E07 καταγράφηκε στις 00:23 π.μ. - πάνω από δύο ώρες πριν τον συναγερμό θερμοκρασίας. Σε συνδυασμό με το καμένο ρελέ ισχύος, το χαμηλό επίπεδο λαδιού και την καθυστερημένη συντήρηση, αυτό αποδεικνύει ότι ο συμπιεστής χάλασε λόγω υπερθέρμανσης από ανεπαρκή λίπανση."
+              "en": "The control panel error code E07 was logged at 00:23 - over two hours before the temperature alarm. Combined with the burnt contactor, low oil level, and overdue maintenance, this proves the compressor failed due to overheating from insufficient lubrication.",
+              "el": "Ο κωδικός σφάλματος πίνακα ελέγχου E07 καταγράφηκε στις 00:23 - πάνω από δύο ώρες πριν τον συναγερμό θερμοκρασίας. Σε συνδυασμό με το καμένο ρελέ ισχύος, το χαμηλό επίπεδο λαδιού και την καθυστερημένη συντήρηση, αυτό αποδεικνύει ότι ο συμπιεστής χάλασε λόγω υπερθέρμανσης από ανεπαρκή λίπανση."
             },
             "transitionHook": {
               "en": "You now have a complete picture of what happened and why. Insurance adjuster Kostas is waiting in the manager's office for your investigation report. He needs to know: What failed? When? Why? And most importantly - could it have been prevented?",
@@ -4861,8 +4861,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "info",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Installation test shows 32°C to 24°C in 40 minutes — within manufacturer spec. Customer signed the completion form.",
-                    "el": "Η δοκιμή εγκατάστασης δείχνει 32°C σε 24°C σε 40 λεπτά — εντός των προδιαγραφών του κατασκευαστή. Η πελάτισσα υπέγραψε τη φόρμα ολοκλήρωσης."
+                    "en": "Installation test shows 32°C to 24°C in 40 minutes, so the unit worked on that day. Customer signed the commissioning form.",
+                    "el": "Η δοκιμή εγκατάστασης δείχνει 32°C σε 24°C σε 40 λεπτά, άρα η μονάδα λειτουργούσε εκείνη τη μέρα. Η πελάτισσα υπέγραψε το πρωτόκολλο θέσης σε λειτουργία."
                   },
                   "reportFieldKey": "installation_test_result",
                   "required": true,
@@ -4953,8 +4953,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["navigator", "recorder"],
                   "expectedDiagnosis": {
-                    "en": "Thermal image shows exhaust air at 52°C being recirculated back into condenser intake, reducing efficiency by approximately 30%.",
-                    "el": "Η θερμική εικόνα δείχνει αέρα εξαγωγής 52°C να ανακυκλοφορεί πίσω στην αναρρόφηση του συμπυκνωτή, μειώνοντας την απόδοση κατά περίπου 30%."
+                    "en": "Thermal image shows the outlet grille at 52°C: hot air goes back into the condenser intake and reduces efficiency by approximately 30%.",
+                    "el": "Η θερμική εικόνα δείχνει τη γρίλια εξαγωγής στους 52°C: ο ζεστός αέρας γυρίζει στην αναρρόφηση του συμπυκνωτή και μειώνει την απόδοση κατά περίπου 30%."
                   },
                   "reportFieldKey": "thermal_scan_evidence",
                   "required": false,
@@ -5036,7 +5036,7 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "en": "CRITIC ONLY: Commissioning Form:\nMy record shows a blank Limitations Checklist.\nIt does not show the follow-up visit.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έντυπο Παράδοσης:\nΤο αρχείο μου δείχνει κενή τη Λίστα Περιορισμών.\nΔεν δείχνει την επανεπίσκεψη."
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Πρωτόκολλο Θέσης σε Λειτουργία:\nΤο αρχείο μου δείχνει κενή τη Λίστα Περιορισμών.\nΔεν δείχνει την επανεπίσκεψη."
                 }
               },
               "narrativePerspectives": {
@@ -5211,7 +5211,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["windows open","open windows","windows were open","window","18"],"el":["παραθυρ","ανοιχτ","18"]},"hint":{"en":"What did Andreas observe in the apartment during the follow-up visit?","el":"Τι παρατήρησε ο Ανδρέας στο διαμέρισμα κατά την επανεπίσκεψη;"}},
                     {"accept":{"en":["close"],"el":["κλεισ","κλειστ"],"also":["closing","not open","not to open","shut the windows","shut the window","shut all the windows","shut them","windows shut","window shut"]},"hint":{"en":"What advice did he give the customer about the windows?","el":"Τι συμβουλή έδωσε στην πελάτισσα για τα παράθυρα;"}},
                     {"accept":{"en":["32","24","40","signed"],"el":["32","24","40","υπεγραψε","υπογραφ","υπογεγρ"],"also":["test passed","test was ok","test ok","test was good","test was fine","test was successful","test was done","tests passed","tests were ok","tests ok","tests were good","tests were fine","tests were successful","tests were done","passed the test","passed the tests","passed the cooling test","successful test","successful cooling test","was tested","were tested","^test result$","^test results$","^test readings$","^cooling test$","^test temperatures$","^test reading$","^test temperature$","^signature$","^customer signature$","^customer's signature$","^sofia's signature$","^signature of the customer$","^signature of sofia$","with signature","with customer signature","with customer's signature","with sofia's signature","60 cm","clearance was ok"]},"hint":{"en":"The installation record includes the cooling test figures and the signature.","el":"Το αρχείο εγκατάστασης περιλαμβάνει τις τιμές της δοκιμής ψύξης και την υπογραφή."}},
-                    {"accept":{"en":["pass","passed","within","spec","24","normal"],"el":["περασε","εντος","προδιαγραφ","24","κανονικ"],"also":["was successful","were successful","is successful","are successful","successful test","successful installation","successful operation","a success","cooling correctly","cools correctly","cooled correctly","cools properly","cooled properly","cools well","cooled well","it works$","it works well","it works fine","it works ok","it works properly","unit works$","unit works well","unit works fine","unit works ok","unit works properly","system works$","system works well","system works fine","system works ok","system works properly","everything works$","everything works well","everything works fine","everything works ok","everything works properly","ac works$","ac works well","ac works fine","ac works ok","ac works properly","air conditioning works$","air conditioning works well","air conditioning works fine","air conditioning works ok","air conditioning works properly","^works$","^works well","^works fine","^works ok","^works properly","it was working$","it is working$","unit was working$","unit is working$","system was working$","system is working$","everything was working$","everything is working$","ac was working$","ac is working$","air conditioning was working$","air conditioning is working$","was working well","is working well","was working fine","is working fine","was working ok","is working ok","was working properly","is working properly","^working$","^working well","^working fine","^working ok","^working properly","unit cooled the room","ac cooled the room","it cooled the room","^cooled the room","unit is ok","unit was ok"]},"hint":{"en":"Did the commissioning tests meet the manufacturer specification?","el":"Πληρούσαν οι δοκιμές θέσης σε λειτουργία τις προδιαγραφές του κατασκευαστή;"}},
+                    {"accept":{"en":["pass","passed","within","spec","24","normal"],"el":["περασε","εντος","προδιαγραφ","24","κανονικ"],"also":["was successful","were successful","is successful","are successful","successful test","successful installation","successful operation","a success","cooling correctly","cools correctly","cooled correctly","cools properly","cooled properly","cools well","cooled well","it works$","it works well","it works fine","it works ok","it works properly","unit works$","unit works well","unit works fine","unit works ok","unit works properly","system works$","system works well","system works fine","system works ok","system works properly","everything works$","everything works well","everything works fine","everything works ok","everything works properly","ac works$","ac works well","ac works fine","ac works ok","ac works properly","air conditioning works$","air conditioning works well","air conditioning works fine","air conditioning works ok","air conditioning works properly","^works$","^works well","^works fine","^works ok","^works properly","it was working$","it is working$","unit was working$","unit is working$","system was working$","system is working$","everything was working$","everything is working$","ac was working$","ac is working$","air conditioning was working$","air conditioning is working$","was working well","is working well","was working fine","is working fine","was working ok","is working ok","was working properly","is working properly","^working$","^working well","^working fine","^working ok","^working properly","unit cooled the room","ac cooled the room","it cooled the room","^cooled the room","unit is ok","unit was ok"]},"hint":{"en":"Did the unit pass the commissioning test?","el":"Πέρασε η μονάδα τη δοκιμή θέσης σε λειτουργία;"}},
                     {"accept":{"en":["signed","signature","acceptance","accepted","completion","agreed"],"el":["υπεγραψε","υπογραφ","αποδοχ","αποδεχτηκε","ολοκληρωσ"],"also":["work completed","job completed","installation completed","completed work","completed installation","work finished","job finished","installation finished","finished work","finished installation","work done","job done","installation done","installation was completed","installation is completed","installation was finished","installation is finished","installation was done","installation is done","work was completed","work is completed","work was finished","work is finished","work was done","work is done","job was completed","job is completed","job was finished","job is finished","job was done","job is done","it was completed","it is completed","it was finished","it is finished","it was done","it is done"]},"hint":{"en":"What does the customer's signature on the commissioning form confirm?","el":"Τι επιβεβαιώνει η υπογραφή της πελάτισσας στο πρωτόκολλο θέσης σε λειτουργία;"}},
                     {"accept":{"en":["warning","limitation","verbal","capacity limits","additional measures","expected warm-day temp"],"el":["προειδοποι","περιορισμ","προφορικ","πρόσθετα μέτρα"],"also":["limits","warned","advice","conversation","what he said","what he told"]},"hint":{"en":"Which fields on the checklist were left blank?","el":"Ποια πεδία της λίστας ελέγχου έμειναν κενά;"}},
                     {"accept":{"en":["verbal","warning","limitation","agreement","recommended","capacity limits","additional measures","expected warm-day temp"],"el":["προφορικ","προειδοποι","περιορισμ","συμφων","συστασ","πρόσθετα μέτρα"],"also":["limits","advice","conversation","what he said","what he told","oral"]},"hint":{"en":"What did Andreas say without writing it down?","el":"Τι είπε ο Ανδρέας χωρίς να το καταγράψει;"}},
@@ -5377,12 +5377,12 @@ const SCENARIOS_DATA = {
                 {
                   "id": "consumer_law_printout",
                   "label": {
-                    "en": "Consumer protection article",
-                    "el": "Άρθρο προστασίας καταναλωτή"
+                    "en": "Civil Code article",
+                    "el": "Άρθρο του Αστικού Κώδικα"
                   },
                   "observationPrompt": {
-                    "en": "Review the printed consumer law excerpt on the desk. Mark the clause about product fitness for purpose.",
-                    "el": "Δείτε πάνω στο γραφείο το τυπωμένο απόσπασμα από τον νόμο για την προστασία του καταναλωτή. Σημειώστε τη διάταξη για την καταλληλότητα του προϊόντος για τον σκοπό του."
+                    "en": "Review the printed Civil Code excerpt on the desk. Mark the clause about the seller's description.",
+                    "el": "Δείτε πάνω στο γραφείο το τυπωμένο απόσπασμα από τον Αστικό Κώδικα. Σημειώστε τη διάταξη για την περιγραφή του πωλητή."
                   },
                   "position": { "x": 0.6, "y": 0.4, "z": 0.3 },
                   "sceneX": 55,
@@ -5390,8 +5390,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "info",
                   "roleVisibility": ["critic"],
                   "expectedDiagnosis": {
-                    "en": "Article 534 of the Greek Civil Code requires products to be 'fit for purpose as described by the seller.' The salesperson's promise creates legal liability for CoolTech.",
-                    "el": "Το Άρθρο 534 του ελληνικού Αστικού Κώδικα απαιτεί τα προϊόντα να είναι 'κατάλληλα για τον σκοπό όπως περιγράφεται από τον πωλητή.' Η υπόσχεση του πωλητή δημιουργεί νομική ευθύνη για την CoolTech."
+                    "en": "Article 535A of the Greek Civil Code says that a product must match the seller's description. The salesperson's promise creates legal liability for CoolTech.",
+                    "el": "Το άρθρο 535Α του ελληνικού Αστικού Κώδικα λέει ότι το προϊόν πρέπει να αντιστοιχεί στην περιγραφή του πωλητή. Η υπόσχεση του πωλητή δημιουργεί νομική ευθύνη για την CoolTech."
                   },
                   "reportFieldKey": "legal_framework",
                   "required": true,
@@ -5459,8 +5459,8 @@ const SCENARIOS_DATA = {
                   "term": "escalation",
                   "cefr": "B2",
                   "definition": {
-                    "en": "When a complaint is raised to a higher level due to unsatisfied resolution",
-                    "el": "Όταν μια καταγγελία ανεβαίνει σε υψηλότερο επίπεδο λόγω μη ικανοποιητικής επίλυσης"
+                    "en": "When a complaint goes to a higher level because it was not solved",
+                    "el": "Όταν ένα παράπονο ανεβαίνει σε υψηλότερο επίπεδο επειδή δεν λύθηκε"
                   },
                   "example": "After five calls with no solution, the customer decided on escalation to the manager.",
                   "pronunciation": "/ˌeskəˈleɪʃən/"
@@ -5711,7 +5711,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["normal"],"el":["κανονικ","φυσιολογικ"],"also":["usual","would be fine","will be fine","would be ok","will be ok","would not be a problem","will not be a problem","no problem with","no problem for","no problem in"]},"hint":{"en":"The communication panel shows what the customer understood.","el":"Ο πίνακας επικοινωνίας δείχνει τι κατάλαβε η πελάτισσα."}},
                     {"accept":{"en":["limitation","writing","written","filter","maintenance","capacity limits"],"el":["περιορισμ","γραπτ","φιλτρο","συντηρησ"],"also":["limits","capacity","too small","undersized"]},"hint":{"en":"What information was never given to her in writing?","el":"Ποια πληροφορία δεν της δόθηκε ποτέ γραπτώς;"}},
                     {"accept":{"en":["28","29","30","hot","stayed high"],"el":["28","29","30","ζεστ","υψηλ"],"also":["high","warm","did not drop","did not fall","did not go down"]},"hint":{"en":"Her temperature diary shows what the apartment reached on hot days.","el":"Το ημερολόγιο θερμοκρασίας δείχνει πού έφτανε το διαμέρισμα τις ζεστές μέρες."}},
-                    {"accept":{"en":["working correctly","working fine","correctly","five","5 calls","no one","nothing","no reply","unanswered","unacknowledged","none of them answered"],"el":["σωστα","κανονικα","πεντε","5","κανεις","τιποτα","καμία απάντηση","αναπάντητες","χωρίς ανταπόκριση","καμία δεν απαντήθηκε","λειτουργεί καλά"],"also":["nobody","no answer","no response","no help","not answer","never answered","not reply","not respond","ignored","not help","it works$","it works well","it works fine","it works ok","it works properly","unit works$","unit works well","unit works fine","unit works ok","unit works properly","system works$","system works well","system works fine","system works ok","system works properly","everything works$","everything works well","everything works fine","everything works ok","everything works properly","ac works$","ac works well","ac works fine","ac works ok","ac works properly","air conditioning works$","air conditioning works well","air conditioning works fine","air conditioning works ok","air conditioning works properly","^works$","^works well","^works fine","^works ok","^works properly","it was working$","it is working$","unit was working$","unit is working$","system was working$","system is working$","everything was working$","everything is working$","ac was working$","ac is working$","air conditioning was working$","air conditioning is working$","was working well","is working well","was working fine","is working fine","was working ok","is working ok","was working properly","is working properly","^working$","^working well","^working fine","^working ok","^working properly"]},"hint":{"en":"What answer did she get each time she called for help?","el":"Τι απάντηση έπαιρνε κάθε φορά που τηλεφωνούσε για βοήθεια;"}},
+                    {"accept":{"en":["working correctly","working fine","correctly","five","5 calls","no one","nothing","no reply","unanswered","unacknowledged","none of them answered"],"el":["σωστα","κανονικα","πεντε","5","κανεις","τιποτα","καμία απάντηση","αναπάντητες","χωρίς ανταπόκριση","καμία δεν απαντήθηκε","λειτουργεί καλά"],"also":["nobody","no answer","no response","no help","not answer","never answered","not reply","not respond","ignored","not help","it works$","it works well","it works fine","it works ok","it works properly","unit works$","unit works well","unit works fine","unit works ok","unit works properly","system works$","system works well","system works fine","system works ok","system works properly","everything works$","everything works well","everything works fine","everything works ok","everything works properly","ac works$","ac works well","ac works fine","ac works ok","ac works properly","air conditioning works$","air conditioning works well","air conditioning works fine","air conditioning works ok","air conditioning works properly","^works$","^works well","^works fine","^works ok","^works properly","it was working$","it is working$","unit was working$","unit is working$","system was working$","system is working$","everything was working$","everything is working$","ac was working$","ac is working$","air conditioning was working$","air conditioning is working$","was working well","is working well","was working fine","is working fine","was working ok","is working ok","was working properly","is working properly","^working$","^working well","^working fine","^working ok","^working properly"]},"hint":{"en":"What happened each time she called for help?","el":"Τι γινόταν κάθε φορά που τηλεφωνούσε για βοήθεια;"}},
                     {"accept":{"en":["blame","dismiss","ignored","did not listen","not believe"],"el":["κατηγορ","αδιαφορ","απερριψε","αγνοησ","δεν την ακουσε","δεν την πιστεψε"],"also":["blaming","accused","unfair","not listen","not help","not care"]},"hint":{"en":"How did the technician's responses make her feel? Check the experience panel.","el":"Πώς την έκαναν να νιώθει οι απαντήσεις του τεχνικού; Δείτε τον πίνακα εμπειρίας."}},
                     null,
                     {"accept":{"en":["test","signed","signature","pass","installation","32","24"],"el":["δοκιμ","υπεγραψε","υπογραφ","περασε","εγκαταστασ","32","24"],"also":["installed"]},"hint":{"en":"What do the installation records objectively confirm?","el":"Τι επιβεβαιώνουν αντικειμενικά τα αρχεία εγκατάστασης;"}},
@@ -5927,8 +5927,8 @@ const SCENARIOS_DATA = {
                 "el": "Η διαμεσολαβήτρια Ειρήνη αναστενάζει. 'Η Σοφία φεύγει με μια επιταγή και το ίδιο ζεστό διαμέρισμα. Το επόμενο καλοκαίρι μας αφήνει κριτική ενός αστεριού και το λέει σε κάθε γείτονα. Η επιστροφή τακτοποιεί τα λογιστικά αλλά όχι το πρόβλημα — θα συνεχίσει να μισεί τη μονάδα που εγκαταστήσαμε.'"
               },
               "technical_upgrade": {
-                "en": "Mediator Eirini nods firmly. 'Now we are fixing the actual complaint. Shared costs acknowledge our half of the fault, and the technical upgrade — extra capacity, zoning, whatever the assessment calls for — means her apartment finally cools. That is a resolution that holds up a year from now.'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη γνέφει αποφασιστικά. 'Τώρα διορθώνουμε την πραγματική καταγγελία. Το μοιρασμένο κόστος αναγνωρίζει τη δική μας πλευρά του σφάλματος, και η τεχνική αναβάθμιση — επιπλέον ισχύς, ζωνοποίηση, ό,τι ζητά η αξιολόγηση — σημαίνει ότι το διαμέρισμά της επιτέλους ψύχεται. Αυτή είναι λύση που κρατάει και έναν χρόνο μετά.'"
+                "en": "Mediator Eirini nods firmly. 'Now we are fixing the actual complaint. We correct the refrigerant charge for free, because that fault is ours, and we share the cost of moving the outdoor unit away from the new wall. Then her apartment cools much better. That is a resolution that holds up a year from now.'",
+                "el": "Η διαμεσολαβήτρια Ειρήνη γνέφει αποφασιστικά. 'Τώρα διορθώνουμε την πραγματική καταγγελία. Διορθώνουμε δωρεάν την ποσότητα ψυκτικού, γιατί αυτό το σφάλμα είναι δικό μας, και μοιραζόμαστε το κόστος για να μεταφερθεί η εξωτερική μονάδα μακριά από τον νέο τοίχο. Έτσι το διαμέρισμά της δροσίζεται πολύ καλύτερα. Αυτή είναι λύση που κρατάει και έναν χρόνο μετά.'"
               },
               "service_package": {
                 "en": "Mediator Eirini leans back. 'Free service calls are a nice gesture, but while the wall extension blocks the unit's airflow, no amount of tune-ups will make it cool the room. You are buying goodwill without curing the symptom Sofia actually feels on every hot day.'",
@@ -6064,12 +6064,12 @@ const SCENARIOS_DATA = {
               "el": "Πολλαπλές ημιτελείς εργασίες σε διάφορες περιοχές καθιστούν δύσκολη τη σαφή σύνοψη"
             },
             "keyInfo": {
-              "en": "Reveals the overall project status (60% complete), the breaker delivery time (8 PM), and the tight bend warning for ODU-3 line 3",
-              "el": "Αποκαλύπτει τη συνολική κατάσταση του έργου (60% ολοκληρωμένο), τον χρόνο παράδοσης του διακόπτη (8 μ.μ.) και την προειδοποίηση για την κλειστή καμπή στη γραμμή 3 της ODU-3"
+              "en": "Reveals the overall project status (about half done), the breaker delivery time (8 PM), and the tight bend warning for ODU-3 line 3",
+              "el": "Αποκαλύπτει τη συνολική κατάσταση του έργου (περίπου το μισό έτοιμο), τον χρόνο παράδοσης του διακόπτη (8 μ.μ.) και την προειδοποίηση για την κλειστή καμπή στη γραμμή 3 της ODU-3"
             },
             "line": {
-              "en": "60% done, breaker at 8 PM. Mind the tight bend on ODU-3, line 3.",
-              "el": "Έγινε το 60%, ο διακόπτης έρχεται στις 20:00. Προσοχή στην κλειστή καμπή, ODU-3 γραμμή 3."
+              "en": "About half done, breaker at 8 PM. Mind the tight bend on ODU-3, line 3.",
+              "el": "Έγινε σχεδόν το μισό, ο διακόπτης στις 20:00. Προσοχή στην κλειστή καμπή, ODU-3 γραμμή 3."
             },
             "avatar": "technician_male_senior"
           },
@@ -6282,8 +6282,8 @@ const SCENARIOS_DATA = {
                     "el": "Κατάσταση ODU-1"
                   },
                   "content": {
-                    "en": "Floors 1-3\nInstall: COMPLETE\nElectrical: COMPLETE (OFF)\nPiping: Connected\nTest: READY\nAction: Pressure test",
-                    "el": "Όροφοι 1-3\nΕγκατάσταση: ΟΛΟΚΛΗΡΩΜΕΝΗ\nΗλεκτρικά: ΟΛΟΚΛΗΡΩΜΕΝΑ (OFF)\nΣωληνώσεις: Συνδεδεμένες\nΔοκιμή: ΕΤΟΙΜΗ\nΕνέργεια: Δοκιμή πίεσης"
+                    "en": "Floors 1-3\nInstall: COMPLETE\nElectrical: COMPLETE (OFF)\nPiping: Connected, open ends capped\nTest: READY\nAction: Pressure test",
+                    "el": "Όροφοι 1-3\nΕγκατάσταση: ΟΛΟΚΛΗΡΩΜΕΝΗ\nΗλεκτρικά: ΟΛΟΚΛΗΡΩΜΕΝΑ (OFF)\nΣωληνώσεις: Συνδεδεμένες, ανοιχτά άκρα με τάπες\nΔοκιμή: ΕΤΟΙΜΗ\nΕνέργεια: Δοκιμή πίεσης"
                   },
                   "position": {
                     "x": 0.3,
@@ -6300,8 +6300,8 @@ const SCENARIOS_DATA = {
                     "el": "Κατάσταση ODU-2"
                   },
                   "content": {
-                    "en": "Floors 4-6\nInstall: COMPLETE\nElectrical: WAITING\n(Breaker at 8PM)\nPiping: Connected\nAction: Wait for breaker",
-                    "el": "Όροφοι 4-6\nΕγκατάσταση: ΟΛΟΚΛΗΡΩΜΕΝΗ\nΗλεκτρικά: ΑΝΑΜΟΝΗ\n(Διακόπτης 8 μ.μ.)\nΣωληνώσεις: Συνδεδεμένες\nΕνέργεια: Αναμονή διακόπτη"
+                    "en": "Floors 4-6\nInstall: COMPLETE\nElectrical: WAITING\n(Breaker at 8PM)\nPiping: Connected, open ends capped\nAction: Wait for breaker",
+                    "el": "Όροφοι 4-6\nΕγκατάσταση: ΟΛΟΚΛΗΡΩΜΕΝΗ\nΗλεκτρικά: ΑΝΑΜΟΝΗ\n(Διακόπτης 8 μ.μ.)\nΣωληνώσεις: Συνδεδεμένες, ανοιχτά άκρα με τάπες\nΕνέργεια: Αναμονή διακόπτη"
                   },
                   "position": {
                     "x": -0.2,
@@ -6346,8 +6346,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "ODU-1 is fully connected. Night shift can begin the 28-bar nitrogen pressure test immediately.",
-                    "el": "Η ODU-1 είναι πλήρως συνδεδεμένη. Η νυχτερινή βάρδια μπορεί να ξεκινήσει αμέσως τη δοκιμή πίεσης με άζωτο στα 28 bar."
+                    "en": "ODU-1 is connected and its open room branches are capped. Night shift can begin the nitrogen pressure test immediately: 38 bar, held for 24 hours. Test again after the last rooms are connected.",
+                    "el": "Η ODU-1 είναι συνδεδεμένη και οι ανοιχτές διακλαδώσεις των δωματίων έχουν κλείσει με τάπες. Η νυχτερινή βάρδια μπορεί να ξεκινήσει αμέσως τη δοκιμή πίεσης με άζωτο: 38 bar για 24 ώρες. Μετά τη σύνδεση των τελευταίων δωματίων χρειάζεται νέα δοκιμή."
                   },
                   "reportFieldKey": "odu1_status_handover",
                   "required": true,
@@ -6392,8 +6392,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Line 3 bend radius is below minimum. Night shift must use the spring bender or the line may kink and restrict refrigerant flow.",
-                    "el": "Η ακτίνα κάμψης γραμμής 3 είναι κάτω από το ελάχιστο. Η νυχτερινή βάρδια πρέπει να χρησιμοποιήσει κουρμπαδόρο ελατηρίου, αλλιώς η γραμμή μπορεί να τσακίσει και να περιορίσει τη ροή του ψυκτικού."
+                    "en": "Line 3 is bent too tightly and is already kinked, so it restricts refrigerant flow. Night shift must cut out this piece and make a new, wider bend with the spring bender.",
+                    "el": "Η γραμμή 3 έχει πολύ κλειστή καμπή και είναι ήδη τσακισμένη, άρα περιορίζει τη ροή του ψυκτικού. Η νυχτερινή βάρδια πρέπει να κόψει αυτό το κομμάτι και να κάνει νέα, πιο ανοιχτή καμπή με κουρμπαδόρο ελατηρίου."
                   },
                   "reportFieldKey": "odu3_hazard_handover",
                   "required": true,
@@ -6489,8 +6489,8 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει άκρη χωρίς προστατευτικό δίπλα στην ODU-1· σημεία αγκύρωσης C3, C4.\nΔεν δείχνει πού πάνε οι σωλήνες."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: My record shows ODU-2's temporary breaker tripping every 45 minutes.\nIt does not show if Giorgos logged it.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει ότι ο προσωρινός διακόπτης της ODU-2 πέφτει κάθε 45 λεπτά.\nΔεν δείχνει αν το κατέγραψε ο Γιώργος."
+                  "en": "NARRATOR ONLY: My record shows ODU-2's temporary breaker tripped every 45 minutes; removed today.\nIt does not show if Giorgos logged it.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: ο προσωρινός διακόπτης της ODU-2 έπεφτε κάθε 45 λεπτά· σήμερα αφαιρέθηκε.\nΔεν δείχνει αν το κατέγραψε ο Γιώργος."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows 18m of liquid-line pipe; suction is 7m short.\nIt does not show why ODU-3 is taped.",
@@ -6546,8 +6546,8 @@ const SCENARIOS_DATA = {
                     "el": "Κατερίνα Μανιάτη, τεχνικός ημερήσιας βάρδιας."
                   },
                   "scene": {
-                    "en": "My record shows ODU-2's temporary breaker tripping every 45 minutes.",
-                    "el": "Το αρχείο μου δείχνει ότι ο προσωρινός διακόπτης της ODU-2 πέφτει κάθε 45 λεπτά."
+                    "en": "My record shows ODU-2's temporary breaker tripped every 45 minutes; removed today.",
+                    "el": "Το αρχείο μου δείχνει: ο προσωρινός διακόπτης της ODU-2 έπεφτε κάθε 45 λεπτά· σήμερα αφαιρέθηκε."
                   },
                   "keyDetail": {
                     "en": "I suspect undersized wiring, not the heat.",
@@ -6662,7 +6662,7 @@ const SCENARIOS_DATA = {
                   "template": "SHIFT HANDOVER - OUTDOOR UNITS\n═══════════════════════════════════════\n\nDate: _______________\nOutgoing Team: Day Shift (Giorgos A., Katerina M.)\nIncoming Team: Night Shift (Stavros E., Eleni T.)\nTime of Handover: 6:00 PM\n\n═══════════════════════════════════════\nOUTDOOR UNIT STATUS SUMMARY\n═══════════════════════════════════════\n\nODU-1 (Floors 1-3):\n┌─────────────────────────────────────┐\n│ Installation:    [X] COMPLETE       │\n│ Electrical:      [X] COMPLETE       │\n│ Piping:          [X] Connected      │\n│ Pressure Test:   [ ] NOT DONE       │\n│ Comm Wiring:     [X] COMPLETE       │\n└─────────────────────────────────────┘\nStatus: READY FOR PRESSURE TEST\nAction Required: _______________\nWarning: _______________\n\nODU-2 (Floors 4-6):\n┌─────────────────────────────────────┐\n│ Installation:    [X] COMPLETE       │\n│ Electrical:      [ ] WAITING        │\n│ Piping:          [X] Connected      │\n│ Pressure Test:   [ ] NOT DONE       │\n│ Comm Wiring:     [ ] IN PROGRESS    │\n└─────────────────────────────────────┘\nStatus: BLOCKED - Waiting for 63A breaker\nExpected Delivery: _______________\nAction When Breaker Arrives: _______________\nRemaining Wiring: _______________\n\nODU-3 (Floors 7-9 + Restaurant):\n┌─────────────────────────────────────┐\n│ Installation:    [X] COMPLETE       │\n│ Electrical:      [X] COMPLETE       │\n│ Piping:          [ ] 2/4 DONE       │\n│ Pressure Test:   [ ] NOT DONE       │\n│ Comm Wiring:     [ ] NOT STARTED    │\n└─────────────────────────────────────┘\nStatus: IN PROGRESS\nNext Steps:\n1. _______________\n2. _______________\nWARNING: _______________\n\n═══════════════════════════════════════\nMATERIALS ON SITE\n═══════════════════════════════════════\nNitrogen: _______________\nCopper 1/4\": _______________\nCopper 3/8\": _______________\nInsulation: _______________\nFittings: _______________\n\nMATERIALS NEEDED: _______________\n\n═══════════════════════════════════════\nPRIORITIES FOR NIGHT SHIFT\n═══════════════════════════════════════\n1. _______________\n2. _______________\n3. _______________",
                   "answers": [
                     null,
-                    {"accept":{"en":["pressure test","test","28 bar","nitrogen"],"el":["δοκιμη πιεσης","τεστ πιεσης","28 bar","αζωτο"]},"hint":{"en":"The ODU-1 status panel says what the night shift can begin immediately.","el":"Ο πίνακας κατάστασης ODU-1 λέει τι μπορεί να ξεκινήσει αμέσως η νυχτερινή βάρδια."}},
+                    {"accept":{"en":["pressure test","test","38 bar","nitrogen"],"el":["δοκιμη πιεσης","τεστ πιεσης","38 bar","αζωτο"]},"hint":{"en":"The ODU-1 status panel says what the night shift can begin immediately.","el":"Ο πίνακας κατάστασης ODU-1 λέει τι μπορεί να ξεκινήσει αμέσως η νυχτερινή βάρδια."}},
                     {"accept":{"en":["harness","edge","fall","safety"],"el":["ιμαντ","ζωνη","ακρη","πτωσ","ασφαλει","σημεία αγκύρωσης"],"also":["rail","guardrail","height","barrier"]},"hint":{"en":"Working near ODU-1 means working near which rooftop hazard? Check the safety protocol in your team's information.","el":"Η εργασία κοντά στην ODU-1 σημαίνει εργασία κοντά σε ποιον κίνδυνο της ταράτσας; Δείτε το πρωτόκολλο ασφαλείας στις πληροφορίες της ομάδας."}},
                     {"accept":{"en":["8","20:00","tonight","8:00"],"el":["8","20:00","αποψε"],"also":["this evening","in the evening"]},"hint":{"en":"When is the 63A breaker expected on site?","el":"Πότε αναμένεται ο διακόπτης 63A στο εργοτάξιο;"}},
                     {"accept":{"en":["electrical","install","connect","mcb","check","wire","fit","fitted","electrics"],"el":["ηλεκτρ","εγκαταστ","συνδεσ","ελεγ","καλωδ","τοποθετ"],"also":["put the breaker","put it in","replace the breaker","mount the breaker","mount it","power up","power on","turn on the power","switch on the power"]},"hint":{"en":"What work is ODU-2 waiting on before it can be tested?","el":"Ποια εργασία περιμένει η ODU-2 πριν μπορέσει να δοκιμαστεί;"}},
@@ -6720,8 +6720,8 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/hvac-refrigeration-04_indoor_units_area.svg",
             "content": {
               "introduction": {
-                "en": "Katerina worked on indoor units on floors 1-4 today. Her report must show which rooms are done and which have problems. Room 105's temporary drip tray will overflow in 8-10 hours.",
-                "el": "Η Κατερίνα δούλεψε σήμερα σε εσωτερικές μονάδες στους ορόφους 1-4. Η αναφορά της πρέπει να δείχνει ποια δωμάτια είναι έτοιμα και ποια έχουν προβλήματα. Ο προσωρινός δίσκος συμπυκνωμάτων στο Δωμάτιο 105 θα ξεχειλίσει σε 8-10 ώρες."
+                "en": "Katerina worked on indoor units on floors 1-4 today. Her report must show which rooms are done and which have problems. Room 105's temporary drip tray will overflow 8-10 hours after the cooling starts.",
+                "el": "Η Κατερίνα δούλεψε σήμερα σε εσωτερικές μονάδες στους ορόφους 1-4. Η αναφορά της πρέπει να δείχνει ποια δωμάτια είναι έτοιμα και ποια έχουν προβλήματα. Ο προσωρινός δίσκος στο Δωμάτιο 105 θα ξεχειλίσει 8-10 ώρες μετά την έναρξη της ψύξης."
               },
               "scenario": {
                 "en": "Handover on the hotel floors.",
@@ -6736,8 +6736,8 @@ const SCENARIOS_DATA = {
                     "el": "Κατάσταση Ορόφου 1"
                   },
                   "content": {
-                    "en": "101-104: DONE\n105: Drain issue\n106-107: DONE\n108: Blocked\n\nTotal: 6/8 complete",
-                    "el": "101-104: ΕΓΙΝΑΝ\n105: Πρόβλημα αποστράγγισης\n106-107: ΕΓΙΝΑΝ\n108: Μπλοκαρισμένο\n\nΣύνολο: 6/8 ολοκληρωμένα"
+                    "en": "101-104: DONE\n105: Drain issue\n106-107: DONE\n108: Blocked, pipes capped\n\nTotal: 6/8 complete",
+                    "el": "101-104: ΕΓΙΝΑΝ\n105: Πρόβλημα αποστράγγισης\n106-107: ΕΓΙΝΑΝ\n108: Μπλοκαρισμένο, σωλήνες με τάπες\n\nΣύνολο: 6/8 ολοκληρωμένα"
                   },
                   "position": {
                     "x": 0.3,
@@ -6754,8 +6754,8 @@ const SCENARIOS_DATA = {
                     "el": "Κατάσταση Ορόφου 2"
                   },
                   "content": {
-                    "en": "201-206: DONE\n207: Mounted only\n208: No access\n\nTotal: 6/8 complete",
-                    "el": "201-206: ΕΓΙΝΑΝ\n207: Μόνο τοποθέτηση\n208: Χωρίς πρόσβαση\n\nΣύνολο: 6/8 ολοκληρωμένα"
+                    "en": "201-206: DONE\n207: Mounted only, pipes capped\n208: No access, pipes capped\n\nTotal: 6/8 complete",
+                    "el": "201-206: ΕΓΙΝΑΝ\n207: Μόνο τοποθέτηση, σωλήνες με τάπες\n208: Χωρίς πρόσβαση, σωλήνες με τάπες\n\nΣύνολο: 6/8 ολοκληρωμένα"
                   },
                   "position": {
                     "x": -0.2,
@@ -6772,8 +6772,8 @@ const SCENARIOS_DATA = {
                     "el": "Κατάσταση Ορόφων 3-4"
                   },
                   "content": {
-                    "en": "Floor 3: 3/8 complete\nFloor 4: 0/8 complete\n\nNight shift can access:\nRooms 304-308\nRooms 401-408",
-                    "el": "Όροφος 3: 3/8 ολοκληρωμένα\nΌροφος 4: 0/8 ολοκληρωμένα\n\nΗ νυχτερινή βάρδια έχει πρόσβαση σε:\nΔωμάτια 304-308\nΔωμάτια 401-408"
+                    "en": "Floor 3: 3/8 complete, rest capped\nFloor 4: 0/8 complete, capped\n\nNight shift can access:\nRooms 304-308\nRooms 401-408",
+                    "el": "Όροφος 3: 3/8 ολοκληρωμένα, τα υπόλοιπα με τάπες\nΌροφος 4: 0/8 ολοκληρωμένα, με τάπες\n\nΗ νυχτερινή βάρδια έχει πρόσβαση σε:\nΔωμάτια 304-308\nΔωμάτια 401-408"
                   },
                   "position": {
                     "x": 0.5,
@@ -6800,8 +6800,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Temporary drip tray in Room 105 will overflow in 8-10 hours. Night shift must empty tray or re-route drain.",
-                    "el": "Ο προσωρινός δίσκος συμπυκνωμάτων στο δωμάτιο 105 θα υπερχειλίσει σε 8-10 ώρες. Η νυχτερινή βάρδια πρέπει να τον αδειάσει ή να αλλάξει διαδρομή αποστράγγισης."
+                    "en": "Room 105's drain runs uphill: water from the drain test stays in the temporary tray. Once the cooling runs, the tray will overflow in 8-10 hours. Night shift must empty it and re-route the drain before start-up.",
+                    "el": "Η αποχέτευση στο δωμάτιο 105 πάει ανηφορικά: το νερό από τη δοκιμή αποστράγγισης μένει στον προσωρινό δίσκο. Μόλις δουλέψει η ψύξη, ο δίσκος θα ξεχειλίσει σε 8-10 ώρες. Η νυχτερινή βάρδια πρέπει να τον αδειάσει και να αλλάξει διαδρομή αποστράγγισης πριν από την εκκίνηση."
                   },
                   "reportFieldKey": "room105_drain_handover",
                   "required": true,
@@ -7113,7 +7113,7 @@ const SCENARIOS_DATA = {
               },
               "scaffolding": {
                 "high": {
-                  "template": "INDOOR UNIT INSTALLATION STATUS\n═══════════════════════════════════════\n\nTechnician: Katerina Maniatis\nDate: _______________\nHandover To: Eleni Theodorou\n\n═══════════════════════════════════════\nFLOOR 1 (Rooms 101-108)\n═══════════════════════════════════════\n\n| Room | Mounted | Piped | Wired | Tested | Notes |\n|------|---------|-------|-------|--------|-------|\n| 101  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 102  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 103  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 104  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 105  | [X]     | [X]   | [X]   | [X]    | ⚠️ ___ |\n| 106  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 107  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 108  | [ ]     | [ ]   | [ ]   | [ ]    | ⛔ ___ |\n\nFloor 1 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOOR 2 (Rooms 201-208)\n═══════════════════════════════════════\n\n| Room | Status      | Notes                      |\n|------|-------------|----------------------------|\n| 201  | COMPLETE    |                            |\n| 202  | COMPLETE    |                            |\n| 203  | COMPLETE    |                            |\n| 204  | COMPLETE    |                            |\n| 205  | COMPLETE    |                            |\n| 206  | COMPLETE    |                            |\n| 207  | PARTIAL     | _______________            |\n| 208  | NO ACCESS   | _______________            |\n\nFloor 2 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOORS 3-4 STATUS\n═══════════════════════════════════════\n\nFloor 3: Rooms 301-303 COMPLETE, 304-308 _______________\nFloor 4: All rooms _______________, keys at _______________\n\n═══════════════════════════════════════\nPROBLEM ROOMS - DETAILED\n═══════════════════════════════════════\n\nRoom 105 Issue:\n• Problem: _______________\n• Temporary Fix: _______________\n• Permanent Fix Needed: _______________\n• Action for Night Shift: _______________\n\nRoom 207 Issue:\n• Problem: _______________\n• Parts Needed: _______________\n• When Available: _______________\n\nRoom 108 Issue:\n• Problem: _______________\n• Resolution: _______________\n• When Accessible: _______________\n\n═══════════════════════════════════════\nTOOL LOCATIONS\n═══════════════════════════════════════\n\nFloor 3 corridor: _______________\nFloor 4 storage: _______________\n\n═══════════════════════════════════════\nRECOMMENDED WORK ORDER FOR NIGHT SHIFT\n═══════════════════════════════════════\n\n1. _______________\n2. _______________\n3. _______________",
+                  "template": "INDOOR UNIT INSTALLATION STATUS\n═══════════════════════════════════════\n\nTechnician: Katerina Maniatis\nDate: _______________\nHandover To: Eleni Theodorou\n\n═══════════════════════════════════════\nFLOOR 1 (Rooms 101-108)\n═══════════════════════════════════════\n\n| Room | Mounted | Piped | Wired | Check  | Notes |\n|------|---------|-------|-------|--------|-------|\n| 101  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 102  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 103  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 104  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 105  | [X]     | [X]   | [X]   | [X]    | ⚠️ ___ |\n| 106  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 107  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 108  | [ ]     | [ ]   | [ ]   | [ ]    | ⛔ ___ |\n\nFloor 1 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOOR 2 (Rooms 201-208)\n═══════════════════════════════════════\n\n| Room | Status      | Notes                      |\n|------|-------------|----------------------------|\n| 201  | COMPLETE    |                            |\n| 202  | COMPLETE    |                            |\n| 203  | COMPLETE    |                            |\n| 204  | COMPLETE    |                            |\n| 205  | COMPLETE    |                            |\n| 206  | COMPLETE    |                            |\n| 207  | PARTIAL     | _______________            |\n| 208  | NO ACCESS   | _______________            |\n\nFloor 2 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOORS 3-4 STATUS\n═══════════════════════════════════════\n\nFloor 3: Rooms 301-303 COMPLETE, 304-308 _______________\nFloor 4: All rooms _______________, keys at _______________\n\n═══════════════════════════════════════\nPROBLEM ROOMS - DETAILED\n═══════════════════════════════════════\n\nRoom 105 Issue:\n• Problem: _______________\n• Temporary Fix: _______________\n• Permanent Fix Needed: _______________\n• Action for Night Shift: _______________\n\nRoom 207 Issue:\n• Problem: _______________\n• Parts Needed: _______________\n• When Available: _______________\n\nRoom 108 Issue:\n• Problem: _______________\n• Resolution: _______________\n• When Accessible: _______________\n\n═══════════════════════════════════════\nTOOL LOCATIONS\n═══════════════════════════════════════\n\nFloor 3 corridor: _______________\nFloor 4 storage: _______________\n\n═══════════════════════════════════════\nRECOMMENDED WORK ORDER FOR NIGHT SHIFT\n═══════════════════════════════════════\n\n1. _______________\n2. _______________\n3. _______________",
                   "answers": [
                     null,
                     {"accept":{"en":["drain","condensate","drip tray","tray","standing water","stagnating"],"el":["αποστραγγισ","συμπυκνωμ","δισκ","λεκαν","αποχετ","αποχ.","λιμνάζον νερό","λιμνάζει"],"also":["water","condensation","slope","leaking","a leak"]},"hint":{"en":"The Floor 1 status panel flags Room 105 with a specific issue.","el":"Ο πίνακας κατάστασης 1ου ορόφου επισημαίνει το Δωμάτιο 105 με συγκεκριμένο πρόβλημα."}},
@@ -7242,8 +7242,8 @@ const SCENARIOS_DATA = {
                   "el": "Κάνε τώρα τη δοκιμή πίεσης στην ODU-1: είναι έτοιμη και θα επιβεβαιώσει τις σωληνώσεις."
                 },
                 "consequence": {
-                  "en": "Good choice - completing a ready task first builds momentum and validates the day team's work",
-                  "el": "Καλή επιλογή - η ολοκλήρωση μιας έτοιμης εργασίας πρώτα δημιουργεί ορμή και επικυρώνει τη δουλειά της ημερήσιας ομάδας"
+                  "en": "Good choice - the test takes 24 hours, so start it first; it checks the day team's work while the team does other tasks",
+                  "el": "Καλή επιλογή - η δοκιμή κρατά 24 ώρες, άρα ξεκινά πρώτη· ελέγχει τη δουλειά της ημερήσιας ομάδας ενώ η ομάδα κάνει άλλες εργασίες"
                 },
                 "isOptimal": true
               },
@@ -7284,12 +7284,12 @@ const SCENARIOS_DATA = {
             ],
             "feedbackByOptionId": {
               "pressure_test_first": {
-                "en": "Outgoing lead Giorgos taps the clipboard approvingly. 'Exactly — ODU-1 is tested and signed off before anything else opens up risk. My team goes home knowing the handover is clean, and yours has a validated baseline to build on tonight.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος χτυπάει το κλιπμπορντ εγκριτικά. 'Ακριβώς — η ODU-1 δοκιμάζεται και υπογράφεται πριν ανοίξει οτιδήποτε άλλο ρίσκο. Η ομάδα μου πάει σπίτι ξέροντας ότι η παράδοση είναι καθαρή, και η δική σου έχει επικυρωμένη βάση για να χτίσει απόψε.'"
+                "en": "Outgoing lead Giorgos taps the clipboard approvingly. 'Exactly — start the test on ODU-1 now, because it must hold its pressure for 24 hours. My team goes home knowing the handover is clean, and yours can work on the other units while the test runs.'",
+                "el": "Ο επικεφαλής βάρδιας Γιώργος χτυπάει εγκριτικά το ντοσιέ με κλιπ. 'Ακριβώς — ξεκίνα τώρα τη δοκιμή στην ODU-1, γιατί πρέπει να κρατήσει την πίεσή της για 24 ώρες. Η ομάδα μου πάει σπίτι ξέροντας ότι η παράδοση είναι καθαρή, και η δική σου μπορεί να δουλέψει στις άλλες μονάδες όσο τρέχει η δοκιμή.'"
               },
               "continue_odu3": {
-                "en": "Outgoing lead Giorgos winces. 'You will bury ODU-1 under fresh ODU-3 piping and if the pressure test fails later, you are tearing out tonight's work to get back to it. Finish what is testable before you add more unfinished surface area.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος μορφάζει. 'Θα θάψεις την ODU-1 κάτω από φρέσκες σωληνώσεις ODU-3 και αν η δοκιμή πίεσης αποτύχει αργότερα, θα ξηλώνεις τη σημερινή δουλειά για να επιστρέψεις σε αυτήν. Τελείωσε ό,τι είναι ελέγξιμο πριν προσθέσεις κι άλλη ημιτελή επιφάνεια.'"
+                "en": "Outgoing lead Giorgos winces. 'You will bury ODU-1 under fresh ODU-3 piping and if the pressure test fails later, you are tearing out tonight's work to get back to it. Start the test that is ready before you add more unfinished piping.'",
+                "el": "Ο επικεφαλής βάρδιας Γιώργος μορφάζει. 'Θα θάψεις την ODU-1 κάτω από φρέσκες σωληνώσεις ODU-3 και αν η δοκιμή πίεσης αποτύχει αργότερα, θα ξηλώνεις τη σημερινή δουλειά για να επιστρέψεις σε αυτήν. Ξεκίνα τη δοκιμή που είναι έτοιμη πριν προσθέσεις κι άλλες ημιτελείς σωληνώσεις.'"
               },
               "wait_for_breaker": {
                 "en": "Outgoing lead Giorgos shakes his head. 'Two idle hours on a hotel rooftop at night? The shift manager will have questions, and rightly so. Start work that is actually available now — the breaker will keep whether we are staring at the lift or not.'",
@@ -7306,8 +7306,8 @@ const SCENARIOS_DATA = {
               "el": "Επικοινωνία Πληροφοριών Ασφαλείας"
             },
             "situation": {
-              "en": "The outgoing team has several safety-critical pieces of information: electrical breakers are OFF and must not be energized without testing, there is a tight bend on ODU-3 line 3 requiring a spring bender, and hotel guests require quiet hours after 10 PM. How should these safety points be communicated?",
-              "el": "Η εξερχόμενη ομάδα έχει πολλές κρίσιμες για την ασφάλεια πληροφορίες: οι ηλεκτρικοί διακόπτες είναι OFF και δεν πρέπει να ενεργοποιηθούν χωρίς δοκιμή, υπάρχει κλειστή καμπή στη γραμμή 3 της ODU-3 που απαιτεί κουρμπαδόρο ελατηρίου, και οι πελάτες του ξενοδοχείου απαιτούν ώρες κοινής ησυχίας μετά τις 10 μ.μ. Πώς πρέπει να κοινοποιηθούν αυτά τα σημεία ασφαλείας;"
+              "en": "The outgoing team has several safety-critical pieces of information: electrical breakers are OFF and must not be energized without testing, a kinked bend on ODU-3 line 3 must be cut out and made again, and hotel guests require quiet hours after 10 PM. How should these safety points be communicated?",
+              "el": "Η εξερχόμενη ομάδα έχει πολλές κρίσιμες για την ασφάλεια πληροφορίες: οι ηλεκτρικοί διακόπτες είναι OFF και δεν πρέπει να ενεργοποιηθούν χωρίς δοκιμή, μια τσακισμένη καμπή στη γραμμή 3 της ODU-3 πρέπει να κοπεί και να ξαναγίνει, και οι πελάτες του ξενοδοχείου απαιτούν ώρες κοινής ησυχίας μετά τις 10 μ.μ. Πώς πρέπει να κοινοποιηθούν αυτά τα σημεία ασφαλείας;"
             },
             "options": [
               {
@@ -7363,8 +7363,8 @@ const SCENARIOS_DATA = {
                 "el": "Ο επικεφαλής βάρδιας Γιώργος υπογράφει το φύλλο παράδοσης. 'Τέλεια — μια πλαισιωμένη ενότητα ασφαλείας που ο Σταύρος διαβάζει φωναχτά και μονογράφει, συν γραπτό αρχείο αν το ζητήσει κανείς αύριο. Κατάσταση διακόπτη, κίνδυνος στην καμπή, ώρες ησυχίας — όλα αδύνατο να παραβλεφθούν. Έτσι αποφεύγονται τραυματισμοί στις παραδόσεις.'"
               },
               "inline_mentions": {
-                "en": "Outgoing lead Giorgos hesitates. 'Scattering the warnings through the normal status lines means the incoming tech is reading about materials and stumbling onto a de-energised breaker in the same paragraph. One missed bullet at 3 AM and somebody closes a live circuit. Pull safety out and put it first.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. 'Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Μία σημείωση να χαθεί στις 3 π.μ. και κάποιος δίνει ρεύμα στο κύκλωμα. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.'"
+                "en": "Outgoing lead Giorgos hesitates. 'Scattering the warnings through the normal status lines means the incoming tech is reading about materials and stumbling onto a de-energised breaker in the same paragraph. One missed bullet at 3 AM and somebody switches on a circuit that must stay off. Pull safety out and put it first.'",
+                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. 'Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Μία σημείωση να χαθεί στις 3 π.μ. και κάποιος δίνει ρεύμα σε κύκλωμα που πρέπει να μείνει εκτός τάσης. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.'"
               },
               "verbal_only": {
                 "en": "Outgoing lead Giorgos stops the pen mid-air. 'No — not for breaker status. If there is no signature, there is no handover. Six months from now an insurance investigator is going to ask who was told what, and 'I said it at the meeting' is not an answer. Write it down or we do not sign off.'",
@@ -7505,8 +7505,8 @@ const SCENARIOS_DATA = {
             },
             "type": "stakeholder",
             "description": {
-              "en": "Municipal health inspector conducting routine Saturday night checks. Her assessment of the situation will determine if the restaurant can continue operating.",
-              "el": "Δημοτική επιθεωρήτρια υγείας που διεξάγει τακτικούς ελέγχους Σαββάτου βράδυ. Η αξιολόγησή της θα καθορίσει αν το εστιατόριο μπορεί να συνεχίσει τη λειτουργία."
+              "en": "Health inspector of the Region conducting routine Saturday night checks. Her assessment of the situation will determine if the restaurant can continue operating.",
+              "el": "Υγειονομική επιθεωρήτρια της Περιφέρειας που διεξάγει τακτικούς ελέγχους Σαββάτου βράδυ. Η αξιολόγησή της θα καθορίσει αν το εστιατόριο μπορεί να συνεχίσει τη λειτουργία."
             },
             "personality": {
               "en": "Professional and thorough, but reasonable. Appreciates transparency and proactive problem-solving. Will work with businesses that show good faith efforts.",
@@ -7521,12 +7521,12 @@ const SCENARIOS_DATA = {
               "el": "Πρέπει να ισορροπήσει την ενσυναίσθηση για την επιχείρηση με τους αυστηρούς κανονισμούς ασφάλειας τροφίμων που υπάρχουν για την προστασία της δημόσιας υγείας."
             },
             "keyInfo": {
-              "en": "Explains the disposal limit for seafood and reveals that documentation of the repair timeline could help justify temporary exceptions.",
-              "el": "Εξηγεί το όριο απόρριψης για τα θαλασσινά και αποκαλύπτει ότι η τεκμηρίωση του χρονολογίου της επισκευής θα μπορούσε να βοηθήσει στην αιτιολόγηση προσωρινών εξαιρέσεων."
+              "en": "Explains the limit for seafood in the restaurant's own food-safety plan and reveals that a record of the repair times helps the restaurant show what it did.",
+              "el": "Εξηγεί το όριο για τα θαλασσινά στο σχέδιο ασφάλειας τροφίμων του ίδιου του εστιατορίου και αποκαλύπτει ότι η καταγραφή των χρόνων της επισκευής βοηθά το εστιατόριο να δείξει τι έκανε."
             },
             "line": {
-              "en": "Above the disposal limit, seafood is thrown away. Record your repair times.",
-              "el": "Πάνω από το όριο απόρριψης, τα θαλασσινά πετιούνται. Καταγράψτε τους χρόνους της επισκευής."
+              "en": "Above the limit in the restaurant's plan, seafood is thrown away. Record your repair times.",
+              "el": "Πάνω από το όριο στο σχέδιο του εστιατορίου, τα θαλασσινά πετιούνται. Καταγράψτε τους χρόνους επισκευής."
             },
             "avatar": "inspector-female"
           }
@@ -7666,8 +7666,8 @@ const SCENARIOS_DATA = {
               "recorder"
             ],
                   "expectedDiagnosis": {
-                    "en": "TEV stuck closed. Previous wrench-tap fix likely damaged the valve seat — this failure was a predictable consequence of that earlier shortcut.",
-                    "el": "Η TEV κόλλησε κλειστή. Η προηγούμενη «επισκευή» με κλειδί πιθανώς κατέστρεψε την έδρα της βαλβίδας — αυτή η βλάβη ήταν αναμενόμενη συνέπεια εκείνης της συντόμευσης."
+                    "en": "TEV stuck closed. Previous wrench-tap fix likely damaged the valve — this failure was a predictable consequence of that earlier shortcut.",
+                    "el": "Η TEV κόλλησε κλειστή. Η προηγούμενη «επισκευή» με κλειδί πιθανώς χάλασε τη βαλβίδα — αυτή η βλάβη ήταν αναμενόμενη συνέπεια εκείνης της συντόμευσης."
                   },
                   "reportFieldKey": "tev_valve_condition",
                   "required": true,
@@ -7712,8 +7712,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["narrator", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Already above the 0–4 °C target for seafood. At the current rise rate the cooler reaches +7 °C (mandatory disposal threshold) within about 2.5 hours.",
-                    "el": "Ήδη πάνω από τον στόχο των 0–4 °C για τα θαλασσινά. Με τον τρέχοντα ρυθμό ανόδου, ο θάλαμος φτάνει τους +7 °C (όριο υποχρεωτικής απόρριψης) σε περίπου 2,5 ώρες."
+                    "en": "Already above the 0–4 °C target for seafood. At the current rise rate the cooler reaches +7 °C, the limit in the restaurant's own food-safety plan (HACCP), within about 2.5 hours.",
+                    "el": "Ήδη πάνω από τον στόχο των 0–4 °C για τα θαλασσινά. Με τον τρέχοντα ρυθμό ανόδου, ο θάλαμος φτάνει τους +7 °C, το όριο στο σχέδιο ασφάλειας τροφίμων (HACCP) του ίδιου του εστιατορίου, σε περίπου 2,5 ώρες."
                   },
                   "reportFieldKey": "cooler_temp_status",
                   "required": true,
@@ -7738,8 +7738,8 @@ const SCENARIOS_DATA = {
               "recorder"
             ],
                   "expectedDiagnosis": {
-                    "en": "TES-5 rated at 4 kW versus the 6 kW the system needs — 33 % undersized. Risk of valve hunting and bearing damage within days.",
-                    "el": "TES-5 στα 4 kW έναντι 6 kW που χρειάζεται το σύστημα — 33 % μικρότερη. Κίνδυνος ταλάντωσης της βαλβίδας και φθοράς των ρουλεμάν μέσα σε λίγες μέρες."
+                    "en": "TES-5 is rated at 4 kW, but the system needs 6 kW: 33 % too small. It lets too little refrigerant through, so cooling is weak and the compressor runs hot.",
+                    "el": "Η TES-5 δίνει 4 kW, ενώ το σύστημα χρειάζεται 6 kW: 33 % μικρότερη. Περνά λίγο ψυκτικό, άρα η ψύξη είναι αδύναμη και ο συμπιεστής ζεσταίνεται πολύ."
                   },
                   "reportFieldKey": "substitute_valve_assessment",
                   "required": true,
@@ -7764,8 +7764,8 @@ const SCENARIOS_DATA = {
               "critic"
             ],
                   "expectedDiagnosis": {
-                    "en": "Dent marks from a previous technician who tapped the valve open with a wrench — a temporary fix that masked progressive valve-seat damage and made tonight's failure inevitable.",
-                    "el": "Σημάδια κρούσης από προηγούμενο τεχνικό που άνοιξε τη βαλβίδα χτυπώντας τη με κλειδί — μια προσωρινή λύση που έκρυψε τη σταδιακή φθορά της έδρας και κατέστησε αναπόφευκτη τη σημερινή βλάβη."
+                    "en": "Dent marks from a previous technician who tapped the valve open with a wrench — a temporary fix that masked progressive damage to the valve and made tonight's failure inevitable.",
+                    "el": "Σημάδια κρούσης από προηγούμενο τεχνικό που άνοιξε τη βαλβίδα χτυπώντας τη με κλειδί — μια προσωρινή λύση που έκρυψε τη σταδιακή φθορά της βαλβίδας και κατέστησε αναπόφευκτη τη σημερινή βλάβη."
                   },
                   "reportFieldKey": "previous_repair_evidence",
                   "required": false,
@@ -7805,8 +7805,8 @@ const SCENARIOS_DATA = {
                     "el": "Το αρχείο μου δείχνει περιστατικό σε ξενοδοχείο: 48 ώρες, μετά ζημιά 4.200 €."
                   },
                   "keyDetail": {
-                    "en": "A smaller valve caused hunting, then bearing damage.",
-                    "el": "Μια μικρότερη βαλβίδα προκάλεσε ταλάντωση και μετά ζημιά στα ρουλεμάν."
+                    "en": "A smaller valve cooled badly; the compressor overheated.",
+                    "el": "Μια μικρότερη βαλβίδα έψυχε άσχημα· ο συμπιεστής υπερθερμάνθηκε."
                   },
                   "emotionalTone": "focused_experienced",
                   "arVisuals": {
@@ -7908,8 +7908,8 @@ const SCENARIOS_DATA = {
               "el": "Το αρχείο μου δείχνει ότι ένας χαλασμένος θάλαμος φτάνει τους +7°C σε περίπου 2,5 ώρες."
                   },
                   "keyDetail": {
-                    "en": "Above +7°C, all seafood is thrown away.",
-              "el": "Πάνω από τους +7°C, όλα τα θαλασσινά πετιούνται."
+                    "en": "The restaurant's plan: seafood above +7°C is thrown away.",
+              "el": "Σχέδιο του εστιατορίου: θαλασσινά πάνω από +7°C πετιούνται."
                   },
                   "emotionalTone": "professional_stern",
                   "arVisuals": {
@@ -7947,7 +7947,7 @@ const SCENARIOS_DATA = {
               {
                 "term": "superheat",
                 "cefr": "B2",
-                "definition": {"en": "Temperature of refrigerant vapour above its saturation temperature", "el": "Θερμοκρασία των ατμών ψυκτικού πάνω από τη θερμοκρασία κορεσμού"},
+                "definition": {"en": "How many degrees the refrigerant vapour is above its saturation temperature", "el": "Πόσους βαθμούς πάνω από τη θερμοκρασία κορεσμού είναι οι ατμοί του ψυκτικού"},
                 "greekTranslation": "υπερθέρμανση"
               },
               {
@@ -7965,14 +7965,14 @@ const SCENARIOS_DATA = {
               {
                 "term": "hunting",
                 "cefr": "B2",
-                "definition": {"en": "Unstable oscillation in temperature or pressure control", "el": "Ασταθής ταλάντωση στον έλεγχο θερμοκρασίας ή πίεσης"},
+                "definition": {"en": "When a valve keeps opening and closing too much, often because it is too large", "el": "Όταν μια βαλβίδα ανοίγει και κλείνει συνεχώς, συχνά επειδή είναι πολύ μεγάλη"},
                 "greekTranslation": "ταλάντωση"
               },
               {
                 "term": "callback",
                 "cefr": "B1",
                 "definition": {"en": "Return visit to fix a problem that wasn't properly resolved", "el": "Επαναληπτική επίσκεψη για πρόβλημα που δεν λύθηκε σωστά"},
-                "greekTranslation": "επανάκληση"
+                "greekTranslation": "επαναληπτική επίσκεψη"
               },
               {
                 "term": "liquid slugging",
@@ -8078,8 +8078,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "The restaurant received a food-safety warning 3 months ago. A second violation within 12 months triggers automatic inspection and potential 3–5 day closure — the earlier incident now amplifies tonight's stakes.",
-                    "el": "Το εστιατόριο έλαβε προειδοποίηση ασφάλειας τροφίμων πριν 3 μήνες. Δεύτερη παράβαση εντός 12 μηνών ενεργοποιεί αυτόματη επιθεώρηση και πιθανό κλείσιμο 3–5 ημερών — το παλιότερο περιστατικό ανεβάζει τώρα το διακύβευμα της αποψινής βραδιάς."
+                    "en": "The restaurant received a food-safety warning 3 months ago. If the inspectors find a serious violation again, they can order the restaurant to close until it is put right — the earlier incident now amplifies tonight's stakes.",
+                    "el": "Το εστιατόριο έλαβε προειδοποίηση ασφάλειας τροφίμων πριν 3 μήνες. Αν οι επιθεωρητές βρουν ξανά σοβαρή παράβαση, μπορούν να διατάξουν το κλείσιμο του εστιατορίου μέχρι να διορθωθεί — το παλιότερο περιστατικό ανεβάζει τώρα το διακύβευμα της αποψινής βραδιάς."
                   },
                   "reportFieldKey": "inspector_prior_warning",
                   "required": true,
@@ -8088,8 +8088,8 @@ const SCENARIOS_DATA = {
                 {
                   "id": "hvac05_product_temp_12c",
                   "label": {
-                    "en": "Product temperature now 12 °C",
-                    "el": "Θερμοκρασία προϊόντων τώρα 12 °C"
+                    "en": "Product temperature now 8 °C",
+                    "el": "Θερμοκρασία προϊόντων τώρα 8 °C"
                   },
                   "observationPrompt": {
                     "en": "Determine what this means for the seafood inventory.",
@@ -8101,8 +8101,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["navigator", "narrator"],
                   "expectedDiagnosis": {
-                    "en": "Far above the +7 °C disposal threshold. All product must be discarded regardless of repair outcome — the cold-chain break is already irreversible.",
-                    "el": "Πολύ πάνω από το όριο απόρριψης των +7 °C. Όλα τα προϊόντα πρέπει να απορριφθούν ανεξάρτητα από το αποτέλεσμα της επισκευής — η ρήξη της ψυκτικής αλυσίδας είναι ήδη μη αναστρέψιμη."
+                    "en": "Above the +7 °C limit in the restaurant's food-safety plan. All product must be discarded regardless of repair outcome — the cold-chain break is already irreversible.",
+                    "el": "Πάνω από το όριο των +7 °C στο σχέδιο ασφάλειας τροφίμων του εστιατορίου. Όλα τα προϊόντα πρέπει να απορριφθούν ανεξάρτητα από το αποτέλεσμα της επισκευής — η ρήξη της ψυκτικής αλυσίδας είναι ήδη μη αναστρέψιμη."
                   },
                   "reportFieldKey": "product_temp_consequence",
                   "required": true,
@@ -8112,7 +8112,7 @@ const SCENARIOS_DATA = {
                   "id": "hvac05_service_report_blank",
                   "label": {
                     "en": "Blank service report on clipboard",
-                    "el": "Κενή αναφορά σέρβις στο πινακάκι σημειώσεων"
+                    "el": "Κενή αναφορά σέρβις στο ντοσιέ με κλιπ"
                   },
                   "observationPrompt": {
                     "en": "Consider what you document here and its downstream effects.",
@@ -8124,8 +8124,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Recording substitute parts accurately protects the technician's F-Gas certification. Falsifying the report (as the owner requested earlier) creates personal liability — a direct consequence of the ethical pressure from Location 1.",
-                    "el": "Η ακριβής καταγραφή υποκατάστατων εξαρτημάτων προστατεύει την πιστοποίηση F-Gas του τεχνικού. Η παραποίηση (όπως ζήτησε νωρίτερα η ιδιοκτήτρια) δημιουργεί προσωπική ευθύνη — άμεση συνέπεια της πίεσης από τον Σταθμό 1."
+                    "en": "Recording substitute parts accurately protects the customer and the technician: everyone can see what was fitted, and the gas added goes in the F-Gas record. Falsifying the report (as the owner requested earlier) creates personal liability — a direct consequence of the ethical pressure from Location 1.",
+                    "el": "Η ακριβής καταγραφή των υποκατάστατων προστατεύει και τον πελάτη και τον τεχνικό: όλοι βλέπουν τι τοποθετήθηκε, και το ψυκτικό που προστέθηκε γράφεται στο αρχείο F-Gas. Η παραποίηση (όπως ζήτησε νωρίτερα η ιδιοκτήτρια) δημιουργεί προσωπική ευθύνη — άμεση συνέπεια της πίεσης από τον Σταθμό 1."
                   },
                   "reportFieldKey": "documentation_decision",
                   "required": true,
@@ -8147,8 +8147,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "recorder"],
                   "expectedDiagnosis": {
-                    "en": "Running without effective load causes oil overheating and accelerated bearing wear. The longer the repair takes, the more compressor damage accumulates — a second ripple from the initial valve failure.",
-                    "el": "Η λειτουργία χωρίς αποτελεσματικό φορτίο προκαλεί υπερθέρμανση λαδιού και επιτάχυνση φθοράς ρουλεμάν. Όσο περισσότερο διαρκεί η επισκευή, τόσο περισσότερη ζημιά συσσωρεύεται στον συμπιεστή — ένας δεύτερος κυματισμός από την αρχική βλάβη της βαλβίδας."
+                    "en": "It ran for hours with almost no refrigerant, so the oil overheated and the bearings wore. Switch it off and isolate it before you open the system: running it longer only adds damage.",
+                    "el": "Δούλευε ώρες σχεδόν χωρίς ψυκτικό, γι' αυτό υπερθερμάνθηκε το λάδι και φθάρηκαν τα ρουλεμάν. Σβήστε τον και απομονώστε τον πριν ανοίξετε το κύκλωμα: αν συνεχίσει, η ζημιά μεγαλώνει."
                   },
                   "reportFieldKey": "compressor_condition",
                   "required": true,
@@ -8192,8 +8192,8 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει προθεσμία ταχυμεταφοράς στις 8:15· ο προϊστάμενος απάντησε στις 8:45.\nΔεν δείχνει τι καλύπτει η ασφάλεια."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows a +7°C disposal limit; false reports cost €5000.\nIt does not show when the correct valve arrives.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει όριο απόρριψης +7°C· ψευδής αναφορά κοστίζει 5.000 €.\nΔεν δείχνει πότε φτάνει η σωστή βαλβίδα."
+                  "en": "CRITIC ONLY: My record shows the plan's +7°C limit; by contract, a false report costs €5000.\nIt does not show when the valve arrives.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει όριο +7°C στο σχέδιο· βάσει σύμβασης, ψευδής αναφορά κοστίζει 5.000 €.\nΔεν δείχνει πότε φτάνει η βαλβίδα."
                 }
               },
               "narrativePerspectives": {
@@ -8211,8 +8211,8 @@ const SCENARIOS_DATA = {
                     "el": "Το αρχείο μου δείχνει ότι η TES-12 φτάνει Δευτέρα στις 10 π.μ."
                   },
                   "keyDetail": {
-                    "en": "The substitute hunts like the hotel case on my phone.",
-                    "el": "Το υποκατάστατο ταλαντώνεται, όπως στο περιστατικό του ξενοδοχείου στο κινητό μου."
+                    "en": "The substitute cools badly, like the hotel case I saved.",
+                    "el": "Το υποκατάστατο ψύχει άσχημα, όπως στο ξενοδοχείο που έχω καταγράψει."
                   },
                   "emotionalTone": "tense_focused",
                   "arVisuals": {
@@ -8314,12 +8314,12 @@ const SCENARIOS_DATA = {
                     "el": "Βάσια Οικονόμου, υγειονομική επιθεωρήτρια."
                   },
                   "scene": {
-                    "en": "My record shows a +7°C disposal limit; false reports cost €5000.",
-                    "el": "Το αρχείο μου δείχνει όριο απόρριψης +7°C· ψευδής αναφορά κοστίζει 5.000 €."
+                    "en": "My record shows the plan's +7°C limit; by contract, a false report costs €5000.",
+                    "el": "Το αρχείο μου δείχνει όριο +7°C στο σχέδιο· βάσει σύμβασης, ψευδής αναφορά κοστίζει 5.000 €."
                   },
                   "keyDetail": {
                     "en": "A documented repair means a managed incident, not a violation.",
-                    "el": "Μια τεκμηριωμένη επισκευή σημαίνει διαχειρισμένο περιστατικό, όχι παράβαση."
+                    "el": "Τεκμηριωμένη επισκευή: διαχειρισμένο περιστατικό, όχι παράβαση."
                   },
                   "emotionalTone": "professional_stern",
                   "arVisuals": {
@@ -8365,7 +8365,7 @@ const SCENARIOS_DATA = {
                 "term": "temperature abuse",
                 "cefr": "B2",
                 "definition": {"en": "Exposure of food to unsafe temperature ranges", "el": "Έκθεση τροφίμων σε μη ασφαλείς θερμοκρασίες"},
-                "greekTranslation": "κατάχρηση θερμοκρασίας"
+                "greekTranslation": "θερμοκρασιακή κατάχρηση"
               },
               {
                 "term": "cold chain",
@@ -8383,7 +8383,7 @@ const SCENARIOS_DATA = {
                 "term": "erratic cycling",
                 "cefr": "B2",
                 "definition": {"en": "Irregular starting and stopping of equipment", "el": "Ακανόνιστες εκκινήσεις και παύσεις του εξοπλισμού"},
-                "greekTranslation": "ακανόνιστη κύκλωση"
+                "greekTranslation": "ακανόνιστοι κύκλοι λειτουργίας"
               },
               {
                 "term": "transparency",
@@ -8489,8 +8489,8 @@ const SCENARIOS_DATA = {
               "el": "Στρατηγική Επείγουσας Επισκευής"
             },
             "description": {
-              "en": "Choose between immediate repair with available parts, waiting for correct parts, or attempting a risky temporary bypass.",
-              "el": "Διαλέξτε ανάμεσα σε άμεση επισκευή με τα διαθέσιμα ανταλλακτικά, αναμονή για τα σωστά ανταλλακτικά ή μια επικίνδυνη προσωρινή παράκαμψη."
+              "en": "Choose between immediate repair with available parts, waiting for the correct valve, or attempting a risky temporary bypass.",
+              "el": "Διαλέξτε ανάμεσα σε άμεση επισκευή με τα διαθέσιμα ανταλλακτικά, αναμονή για τη σωστή βαλβίδα ή μια επικίνδυνη προσωρινή παράκαμψη."
             },
             "location": "walk-in-cooler",
             "options": [
@@ -8501,20 +8501,20 @@ const SCENARIOS_DATA = {
                   "el": "Άμεση επισκευή με μικρότερη βαλβίδα"
                 },
                 "consequences": {
-                  "en": "May work but risks hunting, poor performance, or failure. Quick resolution if successful.",
-                  "el": "Μπορεί να λειτουργήσει, αλλά υπάρχει κίνδυνος ταλάντωσης, κακής απόδοσης ή αστοχίας. Γρήγορη επίλυση αν επιτύχει."
+                  "en": "May hold for a short time, but cooling is weak and the compressor may overheat. Quick if it works.",
+                  "el": "Μπορεί να κρατήσει για λίγο, αλλά η ψύξη είναι αδύναμη και ο συμπιεστής μπορεί να υπερθερμανθεί. Γρήγορη λύση, αν πετύχει."
                 },
                 "riskLevel": "medium"
               },
               {
                 "id": "option-b",
                 "label": {
-                  "en": "Wait for correct parts (Monday)",
-                  "el": "Αναμονή για σωστά ανταλλακτικά (Δευτέρα)"
+                  "en": "Wait for the correct valve",
+                  "el": "Αναμονή για τη σωστή βαλβίδα"
                 },
                 "consequences": {
-                  "en": "Safe repair but 3,000 EUR product loss guaranteed. Restaurant closes for weekend.",
-                  "el": "Ασφαλής επισκευή αλλά εγγυημένη απώλεια προϊόντος 3.000 EUR. Το εστιατόριο κλείνει για το Σαββατοκύριακο."
+                  "en": "Safe repair. The fish must stay cold until the valve comes.",
+                  "el": "Ασφαλής επισκευή. Τα ψάρια πρέπει να μείνουν κρύα μέχρι να έρθει η βαλβίδα."
                 },
                 "riskLevel": "low"
               },
@@ -8537,12 +8537,12 @@ const SCENARIOS_DATA = {
             },
             "feedbackByOptionId": {
               "option-a": {
-                "en": "Dispatcher Thanasis mulls it over the radio. 'Undersized valve tonight means you are fighting hunting cycles all weekend and crossing your fingers on product temperature. If it holds, you look like a hero; if it does not, we are on the hook for spoilage and a callback. I can live with it — document the interim spec clearly.'",
-                "el": "Ο συντονιστής Θανάσης το σκέφτεται στον ασύρματο. «Μικρότερη βαλβίδα απόψε σημαίνει ότι θα παλεύεις με ταλαντώσεις όλο το Σαββατοκύριακο και θα σταυρώνεις τα δάχτυλα για τη θερμοκρασία του προϊόντος. Αν κρατήσει, φαίνεσαι ήρωας· αν όχι, φορτωνόμαστε την αλλοίωση και μια επανεπίσκεψη. Μπορώ να το δεχτώ — τεκμηρίωσε καθαρά την προσωρινή προδιαγραφή.»"
+                "en": "Dispatcher Thanasis mulls it over the radio. 'Undersized valve tonight means weak cooling all weekend and crossing your fingers on product temperature. If it holds, you look like a hero; if it does not, we are on the hook for spoilage and a callback. I can live with it — document the interim spec clearly.'",
+                "el": "Ο συντονιστής Θανάσης το σκέφτεται στον ασύρματο. «Μικρότερη βαλβίδα απόψε σημαίνει αδύναμη ψύξη όλο το Σαββατοκύριακο και θα σταυρώνεις τα δάχτυλα για τη θερμοκρασία του προϊόντος. Αν κρατήσει, φαίνεσαι ήρωας· αν όχι, φορτωνόμαστε την αλλοίωση και μια επανεπίσκεψη. Μπορώ να το δεχτώ — τεκμηρίωσε καθαρά την προσωρινή προδιαγραφή.»"
               },
               "option-b": {
-                "en": "Dispatcher Thanasis exhales. 'Three grand of food and a closed weekend is brutal, but it is a repair that will actually last and a conversation with Chrysa we can defend to the inspector. Get her on the line now — she needs to hear the reasoning from us before the insurer calls her.'",
-                "el": "Ο συντονιστής Θανάσης αναστενάζει. «Τρία χιλιάρικα σε προϊόντα και κλειστό Σαββατοκύριακο είναι σκληρό, αλλά είναι επισκευή που θα αντέξει πραγματικά και μια συζήτηση με τη Χρύσα που μπορούμε να υπερασπιστούμε μπροστά στην επιθεωρήτρια. Πάρ' την τώρα — πρέπει να ακούσει τη λογική από εμάς πριν τηλεφωνήσει η ασφαλιστική.»"
+                "en": "Dispatcher Thanasis exhales. 'This is the repair that will actually last, and we can defend it to the inspector. The Recorder's note shows how: book the courier by 8:15 PM and the valve is here by 10 PM, not on Monday. I will ask my supervisor to approve it now. Put the fish on ice, and call Chrysa: she must hear the plan from us first.'",
+                "el": "Ο συντονιστής Θανάσης αναστενάζει. «Αυτή είναι η επισκευή που θα αντέξει πραγματικά, και μπορούμε να την υπερασπιστούμε μπροστά στην επιθεωρήτρια. Το αρχείο του Καταγραφέα δείχνει τον τρόπο: κλείσε την ταχυμεταφορά ως τις 8:15 μ.μ. και η βαλβίδα είναι εδώ ως τις 10 μ.μ., όχι τη Δευτέρα. Θα ζητήσω τώρα έγκριση από τον προϊστάμενό μου. Βάλε τα ψάρια σε πάγο και τηλεφώνησε στη Χρύσα: πρέπει να ακούσει το σχέδιο πρώτα από εμάς.»"
               },
               "option-c": {
                 "en": "Dispatcher Thanasis goes quiet. 'Michalis — a capillary bypass on a TEV system is how compressors die. One liquid slug and we are buying Chrysa a new unit on top of the spoilage. I will not sign off on that call.'",
@@ -8606,7 +8606,7 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "option-transparent": {
                 "en": "Inspector Vasia lowers her clipboard slightly. 'I appreciate the straight answer. The repair's non-standard and I will note it, but an honest timeline on the replacement valve and a temperature log during the interim period let me write this up as a managed incident instead of a violation.'",
-                "el": "Η επιθεωρήτρια Βάσια κατεβάζει λίγο το πινακάκι της. «Εκτιμώ την ευθεία απάντηση. Η επισκευή δεν είναι η τυπική και θα το σημειώσω. Όμως με ένα ειλικρινές χρονοδιάγραμμα για τη νέα βαλβίδα και ένα ημερολόγιο θερμοκρασίας ως τότε, μπορώ να το γράψω ως διαχειρισμένο περιστατικό και όχι ως παράβαση.»"
+                "el": "Η επιθεωρήτρια Βάσια κατεβάζει λίγο το ντοσιέ της. «Εκτιμώ την ευθεία απάντηση. Η επισκευή δεν είναι η τυπική και θα το σημειώσω. Όμως με ένα ειλικρινές χρονοδιάγραμμα για τη νέα βαλβίδα και ένα ημερολόγιο θερμοκρασίας ως τότε, μπορώ να το γράψω ως διαχειρισμένο περιστατικό και όχι ως παράβαση.»"
               },
               "option-confident": {
                 "en": "Inspector Vasia narrows her eyes. 'Everything is fine is not an inspection answer. When I ask what is installed and you give me reassurance instead of a part number, you sound like someone hiding a callback. Give me the spec sheet — calm confidence without facts gets marked as evasive in my report.'",
@@ -9283,7 +9283,7 @@ const SCENARIOS_DATA = {
                 "term": "cold aisle containment",
                 "cefr": "B2",
                 "definition": {"en": "Physical separation of cold supply air from hot return air", "el": "Φυσικός διαχωρισμός του ψυχρού αέρα προσαγωγής από τον θερμό αέρα επιστροφής"},
-                "greekTranslation": "περιορισμός ψυχρού διαδρόμου"
+                "greekTranslation": "περίκλειση ψυχρού διαδρόμου"
               },
               {
                 "term": "cable tray",
@@ -9735,7 +9735,7 @@ const SCENARIOS_DATA = {
                 "term": "code compliance",
                 "cefr": "B2",
                 "definition": {"en": "Meeting requirements of building and safety regulations", "el": "Συμμόρφωση με τους οικοδομικούς κανονισμούς και τους κανόνες ασφαλείας"},
-                "greekTranslation": "συμμόρφωση κώδικα"
+                "greekTranslation": "συμμόρφωση με τους κανονισμούς"
               },
               {
                 "term": "PUE",
@@ -9963,12 +9963,12 @@ const SCENARIOS_DATA = {
             ],
             "feedbackByOptionId": {
               "full-reroute": {
-                "en": "Client technical director Ioanna raises an eyebrow. 'Thirty-six thousand euros and four days of schedule to eliminate a risk that a protected transit already manages to code? That is an insurance premium, not an engineering decision. I would ask the board to justify it — and I do not see the justification yet.'",
-                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα σηκώνει το φρύδι. «Τριάντα έξι χιλιάδες ευρώ και τέσσερις μέρες στο πρόγραμμα για να εξαλείψεις έναν κίνδυνο που η προστατευμένη διέλευση ήδη διαχειρίζεται σύμφωνα με τον κανονισμό; Αυτό είναι ασφάλιστρο, όχι μηχανική απόφαση. Θα ζητούσα από το διοικητικό συμβούλιο να το αιτιολογήσει — και δεν βλέπω αιτιολόγηση ακόμα.»"
+                "en": "Client technical director Ioanna looks at the figures. 'This is the safest route: no water near the switchboard. But thirty-six thousand euros is far above our limit, and four days is all we have. If you want it, show the board what one flooded electrical room would cost.'",
+                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα κοιτάζει τα νούμερα. «Αυτή είναι η ασφαλέστερη διαδρομή: κανένα νερό κοντά στον πίνακα. Όμως οι τριάντα έξι χιλιάδες είναι πολύ πάνω από το όριό μας και οι τέσσερις μέρες είναι όλες όσες έχουμε. Αν τη θέλεις, δείξε στο διοικητικό συμβούλιο πόσο θα κόστιζε μία πλημμύρα στην ηλεκτρική αίθουσα.»"
               },
               "protected-transit": {
-                "en": "Client technical director Ioanna nods. 'Protected transit is the mature answer — we get code compliance, the inspector gets a defensible scope, and the ongoing monitoring commitment is something my facilities team can absorb. Six thousand and a day is a good trade. Put the monitoring plan in writing and I will approve.'",
-                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα γνέφει. «Η προστατευμένη διέλευση είναι η ώριμη απάντηση — έχουμε συμμόρφωση με τον κανονισμό, ο επιθεωρητής έχει ένα σαφές, τεκμηριωμένο πλαίσιο, και η δέσμευση συνεχούς παρακολούθησης είναι κάτι που η ομάδα εγκαταστάσεών μου μπορεί να απορροφήσει. Έξι χιλιάδες και μία μέρα είναι καλή ανταλλαγή. Βάλε το σχέδιο παρακολούθησης γραπτώς και εγκρίνω.»"
+                "en": "Client technical director Ioanna nods. 'It can be done, but only if no other route fits our limits. Water above a live switchboard needs the inspector's written approval, a drip tray, leak detection and a shut-off valve. Six thousand and a day is a good price, but put the risk and the monitoring plan in writing first.'",
+                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα γνέφει. «Γίνεται, αλλά μόνο αν καμία άλλη διαδρομή δεν χωρά στα όριά μας. Νερό πάνω από πίνακα υπό τάση θέλει γραπτή έγκριση του επιθεωρητή, δίσκο συλλογής, ανίχνευση διαρροής και βάνα διακοπής. Έξι χιλιάδες και μία μέρα είναι καλή τιμή, αλλά βάλε πρώτα γραπτώς τον κίνδυνο και το σχέδιο παρακολούθησης.»"
               },
               "hybrid-approach": {
                 "en": "Client technical director Ioanna considers the number. 'Eighteen thousand to split the difference means we are paying for half a reroute and still committing to monitoring on the protected section. You are buying the cost of both solutions and the benefits of neither in full. Pick a lane.'",
@@ -10029,8 +10029,8 @@ const SCENARIOS_DATA = {
             ],
             "feedbackByOptionId": {
               "request-full-fund": {
-                "en": "Project manager Christos sighs. 'Asking for the full twenty-five when we have scoped maybe twelve of real need will burn our credibility with finance. Next time we need contingency, they will halve whatever we ask for. Scope the actual number and justify that.'",
-                "el": "Ο υπεύθυνος έργου Χρήστος αναστενάζει. «Το να ζητήσουμε ολόκληρες τις είκοσι πέντε όταν έχουμε πραγματική ανάγκη ίσως για δώδεκα θα κάψει την αξιοπιστία μας με το οικονομικό. Την επόμενη φορά που θα χρειαστούμε αποθεματικό, θα κόψουν στο μισό ό,τι ζητήσουμε. Προσδιόρισε τον πραγματικό αριθμό και αιτιολόγησέ τον.»"
+                "en": "Project manager Christos sighs. 'Asking for the full twenty-five when we have scoped maybe fourteen of real need will burn our credibility with finance. Next time we need contingency, they will halve whatever we ask for. Scope the actual number and justify that.'",
+                "el": "Ο υπεύθυνος έργου Χρήστος αναστενάζει. «Το να ζητήσουμε ολόκληρες τις είκοσι πέντε όταν έχουμε πραγματική ανάγκη ίσως για δεκατέσσερις θα κάψει την αξιοπιστία μας με το οικονομικό. Την επόμενη φορά που θα χρειαστούμε αποθεματικό, θα κόψουν στο μισό ό,τι ζητήσουμε. Προσδιόρισε τον πραγματικό αριθμό και αιτιολόγησέ τον.»"
               },
               "request-partial-fund": {
                 "en": "Project manager Christos leans back, satisfied. 'Fifteen thousand for integration and protection costs, ten thousand held for what we cannot yet see — that reads as disciplined engineering. Finance will approve it fast because it shows we have done the arithmetic, not just grabbed the whole envelope.'",
@@ -11998,7 +11998,7 @@ const SCENARIOS_DATA = {
             "type": "mentor",
             "description": {
               "en": "A hovering clipboard-carrying drone who certifies new field teams. Extremely proud of Ministry procedure, secretly delighted whenever a team works well together.",
-              "el": "Ένα ιπτάμενο drone με σημειωματάριο που πιστοποιεί νέες ομάδες πεδίου. Εξαιρετικά περήφανο για τις διαδικασίες του Υπουργείου, κρυφά ενθουσιασμένο όποτε μια ομάδα συνεργάζεται καλά."
+              "el": "Ένα ιπτάμενο drone που κρατά ντοσιέ με κλιπ και πιστοποιεί νέες ομάδες πεδίου. Εξαιρετικά περήφανο για τις διαδικασίες του Υπουργείου, κρυφά ενθουσιασμένο όποτε μια ομάδα συνεργάζεται καλά."
             },
             "personality": {
               "en": "Pompous but kind. Speaks in stamps and regulations: 'Per Regulation 4.4, every voice must be heard.' Beeps happily when checklists are completed.",
@@ -12215,7 +12215,7 @@ const SCENARIOS_DATA = {
             "type": "interior",
             "description": {
               "en": "The Ministry office where new field teams are calibrated. A stamping machine called the Bureau-Tron 3000 hums in the corner, a wall of licence plaques watches you, and Inspector Pixel's clipboard waits on the desk.",
-              "el": "Το γραφείο του Υπουργείου όπου βαθμονομούνται οι νέες ομάδες πεδίου. Μια μηχανή σφραγίδων, η Bureau-Tron 3000, βουίζει στη γωνία, ένας τοίχος με πλακέτες αδειών σας παρακολουθεί, και το σημειωματάριο του Επιθεωρητή Pixel περιμένει στο γραφείο."
+              "el": "Το γραφείο του Υπουργείου όπου βαθμονομούνται οι νέες ομάδες πεδίου. Μια μηχανή σφραγίδων, η Bureau-Tron 3000, βουίζει στη γωνία, ένας τοίχος με πλακέτες αδειών σας παρακολουθεί, και το ντοσιέ με κλιπ του Επιθεωρητή Pixel περιμένει στο γραφείο."
             },
             "markerId": "marker_week0_office",
             "sceneImage": "images/scenes/week0-ministry-01_calibration_office.svg",
@@ -12272,11 +12272,11 @@ const SCENARIOS_DATA = {
                   "id": "inspectors_clipboard",
                   "label": {
                     "en": "Inspector Pixel's clipboard",
-                    "el": "Το σημειωματάριο του Επιθεωρητή Pixel"
+                    "el": "Το ντοσιέ με κλιπ του Επιθεωρητή Pixel"
                   },
                   "observationPrompt": {
                     "en": "Find the clipboard on the desk and mark it. How many signature boxes does the Calibration Checklist have?",
-                    "el": "Βρείτε το σημειωματάριο στο γραφείο και σημειώστε το. Πόσα κουτάκια υπογραφής έχει η Λίστα Βαθμονόμησης;"
+                    "el": "Βρείτε το ντοσιέ με κλιπ στο γραφείο και σημειώστε το. Πόσα κουτάκια υπογραφής έχει η Λίστα Βαθμονόμησης;"
                   },
                   "position": {
                     "x": 0,
@@ -12622,7 +12622,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Count the signature boxes on Inspector Pixel's clipboard — re-check that hotspot.",
-                        "el": "Μετρήστε τα κουτάκια υπογραφής στο σημειωματάριο του Επιθεωρητή Pixel — ξαναδείτε εκείνο το σημείο."
+                        "el": "Μετρήστε τα κουτάκια υπογραφής στο ντοσιέ με κλιπ του Επιθεωρητή Pixel — ξαναδείτε εκείνο το σημείο."
                       }
                     },
                     {
@@ -13747,7 +13747,7 @@ const SCENARIOS_DATA = {
                     "en": "Arrival at the hotel after the normal daytime reception hours, usually in the evening or night.",
                     "el": "Άφιξη στο ξενοδοχείο μετά τις κανονικές ώρες υποδοχής, συνήθως το βράδυ ή τη νύχτα."
                   },
-                  "example": "Use \"late check-in\" in a professional hospitality context."
+                  "example": "The reception team prepares for a late check-in at 23:15."
                 },
                 {
                   "term": "VIP guest",
@@ -13756,7 +13756,7 @@ const SCENARIOS_DATA = {
                     "en": "A guest who receives priority treatment because of their status, frequent visits, or importance.",
                     "el": "Πελάτης που λαμβάνει προνομιακή μεταχείριση λόγω της θέσης του, των συχνών επισκέψεών του ή της σπουδαιότητάς του."
                   },
-                  "example": "Use \"VIP guest\" in a professional hospitality context."
+                  "example": "Mr. Harrington is a VIP guest, so his room must be right."
                 },
                 {
                   "term": "identity verification",
@@ -13765,7 +13765,7 @@ const SCENARIOS_DATA = {
                     "en": "The process of confirming that a guest is who they claim to be using official documents.",
                     "el": "Η διαδικασία επιβεβαίωσης ότι ο πελάτης είναι αυτός που ισχυρίζεται, με τη χρήση επίσημων εγγράφων."
                   },
-                  "example": "Use \"identity verification\" in a professional hospitality context."
+                  "example": "Identity verification comes first, even for a VIP guest."
                 },
                 {
                   "term": "Property Management System (PMS)",
@@ -13774,7 +13774,7 @@ const SCENARIOS_DATA = {
                     "en": "Computer software that helps hotels manage reservations, guests, rooms, and daily operations.",
                     "el": "Λογισμικό που βοηθά τα ξενοδοχεία να διαχειρίζονται κρατήσεις, πελάτες, δωμάτια και τις καθημερινές λειτουργίες."
                   },
-                  "example": "Use \"Property Management System (PMS)\" in a professional hospitality context."
+                  "example": "The Property Management System (PMS) shows no sea-view room for him yet."
                 },
                 {
                   "term": "key card",
@@ -13783,7 +13783,7 @@ const SCENARIOS_DATA = {
                     "en": "A plastic card that guests use to unlock and open their hotel room door.",
                     "el": "Πλαστική κάρτα που χρησιμοποιούν οι πελάτες για να ξεκλειδώσουν την πόρτα του δωματίου τους."
                   },
-                  "example": "Use \"key card\" in a professional hospitality context."
+                  "example": "The guest gets a key card when the check-in is complete."
                 },
                 {
                   "term": "night manager",
@@ -13792,7 +13792,7 @@ const SCENARIOS_DATA = {
                     "en": "A senior staff member who is responsible for hotel operations during evening and night hours.",
                     "el": "Ανώτερο μέλος του προσωπικού που είναι υπεύθυνο για τις λειτουργίες του ξενοδοχείου τις βραδινές και νυχτερινές ώρες."
                   },
-                  "example": "Use \"night manager\" in a professional hospitality context."
+                  "example": "At this hour the night manager makes the difficult decisions."
                 },
                 {
                   "term": "room assignment",
@@ -13801,7 +13801,7 @@ const SCENARIOS_DATA = {
                     "en": "The process of deciding which specific bedroom a guest will stay in during their visit.",
                     "el": "Η διαδικασία με την οποία αποφασίζεται σε ποιο συγκεκριμένο δωμάτιο θα μείνει ένας πελάτης κατά τη διαμονή του."
                   },
-                  "example": "Use \"room assignment\" in a professional hospitality context."
+                  "example": "The room assignment is still open, so look at the booking first."
                 },
                 {
                   "term": "daily arrivals log",
@@ -13810,7 +13810,7 @@ const SCENARIOS_DATA = {
                     "en": "A written record of all guests who check into the hotel on a specific day.",
                     "el": "Γραπτό αρχείο όλων των πελατών που φτάνουν στο ξενοδοχείο σε μια συγκεκριμένη ημέρα."
                   },
-                  "example": "Use \"daily arrivals log\" in a professional hospitality context."
+                  "example": "Write the time of his arrival in the daily arrivals log."
                 }
               ],
               "roleExclusiveInfo": {
@@ -13847,7 +13847,7 @@ const SCENARIOS_DATA = {
                   },
                   "keyDetail": {
                     "en": "Severe shellfish allergy: warn the restaurant and room service before breakfast.",
-                    "el": "Σοβαρή αλλεργία στα οστρακοειδή: ειδοποίησε εστιατόριο και υπηρεσία δωματίων πριν από το πρωινό."
+                    "el": "Σοβαρή αλλεργία (καρκινοειδή, μαλάκια): ειδοποίησε εστιατόριο και υπηρεσία δωματίων πριν από το πρωινό."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -13968,7 +13968,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["harrington"],"el":["harrington","χαρινγκτον"]},"hint":{"en":"The reservation summary shows the guest's name.","el":"Η σύνοψη κράτησης δείχνει το όνομα του πελάτη."}},
                     {"accept":{"en":["23:15","23.15","11:15"],"el":["23:15","23.15","11:15"]},"hint":{"en":"The arrivals log shows the expected arrival time.","el":"Το βιβλίο αφίξεων δείχνει την αναμενόμενη ώρα άφιξης."}},
                     {"num":{"value":5,"tol":0},"unit":"nights","hint":{"en":"The booking confirmation states the length of the stay.","el":"Η επιβεβαίωση κράτησης αναφέρει τη διάρκεια της διαμονής."}},
-                    {"accept":{"en":["dietary","allerg","diet","shellfish"],"el":["διατροφ","αλλεργ","οστρακοειδ"],"also":["shell fish","seafood"]},"hint":{"en":"One special note in the booking concerns food — re-read the special requests.","el":"Μία ειδική σημείωση στην κράτηση αφορά το φαγητό — ξαναδιαβάστε τα ειδικά αιτήματα."}},
+                    {"accept":{"en":["dietary","allerg","diet","shellfish"],"el":["διατροφ","αλλεργ","οστρακοειδ","καρκινοειδ","μαλακι","θαλασσιν"],"also":["shell fish","seafood"]},"hint":{"en":"One special note in the booking concerns food — re-read the special requests.","el":"Μία ειδική σημείωση στην κράτηση αφορά το φαγητό — ξαναδιαβάστε τα ειδικά αιτήματα."}},
                     {"accept":{"en":["kitchen","restaurant","food service","breakfast","room service","chef"],"el":["κουζιν","εστιατορι","πρωιν","σεφ","σερβις δωματιου","υπηρεσία δωματίων"],"also":["food & beverage","food and beverage","f&b","cook","waiters"]},"hint":{"en":"Which department must know about the dietary note, and before which meal?","el":"Ποιο τμήμα πρέπει να ενημερωθεί για τη διατροφική σημείωση, και πριν από ποιο γεύμα;"}},
                     {"accept":{"en":["sea view","sea-view","king","upper floor","upper"],"el":["θεα","θαλασσα","king","πανω οροφο","ψηλο οροφο"],"also":["seaview","view of the sea","view to the sea","sea-facing","high floor","big bed","large bed"]},"hint":{"en":"The booking lists the room features the guest requires — view, floor, bed.","el":"Η κράτηση αναφέρει τα χαρακτηριστικά δωματίου που απαιτεί ο πελάτης — θέα, όροφος, κρεβάτι."}},
                     {"accept":{"en":["507"],"el":["507"]},"hint":{"en":"Which room satisfies every requirement on the chart?","el":"Ποιο δωμάτιο ικανοποιεί κάθε απαίτηση στον πίνακα;"}},
@@ -13979,7 +13979,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["reception","24-hour","24 hour","24","501","extension","night manager"],"el":["ρεσεψιον","24","501","εσωτερικ","υπευθυνο νυχτ","υπευθυνου νυχτ","υπεύθυνος νύχτας"],"also":["front desk"]},"hint":{"en":"Whom can the guest call during the night, and on which number? Ask the Narrator.","el":"Ποιον μπορεί να καλέσει ο πελάτης τη νύχτα και σε ποιον αριθμό; Ρωτήστε τον Αφηγητή."}},
                     {"accept":{"en":["late","23:15","tired","night","concierge"],"el":["αργα","23:15","κουρασμ","νυχτα","καθυστερημεν","κονσιερζ"],"also":["nobody at","nobody to","nobody will","nobody is at","nobody else","nobody can"]},"hint":{"en":"Think about the arrival time — why does tonight need special care?","el":"Σκεφτείτε την ώρα άφιξης — γιατί απόψε χρειάζεται ιδιαίτερη φροντίδα;"}},
                     null,
-                    {"accept":{"en":["breakfast","dietary","kitchen","restaurant","chef"],"el":["πρωιν","διατροφ","κουζιν","εστιατορι","σεφ"],"also":["allergy","allergic","allergen","shellfish","f&b","food"]},"hint":{"en":"What must be in place before the guest's first breakfast at 07:00?","el":"Τι πρέπει να έχει κανονιστεί πριν από το πρώτο πρωινό του πελάτη στις 07:00;"}},
+                    {"accept":{"en":["breakfast","dietary","kitchen","restaurant","chef"],"el":["πρωιν","διατροφ","κουζιν","εστιατορι","σεφ","αλλεργ","καρκινοειδ","μαλακι"],"also":["allergy","allergic","allergen","shellfish","f&b","food"]},"hint":{"en":"What must be in place before the guest's first breakfast at 07:00?","el":"Τι πρέπει να έχει κανονιστεί πριν από το πρώτο πρωινό του πελάτη στις 07:00;"}},
                     null
                   ],
                   "hints": [
@@ -14039,7 +14039,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Room Availability","el":"Διαθεσιμότητα Δωματίων"},
-                  "content": {"en":"Room 507: pre-blocked (tour group)\nOther sea-view rooms, floor 5: both taken\n504 / 505: free, garden side\nFloor 4: partial sea view only\nAction: GM override or upgrade + compensation","el":"Δωμάτιο 507: προδεσμευμένο (γκρουπ)\nΛοιπά δωμάτια με θέα, 5ος όροφος: και τα δύο πιασμένα\n504 / 505: ελεύθερα, πλευρά κήπου\nΌροφος 4: μόνο μερική θέα στη θάλασσα\nΕνέργεια: έγκριση GM ή αναβάθμιση + αποζημίωση"},
+                  "content": {"en":"Room 507: maintenance alert (also held for a tour group)\nOther sea-view rooms, floor 5: both taken\n504 / 505: free, garden side\nFloor 4: partial sea view only\nAction: upgrade + compensation","el":"Δωμάτιο 507: ειδοποίηση συντήρησης (και κρατημένο για γκρουπ)\nΛοιπά δωμάτια με θέα, 5ος όροφος: και τα δύο πιασμένα\n504 / 505: ελεύθερα, πλευρά κήπου\nΌροφος 4: μόνο μερική θέα στη θάλασσα\nΕνέργεια: αναβάθμιση + αποζημίωση"},
                   "style": "info"
                 }
               ],
@@ -14060,8 +14060,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Room 507 is the only sea-view king-bed room, but the PMS has pre-blocked it for a tour-operator group arriving tomorrow. A manager override is required to reassign.",
-                    "el": "Το Δωμάτιο 507 είναι το μοναδικό δωμάτιο με king bed και θέα στη θάλασσα, αλλά το PMS το έχει προδεσμεύσει για γκρουπ tour operator που φτάνει αύριο. Απαιτείται έγκριση (override) διευθυντή για νέα ανάθεση του δωματίου."
+                    "en": "Room 507 is the only sea-view king-bed room, but the PMS has pre-blocked it for a tour-operator group arriving tomorrow. A manager override is not enough tonight: the room also has a maintenance alert.",
+                    "el": "Το Δωμάτιο 507 είναι το μοναδικό δωμάτιο με king bed και θέα στη θάλασσα, αλλά το PMS το έχει προδεσμεύσει για γκρουπ tour operator που φτάνει αύριο. Απόψε η έγκριση (override) του διευθυντή δεν αρκεί: για το δωμάτιο υπάρχει και ειδοποίηση συντήρησης."
                   },
                   "reportFieldKey": "vip_room_match",
                   "required": true,
@@ -14168,7 +14168,7 @@ const SCENARIOS_DATA = {
                     "en": "A notice that informs staff about a problem in a room that needs to be repaired.",
                     "el": "Ειδοποίηση που ενημερώνει το προσωπικό για ένα πρόβλημα σε ένα δωμάτιο που χρειάζεται επισκευή."
                   },
-                  "example": "Use \"maintenance alert\" in a professional hospitality context."
+                  "example": "A maintenance alert for Room 507 appears on the screen."
                 },
                 {
                   "term": "room change",
@@ -14177,7 +14177,7 @@ const SCENARIOS_DATA = {
                     "en": "When a guest moves from one bedroom to another bedroom in the same hotel.",
                     "el": "Όταν ένας πελάτης μετακινείται από ένα δωμάτιο σε άλλο του ίδιου ξενοδοχείου."
                   },
-                  "example": "Use \"room change\" in a professional hospitality context."
+                  "example": "Explain a late room change calmly and politely."
                 },
                 {
                   "term": "complimentary upgrade",
@@ -14186,7 +14186,7 @@ const SCENARIOS_DATA = {
                     "en": "A free improvement to a better room or higher service level at no extra cost to the guest.",
                     "el": "Δωρεάν αναβάθμιση σε καλύτερο δωμάτιο ή υψηλότερο επίπεδο υπηρεσιών, χωρίς επιπλέον κόστος για τον πελάτη."
                   },
-                  "example": "Use \"complimentary upgrade\" in a professional hospitality context."
+                  "example": "A complimentary upgrade gives the guest a better room for free."
                 },
                 {
                   "term": "guest recovery",
@@ -14195,7 +14195,7 @@ const SCENARIOS_DATA = {
                     "en": "Actions taken to restore a guest's satisfaction after a problem or complaint during their stay.",
                     "el": "Ενέργειες που γίνονται για να αποκατασταθεί η ικανοποίηση ενός πελάτη μετά από πρόβλημα ή παράπονο κατά τη διαμονή του."
                   },
-                  "example": "Use \"guest recovery\" in a professional hospitality context."
+                  "example": "Good guest recovery starts with an honest apology."
                 },
                 {
                   "term": "guest satisfaction",
@@ -14204,7 +14204,7 @@ const SCENARIOS_DATA = {
                     "en": "The degree to which guests feel happy with their experience and the services they received at the hotel.",
                     "el": "Ο βαθμός στον οποίο ένας πελάτης είναι ικανοποιημένος με την εμπειρία και τις υπηρεσίες που έλαβε στο ξενοδοχείο."
                   },
-                  "example": "Use \"guest satisfaction\" in a professional hospitality context."
+                  "example": "A quick solution protects guest satisfaction after a problem."
                 },
                 {
                   "term": "all-inclusive package",
@@ -14213,7 +14213,7 @@ const SCENARIOS_DATA = {
                     "en": "A holiday offer where the room, meals, drinks, and many activities are already paid for in one price.",
                     "el": "Ένα πακέτο διακοπών όπου δωμάτιο, φαγητό, ποτά και δραστηριότητες περιλαμβάνονται σε μία συνολική τιμή."
                   },
-                  "example": "Use \"all-inclusive package\" in a professional hospitality context."
+                  "example": "With the all-inclusive package, guests pay one price for everything."
                 },
                 {
                   "term": "upselling",
@@ -14222,7 +14222,7 @@ const SCENARIOS_DATA = {
                     "en": "A sales technique where staff encourage guests to upgrade to more expensive rooms or add premium services.",
                     "el": "Τεχνική πώλησης κατά την οποία το προσωπικό ενθαρρύνει τους πελάτες να αναβαθμιστούν σε ακριβότερα δωμάτια ή να προσθέσουν premium υπηρεσίες."
                   },
-                  "example": "Use \"upselling\" in a professional hospitality context."
+                  "example": "Upselling works only when the guest really wants the extra service."
                 },
                 {
                   "term": "dining reservation",
@@ -14231,7 +14231,7 @@ const SCENARIOS_DATA = {
                     "en": "An advance booking made for a table at a restaurant, usually with a specific time preference.",
                     "el": "Κράτηση που κάνει ένας πελάτης για τραπέζι σε εστιατόριο, συνήθως για συγκεκριμένη ώρα."
                   },
-                  "example": "Use \"dining reservation\" in a professional hospitality context."
+                  "example": "Would you like a dining reservation at one of our three restaurants?"
                 }
               ],
               "roleExclusiveInfo": {
@@ -14391,9 +14391,9 @@ const SCENARIOS_DATA = {
                     null,
                     {"accept":{"en":["upgrade","complimentary"],"el":["αναβαθμισ","δωρεαν"],"also":["better room","higher category","suite"]},"hint":{"en":"The recovery protocol requires a specific first offer — check the communication protocol.","el":"Το πρωτόκολλο αποκατάστασης απαιτεί μια συγκεκριμένη πρώτη προσφορά — δείτε το πρωτόκολλο επικοινωνίας."}},
                     {"accept":{"en":["dinner","meal"],"el":["δειπνο","γευμα"]},"hint":{"en":"A complimentary meal is part of the compensation — which one?","el":"Ένα δωρεάν γεύμα είναι μέρος της αποζημίωσης — ποιο;"}},
-                    {"accept":{"en":["601","504"],"el":["601","504"],"also":["junior suite"]},"hint":{"en":"Which suite was the guest finally checked into?","el":"Σε ποια σουίτα τελικά έγινε το check-in του πελάτη;"}},
+                    {"accept":{"en":["601"],"el":["601"],"also":["junior suite"]},"hint":{"en":"Which suite was the guest finally checked into?","el":"Σε ποια σουίτα τελικά έγινε το check-in του πελάτη;"}},
                     null,
-                    {"accept":{"en":["complimentary upgrade","upgrade","gesture","appreciation","loyalty"],"el":["αναβαθμισ","χειρονομ","εκτιμησ","δωρεαν","πιστοτητ"],"also":["gift","thank","better room"]},"hint":{"en":"The protocol forbids the words \"broken\" or \"damaged\" — how is the change framed instead?","el":"Το πρωτόκολλο απαγορεύει τις λέξεις «χαλασμένο» ή «κατεστραμμένο» — πώς παρουσιάζεται αντ' αυτού η αλλαγή;"}},
+                    {"accept":{"en":["complimentary upgrade","upgrade","gesture","appreciation","loyalty","honest","apolog","leak","maintenance","repair"],"el":["αναβαθμισ","χειρονομ","εκτιμησ","δωρεαν","πιστοτητ","ειλικριν","συγγνωμ","διαρρο","συντηρησ","επισκευ"],"also":["gift","thank","better room","sorry","the truth"]},"hint":{"en":"Tell the truth politely: what was the problem, and what does the hotel offer?","el":"Πείτε την αλήθεια με ευγένεια: ποιο ήταν το πρόβλημα και τι προσφέρει το ξενοδοχείο;"}},
                     {"accept":{"en":["restaurant","spa","pool","beach"],"el":["εστιατορι","σπα","πισιν","παραλι"],"also":["room service","breakfast","wellness","swimming"]},"hint":{"en":"List the hotel facilities in the information folder — dining, wellness, swimming, seaside.","el":"Απαριθμήστε τις εγκαταστάσεις από τον φάκελο πληροφοριών — εστίαση, ευεξία, κολύμβηση, παραλία."}},
                     {"accept":{"en":["sunset dinner","sunset","spa","sailing","balcony","drink","all-inclusive"],"el":["ηλιοβασιλεμα","δειπνο","σπα","ιστιοπλο","μπαλκονι","ποτων","απεριοριστ"],"also":["all inclusive"]},"hint":{"en":"Which signature experience does the upselling script recommend for a suite guest?","el":"Ποια ιδιαίτερη εμπειρία προτείνει το σενάριο upselling για πελάτη σουίτας;"}},
                     null,
@@ -15028,7 +15028,7 @@ const SCENARIOS_DATA = {
                     "en": "The process of reserving a hotel or venue space for a conference, meeting, or group gathering.",
                     "el": "Η διαδικασία κράτησης χώρου σε ξενοδοχείο ή σε χώρο εκδηλώσεων για συνέδριο, σύσκεψη ή ομαδική συγκέντρωση."
                   },
-                  "example": "Use \"event booking\" in a professional hospitality context."
+                  "example": "The event booking includes a large hall and two breakout rooms."
                 },
                 {
                   "term": "AV equipment",
@@ -15037,7 +15037,7 @@ const SCENARIOS_DATA = {
                     "en": "Machines used to show and record presentations, like projectors, screens, microphones, and cameras.",
                     "el": "Μηχανήματα για την προβολή και την καταγραφή παρουσιάσεων, όπως προβολείς, οθόνες, μικρόφωνα και κάμερες."
                   },
-                  "example": "Use \"AV equipment\" in a professional hospitality context."
+                  "example": "The contract promised full AV equipment with sound."
                 },
                 {
                   "term": "on-call support",
@@ -15046,7 +15046,7 @@ const SCENARIOS_DATA = {
                     "en": "Staff or services available to help immediately when something goes wrong during an event.",
                     "el": "Προσωπικό ή υπηρεσίες σε ετοιμότητα για να βοηθήσουν άμεσα όταν κάτι πάει στραβά κατά τη διάρκεια εκδήλωσης."
                   },
-                  "example": "Use \"on-call support\" in a professional hospitality context."
+                  "example": "With on-call support, the technician comes only when somebody phones."
                 },
                 {
                   "term": "premium rate",
@@ -15055,7 +15055,7 @@ const SCENARIOS_DATA = {
                     "en": "A higher price charged for special services or better rooms compared to standard hotel charges.",
                     "el": "Υψηλότερη τιμή που χρεώνεται για ειδικές υπηρεσίες ή καλύτερα δωμάτια σε σύγκριση με τις κανονικές χρεώσεις του ξενοδοχείου."
                   },
-                  "example": "Use \"premium rate\" in a professional hospitality context."
+                  "example": "The client paid a premium rate for a three-day event."
                 },
                 {
                   "term": "shift handover",
@@ -15064,7 +15064,7 @@ const SCENARIOS_DATA = {
                     "en": "The process where one group of staff gives information to the next group starting their shift.",
                     "el": "Η διαδικασία κατά την οποία το προσωπικό μιας βάρδιας δίνει πληροφορίες στο προσωπικό που ξεκινά την επόμενη βάρδια."
                   },
-                  "example": "Use \"shift handover\" in a professional hospitality context."
+                  "example": "At the shift handover, tell the next team about every open order."
                 },
                 {
                   "term": "backup equipment",
@@ -15073,7 +15073,7 @@ const SCENARIOS_DATA = {
                     "en": "Extra machines kept ready to use if the main equipment stops working or breaks.",
                     "el": "Επιπλέον εξοπλισμός έτοιμος να χρησιμοποιηθεί αν ο κύριος εξοπλισμός σταματήσει να λειτουργεί ή χαλάσει."
                   },
-                  "example": "Use \"backup equipment\" in a professional hospitality context."
+                  "example": "The projector failed, and there was no backup equipment in the hall."
                 },
                 {
                   "term": "satisfaction score",
@@ -15082,7 +15082,7 @@ const SCENARIOS_DATA = {
                     "en": "A number that shows how happy or pleased guests were with the event and hotel services.",
                     "el": "Αριθμός που δείχνει πόσο ικανοποιημένοι ήταν οι φιλοξενούμενοι με την εκδήλωση και τις υπηρεσίες του ξενοδοχείου."
                   },
-                  "example": "Use \"satisfaction score\" in a professional hospitality context."
+                  "example": "The satisfaction score for the first day was very low."
                 },
                 {
                   "term": "complaint",
@@ -15091,7 +15091,7 @@ const SCENARIOS_DATA = {
                     "en": "A statement by a guest saying something was wrong or did not meet their expectations.",
                     "el": "Δήλωση ενός φιλοξενούμενου ότι κάτι δεν ήταν σωστό ή δεν ανταποκρίθηκε στις προσδοκίες του."
                   },
-                  "example": "Use \"complaint\" in a professional hospitality context."
+                  "example": "Write down every complaint and send it to the right department."
                 }
               ],
               "roleExclusiveInfo": {
@@ -15448,7 +15448,7 @@ const SCENARIOS_DATA = {
                     "en": "The process of moving a problem to a higher manager or more experienced person to solve.",
                     "el": "Η διαδικασία μεταφοράς ενός προβλήματος σε ανώτερο στέλεχος ή σε πιο έμπειρο άτομο για να το λύσει."
                   },
-                  "example": "Use \"escalation\" in a professional hospitality context."
+                  "example": "Fast escalation helps when a team cannot solve the problem alone."
                 },
                 {
                   "term": "formal complaint",
@@ -15457,7 +15457,7 @@ const SCENARIOS_DATA = {
                     "en": "An official statement of dissatisfaction that a guest makes to management.",
                     "el": "Επίσημη δήλωση δυσαρέσκειας που κάνει ένας πελάτης στη διοίκηση."
                   },
-                  "example": "Use \"formal complaint\" in a professional hospitality context."
+                  "example": "After such a day, the client can make a formal complaint."
                 },
                 {
                   "term": "menu substitution",
@@ -15466,7 +15466,7 @@ const SCENARIOS_DATA = {
                     "en": "Replacing planned dishes with different ones because ingredients are not available.",
                     "el": "Αντικατάσταση προγραμματισμένων πιάτων με άλλα επειδή δεν υπάρχουν διαθέσιμα υλικά."
                   },
-                  "example": "Use \"menu substitution\" in a professional hospitality context."
+                  "example": "A menu substitution needs the client's written approval."
                 },
                 {
                   "term": "escalation procedure",
@@ -15475,7 +15475,7 @@ const SCENARIOS_DATA = {
                     "en": "A step-by-step process for moving a serious problem up to higher managers if it cannot be solved quickly.",
                     "el": "Διαδικασία βήμα προς βήμα για τη μεταφορά ενός σοβαρού προβλήματος σε ανώτερα στελέχη, αν δεν μπορεί να λυθεί γρήγορα."
                   },
-                  "example": "Use \"escalation procedure\" in a professional hospitality context."
+                  "example": "The escalation procedure tells staff whom to call, and when."
                 },
                 {
                   "term": "incident report",
@@ -15484,7 +15484,7 @@ const SCENARIOS_DATA = {
                     "en": "An official document that records details about a problem or accident that happens during an event.",
                     "el": "Επίσημο έγγραφο που καταγράφει λεπτομέρειες για προβλήματα ή ατυχήματα κατά την εκδήλωση."
                   },
-                  "example": "Use \"incident report\" in a professional hospitality context."
+                  "example": "The incident report lists each failure with its time and cause."
                 },
                 {
                   "term": "breach of contract",
@@ -15493,7 +15493,7 @@ const SCENARIOS_DATA = {
                     "en": "A failure to do what was promised in a written agreement between the client and the hotel.",
                     "el": "Αθέτηση ή μη τήρηση των υποχρεώσεων που συμφωνήθηκαν στο γραπτό συμβόλαιο μεταξύ πελάτη και ξενοδοχείου."
                   },
-                  "example": "Use \"breach of contract\" in a professional hospitality context."
+                  "example": "The missing breakout room is a breach of contract."
                 },
                 {
                   "term": "corrective action",
@@ -15502,7 +15502,7 @@ const SCENARIOS_DATA = {
                     "en": "A plan to fix or prevent a problem that happened during an event from happening again.",
                     "el": "Σχέδιο για τη διόρθωση ενός προβλήματος που προέκυψε σε εκδήλωση ή για την αποτροπή της επανάληψής του."
                   },
-                  "example": "Use \"corrective action\" in a professional hospitality context."
+                  "example": "Every corrective action needs a person in charge and a deadline."
                 },
                 {
                   "term": "budget cut",
@@ -15511,7 +15511,7 @@ const SCENARIOS_DATA = {
                     "en": "A reduction in the amount of money that a department is allowed to spend for its operations.",
                     "el": "Μείωση του ποσού που επιτρέπεται να ξοδέψει ένα τμήμα για τη λειτουργία του."
                   },
-                  "example": "Use \"budget cut\" in a professional hospitality context."
+                  "example": "The budget cut left the events department with less money."
                 }
               ],
               "roleExclusiveInfo": {
@@ -15520,16 +15520,16 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει το επείγον email της Έλενας στη γενική διευθύντρια στις 09:20.\nΔεν δείχνει τι άλλαξε η κουζίνα."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: My record shows bad weather stopped fresh Aegean prawns for the Gala Dinner.\nIt does not show the staff cuts.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει έλλειψη φρέσκων γαρίδων Αιγαίου για το γκαλά δείπνο λόγω κακοκαιρίας.\nΔεν δείχνει τις περικοπές προσωπικού."
+                  "en": "NARRATOR ONLY: My record shows bad weather stopped fresh Aegean prawns for the Gala Dinner.\nIt does not show the budget cut.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει έλλειψη φρέσκων γαρίδων Αιγαίου για το γκαλά δείπνο λόγω κακοκαιρίας.\nΔεν δείχνει την περικοπή του προϋπολογισμού."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows Dimitris reported the AC on heating at 06:35.\nIt does not show where the GM was.",
                   "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι ο Δημήτρης ανέφερε στις 06:35 το κλιματιστικό σε θέρμανση.\nΔεν δείχνει πού ήταν η γενική διευθύντρια."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows a 30% staff cut and 14 complaints at reception.\nIt does not show why the hall overheated.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει περικοπή προσωπικού 30% και 14 παράπονα στη ρεσεψιόν.\nΔεν δείχνει γιατί ζεστάθηκε τόσο η αίθουσα."
+                  "en": "CRITIC ONLY: My record shows a 30% cut in the staffing budget and 14 complaints at reception.\nIt does not show why the hall overheated.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει περικοπή προϋπολογισμού προσωπικού 30% και 14 παράπονα στη ρεσεψιόν.\nΔεν δείχνει γιατί ζεστάθηκε τόσο η αίθουσα."
                 }
               },
               "narrativePerspectives": {
@@ -15630,8 +15630,8 @@ const SCENARIOS_DATA = {
                     "el": "Αρχεία ρεσεψιόν και προϋπολογισμού."
                   },
                   "scene": {
-                    "en": "My record shows a 30% staff cut and 14 complaints at reception.",
-                    "el": "Το αρχείο μου δείχνει περικοπή προσωπικού 30% και 14 παράπονα στη ρεσεψιόν."
+                    "en": "My record shows a 30% cut in the staffing budget and 14 complaints at reception.",
+                    "el": "Το αρχείο μου δείχνει περικοπή προϋπολογισμού προσωπικού 30% και 14 παράπονα στη ρεσεψιόν."
                   },
                   "keyDetail": {
                     "en": "Reception, never briefed, logged the complaints as general feedback.",
@@ -15905,11 +15905,11 @@ const SCENARIOS_DATA = {
                 "el": "Η γενική διευθύντρια Σοφία αναστενάζει. «Αν το γράψουμε ως λίγα λάθη προσωπικού, απολύω τρεις υπαλλήλους και οι ιδιοκτήτες νομίζουν ότι το λύσαμε. Μετά γίνεται κράτηση για το επόμενο συνέδριο, το ίδιο υποστελεχωμένο τμήμα πέφτει πάνω στα ίδια κενά επικοινωνίας, και γυρνάμε εδώ σε έξι μήνες. Κατονομάζοντας άτομα αθωώνουμε το σύστημα.»"
               },
               "opt_systemic_management": {
-                "en": "GM Sofia closes the folder firmly. 'That is the honest finding. Elena's formal email warning, the 30% staffing cut — it is all there in writing. Management conditions made failure predictable. Writing it that way gives ownership something they can actually fix.'",
-                "el": "Η γενική διευθύντρια Σοφία κλείνει τον φάκελο αποφασιστικά. «Αυτό είναι το ειλικρινές εύρημα. Η επίσημη προειδοποίηση της Έλενας με email, η περικοπή 30% στη στελέχωση — όλα υπάρχουν γραπτά. Οι συνθήκες διοίκησης έκαναν την αστοχία προβλέψιμη. Έτσι γραμμένο, δίνει στους ιδιοκτήτες κάτι που μπορούν όντως να διορθώσουν.»"
+                "en": "GM Sofia closes the folder firmly. 'That is the honest finding. Elena's formal email warning, the 30% cut in the staffing budget — it is all there in writing. Management conditions made failure predictable. Writing it that way gives ownership something they can actually fix.'",
+                "el": "Η γενική διευθύντρια Σοφία κλείνει τον φάκελο αποφασιστικά. «Αυτό είναι το ειλικρινές εύρημα. Η επίσημη προειδοποίηση της Έλενας με email, η περικοπή 30% στον προϋπολογισμό προσωπικού — όλα υπάρχουν γραπτά. Οι συνθήκες διοίκησης έκαναν την αστοχία προβλέψιμη. Έτσι γραμμένο, δίνει στους ιδιοκτήτες κάτι που μπορούν όντως να διορθώσουν.»"
               },
               "opt_external_factors": {
-                "en": "GM Sofia stiffens. 'External factors? The weather did not cut two event-support positions. The east wing renovation did not write Elena's email telling her to do her best with less. That framing asks me to lie on behalf of ownership, and I will not put my signature on it.'",
+                "en": "GM Sofia stiffens. 'External factors? The weather did not cut two event-support positions. The east wing renovation did not write the email telling Elena to do her best with less. That framing asks me to lie on behalf of ownership, and I will not put my signature on it.'",
                 "el": "Η γενική διευθύντρια Σοφία σφίγγεται. «Εξωτερικοί παράγοντες; Ο καιρός δεν έκοψε δύο θέσεις υποστήριξης εκδηλώσεων. Η ανακαίνιση της ανατολικής πτέρυγας δεν έγραψε το email στην Έλενα να κάνει ό,τι μπορεί με λιγότερα. Αυτή η διατύπωση μου ζητά να πω ψέματα για λογαριασμό των ιδιοκτητών, και δεν βάζω την υπογραφή μου εκεί.»"
               }
             }
@@ -16081,8 +16081,8 @@ const SCENARIOS_DATA = {
               "el": "Να καταρτίσει ένα ακριβές χρονολόγιο για το ποιος μπήκε στο δωμάτιο 318 και πότε, και να διαπιστώσει αν πράγματι υπήρξε κλοπή."
             },
             "obstacle": {
-              "en": "The third-floor corridor camera was offline for a scheduled firmware update between 06:00 and 08:00, leaving a gap in the footage that he must work around using other cameras and logs.",
-              "el": "Η κάμερα του διαδρόμου του τρίτου ορόφου ήταν εκτός λειτουργίας για προγραμματισμένη ενημέρωση λογισμικού μεταξύ 06:00 και 08:00, αφήνοντας ένα κενό στο υλικό που πρέπει να καλύψει χρησιμοποιώντας άλλες κάμερες και αρχεία."
+              "en": "The third-floor stairs camera was offline for a scheduled firmware update between 06:00 and 08:00, leaving a gap in the footage that he must work around using other cameras and logs.",
+              "el": "Η κάμερα της σκάλας στον τρίτο όροφο ήταν εκτός λειτουργίας για προγραμματισμένη ενημέρωση λογισμικού μεταξύ 06:00 και 08:00, αφήνοντας ένα κενό στο υλικό που πρέπει να καλύψει χρησιμοποιώντας άλλες κάμερες και αρχεία."
             },
             "keyInfo": {
               "en": "Discovers that key card #318-B, issued to Mr. Baxter, was used at 11:15, and that the lobby cameras show him returning from the marina at 11:08.",
@@ -16398,7 +16398,7 @@ const SCENARIOS_DATA = {
                     "en": "A physical or digital indicator that guests place outside their room to prevent staff from entering.",
                     "el": "Μια ένδειξη, έντυπη ή ψηφιακή, που βάζουν οι πελάτες έξω από το δωμάτιό τους για να μην μπει το προσωπικό."
                   },
-                  "example": "Use \"Do Not Disturb sign\" in a professional hospitality context."
+                  "example": "Housekeeping does not enter a room with a Do Not Disturb sign."
                 },
                 {
                   "term": "electronic safe",
@@ -16407,7 +16407,7 @@ const SCENARIOS_DATA = {
                     "en": "A secure lockable box in a room using a digital code or card instead of a mechanical key.",
                     "el": "Ένα ηλεκτρονικό χρηματοκιβώτιο σε δωμάτιο που ανοίγει με κωδικό ή κάρτα αντί για κλειδί."
                   },
-                  "example": "Use \"electronic safe\" in a professional hospitality context."
+                  "example": "Every room has an electronic safe for the guests' valuables."
                 },
                 {
                   "term": "inspection protocol",
@@ -16416,7 +16416,7 @@ const SCENARIOS_DATA = {
                     "en": "A set of documented rules and steps that staff must follow when checking rooms or investigating incidents.",
                     "el": "Ένα σύνολο καταγεγραμμένων κανόνων και βημάτων που πρέπει να ακολουθεί το προσωπικό κατά τον έλεγχο δωματίων ή τη διερεύνηση περιστατικών."
                   },
-                  "example": "Use \"inspection protocol\" in a professional hospitality context."
+                  "example": "The inspection protocol says what to check, and in which order."
                 },
                 {
                   "term": "master key card",
@@ -16425,7 +16425,7 @@ const SCENARIOS_DATA = {
                     "en": "A special electronic card that allows hotel staff to enter any guest room for cleaning or emergencies.",
                     "el": "Μια ειδική ηλεκτρονική κάρτα που επιτρέπει στο προσωπικό του ξενοδοχείου να μπαίνει σε οποιοδήποτε δωμάτιο πελάτη για καθαρισμό ή σε έκτακτη ανάγκη."
                   },
-                  "example": "Use \"master key card\" in a professional hospitality context."
+                  "example": "The room attendant opened the door with her master key card."
                 },
                 {
                   "term": "room attendant",
@@ -16434,7 +16434,7 @@ const SCENARIOS_DATA = {
                     "en": "A housekeeping staff member who cleans and prepares guest rooms every day.",
                     "el": "Μέλος του προσωπικού ορόφων που καθαρίζει και ετοιμάζει κάθε μέρα τα δωμάτια των πελατών."
                   },
-                  "example": "Use \"room attendant\" in a professional hospitality context."
+                  "example": "The room attendant makes the beds and cleans the bathroom."
                 },
                 {
                   "term": "access log",
@@ -16443,7 +16443,7 @@ const SCENARIOS_DATA = {
                     "en": "An electronic record of every entry to a room, showing the exact time and the key card used.",
                     "el": "Ηλεκτρονικό αρχείο κάθε εισόδου σε ένα δωμάτιο, που δείχνει την ακριβή ώρα και την κάρτα-κλειδί που χρησιμοποιήθηκε."
                   },
-                  "example": "Use \"access log\" in a professional hospitality context."
+                  "example": "The access log shows which card opened the door, and when."
                 },
                 {
                   "term": "incident report",
@@ -16452,7 +16452,7 @@ const SCENARIOS_DATA = {
                     "en": "A formal written document that records details of any unusual or problematic event that occurs at the hotel.",
                     "el": "Το επίσημο έγγραφο που καταγράφει λεπτομέρειες για οποιοδήποτε ασυνήθιστο ή προβληματικό συμβάν στο ξενοδοχείο."
                   },
-                  "example": "Use \"incident report\" in a professional hospitality context."
+                  "example": "Write only confirmed facts in the incident report."
                 },
                 {
                   "term": "valuables",
@@ -16461,7 +16461,7 @@ const SCENARIOS_DATA = {
                     "en": "Small personal items of high value, such as jewellery or cash, that guests keep with them.",
                     "el": "Μικρά προσωπικά αντικείμενα μεγάλης αξίας, όπως κοσμήματα ή μετρητά, που έχουν μαζί τους οι πελάτες."
                   },
-                  "example": "Use \"valuables\" in a professional hospitality context."
+                  "example": "Mrs. Baxter says that her valuables are missing."
                 }
               ],
               "roleExclusiveInfo": {
@@ -16648,10 +16648,10 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["baxter","318"],"el":["baxter","318","μπαξτερ"]},"hint":{"en":"The incident report names the guest and the room.","el":"Η αναφορά συμβάντος κατονομάζει την πελάτισσα και το δωμάτιο."}},
                     {"accept":{"en":["necklace","earrings","2,000","2.000","2000","cash","pearl","jewel"],"el":["κολιε","σκουλαρικ","2.000","2,000","2000","μετρητα","μαργαριταρ","κοσμημ"],"also":["money"]},"hint":{"en":"List the items from the guest's statement to the front desk.","el":"Απαριθμήστε τα αντικείμενα από τη δήλωση της πελάτισσας στη ρεσεψιόν."}},
                     {"accept":{"en":["13:45","14:00","pool","returned"],"el":["13:45","14:00","πισιν","επεστρεψε"],"also":["came back","come back","return"]},"hint":{"en":"When did the guest return, and when was the loss reported?","el":"Πότε επέστρεψε η πελάτισσα και πότε αναφέρθηκε η απώλεια;"}},
-                    {"accept":{"en":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"],"el":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"]},"hint":{"en":"Anchor the timeline with an exact logged time — start from the earliest.","el":"Στηρίξτε το χρονολόγιο σε μια ακριβή καταγεγραμμένη ώρα — ξεκινήστε από την πρώτη."}},
-                    {"accept":{"en":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"],"el":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"]},"hint":{"en":"The access log and the housekeeping card each give a confirmed time.","el":"Το αρχείο πρόσβασης και η κάρτα του τμήματος ορόφων δίνουν από μία επιβεβαιωμένη ώρα."}},
-                    {"accept":{"en":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"],"el":["07:00","7:00","08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"]},"hint":{"en":"Keep the facts in strict time order — what is the next logged event?","el":"Κρατήστε τα γεγονότα σε αυστηρή χρονική σειρά — ποιο είναι το επόμενο καταγεγραμμένο συμβάν;"}},
-                    {"accept":{"en":["08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"],"el":["08:00","8:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00","17:00"]},"hint":{"en":"Close the timeline with the latest confirmed fact.","el":"Κλείστε το χρονολόγιο με το τελευταίο επιβεβαιωμένο γεγονός."}},
+                    {"accept":{"en":["07:00","7:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00"],"el":["07:00","7:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00"]},"hint":{"en":"Anchor the timeline with an exact logged time — start from the earliest.","el":"Στηρίξτε το χρονολόγιο σε μια ακριβή καταγεγραμμένη ώρα — ξεκινήστε από την πρώτη."}},
+                    {"accept":{"en":["07:00","7:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00"],"el":["07:00","7:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00"]},"hint":{"en":"The access log and the housekeeping card each give a confirmed time.","el":"Το αρχείο πρόσβασης και η κάρτα του τμήματος ορόφων δίνουν από μία επιβεβαιωμένη ώρα."}},
+                    {"accept":{"en":["07:00","7:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00"],"el":["07:00","7:00","09:30","9:30","10:00","10:45","11:15","11.15","13:45","14:00"]},"hint":{"en":"Keep the facts in strict time order — what is the next logged event?","el":"Κρατήστε τα γεγονότα σε αυστηρή χρονική σειρά — ποιο είναι το επόμενο καταγεγραμμένο συμβάν;"}},
+                    {"accept":{"en":["14:00","13:45","11:15","11.15","10:45","10:00","09:30","9:30"],"el":["14:00","13:45","11:15","11.15","10:45","10:00","09:30","9:30"]},"hint":{"en":"Close the timeline with the latest confirmed fact.","el":"Κλείστε το χρονολόγιο με το τελευταίο επιβεβαιωμένο γεγονός."}},
                     {"accept":{"en":["nightstand","09:30","9:30","pool","left","Only housekeeping"],"el":["κομοδιν","09:30","9:30","πισιν","αφησε","Μόνο το προσωπικό ορόφων"],"also":["bedside","night table","night stand","housekeeping stole","housekeeping took","housekeeping entered","blames housekeeping","accuses housekeeping","it was housekeeping","were stolen","someone stole","someone took","somebody stole","somebody took","maid stole","maid took","cleaner stole","cleaner took","attendant stole","attendant took","staff stole","staff took","housekeeper stole","housekeeper took","employee stole","employee took","housekeeping had stolen","housekeeping has stolen","housekeeping had taken","housekeeping has taken","stolen by housekeeping","taken by housekeeping","housekeeping staff stole","housekeeping staff took","housekeeping staff entered"]},"hint":{"en":"Where does the guest say she left the items, and where did she go?","el":"Πού λέει η πελάτισσα ότι άφησε τα αντικείμενα, και πού πήγε;"}},
                     {"accept":{"en":["moved","desk","writing desk","cleaned"],"el":["μετακιν","γραφειο","μετεφερ","καθαρισ"],"also":["not take","never took","saw them"]},"hint":{"en":"What does the room attendant say she did with the items during cleaning?","el":"Τι λέει η καμαριέρα ότι έκανε με τα αντικείμενα κατά τον καθαρισμό;"}},
                     {"accept":{"en":["11:15","11.15","keycard","key card","access log","guest card","log","318-B"],"el":["11:15","11.15","καρτ","καρτα πελατη","αρχειο","αρχειο προσβασης"],"also":["door record","door lock","electronic lock","lock record","lock system","lock data","lock entry","lock entries","lock history","lock report","lock shows"]},"hint":{"en":"One key card entry does not fit the guest's statement — which record shows it?","el":"Μία είσοδος με κάρτα δεν ταιριάζει με τη δήλωση της πελάτισσας — ποιο αρχείο τη δείχνει;"}},
@@ -16706,8 +16706,8 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-03_tourism_03_loc2.svg",
             "content": {
               "introduction": {
-                "en": "In the security back office, screens show the lobby, corridor, lift and entrance. Beside them lie the front desk call log and the excursion booking. A tray holds the papers from the Room 318 desk.",
-                "el": "Στο γραφείο ασφαλείας, οι οθόνες δείχνουν λόμπι, διάδρομο, ασανσέρ και είσοδο. Δίπλα τους βρίσκονται το αρχείο κλήσεων της ρεσεψιόν και η κράτηση της εκδρομής. Σε έναν δίσκο είναι τα χαρτιά από το γραφείο του Δωματίου 318."
+                "en": "In the security back office, screens show the lobby, stairs, lift and entrance. Beside them lie the front desk call log and the excursion booking. A tray holds the papers from the Room 318 desk.",
+                "el": "Στο γραφείο ασφαλείας, οι οθόνες δείχνουν λόμπι, σκάλα, ασανσέρ και είσοδο. Δίπλα τους βρίσκονται το αρχείο κλήσεων της ρεσεψιόν και η κράτηση της εκδρομής. Σε έναν δίσκο είναι τα χαρτιά από το γραφείο του Δωματίου 318."
               },
               "scenario": {
                 "en": "New evidence reaches the security office.",
@@ -16729,8 +16729,8 @@ const SCENARIOS_DATA = {
                     "el": "Σημείωμα συντήρησης κάμερας CCTV"
                   },
                   "observationPrompt": {
-                    "en": "Read the maintenance notice on the third-floor corridor camera. Mark what work it announces and who scheduled it.",
-                    "el": "Διαβάστε το σημείωμα συντήρησης στην κάμερα του διαδρόμου του τρίτου ορόφου. Σημειώστε ποιες εργασίες ανακοινώνει και ποιος τις προγραμμάτισε."
+                    "en": "Read the maintenance notice on the third-floor stairs camera. Mark what work it announces and who scheduled it.",
+                    "el": "Διαβάστε το σημείωμα συντήρησης στην κάμερα της σκάλας στον τρίτο όροφο. Σημειώστε ποιες εργασίες ανακοινώνει και ποιος τις προγραμμάτισε."
                   },
                   "position": { "x": 0.0, "y": 0.6, "z": 0.4 },
                   "sceneX": 50,
@@ -16748,8 +16748,8 @@ const SCENARIOS_DATA = {
                 {
                   "id": "footage_gap_analysis",
                   "label": {
-                    "en": "Corridor footage gap, 06:00–08:00",
-                    "el": "Κενό στα πλάνα του διαδρόμου, 06:00–08:00"
+                    "en": "Stairs footage gap, 06:00–08:00",
+                    "el": "Κενό στα πλάνα της σκάλας, 06:00–08:00"
                   },
                   "observationPrompt": {
                     "en": "Review the CAM-03 timeline for the morning. Mark the period with no recording and what it means for the guests' movements.",
@@ -16761,8 +16761,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "critic"],
                   "expectedDiagnosis": {
-                    "en": "CAM-03 recorded nothing from 06:00 to 08:00, during the firmware update. There is no footage of anyone leaving Room 318 in that window, so the corridor camera cannot show when Mr. Baxter left in the morning.",
-                    "el": "Η CAM-03 δεν κατέγραψε τίποτα από τις 06:00 έως τις 08:00, κατά την ενημέρωση λογισμικού. Δεν υπάρχει βίντεο με κανέναν να φεύγει από το Δωμάτιο 318 σε εκείνο το διάστημα, άρα η κάμερα του διαδρόμου δεν μπορεί να δείξει πότε έφυγε ο κ. Baxter το πρωί."
+                    "en": "CAM-03 recorded nothing from 06:00 to 08:00, during the firmware update. There is no footage of the third-floor stairs in that window, so the camera cannot show when Mr. Baxter left in the morning.",
+                    "el": "Η CAM-03 δεν κατέγραψε τίποτα από τις 06:00 έως τις 08:00, κατά την ενημέρωση λογισμικού. Δεν υπάρχει βίντεο από τη σκάλα του τρίτου ορόφου σε εκείνο το διάστημα, άρα η κάμερα δεν μπορεί να δείξει πότε έφυγε ο κ. Baxter το πρωί."
                   },
                   "reportFieldKey": "surveillance_gap",
                   "required": true,
@@ -16846,7 +16846,7 @@ const SCENARIOS_DATA = {
                     "en": "Regular planned upkeep and repairs of hotel equipment, systems, and facilities to keep them functioning properly.",
                     "el": "Η τακτική, προγραμματισμένη φροντίδα και επισκευή του εξοπλισμού, των συστημάτων και των εγκαταστάσεων του ξενοδοχείου, ώστε να λειτουργούν σωστά."
                   },
-                  "example": "Use \"scheduled maintenance\" in a professional hospitality context."
+                  "example": "The camera was off for scheduled maintenance early in the morning."
                 },
                 {
                   "term": "night desk",
@@ -16855,7 +16855,7 @@ const SCENARIOS_DATA = {
                     "en": "The reception counter or office that operates during night hours to check in guests and handle emergencies.",
                     "el": "Ο πάγκος ή το γραφείο υποδοχής που λειτουργεί τις νυχτερινές ώρες για να κάνει check-in σε πελάτες και να χειρίζεται έκτακτα περιστατικά."
                   },
-                  "example": "Use \"night desk\" in a professional hospitality context."
+                  "example": "The night desk passes its notes to the morning team."
                 },
                 {
                   "term": "video footage",
@@ -16864,7 +16864,7 @@ const SCENARIOS_DATA = {
                     "en": "Recorded video material from security cameras that shows events that occurred at a specific time and location.",
                     "el": "Το βιντεοσκοπημένο υλικό από τις κάμερες ασφαλείας που δείχνει συμβάντα σε συγκεκριμένη ώρα και τοποθεσία."
                   },
-                  "example": "Use \"video footage\" in a professional hospitality context."
+                  "example": "Look at the video footage from the lobby camera again."
                 },
                 {
                   "term": "surveillance system",
@@ -16873,7 +16873,7 @@ const SCENARIOS_DATA = {
                     "en": "The network of cameras, recorders, and monitoring equipment used to observe and record activities throughout the hotel.",
                     "el": "Το δίκτυο καμερών, καταγραφικών και εξοπλισμού επιτήρησης που χρησιμοποιείται για να παρακολουθεί και να καταγράφει τη δραστηριότητα σε όλο το ξενοδοχείο."
                   },
-                  "example": "Use \"surveillance system\" in a professional hospitality context."
+                  "example": "The surveillance system covers the lobby, the stairs, the lift and the entrance."
                 },
                 {
                   "term": "cross-reference",
@@ -16882,7 +16882,7 @@ const SCENARIOS_DATA = {
                     "en": "Checking information from different sources to confirm it is correct and matches.",
                     "el": "Έλεγχος πληροφοριών από διαφορετικές πηγές για να επιβεβαιωθεί ότι είναι σωστές και συμφωνούν."
                   },
-                  "example": "Use \"cross-reference\" in a professional hospitality context."
+                  "example": "Cross-reference the call log with the times on the cameras."
                 },
                 {
                   "term": "evidence",
@@ -16891,7 +16891,7 @@ const SCENARIOS_DATA = {
                     "en": "Physical items or information that proves what happened or shows what is true.",
                     "el": "Φυσικά αντικείμενα ή πληροφορίες που αποδεικνύουν τι συνέβη ή δείχνουν τι είναι αληθές."
                   },
-                  "example": "Use \"evidence\" in a professional hospitality context."
+                  "example": "The team needs evidence before it blames anyone."
                 },
                 {
                   "term": "formal closure",
@@ -16900,7 +16900,7 @@ const SCENARIOS_DATA = {
                     "en": "The official and final step of ending a case or incident and declaring it complete.",
                     "el": "Το επίσημο και τελικό βήμα ολοκλήρωσης μιας υπόθεσης ή περιστατικού και δήλωσης ότι είναι ολοκληρωμένο."
                   },
-                  "example": "Use \"formal closure\" in a professional hospitality context."
+                  "example": "The case is ready for formal closure when every question has an answer."
                 },
                 {
                   "term": "incident report update",
@@ -16909,13 +16909,13 @@ const SCENARIOS_DATA = {
                     "en": "Adding new information or changes to a written report about what happened during an event.",
                     "el": "Προσθήκη νέας πληροφορίας ή αλλαγών σε γραπτή αναφορά για το τι συνέβη κατά τη διάρκεια γεγονότος."
                   },
-                  "example": "Use \"incident report update\" in a professional hospitality context."
+                  "example": "Put each new fact in the incident report update."
                 }
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: My record shows the corridor camera off from 06:00 to 08:00.\nIt does not show when Mr. Baxter left.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει την κάμερα του διαδρόμου εκτός λειτουργίας από 06:00 έως 08:00.\nΔεν δείχνει πότε έφυγε ο κ. Baxter."
+                  "en": "NAVIGATOR ONLY: My record shows the third-floor stairs camera off from 06:00 to 08:00.\nIt does not show when Mr. Baxter left.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει κλειστή την κάμερα σκάλας του τρίτου ορόφου από 06:00 έως 08:00.\nΔεν δείχνει πότε έφυγε ο κ. Baxter."
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows no note on the Room 318 desk at 10:45.\nIt does not show who wrote ‘Moved everything to the safe — J’.",
@@ -16941,8 +16941,8 @@ const SCENARIOS_DATA = {
                     "el": "Προϊστάμενος ορόφων."
                   },
                   "scene": {
-                    "en": "My record shows the corridor camera off from 06:00 to 08:00.",
-                    "el": "Το αρχείο μου δείχνει την κάμερα του διαδρόμου εκτός λειτουργίας από 06:00 έως 08:00."
+                    "en": "My record shows the third-floor stairs camera off from 06:00 to 08:00.",
+                    "el": "Το αρχείο μου δείχνει κλειστή την κάμερα σκάλας του τρίτου ορόφου από 06:00 έως 08:00."
                   },
                   "keyDetail": {
                     "en": "A scheduled firmware update ran from 06:00 to 08:00.",
@@ -17118,14 +17118,14 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","camera","lift","11:12","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","καμερ","ασανσερ","11:12","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","sailing","excursion","boat"]},"hint":{"en":"Key evidence 1 — each role uncovered one piece; start with the handwritten find.","el":"Βασικό στοιχείο 1 — κάθε ρόλος αποκάλυψε ένα εύρημα· ξεκινήστε από το χειρόγραφο."}},
-                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","camera","lift","11:12","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","καμερ","ασανσερ","11:12","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","sailing","excursion","boat"]},"hint":{"en":"Key evidence 2 — check the PMS entry logged under the wrong category.","el":"Βασικό στοιχείο 2 — δείτε την καταχώρηση PMS που καταγράφηκε σε λάθος κατηγορία."}},
-                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","excursion","sailing","camera","lift","11:12","cam-09","firmware","technical dep","11:08","11:30"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","εκδρομ","ιστιοπλο","καμερ","ασανσερ","11:12","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","boat"]},"hint":{"en":"Key evidence 3 — what did the wider camera review show about movements?","el":"Βασικό στοιχείο 3 — τι έδειξε ο ευρύτερος έλεγχος καμερών για τις κινήσεις;"}},
-                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","excursion","sailing","combination","camera","lift","11:12","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","εκδρομ","συνδυασμ","καμερ","ασανσερ","11:12","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","boat"]},"hint":{"en":"Key evidence 4 — what finally opened, and what was inside?","el":"Βασικό στοιχείο 4 — τι άνοιξε τελικά, και τι υπήρχε μέσα;"}},
+                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","camera","lift","11:08","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","καμερ","ασανσερ","11:08","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","sailing","excursion","boat"]},"hint":{"en":"Key evidence 1 — each role uncovered one piece; start with the handwritten find.","el":"Βασικό στοιχείο 1 — κάθε ρόλος αποκάλυψε ένα εύρημα· ξεκινήστε από το χειρόγραφο."}},
+                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","camera","lift","11:08","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","καμερ","ασανσερ","11:08","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","sailing","excursion","boat"]},"hint":{"en":"Key evidence 2 — check the PMS entry logged under the wrong category.","el":"Βασικό στοιχείο 2 — δείτε την καταχώρηση PMS που καταγράφηκε σε λάθος κατηγορία."}},
+                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","excursion","sailing","camera","lift","cam-09","firmware","technical dep","11:08","11:30"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","εκδρομ","ιστιοπλο","καμερ","ασανσερ","11:08","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","boat"]},"hint":{"en":"Key evidence 3 — what did the wider camera review show about movements?","el":"Βασικό στοιχείο 3 — τι έδειξε ο ευρύτερος έλεγχος καμερών για τις κινήσεις;"}},
+                    {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","excursion","sailing","combination","camera","lift","11:08","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","εκδρομ","συνδυασμ","καμερ","ασανσερ","11:08","cam-09","firmware"],"also":["video","phone","telephone","message","card log","key-card","boat","318-b","his card","baxter's card"]},"hint":{"en":"Key evidence 4 — which card opened the door after the cleaning, and when?","el":"Βασικό στοιχείο 4 — ποια κάρτα άνοιξε την πόρτα μετά τον καθαρισμό, και πότε;"}},
                     null,
                     {"accept":{"en":["baxter","husband","safe","mr","James"],"el":["baxter","συζυγος","χρηματοκιβωτ","ο κυριος"]},"hint":{"en":"Follow the new safe combination — who set it, and why did that person move the items?","el":"Ακολουθήστε τον νέο συνδυασμό του χρηματοκιβωτίου — ποιος τον όρισε, και γιατί μετακίνησε τα αντικείμενα;"}},
                     {"accept":{"en":["note","signal","phone","message","excursion","receptionist","told nobody","call","schedule"],"el":["σημειωμα","σημα","τηλεφων","μηνυμα","εκδρομ","υποδοχ","ρεσεψιον","σε κανεναν","προγραμμα"],"also":["not tell","not told","not inform","did not say","had not said","nobody told","nobody informed","nobody said","nobody knew","nobody was told","nobody explained","nobody mentioned","no one told","no one informed","no one said","no one knew","no one was told","no one explained","no one mentioned","told no one","telling nobody","telling no one","telling anyone","between husband and wife","between Mr Baxter and his wife","between the couple"]},"hint":{"en":"Two messages never reached the wife — one written, one by phone. What blocked each?","el":"Δύο μηνύματα δεν έφτασαν ποτέ στη σύζυγο — ένα γραπτό, ένα τηλεφωνικό. Τι εμπόδισε το καθένα;"}},
-                    {"accept":{"en":["no theft","not at fault","no fault","no","innocent","not responsible","partly","partial"],"el":["οχι","δεν ευθυνεται","καμια κλοπη","δεν εφταιγε","αθω","εν μερει","μερικως"],"also":["not guilty","not to blame","nothing wrong","not at all","did not steal","not stolen"]},"hint":{"en":"The final security review reaches a clear answer — support it with the evidence.","el":"Ο τελικός έλεγχος ασφαλείας καταλήγει σε σαφή απάντηση — στηρίξτε τη με τα στοιχεία."}},
+                    {"accept":{"en":["no theft","not at fault","no fault","no","innocent","not responsible","partly","partial","nothing was stolen","nothing stolen"],"el":["οχι","δεν ευθυνεται","καμια κλοπη","δεν εφταιγε","αθω","εν μερει","μερικως","δεν κλαπ","δεν εγινε κλοπ","δεν φται"],"also":["not guilty","not to blame","nothing wrong","not at all","did not steal","not stolen"]},"hint":{"en":"Use your evidence: who moved the items, and was anything stolen?","el":"Χρησιμοποιήστε τα στοιχεία: ποιος μετακίνησε τα αντικείμενα, και έγινε κλοπή;"}},
                     {"accept":{"en":["safe","husband","misunderstanding","no theft","note"],"el":["χρηματοκιβωτ","συζυγ","παρεξηγησ","καμια κλοπη","δεν εγινε κλοπη","δεν υπηρξε κλοπη","σημειωμα"],"also":["not stolen","nobody stole","no one stole","nothing was stolen","mr baxter","he moved","he had moved","he has moved","baxter moved","baxter had moved","baxter has moved","james moved","james had moved","james has moved","were moved$","was moved$","have been moved$","has been moved$","had been moved$","items were found$","items are found$","items have been found$","items found$","valuables were found$","valuables are found$","valuables have been found$","valuables found$","things were found$","things are found$","things have been found$","things found$","jewellery was found$","jewellery has been found$","jewellery found$","jewelry was found$","jewelry has been found$","jewelry found$"]},"hint":{"en":"What was the guest told about where the items had been all along?","el":"Τι ειπώθηκε στην πελάτισσα για το πού βρίσκονταν τα αντικείμενα όλη την ώρα;"}},
                     null,
                     null,
@@ -17274,8 +17274,8 @@ const SCENARIOS_DATA = {
                 "el": "Ο υπεύθυνος βάρδιας συνοφρυώνεται. «Το τμήμα ορόφων έχει άψογο ιστορικό πέντε ετών σε αυτόν τον όροφο και το δωμάτιο 318 καθαρίστηκε ώρες πριν η κα Baxter αντιληφθεί κάτι. Αν το πούμε κλοπή από προσωπικό χωρίς στοιχεία, καταστρέφω καριέρες με βάση μια υποψία και θα πληρώνουμε αποζημιώσεις μέχρι τον επόμενο μήνα. Βρες πρώτα τα στοιχεία.»"
               },
               "external_access": {
-                "en": "The duty manager checks the system. 'External access would show on the key card log and the lobby CCTV — and there is nothing. The corridor camera was offline for firmware between 06:00 and 08:00, but Mrs. Baxter only found the items gone at 13:45. That is a gap, not an entry. That framing is chasing a villain we do not have.'",
-                "el": "Ο υπεύθυνος βάρδιας ελέγχει το σύστημα. «Εξωτερική πρόσβαση θα φαινόταν στο αρχείο καρτών και στην κάμερα λόμπι — και δεν φαίνεται. Η κάμερα διαδρόμου ήταν εκτός για ενημέρωση από 06:00 έως 08:00, αλλά η κα Baxter διαπίστωσε την απώλεια μόλις στις 13:45. Αυτό είναι κενό, όχι είσοδος. Αυτή η εκδοχή κυνηγά έναν δράστη που δεν υπάρχει.»"
+                "en": "The duty manager checks the system. 'External access would show on the key card log and the lobby CCTV — and there is nothing. The stairs camera on the third floor was offline for firmware between 06:00 and 08:00, but Mrs. Baxter only found the items gone at 13:45. That is a gap, not an entry. That framing is chasing a villain we do not have.'",
+                "el": "Ο υπεύθυνος βάρδιας ελέγχει το σύστημα. «Εξωτερική πρόσβαση θα φαινόταν στο αρχείο καρτών και στην κάμερα λόμπι — και δεν φαίνεται. Η κάμερα της σκάλας στον τρίτο όροφο ήταν εκτός για ενημέρωση από 06:00 έως 08:00, αλλά η κα Baxter διαπίστωσε την απώλεια μόλις στις 13:45. Αυτό είναι κενό, όχι είσοδος. Αυτή η εκδοχή κυνηγά έναν δράστη που δεν υπάρχει.»"
               },
               "miscommunication": {
                 "en": "The duty manager tilts his head, interested. 'That is the hypothesis that actually fits the data — a routine clean that ended at 10:45, Mr. Baxter's own key card at 11:15, and a wife who believes he left at 08:00. Before we call in police and burn the hotel's reputation, we should check whether they spoke to each other today. Smart move.'",
@@ -17396,12 +17396,12 @@ const SCENARIOS_DATA = {
             "votingEnabled": true,
             "feedbackByOptionId": {
               "dual_notification": {
-                "en": "The duty manager underlines the recommendation. 'That is the one. A text to both registered guests the moment the safe combination resets — Mrs. Baxter would have seen her husband's action before she walked into the room, and this whole five-hour panic never happens. Simple, cheap, and prevents exactly this incident.'",
-                "el": "Ο υπεύθυνος βάρδιας υπογραμμίζει τη σύσταση. «Αυτή είναι. Μήνυμα στους δύο εγγεγραμμένους πελάτες τη στιγμή που επαναφέρεται ο κωδικός χρηματοκιβωτίου — η κα Baxter θα έβλεπε την ενέργεια του συζύγου της πριν μπει στο δωμάτιο, και όλη η πεντάωρη αναστάτωση δεν θα είχε συμβεί ποτέ. Απλό, φθηνό, και αποτρέπει ακριβώς αυτό το περιστατικό.»"
+                "en": "The duty manager underlines the recommendation. 'That is the one. A text to both registered guests the moment the safe combination resets — Mrs. Baxter would have seen her husband's action before she walked into the room, and this whole afternoon of panic never happens. Simple, cheap, and prevents exactly this incident.'",
+                "el": "Ο υπεύθυνος βάρδιας υπογραμμίζει τη σύσταση. «Αυτή είναι. Μήνυμα στους δύο εγγεγραμμένους πελάτες τη στιγμή που επαναφέρεται ο κωδικός χρηματοκιβωτίου — η κα Baxter θα έβλεπε την ενέργεια του συζύγου της πριν μπει στο δωμάτιο, και όλη η απογευματινή αναστάτωση δεν θα είχε συμβεί ποτέ. Απλό, φθηνό, και αποτρέπει ακριβώς αυτό το περιστατικό.»"
               },
               "housekeeping_protocol": {
-                "en": "The duty manager weighs it up. 'Tidier housekeeping procedures are always worth having — but the attendant left the desk exactly as she should, and the note went under the schedule after she had gone. It is a side lesson, not the fix. The incident was not caused by housekeeping; it was caused by a missing notification. Do not solve the wrong problem.'",
-                "el": "Ο υπεύθυνος βάρδιας το σκέφτεται. «Οι σωστές διαδικασίες ορόφων είναι πάντα χρήσιμες — όμως η καμαριέρα άφησε το γραφείο ακριβώς όπως έπρεπε, και το σημείωμα μπήκε κάτω από το πρόγραμμα αφού εκείνη είχε φύγει. Είναι δευτερεύον μάθημα, όχι η λύση. Το περιστατικό δεν προκλήθηκε από το τμήμα ορόφων· προκλήθηκε από απουσία ειδοποίησης. Μη λύνεις το λάθος πρόβλημα.»"
+                "en": "The duty manager weighs it up. 'Tidier housekeeping procedures are always worth having — but the attendant should have left the valuables in place and told her supervisor. That is a real lesson, but not the main fix: the box and the envelope were still there when she left. Mrs. Baxter panicked because nobody told her that they were in the safe. Do not solve the wrong problem.'",
+                "el": "Ο υπεύθυνος βάρδιας το σκέφτεται. «Οι σωστές διαδικασίες ορόφων είναι πάντα χρήσιμες — όμως η καμαριέρα έπρεπε να αφήσει τα τιμαλφή στη θέση τους και να ενημερώσει τον προϊστάμενό της. Είναι πραγματικό μάθημα, αλλά όχι η βασική λύση: όταν έφυγε, το κουτί και ο φάκελος ήταν ακόμη εκεί. Η κα Baxter πανικοβλήθηκε επειδή κανείς δεν της είπε ότι ήταν στο χρηματοκιβώτιο. Μη λύνεις το λάθος πρόβλημα.»"
               },
               "comprehensive_logging": {
                 "en": "The duty manager taps the screen. 'Better cross-department logs help us investigate faster — but investigating faster is not the same as preventing the incident. Mrs. Baxter still panics, still calls us, still tells her friends the hotel lost her jewellery. Logs are an audit tool; notifications are the actual prevention.'",
@@ -17504,12 +17504,12 @@ const SCENARIOS_DATA = {
               "el": "Να συνεχίσει να εργάζεται ως νυχτερινός ελεγκτής του ξενοδοχείου κατά τη χαμηλή σεζόν χωρίς διακοπή της απασχόλησής του."
             },
             "obstacle": {
-              "en": "If his contract is not signed by 5 October, the hotel will have no qualified night auditor for the off-season, and Greek labour regulations require a minimum two-week notice period for new hires.",
-              "el": "Αν η σύμβασή του δεν υπογραφεί έως τις 5 Οκτωβρίου, το ξενοδοχείο δεν θα έχει εξειδικευμένο νυχτερινό ελεγκτή για τη χαμηλή σεζόν, και η ελληνική εργατική νομοθεσία απαιτεί ελάχιστη προειδοποίηση δύο εβδομάδων για νέες προσλήψεις."
+              "en": "If his contract is not signed by 5 October, the hotel will have no qualified night auditor for the off-season, and it takes time to find and train a new one.",
+              "el": "Αν η σύμβασή του δεν υπογραφεί έως τις 5 Οκτωβρίου, το ξενοδοχείο δεν θα έχει εξειδικευμένο νυχτερινό ελεγκτή για τη χαμηλή σεζόν, και χρειάζεται χρόνος για να βρεθεί και να εκπαιδευτεί άλλος."
             },
             "keyInfo": {
-              "en": "His unsigned contract is a hidden handover risk: human resources has flagged that without his signature in time, the hotel cannot legally fill the night auditor role before the winter season begins.",
-              "el": "Η ανυπόγραφη σύμβασή του αποτελεί κρυφό κίνδυνο της παράδοσης: το τμήμα ανθρώπινου δυναμικού έχει επισημάνει ότι χωρίς την υπογραφή του εγκαίρως, το ξενοδοχείο δεν μπορεί νομικά να καλύψει τη θέση του νυχτερινού ελεγκτή πριν ξεκινήσει η χειμερινή σεζόν."
+              "en": "His unsigned contract is a hidden handover risk: human resources has flagged that without his signature in time, the hotel will have nobody for the night auditor role when the winter season begins.",
+              "el": "Η ανυπόγραφη σύμβασή του αποτελεί κρυφό κίνδυνο της παράδοσης: το τμήμα ανθρώπινου δυναμικού έχει επισημάνει ότι χωρίς την υπογραφή του εγκαίρως, το ξενοδοχείο δεν θα έχει κανέναν για τη θέση του νυχτερινού ελεγκτή όταν ξεκινήσει η χειμερινή σεζόν."
             },
             "line": {
               "en": "I said yes to the winter contract, but I have not signed it yet.",
@@ -17877,7 +17877,7 @@ const SCENARIOS_DATA = {
                     "en": "A written record of important events, handovers and problems that happen during a staff member's working period.",
                     "el": "Γραπτή καταγραφή των σημαντικών γεγονότων, των παραδόσεων και των προβλημάτων που συμβαίνουν κατά τη διάρκεια της βάρδιας ενός εργαζομένου."
                   },
-                  "example": "Use \"shift log\" in a professional hospitality context."
+                  "example": "Read the shift log before you start work at the front desk."
                 },
                 {
                   "term": "reservation system",
@@ -17886,7 +17886,7 @@ const SCENARIOS_DATA = {
                     "en": "Software that records and manages all guest bookings, room availability and customer information for the hotel.",
                     "el": "Λογισμικό που καταγράφει και διαχειρίζεται όλες τις κρατήσεις, τη διαθεσιμότητα δωματίων και τα στοιχεία των πελατών."
                   },
-                  "example": "Use \"reservation system\" in a professional hospitality context."
+                  "example": "The summer reservation system is still active, but few new bookings arrive."
                 },
                 {
                   "term": "group booking",
@@ -17895,7 +17895,7 @@ const SCENARIOS_DATA = {
                     "en": "A reservation made by one contact person for multiple rooms or guests coming to stay at the same time.",
                     "el": "Κράτηση που γίνεται από ένα άτομο για πολλά δωμάτια ή πελάτες που έρχονται ταυτόχρονα."
                   },
-                  "example": "Use \"group booking\" in a professional hospitality context."
+                  "example": "The wedding is a group booking for 45 guests."
                 },
                 {
                   "term": "loyalty programme",
@@ -17904,7 +17904,7 @@ const SCENARIOS_DATA = {
                     "en": "A reward system that encourages customers to return by offering points, discounts or special benefits.",
                     "el": "Σύστημα επιβράβευσης που ενθαρρύνει τους πελάτες να επιστρέψουν με προσφορά πόντων, εκπτώσεων ή ειδικών προνομίων."
                   },
-                  "example": "Use \"loyalty programme\" in a professional hospitality context."
+                  "example": "Give the records of the loyalty programme to the winter crew."
                 },
                 {
                   "term": "off-season",
@@ -17913,7 +17913,7 @@ const SCENARIOS_DATA = {
                     "en": "The period of the year when fewer tourists visit and the hotel receives fewer bookings and guests.",
                     "el": "Η περίοδος του χρόνου κατά την οποία έρχονται λιγότεροι τουρίστες και το ξενοδοχείο δέχεται λιγότερες κρατήσεις και λιγότερους πελάτες."
                   },
-                  "example": "Use \"off-season\" in a professional hospitality context."
+                  "example": "In the off-season, a small crew runs the whole hotel."
                 },
                 {
                   "term": "complimentary upgrade",
@@ -17922,16 +17922,16 @@ const SCENARIOS_DATA = {
                     "en": "A free improvement to a better room or service that a hotel offers to a guest at no extra cost.",
                     "el": "Δωρεάν αναβάθμιση σε καλύτερο δωμάτιο ή υπηρεσία που προσφέρει το ξενοδοχείο χωρίς επιπλέον κόστος."
                   },
-                  "example": "Use \"complimentary upgrade\" in a professional hospitality context."
+                  "example": "Write every complimentary upgrade in the reservation system."
                 },
                 {
                   "term": "night auditor",
                   "cefr": "B2",
                   "definition": {
-                    "en": "A hotel worker who works during night hours to check rooms, manage guests and control the front desk operations.",
-                    "el": "Υπάλληλος ξενοδοχείου που εργάζεται κατά τις νυχτερινές ώρες για έλεγχο δωματίων, εξυπηρέτηση πελατών και διαχείριση της ρεσεψιόν."
+                    "en": "A hotel worker who runs the front desk at night and checks and closes the day's accounts.",
+                    "el": "Υπάλληλος ξενοδοχείου που κρατά τη ρεσεψιόν τη νύχτα και ελέγχει και κλείνει τους λογαριασμούς της ημέρας."
                   },
-                  "example": "Use \"night auditor\" in a professional hospitality context."
+                  "example": "The night auditor closes the day's accounts after midnight."
                 },
                 {
                   "term": "outstanding invoice",
@@ -17940,7 +17940,7 @@ const SCENARIOS_DATA = {
                     "en": "A bill that a supplier or company has sent but the hotel has not yet paid for goods or services received.",
                     "el": "Τιμολόγιο που έστειλε προμηθευτής ή εταιρεία για αγαθά ή υπηρεσίες που παρελήφθησαν, αλλά το ξενοδοχείο δεν το έχει πληρώσει ακόμα."
                   },
-                  "example": "Use \"outstanding invoice\" in a professional hospitality context."
+                  "example": "Check every outstanding invoice before the summer team leaves."
                 }
               ],
               "roleExclusiveInfo": {
@@ -18166,7 +18166,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"End-of-Season Status","el":"Κατάσταση Τέλους Σεζόν"},
-                  "content": {"en":"120 rooms · 85 cleaned · 18 flagged\nFlagged rooms: complete before Oct events\nWinter menu: management sign-off by 15 Oct\nPool winterisation: by 25 Oct (freeze risk)\nSupplier contracts: renegotiate at off-season volumes","el":"120 δωμάτια · 85 καθαρά · 18 με σήμανση\nΔωμάτια με σήμανση: ολοκλήρωση πριν τις εκδηλώσεις Οκτ\nΧειμερινό μενού: έγκριση διοίκησης έως 15 Οκτ\nΧειμερινή προετοιμασία πισίνας: έως 25 Οκτ (κίνδυνος παγετού)\nΣυμβόλαια προμηθευτών: επαναδιαπραγμάτευση σε όγκους εκτός σεζόν"},
+                  "content": {"en":"120 rooms · 85 cleaned · 18 flagged\nFlagged rooms: complete before Oct events\nWinter menu: management sign-off by 15 Oct\nPool winterisation: by 25 Oct (storm season)\nSupplier contracts: renegotiate at off-season volumes","el":"120 δωμάτια · 85 καθαρά · 18 με σήμανση\nΔωμάτια με σήμανση: ολοκλήρωση πριν τις εκδηλώσεις Οκτ\nΧειμερινό μενού: έγκριση διοίκησης έως 15 Οκτ\nΧειμερινή προετοιμασία πισίνας: έως 25 Οκτ (εποχή καταιγίδων)\nΣυμβόλαια προμηθευτών: επαναδιαπραγμάτευση σε όγκους εκτός σεζόν"},
                   "style": "info"
                 }
               ],
@@ -18233,8 +18233,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Pool must be winterised by 25 October. Delay risks freeze damage to plumbing and filtration system.",
-                    "el": "Η πισίνα πρέπει να προετοιμαστεί για τον χειμώνα έως τις 25 Οκτωβρίου. Αν η προετοιμασία καθυστερήσει, ο παγετός μπορεί να προκαλέσει ζημιά στις σωληνώσεις και στο σύστημα φιλτραρίσματος."
+                    "en": "Pool must be winterised by 25 October. Delay risks dirty water, algae and storm damage to the filtration system.",
+                    "el": "Η πισίνα πρέπει να προετοιμαστεί για τον χειμώνα έως τις 25 Οκτωβρίου. Αν η προετοιμασία καθυστερήσει, μένουν βρώμικο νερό και άλγη, και οι καταιγίδες μπορεί να προκαλέσουν ζημιά στο σύστημα φιλτραρίσματος."
                   },
                   "reportFieldKey": "pool_winterize_handover",
                   "required": true,
@@ -18272,7 +18272,7 @@ const SCENARIOS_DATA = {
                     "en": "A daily summary of which guest rooms are occupied, vacant, clean, dirty or need repair or maintenance.",
                     "el": "Ημερήσια σύνοψη που δείχνει ποια δωμάτια είναι κατειλημμένα, κενά, καθαρά, βρώμικα ή χρειάζονται επισκευή ή συντήρηση."
                   },
-                  "example": "Use \"room status report\" in a professional hospitality context."
+                  "example": "The room status report shows 85 clean rooms and 18 flagged ones."
                 },
                 {
                   "term": "water damage",
@@ -18281,7 +18281,7 @@ const SCENARIOS_DATA = {
                     "en": "Harm or destruction to walls, furniture or equipment caused by water leaks, flooding or high moisture.",
                     "el": "Ζημιά ή καταστροφή σε τοίχους, έπιπλα ή εξοπλισμό που προκαλείται από διαρροές νερού, πλημμύρα ή υψηλή υγρασία."
                   },
-                  "example": "Use \"water damage\" in a professional hospitality context."
+                  "example": "Report water damage at once, because it gets worse every day."
                 },
                 {
                   "term": "deep cleaning",
@@ -18290,7 +18290,7 @@ const SCENARIOS_DATA = {
                     "en": "A thorough and complete washing and cleaning of a space or room including all corners, under items and surfaces.",
                     "el": "Ενδελεχής και ολοκληρωμένος καθαρισμός χώρου ή δωματίου συμπεριλαμβανομένων όλων των γωνιών, των σημείων κάτω από τα αντικείμενα και των επιφανειών."
                   },
-                  "example": "Use \"deep cleaning\" in a professional hospitality context."
+                  "example": "Empty rooms get a deep cleaning at the end of the season."
                 },
                 {
                   "term": "winterisation",
@@ -18299,7 +18299,7 @@ const SCENARIOS_DATA = {
                     "en": "Preparing the hotel buildings and systems to protect them from cold weather and winter conditions.",
                     "el": "Προετοιμασία των κτιρίων και συστημάτων για να προστατευθούν από το κρύο και τις χειμερινές συνθήκες."
                   },
-                  "example": "Use \"winterisation\" in a professional hospitality context."
+                  "example": "The winterisation of the pool must be ready by 25 October."
                 },
                 {
                   "term": "insurance claim",
@@ -18308,7 +18308,7 @@ const SCENARIOS_DATA = {
                     "en": "A formal request to an insurance company to pay for damage or loss covered by the policy.",
                     "el": "Επίσημο αίτημα προς ασφαλιστική εταιρεία να πληρώσει για ζημιά ή απώλεια που καλύπτει το ασφαλιστήριο."
                   },
-                  "example": "Use \"insurance claim\" in a professional hospitality context."
+                  "example": "An insurance claim needs good evidence of what happened."
                 },
                 {
                   "term": "off-season menu",
@@ -18317,7 +18317,7 @@ const SCENARIOS_DATA = {
                     "en": "A simplified restaurant menu offered during months with fewer guests and reduced operations.",
                     "el": "Απλοποιημένο μενού εστιατορίου που προσφέρεται κατά τους μήνες με λιγότερους πελάτες και μειωμένη λειτουργία."
                   },
-                  "example": "Use \"off-season menu\" in a professional hospitality context."
+                  "example": "The restaurant changes to its off-season menu on 15 October."
                 },
                 {
                   "term": "supplier contract",
@@ -18326,7 +18326,7 @@ const SCENARIOS_DATA = {
                     "en": "A legal agreement between the hotel and a company that provides food, drinks, or materials.",
                     "el": "Νομική συμφωνία μεταξύ του ξενοδοχείου και εταιρείας που παρέχει τρόφιμα, ποτά ή υλικά."
                   },
-                  "example": "Use \"supplier contract\" in a professional hospitality context."
+                  "example": "In winter the hotel orders less, so each supplier contract must change."
                 },
                 {
                   "term": "alcohol licence",
@@ -18335,13 +18335,13 @@ const SCENARIOS_DATA = {
                     "en": "Official government permission to buy and sell alcoholic drinks at the hotel bar and restaurants.",
                     "el": "Επίσημη κρατική άδεια για να αγοράζει και να πωλεί το ξενοδοχείο αλκοολούχα ποτά στο μπαρ και στα εστιατόριά του."
                   },
-                  "example": "Use \"alcohol licence\" in a professional hospitality context."
+                  "example": "Check that the alcohol licence is valid before the wedding."
                 }
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: My record shows Room 412's leak needs fixing before the October rains.\nIt does not show the fire inspection date.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει διαρροή στο Δωμάτιο 412: θέλει επισκευή πριν τις βροχές του Οκτωβρίου.\nΔεν δείχνει πότε είναι ο έλεγχος πυρασφάλειας."
+                  "en": "NAVIGATOR ONLY: My record shows a leak in Room 412: power off now, repair before October rains.\nIt does not show the fire inspection date.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει διαρροή στο Δωμάτιο 412. Κόψε το ρεύμα, επισκευή πριν τις βροχές του Οκτωβρίου.\nΔεν δείχνει πότε είναι ο έλεγχος πυρασφάλειας."
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows 34 items, including Mr. Tanaka's passport.\nIt does not show any deadline before the passport pickup.",
@@ -18367,12 +18367,12 @@ const SCENARIOS_DATA = {
                     "el": "Αναφορά κατάστασης δωματίων."
                   },
                   "scene": {
-                    "en": "My record shows Room 412's leak needs fixing before the October rains.",
-                    "el": "Το αρχείο μου δείχνει διαρροή στο Δωμάτιο 412: θέλει επισκευή πριν τις βροχές του Οκτωβρίου."
+                    "en": "My record shows a leak in Room 412: power off now, repair before October rains.",
+                    "el": "Το αρχείο μου δείχνει διαρροή στο Δωμάτιο 412. Κόψε το ρεύμα, επισκευή πριν τις βροχές του Οκτωβρίου."
                   },
                   "keyDetail": {
                     "en": "The leak is above electrical wiring: a short-circuit risk.",
-                    "el": "Η διαρροή είναι πάνω από ηλεκτρική καλωδίωση: κίνδυνος βραχυκυκλώματος."
+                    "el": "Στάζει πάνω από ηλεκτρική καλωδίωση: κίνδυνος βραχυκυκλώματος."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -18429,8 +18429,8 @@ const SCENARIOS_DATA = {
                     "el": "Το αρχείο μου δείχνει τον έλεγχο πυρασφάλειας με τη SafetyFirst Hellas στις 15 Νοεμβρίου."
                   },
                   "keyDetail": {
-                    "en": "The operating licence cannot be renewed without it.",
-                    "el": "Χωρίς αυτόν δεν ανανεώνεται η άδεια λειτουργίας."
+                    "en": "Without it, the fire safety certificate is not valid.",
+                    "el": "Χωρίς αυτόν δεν ισχύει το πιστοποιητικό πυρασφάλειας."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -18492,9 +18492,9 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["85","18","120","flagged"],"el":["85","18","120","επισημασμ"]},"hint":{"en":"The end-of-season panel gives the room counts — cleaned, flagged, total.","el":"Ο πίνακας τέλους σεζόν δίνει τους αριθμούς δωματίων — καθαρισμένα, επισημασμένα, σύνολο."}},
                     {"accept":{"en":["menu","approv","sign-off","285","wine","inventory","draft"],"el":["μενου","εγκρι","285","κρασ","απογραφ","προχειρ"],"also":["incomplete","not complete","not ready","pending","not signed","unsigned","not renewed","not yet renewed","not yet signed","contracts are not","contracts not","contracts have not","contracts need","contracts must","contracts to renew","contracts to be renewed","contract renewals","3 renewals","three renewals","renegotiat"]},"hint":{"en":"What state are the F&B records in — is the winter menu signed off?","el":"Σε τι κατάσταση είναι τα αρχεία εστίασης — έχει εγκριθεί το χειμερινό μενού;"}},
                     {"accept":{"en":["water damage","leak","ceiling","pipe","412"],"el":["διαρρο","νερ","οροφη","ταβανι","σωλην","412"],"also":["electric"]},"hint":{"en":"One room has a ceiling problem that rain will make worse — which, and why?","el":"Ένα δωμάτιο έχει πρόβλημα οροφής που η βροχή θα επιδεινώσει — ποιο, και γιατί;"}},
-                    {"accept":{"en":["fire","15 november","november 15","15/11","safetyfirst"],"el":["πυρ","15 νοεμβριου","15/11"],"also":["operating licence","operating license"]},"hint":{"en":"A certified inspection is booked for a specific November date — which inspection?","el":"Μια πιστοποιημένη επιθεώρηση είναι κλεισμένη για συγκεκριμένη ημερομηνία του Νοεμβρίου — ποια;"}},
+                    {"accept":{"en":["fire","15 november","november 15","15/11","safetyfirst","certificate"],"el":["πυρ","15 νοεμβριου","15/11","πιστοποιητικ"],"also":["operating licence","operating license"]},"hint":{"en":"A certified inspection is booked for a specific November date — which inspection?","el":"Μια πιστοποιημένη επιθεώρηση είναι κλεισμένη για συγκεκριμένη ημερομηνία του Νοεμβρίου — ποια;"}},
                     {"accept":{"en":["passport","34","lost and found","lost & found","laptop","watch"],"el":["διαβατηρι","34","απολεσθεντ","laptop","ρολο"],"also":["lost","tanaka"]},"hint":{"en":"The lost-and-found storage holds guest property — how many items, and which stand out?","el":"Ο χώρος απολεσθέντων φυλάσσει αντικείμενα πελατών — πόσα αντικείμενα, και ποια ξεχωρίζουν;"}},
-                    {"accept":{"en":["uniform","id badge","badge","id","statement","witness"],"el":["στολ","ταυτοτητ","καρτ","κονκαρδ","καταθεσ","μαρτυρ"],"also":["testimony"]},"hint":{"en":"What must seasonal staff hand in before they leave the island?","el":"Τι πρέπει να παραδώσει το εποχικό προσωπικό πριν φύγει από το νησί;"}},
+                    {"accept":{"en":["statement","witness"],"el":["καταθεσ","μαρτυρ"],"also":["testimony"]},"hint":{"en":"Which written document must the hotel get before the pool attendant leaves?","el":"Ποιο γραπτό έγγραφο πρέπει να πάρει το ξενοδοχείο πριν φύγει η υπάλληλος πισίνας;"}},
                     {"accept":{"en":["inventory","contacted","returned","scheduled","wine","22","pest","20 september","85 rooms cleaned","85 cleaned","18 flagged"],"el":["απογραφ","επικοινων","επιστραφ","προγραμματισ","κρασ","22","20 σεπτεμβριου","85 δωμάτια καθαρίστηκαν","85 καθαρά","18 με σήμανση"],"also":["85 rooms were cleaned","85 rooms are cleaned","85 rooms have been cleaned","85 rooms are clean","most rooms were cleaned","most rooms are cleaned","most rooms have been cleaned","most rooms are clean","^rooms were cleaned","^rooms are cleaned","^rooms have been cleaned","^rooms are clean","cleaned 85","^rooms cleaned","most rooms cleaned","^cleaned rooms","cleaned rooms$","cleaned most rooms","cleaned most of the rooms","18 rooms were flagged","18 rooms are flagged","18 rooms have been flagged","18 rooms flagged","some rooms were flagged","some rooms are flagged","some rooms have been flagged","some rooms flagged","^rooms were flagged","^rooms are flagged","^rooms have been flagged","^rooms flagged","flagged 18","^flagged rooms","flagged some rooms","inspection booked","inspection was booked","inspection is booked","inspection has been booked","booked inspection","booked the inspection","items logged","items listed","items were logged","items were listed","items are logged","items are listed","items have been logged","items have been listed","logged items","listed items","logged the items","listed the items"]},"hint":{"en":"Name one task the summer team already finished — an inventory, a booking, a contact round.","el":"Αναφέρετε μία εργασία που ολοκλήρωσε ήδη η θερινή ομάδα — απογραφή, κράτηση ή ενημέρωση."}},
                     {"accept":{"en":["inventory","contacted","returned","scheduled","wine","22","pest","20 september","donat","85 rooms cleaned","85 cleaned","18 flagged"],"el":["απογραφ","επικοινων","επιστραφ","προγραμματισ","κρασ","22","20 σεπτεμβριου","δωρε","85 δωμάτια καθαρίστηκαν","85 καθαρά","18 με σήμανση"],"also":["85 rooms were cleaned","85 rooms are cleaned","85 rooms have been cleaned","85 rooms are clean","most rooms were cleaned","most rooms are cleaned","most rooms have been cleaned","most rooms are clean","^rooms were cleaned","^rooms are cleaned","^rooms have been cleaned","^rooms are clean","cleaned 85","^rooms cleaned","most rooms cleaned","^cleaned rooms","cleaned rooms$","cleaned most rooms","cleaned most of the rooms","18 rooms were flagged","18 rooms are flagged","18 rooms have been flagged","18 rooms flagged","some rooms were flagged","some rooms are flagged","some rooms have been flagged","some rooms flagged","^rooms were flagged","^rooms are flagged","^rooms have been flagged","^rooms flagged","flagged 18","^flagged rooms","flagged some rooms","inspection booked","inspection was booked","inspection is booked","inspection has been booked","booked inspection","booked the inspection","items logged","items listed","items were logged","items were listed","items are logged","items are listed","items have been logged","items have been listed","logged items","listed items","logged the items","listed the items"]},"hint":{"en":"A second completed action — check the other roles' records.","el":"Μια δεύτερη ολοκληρωμένη ενέργεια — δείτε τα αρχεία των άλλων ρόλων."}},
                     null,
@@ -18635,8 +18635,8 @@ const SCENARIOS_DATA = {
               "el": "Ιεράρχηση Κρίσιμων Προθεσμιών"
             },
             "situation": {
-              "en": "Multiple critical deadlines are approaching simultaneously: the night auditor's contract must be signed by 5 October, the pool attendant's witness statement for the insurance claim must be obtained before 30 September, the replacement part for the lift must be ordered by the end of October, and the fire safety inspection on 15 November cannot be missed. How should these be prioritized?",
-              "el": "Πολλαπλές κρίσιμες προθεσμίες πλησιάζουν ταυτόχρονα: η σύμβαση του νυχτερινού ελεγκτή πρέπει να υπογραφεί μέχρι τις 5 Οκτωβρίου, η μαρτυρική κατάθεση της υπαλλήλου πισίνας για την ασφαλιστική απαίτηση πρέπει να ληφθεί πριν τις 30 Σεπτεμβρίου, το ανταλλακτικό του ανελκυστήρα πρέπει να παραγγελθεί πριν από το τέλος Οκτωβρίου, και ο έλεγχος πυρασφάλειας στις 15 Νοεμβρίου δεν πρέπει να χαθεί. Πώς πρέπει να ιεραρχηθούν;"
+              "en": "The power in Room 412 is already off. Multiple critical deadlines are approaching simultaneously: the night auditor's contract must be signed by 5 October, the pool attendant's witness statement for the insurance claim must be obtained before 30 September, the replacement part for the lift must be ordered by the end of October, and the fire safety inspection on 15 November cannot be missed. How should these be prioritized?",
+              "el": "Το ρεύμα στο Δωμάτιο 412 έχει ήδη κοπεί. Πολλαπλές κρίσιμες προθεσμίες πλησιάζουν ταυτόχρονα: η σύμβαση του νυχτερινού ελεγκτή πρέπει να υπογραφεί μέχρι τις 5 Οκτωβρίου, η μαρτυρική κατάθεση της υπαλλήλου πισίνας για την ασφαλιστική απαίτηση πρέπει να ληφθεί πριν τις 30 Σεπτεμβρίου, το ανταλλακτικό του ανελκυστήρα πρέπει να παραγγελθεί πριν από το τέλος Οκτωβρίου, και ο έλεγχος πυρασφάλειας στις 15 Νοεμβρίου δεν πρέπει να χαθεί. Πώς πρέπει να ιεραρχηθούν;"
             },
             "options": [
               {
@@ -18646,16 +18646,16 @@ const SCENARIOS_DATA = {
                   "el": "Πρώτα η πιο κοντινή προθεσμία: πάρε την κατάθεση της Μαρίας πριν φύγει στις 30 Σεπτεμβρίου."
                 },
                 "consequence": {
-                  "en": "Correct - this is the most time-sensitive item with an irreversible consequence if missed. Maria cannot provide the statement remotely, and the insurance claim may be denied",
-              "el": "Σωστό - αυτό είναι το πιο επείγον θέμα, με μη αναστρέψιμη συνέπεια αν χαθεί η προθεσμία. Η Μαρία δεν μπορεί να δώσει την κατάθεση εξ αποστάσεως, και η ασφαλιστική απαίτηση μπορεί να απορριφθεί."
+                  "en": "Correct - this is the most time-sensitive item with an irreversible consequence if missed. After 30 September Maria is hard to reach, and without her statement the insurance claim may be denied",
+              "el": "Σωστό - αυτό είναι το πιο επείγον θέμα, με μη αναστρέψιμη συνέπεια αν χαθεί η προθεσμία. Μετά τις 30 Σεπτεμβρίου η Μαρία δύσκολα θα βρεθεί, και χωρίς την κατάθεσή της η ασφαλιστική απαίτηση μπορεί να απορριφθεί."
                 },
                 "isOptimal": true
               },
               {
                 "id": "highest_impact_first",
                 "text": {
-                  "en": "Highest impact first: focus on the fire inspection; losing the licence closes the hotel.",
-                  "el": "Πρώτα η μεγαλύτερη επίπτωση: εστίασε στον έλεγχο πυρασφάλειας, γιατί χωρίς άδεια κλείνει το ξενοδοχείο."
+                  "en": "Highest impact first: focus on the fire inspection; without it the hotel may close.",
+                  "el": "Πρώτα η μεγαλύτερη επίπτωση: εστίασε στον έλεγχο πυρασφάλειας· χωρίς αυτόν το ξενοδοχείο μπορεί να κλείσει."
                 },
                 "consequence": {
                   "en": "The fire inspection has the highest impact, but it is not until 15 November — there is time to prepare. Meanwhile, the 30 September deadline will pass and the witness statement will be lost forever",
@@ -18763,8 +18763,8 @@ const SCENARIOS_DATA = {
             ],
             "feedbackByOptionId": {
               "report_transparently": {
-                "en": "The incoming manager exhales with relief. 'Yes — the re-inspection passed, and a late report with full documentation looks like professional housekeeping. A concealed closure that surfaces later looks like a cover-up. Send it today, copy the GM as a courtesy, and attach the re-inspection certificate. Clean paper, clean conscience.'",
-                "el": "Ο εισερχόμενος διευθυντής αναπνέει με ανακούφιση. «Ναι — ο επανέλεγχος ήταν επιτυχής, και μια καθυστερημένη αναφορά με πλήρη τεκμηρίωση μοιάζει με επαγγελματικό νοικοκύρεμα. Ένα κρυμμένο κλείσιμο που αποκαλύπτεται αργότερα μοιάζει με συγκάλυψη. Στείλε την αναφορά σήμερα, κοινοποίησέ τη στη γενική διεύθυνση από ευγένεια και επισύναψε το πιστοποιητικό επανελέγχου. Καθαρό χαρτί, καθαρή συνείδηση.»"
+                "en": "The incoming manager exhales with relief. 'Yes — the re-inspection passed, and a late report with full documentation looks like professional housekeeping. A concealed closure that surfaces later looks like a cover-up. Tell the GM today and send the report together, and attach the re-inspection certificate. Clean paper, clean conscience.'",
+                "el": "Ο εισερχόμενος διευθυντής αναπνέει με ανακούφιση. «Ναι — ο επανέλεγχος ήταν επιτυχής, και μια καθυστερημένη αναφορά με πλήρη τεκμηρίωση μοιάζει με επαγγελματικό νοικοκύρεμα. Ένα κρυμμένο κλείσιμο που αποκαλύπτεται αργότερα μοιάζει με συγκάλυψη. Ενημέρωσε σήμερα τη γενική διεύθυνση, στείλτε μαζί την αναφορά και επισύναψε το πιστοποιητικό επανελέγχου. Καθαρό χαρτί, καθαρή συνείδηση.»"
               },
               "follow_outgoing_instruction": {
                 "en": "The incoming manager considers it. 'Consulting the GM shows respect for hierarchy, I will grant that — but set a deadline. If the GM has not authorised reporting within seven days, you file anyway. The outgoing note was advisory; a silent shelf is how knowable issues become scandals.'",
@@ -18862,20 +18862,20 @@ const SCENARIOS_DATA = {
             },
             "type": "mentor",
             "description": {
-              "en": "The duty manager at the Meltemi Beach Hotel handling the double-booking crisis. With six guest parties affected and a 14-hour legal notification window, he guides the team to weigh financial, reputational, and legal trade-offs under pressure.",
-              "el": "Ο υπεύθυνος βάρδιας του Meltemi Beach Hotel που διαχειρίζεται την κρίση διπλής κράτησης. Με έξι ομάδες πελατών να επηρεάζονται και νομικό περιθώριο ειδοποίησης 14 ωρών, καθοδηγεί την ομάδα να σταθμίσει υπό πίεση τα υπέρ και τα κατά σε οικονομικό, νομικό επίπεδο και σε επίπεδο φήμης."
+              "en": "The duty manager at the 4-star Meltemi Beach Hotel handling the double-booking crisis. With six guest parties affected and the first guest arriving at 10 AM tomorrow, he guides the team to weigh financial, reputational, and legal trade-offs under pressure.",
+              "el": "Ο υπεύθυνος βάρδιας του Meltemi Beach Hotel, ξενοδοχείου 4 αστέρων, που διαχειρίζεται την κρίση διπλής κράτησης. Με έξι ομάδες πελατών να επηρεάζονται και τον πρώτο πελάτη να φτάνει αύριο στις 10 π.μ., καθοδηγεί την ομάδα να σταθμίσει υπό πίεση τα υπέρ και τα κατά σε οικονομικό, νομικό επίπεδο και σε επίπεδο φήμης."
             },
             "personality": {
               "en": "Composed under pressure and decisive. He resists quick, one-size-fits-all fixes and is willing to personally own the coordination risk of a tailored solution.",
               "el": "Ψύχραιμος υπό πίεση και αποφασιστικός. Αντιστέκεται σε βιαστικές, ενιαίες λύσεις και είναι πρόθυμος να αναλάβει προσωπικά τον κίνδυνο συντονισμού μιας εξατομικευμένης λύσης."
             },
             "goal": {
-              "en": "To resolve the crisis for all three double-booked parties within the legal notification deadline while protecting the hotel's finances and reputation.",
-              "el": "Να επιλύσει την κρίση και για τις τρεις ομάδες με διπλή κράτηση εντός της νομικής προθεσμίας ειδοποίησης, προστατεύοντας ταυτόχρονα τα οικονομικά και τη φήμη του ξενοδοχείου."
+              "en": "To resolve the crisis for all three double-booked parties before the first guest arrives, while protecting the hotel's finances and reputation.",
+              "el": "Να επιλύσει την κρίση και για τις τρεις ομάδες με διπλή κράτηση πριν φτάσει ο πρώτος πελάτης, προστατεύοντας ταυτόχρονα τα οικονομικά και τη φήμη του ξενοδοχείου."
             },
             "obstacle": {
-              "en": "No single option works for all three parties, the owner has demanded immediate cost control, and the team has at most 14 hours to notify guests before facing fines of up to 5,000 euro per guest.",
-              "el": "Καμία μεμονωμένη επιλογή δεν λειτουργεί και για τις τρεις ομάδες, ο ιδιοκτήτης απαιτεί άμεσο έλεγχο κόστους, και η ομάδα έχει το πολύ 14 ώρες να ειδοποιήσει τους πελάτες πριν αντιμετωπίσει πρόστιμα έως 5.000 ευρώ ανά πελάτη."
+              "en": "No single option works for all three parties, the owner has demanded immediate cost control, and the first guest arrives at 10 AM tomorrow. If a guest is left without a room, the hotel can be fined up to 5,000 euro.",
+              "el": "Καμία μεμονωμένη επιλογή δεν λειτουργεί και για τις τρεις ομάδες, ο ιδιοκτήτης απαιτεί άμεσο έλεγχο κόστους, και ο πρώτος πελάτης φτάνει αύριο στις 10 π.μ. Αν μείνει πελάτης χωρίς δωμάτιο, το ξενοδοχείο μπορεί να πληρώσει πρόστιμο έως 5.000 ευρώ."
             },
             "keyInfo": {
               "en": "Sees three guests with three different problems, and wants whatever the team decides documented in writing.",
@@ -18909,8 +18909,8 @@ const SCENARIOS_DATA = {
               "el": "Να βιώσει και να αναφέρει πώς το ξενοδοχείο διαχειρίζεται τις προκλήσεις της υψηλής σεζόν, συμπεριλαμβανομένης μιας συνέντευξης που έχει ζητήσει με τον διευθυντή."
             },
             "obstacle": {
-              "en": "Her Booking.com reservation cannot legally be relocated more than one kilometre from the hotel without platform penalties, ruling out the distant villa option for her.",
-              "el": "Η κράτησή της μέσω Booking.com δεν μπορεί νομικά να μεταφερθεί πάνω από ένα χιλιόμετρο από το ξενοδοχείο χωρίς κυρώσεις από την πλατφόρμα, αποκλείοντας για εκείνη την επιλογή της απομακρυσμένης βίλας."
+              "en": "The terms of her booking allow no move of more than one kilometre from the hotel, ruling out the distant villa option for her.",
+              "el": "Οι όροι της κράτησής της δεν επιτρέπουν μεταφορά πάνω από ένα χιλιόμετρο από το ξενοδοχείο, αποκλείοντας για εκείνη την επιλογή της απομακρυσμένης βίλας."
             },
             "keyInfo": {
               "en": "Published a highly critical article about a rival hotel's overbooking disaster two weeks ago; any mishandling here would likely become a direct follow-up story, while a good experience would lift the hotel's reputation.",
@@ -18979,8 +18979,8 @@ const SCENARIOS_DATA = {
               "el": "Να διατηρήσει τις δαπάνες του τριμήνου υπό έλεγχο και να αποφύγει τόσο τα πρόστιμα όσο και τις δαπανηρές λύσεις της κρίσης."
             },
             "obstacle": {
-              "en": "His demand for immediate cost control conflicts with the legal duty to compensate and relocate guests, putting added scrutiny on any option that requires significant upfront spending.",
-              "el": "Η απαίτησή του για άμεσο έλεγχο κόστους έρχεται σε σύγκρουση με τη νομική υποχρέωση αποζημίωσης και μετεγκατάστασης των πελατών, ασκώντας επιπλέον πίεση σε κάθε επιλογή που απαιτεί σημαντική αρχική δαπάνη."
+              "en": "His demand for immediate cost control conflicts with the hotel's legal duty to find other accommodation of the same category and to pay the transfer and any price difference, putting added scrutiny on any option that requires significant upfront spending.",
+              "el": "Η απαίτησή του για άμεσο έλεγχο κόστους έρχεται σε σύγκρουση με τη νομική υποχρέωση του ξενοδοχείου να βρει άλλο κατάλυμα ίδιας κατηγορίας και να πληρώσει τη μεταφορά και τη διαφορά τιμής, ασκώντας επιπλέον πίεση σε κάθε επιλογή που απαιτεί σημαντική αρχική δαπάνη."
             },
             "keyInfo": {
               "en": "His cost-control directive frames every option, but the financial team estimates that well-handled recovery and positive media coverage could generate 8,000 to 15,000 euro in new bookings over six months.",
@@ -19299,7 +19299,7 @@ const SCENARIOS_DATA = {
                     "en": "A situation where a hotel reserves the same room for two different guests for the same dates.",
                     "el": "Περίπτωση κατά την οποία ένα δωμάτιο έχει κρατηθεί για δύο διαφορετικούς πελάτες στις ίδιες ημερομηνίες."
                   },
-                  "example": "Use \"double-booking\" in a professional hospitality context."
+                  "example": "The double-booking affects three rooms and six guest parties."
                 },
                 {
                   "term": "honeymoon couple",
@@ -19308,7 +19308,7 @@ const SCENARIOS_DATA = {
                     "en": "Two people who have just married and travel together for leisure and celebration.",
                     "el": "Δύο άτομα που μόλις παντρεύτηκαν και ταξιδεύουν μαζί για ξεκούραση και εορτασμό."
                   },
-                  "example": "Use \"honeymoon couple\" in a professional hospitality context."
+                  "example": "The honeymoon couple booked a special beach package."
                 },
                 {
                   "term": "compensation voucher",
@@ -19317,7 +19317,7 @@ const SCENARIOS_DATA = {
                     "en": "A certificate issued to a guest as payment or credit for a service problem or cancellation.",
                     "el": "Ένα πιστοποιητικό που εκδίδεται σε πελάτη ως αποζημίωση ή πίστωση για πρόβλημα στην εξυπηρέτηση ή για ακύρωση."
                   },
-                  "example": "Use \"compensation voucher\" in a professional hospitality context."
+                  "example": "A compensation voucher helps, but the guest still needs a room."
                 },
                 {
                   "term": "revenue loss",
@@ -19326,7 +19326,7 @@ const SCENARIOS_DATA = {
                     "en": "The money a business fails to earn due to cancelled bookings, vacancies, or operational problems.",
                     "el": "Τα χρήματα που μια επιχείρηση δεν καταφέρνει να κερδίσει λόγω ακυρωμένων κρατήσεων, κενών δωματίων ή λειτουργικών προβλημάτων."
                   },
-                  "example": "Use \"revenue loss\" in a professional hospitality context."
+                  "example": "Every cancelled booking means a revenue loss for the hotel."
                 },
                 {
                   "term": "guest recovery",
@@ -19335,7 +19335,7 @@ const SCENARIOS_DATA = {
                     "en": "Actions a hotel takes to restore a customer's satisfaction after a service failure or problem.",
                     "el": "Ενέργειες που κάνει το ξενοδοχείο για να αποκαταστήσει την ικανοποίηση ενός πελάτη μετά από αστοχία ή πρόβλημα στην εξυπηρέτηση."
                   },
-                  "example": "Use \"guest recovery\" in a professional hospitality context."
+                  "example": "Guest recovery starts tonight, before the guests arrive."
                 },
                 {
                   "term": "brand reputation",
@@ -19344,7 +19344,7 @@ const SCENARIOS_DATA = {
                     "en": "The public opinion and trust that people have about a hotel or company name and quality.",
                     "el": "Η δημόσια γνώμη και εμπιστοσύνη που έχουν οι άνθρωποι για το όνομα και την ποιότητα ενός ξενοδοχείου ή μιας εταιρείας."
                   },
-                  "example": "Use \"brand reputation\" in a professional hospitality context."
+                  "example": "One bad week can damage the brand reputation of a hotel."
                 },
                 {
                   "term": "overbooking policy",
@@ -19353,7 +19353,7 @@ const SCENARIOS_DATA = {
                     "en": "A hotel's official procedure for handling situations where more rooms are booked than available.",
                     "el": "Η επίσημη διαδικασία ξενοδοχείου για αντιμετώπιση περιπτώσεων όπου υπάρχουν περισσότερες κρατήσεις από δωμάτια."
                   },
-                  "example": "Use \"overbooking policy\" in a professional hospitality context."
+                  "example": "A clear overbooking policy tells staff what to do first."
                 },
                 {
                   "term": "formal complaint",
@@ -19362,7 +19362,7 @@ const SCENARIOS_DATA = {
                     "en": "An official written statement expressing dissatisfaction with a product or service.",
                     "el": "Μια επίσημη γραπτή δήλωση που εκφράζει δυσαρέσκεια με ένα προϊόν ή υπηρεσία."
                   },
-                  "example": "Use \"formal complaint\" in a professional hospitality context."
+                  "example": "A guest without a room can make a formal complaint."
                 }
               ],
               "roleExclusiveInfo": {
@@ -19375,12 +19375,12 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: η Επιλογή Β ρισκάρει συμβόλαιο €22.000, η Γ χάνει €1.080 αργότερα.\nΔεν δείχνει τον κίνδυνο αρνητικών κριτικών."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: My record shows 78% of moved guests leave bad reviews.\nJournalist Elena Maris reaches 120,000 readers.\nIt does not show the deadline.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι το 78% όσων μεταφέρονται αφήνει αρνητικές κριτικές.\nΗ δημοσιογράφος Έλενα Μάρις έχει 120.000 αναγνώστες.\nΔεν δείχνει την προθεσμία."
+                  "en": "RECORDER ONLY: My record shows 78% of moved guests leave bad reviews.\nJournalist Elena Maris reaches 120,000 readers.\nIt does not show what the law asks.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι το 78% όσων μεταφέρονται αφήνει αρνητικές κριτικές.\nΗ δημοσιογράφος Έλενα Μάρις έχει 120.000 αναγνώστες.\nΔεν δείχνει τι ζητά ο νόμος."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows the Greek Tourism Authority wants 12 hours' notice before arrival.\nIt does not show who is affected.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει: ο Ελληνικός Οργανισμός Τουρισμού θέλει ειδοποίηση 12 ώρες πριν την άφιξη.\nΔεν δείχνει ποιοι επηρεάζονται."
+                  "en": "CRITIC ONLY: My record shows the law wants accommodation of the “same category” in the “same area”.\nIt does not show who is affected.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει: ο νόμος θέλει κατάλυμα «ίδιας κατηγορίας» στην «ίδια περιοχή».\nΔεν δείχνει ποιοι επηρεάζονται."
                 }
               },
               "narrativePerspectives": {
@@ -19481,12 +19481,12 @@ const SCENARIOS_DATA = {
                     "el": "Νομικός έλεγχος."
                   },
                   "scene": {
-                    "en": "My record shows the Greek Tourism Authority wants 12 hours' notice before arrival.",
-                    "el": "Το αρχείο μου δείχνει: ο Ελληνικός Οργανισμός Τουρισμού θέλει ειδοποίηση 12 ώρες πριν την άφιξη."
+                    "en": "My record shows the law wants accommodation of the “same category” in the “same area”.",
+                    "el": "Το αρχείο μου δείχνει: ο νόμος θέλει κατάλυμα «ίδιας κατηγορίας» στην «ίδια περιοχή»."
                   },
                   "keyDetail": {
-                    "en": "From the morning, the hotel had a 14-hour window to notify guests.",
-                    "el": "Από το πρωί, το ξενοδοχείο είχε περιθώριο 14 ωρών για ειδοποίηση."
+                    "en": "The hotel pays the transfer and any price difference; fines reach €5,000.",
+                    "el": "Το ξενοδοχείο πληρώνει μεταφορά και διαφορά τιμής· το πρόστιμο φτάνει τα €5.000."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -19512,7 +19512,7 @@ const SCENARIOS_DATA = {
               },
               "scaffolding": {
                 "high": {
-                  "template": "OVERBOOKING SITUATION ASSESSMENT\n\nFor the duty manager, before the decision meeting\nDate: _______________\nTeam Members: _______________\n\nTHE SITUATION:\nWhat happened and how many guests are affected: _______________\n\nGUESTS AFFECTED AND THEIR NEEDS:\nGuest or party 1 and what they were promised: _______________\nGuest or party 2 and what they were promised: _______________\nGuest or party 3 and what they were promised: _______________\n\nRESOURCES AVAILABLE:\nRooms or alternatives the hotel can offer: _______________\nOutside help the hotel can call on: _______________\n\nCONSTRAINTS AND COMPLICATIONS:\nRule or regulation problem we identified: _______________\nReputation risk we identified: _______________\nGuest with special circumstances: _______________\n\nHIDDEN COSTS DISCOVERED:\nThe cost that is not obvious at first sight: _______________\n\nWHAT ANY DECISION MUST PROTECT:\nFor the guests: _______________\nFor the hotel: _______________",
+                  "template": "OVERBOOKING SITUATION ASSESSMENT\n\nFor the duty manager, before the decision meeting\nDate: _______________\nTeam Members: _______________\n\nTHE SITUATION:\nWhat happened and how many guests are affected: _______________\n\nGUESTS AFFECTED AND THEIR NEEDS:\nGuest or party 1 and what they were promised: _______________\nGuest or party 2 and what they were promised: _______________\nGuest or party 3 and what they were promised: _______________\n\nRESOURCES AVAILABLE:\nRooms or alternatives the hotel can offer: _______________\nOutside help the hotel can call on: _______________\n\nCONSTRAINTS AND COMPLICATIONS:\nWhat the law asks the hotel to do: _______________\nReputation risk we identified: _______________\nGuest with special circumstances: _______________\n\nHIDDEN COSTS DISCOVERED:\nThe cost that is not obvious at first sight: _______________\n\nWHAT ANY DECISION MUST PROTECT:\nFor the guests: _______________\nFor the hotel: _______________",
                   "answers": [
                     null,
                     null,
@@ -19522,7 +19522,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["honeymoon","andreou","journalist","maris","katsaros","anniversary","loyal","nine times","returning","platinum","repeat","vip"],"el":["μηνα μελιτος","δημοσιογραφ","maris","katsaros","επετει","πιστ","εννεα","επαναλαμβαν","platinum","μαρις","κατσαρ","ανδρεου"],"also":["40 years","40th","regular guest","every year","mobility","walking stick","dimitris"]},"hint":{"en":"Party 3 — a returning guest with a personal celebration. What is it?","el":"Ομάδα 3 — επαναλαμβανόμενος πελάτης με προσωπική γιορτή. Ποια είναι;"}},
                     {"accept":{"en":["partner","poseidon","suite","villa","upgrade"],"el":["συνεργαζομεν","poseidon","σουιτ","βιλα","αναβαθμισ"],"also":["another hotel","other hotel","better room"]},"hint":{"en":"Three kinds of alternatives exist — a partner property, better rooms in-house, a rental.","el":"Υπάρχουν τρία είδη εναλλακτικών — συνεργαζόμενο ξενοδοχείο, καλύτερα δωμάτια μέσα στο ξενοδοχείο, ενοικίαση."}},
                     {"accept":{"en":["poseidon","partner","villa"],"el":["poseidon","συνεργαζομεν","βιλα"],"also":["another hotel","other hotel"]},"hint":{"en":"Which outside businesses can the hotel call on tonight?","el":"Σε ποιες εξωτερικές επιχειρήσεις μπορεί να απευθυνθεί το ξενοδοχείο απόψε;"}},
-                    {"accept":{"en":["2251","consumer","booking.com","insurance","law","tourism authority","12 hours"],"el":["2251","καταναλωτ","booking","ασφαλ","νομο","τουρισμ","12 ώρες"],"also":["12-hour","12 hour","12h","twelve hour","14-hour","14 hour","notice","notify","5,000","a fine","fines","fined","big fine","heavy fine","fine of","legal risk","legal requirement","legal duty","legal obligation","legal deadline","legal rule","illegal"]},"hint":{"en":"What notice does the Critic’s record say the hotel must give?","el":"Πότε πρέπει να ειδοποιηθούν οι πελάτες σύμφωνα με το αρχείο του Κριτικού;"}},
+                    {"accept":{"en":["same category","same area","transfer","price difference","5,000"],"el":["ιδια κατηγορια","ιδιας κατηγοριας","ιδια περιοχη","ιδιας περιοχης","μεταφορ","διαφορα τιμης","5.000","προστιμ","ιδια αστερι","παρομοι","ιδιου επιπεδ","διαφορα στην τιμη"],"also":["same class","same level","same quality","same standard","same stars","same number of stars","similar hotel","similar category","4 star","4-star","four star","four-star","nearby","transport","difference in price","difference in the price","pay the difference","pays the difference","a fine","the fine","fines","fined","big fine","heavy fine","fine of","fine up to"]},"hint":{"en":"What does the Critic’s record say the law asks for?","el":"Τι ζητά ο νόμος σύμφωνα με το αρχείο του Κριτικού;"}},
                     {"accept":{"en":["journalist","120,000","120.000","78","review","rating"],"el":["δημοσιογραφ","120.000","120,000","78","αξιολογησ","κριτικ"],"also":["article","magazine","social media","bad comments","negative comments","maris","in the press","bad press","negative press","press coverage","press article","the press will","the press can","the press could","the press may","the press might","bad publicity","negative publicity","publicity problem","^publicity$","elena can","elena could","elena may","elena might","elena will","elena would","elena writes"]},"hint":{"en":"One guest's words will reach a very wide audience — quantify the risk.","el":"Τα λόγια μίας πελάτισσας θα φτάσουν σε πολύ ευρύ κοινό — ποσοτικοποιήστε τον κίνδυνο."}},
                     {"accept":{"en":["katsaros","mobility","anniversary","loyal","honeymoon","proposed"],"el":["katsaros","κινητικ","επετει","πιστ","μελιτος","προταση","κατσαρ"],"also":["walking","stairs","stick","disabled","disability","not walk"]},"hint":{"en":"One guest's circumstances make a standard relocation unacceptable — whose?","el":"Οι συνθήκες ενός πελάτη κάνουν την τυπική μετεγκατάσταση απαράδεκτη — ποιανού;"}},
                     {"accept":{"en":["future","1,080","1.080","free stays","voucher","peak season","lifetime","22,000"],"el":["μελλοντικ","1.080","δωρεαν διαμον","κουπον","αιχμης","22.000"],"also":["contract","corporate","free stay","free night","next season","next year"]},"hint":{"en":"Look past tonight's bill — which cost appears only next season?","el":"Δείτε πέρα από τον αποψινό λογαριασμό — ποιο κόστος εμφανίζεται μόνο την επόμενη σεζόν;"}},
@@ -19715,7 +19715,7 @@ const SCENARIOS_DATA = {
                     "en": "Another hotel that works together with the main hotel to accommodate guests when needed.",
                     "el": "Ένα άλλο ξενοδοχείο που συνεργάζεται με το κύριο ξενοδοχείο για να φιλοξενεί πελάτες όταν χρειάζεται."
                   },
-                  "example": "Use \"partner hotel\" in a professional hospitality context."
+                  "example": "The partner hotel now has only two rooms for us."
                 },
                 {
                   "term": "guest relocation",
@@ -19724,7 +19724,7 @@ const SCENARIOS_DATA = {
                     "en": "Moving a customer to a different room or hotel when their original booking cannot be honoured.",
                     "el": "Μετακίνηση πελάτη σε άλλο δωμάτιο ή ξενοδοχείο όταν δεν μπορεί να τηρηθεί η αρχική κράτηση."
                   },
-                  "example": "Use \"guest relocation\" in a professional hospitality context."
+                  "example": "Guest relocation goes better when the guest agrees to it first."
                 },
                 {
                   "term": "alternative accommodation",
@@ -19733,7 +19733,7 @@ const SCENARIOS_DATA = {
                     "en": "Different lodging or housing offered to a guest when their original booking is not available.",
                     "el": "Διαφορετικό κατάλυμα που προσφέρεται σε πελάτη όταν η αρχική κράτηση δεν είναι διαθέσιμη."
                   },
-                  "example": "Use \"alternative accommodation\" in a professional hospitality context."
+                  "example": "The hotel must find alternative accommodation for three guest parties."
                 },
                 {
                   "term": "accessibility",
@@ -19742,7 +19742,7 @@ const SCENARIOS_DATA = {
                     "en": "The degree to which a building or service can be easily used by people with disabilities.",
                     "el": "Ο βαθμός στον οποίο ένα κτίριο ή υπηρεσία μπορεί εύκολα να χρησιμοποιηθεί από άτομα με αναπηρία."
                   },
-                  "example": "Use \"accessibility\" in a professional hospitality context."
+                  "example": "Ask about accessibility before you offer a guest another room."
                 },
                 {
                   "term": "crisis management",
@@ -19751,7 +19751,7 @@ const SCENARIOS_DATA = {
                     "en": "The process of planning and controlling how a business responds to serious problems that damage its reputation or operations.",
                     "el": "Η διαδικασία σχεδιασμού και ελέγχου του τρόπου με τον οποίο μια επιχείρηση αντιδρά σε σοβαρά προβλήματα που βλάπτουν τη φήμη ή τη λειτουργία της."
                   },
-                  "example": "Use \"crisis management\" in a professional hospitality context."
+                  "example": "Good crisis management begins with one clear plan."
                 },
                 {
                   "term": "cost comparison",
@@ -19760,7 +19760,7 @@ const SCENARIOS_DATA = {
                     "en": "Examining different solutions to see which one will cost the least money or provide the best value.",
                     "el": "Σύγκριση διαφορετικών λύσεων για να δούμε ποια θα κοστίσει λιγότερα ή θα προσφέρει την καλύτερη αξία."
                   },
-                  "example": "Use \"cost comparison\" in a professional hospitality context."
+                  "example": "The cost comparison shows what each plan costs the hotel."
                 },
                 {
                   "term": "compensation claim",
@@ -19769,7 +19769,7 @@ const SCENARIOS_DATA = {
                     "en": "A guest's request for payment or free services from the hotel to cover losses caused by the double-booking mistake.",
                     "el": "Αίτημα πελάτη για πληρωμή ή δωρεάν υπηρεσίες από το ξενοδοχείο για να καλυφθούν οι απώλειες που προκάλεσε το λάθος της διπλής κράτησης."
                   },
-                  "example": "Use \"compensation claim\" in a professional hospitality context."
+                  "example": "Answer every compensation claim politely and in writing."
                 },
                 {
                   "term": "regulatory compliance",
@@ -19778,7 +19778,7 @@ const SCENARIOS_DATA = {
                     "en": "Following all the laws and rules that governments set for hotels, especially about consumer protection and safety.",
                     "el": "Τήρηση όλων των νόμων και κανόνων που θέτουν τα κράτη για τα ξενοδοχεία, ιδίως για την προστασία του καταναλωτή και την ασφάλεια."
                   },
-                  "example": "Use \"regulatory compliance\" in a professional hospitality context."
+                  "example": "The manager checks the plan for regulatory compliance."
                 }
               ],
               "roleExclusiveInfo": {
@@ -19795,8 +19795,8 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει 50.000 προβολές στο βίντεο υπερκράτησης του Azure Bay Resort.\nΔεν δείχνει την ασφάλιση."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows Elena Maris booked via Booking.com: no move beyond 1km.\nIt does not show the press risk.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει: η Έλενα Μάρις έκλεισε μέσω Booking.com· μεταφορά μόνο έως 1 χιλιόμετρο.\nΔεν δείχνει τον κίνδυνο φήμης."
+                  "en": "CRITIC ONLY: My record shows Elena Maris's booking terms: no move beyond 1km.\nIt does not show the press risk.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τους όρους κράτησης της Έλενας Μάρις: μεταφορά μόνο έως 1 χιλιόμετρο.\nΔεν δείχνει τον κίνδυνο φήμης."
                 }
               },
               "narrativePerspectives": {
@@ -19897,8 +19897,8 @@ const SCENARIOS_DATA = {
                     "el": "Ασφαλιστήριο."
                   },
                   "scene": {
-                    "en": "My record shows Elena Maris booked via Booking.com: no move beyond 1km.",
-                    "el": "Το αρχείο μου δείχνει: η Έλενα Μάρις έκλεισε μέσω Booking.com· μεταφορά μόνο έως 1 χιλιόμετρο."
+                    "en": "My record shows Elena Maris's booking terms: no move beyond 1km.",
+                    "el": "Το αρχείο μου δείχνει τους όρους κράτησης της Έλενας Μάρις: μεταφορά μόνο έως 1 χιλιόμετρο."
                   },
                   "keyDetail": {
                     "en": "Insurance needs a partner within 1km with 4 stars: the Poseidon Palace qualifies.",
@@ -19928,15 +19928,15 @@ const SCENARIOS_DATA = {
               },
               "scaffolding": {
                 "high": {
-                  "template": "DUTY MANAGER DECISION REPORT\n\nDouble-booking crisis — decision and reasons\nDate: _______________\nTeam Members: _______________\n\nOPTIONS WE CONSIDERED:\nOption A and its main risk: _______________\nOption B and its main risk: _______________\nOption C and its main risk: _______________\n\nNEW FACTS THAT CHANGED THE PICTURE:\nFact about a guest: _______________\nFact about insurance or regulations: _______________\nFact about the press: _______________\n\nDECISION FOR EACH GUEST:\nThe honeymoon couple: _______________\nThe returning guest with mobility needs: _______________\nThe remaining guests: _______________\n\nREASONS FOR THE DECISION:\nMain reason, with the evidence behind it: _______________\nRisk we accepted, and why it is worth it: _______________\n\nCONTINGENCY PLAN:\nIf a guest refuses the offer, we will: _______________\n\nFOLLOW-UP ACTIONS:\nAction 1 (who and when): _______________\nAction 2 (who and when): _______________",
+                  "template": "DUTY MANAGER DECISION REPORT\n\nDouble-booking crisis — decision and reasons\nDate: _______________\nTeam Members: _______________\n\nOPTIONS WE CONSIDERED:\nOption A and its main risk: _______________\nOption B and its main risk: _______________\nOption C and its main risk: _______________\n\nNEW FACTS THAT CHANGED THE PICTURE:\nFact about a guest: _______________\nFact about insurance or booking terms: _______________\nFact about the press: _______________\n\nDECISION FOR EACH GUEST:\nThe honeymoon couple: _______________\nThe returning guest with mobility needs: _______________\nThe remaining guests: _______________\n\nREASONS FOR THE DECISION:\nMain reason, with the evidence behind it: _______________\nRisk we accepted, and why it is worth it: _______________\n\nCONTINGENCY PLAN:\nIf a guest refuses the offer, we will: _______________\n\nFOLLOW-UP ACTIONS:\nAction 1 (who and when): _______________\nAction 2 (who and when): _______________",
                   "answers": [
                     null,
                     null,
                     {"accept":{"en":["partner","walk","2 rooms","two rooms","negative review","only 2","poseidon","2 of 3","short by","lift","elevator","bad reviews"],"el":["συνεργαζομεν","μεταφορ","2 δωματια","δυο δωματια","αρνητικ","poseidon","2 απο 3","ελλειμμα","ασανσερ"],"also":["relocate","relocation","move the guests","another hotel","negative article","bad article"]},"hint":{"en":"Option A changed this evening — how many rooms can the partner hotel offer?","el":"Η Επιλογή Α άλλαξε απόψε — πόσα δωμάτια μπορεί να διαθέσει το συνεργαζόμενο ξενοδοχείο;"}},
                     {"accept":{"en":["upgrade","suite","displaced","corporate","22,000","22.000","3,400","3.400"],"el":["αναβαθμισ","σουιτ","μετακιν","μεταφερ","μεταφορ","εταιρικ","22.000","3.400"],"also":["contract","lose client","losing client","lose customer","losing customer","lose the client","losing the client","lose important client","lose two client","lose 2 client","two clients","2 clients","important clients","clients leave","clients would leave","customers leave","upset clients","upset customers","angry clients","angry customers"]},"hint":{"en":"Option B offers suites — at whose expense, and what contract is at risk?","el":"Η επιλογή Β δίνει σουίτες. Ποιοι ζημιώνονται και ποιο συμβόλαιο κινδυνεύει;"}},
-                    {"accept":{"en":["villa","refund","30 min","30 λεπτ","12","booking","insurance","4,600","4.600"],"el":["βιλα","επιστροφ","30","12","booking","ασφαλ","4.600"],"also":["not insured","not covered","is far","are far","too far","far away","is expensive","are expensive","very expensive","too expensive","more expensive","most expensive","highest cost","costs more","costs a lot","cost a lot","costs too much","high cost","extra cost"]},"hint":{"en":"Option C's villa has a distance problem and a platform-policy problem — name one.","el":"Η βίλα της Επιλογής Γ έχει πρόβλημα απόστασης και πρόβλημα πολιτικής πλατφόρμας — αναφέρετε ένα."}},
+                    {"accept":{"en":["villa","refund","30 min","30 λεπτ","12","booking","insurance","4,600","4.600"],"el":["βιλα","επιστροφ","30","12","booking","οροι κρατησης","ορους κρατησης","ασφαλ","4.600"],"also":["not insured","not covered","is far","are far","too far","far away","is expensive","are expensive","very expensive","too expensive","more expensive","most expensive","highest cost","costs more","costs a lot","cost a lot","costs too much","high cost","extra cost"]},"hint":{"en":"Option C's villa has a distance problem and a problem with the journalist's booking terms — name one.","el":"Η βίλα της Επιλογής Γ έχει πρόβλημα απόστασης και πρόβλημα με τους όρους κράτησης της δημοσιογράφου — αναφέρετε ένα."}},
                     {"accept":{"en":["mobility","proposed","proposal","booking.com","instagram","15,000","15.000","anniversary","stairs","252"],"el":["κινητικ","προταση","booking","instagram","15.000","επετει","σκαλ","252"],"also":["walking","stick","lift","elevator","step-free","not walk","marry","promo code","discount"]},"hint":{"en":"A newly revealed personal fact changes the plan — check the guest-impact update.","el":"Ένα νέο προσωπικό στοιχείο αλλάζει το σχέδιο — δείτε την ενημέρωση επιπτώσεων πελατών."}},
-                    {"accept":{"en":["insurance","only option a","option a","notification","1 kilometre","1 km","written","1km","4 stars"],"el":["ασφαλ","επιλογη α","ειδοποιησ","1 χιλιομετρ","1 χλμ","γραπτ","4 αστέρων"],"also":["12 hour","12-hour","twelve hour","one kilometre","one kilometer","1 kilometer","1000 m","4 star","4-star","four star","four-star","not covered","notice","notify","not insured","only insured","insured only"]},"hint":{"en":"What do the insurer and the regulations each require? The Critic holds both.","el":"Τι απαιτούν ο ασφαλιστής και οι κανονισμοί; Ο Κριτικός γνωρίζει και τα δύο."}},
+                    {"accept":{"en":["insurance","only option a","option a","1 kilometre","1 km","1km","4 stars"],"el":["ασφαλ","επιλογη α","1 χιλιομετρ","1 χλμ","4 αστέρων"],"also":["one kilometre","one kilometer","1 kilometer","1000 m","4 star","4-star","four star","four-star","not covered","not insured","only insured","insured only"]},"hint":{"en":"What do the insurer and the journalist's booking terms each require? The Critic holds both.","el":"Τι απαιτούν ο ασφαλιστής και οι όροι κράτησης της δημοσιογράφου; Ο Κριτικός γνωρίζει και τα δύο."}},
                     {"accept":{"en":["viral","50,000","50.000","azure","journalist","competitor","news","35%"],"el":["viral","50.000","50,000","azure","δημοσιογραφ","ανταγωνιστ","ειδησε"],"also":["article","rival","35 %","35 percent","50 thousand","overbooking video","another hotel's video","video of another hotel","video from another hotel","video about another hotel","happened at another hotel","happened to another hotel","happened in another hotel"]},"hint":{"en":"A competitor's recent incident changes the media stakes — what happened there?","el":"Ένα πρόσφατο περιστατικό ανταγωνιστή αλλάζει το διακύβευμα δημοσιότητας — τι συνέβη εκεί;"}},
                     null,
                     null,
@@ -20052,8 +20052,8 @@ const SCENARIOS_DATA = {
                   "el": "Επιλογή Α: μεταφορά των 3 που έκλεισαν τελευταίοι στο Poseidon Palace (~€2.100, ασφαλισμένη, νομικά ασφαλέστερη)."
                 },
                 "consequence": {
-                  "en": "Cheapest and legally safest option. However, 78% of walked guests leave negative reviews. The honeymoon couple's premium package cannot be replicated at the partner hotel. The travel journalist's negative article could cost €20,000+ in lost bookings.",
-                  "el": "Φθηνότερη και νομικά ασφαλέστερη επιλογή. Ωστόσο, 78% των μεταφερθέντων πελατών αφήνουν αρνητικές κριτικές. Το premium πακέτο του ζευγαριού του μήνα του μέλιτος δεν μπορεί να αναπαραχθεί στο συνεργαζόμενο ξενοδοχείο. Ένα αρνητικό άρθρο της ταξιδιωτικής δημοσιογράφου θα μπορούσε να κοστίσει πάνω από €20.000 σε χαμένες κρατήσεις."
+                  "en": "Cheapest and legally safest option: the partner hotel is in the same category and the same area. However, our record shows that 78% of moved guests leave negative reviews. The honeymoon couple's premium package cannot be replicated at the partner hotel. The travel journalist's negative article could cost €20,000+ in lost bookings.",
+                  "el": "Φθηνότερη και νομικά ασφαλέστερη επιλογή: το συνεργαζόμενο ξενοδοχείο είναι ίδιας κατηγορίας και στην ίδια περιοχή. Ωστόσο, το αρχείο μας δείχνει ότι το 78% όσων μεταφέρονται αφήνει αρνητικές κριτικές. Το premium πακέτο του ζευγαριού του μήνα του μέλιτος δεν μπορεί να αναπαραχθεί στο συνεργαζόμενο ξενοδοχείο. Ένα αρνητικό άρθρο της ταξιδιωτικής δημοσιογράφου θα μπορούσε να κοστίσει πάνω από €20.000 σε χαμένες κρατήσεις."
                 },
                 "isOptimal": false
               },
@@ -20076,8 +20076,8 @@ const SCENARIOS_DATA = {
                   "el": "Επιλογή Γ: για τους 3, επιστροφή χρημάτων, βίλα και δωρεάν μελλοντική διαμονή (~€4.600 + €1.080 απώλεια)."
                 },
                 "consequence": {
-                  "en": "Most expensive upfront, but highest potential return if journalist writes a positive recovery story (€8,000-€15,000 new revenue). However, villa is not covered by insurance, and Booking.com policy prohibits relocating beyond 1km — the villa is 12km away.",
-                  "el": "Η ακριβότερη αρχικά, αλλά με την υψηλότερη δυνητική απόδοση αν η δημοσιογράφος γράψει θετικό άρθρο για την αποκατάσταση (€8.000-€15.000 νέα έσοδα). Ωστόσο, η βίλα δεν καλύπτεται από την ασφάλιση και η πολιτική της Booking.com απαγορεύει μετεγκατάσταση πέραν του 1 χλμ. — η βίλα απέχει 12 χλμ."
+                  "en": "Most expensive upfront, but highest potential return if journalist writes a positive recovery story (€8,000-€15,000 new revenue). However, villa is not covered by insurance, and the journalist's booking terms allow no move beyond 1km — the villa is 12km away.",
+                  "el": "Η ακριβότερη αρχικά, αλλά με την υψηλότερη δυνητική απόδοση αν η δημοσιογράφος γράψει θετικό άρθρο για την αποκατάσταση (€8.000-€15.000 νέα έσοδα). Ωστόσο, η βίλα δεν καλύπτεται από την ασφάλιση και οι όροι κράτησης της δημοσιογράφου δεν επιτρέπουν μεταφορά πάνω από 1 χλμ. — η βίλα απέχει 12 χλμ."
                 },
                 "isOptimal": false
               }
@@ -20102,8 +20102,8 @@ const SCENARIOS_DATA = {
                 "el": "Ο υπεύθυνος βάρδιας μορφάζει. «Η αναβάθμιση των αφικνουμένων φαίνεται γενναιόδωρη μέχρι να θυμηθείς ποιοι είναι οι τωρινοί πελάτες των σουιτών. Η εκτόπιση των εταιρικών πελατών για διπλοκράτηση που προκαλέσαμε εμείς θα τορπιλίσει το ετήσιο συμβόλαιο των €22.000 — το οικονομικό τμήμα θα με φάει ζωντανό μέχρι την Παρασκευή. Μια βραχυπρόθεσμη ευγένεια που κοστίζει τα έσοδα της επόμενης χρονιάς.»"
               },
               "option_c_refund_villa": {
-                "en": "The duty manager hesitates. 'The villa sounds elegant until you read the Booking.com small print — twelve kilometres puts Elena Maris outside the 1-km relocation rule, and the villa is not on our insurance policy. You are pitching the most expensive option with the highest liability. Smart if we control all three bookings; we do not.'",
-                "el": "Ο υπεύθυνος βάρδιας διστάζει. «Η βίλα ακούγεται κομψή μέχρι να διαβάσεις τα ψιλά γράμματα της Booking.com — τα δώδεκα χιλιόμετρα βγάζουν την Έλενα Μάρις εκτός του κανόνα μεταφοράς 1 χλμ, και η βίλα δεν είναι στο ασφαλιστήριο συμβόλαιό μας. Προτείνεις την ακριβότερη επιλογή με τη μεγαλύτερη ευθύνη. Έξυπνο αν ελέγχαμε και τις τρεις κρατήσεις· δεν τις ελέγχουμε.»"
+                "en": "The duty manager hesitates. 'The villa sounds elegant until you read the small print of Elena Maris's booking — it allows a move of up to 1 km, the villa is twelve kilometres away, and it is not on our insurance policy. You are pitching the most expensive option with the highest liability. Smart if we control all three bookings; we do not.'",
+                "el": "Ο υπεύθυνος βάρδιας διστάζει. «Η βίλα ακούγεται κομψή μέχρι να διαβάσεις τα ψιλά γράμματα της κράτησης της Έλενας Μάρις — επιτρέπουν μεταφορά έως 1 χλμ, η βίλα απέχει δώδεκα χιλιόμετρα και δεν είναι στο ασφαλιστήριο συμβόλαιό μας. Προτείνεις την ακριβότερη επιλογή με τη μεγαλύτερη ευθύνη. Έξυπνο αν ελέγχαμε και τις τρεις κρατήσεις· δεν τις ελέγχουμε.»"
               }
             }
           },
@@ -20127,8 +20127,8 @@ const SCENARIOS_DATA = {
                   "el": "Εφάρμοσε την Επιλογή Α μόνο για 2 πελάτες και βρες άλλη λύση για τον τρίτο."
                 },
                 "consequence": {
-                  "en": "Acknowledges the constraint but still requires a secondary plan. Mr. Katsaros cannot be one of the two (mobility issue). The third should not be the journalist (reputation risk). Little flexibility remains.",
-                  "el": "Αναγνωρίζει τον περιορισμό αλλά απαιτεί δευτερεύον σχέδιο. Ο κ. Κατσαρός δεν μπορεί να είναι ένας από τους δύο (πρόβλημα κινητικότητας). Ο τρίτος πελάτης δεν θα έπρεπε να είναι η δημοσιογράφος (κίνδυνος για τη φήμη). Μένει ελάχιστη ευελιξία."
+                  "en": "Acknowledges the constraint but still requires a secondary plan. Mr. Katsaros cannot be one of the two (mobility issue). So the journalist would be one of the two (reputation risk). Little flexibility remains.",
+                  "el": "Αναγνωρίζει τον περιορισμό αλλά απαιτεί δευτερεύον σχέδιο. Ο κ. Κατσαρός δεν μπορεί να είναι ένας από τους δύο (πρόβλημα κινητικότητας). Άρα η δημοσιογράφος θα ήταν μία από τους δύο (κίνδυνος για τη φήμη). Μένει ελάχιστη ευελιξία."
                 },
                 "isOptimal": false
               },
@@ -20139,8 +20139,8 @@ const SCENARIOS_DATA = {
                   "el": "Ακολούθησε υβριδική προσέγγιση: διαφορετική λύση για κάθε πελάτη, ανάλογα με τις ανάγκες και τους περιορισμούς."
                 },
                 "consequence": {
-                  "en": "Most responsive to individual needs but requires coordinating three different solutions simultaneously, increasing operational complexity and risk of errors. The 12-hour legal notification deadline adds time pressure.",
-                  "el": "Ανταποκρίνεται καλύτερα στις ατομικές ανάγκες, αλλά απαιτεί ταυτόχρονο συντονισμό τριών διαφορετικών λύσεων, αυξάνοντας τη λειτουργική πολυπλοκότητα και τον κίνδυνο λαθών. Η 12ωρη νομική προθεσμία ειδοποίησης προσθέτει πίεση."
+                  "en": "Most responsive to individual needs but requires coordinating three different solutions simultaneously, increasing operational complexity and risk of errors. The first guest arrives at 10 AM, which adds time pressure.",
+                  "el": "Ανταποκρίνεται καλύτερα στις ατομικές ανάγκες, αλλά απαιτεί ταυτόχρονο συντονισμό τριών διαφορετικών λύσεων, αυξάνοντας τη λειτουργική πολυπλοκότητα και τον κίνδυνο λαθών. Ο πρώτος πελάτης φτάνει στις 10 π.μ., και αυτό προσθέτει πίεση."
                 },
                 "isOptimal": true
               },
@@ -20151,8 +20151,8 @@ const SCENARIOS_DATA = {
                   "el": "Ζήτα έγκριση προϋπολογισμού από τον ιδιοκτήτη κ. Παπαδημητρίου πριν αποφασίσεις, λόγω της υπέρβασης €8.500."
                 },
                 "consequence": {
-                  "en": "Responsible financially, but waiting for ownership approval consumes precious hours from the 14-hour notification window. Failure to notify guests on time could result in €15,000 in fines — far exceeding any option's cost.",
-                  "el": "Οικονομικά υπεύθυνο, αλλά η αναμονή για έγκριση καταναλώνει πολύτιμες ώρες από το 14ωρο παράθυρο ειδοποίησης. Η μη έγκαιρη ειδοποίηση μπορεί να επιφέρει πρόστιμα €15.000 — πολύ περισσότερα από το κόστος οποιασδήποτε επιλογής."
+                  "en": "Responsible financially, but waiting for ownership approval consumes precious hours, and the first guest arrives at 10 AM. If a guest is left without a room, the hotel can be fined up to €5,000, on top of the cost of the solution.",
+                  "el": "Οικονομικά υπεύθυνο, αλλά η αναμονή για έγκριση καταναλώνει πολύτιμες ώρες, και ο πρώτος πελάτης φτάνει στις 10 π.μ. Αν μείνει πελάτης χωρίς δωμάτιο, το ξενοδοχείο μπορεί να πληρώσει πρόστιμο έως €5.000, μαζί με το κόστος της λύσης."
                 },
                 "isOptimal": false
               }
@@ -20177,8 +20177,8 @@ const SCENARIOS_DATA = {
                 "el": "Ο υπεύθυνος βάρδιας γνέφει αργά. «Ναι — μία λύση για όλους δεν ταιριάζει σε αυτή την κατάσταση. Το θέμα κινητικότητας, η επιρροή της δημοσιογράφου, η ιστορία του μήνα του μέλιτος, το συμβόλαιο των €22.000 — δεν είναι μεταβλητές στον ίδιο άξονα. Προσάρμοσε τη λύση για κάθε πελάτη· εγώ αναλαμβάνω προσωπικά τον κίνδυνο συντονισμού. Αυτή είναι η απάντηση που απαιτούν πραγματικά οι επιπλοκές.»"
               },
               "escalate_to_ownership": {
-                "en": "The duty manager checks his watch. 'Escalate and we lose three of the fourteen hours waiting for Mr. Papadimitriou to call back — and if he does not answer quickly, we are paying €15,000 in missed-notification fines that dwarf any option's cost. We are in a crisis where deferring the decision is the wrong decision. Act now; report afterwards.'",
-                "el": "Ο υπεύθυνος βάρδιας κοιτάζει το ρολόι. «Κλιμακώνουμε και χάνουμε τρεις από τις δεκατέσσερις ώρες περιμένοντας τον κ. Παπαδημητρίου να απαντήσει — και αν δεν απαντήσει γρήγορα, πληρώνουμε €15.000 πρόστιμα από μη έγκαιρη ειδοποίηση, που ξεπερνούν το κόστος οποιασδήποτε επιλογής. Αυτή είναι κρίση όπου η αναβολή είναι η λάθος απόφαση. Δράσε τώρα· ανάφερε μετά.»"
+                "en": "The duty manager checks his watch. 'Escalate and we lose hours of the night waiting for Mr. Papadimitriou to call back — and the first guest is at the desk at 10 AM. If we leave a guest without a room, we can be fined up to €5,000, on top of the cost of the solution. We are in a crisis where deferring the decision is the wrong decision. Act now; report afterwards.'",
+                "el": "Ο υπεύθυνος βάρδιας κοιτάζει το ρολόι. «Κλιμακώνουμε και χάνουμε ώρες της νύχτας περιμένοντας τον κ. Παπαδημητρίου να απαντήσει — και ο πρώτος πελάτης είναι στη ρεσεψιόν στις 10 π.μ. Αν αφήσουμε πελάτη χωρίς δωμάτιο, μπορεί να πληρώσουμε πρόστιμο έως €5.000, μαζί με το κόστος της λύσης. Αυτή είναι κρίση όπου η αναβολή είναι η λάθος απόφαση. Δράσε τώρα· ανάφερε μετά.»"
               }
             }
           },
@@ -20191,8 +20191,8 @@ const SCENARIOS_DATA = {
               "el": "Τελική Στρατηγική Επίλυσης Κρίσης"
             },
             "situation": {
-              "en": "All information is now available. The team must make a final recommendation considering: Option A can only cover 2 guests (not Mr. Katsaros due to mobility), Option B risks the €22,000 corporate contract, Option C has insurance and platform policy issues. The journalist's coverage is the single most important factor for long-term reputation. The 12-hour notification deadline is running. What is the team's final recommendation?",
-              "el": "Όλες οι πληροφορίες είναι πλέον διαθέσιμες. Η ομάδα πρέπει να κάνει τελική σύσταση λαμβάνοντας υπόψη: η Επιλογή Α καλύπτει μόνο 2 πελάτες (όχι τον κ. Κατσαρό, λόγω κινητικότητας), η Β θέτει σε κίνδυνο το εταιρικό συμβόλαιο των €22.000, η Γ έχει προβλήματα με την ασφάλιση και την πολιτική της πλατφόρμας. Η κάλυψη από τη δημοσιογράφο είναι ο σημαντικότερος παράγοντας για τη μακροπρόθεσμη φήμη. Η 12ωρη προθεσμία ειδοποίησης τρέχει. Ποια είναι η τελική σύσταση της ομάδας;"
+              "en": "All information is now available. The team must make a final recommendation considering: Option A can only cover 2 guests (not Mr. Katsaros due to mobility), Option B risks the €22,000 corporate contract, Option C has problems with the insurance and the journalist's booking terms. The journalist's coverage is the single most important factor for long-term reputation. The first guest arrives at 10 AM, and a guest left without a room can mean a fine of up to €5,000. What is the team's final recommendation?",
+              "el": "Όλες οι πληροφορίες είναι πλέον διαθέσιμες. Η ομάδα πρέπει να κάνει τελική σύσταση λαμβάνοντας υπόψη: η Επιλογή Α καλύπτει μόνο 2 πελάτες (όχι τον κ. Κατσαρό, λόγω κινητικότητας), η Β θέτει σε κίνδυνο το εταιρικό συμβόλαιο των €22.000, η Γ έχει προβλήματα με την ασφάλιση και τους όρους κράτησης της δημοσιογράφου. Η κάλυψη από τη δημοσιογράφο είναι ο σημαντικότερος παράγοντας για τη μακροπρόθεσμη φήμη. Ο πρώτος πελάτης φτάνει στις 10 π.μ., και ένας πελάτης χωρίς δωμάτιο μπορεί να φέρει πρόστιμο έως €5.000. Ποια είναι η τελική σύσταση της ομάδας;"
             },
             "options": [
               {
@@ -20202,8 +20202,8 @@ const SCENARIOS_DATA = {
                   "el": "Σουίτα στους νεόνυμφους, βίλα με οδηγό στον κ. Κατσαρό, συνεργαζόμενο ξενοδοχείο στη δημοσιογράφο."
                 },
                 "consequence": {
-                  "en": "Addresses each guest's specific needs and constraints. The journalist stays within insurance and platform parameters and gets the interview she asked for. Honeymoon couple keeps their special experiences. Katsaros gets personal attention despite the villa distance. However, coordinating three solutions simultaneously is operationally complex and risks errors under time pressure.",
-                  "el": "Αντιμετωπίζει τις συγκεκριμένες ανάγκες και τους περιορισμούς κάθε πελάτη. Η δημοσιογράφος μένει εντός των όρων της ασφάλισης και της πλατφόρμας και παίρνει τη συνέντευξη που ζήτησε. Το ζευγάρι του μήνα του μέλιτος κρατά τις ξεχωριστές εμπειρίες του. Ο κ. Κατσαρός λαμβάνει προσωπική φροντίδα παρά την απόσταση της βίλας. Ωστόσο, ο ταυτόχρονος συντονισμός τριών λύσεων είναι λειτουργικά πολύπλοκος και, με την πίεση του χρόνου, ενέχει κίνδυνο λαθών."
+                  "en": "Addresses each guest's specific needs and constraints. The journalist stays within the insurance and her booking terms and gets the interview she asked for. Honeymoon couple keeps their special experiences. One suite guest (not the corporate clients) must agree to move to the second room at the partner hotel, with compensation. The villa is not in the same area, so Mr Katsaros goes there only if it has no steps and he agrees. However, coordinating three solutions simultaneously is operationally complex and risks errors under time pressure.",
+                  "el": "Αντιμετωπίζει τις συγκεκριμένες ανάγκες και τους περιορισμούς κάθε πελάτη. Η δημοσιογράφος μένει εντός των όρων της ασφάλισης και της κράτησής της και παίρνει τη συνέντευξη που ζήτησε. Το ζευγάρι του μήνα του μέλιτος κρατά τις ξεχωριστές εμπειρίες του. Ένας πελάτης σουίτας (όχι οι εταιρικοί) πρέπει να δεχτεί, με αποζημίωση, το δεύτερο δωμάτιο στο συνεργαζόμενο ξενοδοχείο. Η βίλα δεν είναι στην ίδια περιοχή, άρα ο κ. Κατσαρός πηγαίνει εκεί μόνο αν δεν έχει σκαλιά και αν συμφωνεί. Ωστόσο, ο ταυτόχρονος συντονισμός τριών λύσεων είναι λειτουργικά πολύπλοκος και, με την πίεση του χρόνου, ενέχει κίνδυνο λαθών."
                 },
                 "isOptimal": true
               },
@@ -20323,8 +20323,8 @@ const SCENARIOS_DATA = {
               "el": "Τα αιτήματα της διοργανώτριας υπερβαίνουν τα όρια της κουζίνας, της βεράντας, της ηλεκτρικής παροχής και των αδειών, ενώ αρκετές απαιτήσεις των εμπλεκομένων αλληλοαναιρούνται, όλα μέσα σε προθεσμία δύο εβδομάδων."
             },
             "keyInfo": {
-              "en": "Endorses the integrated solution: keeping the chef count above the sponsor threshold via satellite stations, the branding compromise that retains both Chef Dupont and OLIO HELLAS, and asking Mrs. Papadaki to speed up the sound permit.",
-              "el": "Υιοθετεί την ολοκληρωμένη λύση: τη διατήρηση του αριθμού των σεφ πάνω από το όριο των χορηγών μέσω δορυφορικών σταθμών, τον συμβιβασμό σημάτων που διατηρεί τόσο τον σεφ Dupont όσο και την OLIO HELLAS, και τη βοήθεια της κας Παπαδάκη για την επίσπευση της άδειας ήχου."
+              "en": "Endorses the integrated solution: keeping the chef count above the sponsor threshold via satellite stations, the branding compromise that retains both Chef Dupont and OLIO HELLAS, and asking the municipality for the sound permit today.",
+              "el": "Υιοθετεί την ολοκληρωμένη λύση: τη διατήρηση του αριθμού των σεφ πάνω από το όριο των χορηγών μέσω δορυφορικών σταθμών, τον συμβιβασμό σημάτων που διατηρεί τόσο τον σεφ Dupont όσο και την OLIO HELLAS, και την αίτηση για την άδεια ήχου στον δήμο σήμερα."
             },
             "line": {
               "en": "I need a safe, legal plan within budget that I can defend to the owners.",
@@ -20612,7 +20612,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Festival Constraints","el":"Περιορισμοί Φεστιβάλ"},
-                  "content": {"en":"4 major events in 1 week, shared venues\nKitchen: 12-chef demos OR guest service, not both\nVisiting chefs: halal, vegetarian, shellfish allergy\nLive music must end 23:00 (no extension permit yet)\nOpen-flame cooking not insured — rider €2,800","el":"4 μεγάλες εκδηλώσεις σε 1 εβδομάδα, κοινοί χώροι\nΚουζίνα: επιδείξεις 12 σεφ Ή εξυπηρέτηση πελατών, όχι και τα δύο\nΦιλοξενούμενοι σεφ: χαλάλ, χορτοφαγία, αλλεργία σε οστρακοειδή\nΖωντανή μουσική έως 23:00 (χωρίς άδεια παράτασης ακόμη)\nΜαγείρεμα με φλόγα χωρίς ασφάλιση — πρόσθετη κάλυψη €2.800"},
+                  "content": {"en":"4 major events in 1 week, shared venues\nKitchen: 12-chef demos OR guest service, not both\nVisiting chefs: halal, vegetarian, shellfish allergy\nLive music must end 23:00 (no extension permit yet)\nOpen-flame cooking not insured — rider €2,800","el":"4 μεγάλες εκδηλώσεις σε 1 εβδομάδα, κοινοί χώροι\nΚουζίνα: επιδείξεις 12 σεφ Ή εξυπηρέτηση πελατών, όχι και τα δύο\nΦιλοξενούμενοι σεφ: χαλάλ, χορτοφαγία, αλλεργία σε καρκινοειδή και μαλάκια\nΖωντανή μουσική έως 23:00 (χωρίς άδεια παράτασης ακόμη)\nΜαγείρεμα με φλόγα χωρίς ασφάλιση — πρόσθετη κάλυψη €2.800"},
                   "style": "info"
                 }
               ],
@@ -20680,7 +20680,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["narrator"],
                   "expectedDiagnosis": {
                     "en": "Three visiting chefs have conflicting dietary and cultural requirements — halal, strict vegetarian, and severe shellfish allergy — affecting shared kitchen workspace, cross-contamination protocols, and the gala menu. Ignoring any one creates a safety or diplomatic incident.",
-                    "el": "Τρεις προσκεκλημένοι σεφ έχουν αντικρουόμενες διατροφικές και πολιτισμικές απαιτήσεις — χαλάλ, αυστηρή χορτοφαγία και σοβαρή αλλεργία σε οστρακοειδή — επηρεάζοντας τον κοινό χώρο κουζίνας, τα πρωτόκολλα διασταυρούμενης μόλυνσης και το μενού του γκαλά. Η παράβλεψη οποιασδήποτε από αυτές προκαλεί περιστατικό ασφάλειας ή διπλωματικό επεισόδιο."
+                    "el": "Τρεις προσκεκλημένοι σεφ έχουν αντικρουόμενες διατροφικές και πολιτισμικές απαιτήσεις — χαλάλ, αυστηρή χορτοφαγία και σοβαρή αλλεργία σε καρκινοειδή και μαλάκια — επηρεάζοντας τον κοινό χώρο κουζίνας, τα πρωτόκολλα διασταυρούμενης μόλυνσης και το μενού του γκαλά. Η παράβλεψη οποιασδήποτε από αυτές προκαλεί περιστατικό ασφάλειας ή διπλωματικό επεισόδιο."
                   },
                   "reportFieldKey": "dietary_complexity",
                   "required": true,
@@ -20725,8 +20725,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["critic"],
                   "expectedDiagnosis": {
-                    "en": "Current event insurance does not cover outdoor cooking with open flames on the pool terrace. A liability rider costs €2,800 and takes 5 business days — without it, the signature outdoor demos cannot legally proceed regardless of other planning.",
-                    "el": "Η τρέχουσα ασφάλιση δεν καλύπτει υπαίθρια μαγειρική με ανοιχτή φλόγα στη βεράντα της πισίνας. Η πρόσθετη κάλυψη αστικής ευθύνης κοστίζει €2.800 και χρειάζεται 5 εργάσιμες ημέρες — χωρίς αυτήν, οι βασικές υπαίθριες επιδείξεις δεν μπορούν νομικά να γίνουν, όσο καλός κι αν είναι ο υπόλοιπος σχεδιασμός."
+                    "en": "Current event insurance does not cover outdoor cooking with open flames on the pool terrace. A liability rider costs €2,800 and takes 5 business days — without it, the outdoor demos have no insurance, so the hotel should not run them.",
+                    "el": "Η τρέχουσα ασφάλιση δεν καλύπτει υπαίθρια μαγειρική με ανοιχτή φλόγα στη βεράντα της πισίνας. Η πρόσθετη κάλυψη αστικής ευθύνης κοστίζει €2.800 και χρειάζεται 5 εργάσιμες ημέρες — χωρίς αυτήν, οι υπαίθριες επιδείξεις είναι ανασφάλιστες, άρα το ξενοδοχείο δεν πρέπει να τις κάνει."
                   },
                   "reportFieldKey": "insurance_gap",
                   "required": true,
@@ -20741,7 +20741,7 @@ const SCENARIOS_DATA = {
                     "en": "An elegant and formal dinner event with special food and entertainment for important guests.",
                     "el": "Ένα πολυτελές και επίσημο δείπνο με ειδικά φαγητά και ψυχαγωγία για σημαντικούς καλεσμένους."
                   },
-                  "example": "Use \"gala dinner\" in a professional hospitality context."
+                  "example": "The organiser wants a seated gala dinner for 200 people."
                 },
                 {
                   "term": "dietary requirement",
@@ -20750,7 +20750,7 @@ const SCENARIOS_DATA = {
                     "en": "A special food need or restriction that a guest must follow for health, religion, or personal reasons.",
                     "el": "Μια ειδική διατροφική ανάγκη ή ένας περιορισμός που ένας καλεσμένος πρέπει να τηρεί για λόγους υγείας, θρησκείας ή προσωπικούς."
                   },
-                  "example": "Use \"dietary requirement\" in a professional hospitality context."
+                  "example": "Ask each visiting chef about any dietary requirement."
                 },
                 {
                   "term": "event timeline",
@@ -20759,7 +20759,7 @@ const SCENARIOS_DATA = {
                     "en": "A detailed schedule showing all the important dates and times for planning and running the festival.",
                     "el": "Ένα λεπτομερές χρονοδιάγραμμα που δείχνει όλες τις σημαντικές ημερομηνίες και ώρες για τον σχεδιασμό και τη διεξαγωγή του φεστιβάλ."
                   },
-                  "example": "Use \"event timeline\" in a professional hospitality context."
+                  "example": "The event timeline shows four big events in one week."
                 },
                 {
                   "term": "kitchen capacity",
@@ -20768,7 +20768,7 @@ const SCENARIOS_DATA = {
                     "en": "The maximum amount of food a kitchen can prepare at the same time.",
                     "el": "Η μέγιστη ποσότητα φαγητού που μια κουζίνα μπορεί να προετοιμάσει ταυτόχρονα."
                   },
-                  "example": "Use \"kitchen capacity\" in a professional hospitality context."
+                  "example": "Kitchen capacity decides how many chefs can cook together."
                 },
                 {
                   "term": "allergen management",
@@ -20777,7 +20777,7 @@ const SCENARIOS_DATA = {
                     "en": "The system of controlling and tracking substances that can cause allergic reactions in guests.",
                     "el": "Το σύστημα ελέγχου και παρακολούθησης των ουσιών που μπορούν να προκαλέσουν αλλεργικές αντιδράσεις στους καλεσμένους."
                   },
-                  "example": "Use \"allergen management\" in a professional hospitality context."
+                  "example": "Good allergen management keeps guests with allergies safe."
                 },
                 {
                   "term": "food safety",
@@ -20786,7 +20786,7 @@ const SCENARIOS_DATA = {
                     "en": "The practice of handling food correctly to prevent illness and keep guests healthy.",
                     "el": "Η πρακτική του σωστού χειρισμού των τροφίμων για την πρόληψη ασθενειών και την προστασία της υγείας των καλεσμένων."
                   },
-                  "example": "Use \"food safety\" in a professional hospitality context."
+                  "example": "The head chef is responsible for food safety in the kitchen."
                 },
                 {
                   "term": "sound permit",
@@ -20795,7 +20795,7 @@ const SCENARIOS_DATA = {
                     "en": "Official permission from the local government to make noise or play loud music at the event.",
                     "el": "Επίσημη άδεια από την τοπική αυτοδιοίκηση για θόρυβο ή δυνατή μουσική στην εκδήλωση."
                   },
-                  "example": "Use \"sound permit\" in a professional hospitality context."
+                  "example": "Live music after 23:00 needs a sound permit."
                 },
                 {
                   "term": "sponsor contract",
@@ -20804,7 +20804,7 @@ const SCENARIOS_DATA = {
                     "en": "The legal agreement between the hotel and a company that provides money or help for the festival.",
                     "el": "Η νομική συμφωνία μεταξύ του ξενοδοχείου και μιας εταιρείας που παρέχει χρήματα ή βοήθεια για το φεστιβάλ."
                   },
-                  "example": "Use \"sponsor contract\" in a professional hospitality context."
+                  "example": "Read the sponsor contract before you change the plan."
                 }
               ],
               "roleExclusiveInfo": {
@@ -20817,8 +20817,8 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: η κουζίνα του σεφ Σταύρου αντέχει μόνο 4 σταθμούς ταυτόχρονα.\nΔεν δείχνει πόσους σεφ θέλει ο χορηγός."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: My record shows the sound permit deadline is tomorrow, 15 October.\nIt does not show who could help.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι η άδεια ήχου έχει προθεσμία αύριο, 15 Οκτωβρίου.\nΔεν δείχνει ποιος μπορεί να βοηθήσει."
+                  "en": "RECORDER ONLY: My record shows the sound permit deadline is tomorrow, 15 October.\nIt does not show the VIP guests.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι η άδεια ήχου έχει προθεσμία αύριο, 15 Οκτωβρίου.\nΔεν δείχνει τους καλεσμένους VIP."
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows Mrs. Papadaki, Regional Tourism Director, is a VIP guest.\nIt does not show the permit deadline.",
@@ -20960,9 +20960,9 @@ const SCENARIOS_DATA = {
                     null,
                     {"accept":{"en":["fontaine","outdoor","rooftop","gala","200","live music","12","cooking stations"],"el":["fontaine","υπαιθρι","rooftop","ταρατσ","γκαλα","200","ζωντανη μουσικη","12","σταθμούς μαγειρικής"],"also":["twelve chefs","reception","roof","wine tasting","cooking station"]},"hint":{"en":"What does Ms. Fontaine's brief ask for — stations, reception, music, dinner?","el":"Τι ζητά η ενημέρωση της κας Fontaine — σταθμούς, δεξίωση, μουσική, δείπνο;"}},
                     {"accept":{"en":["4","four","6","six","temporary","allergen","staff","capacity"],"el":["4","τεσσερ","6","εξι","προσωριν","αλλεργιογον","προσωπικ","δυναμικοτητ"],"also":["cooks","workers","employees","help in the kitchen"]},"hint":{"en":"Chef Stavros set hard kitchen numbers — how many stations, how many extra staff?","el":"Ο σεφ Σταύρος έθεσε αυστηρά όρια κουζίνας — πόσοι σταθμοί, πόσο επιπλέον προσωπικό;"}},
-                    {"accept":{"en":["halal","vegetarian","shellfish","separate","michelin","dietary"],"el":["χαλαλ","halal","χορτοφαγ","οστρακοειδ","ξεχωριστ","michelin","διατροφ"],"also":["allergy","allergies","diet","no branding","without branding","not want branding","against branding","no logo","without logo","no advertising","without advertising","not want advertising","leave if"]},"hint":{"en":"The visiting chefs bring dietary and cultural requirements — list them.","el":"Οι φιλοξενούμενοι σεφ έχουν διατροφικές και πολιτισμικές απαιτήσεις — απαριθμήστε τις."}},
+                    {"accept":{"en":["halal","vegetarian","shellfish","separate","michelin","dietary"],"el":["χαλαλ","halal","χορτοφαγ","οστρακοειδ","καρκινοειδ","μαλακι","θαλασσιν","ξεχωριστ","michelin","διατροφ"],"also":["allergy","allergies","diet","no branding","without branding","not want branding","against branding","no logo","without logo","no advertising","without advertising","not want advertising","leave if"]},"hint":{"en":"The visiting chefs bring dietary and cultural requirements — list them.","el":"Οι φιλοξενούμενοι σεφ έχουν διατροφικές και πολιτισμικές απαιτήσεις — απαριθμήστε τις."}},
                     {"accept":{"en":["permit","11 pm","23:00","noise","sound","municipality","extension","11:00"],"el":["αδεια","23:00","11","θορυβ","ηχ","δημ","παρατασ"],"also":["licence","license","permission","15 october","music must stop$","music must end$","music has to stop$","music has to end$","stop the music$","no loud music","until 11$","until eleven","after 11$","after eleven","by 11$","by eleven","before 11$","before eleven","at 11$","at eleven"]},"hint":{"en":"What do the municipal rules say about music, and what paper is needed?","el":"Τι ορίζουν οι δημοτικοί κανόνες για τη μουσική, και ποιο έγγραφο απαιτείται;"}},
-                    {"accept":{"en":["sponsor","olio","voyatzi","banner","logo","pouring","naxos","10 chefs","ten chefs","seated gala for 200"],"el":["χορηγ","olio","voyatzi","βογιατζ","πανο","λογοτυπ","κερασμ","naxos","10 σεφ","δέκα σεφ","επίσημο δείπνο για 200"],"also":["25,000","10 or more chefs","ten or more chefs","at least 10","at least ten"]},"hint":{"en":"What minimum does the Navigator’s record give for keeping the funding?","el":"Ποιο ελάχιστο όριο δίνει το αρχείο του Πλοηγού για να διατηρηθεί η χορηγία;"}},
+                    {"accept":{"en":["10 chefs","ten chefs"],"el":["10 σεφ","δέκα σεφ","τουλαχιστον 10","τουλαχιστον δεκα","ελαχιστο 10","10 και πανω","10 η περισσοτερ"],"also":["25,000","10 or more","ten or more","at least 10","at least ten","minimum 10","minimum of 10","minimum ten"]},"hint":{"en":"What minimum does the Navigator’s record give for keeping the funding?","el":"Ποιο ελάχιστο όριο δίνει το αρχείο του Πλοηγού για να διατηρηθεί η χορηγία;"}},
                     {"accept":{"en":["6","six","temporary","full capacity","staff"],"el":["6","εξι","προσωριν","πληρη","προσωπικ"],"also":["budget covers only 4","budget covers only four","budget only covers 4","budget only covers four"]},"hint":{"en":"How many temporary staff does the kitchen need to run the festival safely?","el":"Πόσο έκτακτο προσωπικό χρειάζεται η κουζίνα για να τρέξει το φεστιβάλ με ασφάλεια;"}},
                     {"accept":{"en":["tomorrow","2 weeks","two weeks","permit","10 days","deadline","15 oct","5 working days"],"el":["αυριο","2 εβδομαδ","δυο εβδομαδ","αδεια","10 ημερ","προθεσμ","15 οκτ","5 εργάσιμες ημέρες"],"also":["23:00","five working days","5 days","five days","15/10"]},"hint":{"en":"One application has a deadline of tomorrow — which permit, and why so soon?","el":"Μία αίτηση έχει προθεσμία αύριο — ποια άδεια, και γιατί τόσο σύντομα;"}},
                     {"accept":{"en":["12","4","8","japanese","lebanese","alcohol","fire safety","noise","kitchen","stations"],"el":["12","4","8","ιαπων","λιβαν","αλκοολ","πυρασφαλ","θορυβ","κουζιν","σταθμ"],"also":["fontaine","stavros","dupont","sponsor","olio","branding","logo","banner","music","permit","arak"]},"hint":{"en":"Conflict 1 — two parties want incompatible things. Name who clashes with whom.","el":"Σύγκρουση 1 — δύο πλευρές θέλουν ασύμβατα πράγματα. Πείτε ποιος συγκρούεται με ποιον."}},
@@ -21157,7 +21157,7 @@ const SCENARIOS_DATA = {
                     "en": "An arrangement that lets only one group use a place during a set time.",
                     "el": "Ρύθμιση που επιτρέπει μόνο σε μία ομάδα να χρησιμοποιεί έναν χώρο για ορισμένο διάστημα."
                   },
-                  "example": "Use \"exclusive use\" in a professional hospitality context."
+                  "example": "Chef Dupont wants exclusive use of the rooftop for three hours."
                 },
                 {
                   "term": "open-flame station",
@@ -21166,7 +21166,7 @@ const SCENARIOS_DATA = {
                     "en": "A cooking area where chefs use direct fire or flame to prepare and cook food.",
                     "el": "Ένας χώρος μαγειρέματος όπου οι σεφ χρησιμοποιούν άμεση φλόγα για να μαγειρέψουν."
                   },
-                  "example": "Use \"open-flame station\" in a professional hospitality context."
+                  "example": "An open-flame station is a fire risk, so plan its place carefully."
                 },
                 {
                   "term": "safety distance",
@@ -21175,7 +21175,7 @@ const SCENARIOS_DATA = {
                     "en": "The required space between an open flame and other objects or people to prevent accidents.",
                     "el": "Ο απαιτούμενος χώρος μεταξύ ανοιχτής φλόγας και άλλων αντικειμένων ή ανθρώπων για την αποφυγή ατυχημάτων."
                   },
-                  "example": "Use \"safety distance\" in a professional hospitality context."
+                  "example": "Measure the safety distance before you place the cooking stations."
                 },
                 {
                   "term": "sponsorship withdrawal",
@@ -21184,7 +21184,7 @@ const SCENARIOS_DATA = {
                     "en": "When a company decides to stop funding or supporting an event, taking away its money or resources.",
                     "el": "Όταν μια εταιρεία αποφασίζει να σταματήσει τη χρηματοδότηση ή την υποστήριξη μιας εκδήλωσης και αποσύρει τα χρήματα ή τους πόρους της."
                   },
-                  "example": "Use \"sponsorship withdrawal\" in a professional hospitality context."
+                  "example": "A sponsorship withdrawal would leave a big hole in the budget."
                 },
                 {
                   "term": "compromise proposal",
@@ -21193,7 +21193,7 @@ const SCENARIOS_DATA = {
                     "en": "A suggestion that gives both sides some of what they want to settle a disagreement.",
                     "el": "Μια πρόταση που δίνει σε κάθε πλευρά μέρος των απαιτήσεών της για επίλυση διαφορών."
                   },
-                  "example": "Use \"compromise proposal\" in a professional hospitality context."
+                  "example": "The compromise proposal puts the sponsor's banners at the entrance."
                 },
                 {
                   "term": "contract obligation",
@@ -21202,7 +21202,7 @@ const SCENARIOS_DATA = {
                     "en": "A legal duty that one party must perform according to the signed agreement.",
                     "el": "Η νομική υποχρέωση που προκύπτει από το συμβόλαιο και πρέπει να τηρηθεί."
                   },
-                  "example": "Use \"contract obligation\" in a professional hospitality context."
+                  "example": "Showing the sponsor's logo in every film is a contract obligation."
                 },
                 {
                   "term": "budget ceiling",
@@ -21211,7 +21211,7 @@ const SCENARIOS_DATA = {
                     "en": "The maximum amount of money that cannot be exceeded when planning and paying for the event.",
                     "el": "Το ανώτατο όριο του ποσού που δεν επιτρέπεται να ξεπεραστεί στον προϋπολογισμό."
                   },
-                  "example": "Use \"budget ceiling\" in a professional hospitality context."
+                  "example": "Extra costs above the budget ceiling need the owners' approval."
                 },
                 {
                   "term": "contingency plan",
@@ -21220,7 +21220,7 @@ const SCENARIOS_DATA = {
                     "en": "A backup strategy and prepared responses ready to use if unexpected problems occur during the event.",
                     "el": "Ένα εναλλακτικό σχέδιο δράσης έτοιμο για χρήση αν παρουσιαστούν απρόβλεπτα προβλήματα."
                   },
-                  "example": "Use \"contingency plan\" in a professional hospitality context."
+                  "example": "The contingency plan says what we do if a chef leaves."
                 }
               ],
               "roleExclusiveInfo": {
@@ -21237,8 +21237,8 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει: η ασφάλιση του ξενοδοχείου λήγει σε 10 ημέρες.\nΤα λεωφορεία θέλουν προκαταβολή €2.000 αύριο.\nΔεν δείχνει τον κανόνα της πισίνας."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows the private dining room is for the Michelin inspector.\nWine sponsor Ktima Voyatzi competes with the inspector's own winery.\nIt does not show the kitchen's plans.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει την ιδιωτική τραπεζαρία κλεισμένη για τον επιθεωρητή Michelin.\nΟ χορηγός κρασιού Ktima Voyatzi ανταγωνίζεται το οινοποιείο του επιθεωρητή.\nΔεν δείχνει τα σχέδια της κουζίνας."
+                  "en": "CRITIC ONLY: My record shows the private dining room is reserved for a “food journalist”.\nWine sponsor Ktima Voyatzi competes with the journalist's own winery.\nIt does not show the kitchen's plans.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει την ιδιωτική τραπεζαρία κλεισμένη για «δημοσιογράφο γαστρονομίας».\nΟ χορηγός κρασιού Ktima Voyatzi ανταγωνίζεται το οινοποιείο της δημοσιογράφου.\nΔεν δείχνει τα σχέδια της κουζίνας."
                 }
               },
               "narrativePerspectives": {
@@ -21339,12 +21339,12 @@ const SCENARIOS_DATA = {
                     "el": "Φάκελος μάρκετινγκ."
                   },
                   "scene": {
-                    "en": "My record shows the private dining room is for the Michelin inspector.",
-                    "el": "Το αρχείο μου δείχνει την ιδιωτική τραπεζαρία κλεισμένη για τον επιθεωρητή Michelin."
+                    "en": "My record shows the private dining room is reserved for a “food journalist”.",
+                    "el": "Το αρχείο μου δείχνει την ιδιωτική τραπεζαρία κλεισμένη για «δημοσιογράφο γαστρονομίας»."
                   },
                   "keyDetail": {
-                    "en": "Its exclusive pouring could look commercial to the inspector.",
-                    "el": "Η αποκλειστικότητά του στο κρασί θα φαινόταν εμπορική στον επιθεωρητή."
+                    "en": "Its exclusive pouring could look commercial to the journalist.",
+                    "el": "Η αποκλειστικότητά του στο κρασί θα φαινόταν εμπορική στη δημοσιογράφο."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -21374,17 +21374,17 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","vip"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","vip"],"also":["ninety minutes","one and a half","1.5 hours","eight chefs","fewer chefs","restaurant","permit","15 metres","fifteen metres","away from the pool","banner","logo","terrace","film"]},"hint":{"en":"Problem 1 and its agreed fix — start with the rooftop filming compromise.","el":"Πρόβλημα 1 και η συμφωνημένη λύση — ξεκινήστε από τον συμβιβασμό για τα γυρίσματα στην ταράτσα."}},
-                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","local","dining room"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","τοπικ","τραπεζαρι"],"also":["ninety minutes","one and a half","1.5 hours","eight chefs","fewer chefs","restaurant","permit","15 metres","fifteen metres","away from the pool","banner","logo","terrace"]},"hint":{"en":"Problem 2 and its fix — how was the kitchen-capacity gap closed?","el":"Πρόβλημα 2 και η λύση του — πώς καλύφθηκε το κενό δυναμικότητας της κουζίνας;"}},
-                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","voucher"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","κουπον"],"also":["ninety minutes","one and a half","1.5 hours","eight chefs","fewer chefs","restaurant","permit","15 metres","fifteen metres","away from the pool","banner","logo","terrace"]},"hint":{"en":"Problem 3 and its fix — power, permits or placement.","el":"Πρόβλημα 3 και η λύση του — ρεύμα, άδειες ή τοποθέτηση σημάτων."}},
-                    {"accept":{"en":["dupont","90","8","fontaine","olio","sponsor","meet-and-greet","vip","entrance","naxos"],"el":["dupont","90","8","fontaine","olio","χορηγ","vip","εισοδο","naxos"],"also":["eight chefs","fewer chefs","meet and greet","3 hours","three hours","organiser","french chef"]},"hint":{"en":"Name a concession: who accepted less, and what did they receive in exchange?","el":"Κατονομάστε έναν συμβιβασμό: ποιος δέχτηκε λιγότερα, και τι έλαβε ως αντάλλαγμα;"}},
+                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","separate","toast","staging"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","ξεχωριστ","προποσ"],"also":["ninety minutes","one and a half","1.5 hours","eight chefs","fewer chefs","restaurant","permit","15 metres","fifteen metres","away from the pool","banner","logo","terrace","film"]},"hint":{"en":"Problem 1 and its agreed fix — start with the rooftop filming compromise.","el":"Πρόβλημα 1 και η συμφωνημένη λύση — ξεκινήστε από τον συμβιβασμό για τα γυρίσματα στην ταράτσα."}},
+                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","separate","toast","staging","local","dining room"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","ξεχωριστ","προποσ","τοπικ","τραπεζαρι"],"also":["ninety minutes","one and a half","1.5 hours","eight chefs","fewer chefs","restaurant","permit","15 metres","fifteen metres","away from the pool","banner","logo","terrace"]},"hint":{"en":"Problem 2 and its fix — how was the kitchen-capacity gap closed?","el":"Πρόβλημα 2 και η λύση του — πώς καλύφθηκε το κενό δυναμικότητας της κουζίνας;"}},
+                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","separate","toast","staging","voucher"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","ξεχωριστ","προποσ","κουπον"],"also":["ninety minutes","one and a half","1.5 hours","eight chefs","fewer chefs","restaurant","permit","15 metres","fifteen metres","away from the pool","banner","logo","terrace"]},"hint":{"en":"Problem 3 and its fix — power, permits or placement.","el":"Πρόβλημα 3 και η λύση του — ρεύμα, άδειες ή τοποθέτηση σημάτων."}},
+                    {"accept":{"en":["dupont","90","8","fontaine","olio","sponsor","meet-and-greet","entrance","naxos"],"el":["dupont","90","8","fontaine","olio","χορηγ","συναντησ","εισοδο","naxos"],"also":["eight chefs","fewer chefs","meet and greet","3 hours","three hours","organiser","french chef"]},"hint":{"en":"Name a concession: who accepted less, and what did they receive in exchange?","el":"Κατονομάστε έναν συμβιβασμό: ποιος δέχτηκε λιγότερα, και τι έλαβε ως αντάλλαγμα;"}},
                     {"accept":{"en":["dupont","90","8","fontaine","olio","sponsor","gala","entrance","staging","influencer","day pass","naxos"],"el":["dupont","90","8","fontaine","olio","χορηγ","γκαλα","εισοδο","influencer","naxos"],"also":["eight chefs","fewer chefs","marketing","banner","logo","branding","yamamoto"]},"hint":{"en":"A second trade-off — check the marketing team's compromise.","el":"Ένας δεύτερος συμβιβασμός — δείτε την πρόταση της ομάδας μάρκετινγκ."}},
-                    {"accept":{"en":["2,000","2.000","2000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher"],"el":["2.000","2,000","2000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον"],"also":["bus","buses","renew","rider","insurance","tourism director"]},"hint":{"en":"Task 1 with owner and deadline — one deposit is due tomorrow.","el":"Εργασία 1 με υπεύθυνο και προθεσμία — αύριο οφείλεται προκαταβολή."}},
-                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει"],"also":["bus","buses","renew","rider","insurance","tourism director"]},"hint":{"en":"Task 2 — the sound permit route runs through a specific person.","el":"Εργασία 2 — η διαδρομή της άδειας ήχου περνά από συγκεκριμένο πρόσωπο."}},
-                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs","insurance","rider"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει","ασφαλ","προσθετη καλυψ"],"also":["bus","buses","renew","tourism director"]},"hint":{"en":"Task 3 — what must Operations secure before the outdoor stations can run?","el":"Εργασία 3 — τι πρέπει να εξασφαλίσει το τμήμα λειτουργιών πριν λειτουργήσουν οι υπαίθριοι σταθμοί;"}},
-                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs","insurance","rider","spa"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει","ασφαλ","προσθετη καλυψ","σπα"],"also":["bus","buses","renew","tourism director"]},"hint":{"en":"Task 4 — how are the disturbed hotel guests being looked after?","el":"Εργασία 4 — πώς αποζημιώνονται οι ενοχλημένοι πελάτες του ξενοδοχείου;"}},
-                    {"accept":{"en":["180","fire","capacity","6","open flame","distance","terrace","235","55","15 m","5 stations"],"el":["180","πυρ","χωρητικοτητ","6","φλογ","αποστασ","βεραντ","15 μέτρα","5 σταθμούς"],"also":["fifteen metres","fifteen meters","move the stations$","move the cooking stations$","move the stations away","move the cooking stations away","away from the pool","far from the pool","farther from the pool","further from the pool"]},"hint":{"en":"A safety rule forces a layout change — the ballroom limit or the open-flame count.","el":"Ένας κανόνας ασφαλείας επιβάλλει αλλαγή διάταξης — το όριο της αίθουσας ή ο αριθμός εστιών φλόγας."}},
-                    {"accept":{"en":["insurance","2,800","2.800","rider","open flame","liability","4,500"],"el":["ασφαλ","2.800","2,800","προσθετη καλυψ","φλογ","ευθυν","4.500"]},"hint":{"en":"Which policy is about to expire, and what does emergency renewal cost?","el":"Ποιο ασφαλιστήριο λήγει σύντομα και πόσο κοστίζει η επείγουσα ανανέωσή του;"}},
+                    {"accept":{"en":["2,000","2.000","2000","tomorrow","shuttle","deposit","permit","municipality","generator","voucher"],"el":["2.000","2,000","2000","αυριο","λεωφορει","προκαταβολ","αδεια","στον δημο","τον δημο","ο δημοσ","του δημου","δημοτικ","δημαρχ","γεννητρι","κουπον"],"also":["bus","buses","renew","rider","insurance","town hall"]},"hint":{"en":"Task 1 with owner and deadline — one deposit is due tomorrow.","el":"Εργασία 1 με υπεύθυνο και προθεσμία — αύριο οφείλεται προκαταβολή."}},
+                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","municipality","generator","voucher","customs"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","στον δημο","τον δημο","ο δημοσ","του δημου","δημοτικ","δημαρχ","γεννητρι","κουπον","τελωνει","15 οκτωβριου","15/10"],"also":["bus","buses","renew","rider","insurance","town hall","city hall","council","15 october","october 15","15/10"]},"hint":{"en":"Task 2 — which office gives the sound permit, and by when must we ask?","el":"Εργασία 2 — ποια υπηρεσία δίνει την άδεια ήχου, και ως πότε πρέπει να τη ζητήσουμε;"}},
+                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","municipality","generator","voucher","customs","insurance","rider"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","στον δημο","τον δημο","ο δημοσ","του δημου","δημοτικ","δημαρχ","γεννητρι","κουπον","τελωνει","ασφαλ","προσθετη καλυψ"],"also":["bus","buses","renew","town hall"]},"hint":{"en":"Task 3 — what must Operations secure before the outdoor stations can run?","el":"Εργασία 3 — τι πρέπει να εξασφαλίσει το τμήμα λειτουργιών πριν λειτουργήσουν οι υπαίθριοι σταθμοί;"}},
+                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","municipality","generator","voucher","customs","insurance","rider","spa"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","στον δημο","τον δημο","ο δημοσ","του δημου","δημοτικ","δημαρχ","γεννητρι","κουπον","τελωνει","ασφαλ","προσθετη καλυψ","σπα"],"also":["bus","buses","renew","town hall"]},"hint":{"en":"Task 4 — how are the disturbed hotel guests being looked after?","el":"Εργασία 4 — πώς αποζημιώνονται οι ενοχλημένοι πελάτες του ξενοδοχείου;"}},
+                    {"accept":{"en":["180","fire","capacity","open flame","distance","terrace","235","55","15 m","5 stations"],"el":["180","πυρ","χωρητικοτητ","φλογ","αποστασ","βεραντ","15 μέτρα","5 σταθμούς"],"also":["fifteen metres","fifteen meters","move the stations$","move the cooking stations$","move the stations away","move the cooking stations away","away from the pool","far from the pool","farther from the pool","further from the pool"]},"hint":{"en":"A safety rule forces a layout change — the ballroom limit or the open-flame count.","el":"Ένας κανόνας ασφαλείας επιβάλλει αλλαγή διάταξης — το όριο της αίθουσας ή ο αριθμός εστιών φλόγας."}},
+                    {"accept":{"en":["insurance","4,500"],"el":["ασφαλ","4.500"]},"hint":{"en":"Which policy is about to expire, and what does emergency renewal cost?","el":"Ποιο ασφαλιστήριο λήγει σύντομα και πόσο κοστίζει η επείγουσα ανανέωσή του;"}},
                     null,
                     null,
                     null
@@ -21494,20 +21494,20 @@ const SCENARIOS_DATA = {
                   "el": "Επιλογή Α — Κράτα τους 12 σεφ στη βεράντα, με επιπλέον προϋπολογισμό για γεννήτρια και προσωπικό."
                 },
                 "consequence": {
-                  "en": "Maintains maximum festival scale but ignores hard kitchen capacity constraints (max 4 stations) and fire safety limits. Chef Stavros will refuse responsibility for food safety, and the sound permit cannot be obtained in time through normal channels. Highest risk of operational failure.",
-                  "el": "Διατηρεί τη μέγιστη κλίμακα φεστιβάλ αλλά αγνοεί τους αδιαπραγμάτευτους περιορισμούς χωρητικότητας της κουζίνας (έως 4 σταθμοί) και τα όρια πυρασφάλειας. Ο σεφ Σταύρος θα αρνηθεί την ευθύνη για την ασφάλεια τροφίμων, και η άδεια ήχου δεν μπορεί να εκδοθεί εγκαίρως με την κανονική διαδικασία. Ο μεγαλύτερος κίνδυνος λειτουργικής αποτυχίας."
+                  "en": "Maintains maximum festival scale but ignores hard kitchen capacity constraints (max 4 stations) and fire safety limits. Chef Stavros will refuse responsibility for food safety, and the sound permit may not come in time. Highest risk of operational failure.",
+                  "el": "Διατηρεί τη μέγιστη κλίμακα φεστιβάλ αλλά αγνοεί τους αδιαπραγμάτευτους περιορισμούς χωρητικότητας της κουζίνας (έως 4 σταθμοί) και τα όρια πυρασφάλειας. Ο σεφ Σταύρος θα αρνηθεί την ευθύνη για την ασφάλεια τροφίμων, και η άδεια ήχου μπορεί να μην εκδοθεί εγκαίρως. Ο μεγαλύτερος κίνδυνος λειτουργικής αποτυχίας."
                 },
                 "isOptimal": false
               },
               {
                 "id": "option_b_satellite_stations",
                 "text": {
-                  "en": "Option B — 8-10 chefs on site, 2 satellite restaurants, emergency sound permit through Mrs. Papadaki.",
-                  "el": "Επιλογή Β — 8-10 σεφ επιτόπου, 2 δορυφορικά εστιατόρια, επείγουσα άδεια ήχου μέσω της κας Παπαδάκη."
+                  "en": "Option B — 8-10 chefs on site, 2 satellite restaurants, sound permit request to the municipality.",
+                  "el": "Επιλογή Β — 8-10 σεφ επιτόπου, 2 δορυφορικά εστιατόρια, αίτηση για άδεια ήχου στον δήμο."
                 },
                 "consequence": {
-                  "en": "Respects kitchen and fire safety constraints while maintaining festival variety through local partnerships. The satellite concept expands the festival beyond the hotel, potentially enhancing the visitor experience. The emergency sound permit through the Regional Tourism Director is a realistic workaround. Keeps chef count above the 10-chef sponsorship threshold.",
-                  "el": "Σέβεται τους περιορισμούς κουζίνας και πυρασφάλειας ενώ διατηρεί την ποικιλία μέσω τοπικών συνεργασιών. Η ιδέα των δορυφορικών σταθμών επεκτείνει το φεστιβάλ πέρα από το ξενοδοχείο και ίσως βελτιώνει την εμπειρία των επισκεπτών. Η επείγουσα άδεια ήχου μέσω της Περιφερειακής Διευθύντριας Τουρισμού είναι ρεαλιστική λύση. Ο αριθμός των σεφ μένει πάνω από το όριο των 10 σεφ της χορηγίας."
+                  "en": "Respects kitchen and fire safety constraints while maintaining festival variety through local partnerships. The satellite concept expands the festival beyond the hotel, potentially enhancing the visitor experience. The hotel asks the municipality for the sound permit today and plans quiet music in case the answer is no. Keeps chef count above the 10-chef sponsorship threshold.",
+                  "el": "Σέβεται τους περιορισμούς κουζίνας και πυρασφάλειας ενώ διατηρεί την ποικιλία μέσω τοπικών συνεργασιών. Η ιδέα των δορυφορικών σταθμών επεκτείνει το φεστιβάλ πέρα από το ξενοδοχείο και ίσως βελτιώνει την εμπειρία των επισκεπτών. Το ξενοδοχείο ζητά σήμερα την άδεια ήχου από τον δήμο και σχεδιάζει χαμηλή μουσική, αν η απάντηση είναι όχι. Οι σεφ μένουν πάνω από το όριο των 10 της χορηγίας."
                 },
                 "isOptimal": true
               },
@@ -21540,8 +21540,8 @@ const SCENARIOS_DATA = {
                 "el": "Η γενική διευθύντρια Σοφία σηκώνει το χέρι. «Σταμάτα. Η κουζίνα υποστηρίζει τέσσερις σταθμούς — αυτός είναι αδιαπραγμάτευτος αριθμός, όχι στόχος. Ο σεφ Σταύρος σου λέει ότι δεν υπογράφει για ασφάλεια τροφίμων στους δώδεκα. Η άδεια ήχου δεν θα φτάσει εγκαίρως. Αυτό το σχέδιο ζητάει από το ξενοδοχείο να προσποιηθεί ότι φυσικοί και νομικοί περιορισμοί δεν υπάρχουν, κι έτσι καταλήγουμε στις βραδινές ειδήσεις.»"
               },
               "option_b_satellite_stations": {
-                "en": "GM Sofia nods, impressed. 'Now that is coordination. Eight to ten in-house within the kitchen's real capacity, the rest at partner restaurants so the festival spills into the town — sponsors keep their chef count, Chef Stavros keeps control of food safety, and Mrs. Papadaki can actually expedite the sound permit because we are asking inside her remit. That is the plan I present to ownership.'",
-                "el": "Η γενική διευθύντρια Σοφία γνέφει, εντυπωσιασμένη. «Αυτό είναι συντονισμός. Οκτώ έως δέκα εντός, στην πραγματική χωρητικότητα της κουζίνας, και οι υπόλοιποι σε συνεργαζόμενα εστιατόρια ώστε το φεστιβάλ να ξεχυθεί στην πόλη — οι χορηγοί κρατούν τον αριθμό σεφ, ο σεφ Σταύρος κρατά τον έλεγχο ασφάλειας τροφίμων, και η κα Παπαδάκη μπορεί όντως να επισπεύσει την άδεια ήχου γιατί ζητάμε εντός της αρμοδιότητάς της. Αυτό το σχέδιο παρουσιάζω στην ιδιοκτησία.»"
+                "en": "GM Sofia nods, impressed. 'Now that is coordination. Eight to ten in-house, shared between the kitchen and the terrace, the rest at partner restaurants so the festival spills into the town — sponsors keep their chef count, Chef Stavros keeps control of food safety, and we ask the municipality for the sound permit today, with a quiet programme ready if they refuse. That is the plan I present to ownership.'",
+                "el": "Η γενική διευθύντρια Σοφία γνέφει, εντυπωσιασμένη. «Αυτό είναι συντονισμός. Οκτώ έως δέκα εντός, μοιρασμένοι στην κουζίνα και στη βεράντα, και οι υπόλοιποι σε συνεργαζόμενα εστιατόρια ώστε το φεστιβάλ να ξεχυθεί στην πόλη — οι χορηγοί κρατούν τον αριθμό σεφ, ο σεφ Σταύρος κρατά τον έλεγχο ασφάλειας τροφίμων, και ζητάμε σήμερα την άδεια ήχου από τον δήμο, με έτοιμο ένα ήσυχο πρόγραμμα αν αρνηθούν. Αυτό το σχέδιο παρουσιάζω στην ιδιοκτησία.»"
               },
               "option_c_scaled_down": {
                 "en": "GM Sofia grimaces. 'Six chefs put us below Ms. Fontaine's ten-chef threshold and the €25,000 walks out the door with her. Worse, the city media showed up expecting a festival; what they get is a tasting menu. We protected ourselves from infrastructure risk and accepted reputation risk in exchange. Bad trade.'",
@@ -21569,8 +21569,8 @@ const SCENARIOS_DATA = {
                   "el": "Αντιμετώπισε κάθε σύγκρουση χωριστά και άφησε κάθε τμήμα να βρει τη δική του λύση."
                 },
                 "consequence": {
-                  "en": "Fails to recognise the interconnected nature of the conflicts. The private dining room cannot serve both as Chef Yamamoto's prep space and the Michelin inspector's VIP dining experience. Each department's solution may create new problems for other departments. Risk of contradictory commitments.",
-                  "el": "Αποτυγχάνει να αναγνωρίσει τη διασύνδεση των συγκρούσεων. Η ιδιωτική τραπεζαρία δεν μπορεί να είναι ταυτόχρονα χώρος προετοιμασίας του σεφ Yamamoto και χώρος της VIP εμπειρίας του επιθεωρητή Michelin. Η λύση κάθε τμήματος μπορεί να δημιουργήσει νέα προβλήματα στα άλλα τμήματα. Κίνδυνος αντικρουόμενων δεσμεύσεων."
+                  "en": "Fails to recognise the interconnected nature of the conflicts. The private dining room cannot serve both as Chef Yamamoto's prep space and the food journalist's VIP dining experience. Each department's solution may create new problems for other departments. Risk of contradictory commitments.",
+                  "el": "Αποτυγχάνει να αναγνωρίσει τη διασύνδεση των συγκρούσεων. Η ιδιωτική τραπεζαρία δεν μπορεί να είναι ταυτόχρονα χώρος προετοιμασίας του σεφ Yamamoto και χώρος της VIP εμπειρίας της δημοσιογράφου. Η λύση κάθε τμήματος μπορεί να δημιουργήσει νέα προβλήματα στα άλλα τμήματα. Κίνδυνος αντικρουόμενων δεσμεύσεων."
                 },
                 "isOptimal": false
               },
@@ -21581,8 +21581,8 @@ const SCENARIOS_DATA = {
                   "el": "Κοινές λύσεις: 2 σταθμοί επαγωγής, σήματα χορηγών αλλού, χώρος για τον σεφ Yamamoto, επίσπευση ασφάλισης."
                 },
                 "consequence": {
-                  "en": "Most responsive approach that preserves festival scale while respecting hard constraints. Induction cooktops avoid the fire-distance issue for 2 stations, creative sponsor placement satisfies both Chef Dupont and OLIO HELLAS, and the private dining room conflict can be surfaced and resolved. However, total infrastructure costs (€12,600) remain unbudgeted and require ownership approval.",
-              "el": "Η προσέγγιση που ανταποκρίνεται καλύτερα στην κατάσταση, διατηρεί την κλίμακα του φεστιβάλ ενώ σέβεται τους σκληρούς περιορισμούς. Οι επαγωγικές εστίες αποφεύγουν το ζήτημα της απόστασης από τη φωτιά για 2 σταθμούς, η δημιουργική τοποθέτηση χορηγών ικανοποιεί τόσο τον σεφ Dupont όσο και την OLIO HELLAS, και η σύγκρουση για την ιδιωτική τραπεζαρία μπορεί να αναδειχθεί και να επιλυθεί. Ωστόσο, το συνολικό κόστος υποδομής (€12.600) παραμένει εκτός προϋπολογισμού και απαιτεί έγκριση από την ιδιοκτησία."
+                  "en": "Most responsive approach that preserves festival scale while respecting hard constraints. Induction cooktops avoid the fire-distance issue for 2 stations, sponsor branding away from the stations keeps Chef Dupont, but OLIO HELLAS must agree in writing, and the private dining room conflict can be surfaced and resolved. However, total infrastructure costs (€12,600) remain unbudgeted and require ownership approval.",
+              "el": "Η προσέγγιση που ανταποκρίνεται καλύτερα στην κατάσταση, διατηρεί την κλίμακα του φεστιβάλ ενώ σέβεται τους σκληρούς περιορισμούς. Οι επαγωγικές εστίες αποφεύγουν το ζήτημα της απόστασης από τη φωτιά για 2 σταθμούς, τα σήματα μακριά από τους σταθμούς κρατούν τον σεφ Dupont, αλλά η OLIO HELLAS πρέπει να συμφωνήσει γραπτώς, και η σύγκρουση για την τραπεζαρία μπορεί να αναδειχθεί και να επιλυθεί. Ωστόσο, το συνολικό κόστος υποδομής (€12.600) παραμένει εκτός προϋπολογισμού και απαιτεί έγκριση της ιδιοκτησίας."
                 },
                 "isOptimal": true
               },
@@ -21601,8 +21601,8 @@ const SCENARIOS_DATA = {
             ],
             "discussionQuestions": [
               {
-                "en": "How does the hidden conflict over the private dining room (Chef Yamamoto's prep space vs. the Michelin inspector's VIP experience) illustrate the danger of departments working in isolation?",
-                "el": "Πώς η κρυφή σύγκρουση για την ιδιωτική τραπεζαρία (χώρος προετοιμασίας του σεφ Yamamoto ή VIP εμπειρία του επιθεωρητή Michelin) δείχνει τον κίνδυνο της απομονωμένης εργασίας τμημάτων;"
+                "en": "How does the hidden conflict over the private dining room (Chef Yamamoto's prep space vs. the food journalist's VIP experience) illustrate the danger of departments working in isolation?",
+                "el": "Πώς η κρυφή σύγκρουση για την ιδιωτική τραπεζαρία (χώρος προετοιμασίας του σεφ Yamamoto ή VIP εμπειρία της δημοσιογράφου γαστρονομίας) δείχνει τον κίνδυνο της απομονωμένης εργασίας τμημάτων;"
               },
               {
                 "en": "When multiple constraints cascade simultaneously, how should a team prioritise which to address first?",
@@ -21611,12 +21611,12 @@ const SCENARIOS_DATA = {
             ],
             "feedbackByOptionId": {
               "address_individually": {
-                "en": "GM Sofia groans quietly. 'That is how the private dining room ends up double-booked — F&B solving their Chef Yamamoto problem without knowing Marketing has already promised it to the Michelin inspector. These conflicts are linked; solving them in isolation guarantees we will hit a contradiction the day of the festival. Please do not hand me that.'",
-                "el": "Η γενική διευθύντρια Σοφία βογγάει σιγά. «Έτσι καταλήγει η ιδιωτική τραπεζαρία διπλοκρατημένη — το τμήμα εστίασης λύνει το πρόβλημά του με τον σεφ Yamamoto χωρίς να ξέρει ότι το μάρκετινγκ την έχει ήδη υποσχεθεί στον επιθεωρητή Michelin. Αυτές οι συγκρούσεις είναι συνδεδεμένες· λύνοντάς τες μεμονωμένα εγγυόμαστε αντίφαση την ημέρα του φεστιβάλ. Μη μου φέρεις αυτό.»"
+                "en": "GM Sofia groans quietly. 'That is how the private dining room ends up double-booked — F&B solving their Chef Yamamoto problem without knowing Marketing has already promised it to the food journalist. These conflicts are linked; solving them in isolation guarantees we will hit a contradiction the day of the festival. Please do not hand me that.'",
+                "el": "Η γενική διευθύντρια Σοφία βογγάει σιγά. «Έτσι καταλήγει η ιδιωτική τραπεζαρία διπλοκρατημένη — το τμήμα εστίασης λύνει το πρόβλημά του με τον σεφ Yamamoto χωρίς να ξέρει ότι το μάρκετινγκ την έχει ήδη υποσχεθεί στη δημοσιογράφο γαστρονομίας. Αυτές οι συγκρούσεις είναι συνδεδεμένες· λύνοντάς τες μεμονωμένα εγγυόμαστε αντίφαση την ημέρα του φεστιβάλ. Μη μου φέρεις αυτό.»"
               },
               "integrated_workarounds": {
-                "en": "GM Sofia leans forward. 'Now we are thinking like one hotel. Induction cooktops pull two stations out of the fire-distance problem without cutting the chef list. The creative branding compromise keeps Dupont and OLIO HELLAS. Fast-track the insurance renewal and the open-flame rider, and we are covered for the 500-person event. Get me a signed quote for the €12,600 and I will take it to ownership myself.'",
-                "el": "Η γενική διευθύντρια Σοφία σκύβει μπροστά. «Τώρα σκεφτόμαστε σαν ένα ξενοδοχείο. Οι επαγωγικές εστίες βγάζουν δύο σταθμούς από το πρόβλημα απόστασης πυρός χωρίς να κόψουμε τη λίστα σεφ. Ο δημιουργικός συμβιβασμός σημάτων κρατά τον Dupont και την OLIO HELLAS. Επιτάχυνε την ανανέωση της ασφάλισης και την πρόσθετη κάλυψη για ανοιχτή φλόγα, και καλυπτόμαστε για την εκδήλωση 500 ατόμων. Φέρε μου υπογεγραμμένη προσφορά για τα €12.600 και την πηγαίνω στην ιδιοκτησία εγώ η ίδια.»"
+                "en": "GM Sofia leans forward. 'Now we are thinking like one hotel. Induction cooktops pull two stations out of the fire-distance problem without cutting the chef list. The creative branding compromise keeps Dupont, and OLIO HELLAS too once they agree in writing. Fast-track the insurance renewal and the open-flame rider, and we are covered for the 500-person event. Get me a signed quote for the €12,600 and I will take it to ownership myself.'",
+                "el": "Η γενική διευθύντρια Σοφία σκύβει μπροστά. «Τώρα σκεφτόμαστε σαν ένα ξενοδοχείο. Οι επαγωγικές εστίες βγάζουν δύο σταθμούς από το πρόβλημα απόστασης πυρός χωρίς να κόψουμε τη λίστα σεφ. Ο δημιουργικός συμβιβασμός σημάτων κρατά τον Dupont, και την OLIO HELLAS αν συμφωνήσει γραπτώς. Επιτάχυνε την ανανέωση της ασφάλισης και την πρόσθετη κάλυψη για ανοιχτή φλόγα, και καλυπτόμαστε για την εκδήλωση 500 ατόμων. Φέρε μου υπογεγραμμένη προσφορά για τα €12.600 και την πηγαίνω στην ιδιοκτησία εγώ η ίδια.»"
               },
               "postpone_festival": {
                 "en": "GM Sofia shakes her head. 'Ms. Fontaine's international tourism board contract has fixed dates. Chef Dupont flies in from Lyon on a booked flight. The media kits were sent last week. Asking for a two-week delay now does not solve the problem; it tells every partner we cannot deliver. We would never get another festival contract on this island.'",
@@ -21633,19 +21633,19 @@ const SCENARIOS_DATA = {
               "el": "Τελικό Σχέδιο Συντονισμού Φεστιβάλ"
             },
             "situation": {
-              "en": "All flexibility areas are now known. Ms. Fontaine can reduce to 8 active chefs if cuisine variety remains strong. Chef Stavros proposes satellite stations at 2 local restaurants for 4 additional chefs. Operations has workarounds for power (6 gas + 2 induction) and transport (shuttle buses from town). Marketing's creative compromise places sponsor branding at entrance, registration, and gala tables — not cooking stations. But total unbudgeted infrastructure costs are €12,600, marketing has only €2,000 remaining, the gala dinner for 200 is non-negotiable, and the private dining room is double-claimed. What is the team's final integrated plan?",
-              "el": "Όλα τα περιθώρια ευελιξίας είναι πλέον γνωστά. Η κα Fontaine μπορεί να δεχτεί μείωση σε 8 ενεργούς σεφ, αν η ποικιλία των κουζινών παραμείνει ισχυρή. Ο σεφ Σταύρος προτείνει δορυφορικούς σταθμούς σε 2 τοπικά εστιατόρια για 4 επιπλέον σεφ. Το τμήμα λειτουργιών έχει εναλλακτικές για το ρεύμα (6 με αέριο + 2 επαγωγικοί) και τη μεταφορά (λεωφορεία από την πόλη). Ο δημιουργικός συμβιβασμός του τμήματος μάρκετινγκ βάζει τα σήματα των χορηγών στην είσοδο, στον χώρο εγγραφών και στα τραπέζια του γκαλά — όχι στους σταθμούς μαγειρικής. Όμως το κόστος υποδομής εκτός προϋπολογισμού φτάνει τα €12.600, στο μάρκετινγκ απομένουν μόνο €2.000, το δείπνο γκαλά για 200 άτομα δεν είναι διαπραγματεύσιμο και την ιδιωτική τραπεζαρία τη διεκδικούν δύο τμήματα. Ποιο είναι το τελικό ολοκληρωμένο σχέδιο;"
+              "en": "All flexibility areas are now known. Ms. Fontaine can reduce to 8 active chefs if cuisine variety remains strong. Chef Stavros proposes satellite stations at 2 local restaurants for 4 additional chefs. Operations has workarounds for power (5 gas + 2 induction) and transport (shuttle buses from town). Marketing's creative compromise places sponsor branding at entrance, registration, and gala tables — not cooking stations. But total unbudgeted infrastructure costs are €12,600, marketing has only €2,000 remaining, the gala dinner for 200 is non-negotiable, and the private dining room is double-claimed. What is the team's final integrated plan?",
+              "el": "Όλα τα περιθώρια ευελιξίας είναι πλέον γνωστά. Η κα Fontaine μπορεί να δεχτεί μείωση σε 8 ενεργούς σεφ, αν η ποικιλία των κουζινών παραμείνει ισχυρή. Ο σεφ Σταύρος προτείνει δορυφορικούς σταθμούς σε 2 τοπικά εστιατόρια για 4 επιπλέον σεφ. Το τμήμα λειτουργιών έχει εναλλακτικές για το ρεύμα (5 με αέριο + 2 επαγωγικοί) και τη μεταφορά (λεωφορεία από την πόλη). Ο δημιουργικός συμβιβασμός του τμήματος μάρκετινγκ βάζει τα σήματα των χορηγών στην είσοδο, στον χώρο εγγραφών και στα τραπέζια του γκαλά — όχι στους σταθμούς μαγειρικής. Όμως το κόστος υποδομής εκτός προϋπολογισμού φτάνει τα €12.600, στο μάρκετινγκ απομένουν μόνο €2.000, το δείπνο γκαλά για 200 άτομα δεν είναι διαπραγματεύσιμο και την ιδιωτική τραπεζαρία τη διεκδικούν δύο τμήματα. Ποιο είναι το τελικό ολοκληρωμένο σχέδιο;"
             },
             "options": [
               {
                 "id": "balanced_hybrid",
                 "text": {
-                  "en": "Hybrid: 8 chefs on site, 4 at satellites, Yamamoto gets the dining room, emergency permit.",
-                  "el": "Υβριδική λύση: 8 σεφ επιτόπου, 4 σε δορυφορικά εστιατόρια, η τραπεζαρία στον Yamamoto, επείγουσα άδεια."
+                  "en": "Hybrid: 8 chefs on site, 4 at satellites, Yamamoto gets the dining room, permit requested.",
+                  "el": "Υβριδική λύση: 8 σεφ επιτόπου, 4 σε δορυφορικά εστιατόρια, η τραπεζαρία στον Yamamoto, αίτηση άδειας."
                 },
                 "consequence": {
-                  "en": "Solves most of the constraints while preserving festival scale. Keeps 12 chefs total (above sponsor threshold), respects the limits of the kitchen and the terrace, resolves the sponsor-chef branding conflict, and allocates the private dining room clearly. The Michelin inspector benefits from the 'VIP quality everywhere' approach rather than a dedicated space. One limit stays open: the ballroom holds 180 people and the gala counts 235, so 55 of them need another space. Requires €12,600 infrastructure budget approval from ownership plus budget reallocation for marketing shortfall.",
-              "el": "Λύνει τους περισσότερους περιορισμούς ενώ διατηρεί την κλίμακα του φεστιβάλ. Κρατά 12 σεφ συνολικά (πάνω από το όριο χορηγίας), σέβεται τα όρια της κουζίνας και της βεράντας, επιλύει τη σύγκρουση χορηγού και σεφ για τα σήματα, και κατανέμει σαφώς την ιδιωτική τραπεζαρία. Ο επιθεωρητής Michelin επωφελείται από την προσέγγιση «ποιότητα VIP παντού» αντί για έναν αποκλειστικό χώρο. Ένα όριο μένει ανοιχτό: η αίθουσα χωρά 180 άτομα και το γκαλά μετρά 235, άρα τα 55 χρειάζονται άλλον χώρο. Απαιτεί έγκριση προϋπολογισμού υποδομής €12.600 από την ιδιοκτησία συν ανακατανομή προϋπολογισμού για το έλλειμμα μάρκετινγκ."
+                  "en": "Solves most of the constraints while preserving festival scale. Keeps 12 chefs total (above sponsor threshold), respects the limits of the kitchen and the terrace, resolves the sponsor-chef branding conflict, and allocates the private dining room clearly. The food journalist benefits from the 'VIP quality everywhere' approach rather than a dedicated space. Two limits stay open: the kitchen has only 4 of the 6 temporary staff it needs, and 55 of the 235 people at the gala do not fit in the ballroom for 180. Requires €12,600 infrastructure budget approval from ownership plus budget reallocation for marketing shortfall.",
+              "el": "Λύνει τους περισσότερους περιορισμούς ενώ διατηρεί την κλίμακα του φεστιβάλ. Κρατά 12 σεφ συνολικά (πάνω από το όριο χορηγίας), σέβεται τα όρια της κουζίνας και της βεράντας, επιλύει τη σύγκρουση χορηγού και σεφ για τα σήματα, και κατανέμει σαφώς την ιδιωτική τραπεζαρία. Η δημοσιογράφος επωφελείται από την προσέγγιση «ποιότητα VIP παντού» αντί για αποκλειστικό χώρο. Δύο όρια μένουν ανοιχτά: η κουζίνα έχει μόνο 4 από τους 6 έκτακτους που χρειάζεται, και 55 από τα 235 άτομα του γκαλά δεν χωρούν στην αίθουσα των 180. Απαιτεί έγκριση €12.600 για υποδομή από την ιδιοκτησία και ανακατανομή για το έλλειμμα μάρκετινγκ."
                 },
                 "isOptimal": true
               },
@@ -21668,8 +21668,8 @@ const SCENARIOS_DATA = {
                   "el": "Πρώτα οι χορηγοί: πείσε τον σεφ Dupont να δεχτεί σήματα κοντά στους σταθμούς μαγειρικής."
                 },
                 "consequence": {
-                  "en": "Risks losing Chef Dupont and his 3 associated chefs (dropping from 12 to 8). Eight chefs would be below the 10-chef sponsorship threshold, losing the €25,000 funding. The Michelin inspector may view visible commercial branding negatively, undermining the hotel's culinary credibility. The Marketing team's creative compromise is a proven safer solution.",
-              "el": "Κινδυνεύει να χάσει τον σεφ Dupont και τους 3 σεφ που τον ακολουθούν (πτώση από 12 σε 8). Οκτώ σεφ θα ήταν κάτω από το όριο των 10 σεφ της χορηγίας, με απώλεια των €25.000. Ο επιθεωρητής Michelin μπορεί να δει αρνητικά τα εμφανή σήματα χορηγών, υπονομεύοντας τη γαστρονομική αξιοπιστία του ξενοδοχείου. Ο δημιουργικός συμβιβασμός της ομάδας μάρκετινγκ είναι μια αποδεδειγμένα ασφαλέστερη λύση."
+                  "en": "Risks losing Chef Dupont and his 3 associated chefs (dropping from 12 to 8). Eight chefs would be below the 10-chef sponsorship threshold, losing the €25,000 funding. The food journalist may view visible commercial branding negatively, undermining the hotel's culinary credibility. The Marketing team's creative compromise is a safer solution, if the sponsor agrees in writing.",
+              "el": "Κινδυνεύει να χάσει τον σεφ Dupont και τους 3 σεφ που τον ακολουθούν (πτώση από 12 σε 8). Οκτώ σεφ θα ήταν κάτω από το όριο των 10 σεφ της χορηγίας, με απώλεια των €25.000. Η δημοσιογράφος μπορεί να δει αρνητικά τα εμφανή σήματα χορηγών, υπονομεύοντας τη γαστρονομική αξιοπιστία του ξενοδοχείου. Ο συμβιβασμός του μάρκετινγκ είναι ασφαλέστερη λύση, αν ο χορηγός συμφωνήσει γραπτώς."
                 },
                 "isOptimal": false
               }
@@ -21686,8 +21686,8 @@ const SCENARIOS_DATA = {
             ],
             "feedbackByOptionId": {
               "balanced_hybrid": {
-                "en": "GM Sofia closes her notebook. 'This is the plan I can defend to ownership. With twelve chefs we stay above the sponsor threshold, the private dining room is cleanly allocated to Chef Yamamoto with a 'VIP everywhere' strategy for the Michelin inspector, Mrs. Papadaki fast-tracks the sound permit, and shuttles handle parking. €12,600 is real money, but set against the €25,000 sponsorship it is a defensible ask. Find me a space for the 55 people the ballroom cannot hold, and we will build it.'",
-                "el": "Η γενική διευθύντρια Σοφία κλείνει το σημειωματάριό της. «Αυτό είναι το σχέδιο που μπορώ να υπερασπιστώ στην ιδιοκτησία. Δώδεκα σεφ παραμένουν πάνω από το όριο χορηγίας, η ιδιωτική τραπεζαρία κατανέμεται καθαρά στον σεφ Yamamoto με στρατηγική “VIP παντού” για τον επιθεωρητή Michelin, η κα Παπαδάκη επισπεύδει την άδεια ήχου, και τα λεωφορεία λύνουν το θέμα στάθμευσης. Τα €12.600 είναι πραγματικά χρήματα, αλλά σε σχέση με τη χορηγία των €25.000 είναι υπερασπίσιμο αίτημα. Βρείτε μου χώρο για τα 55 άτομα που δεν χωρά η αίθουσα, και το χτίζουμε.»"
+                "en": "GM Sofia closes her notebook. 'This is the plan I can defend to ownership. With twelve chefs we stay above the sponsor threshold, the private dining room is cleanly allocated to Chef Yamamoto with a 'VIP everywhere' strategy for the food journalist, the sound permit request is with the municipality, and shuttles handle parking. €12,600 is real money, but set against the €25,000 sponsorship it is a defensible ask. Find me two more temporary staff for the kitchen and a space for the 55 people the ballroom cannot hold, and we will build it.'",
+                "el": "Η γενική διευθύντρια Σοφία κλείνει το σημειωματάριό της. «Αυτό είναι το σχέδιο που μπορώ να υπερασπιστώ στην ιδιοκτησία. Δώδεκα σεφ παραμένουν πάνω από το όριο χορηγίας, η ιδιωτική τραπεζαρία κατανέμεται καθαρά στον σεφ Yamamoto με στρατηγική “VIP παντού” για τη δημοσιογράφο γαστρονομίας, η αίτηση για την άδεια ήχου είναι στον δήμο, και τα λεωφορεία λύνουν το θέμα στάθμευσης. Τα €12.600 είναι πραγματικά χρήματα, αλλά σε σχέση με τη χορηγία των €25.000 είναι υπερασπίσιμο αίτημα. Βρείτε μου άλλους δύο έκτακτους για την κουζίνα και χώρο για τα 55 άτομα που δεν χωρά η αίθουσα, και το χτίζουμε.»"
               },
               "cost_conservative": {
                 "en": "GM Sofia sighs. 'Eight chefs is below the sponsor's ten-chef minimum, so the €25,000 is gone. The gala loses its live band. This option protects the bottom line tonight and torpedoes the hotel's culinary reputation for the next five years. Do not hand ownership the win they want today at that price.'",
@@ -21767,8 +21767,8 @@ const SCENARIOS_DATA = {
               "el": "Η απάντηση πρέπει να δοθεί μέσα σε 72 ώρες, και κάθε ένα από τα τέσσερα τμήματα πιστεύει ότι το πρόβλημα ξεκίνησε αλλού."
             },
             "keyInfo": {
-              "en": "Knows the platform's reply rules: reply within 72 hours, and never publish room numbers, staff names, booking details or compensation.",
-              "el": "Γνωρίζει τους κανόνες απάντησης της πλατφόρμας: απάντηση μέσα σε 72 ώρες, και ποτέ δημοσίευση αριθμών δωματίων, ονομάτων προσωπικού, στοιχείων κράτησης ή αποζημίωσης."
+              "en": "Knows the hotel's own reply rules: reply within 72 hours, and never publish room numbers, staff names, booking details or compensation.",
+              "el": "Γνωρίζει τους κανόνες απάντησης του ξενοδοχείου: απάντηση μέσα σε 72 ώρες, και ποτέ δημοσίευση αριθμών δωματίων, ονομάτων προσωπικού, στοιχείων κράτησης ή αποζημίωσης."
             },
             "line": {
               "en": "We reply within 72 hours, and never publish room numbers, staff names or compensation.",
@@ -22764,8 +22764,8 @@ const SCENARIOS_DATA = {
                     "recorder"
                   ],
                   "expectedDiagnosis": {
-                    "en": "Six room attendants were planned but only four worked: two were off sick and no agency cover was booked, so each attendant cleaned 17 rooms instead of 13. The gap explains why inspections were missed.",
-                    "el": "Είχαν προγραμματιστεί έξι καμαριέρες αλλά δούλεψαν μόνο τέσσερις: δύο είχαν άδεια ασθενείας και δεν κλείστηκε εξωτερική κάλυψη, οπότε κάθε καμαριέρα καθάρισε 17 δωμάτια αντί για 13. Το κενό εξηγεί γιατί παραλείφθηκαν οι επιθεωρήσεις."
+                    "en": "Six room attendants were planned but only four worked: two were off sick and no agency cover was booked, so each attendant cleaned 18 rooms instead of 12. The gap explains why inspections were missed.",
+                    "el": "Είχαν προγραμματιστεί έξι καμαριέρες αλλά δούλεψαν μόνο τέσσερις: δύο είχαν άδεια ασθενείας και δεν κλείστηκε εξωτερική κάλυψη, οπότε κάθε καμαριέρα καθάρισε 18 δωμάτια αντί για 12. Το κενό εξηγεί γιατί παραλείφθηκαν οι επιθεωρήσεις."
                   },
                   "reportFieldKey": "staffing_gap",
                   "required": true,
@@ -22910,7 +22910,7 @@ const SCENARIOS_DATA = {
                     "en": "A situation in which fewer staff are working than the job needs.",
                     "el": "Κατάσταση στην οποία δουλεύει λιγότερο προσωπικό από όσο χρειάζεται η δουλειά."
                   },
-                  "example": "A staff shortage on Monday meant seventeen rooms for each attendant.",
+                  "example": "A staff shortage on Monday meant eighteen rooms for each attendant.",
                   "pronunciation": "/stɑːf ˈʃɔː.tɪdʒ/"
                 },
                 {
@@ -22968,8 +22968,8 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει επιστροφή €46 και δωρεάν διανυκτέρευση €165.\nΔεν δείχνει γιατί."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: My record shows 17 rooms per attendant, not 13.\nIt does not show the breakfast.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει 17 δωμάτια ανά καμαριέρα αντί για 13.\nΔεν δείχνει το πρωινό."
+                  "en": "NARRATOR ONLY: My record shows 18 rooms per attendant, not 12.\nIt does not show the breakfast.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει 18 δωμάτια ανά καμαριέρα αντί για 12.\nΔεν δείχνει το πρωινό."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows the breakfast attendant left at 09:10 for the Argolida Walkers.\nIt does not show the complaints.",
@@ -23020,8 +23020,8 @@ const SCENARIOS_DATA = {
                     "el": "Τμήμα ορόφων."
                   },
                   "scene": {
-                    "en": "My record shows 17 rooms per attendant, not 13.",
-                    "el": "Το αρχείο μου δείχνει 17 δωμάτια ανά καμαριέρα αντί για 13."
+                    "en": "My record shows 18 rooms per attendant, not 12.",
+                    "el": "Το αρχείο μου δείχνει 18 δωμάτια ανά καμαριέρα αντί για 12."
                   },
                   "keyDetail": {
                     "en": "The Argolis Staffing agency contract had run out in April.",
@@ -23161,7 +23161,7 @@ const SCENARIOS_DATA = {
                         "en": [
                           "inspect",
                           "sick",
-                          "17",
+                          "18",
                           "shortage",
                           "cover",
                           "short",
@@ -23175,7 +23175,7 @@ const SCENARIOS_DATA = {
                         "el": [
                           "επιθεωρ",
                           "ασθεν",
-                          "17",
+                          "18",
                           "ελλειψ",
                           "καλυψ",
                           "υποστελεχ",
@@ -23183,7 +23183,7 @@ const SCENARIOS_DATA = {
                           "4 από τις 6",
                           "4 από 6"
                         ],
-                        "also":["few attendants","ill","absent","not checked","not sign","no signature","no final check","check was not","check was missed","4 out of 6","four people","missing staff","missing attendant","missing worker","missing maid","missing employee","missing people","missing signature","attendants missing","people missing","two missing","2 missing","not enough staff","not enough attendants","not enough room attendants","not enough people","not enough workers","not enough employees","not enough cleaners","not enough maids","not enough housekeepers","not enough personnel","attendants were missing","people were missing","staff were missing","workers were missing","two were missing","2 were missing","nobody checked","no one checked"]
+                        "also":["eighteen","δεκαοκτ","δεκαοχτ","few attendants","ill","absent","not checked","not sign","no signature","no final check","check was not","check was missed","4 out of 6","four people","missing staff","missing attendant","missing worker","missing maid","missing employee","missing people","missing signature","attendants missing","people missing","two missing","2 missing","not enough staff","not enough attendants","not enough room attendants","not enough people","not enough workers","not enough employees","not enough cleaners","not enough maids","not enough housekeepers","not enough personnel","attendants were missing","people were missing","staff were missing","workers were missing","two were missing","2 were missing","nobody checked","no one checked"]
                       },
                       "hint": {
                         "en": "Six rooms, Room 305 among them, were released without the final inspection.",
@@ -23713,8 +23713,8 @@ const SCENARIOS_DATA = {
                 "el": "Η Δάφνη αφήνει κάτω τον μαρκαδόρο. «Ήρθε νωρίς, κι όμως το δωμάτιο άργησε πενήντα λεπτά. Ένα σημείωμα που κατηγορεί την επισκέπτρια δεν διδάσκει τίποτα στα τμήματα.»"
               },
               "opt_one_attendant": {
-                "en": "Daphne shakes her head. 'The attendant cleaned seventeen rooms instead of thirteen. Blame her and nothing changes; the roster is what failed.'",
-                "el": "Η Δάφνη κουνάει το κεφάλι. «Η καμαριέρα καθάρισε δεκαεπτά δωμάτια αντί για δεκατρία. Αν την κατηγορήσουμε, δεν αλλάζει τίποτα· αυτό που απέτυχε είναι το πρόγραμμα.»"
+                "en": "Daphne shakes her head. 'The attendant cleaned eighteen rooms instead of twelve. Blame her and nothing changes; the roster is what failed.'",
+                "el": "Η Δάφνη κουνάει το κεφάλι. «Η καμαριέρα καθάρισε δεκαοκτώ δωμάτια αντί για δώδεκα. Αν την κατηγορήσουμε, δεν αλλάζει τίποτα· αυτό που απέτυχε είναι το πρόγραμμα.»"
               }
             }
           }

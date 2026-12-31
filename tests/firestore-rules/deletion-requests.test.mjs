@@ -14,6 +14,7 @@ import {
     deleteDoc,
     collection,
     addDoc,
+    setDoc,
     serverTimestamp,
 } from 'firebase/firestore';
 import { useRulesTestEnv, testEnv, unauth, authed, seedTeacher } from './helpers.mjs';
@@ -352,4 +353,21 @@ test('deletionRequests: a teacher who is not activated CANNOT', async () => {
         pseudonym: 'P_1f4a9c22', authUid: null, teacherUid: 'teacher-3', requestedAt: serverTimestamp(),
         requestedAtIso: '2026-12-31T20:00:00Z', status: 'pending', source: 'hub-paper-answers',
     }));
+});
+
+// =====================================================================
+// erasureHeld — the student's copy of a team report, until the purge
+// =====================================================================
+
+test('erasureHeld: no client can read or write it, an admin included', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), 'erasureHeld/e1'), { participantId: 'S001', teacherUid: 'teacher-1' });
+    });
+    await seedTeacher('teacher-1');
+    await seedTeacher('admin-1', { isAdmin: true });
+    for (const uid of ['learner-uid', 'teacher-1', 'admin-1']) {
+        await assertFails(getDoc(doc(authed(uid), 'erasureHeld/e1')));
+        await assertFails(setDoc(doc(authed(uid), 'erasureHeld/e2'), { participantId: 'S001' }));
+        await assertFails(deleteDoc(doc(authed(uid), 'erasureHeld/e1')));
+    }
 });

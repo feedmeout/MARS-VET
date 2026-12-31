@@ -7,6 +7,11 @@
  * and after five minutes the "Needs attention" panel named every team as
  * stuck: nothing had come from any of them.
  *
+ * Nor can it hear them when the database refuses it (its rules, or the day's
+ * free reads used up): a refused listener is over for good, and the page stood
+ * still, "Connected", until it was loaded again. Cases 8 to 10 fail without
+ * listen().
+ *
  * Behavioural: the script runs in a realm with a clock and a network of the
  * test's own.
  *
@@ -55,8 +60,20 @@ function load({ answer = 'version', onLine = true } = {}) {
     });
     /** The pause before the second question. */
     const wait = async () => { const t = timers.pop(); assert.ok(t, 'the page waits before it asks again'); clock.now += t.ms; t.fn(); await settle(); };
-    return { c: win.MARSVET_Connection, net, on, told, clock, timers, wait, every: () => every };
+    return { c: win.MARSVET_Connection, net, on, told, clock, timers, wait, win, doc, every: () => every };
 }
+
+/** A question to the database; each time it is asked, the test answers or refuses it. */
+function question() {
+    const asked = [];
+    return { asked, last: () => asked.at(-1), onSnapshot(...args) {
+        const options = typeof args[0] === 'function' ? null : args.shift();
+        const one = { options, open: true, next: args[0], refuse: (code) => args[1]({ code }) };
+        asked.push(one);
+        return () => { one.open = false; };
+    } };
+}
+const server = { metadata: { fromCache: false } }, memory = { metadata: { fromCache: true } };
 
 test('case 1: a question without an answer is asked once more before the page says so', async () => {
     const r = load();
@@ -184,4 +201,77 @@ test('case 7: both teacher pages load it, the hub before the panel that reads it
     assert.ok(hub.indexOf('src="js/connection-watch.js"') > 0);
     assert.ok(hub.indexOf('src="js/connection-watch.js"') < hub.indexOf('src="teacher-dashboard/attention-queue.js"'));
     assert.match(read('ar-app/teacher-dashboard/index.html'), /src="\.\.\/js\/connection-watch\.js"/);
+});
+
+test('case 8: a refused listener is asked for again, with a growing pause, and the page knows since when', async () => {
+    const r = load(), q = question(), got = [], errors = [];
+    r.c.listen(q, (snap, again) => got.push([snap, again]), { news: 'events', refused: (e) => errors.push(e.code) });
+    assert.equal(q.last().options, null);
+    q.last().next(server);
+    assert.equal(r.timers.length, 0, 'nothing to ask while it is heard');
+
+    const from = r.clock.now += 5_000;
+    const pauses = [];
+    for (let i = 0; i < 6; i++) {
+        q.last().refuse('resource-exhausted');
+        assert.equal(q.asked.length, i + 1, 'never at once: each try counts as a read');
+        pauses.push(r.timers[0].ms / 60_000);
+        await r.wait();
+        q.last().next(memory);             // the device's own copy comes first, and is no news
+        assert.equal(r.c.refusedSince, from, 'since the first refusal');
+        assert.equal(r.c.refused(['events']), from);
+        assert.equal(r.c.refused(['help-requests']), null);
+        assert.equal(r.c.limitReached, true);
+    }
+    assert.deepEqual(pauses, [1, 2, 4, 8, 15, 15]);
+    assert.equal(errors.length, 6);
+    assert.equal(r.told.length, 1, 'told once');
+    assert.ok(q.last().options.includeMetadataChanges, 'an answer that changes nothing is told too');
+
+    got.length = 0;
+    q.last().next(server);
+    q.last().next(server);
+    assert.equal(r.c.refusedSince, null);
+    assert.equal(r.c.limitReached, false);
+    assert.equal(r.c.backAt, r.clock.now, 'what was held up arrives first');
+    assert.deepEqual(got.map(([, again]) => again), [true, false], 'the first answer after it says so');
+    assert.equal(r.told.length, 2);
+    assert.equal(r.c.offlineSince, null, 'the connection was there all the time');
+
+    q.last().refuse('permission-denied');
+    assert.equal(r.timers[0].ms, 60_000, 'the next one starts from the short pause');
+    assert.equal(r.c.limitReached, false);
+});
+
+test('case 9: a listener that was ended is not asked for again, nor told of', async () => {
+    const r = load(), one = question(), two = question();
+    const end = r.c.listen(one, () => {}, { news: 'events' });
+    r.c.listen(two, () => {}, { news: 'sessions' });
+    one.last().refuse('permission-denied');
+    const later = r.clock.now += 1000;
+    two.last().refuse('permission-denied');
+    assert.equal(r.c.refusedSince, 1_000_000, 'the first of the two');
+    end();
+    assert.equal(r.timers.length, 1);
+    assert.equal(r.c.refusedSince, later);
+    await r.wait();
+    assert.deepEqual([one.asked.length, two.asked.length], [1, 2]);
+});
+
+test('case 10: no word after a sign-out or about what the page does without, and no try behind another tab', async () => {
+    const r = load(), q = question(), quiet = question();
+    r.c.listen(quiet, () => {}, { news: null });
+    quiet.last().refuse('permission-denied');
+    assert.equal(r.c.refusedSince, null);
+    r.win.firebase = { auth: () => ({ currentUser: null }) };
+    r.c.listen(q, () => {}, { news: 'events' });
+    q.last().refuse('permission-denied');
+    assert.equal(r.c.refusedSince, null);
+    assert.deepEqual(r.told, []);
+    r.doc.hidden = true;
+    await r.wait();
+    assert.equal(q.asked.length, 1, 'nobody reads the page');
+    r.doc.hidden = false;
+    r.on.document.visibilitychange();
+    assert.equal(q.asked.length, 2, 'asked as it comes to the front');
 });

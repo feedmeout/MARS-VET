@@ -75,9 +75,9 @@ test('the premise — erasure really does strip the address from teams.roster', 
 
 test('both roster edits send a single entry, never the whole array', () => {
     assert.match(code(method(TM, 'addToRoster')),
-        /this\.syncRosterEntryToFirebase\(team, e, 'add'\)/);
+        /this\._seatInCloud\(team, e, from\)/);
     assert.match(code(method(TM, 'removeFromRoster')),
-        /this\.syncRosterEntryToFirebase\(team, e, 'remove'\)/);
+        /this\.syncRosterRemovalToFirebase\(team, e\)/);
     for (const m of ['addToRoster', 'removeFromRoster']) {
         assert.doesNotMatch(code(method(TM, m)), /syncTeacherFieldsToFirebase/,
             `${m} must not send the cached roster array`);
@@ -85,22 +85,31 @@ test('both roster edits send a single entry, never the whole array', () => {
 });
 
 test('the delta write uses arrayUnion / arrayRemove on roster alone', () => {
-    const fn = method(TM, 'syncRosterEntryToFirebase');
-    assert.match(fn, /fv\.arrayRemove\(email\)/);
-    assert.match(fn, /fv\.arrayUnion\(email\)/);
-    assert.match(fn, /roster: action === 'remove' \? fv\.arrayRemove\(email\) : fv\.arrayUnion\(email\)/,
-        'remove must not be able to fall through to union');
+    const removal = method(TM, 'syncRosterRemovalToFirebase');
+    assert.match(removal, /roster: fv\.arrayRemove\(email\)/);
+    assert.doesNotMatch(removal, /arrayUnion\(/, 'a removal must not be able to add');
+    // An addition is written in the transaction that counts the seats: the
+    // new team's entry, and the old team's in a move.
+    const seats = method(TM, '_writeSeats');
+    const adds = seats.match(/tx\.update\([^;]*;/g);
+    assert.equal(adds.length, 2);
+    assert.match(adds[0], /ref\(to\), \{ roster: fv\.arrayUnion\(email\), updatedAt \}/);
+    assert.match(adds[1], /ref\(from\), \{ roster: fv\.arrayRemove\(email\), updatedAt \}/);
     // Nothing else may ride along — members[] especially, which the fix excluded.
-    const payload = fn.slice(fn.indexOf('.update({'), fn.indexOf('});'));
-    assert.doesNotMatch(payload, /members/, 'the delta must not carry members[]');
-    assert.doesNotMatch(payload, /condition|name:/, 'nor unrelated teacher fields');
+    const payload = removal.slice(removal.indexOf('.update({'), removal.indexOf('});'));
+    for (const p of [payload, ...adds]) {
+        assert.doesNotMatch(p, /members/, 'the delta must not carry members[]');
+        assert.doesNotMatch(p, /condition|name:/, 'nor unrelated teacher fields');
+    }
 });
 
 test('a missing FieldValue degrades to the old write, not to silence', () => {
     // Dropping the teacher's edit entirely would be a worse failure than the
     // one being fixed.
-    const fn = method(TM, 'syncRosterEntryToFirebase');
-    assert.match(fn, /if \(!fv \|\| !fv\.arrayUnion \|\| !fv\.arrayRemove\) \{\s*\n\s*return this\.syncTeacherFieldsToFirebase\(team\);/);
+    assert.match(method(TM, 'syncRosterRemovalToFirebase'),
+        /if \(!fv \|\| !fv\.arrayRemove\) \{\s*\n\s*return this\.syncTeacherFieldsToFirebase\(team\);/);
+    assert.match(method(TM, '_writeSeats'),
+        /if \(!fv \|\| !fv\.arrayUnion \|\| !fv\.arrayRemove\) \{\s*\n[^\n]*this\.syncTeacherFieldsToFirebase\(t\)/);
 });
 
 test('demo mode materialises both sentinels, so the shopfront still works', () => {

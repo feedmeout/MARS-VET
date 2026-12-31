@@ -279,7 +279,7 @@ const LeaderboardSystem = {
             ? (wordScore + balanceScore + sharingScore) * (total / applicable)
             : 0;
 
-        // Composite score (max 100). Leaderboard/CSV only — the composite
+        // Composite score (max 100). Leaderboard and its file only — the composite
         // appears nowhere under analytics/, so no research export is rescaled.
         const composite = weighted + consensusBonus;
 
@@ -614,6 +614,26 @@ const LeaderboardSystem = {
     },
 
     /**
+     * The id of the class on show, or null when it can only go by its name:
+     * none chosen, or the testing sandbox (C00), whose sessions can carry
+     * another id.
+     */
+    _classSpec() {
+        return (this.className && this.classId && this.classId !== 'default-class' && this.classId !== this.SANDBOX_CLASS_ID)
+            ? this.classId : null;
+    },
+
+    /**
+     * Is the session of the class on show? By the class's id, which survives a
+     * rename and which no later class gets; a name comes back. By its name
+     * where either has no id.
+     */
+    _inClass(session) {
+        const spec = this._classSpec();
+        return (spec && session.classId) ? session.classId === spec : session.className === this.className;
+    },
+
+    /**
      * Get all teams for leaderboard
      */
     async getAllTeams() {
@@ -657,9 +677,12 @@ const LeaderboardSystem = {
                 // Scope the 500-session fetch budget to the class being
                 // viewed (when one is selected) — otherwise every class the
                 // teacher runs shares one window and the selected class's
-                // history shrinks over the term.
+                // history shrinks over the term. By its id: a session keeps
+                // the name the class had that day, so by name the lessons
+                // from before a rename were missing. No figure here asks which
+                // lesson the window cuts, so the read that finds it is left out.
                 const sessionsWithEvents = await window.FirebaseService.getAllSessionsWithEvents(
-                    500, { className: this.className || undefined });
+                    500, { classId: this._classSpec() || undefined, className: this.className || undefined, markCut: false });
                 let uid = null;
                 try { uid = (firebase.auth().currentUser || {}).uid || null; } catch (e) { /* no sign-in: every lesson read */ }
                 const teams = this._aggregateTeamsFromSessions(
@@ -765,6 +788,12 @@ const LeaderboardSystem = {
     // reads it back (public read, same posture as teamDrafts) and merges its
     // own device-local evidence on top.
 
+    // The testing sandbox: PseudonymisedIds.DEFAULT_CLASSROOM_ID and _NAME.
+    SANDBOX_CLASS_ID: 'C00',
+    SANDBOX_CLASS_NAME: 'Default Class',
+    // The device's record of the standings it published for a class with lessons
+    // before the window: { snapshot doc id: what they were computed from }.
+    PUBLISHED_KEY: 'marsvet-published-standings',
     PUBLISH_THROTTLE_MS: 5 * 60 * 1000,
     _lastPublishedAt: 0,
     _classSnapshotPromise: null,
@@ -806,19 +835,26 @@ const LeaderboardSystem = {
             // class list; a class with a research pin scores with the default,
             // the same lock its Settings row shows. Each session's own arm is
             // checked on top of that (_presetForSession).
-            const { presets: presetByClass, names } = await this._fetchClassPresets(db, user.uid);
+            const { presets: presetByClass, names, gone } = await this._fetchClassPresets(db, user.uid);
 
             // A run keeps the name its class had that day. The class's id
             // survives a rename and no other class gets it, so the runs before
             // and after a rename stand on one board, under today's name.
             const nameOf = (s) => (s && s.teacherUid === user.uid && names.get(s.classId)) || (s && s.className) || null;
+            // A deleted class's runs keep its name too, and make no board: it
+            // would wait there for the next class that gets the name.
+            const ofDeleted = (s) => !!s && s.teacherUid === user.uid && gone(s.classId, s.className);
 
             const byClass = new Map();
             for (const entry of feed) {
-                const cn = nameOf(entry && entry.session);
+                const s = entry && entry.session;
+                if (ofDeleted(s)) continue;
+                const cn = nameOf(s);
                 const key = cn || 'default';
-                if (!byClass.has(key)) byClass.set(key, { className: cn, entries: [] });
-                byClass.get(key).entries.push(entry);
+                if (!byClass.has(key)) byClass.set(key, { className: cn, entries: [], ids: new Set() });
+                const group = byClass.get(key);
+                group.entries.push(entry);
+                if (s && s.teacherUid === user.uid && s.classId && cn !== names.get(this.SANDBOX_CLASS_ID)) group.ids.add(s.classId);
             }
 
             // Paper teams have no AR sessions, so the session feed alone can
@@ -827,23 +863,54 @@ const LeaderboardSystem = {
             // one entry per paper team so they rank alongside AR teams — and
             // make sure a class that is ENTIRELY paper (the usual case: one
             // condition per class) still gets its snapshot published.
-            const paperByClass = await this._fetchPaperTeamEntries(db, user.uid, names);
+            const paperByClass = await this._fetchPaperTeamEntries(db, user.uid, names, gone);
             for (const [key] of paperByClass) {
                 if (!byClass.has(key)) {
-                    byClass.set(key, { className: key === 'default' ? null : key, entries: [] });
+                    byClass.set(key, { className: key === 'default' ? null : key, entries: [], ids: new Set() });
                 }
             }
+
+            // The feed is the account's newest sessions. Once those are not all
+            // of them, the class's earlier ones are read by its id, or its board
+            // would lose the first weeks. They are read only for a class with
+            // something new since this device last published it: the board of
+            // any other stands, so opening the page costs what it did.
+            const FS = window.FirebaseService;
+            const windowIsFull = !!(FS && FS.windowIsFull);
+            let published = {};
+            try { published = JSON.parse(localStorage.getItem(this.PUBLISHED_KEY) || '{}') || {}; } catch (e) { published = {}; }
+            const basis = {};
 
             const writes = [];
             let deferred = 0;
             for (const [key, group] of byClass) {
                 const preset = (group.className && presetByClass.get(group.className)) || 'default';
-                const aggregated = this._aggregateTeamsFromSessions(group.entries, null, preset);
+                const docId = this._snapshotDocId(user.uid, key === 'default' ? null : key);
+                const score = (entries) => this._aggregateTeamsFromSessions(entries, null, preset);
+                let aggregated = score(group.entries);
                 // A class with runs still loading on the local device is not
                 // published: its students keep the last snapshot rather than
                 // standings that leave those runs out (a lower Done count, a
                 // score from an earlier run).
-                if (aggregated.some((t) => t.loadingRuns > 0)) { deferred++; continue; }
+                const loading = () => aggregated.some((t) => t.loadingRuns > 0);
+                if (loading()) { deferred++; continue; }
+                let from = null;
+                if (windowIsFull && group.ids.size) {
+                    from = JSON.stringify([this._newestSave(group.entries), preset, paperByClass.get(key) || []]);
+                    if (published[docId] === from) { deferred++; continue; }
+                    try {
+                        const read = await Promise.all([...group.ids].map((id) => FS.getEarlierSessions(id)));
+                        if (read.includes(null)) from = null;   // no index yet: the window alone, as before
+                        const held = new Set(group.entries.map(({ session: s }) => s.sessionId || s.id));
+                        aggregated = score(group.entries.concat(read.flat()
+                            .filter((entry) => entry && !held.has(entry.session.sessionId || entry.session.id))));
+                    } catch (e) {
+                        console.warn('[Leaderboard] earlier lessons could not be read, the last standings stay:', e);
+                        deferred++;
+                        continue;
+                    }
+                    if (loading()) { deferred++; continue; }
+                }
                 let classTeams = this.processTeamsForLeaderboard(aggregated);
                 // Merge the class's paper teams; an AR entry wins a duplicate
                 // (a team reassigned mid-study has richer AR evidence).
@@ -862,8 +929,8 @@ const LeaderboardSystem = {
                 // Doc id is scoped to the publishing teacher so two teachers
                 // with an identically-named class (or unstamped 'default'
                 // sessions) can never clobber each other's snapshot. Doc ids
-                // may not contain '/'; keep the rest readable.
-                const docId = this._snapshotDocId(user.uid, key === 'default' ? null : key);
+                // may not contain '/'; keep the rest readable (_snapshotDocId).
+                if (from) basis[docId] = from;
                 writes.push(db.collection('classLeaderboards').doc(docId).set({
                     className: group.className,
                     teams: JSON.parse(JSON.stringify(classTeams)),
@@ -878,6 +945,9 @@ const LeaderboardSystem = {
             if (writes.length === 0) return false;
             await Promise.all(writes);
             this._lastPublishedAt = Date.now();
+            try {
+                if (windowIsFull) localStorage.setItem(this.PUBLISHED_KEY, JSON.stringify({ ...published, ...basis }));
+            } catch (e) { /* a full or blocked store: they are published again next time */ }
             return true;
         } catch (e) {
             console.warn('[Leaderboard] Standings publish failed:', e);
@@ -885,10 +955,21 @@ const LeaderboardSystem = {
         }
     },
 
+    /** When the newest of these sessions was last written, in ms. */
+    _newestSave(entries) {
+        return entries.reduce((newest, { session: s }) => {
+            const at = s.savedAt;
+            return Math.max(newest, (at && typeof at.toMillis === 'function' ? at.toMillis() : 0)
+                || Date.parse(s.lastActivityAt || s.startTime) || 0);
+        }, 0);
+    },
+
     /**
-     * { presets, names } of the signed-in teacher's classes. `names` is
-     * Map<classId, today's class name>. `presets` is Map<className, presetId>
-     * of the classes that chose a non-default leaderboard preset and carry no
+     * { presets, names, gone } of the signed-in teacher's classes. `names` is
+     * Map<classId, today's class name>. `gone(classId, className)` tells a
+     * class that is no longer in the list; the sandbox's runs can carry any
+     * id, and nothing is gone while the list could not be read. `presets` is
+     * Map<className, presetId> of the classes that chose a non-default leaderboard preset and carry no
      * research pin. The class list is teacherClasses/{uid}; the pins are teacherConditions/{uid}
      * plus the ones the browser holds (marsvet-condition-assignments, the
      * hub's map on the same origin), and a class pinned in either scores
@@ -898,6 +979,8 @@ const LeaderboardSystem = {
     async _fetchClassPresets(db, uid) {
         const out = new Map();
         const names = new Map();
+        const withoutId = [this.SANDBOX_CLASS_NAME];
+        let listed = false;
         const ARMS = ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'];
         const pinned = (map, name) => !!(map && map[name] && ARMS.indexOf(map[name].condition) !== -1);
         try {
@@ -909,9 +992,11 @@ const LeaderboardSystem = {
             let localPins = {};
             try { localPins = JSON.parse(localStorage.getItem('marsvet-condition-assignments') || '{}') || {}; } catch (e) { localPins = {}; }
             const classes = (classesSnap && classesSnap.exists && (classesSnap.data() || {}).classes) || [];
+            listed = Array.isArray(classes) && classes.length > 0;
             (Array.isArray(classes) ? classes : []).forEach((c) => {
                 if (!c || typeof c.name !== 'string') return;
                 if (c.specId && c.name) names.set(c.specId, c.name);
+                else withoutId.push(c.name);
                 if (out.has(c.name)) return;
                 const preset = this.presetId(c.leaderboardWeights);
                 if (!preset || preset === 'default') return;
@@ -922,7 +1007,8 @@ const LeaderboardSystem = {
             console.warn('[Leaderboard] class scoring presets unavailable, publishing with the default:', e);
             out.clear();
         }
-        return { presets: out, names };
+        const gone = (id, name) => listed && !!id && !names.has(id) && !withoutId.includes(name);
+        return { presets: out, names, gone };
     },
 
     /**
@@ -934,7 +1020,7 @@ const LeaderboardSystem = {
      * appears on the board from week 1. Best-effort: any failure returns
      * what was collected so the AR publish is never blocked.
      */
-    async _fetchPaperTeamEntries(db, uid, names) {
+    async _fetchPaperTeamEntries(db, uid, names, gone) {
         const out = new Map();
         try {
             // Owner-scoped. paperProgress docs are keyed {uid}__{classId}
@@ -953,6 +1039,8 @@ const LeaderboardSystem = {
                 const docIdClass = String(doc.id).indexOf('__') !== -1
                     ? String(doc.id).split('__')[1] : doc.id;
                 const classId = pp.classId || docIdClass;
+                // An old progress log can carry the class's name for its id.
+                if (gone && classId !== pp.className && gone(classId, pp.className)) continue;
 
                 // Per-student aggregates across every logged week.
                 const byStudent = {};
@@ -1061,6 +1149,32 @@ const LeaderboardSystem = {
             ? 'default'
             : (String(key).replace(/[\/\\#?%]+/g, '_').slice(0, 100) || 'default');
         return teacherUid + '__' + safeClass;
+    },
+
+    /**
+     * The published standings of a class that was deleted or renamed. Left
+     * under the old name, they would be shown to the students of the next
+     * class that gets it. A renamed class takes its own along to the new name,
+     * so its students have them until they are published again. Best-effort:
+     * the class itself is saved by then.
+     */
+    async retireClassSnapshot(oldName, newName = null) {
+        try {
+            if (typeof firebase === 'undefined' || !firebase.firestore ||
+                !firebase.apps || !firebase.apps.length) return;
+            const user = (firebase.auth && firebase.auth().currentUser) || null;
+            if (!user || user.isAnonymous) return;
+            const boards = firebase.firestore().collection('classLeaderboards');
+            const from = this._snapshotDocId(user.uid, oldName);
+            const to = newName && this._snapshotDocId(user.uid, newName);
+            const snap = await boards.doc(from).get();
+            // 'A/B' and 'A_B' share a doc: it can be the other class's.
+            if (!snap.exists || (snap.data() || {}).className !== oldName) return;
+            if (to) await boards.doc(to).set({ ...snap.data(), className: newName });
+            if (to !== from) await boards.doc(from).delete();
+        } catch (e) {
+            console.warn('[Leaderboard] the standings under the old class name could not be removed:', e);
+        }
     },
 
     fetchPublishedClassTeams() {
@@ -1201,10 +1315,8 @@ const LeaderboardSystem = {
         for (const entry of (sessionsWithEvents || [])) {
             const session = entry.session || {};
             // Scope to the selected class: when a class is active, only count
-            // sessions stamped with that class. (Legacy sessions with no
-            // className are excluded while a class is selected — same as the
-            // hub's own className-filtered queries.)
-            if (classFilter && session.className !== classFilter) continue;
+            // sessions stamped with that class (_inClass).
+            if (classFilter && !this._inClass(session)) continue;
             // Training runs (Week 0 "Ministry of Augmentation") never score:
             // competition starts fair in Week 1.
             if (this.isPracticeScenario(session.scenarioId)) continue;
@@ -2388,10 +2500,11 @@ const LeaderboardSystem = {
     },
 
     // ========================================
-    // CSV EXPORT (TEACHER) - Uses 6 Core LA Metrics
+    // EXCEL EXPORT (TEACHER) - Uses 6 Core LA Metrics
     // ========================================
 
-    async exportToCSV() {
+    /** The header and one row per team, for MV.xlsx (js/shared/mv-xlsx.js). */
+    async exportRows() {
         const teams = await this.getAllTeams();
 
         // Headers reflect the 6 core LA metrics per Implementation Guide.
@@ -2440,38 +2553,22 @@ const LeaderboardSystem = {
             ];
         });
 
-        // CSV-safe cell: neutralise formula injection (=,+,-,@ / tab / CR) and
-        // RFC-4180 quote. team.teamName is attacker-supplied free text. A real
-        // number stays a number: the guard would make a negative delta text.
-        // MV.csv.cell, js/shared/mv-core.js.
-        const csvCell = (val) => MV.csv.cell(val);
-        const csv = [
-            headers.join(','),
-            ...rows.map(row => row.map(csvCell).join(','))
-        ].join('\n');
-
-        return csv;
+        return [headers, ...rows];
     },
 
-    downloadCSV(filename = 'leaderboard.csv') {
-        this.exportToCSV().then(csv => {
-            const blob = new Blob([csv], { type: 'text/csv' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            a.click();
-            URL.revokeObjectURL(url);
-            // The standings are computed from the event stream, so the CSV
+    downloadTeams(filename, sheet) {
+        this.exportRows().then(rows => {
+            MV.xlsx.download(filename, sheet, rows);
+            // The standings are computed from the event stream, so the file
             // ships the register of its known discontinuities beside it. The
             // helper lives in analytics/data-export.js, which the hub (the
-            // only page with the teacher's Export CSV) loads; a page without
-            // it says so rather than shipping the CSV bare in silence.
+            // only page with the teacher's export) loads; a page without
+            // it says so rather than shipping the file bare in silence.
             if (typeof window.MARSVET_downloadDiscontinuityRegister === 'function') {
                 window.MARSVET_downloadDiscontinuityRegister({ files: [filename], delayMs: 500 });
             } else {
                 console.error('[LeaderboardSystem] analytics/data-export.js is not loaded — ' +
-                    'the CSV was saved without its discontinuity register');
+                    'the file was saved without its discontinuity register');
             }
         });
     },

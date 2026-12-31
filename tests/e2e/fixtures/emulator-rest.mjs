@@ -91,6 +91,30 @@ export async function setDoc(path, data) {
     }), `set ${path}`);
 }
 
+/** Many writes, 400 to a commit, as the owner. */
+async function commit(writes, what) {
+    for (let i = 0; i < writes.length; i += 400) {
+        await ok(await fetch(`${docsUrl()}:commit`, {
+            method: 'POST', headers: JSON_OWNER, body: JSON.stringify({ writes: writes.slice(i, i + 400) }),
+        }), what);
+    }
+}
+const docName = (path) => `projects/${PROJECT}/databases/(default)/documents/${path}`;
+
+/** setDoc for many: `docs` as [path, data] pairs. */
+export const setDocs = (docs) => commit(docs.map(([path, data]) => ({ update: { name: docName(path), fields: toFields(data) } })), 'set documents');
+
+/** Sets the fields of `patch` on every document of `paths`, the others left; a null field is removed. */
+export function patchDocs(paths, patch) {
+    const fields = toFields(Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== null)));
+    return commit(paths.map((path) => ({
+        update: { name: docName(path), fields }, updateMask: { fieldPaths: Object.keys(patch) }, currentDocument: { exists: true },
+    })), 'patch documents');
+}
+
+/** Deletes every document of `paths`. */
+export const deleteDocs = (paths) => commit(paths.map((path) => ({ delete: docName(path) })), 'delete documents');
+
 /** The document at `path` as a plain object, or null. */
 export async function readDoc(path) {
     const res = await fetch(`${docsUrl()}/${path}`, { headers: OWNER });

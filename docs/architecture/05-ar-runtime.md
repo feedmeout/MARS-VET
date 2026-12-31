@@ -1041,7 +1041,8 @@ demo's address for each station).
 decision of 26 November 2026) runs the mode whatever the switch says, for a viva or
 a visit: every station with a camera button per role, each station's card full
 screen (`?card=<key>`) and as A4 sheets whose QR codes open the station in the
-demo (`?station=<key>`). Once a station is open, any other station's card in
+demo (`?station=<key>`; an address with a station that does not exist says so,
+over the list of stations). Once a station is open, any other station's card in
 the camera opens that station (above). `js/camera-demo.js` makes its tab a demonstration tab
 (`marsvet-demo-mode`, so `firebase-config.js` swaps in the in-browser backend
 of `js/demo-mode.js`: sample data, nothing saved, no account) and sets
@@ -1161,9 +1162,9 @@ art is never changed.
   and a tilt still moves it a little. A late reading (a busy page) is still a
   turn; only a leap of more than a radian (the browser re-basing its heading)
   is not. iPhones ask
-  once for motion access, from a button on the stage ("Tap to see in 3D"),
-  which stands in the first corner with no clue's ring under it, or the one that
-  leaves the rings most room (`placeButton`).
+  once for motion access, from "See in 3D" in the bottom bar (`.cam-3d-btn`,
+  before Decide, as a teacher's scene's; on the picture it covered signs and
+  clues).
   Chrome 152 and later have the same question, but send the readings without it
   while the site's sensor setting is allowed (the default), so the room reads
   that setting (`navigator.permissions`, `accelerometer`, a name Safari does not

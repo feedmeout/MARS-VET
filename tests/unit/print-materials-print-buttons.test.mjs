@@ -138,13 +138,14 @@ test('while a set is being made nothing can be printed, and on a slow line the n
 test('the buttons and the note come and go with the pages, and the note counts the sheets', () => {
     const actions = { style: { display: 'none' } };
     const note = { hidden: true, textContent: '', innerHTML: '', dataset: {} };
+    const output = { dataset: {} };
     let stations = 0;
     const captions = [];
     const paper = (kind, n) => ({ dataset: { paper: kind, n }, querySelector: () => ({ set textContent(t) { captions.push(t); } }) });
     const ctx = {
-        window: {}, hubT: (key, fallback) => fallback,
+        window: {}, hubT: (key, fallback) => fallback, mcV2Escape: (s) => String(s).replace(/</g, '&lt;'),
         document: {
-            getElementById: (id) => ({ 'cards-print-actions': actions, 'cards-print-note': note }[id] || null),
+            getElementById: (id) => ({ 'cards-print-actions': actions, 'cards-print-note': note, 'physical-cards-output': output }[id] || null),
             querySelectorAll: (sel) => (/cm-paper$/.test(sel) ? (stations ? [paper('case', 1), paper('cards', 1), paper('shared', 2), paper('teacher', 0), paper('observer', 0)] : []) : { length: stations }),
         },
     };
@@ -168,7 +169,15 @@ test('the buttons and the note come and go with the pages, and the note counts t
     ctx.pmSyncPrintButtons();
     assert.match(note.innerHTML, /Small letters \(station 2, teacher sheet\)/);
     ctx.pmSyncPrintButtons([]);
-    assert.doesNotMatch(note.innerHTML, /Small/, 'another set: its own note');
+    assert.doesNotMatch(note.innerHTML, /Small|missing/, 'another set: its own note');
+    // A picture by web address that did not come is named before anybody prints.
+    output.dataset.missing = JSON.stringify([{ station: 1, name: 'The <plate>' }, { station: 2, name: 'https://pictures.test/a.png' }]);
+    ctx.pmSyncPrintButtons([]);
+    assert.match(note.innerHTML, /^<b>Pictures missing from the sheets: “The &lt;plate>” \(station 1\), “https:\/\/pictures\.test\/a\.png” \(station 2\)\.<\/b> They did not load from their web address\. Save each picture and upload it in the Scene Builder, which holds one picture for each station\./);
+    assert.match(note.innerHTML, /Each team gets 4 sheets/, 'and the set can be printed');
+    output.dataset.missing = '[]';
+    ctx.pmSyncPrintButtons([]);
+    assert.doesNotMatch(note.innerHTML, /missing/);
     stations = 0;
     ctx.pmSyncPrintButtons();
     assert.deepEqual([actions.style.display, note.hidden, note.textContent], ['none', true, '']);

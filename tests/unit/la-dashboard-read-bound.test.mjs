@@ -275,6 +275,7 @@ test('case 9: the lesson a full window cuts part way is marked, and only that on
 function lessons(all, { broken = false } = {}) {
     const h = harness({ sessions: 0 });
     const reads = [];
+    const tries = [];
     const docs = () => all.map(([id, classId, hours, scenarioId = 'w2']) => ({ id, data: () =>
         ({ sessionId: id, teacherUid: 'T1', classId, scenarioId, startTime: iso(T0 - hours * 3600 * 1000), savedAt: 1 }) }));
     const q = (st) => ({
@@ -283,6 +284,7 @@ function lessons(all, { broken = false } = {}) {
         startAfter: (doc) => q({ ...st, after: doc.id }),
         limit: (n) => q({ ...st, limit: n }),
         get: async () => {
+            if (st.after) tries.push(st.limit);
             if (st.after && broken) throw new Error('unavailable');
             let rows = docs();
             if (st.after) rows = rows.slice(rows.findIndex((d) => d.id === st.after) + 1);
@@ -296,8 +298,8 @@ function lessons(all, { broken = false } = {}) {
     const events = h.svc._scopedCollection;
     h.svc._scopedCollection = async (name) => (name === 'sessions' ? q({}) : events(name));
     const marked = (entries) => Array.from(entries).filter((e) => e.cut).map((e) => e.session.sessionId);
-    return { all, reads,
-        cut: async (limit) => marked(await h.svc.getAllSessionsWithEvents(limit)),
+    return { all, reads, tries,
+        cut: async (limit, opts) => marked(await h.svc.getAllSessionsWithEvents(limit, opts)),
         live: (limit) => new Promise((done) => { const stop = h.svc.subscribeToAllSessions((e) => { stop(); done(marked(e)); }, limit); }) };
 }
 
@@ -334,4 +336,30 @@ test('case 12: the sessions before the window are read once a page, and at most 
     page.all.sort((a, b) => a[2] - b[2]);
     assert.equal((await page.cut(10)).length, 7, 'the window has moved on, and both lessons are still marked');
     assert.deepEqual(page.reads, [200], 'with no other read');
+});
+
+// Fails against the unmodified tree: the leaderboard's call read the 200 too.
+test('case 13: the leaderboard, which never asks what is cut, does not pay for the read', async () => {
+    const page = lessons([['new', 'C03', 0], ['a1', 'C01', 100], ['a0', 'C01', 100.1]]);
+    assert.deepEqual(await page.cut(2, { markCut: false }), []);
+    assert.deepEqual(page.tries, []);
+    assert.deepEqual(await page.cut(2), ['a1'], 'the dashboard still reads it');
+    assert.match(read('ar-app/js/leaderboard-system.js'),
+        /getAllSessionsWithEvents\(\s*500, \{[^}]*\bmarkCut: false \}/);
+});
+
+// Fails against the unmodified tree: a try at every call, five in all.
+test('case 14: a read that failed is not tried again at every snapshot, only after ten minutes', async () => {
+    const page = lessons([['new', 'C03', 0], ['a1', 'C01', 100], ['a0', 'C01', 100.1]], { broken: true });
+    const realNow = Date.now;
+    try {
+        let now = realNow();
+        Date.now = () => now;
+        assert.deepEqual(await Promise.all([page.cut(2), page.live(2)]), [['a1'], ['a1']]);
+        for (let i = 0; i < 3; i++) { now += 60000; assert.deepEqual(await page.live(2), ['a1'], 'the oldest lesson stays marked'); }
+        assert.equal(page.tries.length, 1);
+        now += 10 * 60000;
+        await page.cut(2);
+        assert.equal(page.tries.length, 2);
+    } finally { Date.now = realNow; }
 });

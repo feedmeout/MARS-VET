@@ -85,6 +85,7 @@ function recorder({ hasUndoUI = true, unsure = false } = {}) {
     const obj = new Function('window', 'Set', 'localStorage',
         `return ({
             ${method(APP, '_localSubmitFallback')},
+            ${method(APP, '_seatMayHavePassed')},
             ${method(APP, '_markWritingAnalyticsCommitted')},
             ${method(APP, '_persistWritingCommitted')}
         });`)(window_, Set, localStorage_);

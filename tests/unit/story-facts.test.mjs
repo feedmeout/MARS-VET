@@ -354,7 +354,7 @@ test('the sponsor of the festival has the name on the contract, and the older na
     const texts = words(story('tourism-06')).concat(words(scene('tourism-06', 0)), words(scene('tourism-06', 1)));
     assert.deepEqual(texts.filter((s) => /naxos/i.test(s)), []);
     assert.ok(texts.some((s) => /OLIO HELLAS/.test(s)));
-    for (const [loc, n] of [[0, 6], [1, 5], [1, 6]]) {
+    for (const [loc, n] of [[1, 5], [1, 6]]) {
         assert.equal(grade('tourism-06', loc, n, 'Olio Hellas'), 'correct', `station ${loc + 1}, blank ${n}`);
         assert.equal(grade('tourism-06', loc, n, 'Naxos Gold'), 'correct', `station ${loc + 1}, blank ${n}: as the page said before`);
     }
@@ -566,4 +566,529 @@ test('the overbooking crisis: moving the journalist is not wrong in one answer a
     assert.match(outcome('tailored_hybrid').el, /παίρνει τη συνέντευξη που ζήτησε/);
     assert.match(outcome('cost_minimization').en, /Walking the journalist with no interview and no care virtually guarantees/);
     assert.match(outcome('cost_minimization').el, /Η μεταφορά της δημοσιογράφου χωρίς συνέντευξη και φροντίδα εγγυάται/);
+});
+
+// The rooftop card gave the nitrogen test of a VRF system at 28 bar. The high
+// side of such a system is tested at 38 bar, and the pressure is held for 24
+// hours, so the decision must not have ODU-1 signed off the same evening.
+// Fails against the unmodified tree: 1 of 1.
+test('the hotel handover: the pressure test is 38 bar for 24 hours, on the card and in the key', () => {
+    const texts = words(story('hvac-refrigeration-04'));
+    const given = texts.filter((t) => /\d+[ -]bar\b/.test(t));
+    assert.equal(given.length, 2, 'the finding, in English and in Greek');
+    for (const t of given) assert.match(t, /38 bar, held for 24 hours|38 bar για 24 ώρες/);
+    assert.equal(grade('hvac-refrigeration-04', 0, 1, '38 bar'), 'correct');
+    assert.notEqual(grade('hvac-refrigeration-04', 0, 1, '28 bar'), 'correct');
+    const said = words(story('hvac-refrigeration-04').decisionPoints[0]);
+    assert.equal(said.filter((t) => /signed off|υπογράφεται|επικυρωμένη βάση/.test(t)).length, 0);
+    assert.equal(said.filter((t) => /for 24 hours|για 24 ώρες/.test(t)).length, 2);
+});
+
+// No law sets +7 °C for a cooler: a restaurant sets its limits in its own
+// food-safety plan (HACCP). The story taught it as the "mandatory disposal
+// threshold", gave a false report a fine of €5,000, and had a second violation
+// within 12 months close the kitchen for 3–5 days by itself, on the picture too.
+// Fails against the unmodified tree: 1 of 1.
+test('the walk-in cooler: +7 °C is the limit of the restaurant\'s plan, and no rule closes it for a set time', () => {
+    const texts = words(story('hvac-refrigeration-05'));
+    const limit = texts.filter((t) => /7 ?°C/.test(t) && /limit|όριο|thrown away|πετιούνται/.test(t));
+    assert.equal(limit.length, 10, 'two findings, the Critic\'s key detail, and the later card with its scene, in English and in Greek');
+    for (const t of limit) assert.match(t, /plan|σχέδιο/i);
+    const falseReport = texts.filter((t) => /5[.,]?000/.test(t));
+    assert.equal(falseReport.length, 4, 'the card and its scene, in English and in Greek');
+    for (const t of falseReport) assert.match(t, /by contract|βάσει σύμβασης/);
+    const room = scene('hvac-refrigeration-05', 1);
+    const shown = [...texts, picture('hvac-refrigeration-05', 1), read(room.targetImg)];
+    const invented = /mandatory|υποχρεωτικής|disposal|όριο απόρριψης|12 months|12 μηνών|3[-–]5[ -](?:day|ημερ)|automatic|αυτόματη/;
+    assert.deepEqual(shown.map((t) => (invented.exec(t) || [])[0]).filter(Boolean), []);
+    for (const art of shown.slice(-2)) assert.match(art, /may be closed until put right/);
+    assert.doesNotMatch(read('js/guide-lines.js'), /legal limit|νόμιμο όριο/, 'the hint at the thermometer');
+});
+
+// At the second station of the late arrival Room 507 has a leak and is out until
+// the next afternoon, so releasing the group's block gives the guest no room. The
+// panel, a finding and the note on the picture still told the night manager to
+// override it. Only the Navigator knows what is wrong with the room, so the panel
+// names the alert and not the leak. The guest gets Junior Suite 601: 504 looks on
+// the garden. And the hint asked the team to hide the fault that the sample report
+// explains honestly.
+// Fails against the unmodified tree: 1 of 1.
+test('the late arrival: no override frees a room under repair, 504 is no suite, and the honest answer counts', () => {
+    const { content } = story('tourism-01').locations[1];
+    const panel = content.arContent[0].content, held = content.hotspots.find((h) => /507/.test(h.label.en)).expectedDiagnosis;
+    assert.match(panel.en, /^Room 507: maintenance alert/);
+    assert.match(panel.el, /^Δωμάτιο 507: ειδοποίηση συντήρησης/);
+    assert.match(held.en, /override is not enough tonight/);
+    assert.match(held.el, /Απόψε η έγκριση \(override\) του διευθυντή δεν αρκεί/);
+    for (const t of [panel.en, held.en, panel.el, held.el]) assert.doesNotMatch(t, /leak|διαρρο/i, 'the Navigator\'s own fact');
+    for (const art of [picture('tourism-01', 1), read(scene('tourism-01', 1).targetImg)]) {
+        assert.match(art, /507 has a maintenance alert/);
+        assert.doesNotMatch(art, /override/i);
+    }
+    assert.equal(grade('tourism-01', 1, 7, 'Junior Suite 601'), 'correct');
+    assert.notEqual(grade('tourism-01', 1, 7, '504 with a sea-view compensation'), 'correct');
+    for (const t of ['We explained the leak honestly and apologised', 'a free upgrade', 'Εξηγήσαμε με ειλικρίνεια τη διαρροή', 'ζητήσαμε συγγνώμη']) {
+        assert.equal(grade('tourism-01', 1, 9, t), 'correct', t);
+    }
+    assert.doesNotMatch(JSON.stringify(blank('tourism-01', 1, 9).hint), /forbids|απαγορεύει/);
+});
+
+// A hotel may film its entrances, the reception and the way to the lifts and the
+// stairs; it may not film the corridor to the bedrooms or a pool. The missing
+// valuables had both on the security screens. The attendant moved a guest's jewels
+// and cash and told nobody, and the last decision said that she had done "exactly
+// as she should". From 13:45 to 17:30 is no "five hours".
+// Fails against the unmodified tree: 1 of 1.
+test('the missing valuables: no camera in the corridor or at the pool, and valuables stay where they lie', () => {
+    const texts = [...words(story('tourism-03')), ...words(scene('tourism-03', 1)), read('js/guide-lines.js')];
+    assert.deepEqual(texts.filter((t) => /corridor (?:camera|footage)|κάμερα(?:ς)? (?:του )?διαδρόμου|πλάνα του διαδρόμου/i.test(t)), []);
+    const record = story('tourism-03').locations[1].content.roleExclusiveInfo.navigator;
+    assert.match(record.en, /My record shows the third-floor stairs camera off from 06:00 to 08:00\./);
+    assert.match(record.el, /κλειστή την κάμερα σκάλας του τρίτου ορόφου από 06:00 έως 08:00\./);
+    for (const art of [picture('tourism-03', 1), read(scene('tourism-03', 1).targetImg)]) {
+        assert.match(art, /CAM-03 STAIRS 3F/);
+        assert.match(art, /CAM-05 SIDE DOOR/);
+        assert.doesNotMatch(art, /corridor|CAM-\d+ POOL/i);
+    }
+    const said = story('tourism-03').decisionPoints.flatMap((d) => Object.values(d.feedbackByOptionId || {}));
+    const cleaning = said.find((f) => /[Tt]idier housekeeping/.test(f.en));
+    assert.match(cleaning.en, /should have left the valuables in place and told her supervisor/);
+    assert.match(cleaning.el, /έπρεπε να αφήσει τα τιμαλφή στη θέση τους και να ενημερώσει τον προϊστάμενό της/);
+    assert.deepEqual(texts.filter((t) => /exactly as she should|ακριβώς όπως έπρεπε|five-hour|πεντάωρη/.test(t)), []);
+});
+
+// The timeline of the first report asks for confirmed facts, and its key took
+// 08:00, when the wife only believed that her husband had sailed, and 17:00, when
+// nothing happened in the room. Two hints of the second report asked for things
+// that no text shows: what lay in the opened safe, and a final security review.
+// Fails against the unmodified tree: 1 of 1.
+test('the missing valuables: a belief is no confirmed fact, and each hint asks for something the team can find', () => {
+    for (const n of [5, 6, 7, 8]) {
+        for (const t of ['08:00', '8:00', '17:00']) assert.notEqual(grade('tourism-03', 0, n, t), 'correct', `blank ${n}: ${t}`);
+        for (const t of ['10:00', '11:15', '13:45']) assert.equal(grade('tourism-03', 0, n, t), 'correct', `blank ${n}: ${t}`);
+    }
+    const hints = [5, 9].flatMap((n) => Object.values(blank('tourism-03', 1, n).hint));
+    assert.deepEqual(hints.filter((t) => /finally opened|άνοιξε τελικά|security review|τελικός έλεγχος/.test(t)), []);
+    for (const t of ['card 318-B at 11:15', "Mr Baxter's card", 'η κάρτα του κ. Baxter στις 11:15']) assert.equal(grade('tourism-03', 1, 5, t), 'correct', t);
+});
+
+// The Navigator holds water above live wiring and had to wait for the rains; no
+// deadline of the decision named the room. The Greek law on two weeks' notice for
+// a new hire does not exist, and a Greek hotel has no operating licence to renew:
+// what the inspection keeps valid is the fire safety certificate. Pipes do not
+// freeze on an island in October, and a statement can be signed anywhere.
+// Fails against the unmodified tree: 1 of 1.
+test('the hotel handover: the power goes off first, and no invented law or frost sets a deadline', () => {
+    const s = story('tourism-04'), second = s.locations[1].content;
+    assert.match(second.roleExclusiveInfo.navigator.en, /leak in Room 412: power off now, repair before October rains/);
+    assert.match(second.roleExclusiveInfo.navigator.el, /διαρροή στο Δωμάτιο 412\. Κόψε το ρεύμα, επισκευή πριν τις βροχές/);
+    const plan = s.decisionPoints[1];
+    assert.match(plan.situation.en, /^The power in Room 412 is already off\./);
+    assert.match(plan.situation.el, /^Το ρεύμα στο Δωμάτιο 412 έχει ήδη κοπεί\./);
+    assert.match(second.narrativePerspectives.recorder.keyDetail.en, /fire safety certificate/);
+    assert.match(second.narrativePerspectives.recorder.keyDetail.el, /πιστοποιητικό πυρασφάλειας/);
+    const options = plan.options.flatMap((o) => [o.text.en, o.text.el]).join(' ');
+    assert.doesNotMatch(options, /certificate|πιστοποιητικ/i, 'the certificate is the Recorder\'s to tell');
+    const texts = [...words(s), ...words(scene('tourism-04', 1))].filter((t) => !/^operating licen[cs]e$/.test(t));
+    assert.deepEqual(texts.filter((t) => /notice period for new hires|προειδοποίηση δύο εβδομάδων|legally fill|operating licence|άδεια λειτουργίας|losing the licence|freeze|παγετ|statement remotely|εξ αποστάσεως|courtesy|από ευγένεια/i.test(t)), []);
+    for (const art of [picture('tourism-04', 1), read(scene('tourism-04', 1).targetImg)]) {
+        assert.match(art, /storms in Nov!/);
+        assert.doesNotMatch(art, /freeze/i);
+    }
+});
+
+// "Document that must be collected before seasonal staff leave" took a uniform and a
+// badge. The guide gave the disputed invoice a last day that the story does not
+// know.
+// Fails against the unmodified tree: 1 of 1.
+test('the hotel handover: the document is the witness statement, and one invoice is disputed', () => {
+    for (const t of ['uniforms', 'ID badges', 'οι στολές', 'οι κάρτες']) assert.notEqual(grade('tourism-04', 1, 7, t), 'correct', t);
+    for (const t of ["Maria's witness statement", 'η κατάθεση της Μαρίας']) assert.equal(grade('tourism-04', 1, 7, t), 'correct', t);
+    for (const t of ['the fire safety certificate', 'το πιστοποιητικό πυρασφάλειας']) assert.equal(grade('tourism-04', 1, 5, t), 'correct', t);
+    assert.doesNotMatch(read('js/guide-lines.js'), /settled before 3 October|διευθετηθεί πριν από τις 3 Οκτωβρίου|appointment the licence depends on/);
+});
+
+// The hotel is full, and the praised plan gave the honeymooners a suite without a
+// word on the guest who sleeps in it, and sent the guest with the walking stick to
+// the villa unseen. "78% of walked guests" stood as a fact of the whole trade; it is
+// this hotel's own record. Three guests less Mr Katsaros are the two who move, so
+// the journalist is one of them.
+// Fails against the unmodified tree: 1 of 1.
+test('the double booking: a taken suite is given up by agreement, and the villa only without steps', () => {
+    const [first, second, last] = story('tourism-05').decisionPoints;
+    const plan = last.options.find((o) => o.id === 'tailored_hybrid').consequence;
+    assert.match(plan.en, /One suite guest \(not the corporate clients\) must agree to move/);
+    assert.match(plan.el, /Ένας πελάτης σουίτας \(όχι οι εταιρικοί\) πρέπει να δεχτεί/);
+    assert.match(plan.en, /only if it has no steps and he agrees/);
+    assert.match(plan.el, /μόνο αν δεν έχει σκαλιά και αν συμφωνεί/);
+    assert.match(first.options[0].consequence.en, /our record shows that 78% of moved guests/);
+    assert.match(first.options[0].consequence.el, /το αρχείο μας δείχνει ότι το 78%/);
+    assert.match(second.options[0].consequence.en, /So the journalist would be one of the two/);
+    assert.match(second.options[0].consequence.el, /Άρα η δημοσιογράφος θα ήταν μία από τους δύο/);
+});
+
+// Inspectors of the Michelin guide are anonymous and pay their bill: no hotel holds
+// a private room for one. The sound permit comes from the municipality, and the
+// praised answer had a guest of honour use her public office to hurry it.
+// Fails against the unmodified tree: 1 of 1.
+test('the festival: the private room is for a journalist, and the municipality is asked for the permit', () => {
+    const s = story('tourism-06'), record = s.locations[1].content.roleExclusiveInfo.critic;
+    assert.match(record.en, /private dining room is reserved for a “food journalist”/);
+    assert.match(record.el, /κλεισμένη για «δημοσιογράφο γαστρονομίας»/);
+    const texts = words(s);
+    assert.deepEqual(texts.filter((t) => /inspector|επιθεωρητή/i.test(t)), []);
+    assert.deepEqual(texts.filter((t) => /Papadaki|Παπαδάκη/.test(t) && !/VIP guest|καλεσμένη VIP/.test(t) && /permit|άδεια/.test(t)), []);
+    assert.deepEqual(texts.filter((t) => /emergency (?:sound )?permit|επείγουσα άδεια|Regional Tourism Director is|specific person|συγκεκριμένο πρόσωπο/.test(t)), []);
+    // The record on the permit pointed to somebody who "could help": the guest.
+    assert.deepEqual(texts.filter((t) => /who could help|ποιος μπορεί να βοηθήσει/.test(t)), []);
+    const choice = s.decisionPoints[0].options.find((o) => o.id === 'option_b_satellite_stations');
+    assert.match(choice.text.en, /sound permit request to the municipality/);
+    assert.match(choice.text.el, /αίτηση για άδεια ήχου στον δήμο/);
+    assert.match(choice.consequence.en, /plans quiet music in case the answer is no/);
+    assert.match(choice.consequence.el, /σχεδιάζει χαμηλή μουσική/);
+    for (const n of [7, 8, 9, 10]) {
+        for (const t of ['the municipality', 'στον δήμο έως αύριο', 'το δημαρχείο']) assert.equal(grade('tourism-06', 1, n, t), 'correct', `blank ${n}: ${t}`);
+        assert.notEqual(grade('tourism-06', 1, n, 'η δημοσιογράφος'), 'correct', `blank ${n}: the journalist is no office`);
+    }
+});
+
+// Fifteen metres from the pool leave five stations with a flame, and the plan had
+// six. The contract wants the sponsor's logo in every filmed part, so the "proven"
+// compromise needs the sponsor's yes. Two limits were called solved: the kitchen
+// holds four stations, and two temporary staff are still missing.
+// Fails against the unmodified tree: 1 of 1.
+test('the festival: the numbers of the final plan meet, and what stays open is said', () => {
+    const [first, conflicts, last] = story('tourism-06').decisionPoints;
+    assert.match(last.situation.en, /\(5 gas \+ 2 induction\)/);
+    assert.match(last.situation.el, /\(5 με αέριο \+ 2 επαγωγικοί\)/);
+    assert.match(conflicts.options[1].consequence.en, /OLIO HELLAS must agree in writing/);
+    assert.match(conflicts.options[1].consequence.el, /η OLIO HELLAS πρέπει να συμφωνήσει γραπτώς/);
+    assert.match(last.options[2].consequence.en, /if the sponsor agrees in writing/);
+    assert.match(last.options[2].consequence.el, /αν ο χορηγός συμφωνήσει γραπτώς/);
+    assert.match(first.feedbackByOptionId.option_b_satellite_stations.en, /shared between the kitchen and the terrace/);
+    assert.match(first.feedbackByOptionId.option_b_satellite_stations.el, /μοιρασμένοι στην κουζίνα και στη βεράντα/);
+    assert.match(last.options[0].consequence.en, /Two limits stay open: the kitchen has only 4 of the 6 temporary staff/);
+    assert.match(last.options[0].consequence.el, /Δύο όρια μένουν ανοιχτά: η κουζίνα έχει μόνο 4 από τους 6 έκτακτους/);
+    const cover = story('tourism-06').locations[0].content.hotspots.find((h) => h.id === 'tour06_insurance_liability_gap').expectedDiagnosis;
+    assert.doesNotMatch(cover.en + cover.el, /legally|νομικά/);
+});
+
+// The funding condition is the number of chefs, not the name of a sponsor; the
+// policy that runs out is the building's, not the new cover for open flames; and
+// no text gives six stations with a flame.
+// Fails against the unmodified tree: 1 of 1.
+test('the festival: the keys take the condition, the policy and the rule that the blank asks for', () => {
+    for (const t of ['at least 10 chefs', 'τουλάχιστον 10 σεφ']) assert.equal(grade('tourism-06', 0, 6, t), 'correct', t);
+    for (const t of ['OLIO HELLAS', 'banners at every station', 'seated gala for 200', 'πανό του χορηγού']) assert.notEqual(grade('tourism-06', 0, 6, t), 'correct', t);
+    for (const t of ['building insurance, €4,500', 'η ασφάλιση του κτιρίου']) assert.equal(grade('tourism-06', 1, 12, t), 'correct', t);
+    for (const t of ['the open flame rider', '€2,800', 'η πρόσθετη κάλυψη για φλόγα']) assert.notEqual(grade('tourism-06', 1, 12, t), 'correct', t);
+    assert.notEqual(grade('tourism-06', 1, 11, '6'), 'correct');
+    assert.equal(grade('tourism-06', 1, 11, '5 stations'), 'correct');
+});
+
+// No review platform makes a hotel answer within 72 hours: that rule is the hotel's.
+// Fails against the unmodified tree: 1 of 1.
+test('the guest review: the rule on the reply is the hotel\'s own', () => {
+    const texts = words(story('tourism-x1'));
+    assert.deepEqual(texts.filter((t) => /platform's reply rules|κανόνες απάντησης της πλατφόρμας/.test(t)), []);
+    assert.equal(texts.filter((t) => /hotel's own reply rules|κανόνες απάντησης του ξενοδοχείου/.test(t)).length, 2);
+});
+
+// EU food law lists «καρκινοειδή» and «μαλάκια» as two allergens of their own, and to
+// many Greeks «οστρακοειδή» means mussels and oysters only: a guest with a shellfish
+// allergy could be served prawns. The keys still take the older word.
+// Fails against the unmodified tree: 1 of 1.
+test('a shellfish allergy names shrimps and mussels in Greek, as the allergen list does', () => {
+    const texts = ['tourism-01', 'tourism-06'].flatMap((id) => [...words(story(id)), ...words(scene(id, 0))]);
+    assert.deepEqual(texts.filter((t) => /οστρακοειδή/.test(t)), []);
+    assert.ok(texts.filter((t) => /καρκινοειδή(?:, | και )μαλάκια/.test(t)).length >= 4);
+    for (const [id, n] of [['tourism-01', 5], ['tourism-06', 4]]) {
+        for (const t of ['αλλεργία σε καρκινοειδή', 'όχι μαλάκια', 'αλλεργία στα οστρακοειδή', 'shellfish allergy']) assert.equal(grade(id, 0, n, t), 'correct', `${id}: ${t}`);
+    }
+});
+
+// The events department lost 30% of its staffing budget, as every record of the
+// conference says, not 30% of its people. The last sentence on Elena read as if she
+// had written the email that told her to do her best with less.
+// Fails against the unmodified tree: 1 of 1.
+test('the conference: the cut of 30% is in the staffing budget, and Elena did not write to herself', () => {
+    const texts = words(story('tourism-02'));
+    assert.deepEqual(texts.filter((t) => /staff cuts?\b|30% staffing cut|περικοπ(?:ή|ές) προσωπικού|30% στη στελέχωση|write Elena's email/.test(t)), []);
+    const record = story('tourism-02').locations[1].content.roleExclusiveInfo.critic;
+    assert.match(record.en, /a 30% cut in the staffing budget and 14 complaints/);
+    assert.match(record.el, /περικοπή προϋπολογισμού προσωπικού 30% και 14 παράπονα/);
+});
+
+// The 96 words of the six hotel stories had the same line for an example: Use "…" in
+// a professional hospitality context. An example is a short sentence that is true in
+// its station and uses the word; and a night auditor closes the accounts of the day.
+// Fails against the unmodified tree: 1 of 1.
+test('each word of the hotel stories has an example of its own', () => {
+    const seen = new Set();
+    let count = 0;
+    for (const id of ['tourism-01', 'tourism-02', 'tourism-03', 'tourism-04', 'tourism-05', 'tourism-06']) {
+        story(id).locations.forEach((loc, i) => {
+            for (const { term, example } of loc.content.vocabulary) {
+                const at = `${id} station ${i + 1}, ${term}`, length = String(example).split(/\s+/).length;
+                assert.ok(String(example).toLowerCase().includes(term.toLowerCase()), `${at}: the word is used`);
+                assert.doesNotMatch(example, /professional hospitality context/, at);
+                assert.ok(length >= 6 && length <= 14, `${at}: ${length} words`);
+                assert.ok(!seen.has(example), `${at}: said once`);
+                seen.add(example);
+                count++;
+            }
+        });
+    }
+    assert.equal(count, 96);
+    const auditor = story('tourism-04').locations[0].content.vocabulary.find((v) => v.term === 'night auditor').definition;
+    assert.match(auditor.en, /closes the day's accounts/);
+    assert.match(auditor.el, /κλείνει τους λογαριασμούς της ημέρας/);
+});
+
+// The overbooking story taught a rule that does not exist: 12 (and 14) hours'
+// notice to the guests, €5,000 for each guest and €15,000 for a late notice. The
+// law asks the hotel for a stay of the same category in the same area, with the
+// transfer and any price difference paid, and the fine is €300 to €5,000. The
+// 1 km was "the policy" of a real booking site; it belongs to the story's booking.
+// Fails against the unmodified tree: 1 of 1.
+test('the overbooking crisis: the law asks for the same category and area, not for hours of notice', () => {
+    const texts = words(story('tourism-05')), all = words(DATA);
+    const invented = /1[24]-hour|(?:12|14|fourteen) hours|1[24]ωρ[οη]|1[24] ωρ(?:ών|ες)|1[24] ώρες|δεκατέσσερις ώρες|notif|προθεσμία(?:ς)? ειδοποίησης|per guest|ανά πελάτη|platform|πλατφόρμ/i;
+    assert.deepEqual(texts.filter((t) => invented.test(t)), []);
+    assert.deepEqual(all.filter((t) => /missed-notification|legal notification|νομική προθεσμία ειδοποίησης|cannot legally be relocated/.test(t)), []);
+
+    const card = texts.filter((t) => /same category|ίδιας κατηγορίας/.test(t) && /same area|ίδια περιοχή/.test(t));
+    assert.equal(card.length, 6, 'the Critic\'s card, its scene and what is read out after the first vote, in English and in Greek');
+    const fines = texts.filter((t) => /(?:^|[^\d])5[.,]000/.test(t));
+    assert.equal(fines.length, 10, 'the key detail, the manager\'s problem, two texts on asking the owner and the last decision');
+    for (const t of fines) assert.match(t, /up to (?:€5,000|5,000 euro)|reach €5,000|έως (?:€5\.000|5\.000 ευρώ)|φτάνει τα €5\.000/);
+    for (const t of texts.filter((x) => /15[.,]000/.test(x))) assert.match(t, /followers|ακολούθους|bookings|κρατήσεις|revenue|έσοδα/);
+
+    for (const t of texts.filter((x) => /(?:^|\D)1[ -]?km|(?:^|\D)1 χλμ|1 χιλιόμετρο|one kilometre|ένα χιλιόμετρο/.test(x))) {
+        assert.match(t, /booking|κράτησ|insurance|ασφάλιση|Poseidon/i);
+    }
+    assert.deepEqual(texts.filter((t) => /Booking\.com/.test(t)).map((t) => /policy|πολιτική|legal|νομικ/i.test(t)), [false, false]);
+    assert.match(story('tourism-05').characters[0].description.en, /4-star Meltemi Beach Hotel/, 'the Poseidon Palace has 4 stars too');
+
+    for (const t of ['a hotel of the same category in the same area', 'pay the transfer', '€5,000', 'κατάλυμα ίδιας κατηγορίας']) {
+        assert.equal(grade('tourism-05', 0, 8, t), 'correct', t);
+    }
+    for (const [loc, n] of [[0, 8], [1, 6]]) {
+        for (const t of ['12 hours\' notice', 'notify the guests', 'ειδοποίηση 12 ώρες πριν']) assert.notEqual(grade('tourism-05', loc, n, t), 'correct', t);
+    }
+    assert.doesNotMatch(read('js/guide-lines.js'), /notification rule|κανόνα ειδοποίησης/, 'the guide to the Critic');
+});
+
+// Six attendants were planned and four came. 17 rooms each made 68 rooms and 13
+// each made 78, so the card and the roster on the wall told of two different
+// days. 4 × 18 and 6 × 12 are both 72.
+// Fails against the unmodified tree: 1 of 1.
+test('the housekeeping roster shares out the same rooms with four attendants as with six', () => {
+    const roster = picture('tourism-x1', 1).match(/HOUSEKEEPING ROSTER[\s\S]*?Normal load: (\d+) rooms each/);
+    const each = [...roster[0].matchAll(/On duty<\/text><text[^>]*>(\d+)</g)].map((m) => Number(m[1]));
+    const [, planned, present] = roster[0].match(/Planned: (\d+) · On duty: (\d+)/).map(Number);
+    assert.equal(each.length, present, 'the attendants on duty');
+    assert.equal(each.reduce((a, b) => a + b, 0), planned * Number(roster[1]), 'the rooms of the day');
+    assert.deepEqual([...new Set(each), Number(roster[1])], [18, 12]);
+    assert.match(picture('tourism-x1', 0), /2 attendants off sick — 18 rooms each/);
+
+    const texts = [...words(story('tourism-x1')), ...words(scene('tourism-x1', 1))];
+    assert.deepEqual(texts.filter((t) => /\b1[37] (?:rooms|δωμ)|seventeen|thirteen|δεκαεπτά|δεκατρία/.test(t)), []);
+    assert.equal(texts.filter((t) => /18 rooms|18 δωμ|eighteen rooms|δεκαοκτώ δωμάτια/.test(t)).length, 11,
+        'the finding, the card and its scene, the decision, the scene\'s reading (English and Greek) and the word example');
+    for (const t of ['18 rooms each', 'eighteen rooms', '18 δωμάτια', 'δεκαοκτώ δωμάτια']) assert.equal(grade('tourism-x1', 1, 4, t), 'correct', t);
+    for (const t of ['17 rooms each', '17 δωμάτια']) assert.notEqual(grade('tourism-x1', 1, 4, t), 'correct', t);
+});
+
+// The keys and the cards above changed together, so the reports checked with the
+// new keys carry a new version of the check, and the export register says so.
+// Fails against the unmodified tree: 1 of 1.
+test('the register dates the corrected facts, and the check has a new version for the new keys', () => {
+    const ctx = { window: {}, console };
+    vm.createContext(ctx);
+    vm.runInContext(read('js/answer-match.js'), ctx);
+    vm.runInContext(read('analytics/export-seams.js'), ctx);
+    const seam = ctx.window.MARSVET_exportSeams().knownDiscontinuities.find((s) => s.id === 'STORY-FACTS-LAW');
+    assert.ok(seam, 'the entry of this correction');
+    for (const sector of ['hvac-refrigeration', 'tourism']) for (let n = 1; n <= 6; n++) assert.ok(seam.summary.includes(`${sector}-0${n}:`), `${sector}-0${n}`);
+    for (const id of ['tourism-x1', 'week0-ministry-01']) assert.ok(seam.summary.includes(id), id);
+    assert.ok(read('../docs/architecture/06-research-analytics.md').includes(seam.summary), 'the row of the docs says the same');
+    const from = Number(seam.detection.match(/answerMatchVersion of (\d+) or higher/)[1]);
+    assert.equal(from, 26);
+    assert.ok(ctx.window.MARSVET_AnswerMatch.version >= from);
+    assert.match(read('js/demo-mode.js'), new RegExp('answerMatchVersion: ' + ctx.window.MARSVET_AnswerMatch.version + ','));
+});
+
+// The story blamed a valve that is too SMALL for "hunting", which a valve that is
+// too large does; let the compressor run on through the repair; had a fish at
+// +12 °C two and a half hours after +5 °C, with a rise that gives +7 °C; and gave
+// away in an option for everybody, wrongly, that the valve comes on Monday.
+// Fails against the unmodified tree: 1 of 1.
+test('the walk-in cooler: a small valve cools too little, and the best repair is on the list', () => {
+    const texts = words(story('hvac-refrigeration-05')), all = [...texts, ...words(scene('hvac-refrigeration-05', 1))];
+    assert.deepEqual(texts.filter((t) => /hunt|ταλάντ|ταλαντ/i.test(t)).sort(), ['hunting', 'ταλάντωση'], 'only the word of the list');
+    const inList = story('hvac-refrigeration-05').locations[0].vocabulary.find((v) => v.term === 'hunting').definition;
+    assert.match(inList.en, /too large/);
+    assert.match(inList.el, /πολύ μεγάλη/);
+    assert.equal(JSON.stringify(JSON.parse(read('js/vocab-spec.json')).dict.hunting.def), JSON.stringify(inList), 'the same definition in the dictionary');
+    assert.equal(texts.filter((t) => /cooling is weak|weak cooling|ψύξη είναι αδύναμη|αδύναμη ψύξη|cool(?:s|ed) badly|ψύχει άσχημα|έψυχε άσχημα/.test(t)).length, 10);
+
+    assert.deepEqual(all.filter((t) => /12 ?°C/.test(t)), [], 'no product at +12 °C');
+    assert.match(picture('hvac-refrigeration-05', 1), />\+8°C<\/text>/);
+    assert.equal(scene('hvac-refrigeration-05', 1).visuals.hvac05_product_temp_12c.readout.to, 8);
+    assert.match(story('hvac-refrigeration-05').locations[1].content.hotspots[3].expectedDiagnosis.en, /Switch it off and isolate it before you open the system/);
+
+    const [, wait] = story('hvac-refrigeration-05').decisionPoints[0].options;
+    assert.doesNotMatch(words(wait).join(' '), /Monday|Δευτέρα|courier|ταχυμεταφορ|10 PM|guaranteed|εγγυημένη/, 'the option keeps the Recorder\'s fact for the Recorder');
+    assert.match(story('hvac-refrigeration-05').decisionPoints[0].feedbackByOptionId['option-b'].en, /courier by 8:15 PM.*by 10 PM, not on Monday.*fish on ice.*call Chrysa/);
+    assert.deepEqual(texts.filter((t) => /Municipal|Δημοτική|protects the technician's F-Gas|valve-seat|the valve seat|έδρα/.test(t)), []);
+});
+
+// The night shift was sent to press nitrogen into a network with open room ends, the
+// tray filled with condensate before the system had ever cooled, the kinked pipe
+// was to be cured with a bender, and a breaker that is not there kept tripping.
+// Fails against the unmodified tree: 1 of 1.
+test('the hotel handover: the open branches are capped, and the kinked pipe is cut out', () => {
+    const [roof, rooms] = story('hvac-refrigeration-04').locations;
+    assert.match(roof.content.hotspots[0].expectedDiagnosis.en, /open room branches are capped\..*Test again after the last rooms are connected/);
+    assert.match(roof.content.hotspots[0].expectedDiagnosis.el, /ανοιχτές διακλαδώσεις των δωματίων έχουν κλείσει με τάπες\..*νέα δοκιμή/);
+    for (const [panel, open] of [[rooms.content.arContent[0], ['108']], [rooms.content.arContent[1], ['207', '208']], [rooms.content.arContent[2], ['Floor 3', 'Floor 4']]]) {
+        for (const room of open) assert.match(panel.content.en.split('\n').find((l) => l.startsWith(room)), /capped/, room);
+        assert.equal(panel.content.el.match(/με τάπες/g).length, open.length);
+    }
+
+    assert.match(rooms.content.hotspots[0].expectedDiagnosis.en, /water from the drain test stays in the temporary tray\. Once the cooling runs/);
+    assert.match(rooms.content.hotspots[0].expectedDiagnosis.el, /νερό από τη δοκιμή αποστράγγισης.*Μόλις δουλέψει η ψύξη/);
+    assert.match(rooms.content.introduction.en, /8-10 hours after the cooling starts/);
+    assert.doesNotMatch(rooms.writingTask.scaffolding.high.template, /Tested/, 'no unit has run, so none is tested');
+
+    assert.match(roof.content.hotspots[2].expectedDiagnosis.en, /already kinked.*cut out this piece and make a new, wider bend/);
+    assert.match(roof.content.hotspots[2].expectedDiagnosis.el, /ήδη τσακισμένη.*να κόψει αυτό το κομμάτι/);
+    const texts = words(story('hvac-refrigeration-04'));
+    assert.deepEqual(texts.filter((t) => /requiring a spring bender|απαιτεί κουρμπαδόρο|60%|tripping|πέφτει κάθε|closes a live circuit/.test(t)), []);
+    assert.equal(texts.filter((t) => /tripped every 45 minutes; removed today|έπεφτε κάθε 45 λεπτά· σήμερα αφαιρέθηκε/.test(t)).length, 4);
+});
+
+// The printout quoted articles 534 and 540, with words that stand in neither: a
+// product that matches the seller's description is article 535A of the Civil
+// Code, repair or refund article 542. No maker gives minutes for a room, a
+// thermal camera sees the grille and no air, and "shared costs" did not say what
+// is shared although the low charge is the company's own fault.
+// Fails against the unmodified tree: 1 of 1.
+test('the customer\'s case: the articles say what the printout says, and the company pays for its own fault', () => {
+    const all = [...words(story('hvac-refrigeration-03')), ...words(scene('hvac-refrigeration-03', 0)), ...words(scene('hvac-refrigeration-03', 1))];
+    assert.deepEqual(all.filter((t) => /\b53[45]\b(?![AΑ])|\b540\b|consumer-law|manufacturer spec|κατασκευαστή;|προδιαγραφών του κατασκευαστή|completion form|φόρμα ολοκλήρωσης|Έντυπο Παράδοσης|αρχεία παράδοσης|xhaust|zoning|ζωνοποίηση/i.test(t)), []);
+    assert.equal(all.filter((t) => /535[AΑ]/.test(t)).length, 12);
+    for (const file of ['customer_view', 'customer_view_target']) {
+        const art = read(`images/scenes/hvac-refrigeration-03_${file}.svg`).match(/>GREEK CIVIL CODE<[\s\S]*?refund</)[0];
+        assert.deepEqual([...art.matchAll(/<text[^>]*>([^<]+)</g)].map((m) => m[1]),
+            ['Article 535A', 'Goods must', "match the seller's", 'description.', 'Article 542', 'Buyer may ask for', 'repair or refund']);
+    }
+    const upgrade = story('hvac-refrigeration-03').decisionPoints[1].feedbackByOptionId.technical_upgrade;
+    assert.match(upgrade.en, /refrigerant charge for free, because that fault is ours, and we share the cost of moving/);
+    assert.match(upgrade.el, /Διορθώνουμε δωρεάν.*δικό μας, και μοιραζόμαστε το κόστος/);
+});
+
+// The praised answer was water over a live switchboard as "the mature answer", and
+// the route without that risk was laughed at, while the finding and the scene of
+// the same station call the crossing dangerous. The scene cited a "clearance" that
+// was given in no text, and the real need of the fund was 13,900 and "maybe twelve".
+// Fails against the unmodified tree: 1 of 1.
+test('the data centre: the crossing has conditions, and the safest route is called the safest', () => {
+    const [, routing, fund] = story('hvac-refrigeration-06').decisionPoints;
+    const said = routing.feedbackByOptionId;
+    assert.match(said['protected-transit'].en, /only if no other route fits our limits\..*written approval, a drip tray, leak detection and a shut-off valve/);
+    assert.match(said['protected-transit'].el, /μόνο αν καμία άλλη διαδρομή δεν χωρά στα όριά μας\..*γραπτή έγκριση του επιθεωρητή, δίσκο συλλογής, ανίχνευση διαρροής και βάνα διακοπής/);
+    assert.match(said['full-reroute'].en, /This is the safest route: no water near the switchboard/);
+    assert.match(said['full-reroute'].el, /Αυτή είναι η ασφαλέστερη διαδρομή: κανένα νερό κοντά στον πίνακα/);
+    assert.match(fund.feedbackByOptionId['request-full-fund'].en, /maybe fourteen of real need/);
+    assert.match(fund.feedbackByOptionId['request-full-fund'].el, /ίσως για δεκατέσσερις/);
+
+    const pipe = scene('hvac-refrigeration-06', 1).visuals.hvac06_pipe_route_conflict;
+    assert.deepEqual(words(pipe).filter((t) => /IEC|clearance (is|breaks)|the standard|το πρότυπο|απόσταση ασφαλείας/.test(t)), []);
+    assert.match(pipe.note.post.en, /no water above live equipment/);
+    assert.match(pipe.note.post.el, /κανένα νερό πάνω από εξοπλισμό υπό τάση/);
+});
+
+// The compressor stopped once, at 00:23, and never ran again, so nothing froze a
+// second time; the finding, a word example and the key of a gap said it did. The
+// guard also reported the alarm, and that answer was refused.
+// Fails against the unmodified tree: 1 of 1.
+test('the supermarket freezer: everything thawed in one long failure', () => {
+    const [freezer] = story('hvac-refrigeration-02').locations;
+    const thaw = freezer.content.hotspots[1];
+    assert.match(thaw.expectedDiagnosis.en, /everything thawed during one long failure\. Nothing can be sold or frozen again/);
+    assert.match(thaw.expectedDiagnosis.el, /όλα ξεπάγωσαν σε μία μεγάλη διακοπή\. Τίποτα δεν μπορεί να πουληθεί ή να ξαναπαγώσει/);
+    const all = words(story('hvac-refrigeration-02'));
+    assert.deepEqual(all.filter((t) => /refr[eo]+z|temperature cycling|ξαναπάγω|00:23 (AM|π\.μ\.)|8 months ago|πριν 8 μήνες/.test(t)), []);
+
+    for (const right of ['it thawed', 'a long failure', 'ξεπάγωσαν όλα', 'μια μεγάλη διακοπή']) assert.equal(grade('hvac-refrigeration-02', 0, 19, right), 'correct', right);
+    for (const wrong of ['it was refrozen', 'a partial refreeze', 'temperature cycling', 'μερικό ξαναπάγωμα']) assert.equal(grade('hvac-refrigeration-02', 0, 19, wrong), 'wrong', wrong);
+    for (const right of ['the alarm went off', 'χτύπησε ο συναγερμός', 'he heard a noise']) assert.equal(grade('hvac-refrigeration-02', 0, 7, right), 'correct', right);
+});
+
+// Only the gasket was "the root cause", while a finding of the same station says
+// that the defrost stops after 8 of 25 minutes and the ice comes back every night.
+// Fails against the unmodified tree: 1 of 1.
+test('the restaurant cold room: the gasket and the defrost timer both let the ice come back', () => {
+    const cold = story('hvac-refrigeration-01');
+    const [first, service] = cold.decisionPoints;
+    const both = { en: /gasket and (the|a faulty) defrost timer/, el: /λάστιχο( πόρτας)? και (ο|τον|χαλασμένο) χρονοδιακόπτη/ };
+    for (const lang of ['en', 'el']) {
+        for (const text of [first.explanation, first.feedbackByOptionId.opt2_ice_buildup, first.feedbackByOptionId.opt3_door_gasket, cold.locations[1].transitionHook]) {
+            assert.match(text[lang], both[lang]);
+        }
+    }
+    assert.match(cold.locations[1].transitionHook.en, /three causes/);
+    assert.match(cold.locations[1].transitionHook.el, /τρεις αιτίες/);
+    assert.match(cold.locations[0].keyDiscovery.en, /short defrost does not clear the ice/);
+    assert.match(cold.locations[0].keyDiscovery.el, /σύντομη απόψυξη δεν λιώνει όλο τον πάγο/);
+    assert.doesNotMatch(service.explanation.en, /industry standard/);
+    assert.doesNotMatch(service.explanation.el, /πρότυπο του κλάδου/);
+});
+
+// The dictionary and a story explained the same word in two ways, airflow was only
+// the air of a condenser, and the night auditor audited nothing. The Greek of
+// "clipboard" was a notebook in one mission and two other words elsewhere.
+// Fails against the unmodified tree: 1 of 1.
+test('the dictionary: the definitions are right, and the stories use the same ones', () => {
+    const dict = JSON.parse(read('js/vocab-spec.json')).dict;
+    const inStory = (id, term) => story(id).locations.flatMap((l) => l.content.vocabulary || l.vocabulary || []).find((v) => v.term === term).definition;
+    const plain = (def) => ({ en: def.en, el: def.el });
+    assert.deepEqual(plain(dict.airflow.def), { en: 'The movement of air through equipment or a room', el: 'Η κίνηση του αέρα μέσα από μια συσκευή ή έναν χώρο' });
+    assert.deepEqual(plain(dict.escalation.def), { en: 'When a complaint goes to a higher level because it was not solved', el: 'Όταν ένα παράπονο ανεβαίνει σε υψηλότερο επίπεδο επειδή δεν λύθηκε' });
+    assert.deepEqual(plain(inStory('hvac-refrigeration-01', 'airflow')), plain(dict.airflow.def));
+    assert.deepEqual(plain(inStory('hvac-refrigeration-03', 'escalation')), plain(dict.escalation.def));
+    assert.match(dict['night-auditor'].def.en, /checks and closes the day's accounts/);
+    assert.match(dict['night-auditor'].def.el, /ελέγχει και κλείνει τους λογαριασμούς της ημέρας/);
+    for (const [id, term, greek] of [['hvac-refrigeration-06', 'cold aisle containment', 'περίκλειση ψυχρού διαδρόμου'], ['hvac-refrigeration-06', 'code compliance', 'συμμόρφωση με τους κανονισμούς']]) {
+        const mine = story(id).locations.flatMap((l) => l.vocabulary || l.content.vocabulary || []).find((v) => v.term === term);
+        assert.equal(mine.greekTranslation, greek);
+        assert.equal(Object.values(dict).find((v) => v.en === term).el, greek, `${term}: the dictionary says the same`);
+    }
+
+    const week0 = [...words(story('week0-ministry-01')), ...words(scene('week0-ministry-01', 0))];
+    assert.deepEqual(week0.filter((t) => /σημειωματάριο/.test(t)), []);
+    assert.equal(words(story('week0-ministry-01')).filter((t) => /ντοσιέ με κλιπ/.test(t)).length, 5);
+});
+
+// Found by the reader of the changed stories: a hint asked for words that its key
+// refused, and the paper arms heard a fact of the next station's Critic after the
+// first vote. Fails without the changes: 1 of 1.
+test('a key takes the direct answer to its own hint, and a first vote gives away no later card', () => {
+    const says = [
+        ['tourism-03', 1, 9, ['Mr Baxter moved them. Nothing was stolen.', 'Δεν κλάπηκε τίποτα', 'Δεν έγινε κλοπή', 'Δεν φταίει κανείς'], ['yes, she stole them', 'Ναι, κλάπηκαν']],
+        ['tourism-06', 0, 6, ['The sponsor wants 10 or more', 'a minimum of 10', 'ελάχιστο 10', '10 ή περισσότεροι'], ['8 or more']],
+        ['tourism-06', 1, 8, ['15 October', 'the city hall', 'Από τον δήμο, ως 15 Οκτωβρίου'], ['16 November']],
+        ['tourism-05', 0, 8, ['ίδια αστέρια', 'παρόμοιο ξενοδοχείο', 'διαφορά στην τιμή'], []],
+        ['hvac-refrigeration-03', 0, 11, ['Yes, it passed', 'Ναι, πέρασε'], []],
+    ];
+    for (const [id, at, n, right, wrong] of says) {
+        const spec = story(id).locations[at].writingTask.scaffolding.high.answers[n];
+        for (const answer of right) assert.equal(AM.gradeAgainstSpec(spec, answer), 'correct', `${id}: ${answer}`);
+        for (const answer of wrong) assert.notEqual(AM.gradeAgainstSpec(spec, answer), 'correct', `${id}: ${answer}`);
+    }
+    const walk = story('tourism-05').decisionPoints[0].options[0].consequence;
+    assert.doesNotMatch(walk.en, /4 stars|1 ?km/);
+    assert.doesNotMatch(walk.el, /4 αστέρια|1 ?χλμ/);
 });

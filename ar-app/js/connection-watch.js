@@ -18,6 +18,14 @@
  * announced with the `marsvet-connection` event on document: the live lesson
  * page writes it in its header, and the "Needs attention" panel stops judging
  * teams it cannot hear from.
+ *
+ * And the database can refuse a page that reaches it: by its rules, or because
+ * the free plan's reads of the day are used up. It ends a refused listener for
+ * good, and the page kept its old picture, "Connected", until it was loaded
+ * again. listen() asks anew by itself. refusedSince is null, or since when the
+ * page has gone without news for that, refused(names) the same for the news
+ * named, and limitReached whether the day's limit is the reason. The same event
+ * announces a change.
  */
 (function () {
     'use strict';
@@ -25,7 +33,13 @@
     var ANSWER_WITHIN_MS = 8 * 1000;
     var ASK_AGAIN_MS = 2 * 1000;
     var FEED_SILENT_MS = 20 * 1000;
-    var connection = window.MARSVET_Connection = { offlineSince: null, backAt: 0, check: check, feed: feed };
+    // Each try counts as a read, also a refused one: the pause doubles from the
+    // first to the second.
+    var ASK_ANEW_MS = 60 * 1000;
+    var ASK_ANEW_MAX_MS = 15 * 60 * 1000;
+    var connection = window.MARSVET_Connection = { offlineSince: null, backAt: 0, check: check, feed: feed,
+        refusedSince: null, limitReached: false, refused: refused, listen: listen };
+    var refusals = [];   // { news, since, limit }: the listeners that wait for their next try
     var lastAnswer = Date.now();
     var newest = 0;
     var siteLost = null, feedLost = null, feedTimer = null;
@@ -75,6 +89,84 @@
         if (!since) connection.backAt = Date.now();
         else if (told) return;   // still gone: nothing new to say
         document.dispatchEvent(new CustomEvent('marsvet-connection'));
+    }
+
+    /** Since when the page has gone without any of this news (all of it: no names), or null. */
+    function refused(names) {
+        return refusals.reduce(function (since, one) {
+            return (names && names.indexOf(one.news) === -1) || (since && since < one.since) ? since : one.since;
+        }, null);
+    }
+
+    function settleRefusals() {
+        var since = refused();
+        var limit = refusals.some(function (one) { return one.limit; });
+        if (since === connection.refusedSince && limit === connection.limitReached) return;
+        connection.refusedSince = since;
+        connection.limitReached = limit;
+        document.dispatchEvent(new CustomEvent('marsvet-connection'));
+    }
+
+    // Signed out, a refusal is right, and the page is on its way to the sign-in.
+    function signedOut() {
+        try { return !window.firebase.auth().currentUser; } catch (_) { return false; }
+    }
+
+    /**
+     * query.onSnapshot(next), asked again after a refusal. how.news names what
+     * it brings (without a name a refusal is not told to the teacher),
+     * how.options are onSnapshot's, how.refused gets each error. next's second
+     * argument says that this is the first answer after a refusal: what went
+     * away meanwhile is not reported. Returns what ends it.
+     */
+    function listen(query, next, how) {
+        var stop = null, timer = null, over = false, pause = ASK_ANEW_MS, mine = null, again = false;
+        function heard(snap) {
+            if (over) return;
+            // The device's own copy comes first, also to a listener that is
+            // about to be refused.
+            var back = again && !(snap.metadata && snap.metadata.fromCache);
+            if (back) {
+                again = false;
+                pause = ASK_ANEW_MS;
+                if (mine) {
+                    refusals.splice(refusals.indexOf(mine), 1);
+                    mine = null;
+                    connection.backAt = Date.now();
+                    settleRefusals();
+                }
+            }
+            next(snap, back);
+        }
+        function failed(error) {
+            if (over) return;
+            if (how.refused) how.refused(error);
+            again = true;
+            if (how.news && !signedOut()) {
+                if (!mine) refusals.push(mine = { news: how.news, since: Date.now() });
+                mine.limit = !!error && error.code === 'resource-exhausted';
+                settleRefusals();
+            }
+            timer = setTimeout(ask, pause);
+            pause = Math.min(pause * 2, ASK_ANEW_MAX_MS);
+        }
+        function ask() {
+            if (over) return;
+            // Nobody reads a tab behind another one: it asks as it comes to the front.
+            if (again && document.hidden) return document.addEventListener('visibilitychange', ask, { once: true });
+            // With the metadata, or an answer that changes nothing would not be told.
+            var options = again ? { includeMetadataChanges: true } : how.options;
+            stop = options ? query.onSnapshot(options, heard, failed) : query.onSnapshot(heard, failed);
+        }
+        ask();
+        return function () {
+            over = true;
+            clearTimeout(timer);
+            if (stop) stop();
+            if (!mine) return;
+            refusals.splice(refusals.indexOf(mine), 1);
+            settleRefusals();
+        };
     }
 
     ['online', 'offline', 'focus'].forEach(function (signal) { window.addEventListener(signal, check); });

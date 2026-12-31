@@ -46,6 +46,7 @@
     <script src="js/event-actions.js"></script>
     <script src="js/actions/hub.js"></script>
     <script src="js/shared/mv-core.js"></script>
+    <script src="js/shared/mv-xlsx.js"></script>
     <!-- QRCode library — self-hosted, same-origin (no CDN fallback) -->
     <script src="vendor/qrcode.min.js"></script>
     <!-- Firebase SDK for auth check -->
@@ -4494,7 +4495,7 @@ Remember to:
 
                 <!-- Paper-condition micro-survey (data collection).
                      Paper classes never open the student app, so their
-                     3-question per-station survey runs on the standalone
+                     per-station survey runs on the standalone
                      kiosk page — one device passed around the team after each
                      station. Responses land in the paper_micro_surveys
                      Firestore collection used by the research export.
@@ -4504,10 +4505,11 @@ Remember to:
                      permanently display:none. Research mode only:
                      it is study data collection for the Paper arms. -->
                 <div class="mv-research-only" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border, #D0D7DE);">
-                    <span class="materials-label" data-i18n="hub.pm.survey.label">Paper micro-survey — the 3 data-collection questions after each station. Open on one device and pass it around the team.</span>
+                    <span class="materials-label" data-i18n="hub.pm.survey.label">Paper micro-survey — the data-collection questions after each station. Open on one device and pass it around the team.</span>
                     <div class="qr-controls">
                         <a class="btn btn-primary" href="paper-survey.html" target="_blank" rel="noopener"><span class="micon micon-clipboard-list" aria-hidden="true"></span> <span data-i18n="hub.pm.survey.open">Open survey page</span></a>
                     </div>
+                    <p class="mc-hint" style="margin: 10px 0 0; font-size: 0.85rem; color: var(--text-light);" data-i18n="hub.pm.survey.erase">To delete a student’s answers, open My Classes › the class › Grading › “Delete a paper student’s answers”.</p>
                 </div>
             </div>
         </div>
@@ -4988,6 +4990,13 @@ Remember to:
                 (minimal checklist, hints on demand only). HIGH/LOW is the same in
                 both Asymmetric and Symmetric conditions.
             </div>
+            <p style="margin: 12px 0 0; padding: 12px 14px; background: #F1F0EC; border: 1px solid #D3CDC0; border-radius: 8px; font-size: 0.85rem; color: #4C4838;" data-i18n-html="hub.help.rc.erase">
+                <strong>A student of a paper class asks for their data to be deleted.</strong>
+                If they sign in to the app, they press “Withdraw Consent” on their profile.
+                Their answers at the shared computer are deleted too, if they wrote the same
+                name and class in the questionnaire of the app. For every other student, open
+                the class’s Grading tab › “Delete a paper student’s answers”.
+            </p>
         </div>
         <div class="section-card">
             <h2><span class="micon micon-settings" aria-hidden="true"></span> <span data-i18n="hub.help.sys.title">How the System Works in Practice</span></h2>
@@ -5134,11 +5143,8 @@ Remember to:
                     For xAPI, use the JSON export and convert it with your LRS tools.
                 </p>
 
-                <!-- The sessions, events and questionnaires here are every
-                     teacher's. The rules list a paper log to its owner alone,
-                     so paper_progress is not, and the page says so. -->
                 <p style="margin: 0 0 15px; font-size: 0.85rem; color: var(--text-light);" data-i18n="hub.admin.export.paperLog">
-                    The paper progress log (paper_progress) holds only the classes of your own account. What other teachers logged for their paper classes is not in the export.
+                    The paper progress log (paper_progress) holds the paper classes of every teacher. The teacher_id column shows whose class each row is from.
                 </p>
 
                 <!-- The "Anonymize student data" checkbox removed: no
@@ -5252,6 +5258,9 @@ Remember to:
          assume either that queued writes survive a tab close or that they
          do not; the timeout-bounded writes report instead of assuming. -->
     <script src="analytics/firebase-service.js"></script>
+    <!-- The copy of the events this device keeps for the Admin export, in the
+         service's store. After the service and the erasure filter. -->
+    <script src="analytics/events-copy.js"></script>
 
     <!-- Leaderboard System -->
     <script src="js/leaderboard-system.js"></script>

@@ -142,7 +142,9 @@
                         en: lang === 'en' ? note : '',
                         el: lang === 'el' ? note : '',
                     },
-                    createdAt: new Date().toISOString(),
+                    // The server's time: the teacher reads "3 min ago", and
+                    // this phone's clock may be wrong.
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                     resolved: false,
                 };
                 if (ctx.teacherUid) doc.teacherUid = ctx.teacherUid;

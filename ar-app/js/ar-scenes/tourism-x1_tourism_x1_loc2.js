@@ -130,9 +130,9 @@
             housekeeping_roster: {
                 anim: 'mark', anchor: { x: 470, y: 580 }, status: 'beacon', order: 2,
                 mark: { w: 114, h: 78, rotate: 2, text: { en: 'COVER: NONE', el: 'ΚΑΛΥΨΗ: ΚΑΜΙΑ' }, dx: 95, dy: -200 }, ringOff: { x: 0, y: -200 },
-                reading: { en: '4 of 6 · 17 rooms each', el: '4 από 6 · 17 δωμ. η καθεμία' },
+                reading: { en: '4 of 6 · 18 rooms each', el: '4 από 6 · 18 δωμ. η καθεμία' },
                 observed: { en: '2 off sick, no cover', el: '2 άρρωστες, χωρίς κάλυψη' },
-                expected: { en: '6 on duty · 13 rooms', el: '6 σε υπηρεσία · 13 δωμ.' },
+                expected: { en: '6 on duty · 12 rooms', el: '6 σε υπηρεσία · 12 δωμ.' },
                 judge: {
                     q: { en: 'Absences covered?', el: 'Καλύφθηκαν οι απουσίες;' },
                     opts: [

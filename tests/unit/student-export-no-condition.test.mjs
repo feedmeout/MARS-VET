@@ -8,8 +8,8 @@
  * export called anything else would pass it and reintroduce the leak. The concern is the PAYLOAD, so the guard here is
  * name-independent: no student surface ships a download at all, and the one export a student page does load carries no arm column.
  *
- * `leaderboard-system.js` does contain a CSV download, and `student-progress.html` does load it. Two things make it harmless, and both
- * are asserted: the Export CSV control renders only in the TEACHER dashboard markup, and the CSV's column list has no condition, arm
+ * `leaderboard-system.js` does contain a download (an Excel file), and `student-progress.html` does load it. Two things make it harmless, and both
+ * are asserted: the Export to Excel control renders only in the TEACHER dashboard markup, and the file's column list has no condition, arm
  * or group field.
  *
  * Non-vacuity: every scan below is run against a deliberately leaky fixture first, and must flag it.
@@ -105,15 +105,15 @@ test('app.js builds no research payload for the student to take away', () => {
 // The one export a student page DOES load.
 // ---------------------------------------------------------------------------
 
-test('the leaderboard CSV carries no arm column', () => {
-    // leaderboard-system.js has a real CSV download and student-progress.html
+test('the leaderboard file carries no arm column', () => {
+    // leaderboard-system.js has a real download and student-progress.html
     // loads it, so "the button is gone" is not the whole answer.
     const lb = read('ar-app/js/leaderboard-system.js');
     const at = lb.indexOf('const headers = [');
-    assert.notEqual(at, -1, 'the CSV header list moved — re-verify this row');
+    assert.notEqual(at, -1, 'the file\'s header list moved — re-verify this row');
     const headers = lb.slice(at, lb.indexOf('];', at));
     assert.ok(!ARM_FIELD.test(headers),
-        'the student-loadable CSV must not name the experimental arm:\n' + headers);
+        'the student-loadable file must not name the experimental arm:\n' + headers);
 });
 
 test('and none of its rows read a condition off the team', () => {
@@ -122,22 +122,22 @@ test('and none of its rows read a condition off the team', () => {
     const lb = read('ar-app/js/leaderboard-system.js');
     const at = lb.indexOf('const rows = teams.map(team =>');
     assert.notEqual(at, -1);
-    const rows = lb.slice(at, lb.indexOf('const csvCell', at));
+    const rows = lb.slice(at, lb.indexOf('return [headers, ...rows]', at));
     assert.match(rows, /team\.teamName/);
     assert.ok(!/team\.condition|breakdown\.condition|\.studyArm/i.test(rows),
         'a row cell must not pull the arm in under another name:\n' + rows);
 });
 
-test('the Export CSV control is TEACHER markup, not student markup', () => {
+test('the Export to Excel control is TEACHER markup, not student markup', () => {
     // The reason the download is unreachable for a student in the first place.
     const ui = read('ar-app/js/leaderboard-ui.js');
-    const at = ui.indexOf('LeaderboardUI.exportCSV()');
+    const at = ui.indexOf('LeaderboardUI.exportTeams()');
     assert.notEqual(at, -1, 'the control moved — re-verify which view renders it');
     const before = ui.slice(Math.max(0, at - 4000), at);
     const teacherAt = before.lastIndexOf('lb8-teacher');
     const studentAt = before.lastIndexOf('lb8-student');
     assert.ok(teacherAt > studentAt,
-        'Export CSV must render inside the teacher dashboard block');
+        'Export to Excel must render inside the teacher dashboard block');
 });
 
 test('the student dashboard renders no export control', () => {
@@ -147,7 +147,7 @@ test('the student dashboard renders no export control', () => {
     // The student block runs to the next top-level render; 6k chars covers it
     // and stops well before the teacher markup.
     const block = ui.slice(at, at + 6000);
-    assert.ok(!/exportCSV\(\)/.test(block),
+    assert.ok(!/exportTeams\(\)/.test(block),
         'no export control may appear in the student dashboard');
 });
 

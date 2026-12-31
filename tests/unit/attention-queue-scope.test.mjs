@@ -53,6 +53,7 @@ const { chunkTeamIds, subscribeByTeam } = (() => {
         'var warnedNoFilter = false;',
         fnOf(AQ, 'chunkTeamIds'),
         fnOf(AQ, 'keepVisible'),
+        fnOf(AQ, 'listen'),
         fnOf(AQ, 'subscribeByTeam'),
     ].join('\n');
     // eslint-disable-next-line no-new-func
@@ -226,7 +227,7 @@ test('both collections really do carry teamId — the premise', () => {
     assert.match(LOCK, /const doc = \{\s*teamId: data\.teamId,/);
     const at = APP.indexOf("db.collection('teamDrafts').doc(this._teamDraftId()).set(payload)");
     assert.notEqual(at, -1, 'the draft publish must still exist');
-    assert.match(APP.slice(Math.max(0, at - 900), at), /teamId: String\(this\._teamChannelKey\(\)\)/);
+    assert.match(APP.slice(APP.lastIndexOf('const payload = {', at), at), /teamId: String\(this\._teamChannelKey\(\)\)/);
 });
 
 test('the scope covers the CHANNEL-KEY form too — the trap', () => {

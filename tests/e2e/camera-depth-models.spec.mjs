@@ -3,7 +3,7 @@
  * a real browser, with Chromium's fake camera showing a Week 0 station card.
  *
  * For each of the two Week 0 stations, as shipped (the switch on):
- *   1. the models wait for the student: "Tap to see in 3D" shows on the stage
+ *   1. the models wait for the student: "See in 3D" shows on the stage
  *      (on every phone, not only an iPhone), and until it is tapped the room
  *      has read the manifest but loads neither the models nor three.js;
  *   2. after the tap every model the manifest gives the station loads, and
@@ -121,7 +121,7 @@ function compare(page, eye, against) {
 const drawn = (p) => p.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
 for (const st of STATIONS) {
-    test(`${st.key}: the models wait for "Tap to see in 3D"; after it every model loads, the room at rest is still the print, and turned the models show their sides`, async ({ page, baseURL }) => {
+    test(`${st.key}: the models wait for "See in 3D"; after it every model loads, the room at rest is still the print, and turned the models show their sides`, async ({ page, baseURL }) => {
         test.setTimeout(150000);
         const file = await cardFile(page, baseURL, st.key);
         const { browser, page: p, errors, asked } = await open(baseURL, file, st.loc);
@@ -138,7 +138,31 @@ for (const st of STATIONS) {
             expect(asked).toContain('/assets/models/stations/models.json');
             expect(asked.filter((u) => u.endsWith('.glb') || u.startsWith('/vendor/three/') || u.endsWith('/js/ar-models.js')), 'nothing heavy before the tap').toEqual([]);
             const btn = p.locator('.cam-3d-btn');
-            await expect(btn).toHaveText('Tap to see in 3D');
+            await expect(btn).toHaveText('See in 3D');
+            // Beside the picture at every size, never on a sign or a clue of it.
+            for (const [width, height] of [[360, 740], [390, 800], [740, 360], [768, 1024], [1024, 768], [PHONE.width, PHONE.height]]) {
+                await p.setViewportSize({ width, height });
+                await expect.poll(() => p.evaluate(() => {
+                    const b = document.querySelector('.cam-3d-btn').getBoundingClientRect(), s = document.querySelector('.cam-stage').getBoundingClientRect();
+                    return b.width > 40 && b.height >= 44 && b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight
+                        && (b.top >= s.bottom || b.left >= s.right);
+                }), { message: `clear of the picture at ${width} x ${height}` }).toBe(true);
+            }
+            // With a cue on Decide (the next decision is another station's) the
+            // four buttons stay readable: Decide has a row of its own.
+            await p.setViewportSize({ width: 360, height: 740 });
+            const cued = await p.evaluate(() => {
+                const b = document.getElementById('decide-btn'), cue = document.getElementById('decide-cue');
+                const was = [b.className, cue.textContent];
+                b.classList.add('has-cue');
+                cue.textContent = 'Station 2 · The Customer’s View — The next decision opens at that station.';
+                const out = { button: b.getBoundingClientRect().width, bar: document.querySelector('.bottom-controls').getBoundingClientRect().height };
+                [b.className, cue.textContent] = was;
+                return out;
+            });
+            expect(cued.button).toBeGreaterThan(300);
+            expect(cued.bar).toBeLessThan(140);
+            await p.setViewportSize(PHONE);
             await expect(p.locator('.cam-3d-hint'), 'the hint waits for the tap').toHaveCount(0);
             await test.info().attach(`${st.key}-before-the-tap.png`, { body: await p.locator('.cam-stage').screenshot(), contentType: 'image/png' });
             await btn.click();

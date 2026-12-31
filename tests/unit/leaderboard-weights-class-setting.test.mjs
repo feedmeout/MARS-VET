@@ -32,6 +32,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource, appSource, hubSource, withMV } from './source.mjs';
+import { linesOf } from './xlsx.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -320,7 +321,7 @@ test('case 8: a team entry carries the weights of its shown score; paper and old
         assert.ok(f in plain, f);
     }
     // Paper entries are grade means, not weighted composites: no weights.
-    const paper = body(LBS, 'async _fetchPaperTeamEntries(db, uid, names) {');
+    const paper = body(LBS, 'async _fetchPaperTeamEntries(db, uid, names, gone) {');
     assert.doesNotMatch(paper, /weights/);
 });
 
@@ -403,14 +404,14 @@ test('case 10: the Performance Breakdown chips read the weights the score used',
         [], { showLeaderboard: false }, { showAchievements: false })), ['45%', '20%', '20%', '+15']);
 });
 
-test('case 11: the teacher\'s board states the weights in force, and the CSV records each team\'s', async () => {
+test('case 11: the teacher\'s board states the weights in force, and the Excel file records each team\'s', async () => {
     let { UI, LB: paneLB } = ui({ weights: 'collaboration' });
     const line = (html) => html.match(/<p class="lb8-scoring" id="lb8-scoring">([^<]*)<\/p>/)[1];
     const team = (preset, fromPublished) => ({ teamId: 'a', teamName: 'A', compositeScore: 50, progressDelta: 0, rank: 1,
         breakdown: {}, weights: preset ? { preset } : undefined, ...(fromPublished ? { fromPublished: true } : {}) });
     const COLLAB = 'Scoring: Collaboration first (word count 25 · turn balance 30 · info sharing 30 · consensus +15)';
     const STD = 'Scoring: Standard (word count 35 · turn balance 25 · info sharing 25 · consensus +15)';
-    const ARMED = " Teams with a research condition always score with Standard; Export CSV lists each team&#39;s weights.";
+    const ARMED = " Teams with a research condition always score with Standard; the Excel file lists each team&#39;s weights.";
     const was = (p, next) => ` Standings last published with ${p}; the next publish uses ${next}.`;
     const pub = (preset) => team(preset, true);
     assert.equal(line(UI._buildTeacherView([], [], false)), COLLAB);
@@ -453,17 +454,17 @@ test('case 11: the teacher\'s board states the weights in force, and the CSV rec
     assert.equal(line(UI._buildTeacherView([pub('writing'), pub('default')], [], false)),
         STD + was('Writing first', 'Standard') + ARMED);
 
-    // CSV: every old column keeps its place; five columns follow.
+    // The file: every old column keeps its place; five columns follow.
     const LB = engine();
     LB.getAllTeams = async () => LB.processTeamsForLeaderboard(
         LB._aggregateTeamsFromSessions([run({ team: 'Plain', sessionId: 'p1' })], null, 'collaboration')
     ).concat([{ teamName: 'Paper', compositeScore: 61, rank: 2, breakdown: {}, progressDelta: null, sessionCount: 0, paper: true }]);
-    const csv = (await LB.exportToCSV()).split('\n');
-    assert.equal(csv[0], 'Rank,Team Name,Composite Score,Word Count Score (%),Turn Balance Score (%),Info Sharing Score (%),Consensus Reached,'
+    const lines = linesOf(await LB.exportRows());
+    assert.equal(lines[0], 'Rank,Team Name,Composite Score,Word Count Score (%),Turn Balance Score (%),Info Sharing Score (%),Consensus Reached,'
         + 'Hints Used,Mean Professional Vocabulary (%),Progress Delta,Session Count,'
         + 'Scoring Preset,Weight Word Count,Weight Turn Balance,Weight Info Sharing,Consensus Bonus,Score Basis');
-    assert.match(csv[1], /^1,Plain,\d+,.*,collaboration,25,30,30,15,Composite$/);
-    assert.match(csv[2], /^2,Paper,61,.*,,,,,Writing grade$/, 'a paper entry has no weights to report');
+    assert.match(lines[1], /^1,Plain,\d+,.*,collaboration,25,30,30,15,Composite$/);
+    assert.match(lines[2], /^2,Paper,61,.*,,,,,Writing grade$/, 'a paper entry has no weights to report');
 });
 
 // ── the dashboard's publish ───────────────────────────────────────────────
@@ -569,7 +570,7 @@ test('after a rename a class keeps one board, under its new name, with its own p
     assert.equal(fb.writes[0].data.teams[0].weights.preset, 'collaboration');
 });
 
-test('a run of a deleted class or without a class id keeps its own name; one of another teacher is not published', async () => {
+test('a run without a class id keeps its own name; one of a deleted class or of another teacher is not published', async () => {
     const feed = [
         run({ team: 'A', className: 'Other teacher', sessionId: 'a' }),
         run({ team: 'B', className: 'Deleted', sessionId: 'b' }),
@@ -582,7 +583,13 @@ test('a run of a deleted class or without a class id keeps its own name; one of 
     const LB = engine(storage(), { firebase: fb.firebase });
     LB.init({});
     assert.equal(await LB.publishClassSnapshots(feed), true);
-    assert.deepEqual(fb.writes.map((w) => w.data.className), ['Deleted', 'No id']);
+    assert.deepEqual(fb.writes.map((w) => w.data.className), ['No id']);
+    // With no answer on the class list nothing is taken for deleted.
+    const fb2 = fakeFirebase({ failClasses: true });
+    const LB2 = engine(storage(), { firebase: fb2.firebase });
+    LB2.init({});
+    await LB2.publishClassSnapshots(feed);
+    assert.deepEqual(fb2.writes.map((w) => w.data.className), ['Deleted', 'No id']);
 });
 
 // ── the hub ─────────────────────────────────────────────────────────────────

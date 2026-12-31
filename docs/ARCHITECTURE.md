@@ -128,7 +128,9 @@ Rules that hold on every page:
   (`js/research-archive.js`) does not use it: its tables are checked against
   the study files' checksums. `tests/unit/mv-core.test.mjs` checks the
   helpers, each page's translator against its copy as it was, and the load
-  order.
+  order. After it, on `hub.html` and `analytics/teacher-dashboard.html` alone,
+  comes `js/shared/mv-xlsx.js`: `MV.xlsx.download(filename, sheet, rows)`, the
+  writer of the Excel files that teachers download.
 - Right after `firebase-config.js`, on every page that loads it, comes
   `js/fb/fb-init.js`, which adds `MV.fb.ensure(opts)`: the one place a page
   starts Firebase. Each file used to start it with its own copy of the same
@@ -233,6 +235,7 @@ disables its feature and nothing else.
 | 3 | `js/event-actions.js` | `MVActions`; runs the markup's `data-on-<event>` handlers | nothing |
 | 4 | `js/actions/hub.js` | nothing; registers the handlers of the page's markup | `MVActions` |
 | 5 | `js/shared/mv-core.js` | `MV` (`MV.json`, `MV.html`, `MV.csv`, `MV.i18n`), `safeParseStored` | nothing at load; `MV.i18n.loginT` reads `LoginI18n` when called |
+| 5a | `js/shared/mv-xlsx.js` | `MV.xlsx` | `MV` |
 | 6 | `vendor/qrcode.min.js` | `QRCode` | nothing |
 | 7-10 | Firebase SDK (app, app-check, auth, firestore), 12.14.0 compat, from `vendor/firebase/12.14.0/` | `firebase` | nothing |
 | 11 | `firebase-config.js` | the same set as on `index.html` | `firebase` (**at load**) |
@@ -261,13 +264,22 @@ disables its feature and nothing else.
 | 51-52 | `js/team-manager.js`, `js/team-manager-ui.js` | `TeamManager`, `TeamManagerUI` | `i18nT`, `PseudonymisedIds`, `AppState`, `FirebaseService`; the UI also `TeamManager` and `MCStudentRoster` |
 | 53 | `js/research-archive.js` | `MARSVET_ResearchArchive` | nothing at load |
 | 54 | `vendor/lucide/0.469.0/lucide.min.js`, with its `integrity` | `lucide` | nothing |
-| 55 | `js/connection-watch.js` | `MARSVET_Connection` (whether the platform still answers; announces `marsvet-connection`) | nothing |
+| 55 | `js/connection-watch.js` | `MARSVET_Connection` (whether the platform still answers, and `listen`, which asks again after a refusal; announces `marsvet-connection`) | nothing |
 | 56 | `teacher-dashboard/attention-queue.js` | `AttentionQueue` | `HubI18n`, `currentTeacher`, `MARSVET_TEACHER_SCOPE`, `gotoTab`, `AppState`, `MARSVET_Connection`, `TeamManager`, `MarsErasure`, `MARSVET_CollabTrend` |
 | 57 | `js/erasure-requests.js` | `MARSVET_ErasureRequests` | nothing at load |
 | 58 | `js/pages/hub/update-notice.js` (update notice) | `dismissUpdate` | nothing |
+| 49 | `analytics/events-copy.js` | `MARSVET_EventsCopy` | `FirebaseService`, `MarsErasure` |
+| 50-51 | `js/leaderboard-system.js`, `js/leaderboard-ui.js` | `LeaderboardSystem`, `LeaderboardUI` | `SCENARIOS_DATA`, `MarsErasure`, `MARSVET_ContributionTypes`, `FirebaseService`, `MV.fb`; the UI needs `LeaderboardSystem` and `i18nT` |
+| 52-53 | `js/team-manager.js`, `js/team-manager-ui.js` | `TeamManager`, `TeamManagerUI` | `i18nT`, `PseudonymisedIds`, `AppState`, `FirebaseService`; the UI also `TeamManager` and `MCStudentRoster` |
+| 54 | `js/research-archive.js` | `MARSVET_ResearchArchive` | nothing at load |
+| 55 | `vendor/lucide/0.469.0/lucide.min.js`, with its `integrity` | `lucide` | nothing |
+| 56 | `js/connection-watch.js` | `MARSVET_Connection` (whether the platform still answers; announces `marsvet-connection`) | nothing |
+| 57 | `teacher-dashboard/attention-queue.js` | `AttentionQueue` | `HubI18n`, `currentTeacher`, `MARSVET_TEACHER_SCOPE`, `gotoTab`, `AppState`, `MARSVET_Connection`, `TeamManager`, `MarsErasure`, `MARSVET_CollabTrend` |
+| 58 | `js/erasure-requests.js` | `MARSVET_ErasureRequests` | nothing at load |
+| 59 | `js/pages/hub/update-notice.js` (update notice) | `dismissUpdate` | nothing |
 
 The hub controller (tag 37) sits before the analytics and team modules
-(tags 38-53) and still uses them: it only touches them from event handlers
+(tags 38-54) and still uses them: it only touches them from event handlers
 that run after the page has loaded, so their position after it is safe. Do not
 move anything the controller calls **at load** below it.
 
@@ -282,7 +294,7 @@ then their own modules.
 |---|---|
 | `student-login.html` | `js/lang-switch.js`, `firebase-config.js`, `js/fb/fb-init.js`, `js/error-reporting.js`, `js/login-i18n.js`, `js/session-join.js`, `js/ms-states.js`, then `js/pages/student-login/login.js`, which sets `__marsvetIsNewUser` and drives the sign-in form |
 | `teacher-login.html` | `firebase-config.js`, `js/fb/fb-init.js`, `js/error-reporting.js`, `js/lang-switch.js`, `js/i18n-core.js`, `js/login-i18n.js`, then `js/pages/teacher-login/login.js`, with the sign-in, registration and activation flow |
-| `research-questionnaire.html`, `paper-survey.html` | `js/lang-switch.js`, `firebase-config.js`, `js/fb/fb-init.js`, `js/kiosk-auth.js` (`MARSVET_ensureKioskAuth`), `js/pseudonymised-ids.js`, then the page's own file (`js/pages/<page>/`) or, for the paper survey, `js/paper-kiosk-setup.js` before the SDK and `js/guest-mode.js` and `components/paper-micro-survey.js` after it; the questionnaire ends with `js/offline-manager.js` |
+| `research-questionnaire.html`, `paper-survey.html` | `js/lang-switch.js`, `firebase-config.js`, `js/fb/fb-init.js`, `js/kiosk-auth.js` (`MARSVET_ensureKioskAuth`), `js/pseudonymised-ids.js`, then the page's own file (`js/pages/<page>/`) or, for the paper survey, `js/paper-classes.js` and `js/paper-kiosk-setup.js` before the SDK and `js/guest-mode.js` and `components/paper-micro-survey.js` after it; the questionnaire ends with `js/offline-manager.js` |
 | `camera-demo.html` | `vendor/qrcode.min.js`, the three scenario tags, `js/camera-ar-config.js`, `js/station-cards.js`, `js/camera-demo.js` (no Firebase) |
 
 `student-progress.html` loads, after `firebase-config.js` and `js/fb/fb-init.js`, the three scenario
@@ -313,7 +325,7 @@ reads the scenario catalogue only once the document is ready.
 
 `analytics/teacher-dashboard.html` (the learning-analytics dashboard) loads:
 `js/boot-watchdog.js`, `js/csp-report.js`, `js/event-actions.js`,
-`js/actions/analytics-dashboard.js`, `js/shared/mv-core.js`,
+`js/actions/analytics-dashboard.js`, `js/shared/mv-core.js`, `js/shared/mv-xlsx.js`,
 `vendor/chart.js/4.4.1/chart.umd.js`, the Firebase SDK,
 `firebase-config.js`, `js/fb/fb-init.js`, `js/pages/analytics-dashboard/gate.js`, which sets `__LA_PUBLIC_DEMO`,
 `js/ui-dialogs.js`, `js/lang-switch.js`, `js/i18n-core.js`,
@@ -321,8 +333,9 @@ reads the scenario catalogue only once the document is ready.
 `analytics/erasure-filter.js`, `analytics/firebase-service.js`,
 `js/contribution-types.js`, `js/leaderboard-system.js`,
 `analytics/export-seams.js`, `analytics/data-export.js`,
-`js/observer-codes.js`, `analytics/research-analytics-export.js`
-(needs `ResearchConfig`, `PseudonymisedIds`, `MarsErasure`, `FirebaseService`,
+`js/observer-codes.js`, `analytics/events-copy.js`,
+`analytics/research-analytics-export.js`
+(needs `MARSVET_EventsCopy`, `ResearchConfig`, `PseudonymisedIds`, `MarsErasure`, `FirebaseService`,
 `MARSVET_ContributionTypes`, `MARSVET_exportSeams`) and the page controller,
 `js/pages/analytics-dashboard/controller.js`, which uses all of them.
 

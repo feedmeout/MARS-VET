@@ -334,7 +334,7 @@ emitted.
 
 | Event | Payload | Producer |
 |---|---|---|
-| `session_start` / `session_resume` | `teamName, role, scenarioId, specialization, language` — `language` is the interface language the student starts or comes back in (`en` / `el`), resolved as the pages resolve it: the student shell's live state, then the scene viewer's `?lang=`, then the stored `marsvet_language`, English by default. Rows without it predate the field | `la-module.startSession` |
+| `session_start` / `session_resume` | `teamName, role, scenarioId, specialization, language, storyReports` — `storyReports` is the number of reports the story asks for as this student plays it (its stations with a writing task), left out on a page that does not hold the story (the AR view); Analytics works out completion and the calculated grade with it. `language` is the interface language the student starts or comes back in (`en` / `el`), resolved as the pages resolve it: the student shell's live state, then the scene viewer's `?lang=`, then the stored `marsvet_language`, English by default. Rows without it predate the field | `la-module.startSession` |
 | `session_end` | `totalEvents, duration` | `la-module.endSession` |
 | `research_condition` | `condition, teamName, role, scenarioId` | `la-module.trackSessionStart`, only when an arm resolved |
 | `condition_assigned` | `condition, teamName, setBy` | `js/condition-system.js setCondition` (student device). The hub *also* writes a bare `events` doc `{eventType:'condition_assigned', className, condition, assignedBy, teacherUid, timestamp}` directly from `hub.html` (`mcSettingsAssignCondition` and the New class dialog's `mcV2SubmitCreateClass`, the same doc from both) — a different shape, with no `data` wrapper |
@@ -430,7 +430,7 @@ defaults `source` to `'ar_tap'` and `js/ar-hotspots.js` passes
 | `hotspot_submission_snapshot` | `locationKey, role, condition, requiredTotal, markedRequired, markedTotal, complete, wordCount, tapSequence, isAutoSubmit` | `ar-app/app.js` |
 | `ar_view_opened`, `ar_markers_launched`, `ar_capture` | | `ar-app/app.js` |
 | `ar_overlay_activated / _hotspot_tap / _fault_revealed / _cta` | `ar_overlay_activated` carries `view`: `camera` when the station opened in the camera AR mode, `screen` in the screen view (a fallback logs a second activation with `screen`). Rows without `view` predate the field and were all in the screen view. The seam `CAMERA-AR-ON` reads it. It also carries `lively`: true when the station's lively clues ran (the camera view at a Week 0 station from 27 November 2026, at any station from 28 November 2026, and the camera demo); rows without it predate the field and had none. The seams `LIVELY-WEEK0` and `LIVELY-ALL` read it. And `depth`: true when the camera view drew the station as a 3D room (a Week 0 station from 27 November 2026, every station from 28 November 2026, and the camera demo); rows without it predate the field and had none. The seams `DEPTH-WEEK0` and `DEPTH-ALL` read it. And `hold`: true when the camera view kept the card on the screen once found (every station in the camera view, from 28 November 2026); rows without it predate the field and went back to the search when the card was lost. The seam `CAMERA-HOLD` reads it | `js/ar-overlay.js` |
-| `ar_camera_time` | `scenario, location, role, visit, live_s, held_s, search_s, room_s, picture_s, models_s, tilt_s, tapped_3d, final` — where a station visit's camera view time went: seconds with the card live in the camera, held on the screen (the hold) and searched for; of them, the seconds the 3D room was shown (`room_s`), and of those the seconds the room was cut from the camera's own picture of the card (`picture_s`, the live picture at least half faded in), the seconds its parts were drawn as their 3D models (`models_s`) and the seconds the phone's motion sensors turned it (`tilt_s`); and whether "Tap to see in 3D" was tapped on the page by then (`tapped_3d`). Each visit (`visit`) reports its running totals when the page is hidden and once more (`final`) when the camera view ends; its last report counts. From 28 November 2026 (`room_s` and `picture_s` with the live picture, seam `DEPTH-ALL`); from 10 December 2026 the students' room is drawn from the card's art, so `picture_s` is 0 outside a phone test's `?room=live` (seam `ROOM-DRAWN`); `models_s`, `tilt_s` and `tapped_3d` from the logging build of 10 December 2026 (seam `MODELS-3D`) | `js/camera-mode.js` (`logTime`) |
+| `ar_camera_time` | `scenario, location, role, visit, live_s, held_s, search_s, room_s, picture_s, models_s, tilt_s, tapped_3d, final` — where a station visit's camera view time went: seconds with the card live in the camera, held on the screen (the hold) and searched for; of them, the seconds the 3D room was shown (`room_s`), and of those the seconds the room was cut from the camera's own picture of the card (`picture_s`, the live picture at least half faded in), the seconds its parts were drawn as their 3D models (`models_s`) and the seconds the phone's motion sensors turned it (`tilt_s`); and whether "See in 3D" was tapped on the page by then (`tapped_3d`). Each visit (`visit`) reports its running totals when the page is hidden and once more (`final`) when the camera view ends; its last report counts. From 28 November 2026 (`room_s` and `picture_s` with the live picture, seam `DEPTH-ALL`); from 10 December 2026 the students' room is drawn from the card's art, so `picture_s` is 0 outside a phone test's `?room=live` (seam `ROOM-DRAWN`); `models_s`, `tilt_s` and `tapped_3d` from the logging build of 10 December 2026 (seam `MODELS-3D`) | `js/camera-mode.js` (`logTime`) |
 | `ar_camera_fallback` | `scenario, location, role, reason` — `reason` is `unavailable`, `denied`, `error` or `no_lock`; the same scenario / location / role fields as `ar_overlay_activated` (`location` is the 0-based station index). One per fallback of the camera AR mode to the screen view; never written while the camera switch is off (it is on from 27 November 2026) | `js/camera-mode.js` (`logFallback`) |
 | `ar_scene_3d_time` | `scenario, location, role, visit, shown_s, models_s, turn_s, tapped_3d, final` — at a station whose picture is a teacher's scene with objects placed on it, where the visit's time in its 3D view went ("See in 3D"): the seconds the view was shown, of them the seconds its objects were drawn as their 3D models (`models_s`) and the seconds it was being turned (`turn_s`: the phone's motion sensors, or the mouse over the picture on a computer), and whether "See in 3D" was tapped on the page by then (`tapped_3d`). Each visit at which the view was offered reports its running totals when the view is turned off and when the page is hidden, and once more (`final`) at the visit's end, with no time where the view was never shown; its last report counts. From 10 December 2026, seam `SCENE-3D` | `js/scene-3d.js` (`logTime`) |
 | `ar_camera_choice` | `scenario, location, role, on` — one per press of the AR view's camera button (from 7 December 2026, owner's request): `on` is `true` when the student turned the camera on, `false` when they went back to the screen view. The choice holds for the browser tab, so later stations open in the chosen view; the same scenario / location / role fields as `ar_camera_fallback`. Seam `CAMERA-AR-CHOICE` | `js/camera-mode.js` (`logChoice`) |
@@ -553,7 +553,8 @@ read or the probe's own `session_start`).
 | `saveSession(sessionData)` | `sessions/{sessionId}.set(…, {merge:true})` | merge because the heartbeat and `condition-system.js` both write the session doc |
 | `saveEvent(event)` | `events.add(_eventDoc(event))` | returns `true` only on server ack |
 | `getEventsForSession(id, limit=500)` | ordered `timestamp` **desc**, limited, then reversed | taking the newest N; ascending+limit would hide current activity. The read itself is `_readSessionEvents`, which the bulk reads call directly and which also reads `since` a timestamp |
-| `getAllSessionsWithEvents(limit=500, {className})` | `[{session, events, eventsComplete}]` | class scoping is applied server-side when `className` is given, with a documented fallback to the unscoped window if the composite index rejects; events under the read bound below |
+| `getAllSessionsWithEvents(limit=500, {classId, className})` | `[{session, events, eventsComplete}]` | with a `classId` the window is the caller's own class, by its id, so the lessons from before a rename are in it; if that fails, the class by its `className`, and if the composite index rejects that too, the unscoped window; events under the read bound below |
+| `getEarlierSessions(classId)` | same shape | the caller's own sessions, of one class or with no id of all, that a full window of the account leaves out; `[]` with no read while the window holds everything, `null` while its index is being built, and it throws on any other failure. Read once per page, then only what has left the window since |
 | `subscribeToAllSessions(onChange, limit=500)` | same shape, live | 250 ms trailing debounce, refetches only sessions whose doc moved or that `snap.docChanges()` reports `modified`; events under the read bound below |
 | `onSessionsUpdate`, `onEventsUpdate`, `onActiveSessionsUpdate` | raw doc arrays | attach asynchronously (scope must resolve) but return an unsubscribe synchronously |
 
@@ -610,6 +611,52 @@ failure leaves the page with its memory cache only. It holds what the Firestore
 cache holds for the same reads, and `MARSVET_clearFirestoreCache`
 (`ar-app/firebase-config.js`) deletes it at sign-out with that cache.
 
+**The research exports' copy of the events.** The hub's Admin export and the
+tables that read Firestore directly (`research-analytics-export.js`: the analysis
+pair, the manipulation check, Download all tables) need every event of the
+account, about 59,000 for a term of three classes, more than the free plan's
+50,000 reads a day. `ar-app/analytics/events-copy.js` keeps each page of that read
+in the same store (`meta`, keys `export|{uid}|…`), so a read the day's limit
+stopped goes on from where it stopped, and a later export, from either page, reads
+only the events saved since (`savedAt`), beside the sessions and questionnaires,
+which are read afresh. A read with a date range keeps no copy and uses none.
+
+The files are those of a whole read, to the byte. Clients cannot change an event,
+but the erasure script tags, deletes and redacts them, so an event is kept only
+when an untagged session of the same learner, in the same account, vouches for it:
+the script takes the two together. Any other event (tagged, without its session,
+the hub's `condition_assigned`) is kept by its id alone and read again each time.
+The first vouching session found tagged or gone drops the whole copy, and so does a
+kept event that was tagged, or whose sender was redacted, since; the export then
+reads the term again. Before a copy is used the server also counts the events up to
+the last minute read (`count()`, one read for every thousand), and any other number
+than the copy's drops it: that finds an event put back from a backup with its old
+`savedAt`, or a day deleted by hand. If the server gives no count, the export goes on
+with the checks above and says so in the console.
+
+The copy is one account's. It goes at sign-out, and one of another account, or older
+than seven days (the grace between a tag and the deletion), goes when a page opens
+and before any read of events. The sender's uid is not kept. A read that began
+before a sign-out keeps nothing after it. In a private window, or on a full disk,
+the export reads everything each time.
+
+The whole-collection reads take the server's answer only. With the line cut, or the
+day's reads used up, no file is saved: the page names the collections it could not
+read, says when the app works again and, when a page of events was kept, that the
+next export goes on from there. The Firestore cache's empty page had looked like the
+end (`tests/unit/research-export-event-copy.test.mjs`, and in a browser against the
+emulators `tests/e2e/research-export-copy.spec.mjs`).
+
+**What an export costs, and when to do it.** The first export on a computer reads
+every event once: 4,611 reads for 4,610 events on the emulators, beside a read for
+each session and questionnaire. The next one read 50 events. A term of three
+classes is more than a day's reads, and those are everybody's, so do the first
+export on a day without lessons: when it stops at the limit, stay signed in on that
+computer and press the button again after 10:00 (Greek time) the next day. It goes
+on from there and gives the file when all the events are in. After a sign-out, or
+when the copy is seven days old, an export reads everything again. Opening the hub on
+a computer that holds nothing reads up to 6,000 events more (the read bound, above).
+
 The hub's leaderboard pools a team run's sessions (`_aggregateTeamsFromSessions`)
 and does not score a run any of whose sessions is `eventsComplete: false`: it
 counts it in the team's `loadingRuns`, the teacher's board says how many runs
@@ -617,19 +664,46 @@ are still loading on the device (`leaderboard.loading.runs`), and
 `publishClassSnapshots` skips a class with any such run (its students keep the
 last snapshot) until they are in.
 
+**A class's whole programme.** The hub's board asks for its class by id, with a
+window of its own. The publisher is handed the newest 500 sessions of the
+account. Once those are not all of them, it adds the class's earlier ones
+(`getEarlierSessions`, index `sessions (teacherUid, classId, startTime DESC)`), only
+for a class with something new since the device last published it
+(`marsvet-published-standings` in localStorage: the newest save, the preset and
+the paper entries that the standings were made from). So a teacher whose classes
+fit in the 500 pays nothing more, and one with three classes of 28 pays, from
+the seventh week on, the class's sessions outside the window (up to about 60)
+once after a lesson of it. If they cannot be read, the last standings stay
+(`tests/unit/class-programme-by-id.test.mjs`).
+
 A full window (500 sessions) begins part way through a lesson, or through those
 of several classes that worked at the same time. `_olderSessions` reads the
 sessions of the half day before the window (once per page, at most 200
-documents), and `_markCut` gives `cut: true` to the entries of every lesson that
+documents; a read that failed is tried again after ten minutes at the
+earliest), and `_markCut` gives `cut: true` to the entries of every lesson that
 has one there: the same class and story, less than 12 hours before. A lesson
 that begins at the window's end is whole and keeps no mark. When that read
-fails, the lesson of the window's oldest session is marked. The entries of a
+fails, the lesson of the window's oldest session is marked. The leaderboard
+asks for neither (`markCut: false`), because no figure of it uses the mark. The entries of a
 marked lesson stay in the window, and the dashboard's scored panels, its
-team table and the gradebook leave them out (`scoredSessions`), so a station
-whose report is outside the window does not count as not done. A team with no
-other lesson in the window is in the gradebook only when its teacher graded it
-by hand: that grade, with the calculated figures empty and the level "Incomplete
-data". The research tables keep them.
+team table with the counts above it ("Total Sessions", teams online) and the gradebook
+leave them out (`scoredSessions`), so a station
+whose report is outside the window does not count as not done. The research
+tables keep them.
+
+A grade counts the whole programme. The Grades tab and the grade file add the
+teacher's own sessions from before a full window (`getEarlierSessions` with no
+class id: also the classes since renamed or deleted), read once per page, and
+the teacher's cut lessons are whole with them. When that read fails, the page
+goes on with the window and no grade file is made: one with teams missing would
+look complete. For the file the window too is read from the server, never from
+the device's own copy, and no file is made when it cannot be. The same holds for
+the teacher's own grades (`gradingDecisions`): without them the file would call a
+graded team "auto". On the page, the list of reports says that a grade could not
+be read. In an administrator's file the teams of other teachers come from
+the window alone. One of those whose only lesson there is cut, and which the
+administrator graded by hand, has that grade, with the calculated figures empty
+and the level "Incomplete data".
 
 The LA dashboard's three research tables (`learning_analytics`,
 `rashomon_sharing`, `session_log`) are built from that same window — the newest
@@ -879,7 +953,7 @@ study overlap list; `exportDataJSON()` builds one bundle):
 |---|---|
 | `questionnaires` | `response_id, student_id, timepoint, class_id, condition, timestamp, sflcas_1..8, wtc_meaning_1..5, wtc_form_1..5, icl_1..2, ecl_1..3, gcl_1..2, manip_asymmetry, manip_sharing, manip_role_clarity, age, gender, l1, years_english, prior_ar_experience, prior_vr_experience, paper_student_id, duplicate_wave_count, duplicate_wave_rank` |
 | `paper_micro_surveys` | `id, station_id, student_id, timestamp, self_shared_info, speaking_amount, team_discussed` |
-| `paper_progress` | `class_id, week, student_id, attended, station1_done, station2_done, writing_grade` — the free-text teacher `note` is dropped |
+| `paper_progress` | `class_id, week, student_id, attended, station1_done, station2_done, writing_grade, teacher_id` — the free-text teacher `note` is dropped; `teacher_id` is the TCH#, and empty in a teacher's own export |
 | `id_crosswalk` | `pseudo_id, provisional_id, assigned_at` |
 | `study_overlap` | `teacher_id, student_id, studies, first_day, last_day` (`studyOverlapToCSV`): the learners seen in two studies' windows, with two or more studies; see "Cutting an export to one study" |
 
@@ -963,14 +1037,14 @@ it each module logs an error and leaves the reports where they were logged.
 |---|---|---|
 | `schools` | one row per school | `school_id, teacher_count`, built from the `pseudonymousSchoolId` stamps on `teachers` (`getSchools` → `_teacherStampsByUid`); no school name, and the legacy `schools` collection is not read |
 | `classes` | one row per class | `class_id, teacher_id, school_id, condition, medium, mechanism`, built from the hub's class lists (`teacherClasses/{uid}.classes`) and research-arm pins (`teacherConditions/{uid}.assignments`) by `getClasses` → `_classRecords`: every teacher's for an admin, the teacher's own for anyone else. `class_id` is the class's C## (`specId`), the id the team and session docs carry; an unpinned class is `not_assigned`. No class name, pin e-mail or per-class setting is exported, and the legacy `classes` collection, which nothing writes, is not read |
-| `teachers`, `teams` | metadata | explicit non-identifying selections — `teachers`: `id, role, activated, isAdmin, createdAt, teacher_id, school_id` (the `TCH#` and `SCH#` stamps); `teams`: `id, name, classId, condition, maxSize, memberCount, membersNotInStudy, isConfigured, isFull, isActive, createdAt` (localStorage fallback reads team-manager's `{ teams: [...] }`). `membersNotInStudy` counts the members whose account record (`consentRecords`) says declined or withdrawn, matched by address through `students`, for the admin only (null for anyone else): they stay in their team and send nothing, so team measures that count every member read them as silent |
+| `teachers`, `teams` | metadata | explicit non-identifying selections — `teachers`: `id, role, activated, isAdmin, createdAt, teacher_id, school_id` (`id` is the eight digits of the teacher's `response_id`s, never the account id; the `TCH#` and `SCH#` stamps); `teams`: `id, name, classId, condition, maxSize, memberCount, membersNotInStudy, isConfigured, isFull, isActive, createdAt` (localStorage fallback reads team-manager's `{ teams: [...] }`). `membersNotInStudy` counts the members whose account record (`consentRecords`) says declined or withdrawn, matched by address through `students`, for the admin only (null for anyone else): they stay in their team and send nothing, so team measures that count every member read them as silent |
 | `sessions` | one row per session | `session_id, student_id, team_id, week_number, scaffolding_level, session_date, session_duration_sec, attended, technical_issues, scenario_kind` |
 | `stations` | one row per session × station | see below |
 | `pretest_surveys` (T1) | one row per response | demographics + items + `sflcas_total, wtc_meaning_total, wtc_form_total, wtc_total, duplicate_wave_count` |
 | `posttest_surveys` (T2) | | items + totals + `icl_1..2, ecl_1..3, gcl_1..2, icl_mean, ecl_mean, gcl_mean, manip_*` |
 | `delayed_posttest_surveys` (T3) | | items + totals + `manip_*` |
 | `paper_micro_surveys` | one row per response | `micro_survey_id, station_id, student_id, timestamp, self_shared_info, speaking_amount, team_discussed` |
-| `paper_progress` | student × week | `class_id, week, student_id, attended, station1_done, station2_done, writing_grade` |
+| `paper_progress` | student × week | `class_id, week, student_id, attended, station1_done, station2_done, writing_grade, teacher_id` |
 | `analysis_main` | **one row per student** | see below |
 | `analysis_longitudinal` | one row per student × session, plus paper-only rows | see below |
 | `manipulation_check` | **one row per team × week** (AR sessions) | see below |
@@ -1006,7 +1080,7 @@ seconds of the live picture from 10 December 2026, when the students' room
 became the drawn one); then `ar_camera_models_sec` and `ar_camera_tilt_sec`:
 of the room's time, the seconds its parts were drawn as their 3D models and
 the seconds the phone's motion sensors turned it, summed the same way, and
-`ar_camera_tapped_3d`: whether "Tap to see in 3D" had been tapped on the page
+`ar_camera_tapped_3d`: whether "See in 3D" had been tapped on the page
 by a visit's last report (true at any visit, false where every reporting
 visit says false; `null` where none reported it, as before the logging build
 of 10 December 2026, seam `MODELS-3D`);
@@ -1103,8 +1177,8 @@ export time, once per export and shared with the classes and teams tables:
   teams read (deleted, or another teacher's). A member the team holds under a
   provisional id (a seat taken before the `S###` was reserved, as when consent comes
   later) is matched through the reservation's `internalId`. A student the teacher has removed from
-  every team reads `TRUE`. An admin's export reads only her own paper progress log (the
-  rules list it by owner), so for another teacher's students the teams alone decide.
+  every team reads `TRUE`. An administrator's export reads every teacher's paper progress
+  logs (seam `PAPER-LOG-EVERY-TEACHER`).
 
 Both are flags: no row is dropped and no other column changes. Duplicate
 questionnaires per student and time point were already marked:
@@ -1203,12 +1277,20 @@ leaves real numbers alone, and every numeric column (scores, durations, location
 indices, counts) goes through `csvNumber`, a number or a blank, because those
 values come from the pupils' devices and a string stored there must not reach a
 spreadsheet as a formula or as a comma that moves the later columns. The
-leaderboard, team, gradebook and erasure-record CSVs guard their text too. All
-of them write their cells through `MV.csv.cell` (`ar-app/js/shared/mv-core.js`),
+erasure-record CSV guards its text too. All of them write their cells through `MV.csv.cell` (`ar-app/js/shared/mv-core.js`),
 with options for the rules each writer has of its own (the words for true and
 false, a number written as text, every cell quoted). The
 research archive's tables are the one exception: they are rebuilt byte for byte
 and checked against the original files' SHA-256, so they are written as stored.
+
+The three files made for teachers are Excel workbooks and not CSV: the grade
+file, the leaderboard and the team list of the hub (`MV.xlsx`,
+`ar-app/js/shared/mv-xlsx.js`). A Greek Excel shows a comma file in one column,
+and Excel reads a grade `10/20` in a CSV as a date and a code `007` as 7. Our own
+writer makes a stored ZIP of six small XML parts, with no library: numbers are
+number cells, every other value is a text cell as typed (a text cell is never
+run as a formula, so it carries no guard), the header row stands out and stays
+in view, and each column is as wide as its longest text, up to 60 characters.
 
 `anonymizeId(id)` is the same fail-closed contract as `data-export.js`:
 `translate()` then `isExportablePseudonym()`, else `null`. `teamIdOf(row)` asks
@@ -1225,6 +1307,7 @@ every page that loads an export module must load it first. It publishes
 |---|---|
 | `R16-AR-ONLY-PROCESS` (gap) | The process measures come from different instruments — the app for AR arms, self-report micro-surveys for paper arms — and the app-side set is null for paper rows in every app-side table. Neither null is a zero; do not pool or difference them. Paper lessons the teacher or an observer coded also appear in `observer_codes` (`data_source = OBSERVER_CODED`, same column names and keys, construct-equivalent but a different instrument); a lesson nobody coded has no observer row. The columns that *do* support a clean four-cell contrast are named explicitly. |
 | `C1-DNT` (gap) | Do Not Track / GPC students contribute no `sessions` or `events` rows, while their work and questionnaires appear normally. |
+| `FLCAS-EIGHT-ITEMS` (gap; a note on a name) | `sflcas_1` to `sflcas_8` are eight items from the Foreign Language Classroom Anxiety Scale (Horwitz, Horwitz and Cope, 1986), not the published S-FLCAS. Do not report them as the S-FLCAS; no item is reversed; report the reliability from the study's own data. No value and no column name has changed. |
 | `33b-paper-id-namespace` (discontinuity) | Two seams in the paper id space; `howToTell` explains `P_<hex8>` vs `P###` vs `S###` and names `questionnaires.paper_student_id` as the bridge. |
 | `O-07` (discontinuity) | One "Mark shared" press logged twice, **AR_ASYMMETRIC only** — a condition-correlated error. Raw `info_sharing_events` is never altered; `info_sharing_events_deduped` and `info_sharing_double_counted` ship beside it. Affected rows are **detected** (same role, same location, timestamps within `DEDUPE_WINDOW_MS = 2000`), not inferred from a date, because the fix reaches each device when that device loads the new bundle. |
 | `R14-PAPER-SYM-KIT` (discontinuity) | The printed station kit took no condition and produced the asymmetric layout for every paper class, so `PAPER_SYMMETRIC` rows may be labelled symmetric while receiving the asymmetric treatment. Not detectable from the data — establish it from the teacher's printing record. |
@@ -1336,13 +1419,14 @@ every page that loads an export module must load it first. It publishes
 | `CONSENT-CLOCKS` (discontinuity) | For a student who gave consent in the middle of a lesson, the clocks of the story, the station and its phases start at the consent. Before, they went on from the time when the student was not in the research, so the first `phase_complete`, `location_phase_summary`, `task_phase_time` and `location_duration` after the consent, and `scenario_completion`, held the minutes from before it. Each device changes when it loads the new bundle; stored records are not corrected. |
 | `REPORT-USES-CARDS` (discontinuity) | The check whether a report uses the information of each role card reads the card's fact in every form in which students write it: "8 minutes" for 8-minute, "6 °C" for 6°C, "9:15 am" for 09:15, "4700" for €4,700, "TES 12" for TES-12, and a right 6 in a blank that prints °C. Before, the fact had to stand letter for letter, and 175 of 258 sample sentences counted (now 251), so the figure was too low. What no longer counts is a piece of a number or of a time (the 000 of €15,000 for €168,000), the date and the names at the head and foot of a form, and a name in the card's sentence on what it does not show. It moves `integrationMatched`, `openEarned` and the score of the structured reports, the whole score of the free-text reports of hvac-refrigeration-05 and hvac-refrigeration-06, and the collaboration score that takes them in. The sign is `answerMatchVersion` 25 or higher, which the free-text reports did not carry before. Each device changes when it loads the new bundle; stored scores are not corrected. |
 | `SEAT-TEAM-OFFLINE` (discontinuity) | A team that was without internet for 90 seconds or longer, or at the database's daily limit, keeps its Recorder. Before, the first teammate back took the seat at once, while the Recorder's check-ins were still on the way (`recorder_seat_handover`): the Recorder, who had been there all the time, watched for the rest of the station, and an answer they had confirmed meanwhile was dropped. Such a handover has events of the Recorder with a `timestamp` inside its `quiet_seconds`, more than 30 seconds after they began. A phone whose language was changed on the report's page also goes on watching the seat; before, its student never took it, and the next teammate in the order did 15 seconds later. Each device changes when it loads the new bundle after deployment. |
+| `SEAT-CHECK-IN-40` (discontinuity) | The Recorder's phone checks in with the database every 40 seconds, before every 30, because each check-in counts against the daily limit. The seat passes as before 90 seconds after the last check-in (`recorder_seat_handover`), so after a phone has died it passes up to 10 seconds sooner, and about 5 on average; `quiet_seconds` reads as before. A teammate's phone that was out of touch for 20 seconds, before for 30, counts the 90 seconds from its return. Each device changes when it loads the new bundle after deployment. |
 | `DECISION-PAGE-LEFT` (discontinuity) | A Recorder who pressed Confirm on a slow connection and left the page, or loaded it again, before the reply came: the team's answer was saved in teamDecisions and no decision_made was logged, as the next page took the answer for a teammate's. Now the next page knows it by the time of the Confirm (`updatedAt`) and logs it with the measures as of the Confirm. Each device changes when it loads the new bundle after deployment. |
 | `ARM-CHANGE-REDRAWS` (discontinuity) | A station that is open when the teacher changes the arm of the class is drawn again in the new arm and logs one more `station_content_delivered`. The same when the Information setting of a class with no arm changes. Before, it stayed as it was until the next station, while the records already carried the new arm: after a change to `AR_SYMMETRIC` the student went on with the role-divided page. A phone in the AR view goes back to the station; before, it kept the clues of the old arm there, and its events carried that arm. Each device changes when it loads the new bundle; stored records are not corrected. |
 | `CRITIC-KEEPS-ROLE` (discontinuity) | The Critic of a team of three keeps the role when the teacher takes a teammate off the team in the middle of a lesson. Before, the Critic at a station had no role until the page was opened again: the next station showed no role card and logged no `station_content_delivered`, and the form of the team's report was open for the Critic beside the Recorder's. Each device changes when it loads the new bundle; stored records are not corrected. |
 | `ANSWER-OUTSIDE-LESSON` (discontinuity) | A signed-in student's questionnaire answered outside a live lesson names no teacher: every student on paper, and a pre-test before the first lesson. It now joins the one teacher whose answers, sessions, teams or paper log hold the `S###`, and a class left blank or typed in words takes the one class that lists it, so the admin's `analysis_main` has one row for the student. Before, the scores stood in a second row with no teacher and `never_joined_class` `TRUE`. The hub's `questionnaires.csv` keeps every answer as given, its class included, and now counts such an answer with the student's other answers of the wave in `duplicate_wave_count` and `duplicate_wave_rank`. The change applies to new exports, including answers from earlier weeks. |
 | `TRAINING-OUTSIDE-LESSON` (discontinuity) | A device that has joined no lesson yet writes the training mission of the waiting room with no teacher. That session now joins the one teacher whose answers, sessions, teams or paper log hold the `S###`; it adds nothing to the student's averages, attendance or arm, and no row to `manipulation_check`. Before, the admin's `analysis_main` held a second row for the student, with no teacher and `never_joined_class` `TRUE`, and `manipulation_check` one more row for the team, for week 0. The session, station and longitudinal tables keep its rows. The change applies to new exports, including earlier weeks. |
 | `ARM-CHECK-TWO-ARMS` (discontinuity) | A student whose lessons were played in more than one of the four arms, as when the teacher changes the arm of the class between two lessons, reads `mismatch` in `arm_check`. Before, `analysis_main` compared only the newest arm with the pin of the class: such a row read `match`, though its averages take in the lessons of both arms. No row is dropped and no other column changes. The change applies to new exports, including earlier weeks. |
-| `CHANGE-SCORE-DECIMALS` (discontinuity) | The four change scores of `analysis_main` have the three decimals of the means they are taken from. Before, they were rounded to two, and the mean of the eight S-FLCAS items moves in steps of 0.125: a rise of 0.125 read 0.13 and a fall of 0.125 read -0.12, so every second possible S-FLCAS change stood 0.005 too high. The means and the WTC changes were right. The change applies to new exports, including earlier answers. |
+| `CHANGE-SCORE-DECIMALS` (discontinuity) | The four change scores of `analysis_main` have the three decimals of the means they are taken from. Before, they were rounded to two, and the mean of the eight anxiety items moves in steps of 0.125: a rise of 0.125 read 0.13 and a fall of 0.125 read -0.12, so every second possible anxiety change stood 0.005 too high. The means and the WTC changes were right. The change applies to new exports, including earlier answers. |
 | `EARLY-SEAT-JOINED` (discontinuity) | A student who took a seat before the `S###` was reserved (consent given later in the lesson, or a slow network) stays in the team record under a provisional code, and `never_joined_class` read `TRUE`. The export follows the reservation to the `S###`, and the flag reads `FALSE`. The change applies to new exports, including earlier weeks. |
 | `SEATS-FOLLOW-LIST` (discontinuity) | In a team that has lost a student for good, the holder of a pair of roles sees both pieces of the story and the clues of both, and "Mark shared" shares both. Before, the card, the clues and the shares counted the size the team was formed with: one piece was out of the team's reach and its share was missing, while the role history credited both roles. Each device changes when it loads the new bundle; stored shares are not corrected. |
 | `KIOSK-NAME-ACCENTS` (discontinuity) | Both paper arms. The `P_` code a kiosk makes from the typed class and name ignores accents, as it ignores capitals and spaces. Before, a Greek student who typed the name in capitals (which carry no accent) at one station and in small letters at the next got two codes and stood in the data as two participants. Of the class only letters and digits count, and the Greek and Latin capitals that look the same are one letter: `P 7` and `P7` gave two codes. The exports find the class of a typed name in the same way; before, a class whose name holds a space was never found, and its stations had the id `paper_W#_S#` of an unmapped class. A device keeps a code it has given. |
@@ -1353,8 +1437,25 @@ every page that loads an export module must load it first. It publishes
 | `LESSON-SAYS-WEEK` (discontinuity) | A lesson's record (`classSessions.week`) says the class week at Start, and every phone takes the lesson's roles from that week. Before, each phone went by the class week it knew: one that joined after the teacher had moved the class on, or had the lesson before the new week, held its role in another week's `roleRotationHistory` record than its teammates, and a team could have the same role twice. The week also holds through a pause: before, a class moved on in a pause took the role from every phone, and an End there handed the reports in with no role. A lesson has the week once the teacher's page and the devices have loaded the new bundle; stored records are not corrected. |
 | `SURVEY-REFUSAL-DEVICE` (discontinuity) | On the phone of a student who declined or withdrew in the app the paper survey starts nothing, and answers kept there offline are not sent after a withdrawal; before, it recorded both. The questionnaire kiosk of a signed-in teacher stays open when a guest or another student left a refusal on the computer; before, it was closed to the whole class. Each device changes when it loads the new bundle; stored rows are not corrected. |
 | `STATION-TIME-NEW-TEAM` (discontinuity) | When the teacher moves a student to another team in a lesson, the station's clock starts anew. Before, the first station with the new team also held the minutes with the old one, or the new team's session got a `location_duration` row for the station at which the student had left the old team. Applies when a device loads the new bundle; stored events are not corrected. |
-| `OWN-STORY-REPORTS` (discontinuity) | On the dashboard and in the gradebook CSV a story counts the reports that it asks for. A story from the hub's wizard has one, at its last station; before, two were expected, so a team that had sent everything stood at 50% and lost 4 of the 20 points of the calculated grade. The ready stories read as before. A story that the teacher has deleted, and the dashboard opened outside the hub, still count two. Applies when the hub reloads and the teacher exports again. |
+| `OWN-STORY-REPORTS` (discontinuity) | On the dashboard and in the gradebook CSV a story counts the reports that it asks for. A story from the hub's wizard has one, at its last station; before, two were expected, so a team that had sent everything stood at 50% and lost 4 of the 20 points of the calculated grade. The ready stories read as before. A story that the teacher has deleted, and the dashboard opened outside the hub, still count two (until `STORY-REPORTS-RECORDED`). Applies when the hub reloads and the teacher exports again. |
 | `RESEARCH-COLUMNS-FILLED` (discontinuity) | Three columns of the research tables hold what was empty or missing: `rashomon_sharing.session_number` takes the session's week when the share was logged without one, `analysis_longitudinal.class_id` on a paper-only row is the C## of the class in the station id, and the researcher's `paper_progress` ends with `writing_grade`. A week read from a scenario id counts only from 1 to 52. Applies to new exports, earlier weeks included; stored rows stay as recorded. |
+| `STORY-FACTS-LAW` (discontinuity) | The built-in stories tell the facts of the trade and of the law as they are, and their numbers agree inside each story. hvac-refrigeration-01: the gasket and the defrost timer both let the ice come back; before, only the gasket. hvac-refrigeration-02: everything thawed in one long failure; before, it had partly frozen again. hvac-refrigeration-03: the articles of the Civil Code are 535A and 542; before, 534 and 540; the company corrects the refrigerant charge for free. hvac-refrigeration-04: the nitrogen pressure test is 38 bar for 24 hours, with the open branches capped; before, 28 bar; the kinked pipe is cut out, the water in the tray comes from a drain test, and the temporary breaker is removed. hvac-refrigeration-05: a valve that is too small cools too little; before, it made the system hunt; the compressor is off during the repair, the fish is at +8 °C and not +12 °C, and the option to wait for the correct valve no longer names Monday; +7 °C is the limit of the restaurant's own food-safety plan, €5,000 for a false report is a term of the contract, and after a second serious violation the restaurant may close until it is put right; before, all three were told as fixed rules, with 12 months and 3 to 5 days. hvac-refrigeration-06: the route without water near the switchboard is called the safest, and the protected crossing has its conditions. tourism-01: a room under repair cannot be freed by an override, and the Greek names both allergens, crustaceans and molluscs. tourism-02: the 30% is a cut in the staffing budget. tourism-03: no camera films the bedroom corridor or the pool. tourism-04: the power goes off at once under the leak, and no law sets two weeks' notice or an operating licence. tourism-05: the law asks for accommodation of the same category in the same area, the transfer and any price difference paid, with a fine of up to €5,000, and the limit of 1 km is a term of the journalist's booking; before, the story had 12 and 14 hours of legal notice, €5,000 for each guest, €15,000 for a late notice and the policy of a real booking site. tourism-06: the private dining room is for a food journalist and not a guide's inspector, the municipality gives the sound permit, and the plan has five gas stations; before, six. tourism-x1: four attendants cleaned 18 rooms each instead of 12; before, 17 instead of 13. week0-ministry-01: the Greek word for the clipboard. Word lists: hunting, superheat, airflow, escalation and night auditor have new definitions, liquid slugging and two terms of hvac-refrigeration-06 a new Greek word, and the words of the Tourism stories real examples. The keys follow: hvac-refrigeration-02 st. 1 blank 8 also takes the alarm, and blank 20 no second freezing; hvac-refrigeration-04 st. 1 blank 2 takes 38 bar and not 28; tourism-01 st. 1 blanks 6 and 17 also take the names of the two allergens, st. 2 blank 8 takes no room 504, and blank 10 also the honest reason; tourism-03 st. 1 blanks 6 to 9 take no 08:00 and no 17:00, and st. 2 blanks 3 to 6 the new camera's time; tourism-04 st. 2 blank 6 also takes the certificate, and blank 8 only the witness statement; tourism-05 st. 1 blank 9, now "What the law asks the hotel to do", takes the category, the area, the transfer, the price difference and the fine, and no notice in hours; st. 2 blank 7, now "Fact about insurance or booking terms", takes no notice; blank 5 also takes the booking terms in Greek; tourism-06 st. 1 blank 5 also takes the two allergens and blank 7 only the ten chefs or the €25,000, st. 2 blanks 3 to 6 no name of a guest of honour, blanks 8 to 11 the municipality, blank 12 no six stations and blank 13 only the insurance or its cost; tourism-x1 st. 2 blank 5 takes 18 and not 17. Where a role's card changed, the terms that show the card in a report changed with it. The right choices are the same; the wording of one option changed in hvac-refrigeration-05 and in tourism-06. `answerMatchVersion` of 26 or higher marks the reports checked with the new keys; in the paper arms the boundary is the teacher's print date. Stored scores stay as recorded, and a teacher's own copy saved before the change keeps its texts and keys. |
+| `TEAM-REPORT-STAYS` (discontinuity) | A report that a team handed in stays with the team when the student whose phone sent it has their data deleted, from the request on: in Grading, in the gradebook CSV and, in the research tables, in the row of the teammate who wrote it. Before, it left all of them and the marks of the teammates fell. The report of a student whose own data was deleted is in no row of the research tables, as before. |
+| `PAPER-ANSWERS-ERASED` (discontinuity) | Both paper arms. What a student answered at the shared computer can be deleted: with the request of a student who also signed in and typed the same name and class there, or at the teacher's request in the Grading tab. The rows leave `paper_micro_surveys`, `questionnaires` and `analysis_main` from the day after the request. Before, they stayed. A signed-in student of a paper class can also withdraw in the app, on their profile. |
+| `STANDINGS-WHOLE-CLASS` (discontinuity) | The class standings count every lesson of the class. Before, those that students see counted the newest 500 sessions of all the teacher's classes, so with three classes of 28 the first weeks fell out after six, and the hub's Team Leaderboard counted only the lessons since the class was last renamed. A new class with the name of a deleted one no longer has that one's teams among its own, and the standings of a deleted class are removed. Applies when the teacher's dashboard loads the new bundle and publishes the standings again; the research tables are unchanged. |
+| `GRADEBOOK-WHOLE-CLASS` (discontinuity) | The grade file holds every team of the teacher with all its lessons, and the Grades table counts the same ones once its tab has been opened. Before, both came from the newest 500 sessions of the account: a team with none among them was missing, with the grade its teacher had given by hand, and the others were graded on their latest lessons only. When the lessons or the teacher's own grades cannot be read, no file is made. Before, it was made without them. In an administrator's file the teams of other teachers still come from the newest 500. Applies when the dashboard reloads and the teacher exports again; the research tables are unchanged. |
+| `TEACHER-FILES-EXCEL` (discontinuity) | The files made for teachers (the grade file, the leaderboard, the team list) are Excel workbooks and no longer CSV, with the same columns in the same order. Excel changed some text of the CSV on opening: a teacher's grade 10/20 could become a date, a code 007 became 7, and a name that starts with = + - or @ carried a leading apostrophe. In the workbook each is as typed. Applies when the hub reloads and the teacher exports again; the research exports stay CSV and JSON. |
+| `STORY-REPORTS-RECORDED` (discontinuity) | `session_start` and `session_resume` hold `storyReports`, how many reports the story asks for as the student plays it, and completion, Team Progress and the calculated grade count by it. Before, a colleague's own story in an administrator's Analytics and a story deleted since the lesson were expected to have two reports, also when they ask for one or three. An edited story counts for each lesson as it was played. The ready stories read as before. A session without the number counts as in `OWN-STORY-REPORTS`. Each device changes when it loads the new bundle |
+| `PAPER-CLASS-CHOSEN` (discontinuity) | Both paper arms. On a device where a teacher is signed in to the hub, the station survey and the questionnaire offer that teacher's paper classes, and the class's own name goes in the student's `P_` code and in the station id. Before, the class was typed at every station and wave, a class that uses the app was taken too, and two spellings gave one student two codes. For a paper student signed in on their own phone, `paperStudentId` is made from the name of the class their team is in; before, from what they typed. The class is still typed where the device holds no paper class of a signed-in teacher, and on a phone with no connection or no team. Each device changes when it loads the new bundle; stored rows stay as recorded. |
+| `SURVEY-Q1-ONE-ARM` (discontinuity) | The station survey asks a `PAPER_SYMMETRIC` class two questions and leaves out "I shared my unique information with my team": where everybody holds the same pages nobody has information of their own to share, and the app's counterpart, the "I shared it" button, exists in the asymmetric arm alone too. Such a row of `paper_micro_surveys` has no `selfSharedInfo`, and `self_shared_info` is empty: not asked in this arm, never a "no". Before, every paper class was asked all three. A class whose arm the device does not know is still asked all three, so read the column for `PAPER_ASYMMETRIC` classes only. Each device changes when it loads the new bundle; stored rows stay as recorded. |
+| `LEFT-CODE-NOT-USED` (discontinuity) | Where a teacher is signed in to the hub, the questionnaire asks for the class and the name and no longer takes the S### that a student left on the computer. Before, the first answer of a whole class was filed under that student, and everybody after them read "already submitted". With a refusal left beside the code, each student is asked first whether they chose to stay outside the research; whoever says yes, or gives the name the teacher's teams hold for that code, answers nothing, the station survey included. Waiting answers go under the code they were given, but those of the student who refused. Each device changes when it loads the new bundle; stored rows stay as recorded. |
+| `WAVE-SENT-SAID-FIRST` (discontinuity) | A signed-in student who opens a questionnaire wave that was sent before reads so at once, on any phone and after signing in again. Before, the whole wave could be filled in once more: it was refused at Submit, or, sent once within a class session and once outside it, stored twice (`duplicate_wave_count`). A phone with no connection cannot ask, and takes the answers as before. Each device changes when it loads the new bundle; stored rows stay as recorded. |
+| `PAPER-WEB-PICTURES` (discontinuity) | Both paper arms, a teacher's own story alone: a picture or diagram that the teacher gave a station by its web address prints on the case side of the set, with its caption. Before, it stood in the app alone, under Station Info, and a paper team worked without it. A picture whose server does not give it is still not printed, and the teacher reads its name over the pages. No value in the files changes, no built-in story has such a picture, and the printed set leaves no trace in the data. |
+| `PAPER-LOG-EVERY-TEACHER` (discontinuity) | An administrator's export holds the paper progress logs of every teacher; before, only those of the administrator's own account, so the paper students of every other teacher had no row in `paper_progress`, no attendance in `analysis_main`, and `never_joined_class` `TRUE` when only the log lists them. `paper_progress` ends with `teacher_id` (TCH#), because every teacher has a C01. Applies to new exports, earlier weeks included, once the database rules let an administrator list the logs; until then the export says that it holds the logs of one account. |
+| `NO-ACCOUNT-IDS` (discontinuity) | No research file holds the account id of a teacher; `response_id` and the `id` column of `teachers` did. Eight digits made from it stand in its place (`PseudonymisedIds.accountCodeForExport`, `responseIdForExport`), the same in every file and every export, so a `response_id` stays unique, the hub's and the dashboard's tables still join on it, and `teachers` shows whose digits they are (`id` beside `teacher_id`). Applies to new exports, earlier weeks included; the stored answers keep their ids. |
+| `CHECKLIST-OWN-PARTS` (discontinuity) | From 31 December 2026 the list "What to include" (a report without a form, weeks 4 to 6) names only the parts that the team writes. Before, it began with the report's own title and named lines that come filled in ("Location: Guest Arrival and Welcome"), each with a tick box. Every other line keeps its `itemIndex`, so a `checklist_tick` with `itemIndex` 0 in a built-in story comes from before. Ticks never counted toward `hints_used`. |
+| `SENT-REPORT-STAYS` (discontinuity) | From 31 December 2026 a report that the Recorder sent with no connection is the team's when it comes in, though a teammate has taken the seat, as long as no teammate has sent one. Before, it was refused and the teammate's older draft was handed in. Where the lesson ended first, the station has two `writing_submission` events: the draft handed in by the end, and the sent report, which has a `pendingSubmissionId` and is the one to analyse. Reports refused before are not brought back. |
+| `ROOM-BUTTON-BAR` (discontinuity) | From 31 December 2026 the camera view's button for the 3D models stands in the bottom bar, before Decide, and reads "See in 3D". Before, it lay on the picture as "Tap to see in 3D" and could cover a sign of the scene or a clue's reading until it was tapped. What a tap does, and `ar_camera_time`, are unchanged; how often it is tapped (`tapped_3d`) may differ. No mark in the data: date AR rows by the deploy. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker
@@ -1362,13 +1463,13 @@ rather than `{}`: an absent `knownDiscontinuities` key would read as a confident
 claim of continuity.
 
 **CSV downloads ship the register as a file.** A CSV has no metadata block, so
-every CSV download path calls one helper, `marsvetDownloadDiscontinuityRegister`
+every download of a data file calls one helper, `marsvetDownloadDiscontinuityRegister`
 in `data-export.js` (on `window` as `MARSVET_downloadDiscontinuityRegister`),
 which saves `known_discontinuities_<date>.json` — `{register, exportedAt,
 appliesTo: [the CSV files], knownGaps, knownDiscontinuities}` — after the
 tables: the hub's seven-file Admin export (once, for all seven; it passes
 `{register: false}` to `exportAllTables`), `exportAllTables('csv')`, the
-dashboard's per-table CSVs and student-grades CSV, the leaderboard CSV,
+dashboard's per-table CSVs and grade file, the leaderboard file,
 `interaction_logs.csv`, and `ResearchAnalyticsExport.downloadAllExports` /
 `downloadResearchExports`. When the files are cut to a study, the register also
 carries `study: {id, label, from, to, cut}`, `cut` saying which tables are cut
@@ -1386,7 +1487,8 @@ field exists, so it would return an empty export. `scripts/process-deletion-requ
 marks docs (grace window, default 7 days, `ERASURE_GRACE_DAYS`). `purgeExpired`
 repeats `markRequest` before deletion to catch late records. A `P_` code
 spanning different `teacherUid` values returns to review, with missing teachers
-counted separately. The cascade is keyed per collection —
+counted separately. The codes that a leaving student's questionnaires name go the same way
+(`followPaperCodes`). The cascade is keyed per collection —
 `events.participantId`, `sessions.participantId`, `questionnaires.studentId`,
 `paper_micro_surveys.studentId`, `pseudonymised_ids.pseudoId`, and others.
 
@@ -1509,7 +1611,7 @@ only a name needs a single team of that name in the export.
   is unreachable), so they read 0 outside demo data. Story Refs and
   the vocabulary's "In Writing" are gone too: nothing ever filled them.
 - Grades: while a team has a session with `eventsComplete: false`, its calculated
-  grade and progress are unavailable. The grade CSV leaves the calculated fields
+  grade and progress are unavailable. The grade file leaves the calculated fields
   blank and keeps the teacher grade. The gradebook on the Greek 1–20 scale, exported by `exportGrades()` —
   explicitly *not* the research export. `computeTeamGradeMetrics()` weighs
   completion 40%, writing 35% (100% at 150 words a report) and engagement 25%
@@ -1571,16 +1673,25 @@ Instruments and waves (`SECTIONS` in the page):
 
 | Construct | Codes | Waves | Scale |
 |---|---|---|---|
-| S-FLCAS | `sflcas_1..8` | T1, T2, T3 | 5-point agreement |
+| Foreign language anxiety | `sflcas_1..8` | T1, T2, T3 | 5-point agreement |
 | WTC | `wtc_meaning_1..5`, `wtc_form_1..5` | T1, T2, T3 | 5-point |
 | Cognitive load | `icl_1..2`, `ecl_1..3`, `gcl_1..2` | T2 only | 7-point |
 | Condition checks | `manip_asymmetry`, `manip_sharing`, `manip_role_clarity` | T2, T3 | 5-point agreement |
 | Demographics | `age, gender, l1, years_english, prior_ar_experience, prior_vr_experience` | T1 only | — |
 
 Scoring lives in the export, not the page: `research-analytics-export._scoreWave()`
-takes **per-item means** with **no reverse-coded S-FLCAS items** —
+takes **per-item means** with **no reverse-coded anxiety items** —
 `sflcas_total`, `wtc_meaning_total`, `wtc_form_total`, `wtc_total` (all ten WTC
 items), `icl_mean`, `ecl_mean`, `gcl_mean`.
+
+The anxiety items are eight items from the Foreign Language Classroom Anxiety
+Scale (Horwitz, Horwitz and Cope, 1986), chosen for this study. The column names
+read like the published short form, the S-FLCAS (Botes et al., 2022,
+doi 10.1093/applin/amac018), but the set is not that instrument: the S-FLCAS has
+two reverse-scored items and one on volunteering answers, and none of the three
+is here. The scores must not be reported as the S-FLCAS, and the reliability of
+the set must be reported from the study's own data (register note
+`FLCAS-EIGHT-ITEMS`).
 
 Identity has two branches:
 
@@ -1589,14 +1700,46 @@ Identity has two branches:
   AUTO_ID`; `classId` falls back to `marsvet-team`'s `classId` when no class was
   typed, and `condition` is stamped from `marsvet-condition`. The name/class
   boxes are hidden **unless** the device's stored condition is `PAPER_*`, in
-  which case they stay visible on purpose: with both name and class typed,
+  which case they stay visible on purpose: with both name and class filled in,
   `PseudonymisedIds.resolveFreeTextStudentId(cls, name)` also fills
-  `paperStudentId` — the bridge to that child's kiosk micro-survey rows.
-- **Kiosk** (no `AUTO_ID`): both class and name are required, and
+  `paperStudentId` — the bridge to that child's kiosk micro-survey rows. The
+  class is then the one the account holds and not the student's typing: the
+  stored team's `createdBy` and `classId` name one class of
+  `teacherClasses/{createdBy}` (`accountClassName()`, one read for each opened
+  questionnaire). Offline, or with no team on the phone, it is typed.
+- **Kiosk** (no `AUTO_ID`): both class and name are required. On the device of a
+  teacher signed in to the hub the class is chosen from their paper classes
+  (`ar-app/js/paper-classes.js`: `marsvet-classes` of the owner in
+  `marsvet-classes-owner-uid`, with a `PAPER_*` arm in
+  `marsvet-condition-assignments`), and typed anywhere else;
   `studentId = resolveFreeTextStudentId(class, name)`. No `condition` is stamped,
   which is why kiosk rows resolve to `UNKNOWN` in the exports.
 
-Doc id is `q_<wave>_<teacherUid or none>_<pseudo>`, written with `.set()` to
+A code on the device says who used the app there, not who answers now. On a
+teacher's device (`hubTeacher()`, the owner marker) the page is therefore always
+the kiosk and leaves the code (`STORED_ID`) alone; only when Firebase says that
+the account signed in is the one the code belongs to (`marsvet-owner-uid`) does
+it take the first branch. When the marker arrives while the page is open under a
+code, the page opens again. What the student left there stays theirs:
+
+- **A refusal** (`marsvet_guest_mode`, `marsvet_research_consent`) holds no name.
+  With it and a code on the device, each student is asked before the questions
+  whether they chose to stay outside the research (`kioskRefusal()`). A yes, or
+  the name and class that the hub's teams hold for that code
+  (`MARSVET_PaperClasses.isAppStudent()`), closes the questionnaire to that
+  student and to nobody else; the station survey does the same by the name. A
+  refusal with no code beside it (a guest's) closes nothing on a teacher's device.
+- **Waiting answers** go under the code they were given. With the refusal on the
+  device, those of its own student stay, and any that cannot be told from theirs.
+- **A draft** (`marsvet_questionnaire_draft`, in the tab) belongs to the code, or
+  to the class and name, it was given under. Another student's waits in `kept`
+  until the same student is back, and is offered to nobody. A changed class or
+  name at the kiosk is another student: the answers leave the page
+  (`studentChanged()`), and are offered once, for a slip in the name put right.
+  Only answers given before any name was typed are offered to whoever comes next.
+
+Doc id is `q_<wave>_<teacherUid or none>_<pseudo>` (the research files put a code
+in place of the `teacherUid`, seam `NO-ACCOUNT-IDS`), written with `.set()` to
 `questionnaires` (`firestore.rules` allows an anonymous, schema-checked create,
 and an identity-pinned update so a retry rewrites its own row).
 
@@ -1610,15 +1753,22 @@ been withdrawn.
 
 The one-wave-one-answer lock (`marsvet_questionnaire_done`) applies **only** to
 signed-in students, and only once the server has acknowledged — a queued response
-locks its wave in `flushQueue()`, not at submit time. The kiosk deliberately does
-not lock, because many students share the device; that is why the exports carry
-`duplicate_wave_count`.
+locks its wave in `flushQueue()`, not at submit time. Signing out takes the lock
+off the device, so a signed-in student who opens a wave without it has the server
+asked once (`askWhetherSent()`): the no-op update that `saveDoc()` confirms an
+answer with succeeds only on an existing one and reads nothing. It is tried for
+the class session's teacher, the team's teacher and `none`, the owners the id can
+hold: at most three refused or unchanged writes for each opened wave. An answer
+found locks the wave again, with `sent` in place of the unknown date. The kiosk
+deliberately does not lock, because many students share the device; that is why
+the exports carry `duplicate_wave_count`.
 
 ### `ar-app/paper-survey.html` + `ar-app/components/paper-micro-survey.js`
 
 The paper arm's per-station instrument. The teacher opens the page on one device,
 sets **class**, **week** (0–6) and **station** (1–2), then passes it round; each
-student types a name, answers three questions, hands it on.
+student types a name, answers the questions (three, or two in a
+`PAPER_SYMMETRIC` class), hands it on.
 
 The three items. `ResearchConfig.PAPER_MICRO_SURVEY_ITEMS` names them in
 snake_case (`self_shared_info`, `speaking_amount`, `team_discussed`); the
@@ -1626,9 +1776,17 @@ document the component writes uses camelCase:
 
 | Stored field | Type | Role |
 |---|---|---|
-| `selfSharedInfo` | boolean | manipulation check |
+| `selfSharedInfo` | boolean, or absent | manipulation check, `PAPER_ASYMMETRIC` alone |
 | `speakingAmount` | 1–5 | turn-balance proxy |
 | `teamDiscussed` | boolean | collaboration proxy |
+
+"I shared my unique information with my team" has an answer only where each
+student holds other information. The page knows the arm of a class chosen from
+the teacher's list (`MARSVET_PaperKioskSetup.asksTwo()`): a `PAPER_SYMMETRIC`
+class is asked the two other questions, the page speaks of two, and the record
+has no `selfSharedInfo`. In the exports `self_shared_info` is then empty, which
+means "not asked in this arm" and never "no". A class whose arm is not known, a
+typed one, is asked all three.
 
 `components/paper-micro-survey.js` documents that the EL and EN 1–5 anchors had
 diverged (no true midpoint in Greek, two near-synonymous tops) and that Q2 had
@@ -1636,7 +1794,9 @@ been phrased in the second-person plural, so it was being answered at group leve
 by some students; both were corrected before any data was collected.
 
 Station id is `paper_${cls}_W${week}_S${station}` (week 0–6, station 1–2, both
-from selects) where `cls` is the typed class with every run of characters
+from selects) where `cls` is the class, chosen from the signed-in teacher's paper
+classes (`js/paper-classes.js`, as on the questionnaire) or typed where the
+device holds none, with every run of characters
 outside `\p{L}\p{N}_-` replaced by `_` and truncated to 40 chars — note the rule
 keeps existing underscores and hyphens, unlike `freeTextIdentityKey`'s stricter
 class rule below. Both
@@ -1658,7 +1818,7 @@ Storage is two-tier and the distinction is deliberate:
   timeout; a rejected (e.g. permission-denied) document is skipped and the rest
   are still attempted.
 
-The document written to Firestore is exactly the seven allowlisted keys
+The document written to Firestore is at most the seven allowlisted keys
 (`id, stationId, studentId, timestamp, selfSharedInfo, speakingAmount,
 teamDiscussed`); the local `_synced`/`_tries` bookkeeping is stripped, because
 `firestore.rules` pins the collection with `hasOnly` and would reject the whole
@@ -1872,8 +2032,8 @@ data exists.
 
 The questions the research subsystem leaves open — whether the live project
 holds any legacy `classes` documents; whether anything populates the `students` fields `getStudents()`
-reads; whether the S-FLCAS and WTC item sets are complete instruments or short
-forms; and the `story_completeness` denominator — are collected under
+reads; whether the WTC item set is a complete instrument or a short
+form; and the `story_completeness` denominator — are collected under
 *Research and analytics* in [known-unknowns.md](known-unknowns.md).
 
 ---

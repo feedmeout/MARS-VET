@@ -4,13 +4,13 @@
  * Self-registers into window.AR_SCENES. See docs/AR_SCENE_PLAYBOOK.md.
  *
  * A consequences/ethics scene during an emergency repair as an inspector arrives:
- * product temperature has hit +12°C, the compressor is running hot (92°C) under strain,
+ * product temperature has hit +8°C, the compressor is running hot (92°C) under strain,
  * a prior inspection flagged the kitchen, the F-GAS service report is still blank, and
  * a €8,000 wedding-catering contract is on the line. No single equipment "root" — it's a
  * decision scenario — so every role gets the collaboration nudge.
  *
  * Physics-matched anims:
- *  - product temperature → `gauge` (numeric +12°C reading)
+ *  - product temperature → `gauge` (numeric +8°C reading)
  *  - the overheating compressor → `thermal` (92°C, heat) + reads as the strain fault
  *  - the prior-inspection flag, the blank report and the catering contract are documents
  *    → scan-reticle `mark`.
@@ -46,7 +46,7 @@
                 // The display's value window (794, 240, 192 x 52), blank on the print.
                 hvac05_product_temp_12c: {
                     kind: 'screen', x: 794, y: 240, w: 192, h: 52, rx: 2,
-                    lines: [{ text: { en: '+12°C', el: '+12°C' }, size: 30 }]
+                    lines: [{ text: { en: '+8°C', el: '+8°C' }, size: 30 }]
                 },
                 // The report's five empty fields (the form at 420, 600).
                 hvac05_service_report_blank: {
@@ -117,32 +117,32 @@
                     ]
                 }
             },
-            // Product temperature now +12°C — readout above the alarm panel.
+            // Product temperature now +8°C — readout above the alarm panel.
             hvac05_product_temp_12c: {
                 anim: 'gauge', anchor: { x: 890, y: 270 }, status: 'danger', order: 2,
-                readout: { from: 4, to: 12, unit: '°C', decimals: 0, chip: { en: 'SAFE<br>< 4°C', el: 'ΑΣΦΑΛΕΣ<br>< 4°C' } },
+                readout: { from: 4, to: 8, unit: '°C', decimals: 0, chip: { en: 'SAFE<br>< 4°C', el: 'ΑΣΦΑΛΕΣ<br>< 4°C' } },
                 ringOff: { x: -193, y: 0 },
                 dataAt: { x: 742, y: 99 },
-                reading: { en: '+12°C', el: '+12°C' },
-                observed: { en: '+12°C', el: '+12°C' },
+                reading: { en: '+8°C', el: '+8°C' },
+                observed: { en: '+8°C', el: '+8°C' },
                 expected: { en: 'below 4°C safe', el: 'ασφαλές < 4°C' },
                 judge: {
                     q: { en: 'Product temperature?', el: 'Θερμοκρασία προϊόντος;' },
                     opts: [
                         { label: { en: 'Above safe limit', el: 'Πάνω από το ασφαλές' }, ok: true },
-                        { label: { en: 'Safe', el: 'Ασφαλής' }, ok: false, why: { en: '“Safe” would mean product held below 4 °C — but it reads +12 °C.', el: 'το «Ασφαλής» θα σήμαινε προϊόν κάτω από τους 4 °C — όμως η ένδειξη είναι +12 °C.' } }
+                        { label: { en: 'Safe', el: 'Ασφαλής' }, ok: false, why: { en: '“Safe” would mean product held below 4 °C — but it reads +8 °C.', el: 'το «Ασφαλής» θα σήμαινε προϊόν κάτω από τους 4 °C — όμως η ένδειξη είναι +8 °C.' } }
                     ]
                 },
                 note: {
                     term: { en: 'overshot', el: 'ξεπεράσει' },
                     gloss: { en: 'gone past the safe limit', el: 'ξεπέρασε το ασφαλές όριο' },
                     pre: { en: 'The product temperature has ', el: 'Η θερμοκρασία του προϊόντος έχει ' },
-                    post: { en: ' the 4 °C safe limit, now at +12 °C.', el: ' το ασφαλές όριο των 4 °C, τώρα στους +12 °C.' },
-                    hint: { en: '+12 is well past the 4 °C limit — the temperature has ___ it.', el: 'Στους +12 °C η θερμοκρασία έχει ___ το όριο των 4 °C.' },
+                    post: { en: ' the 4 °C safe limit, now at +8 °C.', el: ' το ασφαλές όριο των 4 °C, τώρα στους +8 °C.' },
+                    hint: { en: '+8 is past the 4 °C limit — the temperature has ___ it.', el: 'Στους +8 °C η θερμοκρασία έχει ___ το όριο των 4 °C.' },
                     options: [
                         { word: { en: 'overshot', el: 'ξεπεράσει' }, ok: true },
-                        { word: { en: 'met', el: 'πιάσει' }, ok: false, why: { en: 'to meet a limit is to reach it exactly — but +12 °C is far beyond.', el: 'το «πιάσει» σημαίνει φτάνει ακριβώς στο όριο — όμως οι +12 °C είναι πολύ πιο πάνω.' } },
-                        { word: { en: 'held', el: 'κρατήσει' }, ok: false, why: { en: 'to hold is to keep steady in range — but the reading climbed past the limit.', el: 'το «κρατήσει» σημαίνει μένει σταθερή εντός ορίων — όμως η ένδειξη ανέβηκε πολύ πάνω από το όριο.' } }
+                        { word: { en: 'met', el: 'πιάσει' }, ok: false, why: { en: 'to meet a limit is to reach it exactly — but +8 °C is well beyond.', el: 'το «πιάσει» σημαίνει φτάνει ακριβώς στο όριο — όμως οι +8 °C είναι αρκετά πιο πάνω.' } },
+                        { word: { en: 'held', el: 'κρατήσει' }, ok: false, why: { en: 'to hold is to keep steady in range — but the reading climbed past the limit.', el: 'το «κρατήσει» σημαίνει μένει σταθερή εντός ορίων — όμως η ένδειξη ανέβηκε πάνω από το όριο.' } }
                     ]
                 }
             },

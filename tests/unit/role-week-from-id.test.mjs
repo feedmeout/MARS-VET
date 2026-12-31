@@ -25,6 +25,11 @@
  * about it. "Start goes on when the page confirms …" fails against the
  * unmodified tree: 1 of 1.
  *
+ * And a claim that the record already holds is not written again. Start confirms
+ * the pick, and the lesson's end twice more: three of a phone's four writes said
+ * what the record said, and each was read by every phone of the team. "a claim
+ * that stands is not written again" fails against the unmodified tree.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -333,4 +338,27 @@ test('a clear and a pick 70 ms apart: the release still on its way yields to the
     assert.deepEqual(JSON.parse(JSON.stringify(h.store.T001_w2.roles)), { recorder: 'A', critic: 'B' });
     assert.equal(h.app.currentRole, 'recorder');
     assert.equal(h.sel.value, 'recorder');
+});
+
+test('a claim that stands is not written again; anything new in it is', async () => {
+    const h = harness({ refId: 'T001_w2', week: 2 });
+    assert.equal(await h.app._claimRole('recorder'), true);
+    const written = h.store.T001_w2;                      // a write puts a new object in its place
+    h.app.currentRole = '';
+    assert.equal(await h.app._claimRole('recorder', false, { keepHeld: true }), true);
+    assert.equal(await h.app._finalizeRoleClaim(), true, 'Start');
+    assert.equal(h.store.T001_w2, written, 'a write that says nothing new');
+    assert.equal(h.app.currentRole, 'recorder');
+    assert.equal(h.app._roleClaimWeek, 2);
+    // A teammate's own claim beside it changes nothing in mine.
+    h.store.T001_w2 = { ...written, roles: { recorder: 'A', critic: 'B' } };
+    const both = h.store.T001_w2;
+    assert.equal(await h.app._claimRole('recorder'), true);
+    assert.equal(h.store.T001_w2, both);
+    // Another size of the team, another week in the record, another role: written.
+    for (const [kept, role] of [[{ teamSize: 3 }, 'recorder'], [{ week: 3 }, 'recorder'], [{}, 'navigator']]) {
+        h.store.T001_w2 = { ...both, ...kept, updatedAt: null };
+        assert.equal(await h.app._claimRole(role), true);
+        assert.deepEqual(JSON.parse(JSON.stringify(h.store.T001_w2)), { teamId: 'T001', week: 2, roles: { critic: 'B', [role]: 'A' }, teamSize: 4, updatedAt: 'ts' });
+    }
 });

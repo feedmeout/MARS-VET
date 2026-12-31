@@ -17,9 +17,12 @@
  * lesson that followed another one had the whole of the other delivered and
  * counted first, on the hub and again on the live page, though neither shows
  * an event of it. The time is then the same for every page opened in the
- * lesson's first three quarters of an hour, so the live page opened again asks
- * the question the browser already holds the answer to. With the hour alone,
- * 4 of the 5 tests fail.
+ * lesson, so the live page opened again asks the question the browser already
+ * holds the answer to. With the hour alone, 4 of the 5 tests fail.
+ *
+ * In a double period too: a page loaded again 80 minutes in had only the last
+ * hour, so the reports and the help of the first part were gone from its
+ * counts, and it asked a new question every ten minutes, paid in full.
  *
  * Fails against the unmodified tree: 1 of 2.
  * Run via:  cd tests && npm run test:unit
@@ -48,18 +51,19 @@ function database() {
 
 function feed(db, scope, queue) {
     loadMethod(DASH, 'setupRealtimeListeners', { window: { AttentionQueue: queue }, document: {} })
-        .call({ db, teacherScope: scope, unsubscribers: [], _armTeamsListener() {}, _refreshClassSessionCutoff() {} });
+        .call({ db, teacherScope: scope, unsubscribers: [], _armTeamsListener() {}, _refreshClassSessionCutoff() {},
+            _listen: loadMethod(DASH, '_listen', { window: {}, console }) });
 }
 
-function panel(db, scope, clock, lesson = () => 's1', started = () => '2026-05-01T10:00:00.000Z') {
-    const src = ['chunkTeamIds', 'authUid', 'keepVisible', 'subscribeByTeam', 'eventsSince', 'subscribeAll']
+function panel(db, scope, clock, lesson = () => 's1', started = () => '2026-05-01T10:00:00.000Z', length = {}) {
+    const src = ['chunkTeamIds', 'authUid', 'keepVisible', 'listen', 'subscribeByTeam', 'eventsSince', 'subscribeAll']
         .map((name) => fnOf(AQ, name)).join('\n');
     // eslint-disable-next-line no-new-func
     return new Function('window', 'console', 'caches', 'state', 'refresh', 'now', 'getDb', 'getCurrentSession', 'teamIdsFor', 'waitForTeacherScope',
         `var IN_LIMIT = 9, warnedNoFilter = false; ${src}; return { eventsSince: eventsSince, open: subscribeAll };`)(
         { MarsErasure: { isErasing: () => false }, firebase: { auth: () => ({ currentUser: { uid: 't1' } }) } }, { warn() {}, error() {}, log() {} }, {},
         { mountEl: {}, unsubFns: [] }, () => {}, clock, () => db,
-        () => ({ sessionId: lesson(), classCode: 'C', startTime: started() }), () => ['T001'], (cb) => cb(scope));
+        () => ({ sessionId: lesson(), classCode: 'C', startTime: started(), ...length }), () => ['T001'], (cb) => cb(scope));
 }
 
 test('the feed and the panel ask for the events in the same words, for a teacher and for an admin', () => {
@@ -94,7 +98,7 @@ test('a team made twenty minutes later does not have the lesson read twice', () 
     assert.deepEqual(db.asked.events[4], db.asked.events[3]);
 });
 
-const since = (clock, started) => panel(database(), null, () => Date.parse(clock), undefined, () => started).eventsSince();
+const since = (clock, started, length) => panel(database(), null, () => Date.parse(clock), undefined, () => started, length).eventsSince();
 
 test('a lesson that follows another does not read the other one, and a page opened again asks the same', () => {
     const start = '2026-05-01T10:55:00.000Z';                  // the lesson before: 10:00 to 10:45
@@ -104,8 +108,18 @@ test('a lesson that follows another does not read the other one, and a page open
     }
 });
 
-test('an hour back where the lesson is long, its start is not known, or lies ahead by a wrong clock', () => {
+test('a double period is read from its start, whenever the page opens', () => {
+    const start = '2026-05-01T09:00:00.000Z';
+    for (const length of [{ durationMs: 90 * 60000 }, { autoLockAfterMinutes: 90 }]) {
+        for (const opened of ['09:05', '10:20', '10:31', '11:15']) {
+            assert.equal(since(`2026-05-01T${opened}:00.000Z`, start, length), '2026-05-01T08:50:00.000Z', `opened at ${opened}`);
+        }
+    }
+});
+
+test('an hour back where the lesson was over long ago, its start is not known, or lies ahead by a wrong clock', () => {
     const hourBack = '2026-05-01T11:20:00.000Z';
+    assert.equal(since('2026-05-01T12:24:00.000Z', '2026-05-01T09:00:00.000Z', { durationMs: 90 * 60000 }), hourBack, 'nobody ended it');
     assert.equal(since('2026-05-01T12:24:00.000Z', '2026-05-01T09:00:00.000Z'), hourBack);
     assert.equal(since('2026-05-01T12:24:00.000Z', undefined), hourBack);
     assert.equal(since('2026-05-01T12:24:00.000Z', '2026-05-01T13:00:00.000Z'), '2026-05-01T12:10:00.000Z', 'never from later than ten minutes ago');

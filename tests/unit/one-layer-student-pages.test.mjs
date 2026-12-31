@@ -198,6 +198,7 @@ test('4. a change above the reading place leaves the reading place where it is',
         };
         const doc = {
             elementFromPoint: () => mark,
+            addEventListener() {},
             getElementById: () => null, createElement: () => ({}), head: { appendChild() {} }, body: { appendChild() {} },
         };
         const ctx = { window: win, document: doc, requestAnimationFrame: () => 0, setTimeout: () => 0 };

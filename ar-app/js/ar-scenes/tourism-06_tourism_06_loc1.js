@@ -179,7 +179,7 @@
                     term: { en: 'conflict', el: 'αντικρούονται' },
                     gloss: { en: 'are incompatible and clash', el: 'είναι ασύμβατες και συγκρούονται' },
                     pre: { en: "The visiting chefs' dietary requirements ", el: 'Οι διατροφικές απαιτήσεις των σεφ ' },
-                    post: { en: ' with one another — halal, strict vegetarian, shellfish allergy.', el: ' μεταξύ τους — χαλάλ, αυστηρή χορτοφαγία, αλλεργία σε οστρακοειδή.' },
+                    post: { en: ' with one another — halal, strict vegetarian, shellfish allergy.', el: ' μεταξύ τους — χαλάλ, αυστηρή χορτοφαγία, αλλεργία σε καρκινοειδή και μαλάκια.' },
                     hint: { en: 'They are incompatible and clash — the requirements ___.', el: 'Είναι ασύμβατες και συγκρούονται — οι απαιτήσεις ___.' },
                     options: [
                         { word: { en: 'conflict', el: 'αντικρούονται' }, ok: true },

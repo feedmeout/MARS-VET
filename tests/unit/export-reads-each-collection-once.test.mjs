@@ -57,6 +57,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const RAE = read('ar-app/analytics/research-analytics-export.js');
+const COPY = read('ar-app/analytics/events-copy.js');
 const PSEUDO = read('ar-app/js/pseudonymised-ids.js');
 const ERASURE = read('ar-app/analytics/erasure-filter.js');
 const HUB = hubSource();
@@ -470,8 +471,8 @@ test('every caller still filters the shared documents itself, and the key carrie
 // ─── 10-11. The hub's Admin Export ─────────────────────────────────────────
 
 /** The hub's Admin Export functions, lifted into a realm over the counting Firestore. */
-function hubRealm({ who, data = DATA() }) {
-    const db = fakeDb(data, () => who.current);
+function hubRealm({ who, data = DATA(), onGet }) {
+    const db = fakeDb(data, () => who.current, { onGet });
     const merged = [];
     const bundles = [];
     const filterShim = { window: {} };
@@ -480,7 +481,8 @@ function hubRealm({ who, data = DATA() }) {
     const ctx = {
         console: { log() {}, warn() {}, error() {} },
         db,
-        firebase: { auth: () => ({ currentUser: who.current ? { uid: who.current.uid } : null }) },
+        firebase: { auth: () => ({ currentUser: who.current ? { uid: who.current.uid } : null }),
+            firestore: { FieldPath: { documentId: () => '__name__' } } },
         setTimeout: () => 0,
         mvAlert() {},
         hubT: (key, fallback) => fallback,
@@ -490,6 +492,7 @@ function hubRealm({ who, data = DATA() }) {
         __skew: 0,
     };
     ctx.window = {
+        firebase: ctx.firebase,
         get currentTeacher() { return who.current; },
         MarsErasure: filterShim.window.MarsErasure,
         MARSVET_downloadDiscontinuityRegister() {},
@@ -508,6 +511,7 @@ function hubRealm({ who, data = DATA() }) {
     const stub = ctx.window.DataExport;
     vm.runInContext(DE, ctx);
     Object.assign(ctx.window.DataExport, stub);
+    vm.runInContext(COPY, ctx);
     const consts = HUB.match(/const ADMIN_EXPORT_READ_TTL_MS = [^\n]+\n\s*const adminExportReads = new Map\(\);/);
     assert.ok(consts, 'the Admin Export read memo must exist');
     vm.runInContext([
@@ -526,7 +530,7 @@ function hubRealm({ who, data = DATA() }) {
 }
 
 const HUB_ONCE = { sessions: 1, events: 1, questionnaires: 1, paper_micro_surveys: 1,
-    paperProgress: 1, pseudonymised_ids: 1 };
+    paperProgress: 1, pseudonymised_ids: 1, teachers: 1 };
 
 test('hub: Export CSV then Export JSON read each collection once, and build from the same documents', async () => {
     const h = hubRealm({ who: { current: ADMIN } });
@@ -759,6 +763,8 @@ for (const action of ['exportDataCSV', 'exportDataJSON']) {
         assert.equal(bundles.length, 0);
         assert.equal(alerts.length, 1);
         for (const name of failed) assert.ok(alerts[0].includes(name), name);
+        // The events wait for the sessions, so with those refused they were never asked for.
+        data.failNext = {};
         await ctx[action]();
         assert.equal(merged.length, 1, 'a successful retry can download');
     });
@@ -823,6 +829,37 @@ for (const [action, failed] of [
     });
 }
 
+test('an administrator\'s files hold every teacher\'s paper logs; where the rules refuse that, the own alone, and the export says so', async () => {
+    const data = DATA();
+    const log = (uid, student) => ({ id: uid + '__C02', data: { teacherUid: uid, classId: 'C02', students: [student],
+        weeks: { 1: { [student]: { att: true, s1: true, s2: true, grade: '15' } } } } });
+    data.paperProgress.push(log('teacherB', 'S007'), log('admin1', 'S009'));
+    const rowsOf = (rows) => rows.map((r) => [r.teacher_id, r.class_id, r.student_id]).sort();
+    const every = [['TCH1', 'C02', 'S004'], ['TCH2', 'C02', 'S007'], [null, 'C02', 'S009']].sort();
+    const refuse = (name, filters) => {
+        if (name === 'paperProgress' && !filters.length) throw Object.assign(new Error('denied'), { code: 'permission-denied' });
+    };
+    for (const [who, onGet, expected, own] of [[ADMIN, undefined, every, false],
+        [ADMIN, refuse, [[null, 'C02', 'S009']], true], [TEACHER_B, undefined, [['TCH2', 'C02', 'S007']], false]]) {
+        const { ex } = realm({ who: { current: who }, data, onGet });
+        const [json, main] = await ex.checkedExport(async () => [await ex.exportPaperProgress({ format: 'json' }), await ex.exportAnalysisMain({ format: 'json' })]);
+        assert.deepEqual(rowsOf(JSON.parse(json)), expected);
+        assert.equal(!!ex.paperLogsRefused, own, 'said on the dashboard for an administrator alone');
+        const attended = JSON.parse(main).filter((r) => r.attendance_source === 'paper').map((r) => r.student_id);
+        assert.ok(attended.every((id) => expected.some((r) => r[2] === id)));
+
+        const h = hubRealm({ who: { current: who }, data, onGet });
+        const alerts = [];
+        h.ctx.mvAlert = (message) => alerts.push(message);
+        delete h.ctx.window.DataExport.flattenPaperProgress;   // the realm's stub, over the class's own
+        await h.ctx.exportDataJSON();
+        assert.equal(h.bundles.length, 1, 'the file is made either way');
+        // Only an administrator may read the teachers' codes.
+        assert.deepEqual(rowsOf(h.bundles[0].paper_progress).map((r) => r[0]), who === ADMIN ? expected.map((r) => r[0]) : [null]);
+        assert.equal(/holds only the classes of your own account/.test(alerts[0]), own || who !== ADMIN);
+    }
+});
+
 // ─── 12-13. The connection cut on the way ─────────────────────────────────
 
 test('a connection cut between two pages of events gives no file, and the next click has them all', async () => {
@@ -848,7 +885,8 @@ test('hub: with the connection cut the Admin Export names what it could not read
         h.ctx.mvAlert = (message) => alerts.push(message);
         await h.ctx[run]();
         assert.deepEqual(h[out], [], run);
-        assert.deepEqual(alerts, ['Export stopped. Could not read events, paperProgress.']);
+        assert.equal(alerts.length, 1);
+        assert.match(alerts[0], /^Export stopped\. No file was saved\. Could not read events, paperProgress\.\n\nCheck the connection\. /);
         delete data.cut;
         await h.ctx[run]();
         assert.equal(h[out].length, 1, 'the line back, the same click exports');

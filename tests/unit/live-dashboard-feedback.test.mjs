@@ -204,6 +204,33 @@ test('case 2: a send that did not land says why, and the button is free at once'
     assert.equal(el('encourage-btn').slot.textContent, 'Encourage');
 });
 
+test('case 1, after a reload: the hints of the lesson are still counted, for one read of the chosen team', async () => {
+    const { D, el } = loadDashboard();
+    const start = new Date(Date.now() - 20 * 60000).toISOString();
+    const asked = [];
+    // What the team was sent since the lesson started: a hint from this page,
+    // one from the hub's list, an encouragement and a nudge to take turns.
+    const kinds = ['hint', 'location', 'encouragement', 'turns'];
+    const query = (steps) => ({
+        where: (...step) => query([...steps, step]),
+        get: () => { asked.push(Array.from(steps)); return Promise.resolve({ metadata: { fromCache: false }, docs: kinds.map((kind) => ({ data: () => ({ kind }) })) }); },
+    });
+    const plain = fakeDb('ok');
+    D.db = { ...plain, collection: (col) => (col === 'hints' ? { ...plain.collection(col), ...query([]) } : plain.collection(col)) };
+    withTeams(D);
+    D.classSession = { sessionId: 'lesson', startTime: start };
+    D.selectGroup('Team A');
+    await tick();
+    assert.equal(el('hints-used-note').textContent, '2 sent by you · 0 opened by the team');
+    await D.sendHint();
+    assert.equal(el('hints-used-note').textContent, '3 sent by you · 0 opened by the team');
+    D.selectGroup('Team B');
+    D.selectGroup('Team A');
+    await tick();
+    assert.deepEqual(asked.map((q) => JSON.stringify(q)), ['T1', 'T2'].map((id) => JSON.stringify([['teamId', '==', id], ['createdAt', '>=', start]])), 'each team is asked for once, from the lesson on');
+    assert.equal(el('hints-used-note').textContent, '3 sent by you · 0 opened by the team');
+});
+
 test('case 3: with no team chosen, or a chosen team that has gone, it says "Choose a team first"', async () => {
     const { D, el } = loadDashboard();
     D.db = fakeDb('ok');

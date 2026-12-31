@@ -144,7 +144,7 @@
         'Most guest records are complete.',
         'Open issues: a wedding party of 45 guests arrives on 18 October and needs a room block and help from Food and Beverage.',
         'A corporate retreat for 30 people is booked for 15 to 17 November and needs meeting rooms and AV equipment.',
-        'Three suppliers are still waiting for payment.',
+        'One supplier invoice, €4,700, is still disputed.',
         'Priorities: train the winter staff on the reservation system before the summer team leaves, so check-in stays smooth, and give the VIP and loyalty programme records to the winter crew.',
         'Warning: if nobody confirms the wedding rooms soon, the guests may arrive with no rooms ready.',
     ].join(' ');

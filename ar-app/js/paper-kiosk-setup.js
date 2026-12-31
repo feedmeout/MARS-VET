@@ -26,8 +26,11 @@
     'use strict';
 
     var SETUP_KEY = 'marsvet_paper_kiosk_setup';
+    // Where a teacher is signed in to the hub on the device, the class is one
+    // of their paper classes, chosen from a list (js/paper-classes.js).
+    var classes = window.MARSVET_PaperClasses;
     var setupEls = {
-        cls: document.getElementById('class-name'),
+        cls: classes ? classes.field() : document.getElementById('class-name'),
         week: document.getElementById('week-select'),
         station: document.getElementById('station-select')
     };
@@ -45,6 +48,21 @@
             ? (el ? 'Τάξη ' + c + ' · Εβδομάδα ' + setupEls.week.value + ' · Σταθμός ' + setupEls.station.value
                   : 'Class ' + c + ' · Week ' + setupEls.week.value + ' · Station ' + setupEls.station.value)
             : '';
+        paintQuestions(el ? 'el' : 'en');
+    }
+
+    // "I shared my unique information with my team" has an answer only where
+    // each student holds other information. In a class where everybody holds
+    // the same pages the survey leaves it out, and the page speaks of two
+    // questions. A class whose arm the device does not know gets all three.
+    function asksTwo() {
+        return !!classes && classes.armOf(setupEls.cls.value) === 'PAPER_SYMMETRIC';
+    }
+    function paintQuestions(lang) {
+        var two = asksTwo() ? '-two' : '';
+        document.querySelectorAll('[data-en-two]').forEach(function (node) {
+            node.textContent = node.getAttribute('data-' + lang + two);
+        });
     }
 
     function saveSetup() {
@@ -61,7 +79,10 @@
         var saved = null;
         try { saved = JSON.parse(localStorage.getItem(SETUP_KEY) || 'null'); } catch (e) { saved = null; }
         if (saved) {
-            if (typeof saved.cls === 'string') setupEls.cls.value = saved.cls;
+            if (typeof saved.cls === 'string') {
+                if (classes) classes.choose(saved.cls);
+                else setupEls.cls.value = saved.cls;
+            }
             // Only accept a value the control actually offers, so a stale
             // or hand-edited key cannot select nothing at all.
             var pick = function (sel, v) {
@@ -74,17 +95,36 @@
             pick(setupEls.week, saved.week);
             pick(setupEls.station, saved.station);
         }
-        Object.keys(setupEls).forEach(function (k) {
+        ['week', 'station'].forEach(function (k) {
             setupEls[k].addEventListener('change', saveSetup);
         });
-        setupEls.cls.addEventListener('input', saveSetup);
+        listenToClass();
         paintSetupEcho();
     })();
+
+    function listenToClass() {
+        setupEls.cls.addEventListener('change', saveSetup);
+        setupEls.cls.addEventListener('input', saveSetup);
+    }
+
+    // The class field follows the device: the hub in another tab signs in or
+    // out, or gives a class its arm, while the page stays open.
+    function refreshClass() {
+        var now = classes ? classes.field() : setupEls.cls;
+        if (now !== setupEls.cls) {
+            setupEls.cls = now;
+            listenToClass();
+        }
+        paintSetupEcho();
+        return now;
+    }
 
     window.MARSVET_PaperKioskSetup = {
         save: saveSetup,
         // applyLang runs later (below the third-party tags) and rewrites the
         // page language; the echo painted at parse time follows it here.
-        repaint: paintSetupEcho
+        repaint: paintSetupEcho,
+        asksTwo: asksTwo,
+        refreshClass: refreshClass
     };
 })();

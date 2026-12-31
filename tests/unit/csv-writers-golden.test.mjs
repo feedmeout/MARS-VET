@@ -2,18 +2,20 @@
  * Every CSV writer of the app's exports, run for real over the shared inputs,
  * gives exactly the output recorded in goldens/csv-writers.json.
  *
- * The exports write a cell in six places, each its own copy of the formula
- * guard (a leading = + - @, tab or CR gets an apostrophe) and the RFC 4180
- * quoting:
+ * The research exports and the erasure record write a cell in three places,
+ * with the formula guard (a leading = + - @, tab or CR gets an apostrophe) and
+ * the RFC 4180 quoting:
  *
  *   - analytics/data-export.js       DataExport.escapeCSV and csvNumber
  *   - analytics/research-analytics-export.js
  *                                    ResearchAnalyticsExport.formatExport
- *   - analytics/teacher-dashboard.html (js/pages/analytics-dashboard/)
- *                                    the gradebook, exportGrades()
  *   - js/erasure-requests.js         csvField, the erasure record
- *   - js/leaderboard-system.js       csvCell inside exportToCSV()
- *   - js/team-manager-ui.js          csvCell inside exportTeams()
+ *
+ * The three files made for teachers (the grade file, the leaderboard, the team
+ * list) were here as CSV and are Excel workbooks since 31 Dec 2026. Their one
+ * cell writer is here in their place, with the same inputs:
+ *
+ *   - js/shared/mv-xlsx.js           MV.xlsx.build, a cell of the sheet's XML
  *
  * They differ: a number stays a number in some and becomes guarded text in
  * others (-3 is written '-3), NaN is blank or "NaN", a boolean is TRUE, yes
@@ -36,7 +38,8 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { repoSource, loadFn, loadUmd } from './source.mjs';
+import { loadUmd } from './source.mjs';
+import { loadXlsxMV, unzip } from './xlsx.mjs';
 import { INPUTS, outputs, matchGolden } from './goldens/inputs.mjs';
 
 const quiet = { log() {}, info() {}, warn() {}, error() {} };
@@ -47,39 +50,7 @@ const DE = loadUmd([MV_CORE, 'ar-app/analytics/data-export.js'], { console: quie
 const RAE = loadUmd([MV_CORE, 'ar-app/analytics/erasure-filter.js', 'ar-app/analytics/research-analytics-export.js'],
     { console: quiet, localStorage: storage() }).ResearchAnalyticsExport;
 const ER = loadUmd([MV_CORE, 'ar-app/js/erasure-requests.js'], { console: quiet }).MARSVET_ErasureRequests;
-// The writers found with loadFn() call MV.csv.cell: their scope holds it.
-const MV = loadUmd(MV_CORE).MV;
-const LBS = repoSource('ar-app/js/leaderboard-system.js');
-const TMUI = repoSource('ar-app/js/team-manager-ui.js');
-const TD = repoSource('ar-app/analytics/teacher-dashboard.html');
-
-/**
- * The gradebook's data line for one team, from the real exportGrades(): the
- * team name, the teacher's grade and who graded it are the value; the rest is
- * fixed. A grade that is not text is given as 'B', since the code calls
- * .replace on it.
- */
-async function gradebookLine(value) {
-    let csv = null;
-    const exportGrades = loadFn(TD, 'exportGrades', {
-        scoredSessions: (all) => all,
-        gatherAllSessionData: async () => [],
-        fetchManualTeamGrades: async () => new Map([[value, {
-            grade: typeof value === 'string' ? value : 'B', gradedBy: value, conflict: false, reportCount: 1,
-        }]]),
-        computeTeamGradeMetrics: () => [{
-            teamName: value, sessionCount: 2, participantCount: 4, submissionCount: 3,
-            completionPct: 75, writingScore: 12.5, engagementScore: 9, grade: 14,
-        }],
-        getGradeLabel: () => 'Good',
-        MV,
-        downloadFile: (content) => { csv = content; },
-        window: { MARSVET_downloadDiscontinuityRegister() {} },
-    });
-    await exportGrades();
-    const header = csv.indexOf('\n');
-    return csv.slice(header + 1);
-}
+const { build } = loadXlsxMV().xlsx;
 
 /** Each writer by a stable name, as a function of one value. */
 const WRITERS = {
@@ -88,27 +59,20 @@ const WRITERS = {
     // The whole file for a one-column, one-row table: header, LF, the cell.
     'analytics/research-analytics-export.js formatExport': (v) => RAE.formatExport('golden', [{ value: v }], 'csv'),
     'js/erasure-requests.js csvField': (v) => ER.csvField(v),
-    'js/leaderboard-system.js exportToCSV csvCell': loadFn(LBS, 'csvCell', { MV }, { in: 'exportToCSV' }),
-    'js/team-manager-ui.js exportTeams csvCell': loadFn(TMUI, 'csvCell', { MV }, { in: 'exportTeams' }),
+    'js/shared/mv-xlsx.js MV.xlsx.build': (v) => unzip(build('golden', [['value'], [v]]))['xl/worksheets/sheet1.xml']
+        .match(/<row r="2">([\s\S]*)<\/row>/)[1],
 };
 
-test('every writer is found and guards a formula the same way', async () => {
+test('every writer is found and no cell of theirs can run as a formula', () => {
     for (const [id, write] of Object.entries(WRITERS)) {
         assert.equal(typeof write, 'function', id);
         if (id.endsWith('csvNumber')) continue;   // numbers only: text is blank
-        assert.match(write('=1'), /'=1$/, id);
+        assert.match(write('=1'), id.endsWith('xlsx.build') ? /^<c r="A2" s="1" t="inlineStr"><is><t xml:space="preserve">=1<\/t>/ : /'=1$/, id);
     }
-    assert.match(await gradebookLine('=1'), /^"'=1",/);
 });
 
-test('every writer gives exactly its golden output for every input', async () => {
+test('every writer gives exactly its golden output for every input', () => {
     const data = {};
     for (const [id, write] of Object.entries(WRITERS)) data[id] = outputs(write);
-    // exportGrades is async: one run per input.
-    const book = {};
-    for (const [label, value] of INPUTS) {
-        try { book[label] = await gradebookLine(value); } catch (e) { book[label] = { throws: `${e.name}: ${e.message}` }; }
-    }
-    data['analytics/teacher-dashboard.html exportGrades (one data line)'] = book;
     matchGolden(new URL('./goldens/csv-writers.json', import.meta.url), data);
 });

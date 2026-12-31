@@ -153,7 +153,8 @@ test('a clock or decimal cannot supply a different numeric answer by accident', 
     check('hvac-refrigeration-04', 2, 9, ['0/8'], ['1/8']);
     check('tourism-02', 1, 6, ['€18,500.00', '18.500,00 ευρώ'], ['€18,500.70']);
     check('tourism-02', 1, 9, ['2,10/10', '2.10/10'], ['28°F', '2,11/10']);
-    check('tourism-05', 1, 9, ['2251/1994'], ['2252/1994']);
+    checkKey({ accept: { en: ['2251'], el: ['2251'] } }, ['2251/1994'], ['2252/1994']);
+    check('tourism-05', 1, 9, ['5000 €', 'up to €5.000'], ['€15,000', '500']);
     check('tourism-01', 1, 9, ['Room-507'], ['Room 507.5']);
 });
 
@@ -392,7 +393,7 @@ test('a refrigeration result does not count through its opposite or an empty rem
 });
 
 test('a hotel finding does not count through its opposite or an empty remark', () => {
-    check('tourism-05', 1, 9, ['a fine', 'the hotel can be fined', 'a legal risk'], ['it is fine', 'everything is fine', 'legal']);
+    check('tourism-05', 1, 9, ['a fine', 'the hotel can be fined'], ['it is fine', 'everything is fine', 'legal', 'a legal risk']);
     check('tourism-02', 1, 14, ['the front desk did not know', 'they knew nothing'], ['I do not know', "we don't know", 'not known']);
     check('tourism-02', 2, 10, ['the front desk was not informed', 'they knew nothing'], ['I do not know', 'everyone was informed', 'they had no training']);
     check('tourism-02', 2, 11, ['they were not informed', 'nobody told the others', 'they had no meeting'], ['everyone was informed', 'nobody knows', 'there was a meeting']);

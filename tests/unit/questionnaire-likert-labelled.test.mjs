@@ -13,7 +13,7 @@
  * Without that, each radio's accessible name is the numeral and nothing else: a screen-reader
  * student hears "radio button, 1" ... "radio button, 5" with no idea which question they belong to,
  * or which end means "strongly disagree". The page IS the study's psychometric instrument
- * (S-FLCAS, WTC, cognitive load, manipulation checks), so a student who cannot tell which way the
+ * (anxiety, WTC, cognitive load, manipulation checks), so a student who cannot tell which way the
  * scale runs produces rows that look like data.
  *
  * The demographic fields and the class/name/wave inputs need a <label> with `for` or wrapping.

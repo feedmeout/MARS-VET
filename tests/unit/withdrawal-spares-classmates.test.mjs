@@ -14,7 +14,7 @@
  *                                  RECORD: if that write fails the answer does
  *                                  not exist anywhere"
  *
- * So student B withdrawing destroyed student A's S-FLCAS / WTC answers — and A
+ * So student B withdrawing destroyed student A's anxiety / WTC answers — and A
  * had already been shown a done card, so nobody ever finds out. firebase-
  * config.js's device-handover sweep preserves exactly the same two keys, with a note
  * explaining why; the reasoning was never carried across to the withdrawal sweep.

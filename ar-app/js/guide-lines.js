@@ -492,8 +492,8 @@
                     roles: {
                         navigator: L("You know about a problem on ODU-3 that never reached the written handover. Tell the team before tonight's work starts.",
                                      "Ξέρεις για ένα πρόβλημα στην ODU-3 που δεν γράφτηκε ποτέ στην παράδοση. Πες το στην ομάδα πριν ξεκινήσει η αποψινή δουλειά."),
-                        narrator: L("You have been dealing with the ODU-2 breaker all day. Share how often it trips and what you suspect.",
-                                    "Ασχολείσαι όλη μέρα με τον αυτόματο της ODU-2. Πες πόσο συχνά πέφτει και τι υποψιάζεσαι."),
+                        narrator: L("You have been dealing with the ODU-2 breaker all day. Share how often it tripped and what you suspect.",
+                                    "Ασχολείσαι όλη μέρα με τον αυτόματο της ODU-2. Πες πόσο συχνά έπεφτε και τι υποψιάζεσαι."),
                         recorder: L("You compared the handover form with the rooftop. Tell the team where the paperwork and the units disagree.",
                                     "Σύγκρινες το έντυπο παράδοσης με την ταράτσα. Πες στην ομάδα πού διαφωνούν τα χαρτιά με τις μονάδες."),
                         critic: L("Your inspection found a labelling problem on ODU-1's piping. Explain it before anyone pressurises the system.",
@@ -505,8 +505,8 @@
                 indoor_units_area: {
                     hints: [
                         H('hotspot:hvac04_room105_drain',
-                          "A drain problem can flood a guest room overnight. Note the room, the problem and who follows it up.",
-                          "Ένα πρόβλημα αποχέτευσης μπορεί να πλημμυρίσει ένα δωμάτιο μέσα στη νύχτα. Σημειώστε το δωμάτιο, το πρόβλημα και ποιος το παρακολουθεί."),
+                          "A drain problem can flood a guest room once the cooling runs. Note the room, the problem and who follows it up.",
+                          "Ένα πρόβλημα αποχέτευσης μπορεί να πλημμυρίσει ένα δωμάτιο μόλις δουλέψει η ψύξη. Σημειώστε το δωμάτιο, το πρόβλημα και ποιος το παρακολουθεί."),
                         H('hotspot:hvac04_floor3_available',
                           "Check the access plan against the work plan. Where can the night shift actually start?",
                           "Ελέγξτε το πρόγραμμα πρόσβασης σε σχέση με το πλάνο εργασιών. Από πού μπορεί πραγματικά να ξεκινήσει η νυχτερινή βάρδια;"),
@@ -566,8 +566,8 @@
                           "Compare the suction reading with the normal range. Low suction with a warm box points somewhere specific.",
                           "Συγκρίνετε την πίεση αναρρόφησης με το κανονικό εύρος. Χαμηλή αναρρόφηση με ζεστό θάλαμο δείχνει κάπου συγκεκριμένα."),
                         H('hotspot:hvac05_temp_climbing',
-                          "Every degree costs time. Work out how long the seafood has before the legal limit.",
-                          "Κάθε βαθμός κοστίζει χρόνο. Υπολογίστε πόσο χρόνο έχουν τα θαλασσινά μέχρι το νόμιμο όριο."),
+                          "Every degree costs time. Work out how long the seafood has before the limit in the restaurant's plan.",
+                          "Κάθε βαθμός κοστίζει χρόνο. Υπολογίστε πόσο χρόνο έχουν τα θαλασσινά μέχρι το όριο στο σχέδιο του εστιατορίου."),
                         H('decision:dp-1-repair-strategy',
                           "Fast or right? Before you vote, ask each role what the risk is on their side.",
                           "Γρήγορα ή σωστά; Πριν ψηφίσετε, ρωτήστε κάθε ρόλο ποιος είναι ο κίνδυνος από τη δική του πλευρά.")
@@ -579,8 +579,8 @@
                                     "Ξέρεις τι θέλεις να γράφει η αναφορά σέρβις για τη βαλβίδα. Πες το στην ομάδα· τη γράφει ο τεχνικός."),
                         recorder: L("You know where the correct valve is and how long the courier window stays open. Say it now; the clock is running.",
                                     "Ξέρεις πού βρίσκεται η σωστή βαλβίδα και πόσο μένει ανοιχτό το περιθώριο για την ταχυμεταφορά. Πες το τώρα· ο χρόνος τρέχει."),
-                        critic: L("You know the food safety rule and how fast the temperature is rising. Tell the team how much time is left.",
-                                  "Ξέρεις τον κανόνα ασφάλειας τροφίμων και πόσο γρήγορα ανεβαίνει η θερμοκρασία. Πες στην ομάδα πόσος χρόνος απομένει.")
+                        critic: L("You know the limit in the restaurant's plan and how fast the temperature is rising. Tell the team how much time is left.",
+                                  "Ξέρεις το όριο στο σχέδιο του εστιατορίου και πόσο γρήγορα ανεβαίνει η θερμοκρασία. Πες στην ομάδα πόσος χρόνος απομένει.")
                     },
                     team: L("Everyone sees the whole cooler. Split the readings, then build one picture of the risk in the next few minutes.",
                             "Όλοι βλέπετε ολόκληρο τον θάλαμο. Μοιράστε τις μετρήσεις και φτιάξτε σε λίγα λεπτά μία εικόνα του κινδύνου.")
@@ -1077,8 +1077,8 @@
                                     "Η αναφορά εγκαταστάσεων που έχεις ορίζει προθεσμία για το ανταλλακτικό του ανελκυστήρα. Πες την ημερομηνία και τι γίνεται αν χαθεί."),
                         recorder: L("Your staffing file shows one winter contract still unsigned. Share whose it is and the deadline.",
                                     "Ο φάκελος προσωπικού που έχεις δείχνει μια χειμερινή σύμβαση που δεν έχει υπογραφεί. Πες ποιανού είναι και την προθεσμία."),
-                        critic: L("One supplier invoice is disputed. Tell the team why it must be settled before 3 October.",
-                                  "Ένα τιμολόγιο προμηθευτή αμφισβητείται. Πες στην ομάδα γιατί πρέπει να διευθετηθεί πριν από τις 3 Οκτωβρίου.")
+                        critic: L("One supplier invoice is disputed. Tell the team who can check it, and when that person leaves.",
+                                  "Ένα τιμολόγιο προμηθευτή αμφισβητείται. Πες στην ομάδα ποιος μπορεί να το ελέγξει και πότε φεύγει.")
                     },
                     team: L("Everyone sees the front-desk handover. Turn every open item into a written line with an owner and a date.",
                             "Όλοι βλέπετε την παράδοση της ρεσεψιόν. Γράψτε κάθε εκκρεμότητα σε μία γραμμή, με υπεύθυνο και ημερομηνία.")
@@ -1100,8 +1100,8 @@
                                      "Η αναφορά δωματίων που έχεις συνδέει με μεγαλύτερο κίνδυνο ένα δωμάτιο με ζημιά από νερό. Πες στην ομάδα ποιο δωμάτιο και γιατί δεν περιμένει."),
                         narrator: L("One item in lost and found needs special handling. Share who may collect it, and by when.",
                                     "Ένα αντικείμενο στα απολεσθέντα χρειάζεται ειδικό χειρισμό. Πες ποιος μπορεί να το παραλάβει και μέχρι πότε."),
-                        recorder: L("Your maintenance schedule has one appointment the licence depends on. Tell the team which one and the date.",
-                                    "Το πρόγραμμα συντήρησης που έχεις περιλαμβάνει ένα ραντεβού από το οποίο εξαρτάται η άδεια λειτουργίας. Πες στην ομάδα ποιο και πότε."),
+                        recorder: L("Your maintenance schedule has one appointment the fire safety certificate depends on. Tell the team which one and the date.",
+                                    "Το πρόγραμμα συντήρησης που έχεις περιλαμβάνει ένα ραντεβού από το οποίο εξαρτάται το πιστοποιητικό πυρασφάλειας. Πες στην ομάδα ποιο και πότε."),
                         critic: L("An insurance claim needs a statement from someone who is leaving soon. Tell the team who, and the last day.",
                                   "Μια ασφαλιστική απαίτηση χρειάζεται κατάθεση από κάποια που φεύγει σύντομα. Πες στην ομάδα ποια είναι και ποια η τελευταία μέρα.")
                     },
@@ -1160,8 +1160,8 @@
                                     "Η οικονομική σου ανάλυση βρήκε ένα κρυφό κόστος στην Επιλογή Β. Εξήγησέ το, με το ποσό, πριν ψηφίσει κανείς."),
                         recorder: L("Your reputation notes include a request from the journalist. Tell the team; it raises the stakes of every option.",
                                     "Οι σημειώσεις σου για τη φήμη περιλαμβάνουν ένα αίτημα της δημοσιογράφου. Πες το στην ομάδα· ανεβάζει το διακύβευμα κάθε επιλογής."),
-                        critic: L("You know the notification rule for relocated guests. Tell the team how long the hotel has to notify them.",
-                                  "Ξέρεις τον κανόνα ειδοποίησης για τους πελάτες που μεταφέρονται. Πες στην ομάδα πόσο χρόνο έχει το ξενοδοχείο για να τους ειδοποιήσει.")
+                        critic: L("You know what the law asks when a hotel cannot give the booked room. Tell the team what the hotel must offer and pay.",
+                                  "Ξέρεις τι ζητά ο νόμος όταν ένα ξενοδοχείο δεν μπορεί να δώσει το δωμάτιο της κράτησης. Πες στην ομάδα τι πρέπει να προσφέρει και να πληρώσει το ξενοδοχείο.")
                     },
                     team: L("Everyone sees the four analyses. Score each option on guests, cost, reputation and law together.",
                             "Όλοι βλέπετε τις τέσσερις αναλύσεις. Βαθμολογήστε μαζί κάθε επιλογή για επισκέπτες, κόστος, φήμη και νομικά.")

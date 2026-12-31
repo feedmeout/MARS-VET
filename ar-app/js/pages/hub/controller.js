@@ -77,13 +77,38 @@
         }
         // Why a save failed, in the teacher's language. The cloud service words
         // its errors in English only, so the ones a teacher can meet are said
-        // here; any other is shown as it came, for whoever looks into it.
-        function hubErrorText(err) {
+        // here; any other is shown as it came, for whoever looks into it, or as
+        // `other` where the caller has words of its own.
+        function hubErrorText(err, other) {
             const code = String((err && err.code) || '').split('/').pop();
+            // The free plan's day ends at midnight in California: by 10:00 in
+            // Greece it has, in winter and in summer.
+            if (code === 'resource-exhausted') return hubT('hub.common.err.limit', 'the app has reached its limit for today. It works again at 10:00 in the morning, Greek time. Try again then.');
             if (code === 'permission-denied') return hubT('hub.common.err.permission', 'your account is not allowed to do that.');
             if (code === 'unauthenticated') return hubT('hub.common.err.signedOut', 'you are signed out. Sign in and try again.');
             if (code === 'unavailable' || code === 'deadline-exceeded') return hubT('hub.common.err.offline', 'no connection. Check your internet and try again.');
-            return (err && err.message) || String(err || '');
+            return other !== undefined ? other : (err && err.message) || String(err || '');
+        }
+        // What a refused save says: `refused` with the reason in it, or `plain`
+        // when the reason is none that a teacher can use. `typed`: what the
+        // teacher wrote is still on the page.
+        function hubSaveRefused(plain, refused, err, typed) {
+            const why = hubErrorText(err, '');
+            if (!why) return plain;
+            return refused.replace('{why}', () => why) + (typed ? '\n\n' + hubT('hub.common.err.typedStays',
+                'What you typed is still here. Keep the page open, or write it down before you leave.') : '');
+        }
+        // Whether a save that does not answer waits because the day's limit is
+        // used up. Firestore keeps such a save and tries again without a word,
+        // as on a slow line. A transaction is told, so `put` writes the same
+        // data in one; if it gets through, the data is saved.
+        async function hubAtDayLimit(put) {
+            try {
+                await db.runTransaction(async tx => { put(tx); });
+                return false;
+            } catch (err) {
+                return !!err && err.code === 'resource-exhausted';
+            }
         }
         // The four roles by name.
         function hubRoleNames() {
@@ -391,6 +416,77 @@
             showTab(tabId, navBtn);
         }
         window.gotoTab = gotoTab;
+
+        // ---------- The browser's Back and Forward inside the hub ----------
+        // The hub is one page, so Back left it from any tab. Each click that
+        // opens another place leaves a step in the browser's history: the main
+        // tab, its inner tab and, in My Classes, the open class. The address
+        // stays as it is.
+        function hubPlace() {
+            const tab = document.querySelector('.tab-content.active')?.id || '';
+            if (tab === 'my-classes') {
+                const cls = window.AppState ? AppState.getSelectedClassName() : null;
+                return { tab, cls, sub: cls ? mcActiveSubtab : null };
+            }
+            const inner = document.querySelector('.tab-content.active .data-tab-btn.active[data-cl-tab], .tab-content.active .data-tab-btn.active[data-ah-tab]');
+            return { tab, sub: inner ? inner.dataset.clTab || inner.dataset.ahTab : null };
+        }
+        let hubStep = 0;   // the number of the step that the page shows
+        function hubKeepPlace(place, step) {
+            if (JSON.stringify(place) === JSON.stringify(history.state && history.state.hubPlace)) return;
+            const n = hubStep + (step ? 1 : 0);
+            try {
+                history[step ? 'pushState' : 'replaceState']({ hubPlace: place, hubStep: n }, '');
+                hubStep = n;
+            } catch (_) { /* Back works as before */ }
+        }
+        // Back over an open question or the New class form closes that first, as
+        // Cancel does: the browser has moved already, so it is sent back to the
+        // step the page shows, and the tab stays.
+        async function hubOnBack(e) {
+            const state = e.state;
+            if (!state || !state.hubPlace || state.hubStep === hubStep) return;
+            const form = document.getElementById('mc-v2-create-class-modal');
+            const question = mvCancelCard();
+            if (!question && !(form && form.getClientRects().length)) {
+                hubStep = state.hubStep;
+                hubGoToPlace(state.hubPlace);
+                return;
+            }
+            history.go(hubStep - state.hubStep);
+            if (question) return;
+            if (!mcV2NewClassTyped() || await hubLoseChanges([hubT('hub.mc.modal.title', 'New class')])) mcV2CloseCreateClassModal();
+        }
+        function hubGoToPlace(place) {
+            const now = hubPlace();
+            if (place.tab !== now.tab) gotoTab(place.tab);
+            if (place.tab === 'content-library' && place.sub) clSwitchSubtab(place.sub);
+            if (place.tab === 'analytics-hub' && place.sub) ahSwitchSubtab(place.sub);
+            if (place.tab !== 'my-classes' || !window.AppState) return;
+            const open = AppState.getSelectedClassName();
+            if (place.cls === open) {
+                if (open && place.sub && place.sub !== mcActiveSubtab) mcV2ShowTab(place.sub);
+            } else if (!place.cls || (getClasses() || []).some(c => c && c.name === place.cls)) {   // renamed or deleted since: the open class stays
+                mcActiveSubtab = place.sub;
+                mcTabChosen = !!place.sub;
+                AppState.setSelectedClass(place.cls);
+                mcRenderClassList();
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            // Before the click's own work: the step it starts from is where the
+            // page is now (it may have moved by itself, or a class got a new name).
+            window.addEventListener('click', () => {
+                const from = hubPlace();
+                hubKeepPlace(from);
+                setTimeout(() => {
+                    const to = hubPlace();
+                    if (JSON.stringify(to) !== JSON.stringify(from)) hubKeepPlace(to, true);
+                }, 0);
+            }, true);
+            hubStep = (history.state && history.state.hubStep) || 0;   // a page loaded again
+            window.addEventListener('popstate', hubOnBack);
+        });
 
         // ---------- Students tab — all students + remove ----------
         // A cross-class roster of every logged-in student (the class-scoped
@@ -2125,7 +2221,13 @@
                 note.dataset.small && hubT('hub.pm.print.smallAt', 'station {n}').replace('{n}', note.dataset.small),
                 note.dataset.smallTeacher && hubT('hub.pm.print.smallTeacher', 'teacher sheet')
             ].filter(Boolean).join(', ');
-            note.innerHTML = `<b>${hubT('hub.pm.print.perTeam', 'Each team gets {n} sheets of A4, printed on both sides: 2 for each station.').replace('{n}', stations * 2)}</b> ${
+            // Pictures by web address that did not come (cmReadPictures).
+            const output = document.getElementById('physical-cards-output');
+            const missing = JSON.parse((output && output.dataset.missing) || '[]').map((p) =>
+                `“${mcV2Escape(p.name)}” (${hubT('hub.pm.print.smallAt', 'station {n}').replace('{n}', p.station)})`).join(', ');
+            note.innerHTML = `${missing ? `<b>${hubT('hub.pm.print.missing', 'Pictures missing from the sheets: {where}.').replace('{where}', () => missing)}</b> ${
+                hubT('hub.pm.print.missingHow', 'They did not load from their web address. Save each picture and upload it in the Scene Builder, which holds one picture for each station. Then delete its address in the Scenario editor.')}<br>` : ''
+                }<b>${hubT('hub.pm.print.perTeam', 'Each team gets {n} sheets of A4, printed on both sides: 2 for each station.').replace('{n}', stations * 2)}</b> ${
                 hubT('hub.pm.print.how', 'Press “Print the team sheets”. In the print window, set Copies to the number of teams and choose to print on both sides, flipped on the long edge. The teacher sheet has a button of its own: print it once.')}${
                 where ? ` ${hubT('hub.pm.print.small', 'Small letters ({where}): the text is long. Shorten it in the Scenario editor.').replace('{where}', where)}` : ''}`;
         }
@@ -2258,6 +2360,7 @@
             doShareOut:  { en: 'Share out the four roles. The Narrator reads the evidence on the second sheet aloud.', el: 'Μοιράστε τους τέσσερις ρόλους. Ο Αφηγητής διαβάζει δυνατά τα στοιχεία από το δεύτερο φύλλο.' },
             doRoles:     { en: 'Share out the roles on sheet 2. The Narrator reads the case aloud.', el: 'Μοιράστε τους ρόλους του δεύτερου φύλλου. Ο Αφηγητής διαβάζει δυνατά την υπόθεση.' },
             doLook:      { en: 'Look at the picture.', el: 'Κοιτάξτε την εικόνα.' },
+            doLookAll:   { en: 'Look at the pictures.', el: 'Κοιτάξτε τις εικόνες.' },
             doTick:      { en: 'Tick your answers.', el: 'Απαντήστε στις ερωτήσεις.' },
             step2:       { en: 'Share', el: 'Ενημέρωση' },
             doRound:     { en: 'The Navigator gives each role the floor in turn. One speaks, the others listen and add what is missing.', el: 'Ο Πλοηγός δίνει τον λόγο με τη σειρά. Ένας μιλά, οι άλλοι ακούν και συμπληρώνουν.' },
@@ -2455,7 +2558,7 @@
             .cm-sheet [hidden] { display: none !important; }
             .cm-body { height: ${CM_SIDE.height}mm; display: flex; flex-direction: column; justify-content: space-between; gap: 2.2mm; }
             /* A long word breaks rather than push its column over the edge. */
-            :is(.cm-pieces, .cm-ev-list, .cm-report-grid, .cm-shared-clues, .cm-judge, .cm-check-list, .cm-sl-jobs, .cm-decisions, .cm-gets, .cm-guide, .cm-protocol) > * { min-width: 0; }
+            :is(.cm-pieces, .cm-ev-list, .cm-report-grid, .cm-shared-clues, .cm-judge, .cm-check-list, .cm-sl-jobs, .cm-decisions, .cm-gets, .cm-guide, .cm-protocol, .cm-media) > * { min-width: 0; }
             .cm-foot { position: absolute; left: 10mm; right: 10mm; bottom: 4.6mm; font-size: 9px; line-height: 1.2; color: #5a6672; text-align: right; }
             /* The preview shows them smaller (cmPreviewSize), the paper never. */
             @media screen { #physical-cards-output .cm-sheet { zoom: var(--cm-zoom, 1); } }
@@ -2496,6 +2599,11 @@
             .cm-scene-lines line { stroke: #0d5dc1; stroke-width: .6mm; stroke-linecap: round; }
             .cm-scene-lines circle { fill: #0d5dc1; stroke: #fff; stroke-width: .3mm; }
             .cm-scene-lines .is-edge { stroke: #fff; stroke-width: 1.3mm; }
+            /* The pictures given by web address: up to three side by side, each over its caption. */
+            .cm-media { display: grid; gap: 4mm; align-items: start; }
+            .cm-media figure { text-align: center; }
+            .cm-media img { display: block; margin: 0 auto; border: .3mm solid #18222e; border-radius: 1mm; }
+            .cm-media figcaption { margin-top: .8mm; font-size: .92em; line-height: 1.25; }
             .cm-ev-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8mm; }
             .cm-ev { display: flex; gap: 2mm; border: .3mm solid #18222e; border-radius: 1.4mm; padding: 1.3mm 2mm; break-inside: avoid; }
             .cm-ev.is-wide { grid-column: 1 / -1; }
@@ -2729,6 +2837,28 @@
             });
         }
 
+        // The pictures a teacher gave a station by their web address, which the
+        // app's students see under Station Info (scene-viewer/controller.js).
+        // They come from other people's servers, so one that does not come
+        // (`shape` 0) leaves the rest of the set whole, and the note over the
+        // pages names it before anybody prints (pmSyncPrintButtons). A row
+        // without an address is not filled in yet; an address without https is
+        // one that the app's pages cannot show either (unseenMedia).
+        function cmReadPictures(loc) {
+            const rows = (loc && (loc.arObjects || (loc.content && loc.content.arObjects))) || [];
+            return Promise.all(rows.filter((m) => m && (m.type === 'image' || m.type === 'diagram') && String(m.url || '').trim())
+                .map((m) => new Promise((done) => {
+                    const src = String(m.url).trim();
+                    const img = new Image();
+                    const tell = (shape) => done({ src, caption: m.caption, shape, img });
+                    if (!/^https:\/\/\S/i.test(src)) { tell(0); return; }
+                    img.onload = () => tell(img.naturalWidth / img.naturalHeight || 0);
+                    img.onerror = () => tell(0);
+                    setTimeout(() => tell(0), 8000);
+                    img.src = src;
+                })));
+        }
+
         // `mechanism` is the class's arm within the PAPER medium: 'ASYMMETRIC'
         // (each role holds private evidence) or 'SYMMETRIC' (every role holds
         // the same evidence). It mirrors what the AR arm already does in
@@ -2765,11 +2895,13 @@
             // and the model the cards take their text from (js/brief-model.js,
             // the AR station page's). A scene that cannot be read rejects, and
             // generatePrintKit() says so.
+            const picturesAsked = Promise.all((scenario.locations || []).map(cmReadPictures));
             const [sceneDocs, ...loaded] = await Promise.all([
                 Promise.all((scenario.locations || []).map((loc) => cmReadScene(scenario, loc))),
                 cmLoadSceneConfigs(scenario),
                 window.MARSVET_BriefModel ? true : cmLoadScript('js/brief-model.js')
             ]);
+            const pictures = await picturesAsked;
 
             if (output.dataset.run !== run) return;
             if (!loaded.every(Boolean)) { cmNoSet(); return; }
@@ -3128,6 +3260,13 @@
                         ${marked.map((it) => `<span class="cm-scene-dot" style="left:${it.x.toFixed(2)}%;top:${it.y.toFixed(2)}%;">${it.n}</span>`).join('')}
                     </div>` : '';
 
+                // The pictures by web address that came, three to a row.
+                const came = pictures[i].filter((p) => p.shape);
+                const picturesHtml = came.map((p, k) => (k % 3 ? '' : `
+                    <div class="cm-media" style="grid-template-columns: repeat(${Math.min(3, came.length - k)}, 1fr)">${came.slice(k, k + 3).map((q) =>
+                        `<figure><img src="${mcV2Escape(q.src)}" alt="" data-shape="${q.shape.toFixed(4)}">${tlx(q.caption) ? `<figcaption>${tlx(q.caption)}</figcaption>` : ''}</figure>`).join('')}</div>`)).join('');
+                const pictureCount = came.length + (sceneSrc ? 1 : 0);
+
                 const allDecisions = [scenario.decisionPoints, content.decisionPoints].find((l) => Array.isArray(l) && l.length) || [];
                 const locDecisions = allDecisions.filter(dp => {
                     const dpLoc = dp.location || dp.locationId;
@@ -3182,7 +3321,7 @@
                 const briefs = teamOrder.map(role => BM.forRole(location, role, cardLang));
                 const jobsOnly = !judged.length && !items.some(it => it.roles) && briefs.every(m => BM.isEmpty({ ...m, job: '' }));
                 if (jobsOnly) jobsOnlyAt++;
-                anyPicture = anyPicture || !!sceneSrc;
+                anyPicture = anyPicture || pictureCount > 0;
                 anyPoint = anyPoint || items.length > 0;
                 anyCheck = anyCheck || judged.length > 0;
                 const firstRead = symmetric ? (jobsOnly ? 'doRoles' : 'doShareOut') : judged.some(it => it.roles) ? 'doCardSides' : 'doCard';
@@ -3192,7 +3331,7 @@
                 const stepMins = [0.2, 0.35, 0.2].map(f => Math.max(1, Math.round(minutes * f)));
                 stepMins.push(Math.max(1, minutes - stepMins[0] - stepMins[1] - stepMins[2]));
                 const steps = [
-                    [L('step1'), words(judged.length && 'doCover', firstRead, sceneSrc && 'doLook', judged.length && 'doTick')],
+                    [L('step1'), words(judged.length && 'doCover', firstRead, pictureCount && (pictureCount > 1 ? 'doLookAll' : 'doLook'), judged.length && 'doTick')],
                     [L(compare ? 'stepCompare' : 'step2'), words(compare ? 'doCompare' : 'doRound', evidenceHtml.includes('cm-learned') && 'doLearned')],
                     [L('step3'), words('doGaps', items.length && 'doEvery', decisionsHtml.length && 'doDecide')],
                     [L(notesOnly ? 'teamNotes' : 'step4'), words(!decisionsHtml.length && 'doTurn', notesOnly ? 'doNotes' : jobsOnly ? 'doTell' : symmetric ? 'symDictate' : 'doDictate')]
@@ -3203,7 +3342,7 @@
                     ${topbar(L(skin), tl(location.name), scenarioLine, place)}
                     ${brief ? `<p class="cm-brief"><b>${L('situation')}:</b> ${brief}</p>` : ''}
                     <div class="cm-protocol">${steps.map(([name, text], k) => `<div class="cm-step"><b>${L('step')} ${k + 1}: ${name} ${stepMins[k]}′</b>${text}</div>`).join('')}</div>
-                    ${sceneHtml}
+                    ${sceneHtml}${picturesHtml}
                     ${items.length ? `<h4 class="cm-h2">${L('evidence')}<span>${words(marked.length && (marked.length < items.length ? 'findSome' : 'findCue'), asked.length && 'voteCue', 'doneCue')}</span></h4><div class="cm-ev-list">${evidenceHtml}</div>` : ''}
                     <div class="cm-team-notes"><p class="cm-notes-h">${L('teamNotes')}</p><div class="cm-lines"></div></div>
                     ${asked.length ? answersHtml(asked, 'answersTeam', true) : ''}`,
@@ -3568,6 +3707,8 @@
             const small = cmFitKit(stage);
             output.replaceChildren(...stage.childNodes);
             stage.remove();
+            output.dataset.missing = JSON.stringify(pictures.flatMap((of, i) => of.filter((p) => !p.shape).map((p) => ({
+                station: i + 1, name: (p.caption && (p.caption[cardLang] || p.caption.en || p.caption.el)) || p.src }))));
             output.dataset.title = scenario.name ? (scenario.name[cardLang] || scenario.name.en || scenario.name.el || String(scenario.name)) : '';
             cmPreviewSize();
             cmMaking(false);
@@ -3580,7 +3721,7 @@
         // are there; false when one fails or has not come after eight seconds.
         // A broken picture can be complete too.
         function cmPicturesReady(root) {
-            const come = [...root.querySelectorAll('.cm-scene img')].map((img) => new Promise((done) => {
+            const come = [...root.querySelectorAll('.cm-scene img, .cm-media img')].map((img) => new Promise((done) => {
                 if (img.complete) { done(img.naturalWidth > 0); return; }
                 img.onload = () => done(true);
                 img.onerror = () => done(false);
@@ -3711,20 +3852,31 @@
                 const img = scene && scene.querySelector('img');
                 const shape = scene ? (Number(scene.dataset.shape) || (img.naturalWidth / img.naturalHeight) || 1.5) : 0;
                 const full = scene ? Math.min(CM_SIDE.width / shape, 127) : 0;
-                const picture = (h) => {
-                    if (!scene) return;
-                    scene.style.height = `${h.toFixed(2)}mm`;
-                    scene.style.width = `${(h * shape).toFixed(2)}mm`;
+                // The pictures by web address stand under the scene, in rows.
+                const media = [...sheet.querySelectorAll('.cm-media')];
+                const rows = media.map((row) => {
+                    const each = (CM_SIDE.width - 4 * (row.children.length - 1)) / row.children.length;
+                    const imgs = [...row.querySelectorAll('img')].map((el) => ({ el, shape: Number(el.dataset.shape) }));
+                    return { each, imgs, full: Math.min(scene || media.length > 1 ? 45 : 127, Math.max(...imgs.map((p) => each / p.shape))) };
+                });
+                // All of them share the room that one picture has, so that the
+                // text keeps its letters. `part` of it: 1 is the largest.
+                const wanted = full + rows.reduce((sum, row) => sum + row.full, 0);
+                const share = Math.min(1, 127 / wanted);
+                const picture = (part) => {
+                    const size = (el, h, of) => { el.style.height = `${h.toFixed(2)}mm`; el.style.width = `${(h * of).toFixed(2)}mm`; };
+                    if (scene) size(scene, full * share * part, shape);
+                    rows.forEach((row) => row.imgs.forEach((p) => size(p.el, Math.min(row.full * share * part, row.each / p.shape), p.shape)));
                 };
                 const write = (n) => learned.forEach((box) => rule(box, Math.min(n, Number(box.dataset.most))));
-                const least = (s) => full * (s >= 10 ? 0.8 + (s - 10) * 0.1 : Math.max(0.2, 0.8 - (10 - s) * 0.2));
+                const least = (s) => (s >= 10 ? 0.8 + (s - 10) * 0.1 : Math.max(0.2, 0.8 - (10 - s) * 0.2));
                 const s = settle(sheet, [body], 12, (size) => {
                     body.style.fontSize = `${size}px`;
                     write(0);
                     picture(least(size));
                     return room(body, CM_SIDE.height) >= 0;
                 });
-                picture(Math.min(full, least(s) + Math.max(0, room(body, CM_SIDE.height))));
+                if (wanted) picture(Math.min(1, least(s) + Math.max(0, room(body, CM_SIDE.height)) / (wanted * share)));
                 const photo = scene && scene.querySelector('.cm-scene-lines:empty');
                 if (photo) photoNumbers(scene, photo);
                 for (let n = 1; n <= 2; n += 1) {
@@ -4113,7 +4265,8 @@
                 if (window.currentTeacher?.uid !== ownerUid) return false;
                 if (!removed && !previousName && changed.name === window.AppState?.getSelectedClassName()
                     && typeof mcRenderSettingsSubtab === 'function') mcRenderSettingsSubtab();
-                mvAlert(hubT('hub.mc.settings.saveFailed', 'Could not save the class online. Please try again.'));
+                mvAlert(hubSaveRefused(hubT('hub.mc.settings.saveFailed', 'Could not save the class online. Please try again.'),
+                    hubT('hub.mc.settings.saveRefused', 'Could not save the class online: {why}'), err, creating || !!previousName));
                 return false;
             }).finally(() => { if (saveClasses.running === saving) saveClasses.running = null; });
             saveClasses.running = saving;
@@ -7649,9 +7802,11 @@
                 // in, whose own device then found no seat there. The bulk
                 // move says the same (moveSelected).
                 const target = newCode && teams.find(t => t.code === newCode);
+                const saysFull = (n) => mvAlert(hubT('hub.roster.err.teamFull', '{team} would have {n} students; a team holds at most 4.')
+                    .replace('{team}', () => target.name).replace('{n}', n));
+                const saysGone = () => mvAlert(hubT('hub.roster.err.teamGone', 'The team no longer exists. Refresh the page and try again.'));
                 if (target && (this._statusFor(e, teams).team || {}).code !== newCode && this._teamCount(target) >= 4) {
-                    mvAlert(hubT('hub.roster.err.teamFull', '{team} would have {n} students; a team holds at most 4.')
-                        .replace('{team}', target.name).replace('{n}', this._teamCount(target) + 1));
+                    saysFull(this._teamCount(target) + 1);
                     repaint();
                     return;
                 }
@@ -7679,9 +7834,14 @@
                           okText: newCode ? hubT('hub.roster.moveOk', 'Move') : hubT('hub.students.remove', 'Remove'),
                           cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
                     if (!ok) { repaint(); return; }   // reset the select
-                    const res = await TeamManager.stripMemberFromTeamCloud(st.team.id, e);
+                    const res = await TeamManager.stripMemberFromTeamCloud(st.team.id, e, target ? target.id : null);
                     if (!res || !res.success) {
-                        if (typeof mvAlert === 'function') {
+                        // The team filled up, or was deleted, from another
+                        // device while the question was open: the student
+                        // still has the seat they had.
+                        if (res && res.reason === 'full') saysFull(5);
+                        else if (res && res.reason === 'gone') saysGone();
+                        else if (typeof mvAlert === 'function') {
                             mvAlert(hubT('team.memberRemoveUnsynced',
                                 "Couldn't update the team online — the student is still on it for their device. Check your connection and remove them again."));
                         }
@@ -7708,14 +7868,14 @@
                     (t.roster || []).some(x => (x || '').toLowerCase() === e));
                 if (current && current.code === newCode) return;   // no change
                 const syncs = [];
-                // Move/unassign: drop from the old team first so addToRoster's
-                // same-class clash guard doesn't reject the new placement.
-                if (current) {
+                let res = null;
+                if (current && !newCode) {
                     const rem = TeamManager.removeFromRoster(current.code, e);
                     if (rem && rem.synced) syncs.push(rem.synced);
                 }
                 if (newCode) {
-                    const res = TeamManager.addToRoster(newCode, e);
+                    // A move takes the student off the old team in the same write.
+                    res = TeamManager.addToRoster(newCode, e, current ? current.code : null);
                     if (!res || !res.success) {
                         const why = res && res.reason;
                         if (typeof mvAlert === 'function') mvAlert(
@@ -7732,8 +7892,15 @@
                 if (syncs.length) {
                     const results = await Promise.all(syncs.map(p => Promise.resolve(p).catch(() => false)));
                     if (results.some(ok => !ok) && typeof mvAlert === 'function') {
-                        mvAlert(hubT('team.roster.syncFailed',
-                            'Could not save that team assignment online — the student will not see it. Check your connection and try again.'));
+                        // A seat that was not given has left the local copy
+                        // again (TeamManager), so the list shows where the
+                        // student really is.
+                        if (newCode) repaint();
+                        if (res && res.reason === 'full') saysFull(5);
+                        else if (res && res.reason === 'gone') saysGone();
+                        else mvAlert(hubSaveRefused(hubT('team.roster.syncFailed',
+                            'Could not save that team assignment online — the student will not see it. Check your connection and try again.'),
+                            hubT('hub.roster.err.refused', 'Not saved online for {names}: {why}').replace('{names}', () => this._label(e)), res && res.error));
                     }
                 }
             },
@@ -8206,21 +8373,18 @@
                         return;
                     }
                     this._setBusy(true, 'hub.roster.busy.saving', 'Saving…');
-                    const failed = [];
+                    const failed = [], full = [];
+                    let why = null;
                     const syncs = [];
                     moving.forEach(({ e, from }) => {
-                        if (from) {
-                            const rem = TeamManager.removeFromRoster(from.code, e);
-                            if (rem && rem.synced) syncs.push(Promise.resolve(rem.synced).then(ok => { if (!ok) failed.push(e); }, () => failed.push(e)));
-                        }
-                        const res = TeamManager.addToRoster(code, e);
+                        const res = TeamManager.addToRoster(code, e, from ? from.code : null);
                         if (!res || !res.success) { failed.push(e); return; }
-                        syncs.push(Promise.resolve(res.synced).then(ok => { if (!ok) failed.push(e); }, () => failed.push(e)));
+                        syncs.push(Promise.resolve(res.synced).then(ok => { why = why || res.error; if (!ok) (res.reason === 'full' ? full : failed).push(e); }, () => failed.push(e)));
                     });
                     await Promise.all(syncs);
                     this._selected.clear();
                     const lost = new Set(failed);
-                    const moved = moving.filter(m => !lost.has(m.e)).length;
+                    const moved = moving.filter(m => !lost.has(m.e) && !full.includes(m.e)).length;
                     // Success is a status line under the buttons; a dialog
                     // only when something needs the teacher's attention.
                     if (moved) {
@@ -8230,7 +8394,10 @@
                             .replace('{team}', target.name);
                     }
                     const lines = this._skipLines(skip);
-                    if (lost.size) lines.push(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}')
+                    if (full.length) lines.push(hubT('hub.roster.err.filledUp', '{team} has just filled up from another device. Not placed there: {names}')
+                        .replace('{team}', () => target.name).replace('{names}', () => full.map(e => this._label(e)).join(', ')));
+                    if (lost.size) lines.push(hubSaveRefused(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}'),
+                        hubT('hub.roster.err.refused', 'Not saved online for {names}: {why}'), why)
                         .replace('{names}', () => [...lost].map(e => this._label(e)).join(', ')));
                     this._finishBulk(className);
                     if (lines.length) mvAlert(lines.join('\n\n'));
@@ -8309,7 +8476,7 @@
                     made = made.map((t, i) => (landed[i] === true ? t : null));
                     // 2. Then the students, a team at a time.
                     const failed = [], unplaced = [], syncs = [];
-                    let at = 0, teamsUsed = 0;
+                    let at = 0, teamsUsed = 0, why = null;
                     sizes.forEach((n, ti) => {
                         const group = free.slice(at, at + n);
                         at += n;
@@ -8319,7 +8486,7 @@
                         group.forEach(e => {
                             const res = TeamManager.addToRoster(team.code, e);
                             if (!res || !res.success) { failed.push(e); return; }
-                            syncs.push(Promise.resolve(res.synced).then(okk => { if (!okk) failed.push(e); }, () => failed.push(e)));
+                            syncs.push(Promise.resolve(res.synced).then(okk => { why = why || res.error; if (!okk) failed.push(e); }, () => failed.push(e)));
                         });
                     });
                     await Promise.all(syncs);
@@ -8335,7 +8502,8 @@
                     if (unplaced.length) lines.push(hubT('hub.roster.err.teamsShort', 'New teams: {made} of {needed}. There were no team IDs left or a team could not be saved online. Students still waiting for a team: {names}')
                         .replace('{made}', made.filter(Boolean).length).replace('{needed}', sizes.length)
                         .replace('{names}', () => unplaced.map(e => this._label(e)).join(', ')));
-                    if (lost.size) lines.push(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}')
+                    if (lost.size) lines.push(hubSaveRefused(hubT('hub.roster.err.notSaved', 'Not saved online, check your connection and try again: {names}'),
+                        hubT('hub.roster.err.refused', 'Not saved online for {names}: {why}'), why)
                         .replace('{names}', () => [...lost].map(e => this._label(e)).join(', ')));
                     lines.push(...skipLines);
                     this._finishBulk(className);
@@ -9636,7 +9804,8 @@
                              type === 'error' ? '#C22D23' :
                              type === 'warning' ? '#A05F12' : 'var(--text-light)';
             if (type === 'success' || type === 'error') {
-                setTimeout(() => { if (el) el.textContent = ''; }, 3000);
+                // Only this line: the next try may be under way by then.
+                setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 3000);
             }
         }
 
@@ -10096,6 +10265,29 @@
                 return;
             }
 
+            // The code of a student who works on paper is made of the typed name
+            // and the class (js/pseudonymised-ids.js freeTextIdentityKey): under
+            // another class name the same student counts as a new one.
+            const pin = ((typeof getConditionAssignments === 'function') ? (getConditionAssignments() || {}) : {})[selected];
+            const ids = window.PseudonymisedIds;
+            const sameCode = ids && ids.typedClassKey && ids.typedClassKey(selected) === ids.typedClassKey(newName);
+            if (/^PAPER_/.test((pin && pin.condition) || pin || '') && !sameCode) {
+                const ok = await mvConfirm(hubT('hub.mc.settings.renamePaperBody',
+                    'On paper, the research code of each student is made of their name and the class name. With another class name every student gets a new code, and the answers before and after the change can no longer be joined.\n\nChange the name only if the class has not answered a questionnaire or a station survey yet.'), {
+                    title: hubT('hub.mc.settings.renamePaperTitle', 'Change the name of a paper class?'),
+                    okText: hubT('hub.mc.settings.renamePaperOk', 'Change the name'),
+                    cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
+                if (AppState.getSelectedClassName() !== selected) return;
+                if (!ok) {
+                    input.value = selected;
+                    mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.renameFailed', 'The class was not renamed.'), 'info');
+                    return;
+                }
+            }
+
+            // A slow line keeps the save waiting, and nothing showed that the
+            // press had been heard.
+            mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.renaming', 'Saving the new name…'), 'info');
             while (saveClasses.running) await saveClasses.running;
             if (AppState.getSelectedClassName() !== selected) return;   // renamed or left meanwhile
             const classes = getClasses() || [];
@@ -10145,8 +10337,14 @@
             const saved = await saveClasses(classes, classes[idx], false, selected);
             if (saved === false) {
                 try { if (undoMapping) undoMapping(); } catch (_) { /* storage unavailable */ }
+                // The dialog of saveClasses says why; the line stays when it is closed.
+                if (AppState.getSelectedClassName() === selected) {
+                    mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.renameFailed', 'The class was not renamed.'), 'warning');
+                }
                 return;
             }
+
+            window.LeaderboardSystem?.retireClassSnapshot(selected, newName);
 
             // Migrate condition assignment so the new name keeps the same condition.
             // Both names change: the old one is cleared, so the teacher's
@@ -10257,6 +10455,8 @@
                 return;
             }
 
+            // As in the rename: the lesson's end and the save may both wait.
+            mcSettingsShowStatus('mc-settings-delete-status', hubT('hub.mc.settings.deleting', 'Deleting the class…'), 'info');
             while (saveClasses.running) await saveClasses.running;
             const classes = getClasses() || [];
             const idx = classes.findIndex(c => c.name === selected);
@@ -10294,7 +10494,14 @@
 
             if (lessonChanged()) return;
             const removed = classes.splice(idx, 1)[0];
-            if (await saveClasses(classes, removed, true) === false) return;
+            if (await saveClasses(classes, removed, true) === false) {
+                if (window.AppState && AppState.getSelectedClassName() === selected) {
+                    mcSettingsShowStatus('mc-settings-delete-status', hubT('hub.mc.settings.deleteFailed', 'The class was not deleted.'), 'warning');
+                }
+                return;
+            }
+
+            window.LeaderboardSystem?.retireClassSnapshot(selected);
 
             // Release the device-local name → C## mapping, mirroring the
             // rename block above. Kept, it handed a class re-created under the
@@ -10596,7 +10803,11 @@
                         <span id="ppo-status" role="status" aria-live="polite" style="font-size: 0.85rem; color: var(--secondary);"></span>
                     </div>
                 </section>
+                ${mcPpdHtml(esc)}
             `;
+            document.getElementById('ppd-class').addEventListener('change', (e) => {
+                document.getElementById('ppd-typed').value = e.target.value;
+            });
             document.getElementById('pp-week').addEventListener('change', (e) => {
                 mcPpCollect();                       // keep edits when switching week
                 _ppWeek = e.target.value;
@@ -10606,6 +10817,99 @@
             mcPpPaintGrid();
             mcPpoInit();
         }
+
+        // ---------- A paper student's answers (PAPER classes' Grading pane) ----------
+        // What a student answers at the shared computer (paper-survey.html and
+        // the kiosk of research-questionnaire.html) stands under a code made
+        // from the class and the name they type, with no account to ask from.
+        // The teacher asks for them: the form makes the same code, counts the
+        // teacher's own answers under it and files a request that the daily job
+        // follows (scripts/process-deletion-requests.mjs). The typed name stays
+        // on this page.
+        function mcPpdHtml(esc) {
+            const here = _ppDoc.className;
+            const names = (getClasses() || []).filter(c => c && c.name &&
+                /^PAPER_/.test(TeamManagerUI._getClassPin(c.name) || '')).map(c => c.name);
+            const options = [...new Set([here, ...names])].map(name =>
+                `<option value="${esc(name)}" ${name === here ? 'selected' : ''}>${esc(mcShownClassName(name))}</option>`).join('');
+            const field = 'display: flex; flex-direction: column; gap: 3px; font-size: 0.82rem; font-weight: 600;';
+            const box = 'padding: 6px 10px; border: 1px solid #B6C0CA; border-radius: 6px; min-width: 200px;';
+            return `
+                <section id="ppd" style="margin-top: 26px; padding-top: 16px; border-top: 1px solid #D0D7DE;" aria-labelledby="ppd-title">
+                    <h4 id="ppd-title" style="margin: 0 0 4px; font-size: 1rem;"><span class="micon micon-trash-2" aria-hidden="true"></span> ${hubT('hub.ppd.title', 'Delete a paper student’s answers')}</h4>
+                    <p class="mc-hint" style="color: var(--text-light); font-size: 0.85rem; margin: 0 0 10px;">${hubT('hub.ppd.intro', 'For a student who answered the questionnaires at the shared computer and asks for their answers to be deleted. Write the class and the name or number exactly as they are written there; the name is not stored. What students sent from their own account is deleted when they ask for it in the app.')}</p>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+                        <label style="${field}">${hubT('hub.ppd.class', 'Paper class')}
+                            <select id="ppd-class" style="${box}">${options}</select></label>
+                        <label style="${field}">${hubT('hub.ppd.typed', 'The class as written at the survey')}
+                            <input id="ppd-typed" type="text" autocomplete="off" value="${esc(here)}" style="${box}"></label>
+                        <label style="${field}">${hubT('hub.ppd.name', 'The student’s name or number')}
+                            <input id="ppd-name" type="text" autocomplete="off" style="${box}"></label>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-outline" id="ppd-find" style="padding: 8px 18px;" data-on-click="mcPpdFind()">${hubT('hub.ppd.find', 'Find the answers')}</button>
+                        <span id="ppd-status" role="status" aria-live="polite" style="font-size: 0.85rem; color: var(--secondary);"></span>
+                    </div>
+                </section>`;
+        }
+
+        window.mcPpdFind = async function () {
+            const status = document.getElementById('ppd-status'), button = document.getElementById('ppd-find');
+            const nameBox = document.getElementById('ppd-name');
+            const typed = document.getElementById('ppd-typed').value.trim(), name = nameBox.value.trim();
+            const uid = (firebase.auth().currentUser || {}).uid || null;
+            const codes = PseudonymisedIds.paperCodesFor(typed, name);
+            if (!codes.length) {
+                status.textContent = hubT('hub.ppd.missing', 'Write the class and the student’s name or number.');
+                return;
+            }
+            button.disabled = true;
+            status.textContent = hubT('hub.ppd.looking', 'Looking for the answers…');
+            // Never the error itself: it can carry the code.
+            const failed = (text, e) => { console.warn('[paper answers]', (e && e.code) || 'failed'); status.textContent = text; };
+            try {
+                const counts = await hubWithTimeout(Promise.all(codes.map(async (code) => {
+                    const snaps = await Promise.all(['paper_micro_surveys', 'questionnaires'].map(name =>
+                        db.collection(name).where('teacherUid', '==', uid).where('studentId', '==', code).get({ source: 'server' })));
+                    // Those that wait for deletion already are not found again.
+                    return snaps.reduce((n, snap) => n + MarsErasure.keep(snap.docs).length, 0);
+                })), HUB_SAVE_TIMEOUT_MS);
+                const found = counts.reduce((a, b) => a + b, 0);
+                if (!found) {
+                    status.textContent = hubT('hub.ppd.none', 'Nothing was found under the name in the class you wrote. Check the spelling of the name and of the class.');
+                    return;
+                }
+                status.textContent = '';
+                const agreed = await mvConfirm(hubT('hub.ppd.confirm', 'Answered questionnaires found for “{name}” in class “{class}”: {n}. The answers of everybody who wrote exactly the same name in the same class will be deleted. They leave the class’s data within a day and are deleted for good a week later.')
+                    .replace('{n}', found).replace('{class}', () => typed).replace('{name}', () => name),
+                    { title: hubT('hub.ppd.title', 'Delete a paper student’s answers'), okText: hubT('hub.ppd.ok', 'Delete the answers'),
+                        cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
+                if (!agreed) return;
+                status.textContent = hubT('hub.ppd.sending', 'Sending the request…');
+                const batch = db.batch();
+                codes.forEach((code, i) => counts[i] && batch.set(db.collection('deletionRequests').doc(), {
+                    pseudonym: code,
+                    authUid: null,
+                    teacherUid: uid,
+                    requestedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    requestedAtIso: new Date().toISOString(),
+                    status: 'pending',
+                    source: 'hub-paper-answers'
+                }));
+                try {
+                    await hubWithTimeout(batch.commit(), HUB_SAVE_TIMEOUT_MS);
+                } catch (e) {
+                    failed(hubT('hub.ppd.sendFail', 'The request was not confirmed. Check your connection and try again.'), e);
+                    return;
+                }
+                nameBox.value = '';
+                status.textContent = hubT('hub.ppd.sent', 'The request was sent. If some of the answers do not belong to your classes, an administrator checks it first.');
+            } catch (e) {
+                failed(hubT('hub.ppd.findFail', 'The answers could not be looked up. Check your connection and try again.'), e);
+            } finally {
+                button.disabled = false;
+            }
+        };
 
         // ---------- Observer coding (PAPER classes' Grading pane) ----------
         // One observer_codes doc per team x station x week, keyed and bounded
@@ -11054,6 +11358,9 @@
             if (!_ppDoc || !db) return;
             mcPpCollect();
             if (!await mcPpScaleGrades(status)) return;
+            const refused = (e) => hubSaveRefused(hubT('hub.pp.saveFail', 'Save failed — check your connection.'),
+                hubT('hub.pp.saveRefused', 'Not saved: {why}'), e, true);
+            let write;
             try {
                 const doc = _ppDoc, dirty = _ppDirty, saving = new Map(dirty);
                 const uid = (firebase.auth().currentUser || {}).uid || null;
@@ -11105,7 +11412,7 @@
                     return { weeks, roster, removed };
                 });
                 if (status) status.textContent = hubT('hub.pp.saving', 'Saving…');
-                let result = await hubWithTimeout(commit(), HUB_SAVE_TIMEOUT_MS);
+                let result = await hubWithTimeout(write = commit(), HUB_SAVE_TIMEOUT_MS);
                 while (result.conflicts) {
                     if (_ppDoc !== doc || status !== document.getElementById('pp-status')) return;
                     const labels = { att: hubT('hub.pp.attended', 'Attended'), s1: hubT('hub.pp.s1', 'Station 1'),
@@ -11119,7 +11426,7 @@
                         if (status) status.textContent = hubT('hub.pp.unsaved', 'Changes not saved. Your entries are still here.');
                         return;
                     }
-                    result = await hubWithTimeout(commit(JSON.stringify(result.conflicts)), HUB_SAVE_TIMEOUT_MS);
+                    result = await hubWithTimeout(write = commit(JSON.stringify(result.conflicts)), HUB_SAVE_TIMEOUT_MS);
                 }
                 saving.forEach((edit, w) => {
                     // Input typed during the write still needs a save.
@@ -11153,11 +11460,14 @@
             } catch (e) {
                 if (e && e.message === 'timeout') {
                     console.warn('[paperProgress] save timed out');
-                    if (status) status.textContent = hubT('hub.pp.saveTimeout', 'Save not confirmed. Keep the tab open and try again when connected. If you close the tab before saving, the grades are lost.');
+                    const waiting = hubT('hub.pp.saveTimeout', 'Save not confirmed. Keep the tab open and try again when connected. If you close the tab before saving, the grades are lost.');
+                    if (status) status.textContent = waiting;
+                    // The answer may still come, and say why.
+                    write.catch((late) => { if (status && status.textContent === waiting) status.textContent = refused(late); });
                     return;
                 }
                 console.warn('[paperProgress] save failed:', e);
-                if (status) status.textContent = hubT('hub.pp.saveFail', 'Save failed — check your connection.');
+                if (status) status.textContent = refused(e);
             }
         };
 
@@ -11551,6 +11861,18 @@
                     const scopeSessions = (q) => scopeToSelf(q, 'teacherUid');
                     const specId = (window.AppState && AppState.getSelectedClassSpecId)
                         ? AppState.getSelectedClassSpecId() : null;
+                    // A report belongs to a class by its id, which survives a
+                    // rename and which no later class gets: its team's, or its
+                    // lesson's (a team of another class, handed this lesson's
+                    // code). A name comes back, so the name alone listed the
+                    // reports of a deleted or renamed class in the next one
+                    // called that. It decides only when neither id is known,
+                    // and for the sandbox, whose name no other class can take.
+                    const lessonClass = new Map(classSnap.docs.map(d => d.data() || {}).map(l => [l.classCode, l.classId]));
+                    const ofClass = (s) => {
+                        const ids = [s.classId, lessonClass.get(s.classCode)].filter(Boolean);
+                        return !specId || selected === 'Default Class' || !ids.length || ids.includes(specId);
+                    };
                     // The teacher's sessions from `since` on, or the newest one;
                     // null when the server has not said.
                     const savedSince = async (since) => {
@@ -11578,8 +11900,8 @@
                         const docs = new Map(held.docs);
                         saved.forEach(d => {
                             const s = d.data() || {};
-                            if (classCodes.includes(s.classCode) || s.className === selected ||
-                                (specId && s.classId === specId)) docs.set(d.id, d);
+                            if (ofClass(s) && (classCodes.includes(s.classCode) || s.className === selected ||
+                                (specId && s.classId === specId))) docs.set(d.id, d);
                             else docs.delete(d.id);
                         });
                         hold(upTo(saved, held.since), docs);
@@ -11620,7 +11942,8 @@
                                 .catch(() => { whole = false; return { docs: [] }; })
                         );
                     }
-                    const results = await Promise.all(laSessionBatches);
+                    const results = (await Promise.all(laSessionBatches)).map(r =>
+                        ({ metadata: r.metadata, docs: r.docs.filter(d => ofClass(d.data() || {})) }));
                     const known = whole && !results.some(r => r.metadata?.fromCache);
                     hold(known ? upTo(await newest) : 0, new Map(results.flatMap(r => r.docs).map(d => [d.id, d])));
                     return results;
@@ -11836,6 +12159,9 @@
                         const keys = [
                             `t:${teamKeyFor(sess, e.participantId)}::${scen}::${loc}`,
                             `s:${e.sessionId}::${scen}::${loc}`,
+                            // The check of a student whose data was deleted has no code any more
+                            // (scripts/team-record.mjs).
+                            `p:${teamKeyFor(sess, e.participantId)}::${scen}::${loc}::${e.participantId || 'erased'}`,
                         ];
                         keys.forEach(key => {
                             const prev = autoGrades.get(key);
@@ -11906,11 +12232,18 @@
                         autoGrade: (() => {
                             const loc = e.data && e.data.locationIndex;
                             const scen = session.scenarioId || '';
-                            return autoGrades.get(`t:${teamKeyFor(session, e.participantId)}::${scen}::${loc}`)
+                            // A sent report has its sender's own check, not that of
+                            // the draft that the lesson's end handed in meanwhile.
+                            const sender = e.data && e.data.pendingSubmissionId && (e.data.recorderStudentId || e.participantId);
+                            const own = `p:${teamKeyFor(session, e.participantId)}::${scen}::${loc}::`;
+                            return (sender && (autoGrades.get(own + sender) || autoGrades.get(own + 'erased')))
+                                || autoGrades.get(`t:${teamKeyFor(session, e.participantId)}::${scen}::${loc}`)
                                 || autoGrades.get(`s:${e.sessionId}::${scen}::${loc}`) || null;
                         })(),
                         text: (e.data && e.data.responseText) || '',
                         wordCount: (e.data && e.data.wordCount) || 0,
+                        // Sent by the team itself, not handed in by the lesson's end.
+                        sent: !!(e.data && e.data.pendingSubmissionId),
                         saving: saving.has(e.id) || (e.docIds || []).some(id => saving.has(id)),
                         graded: !!(dec && dec.graded),
                         grade: dec ? dec.grade : null,
@@ -11973,7 +12306,11 @@
                 window._mcGradingGroups = {};
                 const groups = [...groupsMap.values()].map((g, i) => {
                     g.subs.sort((a, b) => tsMs(b.timestamp) - tsMs(a.timestamp));
-                    const canonical = g.subs[0] || {};          // latest report text
+                    // The latest report text; the one the team sent itself
+                    // where there is one. The lesson's end hands a teammate's
+                    // older draft in while the Recorder's phone, and the
+                    // report it sent, are still offline.
+                    const canonical = g.subs.find(s => s.sent) || g.subs[0] || {};
                     // Named for the class's own teacher outside a study.
                     const contributors = [...new Set(g.subs.map(s => mcGradingStudentName(s.sentBy, s.teamId, selected)).filter(Boolean))];
                     const eventIds = g.subs.map(s => s.id);
@@ -12880,6 +13217,12 @@
             if (note) note.style.display = locked ? 'block' : 'none';
         }
         window.mcV2SyncNewClassLocks = mcV2SyncNewClassLocks;
+
+        // The New class form is open with a name in it.
+        function mcV2NewClassTyped() {
+            const form = document.getElementById('mc-v2-create-class-modal');
+            return !!form && form.style.display !== 'none' && !!document.getElementById('mc-v2-new-name').value.trim();
+        }
 
         // A reader on the keyboard goes back to the button the form opens from,
         // not to the top of the page.
@@ -14614,7 +14957,8 @@
             const failed = error => {
                 console.error('Error grading team report:', error);
                 restore();
-                mvAlert(hubT('hub.mc.grading.saveFail', 'The grade could not be saved. Please try again.'));
+                mvAlert(hubSaveRefused(hubT('hub.mc.grading.saveFail', 'The grade could not be saved. Please try again.'),
+                    hubT('hub.mc.grading.saveRefused', 'The grade could not be saved: {why}'), error, true));
             };
             // The same report may be open on another computer, and the later
             // save replaced the other grade without a word. One document tells:
@@ -14623,6 +14967,7 @@
             // nobody has graded, and offline the save goes on as it is.
             const mine = { grade, feedback };
             let there = null;
+            let kept = null;
             try {
                 const snap = await hubWithTimeout(
                     db.collection('gradingDecisions').doc(group.report).get({ source: 'server' }), HUB_TEAMS_CHECK_TIMEOUT_MS);
@@ -14653,18 +14998,23 @@
                 });
                 // Cancel goes back to the form, with what was typed in it.
                 if (choice === false) { restore(); return; }
-                if (choice === null) { saved(there); return; }
-                seen.push(there);
+                if (choice === null) kept = there;
+                else seen.push(there);   // a keep that fails is asked about again
             }
-            seen.push(mine);
+            if (!kept) seen.push(mine);
+            // The grade that stays covers the whole report. A submission handed
+            // in after it was given has no decision, and one such submission
+            // keeps the card in the waiting list, as if nobody had graded it.
+            const eventIds = kept ? group.eventIds.filter(eid => eid !== group.report) : group.eventIds;
+            if (kept) ({ grade, feedback } = kept);
+            if (!eventIds.length) { saved(kept); return; }
 
-            let write;
+            let write, put;
             try {
                 // One decision, fanned out across every submission in the team
                 // report. A batch keeps it atomic — all contributors get the
                 // grade together or none do.
-                const batch = db.batch();
-                group.eventIds.forEach(eid => {
+                put = batch => eventIds.forEach(eid => {
                     batch.set(db.collection('gradingDecisions').doc(eid), {
                         graded: true,
                         grade: grade,
@@ -14683,7 +15033,7 @@
                         scenarioId: group.scenarioId || null,
                         locationIndex: (typeof group.locationIndex === 'number')
                             ? group.locationIndex : null,
-                        gradedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        gradedAt: (kept && kept.gradedAt) || firebase.firestore.FieldValue.serverTimestamp(),
                         // Ownership + stable identity. The gradebook joined
                         // by bare display name — so two teachers'
                         // identically-named teams ("Team 1") merged into one
@@ -14717,9 +15067,11 @@
                 // read races it — so the queued mutation may live only in
                 // the SDK's memory, and the bound is what guarantees the
                 // teacher hears anything at all.)
+                const batch = db.batch();
+                put(batch);
                 write = batch.commit();
                 await hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS);
-                saved();
+                saved(kept);
             } catch (error) {
                 if (error && error.message === 'timeout') {
                     // Deliberately NOT "the grade was lost". The commit is
@@ -14732,7 +15084,14 @@
                     // survive the teacher looking away. The list is NOT
                     // refreshed — the submission stays in Pending, which is
                     // the truthful state until the write is acknowledged.
-                    write.then(saved, failed);
+                    let waiting = true;
+                    write.finally(() => { waiting = false; }).then(() => saved(kept), failed);
+                    hubAtDayLimit(put).then(limit => {
+                        if (!limit || !waiting) return;
+                        mvAlert(hubT('hub.mc.grading.saveLimit',
+                            'The grade for {team} is not saved yet: the app has reached its limit for today. It works again at 10:00 in the morning, Greek time. Keep the page open and the grade will be saved then. If you have to close it, write the grade down and save it after 10:00.')
+                            .replace('{team}', () => teamLbl));
+                    });
                     console.warn('[grading] team grade commit timed out:', teamLbl);
                     if (button) button.textContent = hubT('hub.mc.grading.saveTimeoutTitle', 'Grade not confirmed');
                     mvAlert(
@@ -16846,7 +17205,7 @@
             const title = document.getElementById('edit-name-en');
             if (!title.value.trim()) {
                 goToEditTab(1);
-                await mvAlert(hubT('hub.ce.pub.needTitle', 'Please enter a story title before publishing.'));
+                await mvAlert(hubT('hub.ee.err.needTitle', 'The story has no title. Write one before you save.'));
                 title.focus();
                 return;
             }
@@ -16854,6 +17213,25 @@
             rememberEditWritingTask();
             if (!await checkEditRoleAnswers() || currentEditScenario !== editing || editWrites.has(editing.id)) return;
             const stations = currentEditScenario.locations || [];
+            // As publishStory() asks of a new story, at every station that asks
+            // for a text. A form left blank at a station without one makes none.
+            for (const [i, task] of Object.entries(editedContent)) {
+                if (!stations[i]?.writingTask && !task.instruction.en.trim() && !task.scaffolding.high.template.trim()
+                    && !task.scaffolding.low.hints.length) delete editedContent[i];
+            }
+            const untoldAt = storyFullHelp(currentEditScenario.week) ? -1 : stations.findIndex((loc, i) => {
+                const task = editedContent[i] || loc?.writingTask;
+                return task && !(getText(task.instruction) || task.instructions || '').trim();
+            });
+            if (untoldAt !== -1) {
+                goToEditTab(5);
+                document.getElementById('writing-location-select').value = untoldAt;
+                switchWritingLocation(untoldAt);
+                await mvAlert(hubT('hub.ee.err.needInstructions', 'The writing task of station {n} has no instructions. From week 4 on, students get no form to fill in, so write the instructions before you save.')
+                    .replace('{n}', untoldAt + 1));
+                document.getElementById('edit-writing-instructions').focus();
+                return;
+            }
             const unseenAt = stations.findIndex(loc => unseenMedia(loc?.arObjects));
             if (unseenAt !== -1) {
                 warnUnseenMedia(unseenMedia(stations[unseenAt].arObjects));
@@ -17153,20 +17531,69 @@
             return entry.promise;
         }
 
-        // Wait for all six collections before starting even the first download.
+        // Every event of the account. A term of them is more than the free plan's
+        // reads of one day, so they come through the copy this device keeps
+        // (analytics/events-copy.js), which reads only what it lacks.
+        async function fetchExportEvents(db, sessions) {
+            const events = scopeResearchQuery(db.collection('events'));
+            const copy = window.MARSVET_EventsCopy;
+            const teacher = window.currentTeacher || {};
+            if (!copy || !teacher.uid) return events.get();
+            return { docs: await copy.read({ uid: teacher.uid, admin: teacher.isAdmin === true, events,
+                sessions: (await sessions).docs }) };
+        }
+
+        // The paper progress logs the export holds: every teacher's for an
+        // administrator, the account's own for anyone else. Rules that list a log
+        // to its owner alone refuse the first; `ownOnly` then has the file say so.
+        async function fetchPaperProgress(db) {
+            if (db && (window.currentTeacher || {}).isAdmin === true) {
+                try {
+                    return await adminExportRead(['paperProgress'], () => db.collection('paperProgress').get());
+                } catch (e) {
+                    if (!e || e.code !== 'permission-denied') throw e;
+                }
+            }
+            return { docs: (await fetchOwnedPaperProgress(db)).docs, ownOnly: true };
+        }
+
+        // The teacher docs, for their TCH# codes. Only an administrator may list
+        // them; anyone else's export names no teacher.
+        async function fetchTeachersForExport(db) {
+            if (!db || (window.currentTeacher || {}).isAdmin !== true) return { docs: [] };
+            return adminExportRead('teachers', () => db.collection('teachers').get());
+        }
+        // Account id -> TCH#, so that no file holds an account id.
+        function teacherCodes(teachers) {
+            const codes = new Map();
+            window.MarsErasure.keep(teachers.docs).forEach((d) => {
+                const code = (d.data() || {}).pseudonymousTeacherId;
+                if (typeof code === 'string' && /^TCH\d+$/.test(code)) codes.set(d.id, code);
+            });
+            return codes;
+        }
+
+        // Wait for all the collections before starting even the first download.
         async function readAdminExport(db) {
+            const sessions = adminExportRead('sessions', () => scopeResearchQuery(db.collection('sessions')).get());
             const reads = {
-                sessions: adminExportRead('sessions', () => scopeResearchQuery(db.collection('sessions')).get()),
-                events: adminExportRead('events', () => scopeResearchQuery(db.collection('events')).get()),
+                sessions,
+                events: adminExportRead('events', () => fetchExportEvents(db, sessions)),
                 questionnaires: adminExportRead('questionnaires', () => scopeResearchQuery(db.collection('questionnaires')).get()),
                 paper_micro_surveys: adminExportRead('paper_micro_surveys', () => scopeResearchQuery(db.collection('paper_micro_surveys')).get()),
-                paperProgress: fetchOwnedPaperProgress(db),
+                paperProgress: fetchPaperProgress(db),
                 pseudonymised_ids: fetchIdCrosswalk(db),
+                teachers: fetchTeachersForExport(db),
             };
             const results = await Promise.allSettled(Object.values(reads));
             const failed = Object.keys(reads).filter((name, i) => results[i].status === 'rejected');
             if (failed.length) {
-                mvAlert(hubT('hub.export.readFailed', 'Export stopped. Could not read {collections}.').replace('{collections}', failed.join(', ')));
+                const why = window.MARSVET_EventsCopy ? window.MARSVET_EventsCopy.why(results.map((r) => r.reason)) : {};
+                mvAlert([hubT('hub.export.readFailed', 'Export stopped. No file was saved. Could not read {collections}.').replace('{collections}', failed.join(', ')),
+                    why.limit && hubT('hub.export.limit', 'The app has reached its limit for today. It works again at 10:00 in the morning (Greek time).'),
+                    why.line && hubT('hub.export.line', 'Check the connection. If it works, the app may have reached its limit for today. It then works again at 10:00 in the morning (Greek time).'),
+                    why.kept && hubT('hub.export.kept', 'The events read so far are kept on your device. The next export goes on from there.')
+                ].filter(Boolean).join('\n\n'));
                 return null;
             }
             return results.map((r) => r.value);
@@ -17189,24 +17616,14 @@
         // analyst can leave them out: no learner takes part in two studies. null
         // with fewer than two studies. teacher_id is the TCH# stamped on the
         // teacher's doc, student_id the tables' own pseudonym.
-        async function studyOverlapForExport(scope, sessions, surveys) {
+        function studyOverlapForExport(scope, sessions, surveys, codes) {
             const SW = window.MARSVET_StudyWindows;
             if (!SW || scope.studies.length < 2) return null;
             const records = sessions.map((s) => ({ teacherUid: s.teacherUid, participant: s.participantId, at: s.startTime }))
                 .concat(surveys.map((r) => ({ teacherUid: r.teacherUid, participant: r.studentId, at: r.timestamp })));
             const found = SW.overlaps(records, scope.studies);
-            const stamps = new Map();
-            if (found.length) {
-                try {
-                    const snap = await adminExportRead('teachers', () => db.collection('teachers').get());
-                    snap.docs.forEach((d) => {
-                        const t = (d.data() || {}).pseudonymousTeacherId;
-                        if (typeof t === 'string' && /^TCH\d+$/.test(t)) stamps.set(d.id, t);
-                    });
-                } catch (e) { /* teacher_id stays empty rather than holding a uid */ }
-            }
             return found.map((o) => ({
-                teacher_id: stamps.get(o.teacherUid) || null,
+                teacher_id: codes.get(o.teacherUid) || null,
                 student_id: window.DataExport.pseudonymiseId(o.participant),
                 studies: o.studies.join(';'),
                 first_day: o.firstDay,
@@ -17214,11 +17631,10 @@
             }));
         }
 
-        // An administrator's export holds every teacher's sessions, events and
-        // questionnaires, but only the administrator's own paper log: the rules
-        // list a log to its owner alone. Both exports say so when they finish.
-        function paperLogScopeText() {
-            return hubT('hub.admin.export.paperLog', 'The paper progress log (paper_progress) holds only the classes of your own account. What other teachers logged for their paper classes is not in the export.');
+        // Both exports say it when they finish with this account's paper logs alone
+        // (fetchPaperProgress): the other tables hold every teacher's records.
+        function paperLogScopeText(logs) {
+            return !logs.ownOnly ? '' : ' ' + hubT('hub.export.paperLogOwn', 'The paper progress log (paper_progress) holds only the classes of your own account. What other teachers logged for their paper classes is not in the export.');
         }
 
         async function exportDataCSV() {
@@ -17229,7 +17645,8 @@
             try {
                 const snapshots = await readAdminExport(db);
                 if (!snapshots) return;
-                const [sessionsSnap, eventsSnap, qSnap, pmSnap, ppSnap, xwSnap] = snapshots;
+                const [sessionsSnap, eventsSnap, qSnap, pmSnap, ppSnap, xwSnap, teachers] = snapshots;
+                const codes = teacherCodes(teachers);
                 // Drop docs mid-erasure before they reach an export.
                 const sessions = window.MarsErasure.keep(sessionsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 const events = window.MarsErasure.keep(eventsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
@@ -17255,8 +17672,8 @@
                 const allMicroSurveys = window.MarsErasure.keep(pmSnap.docs).map(d => ({ id: d.id, ...d.data() }));
                 const questionnaires = SW ? SW.cut(allQuestionnaires, scope.study, 'timestamp') : allQuestionnaires;
                 const microSurveys = SW ? SW.cut(allMicroSurveys, scope.study, 'timestamp') : allMicroSurveys;
-                const overlap = await studyOverlapForExport(scope, visible.sessions,
-                    allQuestionnaires.concat(allMicroSurveys));
+                const overlap = studyOverlapForExport(scope, visible.sessions,
+                    allQuestionnaires.concat(allMicroSurveys), codes);
                 const paperProgress = window.MarsErasure.keep(ppSnap.docs).map(d => ({ id: d.id, ...d.data() }));
                 const idCrosswalk = window.MarsErasure.keep(xwSnap.docs).map(d => ({ id: d.id, ...d.data() }));
                 const dateStr = new Date().toISOString().split('T')[0];
@@ -17267,7 +17684,7 @@
                     window.DataExport.paperMicroSurveysToCSV(microSurveys),
                     `paper_micro_surveys_${dateStr}.csv`, 'text/csv'), 2000);
                 setTimeout(() => window.DataExport.downloadFile(
-                    window.DataExport.paperProgressToCSV(paperProgress),
+                    window.DataExport.paperProgressToCSV(paperProgress, codes),
                     `paper_progress_${dateStr}.csv`, 'text/csv'), 2500);
                 setTimeout(() => window.DataExport.downloadFile(
                     window.DataExport.idCrosswalkToCSV(idCrosswalk),
@@ -17289,7 +17706,7 @@
                     study: scope.study
                 });
 
-                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables. Sessions: {n}. Questionnaire responses: {q}. CSV files: {files}, plus the register of known dataset discontinuities.').replace('{n}', merged.length).replace('{q}', questionnaires.length).replace('{files}', tables.length) + ' ' + paperLogScopeText());
+                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables. Sessions: {n}. Questionnaire responses: {q}. CSV files: {files}, plus the register of known dataset discontinuities.').replace('{n}', merged.filter(r => !r.session.teamRecord).length).replace('{q}', questionnaires.length).replace('{files}', tables.length) + paperLogScopeText(ppSnap));
             } catch (error) {
                 console.error('Export error:', error);
                 mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));
@@ -17307,7 +17724,8 @@
             try {
                 const snapshots = await readAdminExport(db);
                 if (!snapshots) return;
-                const [sessionsSnap, eventsSnap, qSnap, pmSnap, ppSnap, xwSnap] = snapshots;
+                const [sessionsSnap, eventsSnap, qSnap, pmSnap, ppSnap, xwSnap, teachers] = snapshots;
+                const codes = teacherCodes(teachers);
                 const sessions = window.MarsErasure.keep(sessionsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 const events = window.MarsErasure.keep(eventsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 // And the e2e suite's probe fixtures, as on every service read.
@@ -17329,11 +17747,11 @@
                 bundle.paper_micro_surveys = window.DataExport.flattenPaperMicroSurveys(
                     SW ? SW.cut(allMicroSurveys, scope.study, 'timestamp') : allMicroSurveys);
                 bundle.paper_progress = window.DataExport.flattenPaperProgress(
-                    window.MarsErasure.keep(ppSnap.docs).map(d => ({ id: d.id, ...d.data() })));
+                    window.MarsErasure.keep(ppSnap.docs).map(d => ({ id: d.id, ...d.data() })), codes);
                 bundle.id_crosswalk = window.DataExport.flattenIdCrosswalk(
                     window.MarsErasure.keep(xwSnap.docs).map(d => ({ id: d.id, ...d.data() })));
-                const overlap = await studyOverlapForExport(scope, visible.sessions,
-                    allQuestionnaires.concat(allMicroSurveys));
+                const overlap = studyOverlapForExport(scope, visible.sessions,
+                    allQuestionnaires.concat(allMicroSurveys), codes);
                 if (overlap) bundle.study_overlap = overlap;
                 if (bundle.exportMetadata) {
                     bundle.exportMetadata.tables = (bundle.exportMetadata.tables || []).concat(
@@ -17352,7 +17770,7 @@
                 a.click();
                 URL.revokeObjectURL(url);
 
-                mvAlert(hubT('hub.export.bundleDone', 'The research bundle has been exported. Sessions: {n}. Questionnaire responses: {q}.').replace('{n}', merged.length).replace('{q}', bundle.questionnaires.length) + ' ' + paperLogScopeText());
+                mvAlert(hubT('hub.export.bundleDone', 'The research bundle has been exported. Sessions: {n}. Questionnaire responses: {q}.').replace('{n}', merged.filter(r => !r.session.teamRecord).length).replace('{q}', bundle.questionnaires.length) + paperLogScopeText(ppSnap));
             } catch (error) {
                 console.error('Export error:', error);
                 mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));
@@ -17386,7 +17804,11 @@
         let storyHeld = false;    // the story form holds a draft, or text of the teacher's
         let publishedStory = null;   // the story the form published last, as it went out
         let editChanged = false;  // the ready scenario was changed since it was opened or saved
-        window.hubLeaving = false;   // the teacher has said yes to leaving, or cannot stay
+        // The teacher has said yes to leaving, or cannot stay. The gate (boot.js)
+        // can have said so already, while the files before this one still loaded:
+        // its word stands, or its "no answer yet" notice comes over a page that
+        // is on its way to the login page.
+        window.hubLeaving = window.hubLeaving === true;
         const storyUnsaved = () => storyHeld && (savedStoryState === null || storyWizardState() !== savedStoryState);
         const sceneUnsaved = () => !!sbState && sbState.kept !== undefined && sbState.kept !== sbContent();
         /** Where something waits to be saved, each place by the name it has on the page. Empty: nowhere. */
@@ -17396,6 +17818,7 @@
                 () => sceneUnsaved() && hubT('hub.cl.subtab.sceneBuilder', 'Scene Builder'),
                 () => subjectUnsaved() && hubT('hub.cl.subtab.subjects', 'Subjects'),
                 () => Object.values(window._mcGradeDrafts || {}).some(draft => draft.changed) && hubT('hub.mc.tab.grading', 'Grading'),
+                () => mcV2NewClassTyped() && hubT('hub.mc.modal.title', 'New class'),
                 mcPpUnsaved
             ].flatMap(place => { try { return place() || []; } catch (_) { return []; } }))];
         }
@@ -18482,6 +18905,14 @@
             URL.revokeObjectURL(url);
         }
 
+        // In the weeks of full writing help the form itself says what to write.
+        // From week 4 on, the instruction is all that a student has to go by.
+        function storyFullHelp(week) {
+            return window.ResearchConfig?.getScaffoldingLevel
+                ? String(ResearchConfig.getScaffoldingLevel(week)).toUpperCase() === 'HIGH'
+                : week <= 3;
+        }
+
         // Publish the story to the student app: convert to scenario format
         // and write Firestore customScenarios/{id}. The student app's
         // loadCustomScenarios() overlays the doc at boot — replace-by-id, or
@@ -18527,12 +18958,16 @@
                 goToStep(4);
                 return;
             }
-            const fullHelp = window.ResearchConfig?.getScaffoldingLevel
-                ? String(ResearchConfig.getScaffoldingLevel(story.meta.week)).toUpperCase() === 'HIGH'
-                : story.meta.week <= 3;
+            const fullHelp = storyFullHelp(story.meta.week);
             if (fullHelp && !story.writingTask.scaffolding.high.template.includes('___')) {
                 mvAlert(hubT('hub.ce.pub.needBlank', 'For full writing help, add a template with at least one ___ blank in the “Challenges” tab.'));
                 goToStep(5);
+                return;
+            }
+            if (!fullHelp && !story.writingTask.instructions.trim()) {
+                mvAlert(hubT('hub.ce.pub.needInstructions', 'The writing task has no instructions. From week 4 on, students get no form to fill in, so write the instructions in the “Challenges” tab before publishing.'));
+                goToStep(5);
+                document.getElementById('writing-instructions').focus();
                 return;
             }
 

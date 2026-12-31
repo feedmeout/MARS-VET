@@ -72,6 +72,19 @@ test('Escape still cancels a confirm and a prompt', async () => {
     assert.equal(await prompt, null);
 });
 
+// The hub's Back button (hub-back-button.test.mjs). Fails without the change.
+test('a card cancelled from outside answers whoever waits for it, one card at a time', async () => {
+    const { mvConfirm, mvPrompt, mvAlert, mvCancelCard, card } = loadCards();
+    assert.equal(mvCancelCard(), false, 'nothing is open');
+    const answers = [mvConfirm('Delete?', { danger: true }), mvPrompt('Name', 'Example'), mvAlert('Message')];
+    for (const [i, answer] of [false, null, true].entries()) {
+        assert.equal(mvCancelCard(), true);
+        assert.equal(await answers[i], answer);
+    }
+    assert.notEqual(card()?.className, 'mv-dialog');
+    assert.equal(mvCancelCard(), false);
+});
+
 test('an alert acknowledges only on dismissal', async () => {
     const { mvAlert, card, document } = loadCards();
     const result = mvAlert('Message');

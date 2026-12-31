@@ -190,8 +190,8 @@
     // The stations' 3D models (js/ar-models.js): in the 3D room, the parts
     // that have a model (assets/models/stations/models.json) are drawn as
     // those models. MODELS_ENABLED is the switch for every student: on, and
-    // a student sees the models only after tapping "Tap to see in 3D" on the
-    // stage (js/ar-depth.js). With it off, ?models=on on a station's address
+    // a student sees the models only after tapping "See in 3D" in the bottom
+    // bar (js/ar-depth.js). With it off, ?models=on on a station's address
     // turns them on for that tab (any host, the live one included, for phone
     // tests); with it on, ?models=off turns them off for that tab, to
     // compare. Either way they need the 3D room (depth() above): with the
@@ -300,10 +300,9 @@
             el: 'Η κάρτα στην κάμερα είναι για τον σταθμό {n}. Η ομάδα σου είναι στον σταθμό {m}.' },
         openingCard: { en: 'Opening the station on the card in the camera…',
             el: 'Ανοίγει ο σταθμός της κάρτας στην κάμερα…' },
-        // The 3D room (js/ar-depth.js). An iPhone asks once for motion access,
-        // from this button; then (or at once where no permission is asked)
-        // one line tells the student how to look inside.
-        depthButton: { en: 'Tap to see in 3D', el: 'Πάτησε για να δεις σε 3D' },
+        // The 3D room (js/ar-depth.js): once it turns with the phone (its
+        // button in the bar: scene3dButton), one line tells the student how
+        // to look inside.
         depthHint: { en: 'Tilt the phone a little to look inside.',
             el: 'Γείρε λίγο το κινητό για να δεις μέσα.' },
         // The AR view's camera button,
@@ -311,8 +310,8 @@
         // station in the camera, from the camera it goes back to the picture.
         toCamera: { en: 'Camera', el: 'Κάμερα' },
         toScreen: { en: 'Picture', el: 'Εικόνα' },
-        // A teacher's scene in 3D (js/scene-3d.js): the bar's button (back to
-        // the flat picture: toScreen), then one line on how to turn the view,
+        // The bar's button for the 3D room, and for a teacher's scene in 3D
+        // (js/scene-3d.js; back to the flat picture: toScreen). There, then one line on how to turn the view,
         // on a phone or with a computer's mouse.
         scene3dButton: { en: 'See in 3D', el: 'Δες σε 3D' },
         scene3dHintTilt: { en: 'Tilt the phone a little to look round the objects.',

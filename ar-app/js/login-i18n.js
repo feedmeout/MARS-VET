@@ -717,7 +717,8 @@
         'leaderboard.demo.teamsCount':  { en: '{n} teams', el: '{n} ομάδες' },
         'leaderboard.demo.noData':      { en: 'No data to show', el: 'Δεν υπάρχουν δεδομένα ακόμη' },
         'leaderboard.demo.enable':      { en: 'Demo', el: 'Επίδειξη' },
-        'leaderboard.demo.exportCsv':   { en: 'Export CSV', el: 'Εξαγωγή CSV' },
+        'leaderboard.demo.exportExcel': { en: 'Export to Excel', el: 'Εξαγωγή σε Excel' },
+        'leaderboard.demo.sheet':       { en: 'Leaderboard', el: 'Κατάταξη' },
         'leaderboard.demo.exitConfirm': { en: 'Exit demo mode? The mock data will be cleared.', el: 'Έξοδος από τη λειτουργία επίδειξης; Θα διαγραφούν τα δοκιμαστικά δεδομένα.' },
         'leaderboard.demo.exitTitle':   { en: 'Exit demo mode', el: 'Έξοδος από επίδειξη' },
         // ---- The student demo tells one story ----
@@ -753,8 +754,8 @@
         'leaderboard.scoring.default':  { en: 'Standard', el: 'Τυπική' },
         'leaderboard.scoring.writing':  { en: 'Writing first', el: 'Πρώτα το γράψιμο' },
         'leaderboard.scoring.collaboration': { en: 'Collaboration first', el: 'Πρώτα η συνεργασία' },
-        'leaderboard.scoring.mixed':    { en: "Teams with a research condition always score with Standard; Export CSV lists each team's weights.",
-                                          el: 'Οι ομάδες με ερευνητική συνθήκη βαθμολογούνται πάντα με την Τυπική· η Εξαγωγή CSV δείχνει τα βάρη κάθε ομάδας.' },
+        'leaderboard.scoring.mixed':    { en: "Teams with a research condition always score with Standard; the Excel file lists each team's weights.",
+                                          el: 'Οι ομάδες με ερευνητική συνθήκη βαθμολογούνται πάντα με την Τυπική· το αρχείο Excel δείχνει τα βάρη κάθε ομάδας.' },
         'leaderboard.scoring.published': { en: 'Standings last published with {published}; the next publish uses {preset}.',
                                           el: 'Η κατάταξη δημοσιεύτηκε τελευταία με τη ρύθμιση «{published}»· η επόμενη δημοσίευση θα χρησιμοποιήσει τη ρύθμιση «{preset}».' },
         // Above the teacher's table while runs are still loading on the local
@@ -1236,6 +1237,10 @@
         // Offline/online + in-app SW update toasts (js/offline-manager.js)
         'offline.banner':             { en: "You're offline. Changes will sync when connection is restored.",
                                           el: 'Είσαι εκτός σύνδεσης. Οι αλλαγές θα συγχρονιστούν όταν επανέλθει η σύνδεση.' },
+        'offline.limit':              { en: 'The app has reached its limit for today. Your work is safe on the device. To send it, open the app on the same device tomorrow after 10:00.',
+                                          el: 'Η εφαρμογή έφτασε το όριό της για σήμερα. Η δουλειά σου είναι ασφαλής σε αυτή τη συσκευή. Για να σταλεί, άνοιξε εδώ την εφαρμογή αύριο μετά τις 10:00.' },
+        'offline.limitMorning':       { en: 'The app has reached its limit for now. Your work is safe on the device. To send it, open the app on the same device after 10:00.',
+                                          el: 'Η εφαρμογή έφτασε το όριό της για την ώρα. Η δουλειά σου είναι ασφαλής σε αυτή τη συσκευή. Για να σταλεί, άνοιξε εδώ την εφαρμογή μετά τις 10:00.' },
         'offline.reconnected':        { en: 'Back online! Your work is being synced.',                     el: 'Επανασύνδεση! Η εργασία σου συγχρονίζεται.' },
         'offline.unsaved':            { en: "You're offline. Keep the report open.",                       el: 'Είσαι εκτός σύνδεσης. Κράτησε ανοιχτή την αναφορά.' },
         'offline.retrySave':          { en: 'Back online. Save your draft again.',                         el: 'Η σύνδεση επανήλθε. Αποθήκευσε ξανά το πρόχειρό σου.' },
@@ -1377,6 +1382,9 @@
         'progress.research.t1':       { en: 'T1 — before the programme',                                    el: 'T1 — πριν από το πρόγραμμα' },
         'progress.research.t2':       { en: 'T2 — after the programme',                                     el: 'T2 — μετά το πρόγραμμα' },
         'progress.research.t3':       { en: 'T3 — follow-up',                                               el: 'T3 — επαναμέτρηση' },
+        // Under the consent button of a paper student's page.
+        'progress.paper.withdrawNote': { en: '“Delete my data” also deletes your answers at the shared computer, if you wrote the same name and class in the questionnaire here. If you did not, tell your teacher.',
+                                          el: 'Η «Διαγραφή των δεδομένων μου» διαγράφει και τις απαντήσεις σου στον κοινόχρηστο υπολογιστή, αν έγραψες το ίδιο όνομα και την ίδια τάξη στο ερωτηματολόγιο εδώ. Αν δεν τα έγραψες, πες το στον εκπαιδευτικό σου.' },
         'progress.research.done':     { en: 'Completed',                                                    el: 'Ολοκληρώθηκε' },
         'app.draftSaved':             { en: 'Draft saved!',                                                el: 'Το πρόχειρο αποθηκεύτηκε!' },
         // The revision phase. Shown when a student who has finished
@@ -1408,6 +1416,7 @@
         // On the report's page, once the team has sent it (_applyWritingRoleGate).
         'writing.reportSent': { en: 'Your team has sent the report.', el: 'Η ομάδα σου έστειλε την αναφορά.' },
         // A Recorder who was offline while the seat passed to a teammate (_showOwnAnswers, _tellSeatPassed).
+        'writing.ownAnswersUndo': { en: 'The Recorder had already sent the report. It does not have the lines below, which you wrote. To add them, press Undo.', el: 'Ο Καταγραφέας είχε ήδη στείλει την αναφορά. Δεν έχει τις γραμμές που βλέπεις εδώ και έγραψες εσύ. Για να μπουν, πάτησε «Αναίρεση».' },
         'writing.ownAnswers': { en: 'You wrote the lines below, but the report does not have them. Read them to your team.', el: 'Αυτά τα έγραψες εσύ, αλλά η αναφορά δεν τα έχει. Διάβασέ τα στην ομάδα σου.' },
         'writing.seatPassedTitle': { en: 'The {role} now writes the report', el: 'Την αναφορά τη γράφει τώρα ο {role}' },
         'writing.seatPassed': { en: "Your device was offline, so your report did not reach your team. The report's page still shows what you wrote. Read it to your team.",
@@ -1545,6 +1554,7 @@
                                         el: 'Δεν φόρτωσε όλη η δουλειά της ομάδας σου — έλεγξε τη σύνδεσή σου.' },
         'app.alreadyCompletedScenario':{ en: 'You\'ve already completed "{scenario}". Your teacher will unlock the next week when ready.',
                                         el: 'Έχεις ήδη ολοκληρώσει το «{scenario}». Ο/Η εκπαιδευτικός σου θα ξεκλειδώσει την επόμενη εβδομάδα όταν έρθει η ώρα.' },
+        'app.arImageAltFallback':     { en: 'Scenario image',                                                el: 'Εικόνα του σεναρίου' },
         'app.noVocabForLocation':     { en: 'No vocabulary for the current station.',                        el: 'Δεν υπάρχει λεξιλόγιο για αυτόν τον σταθμό.' },
 
         // ---- Demo fix for partners ----

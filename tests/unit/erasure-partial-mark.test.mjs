@@ -84,10 +84,10 @@ async function mark({ failOn = null, failUsers = false, authUid = 'uid-1', dryRu
     };
     // eslint-disable-next-line no-new-func
     const fn = new Function('reqDoc', 'CASCADE', 'markWhere', 'markUidDoc', 'UID_KEYED',
-        'db', 'FieldValue', 'GRACE_DAYS', 'dryRun', 'console', 'Date', 'JSON', 'Object', 'FINAL_ID',
+        'db', 'FieldValue', 'GRACE_DAYS', 'dryRun', 'console', 'Date', 'JSON', 'Object', 'FINAL_ID', 'followPaperCodes',
         `return (async function () { ${body} })();`);
     await fn(reqDoc, CASCADE, markWhere, markUidDoc, UID_KEYED, db, FieldValue, 7, dryRun,
-        { log() {}, error() {}, warn() {} }, Date, JSON, Object, /^S\d{3}$/);
+        { log() {}, error() {}, warn() {} }, Date, JSON, Object, /^S\d{3}$/, async () => 0);
 
     return {
         requestUpdates,

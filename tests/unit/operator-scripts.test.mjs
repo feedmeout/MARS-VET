@@ -8,7 +8,7 @@
  * the schema fails the build until someone decides, in writing, whether a wipe
  * should clear it.
  *
- * It matters because collections such as `questionnaires` (T1/T2/T3: S-FLCAS, WTC,
+ * It matters because collections such as `questionnaires` (T1/T2/T3: anxiety, WTC,
  * cognitive load, the study's primary dependent variables) are keyed by the S###
  * pseudonym minted by `pseudonymised_ids`. Clearing the registry and keeping the
  * rows would orphan psychometric data whose pseudonyms the next cohort would be
@@ -68,7 +68,7 @@ test('the participant-data collections that were missing are now wiped', () => {
     const wiped = new Set(listOf(WIPE, 'WIPE_COLLECTIONS'));
     for (const c of ['questionnaires', 'paperProgress', 'teamShares', 'teamDecisions',
                      'teamDrafts', 'teacherConditions', 'teacherClasses', 'customScenes',
-                     'erasureAudit']) {
+                     'erasureAudit', 'erasureHeld']) {
         assert.ok(wiped.has(c), `${c} holds participant data and must be cleared by a wipe`);
     }
 });

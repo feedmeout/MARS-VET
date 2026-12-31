@@ -6,7 +6,11 @@
  * to the automatic LA metrics captured in AR conditions.
  *
  * Questions:
- * 1. Self-shared info (manipulation check)
+ * 1. Self-shared info (manipulation check). Not asked in PAPER_SYMMETRIC,
+ *    where everybody holds the same pages and nobody has information of their
+ *    own to share: the record then has no selfSharedInfo at all, which the
+ *    exports leave empty. Its counterpart in the app, "I shared it", exists
+ *    in the asymmetric arm only.
  * 2. Speaking amount (turn balance proxy)
  * 3. Team discussed (collaboration proxy)
  */
@@ -156,6 +160,7 @@ class PaperMicroSurvey {
             en: {
                 title: 'Quick Check-In',
                 subtitle: 'Please answer these 3 quick questions about this station.',
+                subtitleTwo: 'Please answer these 2 quick questions about this station.',
                 q1: 'I shared my unique information with my team.',
                 q2: 'How much did you personally speak during this activity?',
                 q3: 'Did your team discuss before writing the answer?',
@@ -181,6 +186,7 @@ class PaperMicroSurvey {
                 // «Απαντήστε» / «Συνεχίστε» / «η ομάδα σας» were the odd ones
                 // out in a file that otherwise speaks to one child.
                 subtitle: 'Απάντησε σε αυτές τις 3 γρήγορες ερωτήσεις για αυτόν τον σταθμό.',
+                subtitleTwo: 'Απάντησε σε αυτές τις 2 γρήγορες ερωτήσεις για αυτόν τον σταθμό.',
                 q1: 'Μοιράστηκα τις μοναδικές πληροφορίες μου με την ομάδα μου.',
                 q2: 'Πόσο μίλησες εσύ κατά τη διάρκεια αυτής της δραστηριότητας;',
                 q3: 'Συζήτησε η ομάδα σου πριν γράψει την απάντηση;',
@@ -257,7 +263,7 @@ class PaperMicroSurvey {
                         aria-label="${this.t('close')}" title="${this.t('close')}">&times;</button>
                 <div class="paper-micro-survey-header">
                     <h3 id="paper-micro-survey-title">${this.t('title')}</h3>
-                    <p>${this.t('subtitle')}</p>
+                    <p id="paper-micro-survey-subtitle">${this.t('subtitle')}</p>
                 </div>
                 <form id="paper-micro-survey-form">
                     <fieldset class="survey-question" data-question="selfSharedInfo">
@@ -706,7 +712,8 @@ class PaperMicroSurvey {
      *   `paper_<class>_W<week>_S<station>` (paper-survey.html) — there is no
      *   session here to name it after, and the analysis_longitudinal join
      *   parses exactly that shape.
-     * @param {Object} options - Additional options
+     * @param {Object} options - studentId: whose answers these are;
+     *   twoQuestions: leave out question 1 (a PAPER_SYMMETRIC class)
      */
     show(stationId, options = {}) {
         // Never open on top of an undelivered completion. The kiosk
@@ -737,6 +744,13 @@ class PaperMicroSurvey {
 
         if (modal && form && thanks) {
             form.reset();
+            // A disabled question is not required and not in the form's data.
+            this.twoQuestions = !!options.twoQuestions;
+            const q1 = form.querySelector && form.querySelector('[data-question="selfSharedInfo"]');
+            if (q1) {
+                q1.hidden = q1.disabled = this.twoQuestions;
+                document.getElementById('paper-micro-survey-subtitle').textContent = this.t(this.twoQuestions ? 'subtitleTwo' : 'subtitle');
+            }
             form.style.display = 'block';
             thanks.style.display = 'none';
             error.style.display = 'none';
@@ -790,7 +804,7 @@ class PaperMicroSurvey {
         const speakingAmount = formData.get('speakingAmount');
         const teamDiscussed = formData.get('teamDiscussed');
 
-        if (!selfSharedInfo || !speakingAmount || !teamDiscussed) {
+        if ((!selfSharedInfo && !this.twoQuestions) || !speakingAmount || !teamDiscussed) {
             // The text is set explicitly because the error box is now shared with
             // the save-failure message below; leaving it to the baked-in
             // markup would show "not saved" to a student who simply skipped
@@ -806,8 +820,8 @@ class PaperMicroSurvey {
             stationId: this.currentStationId,
             studentId: this.currentStudentId,
             timestamp: new Date().toISOString(),
-            // Manipulation Check
-            selfSharedInfo: selfSharedInfo === 'true',
+            // Manipulation Check. Absent where it was not asked, never a "no".
+            ...(this.twoQuestions ? {} : { selfSharedInfo: selfSharedInfo === 'true' }),
             // Turn Balance Proxy
             speakingAmount: parseInt(speakingAmount),
             // Collaboration Proxy
@@ -938,10 +952,12 @@ class PaperMicroSurvey {
                 stationId: response.stationId,
                 studentId: response.studentId,
                 timestamp: response.timestamp,
-                selfSharedInfo: response.selfSharedInfo,
                 speakingAmount: response.speakingAmount,
                 teamDiscussed: response.teamDiscussed
             };
+            // An undefined field is refused by the SDK: a question that was not
+            // asked is left out.
+            if (typeof response.selfSharedInfo === 'boolean') doc.selfSharedInfo = response.selfSharedInfo;
             // The owner stamp, only when the answer has one: an undefined
             // field is refused by the SDK, and an answer saved before the
             // stamp existed goes up without one (admin-only).

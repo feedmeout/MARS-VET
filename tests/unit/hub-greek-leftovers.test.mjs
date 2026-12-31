@@ -19,7 +19,7 @@ const say = (lang) => (key, fallback) => {
 
 test('why a save failed is said in the teacher’s language', () => {
     const text = loadFn(HUB, 'hubErrorText', { hubT: say('el') });
-    for (const code of ['permission-denied', 'unauthenticated', 'unavailable', 'deadline-exceeded']) {
+    for (const code of ['permission-denied', 'unauthenticated', 'unavailable', 'deadline-exceeded', 'resource-exhausted']) {
         const error = Object.assign(new Error('Missing or insufficient permissions.'), { code });
         assert.match(text(error), /^[α-ωά-ώ][^A-Za-z]+\.$/, code);
         assert.equal(text({ ...error, code: 'firestore/' + code }), text(error), 'with the service’s prefix too');
@@ -64,7 +64,7 @@ test('a student who cannot join a team: the roster says which reason it was', ()
     ];
     const add = (code) => {
         const { success, reason, team } = TeamManager.addToRoster.call(
-            { getStoredData: () => ({ teams }), setStoredData() {}, syncRosterEntryToFirebase() {} }, code, 'one@school.gr');
+            { getStoredData: () => ({ teams }), setStoredData() {}, _seatInCloud() {} }, code, 'one@school.gr');
         return { success, reason, team };
     };
     assert.deepEqual(add('BBB'), { success: false, reason: 'onTeam', team: 'Alpha' });

@@ -46,9 +46,13 @@
                 return allSent(5000).then(function (sent) {
                     if (sent || typeof window.mvConfirm !== 'function') return true;
                     if (window.closeMePanel) window.closeMePanel();
+                    // At the database's limit for the day the connection is fine (js/offline-manager.js).
+                    var atLimit = !!(window.OfflineManager && window.OfflineManager.limit);
                     return window.mvConfirm(
-                        t('Your latest work has not been sent yet. If you log out now, it is lost. Check your connection first.',
-                            'Η τελευταία δουλειά σου δεν έχει σταλεί ακόμα. Αν αποσυνδεθείς τώρα, θα χαθεί. Έλεγξε πρώτα τη σύνδεσή σου.'),
+                        atLimit ? t('Your latest work has not been sent yet. If you log out now, it is lost. Do not log out: open the app here in the morning, after 10:00.',
+                            'Η τελευταία δουλειά σου δεν έχει σταλεί ακόμα. Αν αποσυνδεθείς τώρα, θα χαθεί. Μην αποσυνδεθείς και άνοιξε εδώ την εφαρμογή το πρωί, μετά τις 10:00.')
+                            : t('Your latest work has not been sent yet. If you log out now, it is lost. Check your connection first.',
+                                'Η τελευταία δουλειά σου δεν έχει σταλεί ακόμα. Αν αποσυνδεθείς τώρα, θα χαθεί. Έλεγξε πρώτα τη σύνδεσή σου.'),
                         { title: t('Log out now?', 'Αποσύνδεση τώρα;'), okText: t('Log out anyway', 'Αποσύνδεση παρ’ όλα αυτά'),
                           cancelText: t('Cancel', 'Ακύρωση'), danger: true })
                         .then(function (yes) { return yes && 'unsent'; });
@@ -108,8 +112,11 @@
                 done = done.filter(function (id) { return !(window.ConditionSystem && window.ConditionSystem.isPracticeScenario(id)); });
                 var week = (app && typeof app.getCurrentWeek === 'function') ? app.getCurrentWeek() : null;
                 var weekStr = (week != null && week < 900) ? (t('Week ', 'Εβδομάδα ') + week) : t('Testing sandbox', 'Δοκιμαστικό περιβάλλον');
+                // The list is this device's own. The team's record is read on
+                // the progress page alone, so the line says what it counts.
                 var progress = done.length + ' ' + (done.length === 1
-                    ? t('scenario completed', 'σενάριο ολοκληρωμένο') : t('scenarios completed', 'σενάρια ολοκληρωμένα'));
+                    ? t('scenario completed on this device', 'σενάριο ολοκληρωμένο σε αυτή τη συσκευή')
+                    : t('scenarios completed on this device', 'σενάρια ολοκληρωμένα σε αυτή τη συσκευή'));
                 applyMeLang();
                 var body = document.getElementById('me-body');
                 if (body) body.innerHTML =

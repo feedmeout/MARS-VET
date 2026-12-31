@@ -173,7 +173,7 @@
             'week x station), so the share of paper lessons coded can be read off ' +
             'it against the paper classes\' teams and weeks. What supports a clean ' +
             'four-cell contrast without either instrument is the questionnaire ' +
-            'battery (S-FLCAS, WTC, cognitive load at T1/T2/T3), attendance, and ' +
+            'battery (anxiety, WTC, cognitive load at T1/T2/T3), attendance, and ' +
             'the teacher-graded written output.',
     }, {
         id: 'C1-DNT',
@@ -189,6 +189,20 @@
         whyNotQuantified: 'Counting suppressed sessions would require the suppressed ' +
             'device to report itself, which is the collection the signal refuses. ' +
             'The gap is disclosed instead of measured.',
+    }, {
+        // A note on a name, not a gap in the data and not a break in time.
+        id: 'FLCAS-EIGHT-ITEMS',
+        summary: 'sflcas_1 to sflcas_8 are eight items from the Foreign Language Classroom Anxiety Scale (Horwitz, Horwitz ' +
+            'and Cope, 1986), chosen for this study. They are NOT the published short form, the S-FLCAS (Botes et al., 2022, ' +
+            'doi 10.1093/applin/amac018), which has two reverse-scored items and one on volunteering answers; none of the ' +
+            'three is here. Do not report the scores as the S-FLCAS, and do not compare them with its norms or its published ' +
+            'reliability. No item is reversed: a score is the plain mean of the eight, and higher means more anxious. Report ' +
+            'the reliability of the set from the data of the study. The column names stay as they are.',
+        affects: ['sflcas_1 to sflcas_8', 'sflcas_total', 'sflcas_total_post', 'sflcas_change',
+                  'sflcas_total_delayed', 'sflcas_change_delayed'],
+        doesNotAffect: ['wtc_total', 'wtc_total_post', 'wtc_change', 'icl_mean', 'ecl_mean', 'gcl_mean'],
+        quantified: false,
+        whyNotQuantified: 'Nothing is missing and no value has changed: the note says what the items are.',
     }],
         knownDiscontinuities: [MARSVET_PAPER_ID_SEAM, {
         id: 'O-07',
@@ -3584,6 +3598,21 @@
         },
         notFolded: 'No correction is applied: the reports and answers are the team\'s own, sent by the teammate named.'
     }, {
+        id: 'SEAT-CHECK-IN-40',
+        metric: 'when the Recorder\'s seat passes after the Recorder\'s phone has died or gone dark (recorder_seat_handover)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The Recorder\'s phone checks in with the database every 40 seconds, before every 30, because each check-in ' +
+            'counts against the daily limit. The seat passes as before when 90 seconds have gone by since the last ' +
+            'check-in, so after a phone has died it passes up to 10 seconds sooner, and about 5 on average. A teammate\'s ' +
+            'phone that was out of touch for 20 seconds, before for 30, counts the 90 seconds from its return.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Not from the stored rows: quiet_seconds holds the time since the last check-in, 90 or a little more, ' +
+            'as before.',
+        columns: { raw: null, corrected: null, flag: null },
+        notFolded: 'No stored row changes. The event keeps its name and its fields.'
+    }, {
         id: 'DECISION-PAGE-LEFT',
         metric: 'decision_made and the Recorder\'s decision_vote when the Recorder leaves the page right after Confirm',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
@@ -3715,8 +3744,8 @@
         metric: 'sflcas_change, wtc_change, sflcas_change_delayed, wtc_change_delayed in analysis_main',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
         summary: 'A change score is the later mean minus the T1 mean, with the three decimals of the means. Before, it was ' +
-            'rounded to two, and the mean of the eight S-FLCAS items moves in steps of 0.125: a rise of 0.125 read 0.13 and ' +
-            'a fall of 0.125 read -0.12, so every second possible S-FLCAS change stood 0.005 too high. The WTC changes, in ' +
+            'rounded to two, and the mean of the eight anxiety items moves in steps of 0.125: a rise of 0.125 read 0.13 and ' +
+            'a fall of 0.125 read -0.12, so every second possible anxiety change stood 0.005 too high. The WTC changes, in ' +
             'steps of 0.1, were right.',
         fixCommittedUtc: '2026-12-25',
         boundaryIsApproximate: true,
@@ -3964,7 +3993,7 @@
             flag: null
         },
         notFolded: 'A story that the teacher has deleted, and the dashboard opened outside the hub, still count two reports ' +
-            'a story. Saved events, teacher marks and research outcome tables stay as recorded.'
+            'a story (until STORY-REPORTS-RECORDED). Saved events, teacher marks and research outcome tables stay as recorded.'
     }, {
         id: 'RESEARCH-COLUMNS-FILLED',
         metric: 'rashomon_sharing.session_number, analysis_longitudinal.class_id on paper-only rows, and ' +
@@ -3989,6 +4018,379 @@
         },
         notFolded: 'Stored rows stay as recorded; export again for the filled columns. session_number stays empty when the ' +
             'session names no week either, and class_id when no class fits the typed name or the week\'s surveys name two.'
+    }, {
+        id: 'STORY-FACTS-LAW',
+        metric: 'what students read in fourteen built-in scenarios, and factualCorrect, integrationMatched and score ' +
+            'of the structured reports of eight of them',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The built-in stories tell the facts of the trade and of the law as they are, and their numbers agree ' +
+            'inside each story. hvac-refrigeration-01: the gasket and the defrost timer both let the ice come ' +
+            'back; before, only the gasket. hvac-refrigeration-02: everything thawed in one long failure; before, ' +
+            'it had partly frozen again. hvac-refrigeration-03: the articles of the Civil Code are 535A and 542; ' +
+            'before, 534 and 540; the company corrects the refrigerant charge for free. hvac-refrigeration-04: ' +
+            'the nitrogen pressure test is 38 bar for 24 hours, with the open branches capped; before, 28 bar; ' +
+            'the kinked pipe is cut out, the water in the tray comes from a drain test, and the temporary breaker ' +
+            'is removed. hvac-refrigeration-05: a valve that is too small cools too little; before, it made the ' +
+            'system hunt; the compressor is off during the repair, the fish is at +8 °C and not +12 °C, and the ' +
+            'option to wait for the correct valve no longer names Monday; +7 °C is the limit of the restaurant\'s ' +
+            'own food-safety plan, €5,000 for a false report is a term of the contract, and after a second ' +
+            'serious violation the restaurant may close until it is put right; before, all three were told as ' +
+            'fixed rules, with 12 months and 3 to 5 days. hvac-refrigeration-06: the route without water near the ' +
+            'switchboard is called the safest, and the protected crossing has its conditions. tourism-01: a room ' +
+            'under repair cannot be freed by an override, and the Greek names both allergens, crustaceans and ' +
+            'molluscs. tourism-02: the 30% is a cut in the staffing budget. tourism-03: no camera films the ' +
+            'bedroom corridor or the pool. tourism-04: the power goes off at once under the leak, and no law sets ' +
+            'two weeks\' notice or an operating licence. tourism-05: the law asks for accommodation of the same ' +
+            'category in the same area, the transfer and any price difference paid, with a fine of up to €5,000, ' +
+            'and the limit of 1 km is a term of the journalist\'s booking; before, the story had 12 and 14 hours ' +
+            'of legal notice, €5,000 for each guest, €15,000 for a late notice and the policy of a real booking ' +
+            'site. tourism-06: the private dining room is for a food journalist and not a guide\'s inspector, the ' +
+            'municipality gives the sound permit, and the plan has five gas stations; before, six. tourism-x1: ' +
+            'four attendants cleaned 18 rooms each instead of 12; before, 17 instead of 13. week0-ministry-01: ' +
+            'the Greek word for the clipboard. Word lists: hunting, superheat, airflow, escalation and night ' +
+            'auditor have new definitions, liquid slugging and two terms of hvac-refrigeration-06 a new Greek ' +
+            'word, and the words of the Tourism stories real examples. The keys follow: hvac-refrigeration-02 st. ' +
+            '1 blank 8 also takes the alarm, and blank 20 no second freezing; hvac-refrigeration-04 st. 1 blank 2 ' +
+            'takes 38 bar and not 28; tourism-01 st. 1 blanks 6 and 17 also take the names of the two allergens, ' +
+            'st. 2 blank 8 takes no room 504, and blank 10 also the honest reason; tourism-03 st. 1 blanks 6 to 9 ' +
+            'take no 08:00 and no 17:00, and st. 2 blanks 3 to 6 the new camera\'s time; tourism-04 st. 2 blank 6 ' +
+            'also takes the certificate, and blank 8 only the witness statement; tourism-05 st. 1 blank 9, now ' +
+            '"What the law asks the hotel to do", takes the category, the area, the transfer, the price ' +
+            'difference and the fine, and no notice in hours; st. 2 blank 7, now "Fact about insurance or booking ' +
+            'terms", takes no notice; blank 5 also takes the booking terms in Greek; tourism-06 st. 1 blank 5 ' +
+            'also takes the two allergens and blank 7 only the ten chefs or the €25,000, st. 2 blanks 3 to 6 no ' +
+            'name of a guest of honour, blanks 8 to 11 the municipality, blank 12 no six stations and blank 13 ' +
+            'only the insurance or its cost; tourism-x1 st. 2 blank 5 takes 18 and not 17. Where a role\'s card ' +
+            'changed, the terms that show the card in a report changed with it. The right choices are the same; ' +
+            'the wording of one option changed in hvac-refrigeration-05 and in tourism-06.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +
+            'boundary is the teacher\'s print date. The grading pane checks earlier reports again with the new keys. A ' +
+            'teacher\'s own copy of a scenario saved before the change keeps its texts and its keys.',
+        detection: 'data.answerMatchVersion of 26 or higher in cases_info_integration_validation: the texts, the keys and that ' +
+            'version of the check go live together. For the paper arms, the print date.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect, cases_info_integration_validation.data.integrationMatched',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded. A report written from the earlier cards is ' +
+            'right for the text its team had, so check it with the earlier key.'
+    }, {
+        id: 'TEAM-REPORT-STAYS',
+        metric: 'Submissions, Completion %, Writing Score and Final Grade (1-20) in student-grades-<date>, and the report ' +
+            'columns of the research tables (written_output_text, word_count, the vocabulary columns)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A report that a team handed in stays with the team when the student whose phone sent it has their data ' +
+            'deleted, from the request on. Before, the report left Grading and the gradebook with that student, so the ' +
+            'marks of the teammates fell, and it left the research tables when the phone of one student had sent the ' +
+            'report of another. Now it stays in the gradebook, and in the row of the teammate who wrote it. The report ' +
+            'of a student whose own data was deleted is in no row of the research tables, as before.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies to requests processed after the daily job is updated. A report that a finished deletion had ' +
+            'already removed does not come back.',
+        detection: 'In an earlier gradebook: a team with fewer reports in Submissions than in the export before a deletion request.',
+        columns: {
+            raw: 'Submissions, Completion %, Writing Score, Final Grade (1-20), written_output_text, word_count',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'The Engagement Score, and its part of the final grade, are counted from the students who remain.'
+    }, {
+        id: 'PAPER-ANSWERS-ERASED',
+        metric: 'The rows of a student in paper_micro_surveys, questionnaires and analysis_main under a P_ code',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+        summary: 'What a student of a paper class answered at the shared computer can be deleted: together with their own ' +
+            'request, when they also signed in and typed the same name and class in a questionnaire, or at the request of ' +
+            'their teacher in the hub. The rows leave the research files from the day after the request. Before, they ' +
+            'stayed. A signed-in student of a paper class can now withdraw in the app as well, on their profile.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies to requests processed after the daily job and the site are updated. Earlier requests of ' +
+            'signed-in students did not take the answers at the shared computer with them.',
+        detection: 'A P_ code that an earlier export holds and a later one does not.',
+        columns: { raw: 'student_id (P_ codes), paper_student_id', corrected: null, flag: null },
+        notFolded: 'Two students of one class who typed the same name share a code, so their answers leave together.'
+    }, {
+        id: 'STANDINGS-WHOLE-CLASS',
+        metric: 'Class standings that students see, the hub\'s Team Leaderboard and its file: Rank, Composite Score, Session Count',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The standings count every lesson of the class. Before, the ones that students see counted the newest 500 ' +
+            'sessions of all the teacher\'s classes, so with three classes of 28 the first weeks fell out after six, and ' +
+            'the hub\'s counted only the lessons since the class was last renamed. A new class with the name of a deleted ' +
+            'one no longer has that one\'s teams among its own, and the standings of a deleted class are removed.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the teacher\'s dashboard loads the new bundle and publishes the standings again.',
+        detection: 'A published team whose sessionCount is lower than the number of stories that its sessions show as finished.',
+        columns: {
+            raw: 'Rank, Composite Score, Session Count',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored sessions and events and the research tables are unchanged. A standing published earlier is ' +
+            'replaced at the next one, not kept.'
+    }, {
+        id: 'GRADEBOOK-WHOLE-CLASS',
+        metric: 'The teams in student-grades-<date> and every figure on their lines, and the Grades table of the dashboard',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The grade file holds every team of the teacher with all its lessons. Before, it was made from the newest ' +
+            '500 sessions of the account: a team with none among them was missing, with the grade its teacher had given by ' +
+            'hand, and the others were graded on their latest lessons only. When the lessons or the teacher\'s own ' +
+            'grades cannot be read, no file is made. Before, it was made without them. The Grades table counts the same lessons once its tab has been opened.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',
+        detection: 'Before the change the Sessions column of a teacher\'s file adds up to 500 at most.',
+        columns: {
+            raw: 'Team, Sessions, Students, Submissions, Completion %, Writing Score, Engagement Score, Final Grade (1-20), Teacher Grade',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored sessions and events, saved teacher marks and the research tables are unchanged. In an ' +
+            'administrator\'s file the teams of other teachers still come from the newest 500 sessions.'
+    }, {
+        id: 'TEACHER-FILES-EXCEL',
+        metric: 'The files made for teachers: student-grades-<date>, leaderboard-<date> and marsvet-teams-<date>',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'They are Excel workbooks (.xlsx) and no longer CSV, with the same columns in the same order. Excel changed ' +
+            'some text of the CSV on opening: a teacher\'s grade 10/20 could become a date, a code 007 became 7, and a name that starts ' +
+            'with = + - or @ carried a leading apostrophe. In the workbook each is as typed.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the hub reloads and the teacher exports again.',
+        detection: 'The file name ends in .csv before the change and in .xlsx after it.',
+        columns: {
+            raw: 'Team, Team Name, Code, Teacher Grade, Graded By',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'The research exports stay CSV and JSON. A CSV that was opened and saved in Excel keeps what Excel made of it.'
+    }, {
+        id: 'STORY-REPORTS-RECORDED',
+        metric: 'session_start and session_resume (a new field, storyReports); completion, Team Progress and the calculated ' +
+            'grade on the dashboard and in the gradebook CSV, for a story that the open hub does not hold or holds changed',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A session records how many reports its story asks for, as the student plays it, and Analytics counts by that ' +
+            'number. Before, an administrator\'s Analytics expected two reports of a colleague\'s own story, and a teacher\'s ' +
+            'expected two of a story that was deleted since, also when the story asked for one or for three. A story that was ' +
+            'edited after a lesson counts for that lesson as it was played. The ready stories ask for two and read as before.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment; the figures when the hub reloads.',
+        detection: 'A session_start without storyReports was recorded before the change, or on a page that does not hold the ' +
+            'story (the AR view).',
+        columns: {
+            raw: 'Completion %, Final Grade (1-20)',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'A session without the number counts as in OWN-STORY-REPORTS: what the open hub knows of the story, else two ' +
+            'reports. Saved events, teacher marks and research outcome tables stay as recorded.'
+    }, {
+        id: 'PAPER-CLASS-CHOSEN',
+        metric: 'student_id (P_ codes) and station_id of paper_micro_surveys, student_id, paperStudentId and classId of questionnaires',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+        summary: 'On a device where a teacher is signed in to the hub, the station survey and the questionnaire offer that ' +
+            'teacher\'s paper classes, and the class\'s own name goes in the student\'s code and the station id. Before, the class ' +
+            'was typed at every station and wave, a class that uses the app was taken too, and two spellings gave one student two ' +
+            'codes. For a paper student signed in on their own phone, paperStudentId is made from the name of the class their ' +
+            'team is in; before, from what they typed.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A P_ code that answered at one station or wave only, while the class has another with as few answers.',
+        columns: {
+            raw: 'student_id, station_id',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored rows stay as recorded. The class is still typed where the device holds no paper class of a signed-in ' +
+            'teacher, and on a paper student\'s phone that has no connection or no team.'
+    }, {
+        id: 'SURVEY-Q1-ONE-ARM',
+        metric: 'self_shared_info of paper_micro_surveys',
+        affectedConditions: ['PAPER_SYMMETRIC'],
+        summary: 'The station survey asks a PAPER_SYMMETRIC class two questions: how much the student spoke, and whether the ' +
+            'team discussed before it wrote. "I shared my unique information with my team" is asked in PAPER_ASYMMETRIC alone: ' +
+            'where everybody holds the same pages nobody has information of their own to share. The app\'s counterpart, the ' +
+            '"I shared it" button, exists in the asymmetric arm alone too. Such a row has no selfSharedInfo and the column is ' +
+            'empty: not asked in this arm, never a "no". Before, every paper class was asked all three.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'An empty self_shared_info in a row that has speaking_amount and team_discussed.',
+        columns: {
+            raw: 'self_shared_info',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored rows stay as recorded. A class whose arm the device does not know (typed, with no list of the ' +
+            'teacher\'s classes there) is still asked all three: read self_shared_info for PAPER_ASYMMETRIC classes only.'
+    }, {
+        id: 'LEFT-CODE-NOT-USED',
+        metric: 'student_id of questionnaires answered on a device where a teacher is signed in to the hub',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Where a teacher is signed in to the hub, the questionnaire asks for the class and the name and no longer ' +
+            'takes the S### that a student left there; before, the first answer of a whole class was filed under that student ' +
+            'and everybody after them read "already submitted". The code still serves its own student when they are signed in ' +
+            'there. With a refusal left beside the code, each student is asked first whether they chose to stay outside the ' +
+            'research; whoever says yes, or gives the name the teacher\'s teams hold for that code, answers nothing, the ' +
+            'station survey included. Waiting answers go under the code they were given, but those of the student who refused.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Before the change: a questionnaire under an S### on a day when only paper classes answered, and no answers ' +
+            'from the rest of that class.',
+        columns: {
+            raw: 'student_id',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored rows stay as recorded. With no teacher signed in to the hub the device\'s code is taken as before.'
+    }, {
+        id: 'WAVE-SENT-SAID-FIRST',
+        metric: 'questionnaires of a student who signed in again, and duplicate_wave_count',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A signed-in student who opens a wave that was sent before reads so at once, on any phone and after signing ' +
+            'in again. Before, the whole wave could be filled in once more: it was refused at Submit, or, sent once within a ' +
+            'class session and once outside it, stored twice, the second time by a student who had read the items already.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'duplicate_wave_count above 0 for a student whose two rows differ in teacherUid.',
+        columns: {
+            raw: 'student_id, timepoint',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored rows stay as recorded. A phone with no connection cannot ask, and takes the answers as before. A wave ' +
+            'sent within the lesson of a teacher who is not the team\'s own is not found.'
+    }, {
+        id: 'PAPER-WEB-PICTURES',
+        metric: 'what a paper team holds at a station of a teacher\'s own story with pictures by web address',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+        summary: 'A picture or diagram that a teacher gave a station by its web address prints on the case side of the set, ' +
+            'with its caption, for the whole team. Before, it stood in the app alone, under Station Info, and was on no ' +
+            'sheet, so a paper team worked without a picture that an app team had. A picture whose server does not give it ' +
+            'is still not printed, and the teacher reads its name over the pages.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'A set changes when it is printed with the new bundle; sheets printed before stay as they are.',
+        detection: 'Not detectable in the data: the printed set leaves no trace in any collection.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No value in the files changes, and no built-in story has such a picture.'
+    }, {
+        id: 'PAPER-LOG-EVERY-TEACHER',
+        metric: 'paper_progress; attendance, arm_check and never_joined_class of analysis_main for paper students',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+        summary: 'An administrator\'s export holds the paper progress logs of every teacher. Before, it held those of the ' +
+            'administrator\'s own account alone, so the paper students of every other teacher had no row in paper_progress, ' +
+            'no attendance in analysis_main, and never_joined_class TRUE when only the log lists them. paper_progress ends ' +
+            'with teacher_id, the TCH# of the class\'s teacher: every teacher has a C01, so class_id alone names no class.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including data from earlier weeks, once the database rules let an ' +
+            'administrator list the logs. Until then the export says that it holds the logs of one account.',
+        detection: 'A paper_progress file that ends with writing_grade, or an administrator\'s file with one teacher_id where ' +
+            'more teachers have paper classes.',
+        columns: {
+            raw: null,
+            corrected: 'paper_progress.teacher_id',
+            flag: null
+        },
+        notFolded: 'A teacher\'s own export holds the teacher\'s own classes, as before. teacher_id is empty for a log without ' +
+            'an owner, for a teacher without a TCH# code, and in the file that a teacher takes from the hub.'
+    }, {
+        id: 'NO-ACCOUNT-IDS',
+        metric: 'response_id of questionnaires, pretest_surveys, posttest_surveys and delayed_posttest_surveys; id of teachers',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'No research file holds the account id of a teacher. response_id (q_T1_<account id>_S001) and the id column of ' +
+            'the teachers table did. Eight digits made from the account id stand in its place: the same for the same teacher ' +
+            'in every file and every export, so a response_id stays unique, the tables of the hub and of the dashboard still ' +
+            'join on it, and the teachers table shows whose digits they are (id beside teacher_id).',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including data from earlier weeks.',
+        detection: 'A response_id whose part between the wave and the student code, or an id in the teachers table, is longer ' +
+            'than eight characters.',
+        columns: {
+            raw: null,
+            corrected: 'response_id, teachers.id',
+            flag: null
+        },
+        notFolded: 'The stored answers keep their ids. A file from before does not match a new one on response_id: match the two ' +
+            'on student_id, the wave and timestamp.'
+    }, {
+        id: 'SENT-REPORT-STAYS',
+        metric: 'which report a team hands in at a station where a teammate took the Recorder\'s seat while the Recorder\'s ' +
+            'phone had no connection (writing_submission, pendingSubmissions, teamDrafts)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A report that the Recorder had sent with no connection is the team\'s when it comes in, as long as no ' +
+            'teammate has sent one. Before, it was refused, and the teammate\'s older draft was handed in. The teammate ' +
+            'who was writing meanwhile sees which of their lines it lacks and can take it back with Undo; the lines then ' +
+            'go into its empty blanks. Where the lesson ended first, the station has two writing_submission events of ' +
+            'the team: the draft that the end handed in, and later the report that was sent. A report sent less than a ' +
+            'minute after the connection was lost may be there twice with the same data.pendingSubmissionId, once from ' +
+            'the Recorder\'s phone (data.finalizedVia local-offline) and once from the phone of the teammate.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Two writing_submission events of one team, story and station in one lesson: the one with a ' +
+            'data.pendingSubmissionId is the report that the team sent, and the one to analyse. A report lost before the ' +
+            'change has a recorder_seat_handover at the station and a writing_submission without that field.',
+        columns: {
+            raw: 'writing_submission.data.responseText',
+            corrected: null,
+            flag: 'writing_submission.data.pendingSubmissionId'
+        },
+        notFolded: 'Reports that were refused before the change stayed on the student\'s phone and cannot be brought back. ' +
+            'Exports list every event; none is dropped or merged. The change holds for the Recorder: a report that a ' +
+            'teammate in the Recorder\'s seat sent with no connection is still refused once a third student has the seat.'
+    }, {
+        id: 'ROOM-BUTTON-BAR',
+        metric: 'what an AR student sees in the camera view before the 3D room\'s models (ar_camera_time: tapped_3d, ' +
+            'models_s, tilt_s)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The button that shows the 3D models stands in the bottom bar, before Decide, and reads "See in 3D". ' +
+            'Before, it lay on the picture as "Tap to see in 3D" and could cover a sign of the scene or a clue\'s reading ' +
+            'until it was tapped. What a tap does is unchanged.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when it loads the page deployed after the merge.',
+        detection: 'Not marked in the data: date AR rows by the deploy.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'How often the button was tapped may differ on the two sides of the date. The screen view and paper ' +
+            'rows are untouched.'
+    }, {
+        id: 'CHECKLIST-OWN-PARTS',
+        metric: 'checklist_tick, and the list "What to include" that a student sees where the report has no form to fill in',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The list names only the parts that the team writes. Before, it began with the report\'s own title and ' +
+            'named lines that come filled in ("Location: Guest Arrival and Welcome", "Outgoing Team: ..."), each with a ' +
+            'tick box. Every other line keeps its itemIndex.',
+        fixCommittedUtc: '2026-12-31',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when it loads the page deployed after the merge.',
+        detection: 'A checklist_tick with itemIndex 0 in a built-in story comes from before the change, as its first ' +
+            'line was the title.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Ticks never counted toward hints_used, and saved ticks stay as recorded. The forms of weeks 0 to 3 ' +
+            'are untouched.'
     }],
     };
     }

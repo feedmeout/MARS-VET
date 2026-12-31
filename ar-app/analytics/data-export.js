@@ -551,7 +551,8 @@ class DataExportManager {
             const snapshot = await query.orderBy('timestamp', 'desc').get();
             // Drop docs mid-erasure before they reach the export.
             let events = window.MarsErasure.keep(snapshot.docs)
-                .map(doc => ({ id: doc.id, ...doc.data() }));
+                .map(doc => ({ id: doc.id, ...doc.data() }))
+                .filter(e => !e.teamRecord);
 
             // Filter by group if specified
             if (groupIds && groupIds.length > 0) {
@@ -634,7 +635,8 @@ class DataExportManager {
 
             const snapshot = await query.get();
             let sessions = window.MarsErasure.keep(snapshot.docs)
-                .map(doc => ({ id: doc.id, ...doc.data() }));
+                .map(doc => ({ id: doc.id, ...doc.data() }))
+                .filter(s => !s.teamRecord);
 
             // Filter by date range
             if (dateRange) {
@@ -758,7 +760,7 @@ class DataExportManager {
      * it files as a genuine create rather than overwriting. That page's own
      * source says it twice: "nothing in the export dedupes them."
      *
-     * Two contradictory S-FLCAS rows for one participant at one timepoint is
+     * Two contradictory anxiety rows for one participant at one timepoint is
      * not a cosmetic problem. Loaded into SPSS it double-weights that student
      * in the between-groups tests, and a paired T1→T2 merge on student_id
      * fans out into a many-to-many join that silently multiplies their rows.
@@ -839,7 +841,7 @@ class DataExportManager {
         const value = (r, c) => {
             if (c === 'duplicate_wave_count') return (dupes.get(r) || {}).count || 1;
             if (c === 'duplicate_wave_rank') return (dupes.get(r) || {}).rank || 1;
-            if (c === 'response_id') return r.id || null;
+            if (c === 'response_id') return window.PseudonymisedIds?.responseIdForExport?.(r.id) || null;
             if (c === 'student_id') return r.studentId || null;
             if (c === 'paper_student_id') return r.paperStudentId || null;
             // The class here is FREE TEXT (the questionnaire's own
@@ -901,8 +903,10 @@ class DataExportManager {
     // export directly; pseudonymiseId leaves a spec-format id unchanged and
     // hashes any legacy name key. The free-text note is dropped so nothing
     // identifying leaves in the export; the teacher's writing grade is kept.
-    paperProgressToCSV(docs) {
-        const cols = ['class_id', 'week', 'student_id', 'attended', 'station1_done', 'station2_done', 'writing_grade'];
+    // Every teacher has a C01: `teacherCodes` (account id -> TCH#) tells the
+    // classes of an administrator's export apart. Seam PAPER-LOG-EVERY-TEACHER.
+    paperProgressToCSV(docs, teacherCodes) {
+        const cols = ['class_id', 'week', 'student_id', 'attended', 'station1_done', 'station2_done', 'writing_grade', 'teacher_id'];
         const lines = [];
         (docs || []).forEach(d => {
             const weeks = (d && d.weeks) || {};
@@ -917,7 +921,8 @@ class DataExportManager {
                         r.att ? 'true' : 'false',
                         r.s1 ? 'true' : 'false',
                         r.s2 ? 'true' : 'false',
-                        this.escapeCSV(r.grade || '')
+                        this.escapeCSV(r.grade || ''),
+                        this.escapeCSV(teacherCodes?.get(d.teacherUid) || '')
                     ].join(','));
                 });
             });
@@ -996,7 +1001,7 @@ class DataExportManager {
 
     // Flatten raw paperProgress docs to anonymised rows for the JSON bundle
     // (same shape as the CSV, minus notes).
-    flattenPaperProgress(docs) {
+    flattenPaperProgress(docs, teacherCodes) {
         const rows = [];
         (docs || []).forEach(d => {
             const weeks = (d && d.weeks) || {};
@@ -1009,7 +1014,8 @@ class DataExportManager {
                         week: wk,
                         student_id: this.pseudonymiseId(key) || null,
                         attended: !!r.att, station1_done: !!r.s1, station2_done: !!r.s2,
-                        writing_grade: r.grade || null
+                        writing_grade: r.grade || null,
+                        teacher_id: teacherCodes?.get(d.teacherUid) || null
                     });
                 });
             });
@@ -2315,6 +2321,10 @@ class DataExportManager {
         // dedupe (see _dedupeByEventId) is applied here — the path the
         // hub and dashboard exports take — and not only inside getEvents.
         if (Array.isArray(injectedSessions)) {
+            // A report whose student's data was erased waits in a session of the
+            // team's own (`teamRecord`, scripts/team-record.mjs). Credited to
+            // the teammate who wrote it, it is theirs; the rest of that
+            // session is no student's row.
             return this._creditTeamReportRecords(injectedSessions.map(rec => ({
                 session: (rec && rec.session) || {},
                 eventsComplete: rec && rec.eventsComplete,
@@ -2324,7 +2334,7 @@ class DataExportManager {
                     String(a.eventId || '').localeCompare(String(b.eventId || ''))),
                 _sessionId: (rec && rec.session &&
                     (rec.session.sessionId || rec.session.id)) || null
-            })));
+            }))).filter(rec => !rec.session.teamRecord);
         }
         const ids = safeParseStored('la_sessions', []);
         const out = [];

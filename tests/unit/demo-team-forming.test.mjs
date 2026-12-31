@@ -29,7 +29,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -102,15 +102,21 @@ function world({ teams = [], students = [], ticked = [], pin = null, opts = {} }
             return made;
         },
         async syncToFirebase(t) { log.synced.push(t.id); return !(opts.syncFailsFor && opts.syncFailsFor.includes(t.id)); },
-        addToRoster(code, e) {
+        // `opts.refuse` is what the server answers for the seat ('full',
+        // 'gone', 'lost'): the student stays where they were (TeamManager).
+        addToRoster(code, e, fromCode) {
             const t = allTeams.find((x) => x.code === code);
             if (!t) return { success: false };
+            if (opts.refuse) return { success: true, reason: opts.refuse === 'lost' ? undefined : opts.refuse, error: opts.error, synced: Promise.resolve(false) };
             t.roster.push(e);
+            const from = allTeams.find((x) => x.code === fromCode);
+            if (from) from.roster = from.roster.filter((x) => x !== e);
             log.rostered.push([code, e]);
             return { success: true, synced: Promise.resolve(true) };
         },
-        async stripMemberFromTeamCloud(teamId, e) {
+        async stripMemberFromTeamCloud(teamId, e, toId) {
             log.stripped.push([teamId, e]);
+            if (toId && opts.refuse) return { success: false, reason: opts.refuse };
             if (opts.stripFails) return { success: false };
             const t = allTeams.find((x) => x.id === teamId);
             if (t) t.roster = t.roster.filter((x) => x !== e);
@@ -157,6 +163,7 @@ function world({ teams = [], students = [], ticked = [], pin = null, opts = {} }
         Promise, Set, Map, Array, Object, String, Number, Math, JSON,
     };
     vm.createContext(ctx);
+    vm.runInContext(['hubErrorText', 'hubSaveRefused'].map((name) => fnOf(HUB, name)).join('\n'), ctx);
     ctx.selection = selection;
     ctx.log = log;
     const roster = vm.runInContext(`({
@@ -269,6 +276,45 @@ test('two choices that wait together never overfill a team, and the last one for
     await Promise.all([w.roster.assign('se@x.org', 'ONE'), w.roster.assign('se@x.org', 'TWO')]);
     assert.deepEqual(w.log.rostered, [['TWO', 'se@x.org']]);
     assert.deepEqual(w.log.alerts, []);
+});
+
+// The count above goes by the server's answer of a moment ago. Another device can
+// take the last seat in that moment, and the seat is counted again in the write
+// (team-seats-two-devices.test.mjs). What the teacher reads then:
+test('a team that fills up between the count and the write: the teacher reads it, and nobody loses a place', async () => {
+    const FULL = 'Alpha would have 5 students; a team holds at most 4.';
+    const teams = () => [{ id: 'T1', code: 'ONE', name: 'Alpha', classId: 'C01', roster: ['sa@x.org', 'sb@x.org', 'sc@x.org'] },
+        { id: 'T2', code: 'TWO', name: 'Beta', classId: 'C01', roster: ['se@x.org', 'sf@x.org'], members: [{ email: 'sf@x.org' }] }];
+    const says = { full: FULL, gone: 'The team no longer exists. Refresh the page and try again.' };
+    for (const [refuse, line] of Object.entries(says)) {
+        for (const l of ['e', 'f']) {   // only placed, and joined
+            const w = world({ teams: teams(), students: [S(l)], opts: { refuse } });
+            await w.roster.assign('s' + l + '@x.org', 'ONE');
+            assert.deepEqual(w.log.alerts, [line]);
+            assert.deepEqual(w.log.removed, [], 'nothing is taken away first');
+            assert.ok(w.allTeams[1].roster.includes('s' + l + '@x.org'));
+            assert.equal(w.log.repainted.at(-1), 'Class A', 'the list shows where the student is');
+        }
+    }
+    const lost = world({ teams: teams(), students: [S('e')], opts: { refuse: 'lost' } });
+    await lost.roster.assign('se@x.org', 'ONE');
+    assert.match(lost.log.alerts[0], /^Could not save that team assignment online/);
+
+    // The bulk move names the students it did not place, with that reason.
+    const bulk = world({ teams: teams(), students: [S('e')], ticked: ['se@x.org'], opts: { refuse: 'full', moveTo: 'ONE' } });
+    await bulk.roster.moveSelected();
+    assert.deepEqual(bulk.log.alerts, ['Alpha has just filled up from another device. Not placed there: Student E <se@x.org>']);
+    assert.deepEqual(bulk.log.removed, []);
+});
+
+// Fails without the change: the teacher was sent to look at a connection that was fine.
+test('students that the server refused are named with the reason', async () => {
+    const opts = { refuse: 'lost', moveTo: 'ONE', error: Object.assign(new Error('Quota exceeded.'), { code: 'resource-exhausted' }) };
+    const w = world({ teams: [{ id: 'T1', code: 'ONE', name: 'Alpha', classId: 'C01' }], students: [S('e')], ticked: ['se@x.org'], opts });
+    await w.roster.assign('se@x.org', 'ONE');
+    await w.roster.moveSelected();
+    const limit = 'Not saved online for Student E <se@x.org>: the app has reached its limit for today. It works again at 10:00 in the morning, Greek time. Try again then.';
+    assert.deepEqual(w.log.alerts, [limit, limit]);
 });
 
 // The menu waits a moment before it writes. A teacher who opened the next class in

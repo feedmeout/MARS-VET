@@ -13,7 +13,9 @@
  * read here goes through window.MarsErasure.keep() so docs mid-erasure never
  * reach an export. Without it the reads fail and the download stops.
  * analytics/teacher-dashboard.html loads the filter, then
- * export-seams.js, then research-analytics-export.js.
+ * export-seams.js, then research-analytics-export.js. With
+ * analytics/events-copy.js loaded too, the events of the account are read from
+ * the copy this device keeps, and only the rest from the server.
  *
  * Wrapped in an IIFE, and it has to stay wrapped. The three export
  * modules each carry their own copy of the O-07 correction (see below), which
@@ -140,6 +142,8 @@ class ResearchAnalyticsExport {
     constructor() {
         this._db = null;
         this._readErrors = new Set();
+        // The errors behind them, for the reason the page gives.
+        this._readFailures = [];
         this.version = '2.0.0';
         // The study the tables are cut to (null: all dates) and every study
         // with days, for the overlap list. See setStudyScope.
@@ -192,12 +196,14 @@ class ResearchAnalyticsExport {
         if (this._exporting) throw new Error('Export already running');
         this._exporting = true;
         this._readErrors.clear();
+        this._readFailures = [];
         let files;
         try { files = await build(); }
         finally { this._exporting = false; }
         if (this._readErrors.size) {
             const collections = [...this._readErrors].join(', ');
-            throw Object.assign(new Error('Export read failed: ' + collections), { collections });
+            throw Object.assign(new Error('Export read failed: ' + collections),
+                { collections, why: window.MARSVET_EventsCopy?.why(this._readFailures) });
         }
         return files;
     }
@@ -648,7 +654,7 @@ class ResearchAnalyticsExport {
             ar_camera_picture_sec: cameraTime ? cameraTime.picture : null,
             // Appended: of the room's time, the seconds its parts were drawn
             // as their 3D models and the seconds the phone's motion sensors
-            // turned it, and whether "Tap to see in 3D" had been tapped on the
+            // turned it, and whether "See in 3D" had been tapped on the
             // page by a visit's last report (MODELS-3D). null where nothing was
             // reported, or the reports predate these fields.
             ar_camera_models_sec: cameraTime ? cameraTime.models : null,
@@ -793,7 +799,8 @@ class ResearchAnalyticsExport {
             student_id: this.anonymizeId(s.studentId),
             timestamp: s.timestamp ?? null,
             // Manipulation Check
-            self_shared_info: s.selfSharedInfo,
+            // Empty in PAPER_SYMMETRIC: not asked there (seam SURVEY-Q1-ONE-ARM)
+            self_shared_info: s.selfSharedInfo ?? null,
             // Turn Balance Proxy
             speaking_amount: s.speakingAmount,
             // Collaboration Proxy
@@ -813,21 +820,35 @@ class ResearchAnalyticsExport {
      * The doc id is owner-keyed ({uid}__{classId}), which is why the
      * id is carried alongside the data: a legacy doc saved under the bare
      * classId has no `classId` field to fall back on.
+     *
+     * An administrator gets every teacher's logs, anyone else their own.
+     * `paperLogsRefused`: the rules of the database still list a log to its
+     * owner alone, so an administrator's file holds their own; the page says so.
      */
     async _getPaperProgressDocs() {
         try {
             if (!this.db) return [];
-            // Owner-scoped, and not merely as a courtesy: /paperProgress
-            // grants `list` on the document's own teacherUid, and rules are
-            // not filters — an unfiltered read that swept in another
-            // teacher's class would be denied outright rather than trimmed.
             const uid = (typeof firebase !== 'undefined' && firebase.auth &&
                          firebase.auth().currentUser)
                 ? firebase.auth().currentUser.uid : null;
             if (!uid) return [];
             // Once per export (_memoRead): paper_progress, analysis_main's
             // attendance join and the longitudinal survey filter all ask.
-            const snap = await this._memoRead(['paperProgress', [['where', 'teacherUid', '==', uid]]],
+            let snap = null;
+            this.paperLogsRefused = false;
+            if ((await this._classScope())?.isAdmin) {
+                try {
+                    snap = await this._memoRead(['paperProgress'], () => this.db.collection('paperProgress').get());
+                } catch (e) {
+                    if (e?.code !== 'permission-denied') throw e;
+                    this.paperLogsRefused = true;
+                }
+            }
+            // Anyone else's query has to name the owner: /paperProgress grants
+            // `list` on the document's own teacherUid, and rules are not
+            // filters, so a read that swept in another teacher's class would
+            // be denied outright.
+            snap = snap || await this._memoRead(['paperProgress', [['where', 'teacherUid', '==', uid]]],
                 () => this.db.collection('paperProgress')
                     .where('teacherUid', '==', uid).get());
             return window.MarsErasure.keep(snap.docs)
@@ -878,10 +899,12 @@ class ResearchAnalyticsExport {
      * Export the teacher-entered paper progress log (paperProgress/{classId})
      * as one row per student × recorded week. Student names are
      * pseudonymised; the free-text teacher note is deliberately EXCLUDED —
-     * it may contain identifying detail.
+     * it may contain identifying detail. Every teacher has a C01, so the
+     * last column names the teacher (seam PAPER-LOG-EVERY-TEACHER).
      */
     async exportPaperProgress(options = {}) {
         const docs = await this._getPaperProgressDocs();
+        const stamps = docs.length ? await this._teacherPseudonymsByUid() : null;
         const rows = [];
         docs.forEach((doc) => {
             const weeks = doc.weeks || {};
@@ -898,7 +921,8 @@ class ResearchAnalyticsExport {
                         station2_done: !!r.s2,
                         // The paper arm's only per-student outcome, as typed;
                         // the hub's Admin export carries it too.
-                        writing_grade: r.grade || null
+                        writing_grade: r.grade || null,
+                        teacher_id: this.teacherIdOf(doc.teacherUid, stamps)
                     });
                 });
             });
@@ -912,7 +936,7 @@ class ResearchAnalyticsExport {
 
     /**
      * Score one questionnaire wave. Item codes and scoring follow the study
-     * appendix and the analysis workbooks exactly: NO reverse-coded S-FLCAS
+     * appendix and the analysis workbooks exactly: NO reverse-coded anxiety
      * items, WTC split 5 meaning / 5 form, subscale scores are per-item
      * means. Missing components resolve to null, never NaN.
      */
@@ -941,14 +965,14 @@ class ResearchAnalyticsExport {
     }
 
     /**
-     * Export pretest (T1) questionnaires: demographics + S-FLCAS + WTC.
+     * Export pretest (T1) questionnaires: demographics + anxiety + WTC.
      */
     async exportPretestSurveys(options = {}) {
         const surveys = await this.getPretestSurveys(options);
         const formatted = surveys.map(s => {
             const score = this._scoreWave(s);
             return {
-                response_id: s.id,
+                response_id: window.PseudonymisedIds?.responseIdForExport?.(s.id) || null,
                 student_id: this.anonymizeId(s.studentId),
                 class_id: this._typedClassId(s.classId),   // typed by hand on paper
                 timestamp: s.timestamp ?? null,
@@ -969,7 +993,7 @@ class ResearchAnalyticsExport {
     }
 
     /**
-     * Export immediate-posttest (T2) questionnaires: S-FLCAS + WTC +
+     * Export immediate-posttest (T2) questionnaires: anxiety + WTC +
      * cognitive load (ICL/ECL/GCL) + the three condition checks.
      */
     async exportPosttestSurveys(options = {}) {
@@ -977,7 +1001,7 @@ class ResearchAnalyticsExport {
         const formatted = surveys.map(s => {
             const score = this._scoreWave(s);
             return {
-                response_id: s.id,
+                response_id: window.PseudonymisedIds?.responseIdForExport?.(s.id) || null,
                 student_id: this.anonymizeId(s.studentId),
                 class_id: this._typedClassId(s.classId),   // typed by hand on paper
                 timestamp: s.timestamp ?? null,
@@ -1003,7 +1027,7 @@ class ResearchAnalyticsExport {
     }
 
     /**
-     * Export delayed-posttest (T3) questionnaires: S-FLCAS + WTC + the
+     * Export delayed-posttest (T3) questionnaires: anxiety + WTC + the
      * three condition checks.
      */
     async exportDelayedSurveys(options = {}) {
@@ -1011,7 +1035,7 @@ class ResearchAnalyticsExport {
         const formatted = surveys.map(s => {
             const score = this._scoreWave(s);
             return {
-                response_id: s.id,
+                response_id: window.PseudonymisedIds?.responseIdForExport?.(s.id) || null,
                 student_id: this.anonymizeId(s.studentId),
                 class_id: this._typedClassId(s.classId),   // typed by hand on paper
                 timestamp: s.timestamp ?? null,
@@ -1889,7 +1913,6 @@ class ResearchAnalyticsExport {
             teamsComplete = false;
             console.warn('analysis_main: the id reservations could not be read; never_joined_class is empty', e);
         }
-        // The reader's own log only: the rules list it by owner, admin or not.
         const paperLogs = await this._getPaperProgressDocs();
         for (const doc of paperLogs) {
             const id = String(doc.id || '');
@@ -2331,7 +2354,7 @@ class ResearchAnalyticsExport {
             student_id: this.anonymizeId(s.studentId),
             timestamp: this.formatDateTime(s.timestamp),
             // RQ2 proxy metrics
-            self_shared_info: s.selfSharedInfo,      // Boolean
+            self_shared_info: s.selfSharedInfo ?? null,  // Boolean, empty where not asked (PAPER_SYMMETRIC)
             speaking_amount: s.speakingAmount,       // Integer 1-5
             team_discussed: s.teamDiscussed,         // Boolean
             duplicate_survey_count: s.duplicate_survey_count
@@ -2520,7 +2543,9 @@ class ResearchAnalyticsExport {
             return window.MarsErasure.keep(snapshot.docs).map((doc) => {
                 const d = doc.data() || {};
                 return {
-                    id: doc.id,
+                    // The code in the response_id of the teacher's answers,
+                    // never the account id. Seam NO-ACCOUNT-IDS.
+                    id: window.PseudonymisedIds?.accountCodeForExport?.(doc.id) || null,
                     role: d.role ?? null,
                     activated: d.activated ?? null,
                     isAdmin: d.isAdmin ?? null,
@@ -2948,6 +2973,9 @@ class ResearchAnalyticsExport {
                     if (this._isDemoSessionId(doc.id)) return;
                     if (this._isE2eProbe(doc.data())) { this._e2eProbeSessionIds.add(doc.id); return; }
                     const data = { id: doc.id, sessionId: doc.id, ...doc.data() };
+                    // The team's own record of a report whose student's data
+                    // was erased (scripts/team-record.mjs) is no student's row.
+                    if (data.teamRecord) return;
                     sessions.push(data);
                 });
             } catch (e) {
@@ -2998,6 +3026,10 @@ class ResearchAnalyticsExport {
      * constraint applyRange adds. Each caller still filters the documents
      * itself, so the tables are what the repeated reads produced.
      *
+     * EVENTS. Every event of a term is more than the plan's reads of one day,
+     * so a read of them all goes through the copy this device keeps
+     * (analytics/events-copy.js). A read with a date range does not.
+     *
      * @param {string} name  'sessions' | 'events' | 'observer_codes'
      * @param {function} applyRange  adds the date-range constraints
      * @returns {Promise<Array>} the documents, or [] with a warning
@@ -3018,6 +3050,16 @@ class ResearchAnalyticsExport {
                 // collection. An admin still reads everything; a non-admin is
                 // denied, which the catch below reports honestly.
                 base = this.db.collection(name);
+            }
+            const copy = name === 'events' && window.MARSVET_EventsCopy;
+            const scope = key[2];
+            if (copy && scope && scope.uid) {
+                if (key[3] && key[3].length === 0) {
+                    return copy.read({ uid: scope.uid, admin: scope.admin, events: base,
+                        // Every table reads the sessions as well, so they cost nothing (_memoRead).
+                        sessions: await this._readResearchCollection('sessions') });
+                }
+                await copy.dropOld(scope.uid);
             }
             base = applyRange ? applyRange(base) : base;
             // A cursor needs a total order. __name__ is always available and is
@@ -3104,6 +3146,7 @@ class ResearchAnalyticsExport {
         entry.promise = Promise.resolve().then(read).then(
             (value) => { settle(); return value; },
             (err) => {
+                this._readFailures.push(err);
                 if (err && err.code === 'permission-denied') settle();
                 else if (memo.get(key) === entry) memo.delete(key);
                 throw err;
@@ -3283,7 +3326,9 @@ class ResearchAnalyticsExport {
      * table built from getEvents reads the report's text, word count and
      * vocabulary as the Recorder's, not as the teammate's whose device
      * committed it. The sessions are the same read getSessions makes for the
-     * same days (_memoRead), so crediting costs no read.
+     * same days (_memoRead), so crediting costs no read. A report that is the
+     * team's own (`teamRecord`) and is credited to nobody has no student, so it
+     * is in no table.
      * @private
      */
     async _creditTeamReports(events, dateRange) {
@@ -3292,9 +3337,10 @@ class ResearchAnalyticsExport {
         if (!RC || typeof RC.creditTeamReports !== 'function') {
             console.error('[ResearchAnalyticsExport] analytics/report-credit.js is not loaded — ' +
                 'each team report stays in the session of the device that committed it');
-            return events;
+            return events.filter(e => !e.teamRecord);
         }
-        return RC.creditTeamReports(events, await this.getSessions({ dateRange }));
+        return RC.creditTeamReports(events, await this.getSessions({ dateRange }))
+            .filter(e => !e.teamRecord || e.participantId);
     }
 
     /**
@@ -4138,9 +4184,11 @@ class ResearchAnalyticsExport {
             cefr_level: 'CEFR level of the class (most recent session)',
             years_english: 'Years of prior English study',
             prior_ar_experience: 'Self-reported prior AR experience',
-            sflcas_total: 'S-FLCAS foreign-language anxiety, pre (T1)',
-            sflcas_total_post: 'S-FLCAS foreign-language anxiety, post',
-            sflcas_change: 'S-FLCAS change (post minus pre)',
+            // Not the published S-FLCAS, whatever the column names suggest.
+            // Note FLCAS-EIGHT-ITEMS.
+            sflcas_total: 'Foreign language anxiety, mean of eight FLCAS items (not the published S-FLCAS), pre (T1)',
+            sflcas_total_post: 'Foreign language anxiety, mean of eight FLCAS items, post',
+            sflcas_change: 'Foreign language anxiety change (post minus pre)',
             wtc_total: 'Willingness to communicate, pre (T1)',
             wtc_total_post: 'Willingness to communicate, post',
             wtc_change: 'WTC change (post minus pre)',
@@ -4161,9 +4209,9 @@ class ResearchAnalyticsExport {
             // The delayed wave. Change scores are measured against the
             // PRE-test, not against T2: retention asks what survived from
             // baseline. Empty for a student who did not sit T3 — not zero.
-            sflcas_total_delayed: 'S-FLCAS foreign-language anxiety, delayed post (T3)',
+            sflcas_total_delayed: 'Foreign language anxiety, mean of eight FLCAS items, delayed post (T3)',
             wtc_total_delayed: 'Willingness to communicate, delayed post (T3)',
-            sflcas_change_delayed: 'S-FLCAS change, T3 minus T1 (retention)',
+            sflcas_change_delayed: 'Foreign language anxiety change, T3 minus T1 (retention)',
             wtc_change_delayed: 'WTC change, T3 minus T1 (retention)',
             duplicate_waves_pre: 'Responses filed at T1 (1 = clean; >1 collapsed to earliest)',
             duplicate_waves_post: 'Responses filed at T2 (1 = clean; >1 collapsed to earliest)',
@@ -4246,7 +4294,7 @@ class ResearchAnalyticsExport {
             '*   do not contrast a behavioural count against a Likert self-report.',
             '*   word_count is app-instrumented too and is empty for the paper arms.',
             '*   The clean four-cell comparisons are the questionnaire battery',
-            '*   (S-FLCAS, WTC, cognitive load) and attendance.',
+            '*   (anxiety, WTC, cognitive load) and attendance.',
             '*   Paper lessons a teacher or observer coded carry their process',
             '*   measures in a separate table, observer_codes (data_source =',
             '*   OBSERVER_CODED), never in the two tables here.',

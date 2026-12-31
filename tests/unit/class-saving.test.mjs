@@ -102,6 +102,86 @@ test('a refused rename moves neither the lesson, the pin nor the classroom id', 
     assert.deepEqual(h.local(), initial);
 });
 
+// The next class with the name showed the old one's teams to its students.
+test('the standings of a class go with its name, once the server has saved the change and not before', async () => {
+    const retired = h => { const said = []; h.ctx.LeaderboardSystem = { retireClassSnapshot: (...a) => said.push(plain(a)) }; return said; };
+    const refused = hub({ before: denied });
+    const none = retired(refused);
+    await refused.rename('Beta');
+    await refused.ctx.mcSettingsDeleteClass();
+    assert.deepEqual(none, []);
+    const h = hub();
+    const said = retired(h);
+    await h.rename('Beta');
+    await h.ctx.mcSettingsDeleteClass();
+    assert.deepEqual(said, [['Alpha', 'Beta'], ['Beta']]);
+});
+
+// The code of a paper student is made of their name and the class name: after a
+// rename the first questionnaire no longer joined the next. Fails without the change.
+test('a paper class is renamed only after the teacher has read what happens to the codes', async () => {
+    const h = hub();
+    const asked = [];
+    let answer = false;
+    h.ctx.mvConfirm = async (body, options) => { asked.push([options.title, body]); return answer; };
+    await h.rename('Beta');
+    assert.equal(asked.length, 1);
+    assert.match(asked[0].join(' '), /name of a paper class.*every student gets a new code/s);
+    assert.deepEqual([h.selected(), h.field('mc-settings-rename-input').value, h.changes], ['Alpha', 'Alpha', []]);
+    // The same code for the same name in other letters: nothing to ask.
+    await h.rename('ALPHA');
+    assert.deepEqual([h.selected(), asked.length], ['ALPHA', 1]);
+    answer = true;
+    h.pins.ALPHA = h.pins.ALPHA || { condition: 'PAPER_SYMMETRIC' };
+    await h.rename('Beta');
+    assert.deepEqual([h.selected(), asked.length], ['Beta', 2]);
+    // On phones the code is the account's.
+    h.pins.Beta = { condition: 'AR_SYMMETRIC' };
+    await h.rename('Gamma');
+    assert.deepEqual([h.selected(), asked.length], ['Gamma', 2]);
+});
+
+// Every refusal said "try again". Fails without the change.
+test('a refused class save names the reason, and that the typed name is still there', async () => {
+    const reasons = { 'resource-exhausted': /limit for today\. It works again at 10:00 in the morning, Greek time/, 'permission-denied': /not allowed/, unauthenticated: /signed out/ };
+    for (const [code, words] of Object.entries(reasons)) {
+        const h = hub({ before: () => { throw Object.assign(new Error('raw words'), { code }); } });
+        await h.create('Beta');
+        await h.rename('Beta');
+        await h.ctx.mcSettingsDeleteClass();
+        assert.equal(h.alerts.length, 3);
+        for (const said of h.alerts) {
+            assert.match(said, /^Could not save the class online: /);
+            assert.match(said, words);
+            assert.doesNotMatch(said, /raw words/);
+        }
+        assert.deepEqual(h.alerts.map(said => /What you typed is still here/.test(said)), [true, true, false]);
+    }
+});
+
+// On a slow line nothing showed that the press had been heard, and a refusal left
+// no word where the teacher had pressed. Both fail without the change.
+test('renaming and deleting a class say that they are waiting, and what happened when they fail', async () => {
+    const press = { 'mc-settings-rename-status': h => h.rename('Beta'), 'mc-settings-delete-status': h => h.ctx.mcSettingsDeleteClass() };
+    const waits = { 'mc-settings-rename-status': 'Saving the new name…', 'mc-settings-delete-status': 'Deleting the class…' };
+    const fails = { 'mc-settings-rename-status': 'The class was not renamed.', 'mc-settings-delete-status': 'The class was not deleted.' };
+    for (const line of Object.keys(press)) {
+        let answer;
+        const h = hub({ before: () => new Promise(done => { answer = done; }).then(denied) });
+        const pressed = press[line](h);
+        while (!answer) await null;
+        assert.deepEqual(h.status.map(s => [s.id, s.msg]), [[line, waits[line]]], 'while the server has not answered');
+        answer();
+        await pressed;
+        assert.equal(h.status.at(-1).msg, fails[line]);
+        assert.equal(h.selected(), 'Alpha');
+        assert.equal(h.alerts.length, 1, 'the dialog says why');
+    }
+    const h = hub();
+    await h.ctx.mcSettingsDeleteClass();
+    assert.deepEqual([h.selected(), h.alerts], [null, []]);
+});
+
 test('refused settings do not become local defaults or advance the class', async () => {
     const h = hub({ before: denied });
     await h.ctx.mcSettingsUpdateCefrLevel('A2');
@@ -253,7 +333,10 @@ for (const [action, apply] of Object.entries({
         await apply(h);
         assert.equal(h.changes[0], 'classes');
         assert.equal(h.selected(), 'Default Class');
-        assert.deepEqual(h.status, []);
+        // The line that says the save is on its way belongs to the class it was pressed in.
+        const waiting = { rename: ['Saving the new name…'], delete: ['Deleting the class…'] }[action] || [];
+        assert.deepEqual(h.status.map(s => s.msg), waiting);
+        assert.ok(h.status.every(s => s.selected === 'Alpha'));
     });
 }
 
@@ -276,7 +359,7 @@ test('deleting a class cannot end or strand a lesson that began after the questi
         assert.deepEqual(ended, timing === 'during end' ? ['first'] : [], timing);
         assert.deepEqual(h.cloud.classes, initial, timing);
         assert.equal(h.selected(), 'Alpha');
-        assert.match(h.status[0].msg, /lesson.*changed/i);
+        assert.match(h.status.at(-1).msg, /lesson.*changed/i);
     }
 });
 
@@ -292,7 +375,7 @@ test('confirmation of delete belongs to the old class even if another tab reuses
     await h.ctx.mcSettingsDeleteClass();
     assert.deepEqual(h.cloud.classes, newer);
     assert.deepEqual(h.local(), newer);
-    assert.match(h.status[0].msg, /class.*changed/i);
+    assert.match(h.status.at(-1).msg, /class.*changed/i);
 });
 
 test('the last of several quick changes to one setting stands, also when it takes the first one back', async () => {

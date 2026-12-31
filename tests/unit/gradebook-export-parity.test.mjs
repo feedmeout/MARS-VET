@@ -13,7 +13,7 @@
  * submissionCount=3, so that maths expects TWELVE locations for three real ones; a
  * solo student who reloads once mid-scenario would halve all three exported
  * components while the on-screen grade does not move. The teacher hands in the
- * CSV, so the student would be graded on a deflated number they were never shown.
+ * file, so the student would be graded on a deflated number they were never shown.
  *
  * The export also reads gradingDecisions, so every grade a teacher entered by hand,
  * in the hub's team panel or the dashboard's rubric modal, is in the gradebook.
@@ -25,7 +25,8 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource, fn as fnOf, loadFn, loadMV } from './source.mjs';
+import { readSource, hubSource, fn as fnOf, loadFn } from './source.mjs';
+import { loadXlsxMV, cellsOf } from './xlsx.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -237,7 +238,7 @@ test('the export now reads the grades a teacher entered by hand', () => {
     assert.notEqual(at, -1);
     const fn = body.slice(at, at + 1600);
     assert.match(fn, /await fetchManualTeamGrades\(\)/);
-    assert.match(fn, /Teacher Grade,Grade Source,Graded By/,
+    assert.match(fn, /'Teacher Grade', 'Grade Source', 'Graded By'/,
         'and reports them in their own columns');
 });
 
@@ -397,24 +398,23 @@ test('the teacher\'s free-text grade does not overwrite the 1-20 column', () => 
     // column keeps the hand-entered value present AND distinguishable.
     assert.match(HUB, /Enter one grade for the whole team \(for example 17\/20 or 85\/100\)/);
     const body = code(TD);
-    assert.match(body, /'Engagement Score,Final Grade \(1-20\),Grade Level,Teacher Grade,Grade Source,Graded By/);
+    assert.match(body, /'Engagement Score', 'Final Grade \(1-20\)', 'Grade Level', 'Teacher Grade', 'Grade Source', 'Graded By'/);
 });
 
-test('an offline or unauthenticated read still exports the auto grades', () => {
-    // gradingDecisions is teacher-gated; a failed read must not take the
-    // whole gradebook down with it.
-    const overlay = fnOf(TD, 'fetchManualTeamGrades');
-    assert.match(overlay, /catch \(e\)/);
-    assert.match(overlay, /return byTeam;/);
+test('a failed read of the hand-entered grades is told, and never an empty answer', async () => {
+    // With none in hand the file called a team its teacher had graded "auto".
+    const run = (firebase) => loadFn(TD, 'fetchManualTeamGrades', { firebase, window: {}, console: { warn() {} } })();
+    const refused = { collection: () => ({ get: async () => { throw new Error('refused'); } }) };
+    await assert.rejects(run({ apps: [{}], firestore: () => refused, auth: () => ({ currentUser: null }) }), /refused/);
+    assert.equal((await run({ apps: [] })).size, 0, 'no Firebase on the page: there are none to read');
 });
 
-test('a team name containing a quote cannot break the CSV', async () => {
-    // Team names are student-controlled. A row built by template
-    // interpolation with no escaping would be injectable. The real
-    // exportGrades, over one team whose name carries quotes and a comma: the
-    // name is one quoted cell with its quotes doubled (MV.csv.cell).
+test('a team name with a quote and a comma is one cell, as the team typed it', async () => {
+    // Team names are student-controlled. The real exportGrades, over one team
+    // whose name carries both: in the CSV that the file was, a name could end
+    // its cell and shift the columns after it.
     const teamName = 'Team "A", the best';
-    let csv = null;
+    let file = null;
     const exportGrades = loadFn(TD, 'exportGrades', {
         scoredSessions: (all) => all,
         gatherAllSessionData: async () => [],
@@ -424,10 +424,12 @@ test('a team name containing a quote cannot break the CSV', async () => {
             completionPct: 75, writingScore: 12.5, engagementScore: 9, grade: 14,
         }],
         getGradeLabel: () => 'Good',
-        downloadFile: (content) => { csv = content; },
+        tdT: (key) => key,
         window: { MARSVET_downloadDiscontinuityRegister() {} },
-        MV: loadMV(),
+        MV: loadXlsxMV((saved) => { file = saved; }),
     });
     await exportGrades();
-    assert.equal(csv.split('\n')[1], '"Team ""A"", the best",2,4,3,75,12.5,9,14,Good,,auto,');
+    const c = cellsOf(file.bytes);
+    assert.deepEqual('ABCDEFGHIJKL'.split('').map((col) => c[col + 2]),
+        [teamName, 2, 4, 3, 75, 12.5, 9, 14, 'Good', undefined, 'auto', undefined]);
 });

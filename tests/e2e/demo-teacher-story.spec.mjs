@@ -17,7 +17,9 @@
  * tests/unit/demo-teacher-story.test.mjs, hub-one-live-lesson.test.mjs and
  * leaderboard-demo-sample.test.mjs.
  */
+import { readFileSync } from 'node:fs';
 import { test, expect } from '../fixtures.mjs';
+import { cellsOf } from '../unit/xlsx.mjs';
 
 // The demonstration needs no third-party script: the stand-in replaces the
 // Firebase SDK, and the hub has its own copy of the icon set.
@@ -171,6 +173,37 @@ test('students to place, a report to grade, the demo’s own teams on the Leader
     await expect(board).not.toContainText('Frost Force');
     await expect(board.locator('tr.lb8-row--warning')).toHaveCount(1);
     await expect(board.locator('tr.lb8-row--warning')).toContainText('Team C');
+});
+
+// They were CSV files, which a Greek Excel shows in one column.
+test('the leaderboard, the team list and the grades download as Excel files', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the same files at any width');
+    const saved = async (button) => {
+        const file = page.waitForEvent('download', (d) => /\.xlsx$/.test(d.suggestedFilename()));
+        await button.click();
+        const download = await file;
+        return { name: download.suggestedFilename(), cells: cellsOf(readFileSync(await download.path())) };
+    };
+    const column = (cells, col) => Object.keys(cells).filter((at) => /^[A-Z]+/.exec(at)[0] === col).map((at) => cells[at]);
+    await enterAsTeacher(page);
+    await openClass(page, HVAC, 'Teams');
+    const teams = await saved(page.locator('.tm8-toolbar-actions').getByRole('button', { name: 'Export' }));
+    expect(teams.name).toMatch(/^marsvet-teams-/);
+    expect(column(teams.cells, 'A')).toEqual(expect.arrayContaining(['Team Name', 'Team Phoenix']));
+
+    await page.locator('.tab-nav .tab-btn', { hasText: 'Analytics' }).click();
+    const analytics = page.frameLocator('#dashboard-frame');
+    await analytics.locator('.tab-btn', { hasText: 'Grades' }).click();
+    const grades = await saved(analytics.getByRole('button', { name: 'Export Grades' }));
+    expect(grades.name).toMatch(/^student-grades-/);
+    expect(grades.cells.H1).toBe('Final Grade (1-20)');
+    expect(column(grades.cells, 'A').join()).toContain('Team Phoenix');
+    expect(typeof grades.cells.B2).toBe('number');
+
+    await page.locator('#analytics-hub [data-ah-tab="leaderboard"]').click();
+    const board = await saved(page.locator('#teacher-leaderboard-container').getByRole('button', { name: 'Export to Excel' }));
+    expect(board.name).toMatch(/^leaderboard-/);
+    expect(column(board.cells, 'B')).toEqual(expect.arrayContaining(['Team Name', 'Team Odyssey']));
 });
 
 test('the QR code the teacher prints leads to the demo', async ({ page }) => {

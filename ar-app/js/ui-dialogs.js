@@ -48,7 +48,7 @@
 
     function placeCard(entry) {
         const { card, before } = entry;
-        const screen = d.querySelector('.session-locked-screen') || d.querySelector('.screen.active');
+        const screen = d.querySelector('.session-locked-screen, #paper-condition-notice') || d.querySelector('.screen.active');
         const host = screen || d.querySelector('main, [role="main"], .tab-content.active, .dashboard-container, body > .container') || d.body;
         const anchor = before && (!screen || screen.contains(before)) ? before : null;
         const parent = anchor ? anchor.parentNode : host;
@@ -121,6 +121,22 @@
         }
     }
 
+    // The press of Enter that opens a card does not answer it as well: the
+    // browser gives the rest of the press, and its repeats while the key is
+    // down, to the button that has the focus by then, often Cancel.
+    let enterOn = null;
+    function enterPress(e) {
+        if (e.key !== 'Enter') return;
+        const entry = cards[cards.length - 1];
+        if (e.type === 'keydown' && !e.repeat) enterOn = e.target;
+        else if (entry && enterOn && !entry.card.contains(enterOn)) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    }
+    d.addEventListener('keydown', enterPress, true);
+    d.addEventListener('keypress', enterPress, true);
+
     // The page under an open card does not answer, and the reader may have
     // scrolled the card out of sight (the message after Create Teams speaks of
     // the list below it): a tap on the waiting page brings the card back. The
@@ -174,6 +190,15 @@
             refreshCards();
             if (index === cards.length && entry.opener && entry.opener.isConnected) entry.opener.focus();
         };
+    };
+
+    // Cancels the card on top, as Escape does, so whoever waits for it gets an
+    // answer. False when none is open. (The browser's Back button in the hub.)
+    w.mvCancelCard = () => {
+        const entry = cards[cards.length - 1];
+        if (!entry || !entry.cancel) return false;
+        entry.cancel();
+        return true;
     };
 
     let restoreScreen;

@@ -77,7 +77,7 @@
  * shown, and of those the seconds the room was cut from the camera's own
  * picture of the card (none but in a phone test's ?room=live: the students'
  * room is drawn), the seconds its parts were drawn as their 3D models, and the
- * seconds the phone's motion sensors turned it; and whether "Tap to see in 3D"
+ * seconds the phone's motion sensors turned it; and whether "See in 3D"
  * was tapped on the page by then. Each station visit reports its running
  * totals when the page is hidden and once more when the camera view ends
  * (final); its last report counts.
@@ -1509,7 +1509,7 @@
         if (c.held) return 'held';
         return (c.session && c.session.state() === 'locked') || c.graceTimer ? 'live' : 'search';
     }
-    // Whether "Tap to see in 3D" was tapped on this page (js/ar-depth.js).
+    // Whether "See in 3D" was tapped on this page (js/ar-depth.js).
     function tapped3d() {
         try { return !!(global.ARDepth && typeof global.ARDepth.tapped === 'function' && global.ARDepth.tapped()); } catch (e) { return false; }
     }
@@ -1618,7 +1618,7 @@
         c.picture = pictureFor();
         if (!c.steadyOff && depthFor(info.scene) && global.ARDepth && typeof global.ARDepth.attach === 'function') {
             try {
-                c.depth = global.ARDepth.attach({ host: parts.anchor, before: parts.art, chrome: parts.chrome, scene: info.scene, lang: lang, reduced: c.reduced,
+                c.depth = global.ARDepth.attach({ host: parts.anchor, before: parts.art, chrome: parts.chrome, bar: document.querySelector('.bottom-controls'), scene: info.scene, lang: lang, reduced: c.reduced,
                     keepCam: c.picture === 'forced', models: modelsOn() });
             } catch (e) { c.depth = null; }
             if (c.depth) c.frame.depth = true;

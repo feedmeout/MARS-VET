@@ -1337,6 +1337,9 @@ body {
     padding: 20px;
 }
 
+/* The words of an empty list, across it and not in one card's column. */
+.groups-grid .empty-state { grid-column: 1 / -1; }
+
 .empty-icon {
     font-size: 3rem;
     margin-bottom: 16px;

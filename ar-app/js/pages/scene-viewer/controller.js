@@ -250,6 +250,7 @@
                 loading: 'Loading…',
                 location: 'Station',
                 scene: 'Scene',
+                scenarioImage: 'Scenario image',
                 scenarioNotFound: 'Scenario not found',
                 photoNotAdded: 'Photo not added',
                 photoNotLoaded: 'The photo did not load. Check your connection.',
@@ -329,12 +330,13 @@
                 decisionPoint: 'Σημείο απόφασης',
                 continue: 'Συνέχεια',
                 decisionPending: 'Εκκρεμεί απόφαση',
-                seeAnswer: 'Απάντηση',
+                seeAnswer: 'Δες την απάντηση',
                 sendAnswer: 'Αποστολή',
                 decisionAnswered: 'Ήρθε η απάντηση της ομάδας',
                 loading: 'Φόρτωση…',
                 location: 'Σταθμός',
                 scene: 'Σκηνή',
+                scenarioImage: 'Εικόνα του σεναρίου',
                 scenarioNotFound: 'Το σενάριο δεν βρέθηκε',
                 photoNotAdded: 'Η φωτογραφία δεν έχει προστεθεί ακόμη',
                 photoNotLoaded: 'Η φωτογραφία δεν φόρτωσε. Έλεγξε τη σύνδεσή σου.',
@@ -417,6 +419,8 @@
             // Greek session shows the English banner (same shape as
             // vocab.close above).
             'offline.banner': { en: "You're offline. Changes will sync when connection is restored.", el: 'Είσαι εκτός σύνδεσης. Οι αλλαγές θα συγχρονιστούν όταν επανέλθει η σύνδεση.' },
+            'offline.limit': { en: 'The app has reached its limit for today. Your work is safe on the device. To send it, open the app on the same device tomorrow after 10:00.', el: 'Η εφαρμογή έφτασε το όριό της για σήμερα. Η δουλειά σου είναι ασφαλής σε αυτή τη συσκευή. Για να σταλεί, άνοιξε εδώ την εφαρμογή αύριο μετά τις 10:00.' },
+            'offline.limitMorning': { en: 'The app has reached its limit for now. Your work is safe on the device. To send it, open the app on the same device after 10:00.', el: 'Η εφαρμογή έφτασε το όριό της για την ώρα. Η δουλειά σου είναι ασφαλής σε αυτή τη συσκευή. Για να σταλεί, άνοιξε εδώ την εφαρμογή μετά τις 10:00.' },
             'offline.reconnected': { en: 'Back online! Your work is being synced.', el: 'Επανασύνδεση! Η εργασία σου συγχρονίζεται.' },
             'update.applied': { en: 'Updated in the background. Reload to finish.', el: 'Ενημερώθηκε στο παρασκήνιο. Κάνε επαναφόρτωση για να ολοκληρωθεί.' },
             'update.reload': { en: 'Reload', el: 'Επαναφόρτωση' },
@@ -2586,7 +2590,7 @@
                 var moCaption = localise(mo.caption).trim();
                 if (mo.type === 'image' || mo.type === 'diagram') {
                     arHtml += '<figure style="margin: 0 0 8px; background: #EDF1F5; padding: 10px; border-radius: 8px;">' +
-                        '<img src="' + esc(moUrl) + '" alt="' + esc(moCaption) + '" style="max-width: 100%; border-radius: 6px; display: block;" loading="lazy">' +
+                        '<img src="' + esc(moUrl) + '" alt="' + esc(moCaption || t('scenarioImage')) + '" style="max-width: 100%; border-radius: 6px; display: block;" loading="lazy">' +
                         (moCaption ? '<figcaption style="font-size: 0.8em; color: #3E4A57; margin-top: 6px;">' + esc(moCaption) + '</figcaption>' : '') +
                         '</figure>';
                 } else if (mo.type === 'video' || mo.type === 'document') {

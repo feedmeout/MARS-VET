@@ -10,13 +10,21 @@
  * asks the team to do it.
  *
  * HOW THE APP KNOWS. One record per team's scenario in a lesson,
- * teamSeats/{team}__{scenario}__{session}. The Recorder's phone checks in every 30 s
+ * teamSeats/{team}__{scenario}__{session}. The Recorder's phone checks in every 40 s
  * while the scenario is on its screen, at any station and on any of its
  * pages (the station page, the AR view, the writing page): a write of the
  * server's own time under `beats.recorder`. Every phone checks in when it
  * opens a station page, the AR view or the writing page, and the scenario's
  * first check-in sets `firstAt`. Only the server's times are compared, so a
  * phone whose own clock is wrong changes nothing.
+ *
+ * WHAT IT COSTS. A check-in is a write, and a read on every phone that follows
+ * the record: every 30 s, with the Recorder's own phone following too, it was
+ * a quarter of all that a lesson reads, on a plan with a daily limit. 40 s is
+ * the longest pace at which one lost check-in does not pass the seat (80 s).
+ * And no seat passes while the Recorder's check-ins arrive, so their phone
+ * follows the record only until it has read it and a teammate is there, and
+ * again as soon as a check-in is not confirmed (`holds`).
  *
  * THE RULE (decide, pure), at a station:
  *   - The station's seat is in the record: whoever it names holds it.
@@ -93,7 +101,8 @@
     var COLLECTION = 'teamSeats';
     var ENTRY_KEY = 'marsvet-seat-entry';
     var SEATS_KEY = 'marsvet-seats';
-    var BEAT_MS = 30 * 1000;          // the Recorder's check-ins
+    var BEAT_MS = 40 * 1000;          // the Recorder's check-ins
+    var CUT_MS = 20 * 1000;           // a time without the server after which the 90 s start again (takeIn)
     var HEIR_STEP_MS = 15 * 1000;     // the Narrator waits this long after the Critic, the Navigator twice
     var CHECKIN_GAP_MS = 20 * 1000;   // a page that repaints the station does not check in again sooner
     var RETRY_MS = 10 * 1000;         // a takeover the server refused: try again
@@ -290,21 +299,49 @@
     }
 
     /**
-     * The server has this device's check-in: only then was it in touch. A
-     * phone that was dark no longer goes by the record it had read, and asks.
+     * The server has the check-in that this device sent at `sent`: only then
+     * was it in touch. A phone that was dark no longer goes by the record it
+     * had read, and asks. Counted from the sending, as the answer can be slow.
      */
-    function inTouch(c) {
+    function inTouch(c, sent) {
         var was = dark(c);
-        c.seenAt = Date.now();
+        c.seenAt = sent;
         if (!was) return;
         c.read = false;
         if (!c.unsub) look();
+    }
+
+    /**
+     * Do this phone's own check-ins hold the Recorder's seat? They arrive, the
+     * last one included, so no seat can have passed since it read the record.
+     */
+    function holds(c) {
+        return c.roles.indexOf('recorder') !== -1 && c.known && c.read && c.seenAt !== null
+            && Date.now() - c.seenAt < 1.5 * BEAT_MS;
+    }
+
+    /**
+     * Follow the record where the page asks for it. The Recorder's phone needs
+     * it only while its own check-ins do not hold the seat, or until a
+     * teammate is there (company).
+     */
+    function keepUp() {
+        var c = cur;
+        if (!c) return;
+        if (c.listen && !(holds(c) && company())) follow(); else unfollow();
     }
 
     /** Is the lesson over, or paused? The AR page says so itself (js/ar-session-guard.js), the app is asked. */
     function lessonOver(c) {
         if (global.MARSVET_SESSION_OVER === true) return true;
         try { return !!(c.over && c.over()); } catch (e) { return false; }
+    }
+
+    // The day's free quota is used up: what the student writes waits on the
+    // device (js/offline-manager.js says so). A queued write is told nothing,
+    // so the writer's phone hears of it here.
+    function tellLimit(err) {
+        if (err && err.code === 'resource-exhausted' && global.OfflineManager) global.OfflineManager.limitReached();
     }
 
     /**
@@ -320,6 +357,7 @@
         if (!ts) return;
         c.lastCheckIn = clock();
         c.checking = true;
+        var sent = Date.now();
         var seen = null;
         try {
             store.runTransaction(function (tx) {
@@ -335,14 +373,17 @@
                 c.checking = false;
                 if (cur !== c) return;
                 c.known = true;
-                inTouch(c);
+                inTouch(c, sent);
                 // Read as the check-in was made: on a page that does not
                 // follow the record, all the device knows of the seat.
                 if (!c.unsub) takeIn(seen);
-            }).catch(function () {
+            }).catch(function (err) {
                 // Offline or refused: the next check-in tries again.
                 c.checking = false;
-                if (cur === c && !c.unsub) look();
+                tellLimit(err);
+                if (cur !== c) return;
+                keepUp();
+                if (!c.unsub) look();
             });
         } catch (e) { c.checking = false; /* no transactions: nothing to share */ }
     }
@@ -354,10 +395,11 @@
         if (!c.known) { checkIn(); return; }
         var ts = serverTime();
         if (!ts) return;
+        var sent = Date.now();
         try {
             c.ref.set({ beats: beatsFor(c.roles, ts) }, { merge: true })
-                .then(function () { if (cur === c) inTouch(c); })
-                .catch(function () { if (cur === c) c.known = false; });
+                .then(function () { if (cur === c) inTouch(c, sent); })
+                .catch(function () { if (cur === c) { c.known = false; keepUp(); } });
         } catch (e) { c.known = false; }
     }
 
@@ -369,6 +411,7 @@
         if (c.roles.indexOf('recorder') === -1) return;
         c.beatTimer = setTimeout(function () {
             if (cur !== c) return;
+            keepUp();                            // the last one not confirmed: follow again, before the seat can pass
             beat();
             scheduleBeat();
         }, BEAT_MS);
@@ -417,11 +460,11 @@
     function takeIn(snap) {
         var c = cur;
         c.data = (snap && snap.exists) ? (snap.data() || null) : null;
-        // Back in touch after a check-in's time or longer: the Recorder may
-        // have been cut off with the rest of the team, so their check-ins get
-        // the 90 s to arrive.
+        // Back in touch after more than a short loss: the Recorder may have
+        // been cut off with the rest of the team, so their check-ins get the
+        // 90 s to arrive.
         if (c.cutAt !== null) {
-            if (clock() - c.cutAt >= BEAT_MS) c.entered = entryAt(c.key, true);
+            if (clock() - c.cutAt >= CUT_MS) c.entered = entryAt(c.key, true);
             c.cutAt = null;
         }
         keepSeats(c.key, c.data);
@@ -430,6 +473,7 @@
         c.tries = 0;
         c.read = true;
         evaluate();
+        keepUp();
         goOn(c);
     }
 
@@ -523,6 +567,8 @@
         var c = cur;
         if (!c) return;
         var d = judge(c.data, c.loc);
+        // The Recorder's own check-ins are newer than the record it last read.
+        if (d.reason === 'due' && holds(c)) d.reason = 'present';
         publish(d.reason === 'seated' ? { holder: d.holder, reason: 'seated' } : { holder: 'recorder', reason: d.reason });
         clearTake(c);
         if (!c.heir || !c.unsub || !c.read || typeof d.dueAt !== 'number') return;
@@ -598,6 +644,7 @@
             // limit no check-in gets through either: wait for that record.
             if (cur !== c) return;
             c.taking = false;
+            tellLimit(err);
             var code = err && err.code;
             if (['unavailable', 'deadline-exceeded', 'resource-exhausted'].indexOf(code) !== -1) c.cutAt = -Infinity;
             if (code === 'resource-exhausted' || c.tries >= RETRIES) return;
@@ -683,11 +730,12 @@
                 unsub: null, data: keptSeats(key), anchor: null,
                 beatTimer: null, takeTimer: null, tries: 0, taking: false, cutAt: null,
                 known: false, checking: false, lastCheckIn: null, seenAt: null, entered: null, litAt: null, wake: null,
-                read: false, waiting: [], over: null,
+                read: false, waiting: [], over: null, listen: false,
                 state: { holder: 'recorder', reason: 'unknown' }
             };
         }
         var c = cur;
+        c.listen = !!opts.listen;
         c.over = typeof opts.over === 'function' ? opts.over : null;
         c.entered = entryAt(key);
         var moved = !fresh && (c.loc !== loc || c.roles.join() !== roles.join());
@@ -697,12 +745,14 @@
             c.heir = heirOf(roles);
             c.tries = 0;
         }
-        // Another station, or a page that begins to follow: read again.
-        if (moved ? !(c.unsub && opts.listen) : (opts.listen && !c.unsub)) c.read = false;
+        // Another station, or a page that begins to follow: read again. Not
+        // the Recorder's page, repainted while its check-ins hold the seat.
+        if (moved ? !(c.unsub && opts.listen) : (opts.listen && !c.unsub && !(holds(c) && company()))) c.read = false;
         if (fresh || moved || c.lastCheckIn === null || clock() - c.lastCheckIn >= CHECKIN_GAP_MS) checkIn();
         if (fresh || moved) scheduleBeat();
         wakeLock(c.roles.indexOf('recorder') !== -1);
-        if (opts.listen) follow(); else unfollow();
+        // The Recorder's page waits for its check-in, which reads the record.
+        if (!(c.checking && c.roles.indexOf('recorder') !== -1)) keepUp();
         evaluate();
         return c;
     }
@@ -748,6 +798,7 @@
         HEIRS: HEIRS.slice(),
         COLLECTION: COLLECTION,
         BEAT_MS: BEAT_MS,
+        CUT_MS: CUT_MS,
         HEIR_STEP_MS: HEIR_STEP_MS,
         decide: decide,
         heirOf: heirOf,

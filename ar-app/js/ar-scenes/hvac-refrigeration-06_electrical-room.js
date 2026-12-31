@@ -117,24 +117,24 @@
                 dataAt: { x: 564, y: 438 },
                 reading: { en: 'WATER ↔ 2000A', el: 'ΝΕΡΟ ↔ 2000A' },
                 observed: { en: 'pipe over live switchgear', el: 'σωλήνας πάνω από πίνακα' },
-                expected: { en: 'IEC 60364 clearance', el: 'απόσταση IEC 60364' },
+                expected: { en: 'no water above live parts', el: 'όχι νερό πάνω από μέρη υπό τάση' },
                 judge: {
                     q: { en: 'Pipe-to-switchgear clearance?', el: 'Απόσταση σωλήνα–πίνακα;' },
                     opts: [
                         { label: { en: 'Conflict — too close', el: 'Σύγκρουση — πολύ κοντά' }, ok: true },
-                        { label: { en: 'Compliant', el: 'Συμμορφούμενη' }, ok: false, why: { en: '“Compliant” would mean the pipe keeps its clearance — but it runs over live switchgear.', el: 'το «Συμμορφούμενη» θα σήμαινε ότι ο σωλήνας τηρεί την απόσταση — όμως περνά πάνω από πίνακα υπό τάση.' } }
+                        { label: { en: 'Compliant', el: 'Συμμορφούμενη' }, ok: false, why: { en: '“Compliant” would mean the pipe keeps away — but it runs over live switchgear.', el: 'το «Συμμορφούμενη» θα σήμαινε σωλήνα μακριά από τον πίνακα — όμως περνά από πάνω του.' } }
                     ]
                 },
                 note: {
                     term: { en: 'violates', el: 'παραβαίνει' },
-                    gloss: { en: 'breaks a required rule or clearance', el: 'παραβαίνει έναν κανόνα ή απόσταση ασφαλείας' },
-                    pre: { en: 'Routing the water pipe over the live 2000 A switchgear ', el: 'Η όδευση του σωλήνα νερού πάνω από τον πίνακα 2000 A ' },
-                    post: { en: ' the IEC 60364 clearance.', el: ' την απόσταση ασφαλείας IEC 60364.' },
-                    hint: { en: 'The pipe is too close, breaking the required clearance — it ___ the standard.', el: 'Ο σωλήνας είναι πολύ κοντά και σπάει την απόσταση — ___ το πρότυπο.' },
+                    gloss: { en: 'breaks a rule', el: 'δεν τηρεί έναν κανόνα' },
+                    pre: { en: 'The pipe over the switchgear ', el: 'Ο σωλήνας πάνω από τον πίνακα ' },
+                    post: { en: ' the safety rule: no water above live equipment.', el: ' τον κανόνα ασφαλείας: κανένα νερό πάνω από εξοπλισμό υπό τάση.' },
+                    hint: { en: 'The pipe runs above live equipment — it ___ the safety rule.', el: 'Ο σωλήνας περνά πάνω από εξοπλισμό υπό τάση — ___ τον κανόνα ασφαλείας.' },
                     options: [
                         { word: { en: 'violates', el: 'παραβαίνει' }, ok: true },
-                        { word: { en: 'satisfies', el: 'ικανοποιεί' }, ok: false, why: { en: 'to satisfy a clearance is to keep the gap — but the pipe runs too close.', el: 'το «ικανοποιεί» σημαίνει τηρεί την απαιτούμενη απόσταση — όμως ο σωλήνας περνά πολύ κοντά στον πίνακα.' } },
-                        { word: { en: 'maintains', el: 'διατηρεί' }, ok: false, why: { en: 'to maintain clearance is to keep a safe distance — but the routing breaks it.', el: 'το «διατηρεί» σημαίνει κρατά ασφαλή απόσταση — όμως η όδευση του σωλήνα τη σπάει.' } }
+                        { word: { en: 'satisfies', el: 'ικανοποιεί' }, ok: false, why: { en: 'to satisfy a rule is to follow it — but the pipe runs above live equipment.', el: 'το «ικανοποιεί» σημαίνει τηρεί τον κανόνα — όμως ο σωλήνας περνά πάνω από εξοπλισμό υπό τάση.' } },
+                        { word: { en: 'maintains', el: 'διατηρεί' }, ok: false, why: { en: 'to maintain a rule is to keep it — but the routing breaks it.', el: 'το «διατηρεί» σημαίνει κρατά τον κανόνα — όμως η όδευση του σωλήνα τον παραβιάζει.' } }
                     ]
                 }
             },

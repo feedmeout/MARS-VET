@@ -49,7 +49,7 @@ function page(surface) {
         vm.runInNewContext(['watchClassSessionDoc', 'endClassSession', 'lockClassSession',
             'unlockClassSession', 'endSessionForDeletedClass'].map(name => fn(hub, name)).join('\n'), env);
     } else {
-        for (const name of ['_watchClassSessionDoc', 'endCurrentSession', 'lockCurrentSession', 'unlockCurrentSession']) {
+        for (const name of ['_listen', '_watchClassSessionDoc', 'endCurrentSession', 'lockCurrentSession', 'unlockCurrentSession']) {
             env[name] = loadMethod(dash, name, env);
         }
     }
@@ -146,6 +146,25 @@ test('Unlock checks the pause and the deadline on each transaction attempt', asy
     await assert.rejects(tryUnlock({ ...paused, liveStartTimeMs: Date.now() - 60000, durationMs: 10000 }), /lesson-changed/);
     await tryUnlock(paused);
     assert.deepEqual(saved, [['A', 'active']]);
+});
+
+// Fails against the unmodified tree: no pauses. Unlock removes lockedAt, so a
+// page loaded afterwards could not know that the teams had been stopped.
+test('Unlock leaves the pause in the lesson, in the write it makes anyway', async () => {
+    const writes = [], first = { from: '2026-10-01T08:00:00.000Z', to: '2026-10-01T08:05:00.000Z' };
+    const change = (live, fields) => AppState.changeLesson({
+        collection: () => ({ doc: id => id }),
+        runTransaction: work => work({ get: async () => ({ exists: true, data: () => live }), update: (_id, f) => writes.push(f) })
+    }, live, fields);
+    const paused = { ...lesson('A'), state: 'locked', lockedAt: '2026-10-01T08:10:00.000Z', pausedCount: 2, pauses: [first] };
+    await change(paused, { state: 'active' });
+    assert.equal(writes.length, 1);
+    assert.deepEqual(writes[0].pauses[0], first);
+    assert.equal(writes[0].pauses[1].from, paused.lockedAt);
+    assert.ok(Date.parse(writes[0].pauses[1].to) > Date.now() - 5000);
+    await change({ ...lesson('A') }, { state: 'locked', lockedAt: 'now' });
+    await change(paused, { state: 'ended' });
+    assert.ok(writes.slice(1).every(f => !('pauses' in f)), 'Lock and End write what they did');
 });
 
 test('a change whose answer was lost on the way is known as this page\u2019s own, and nobody else\u2019s is', async () => {

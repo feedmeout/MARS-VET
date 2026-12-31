@@ -30,7 +30,7 @@ const HUB = hubSource();
 
 const SAVE_FN = fnOf(HUB, 'mcPpSave');
 const SCALE_FN = fnOf(HUB, 'mcPpScaleGrades');
-const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
+const TIMEOUT_FN = ['hubWithTimeout', 'hubErrorText', 'hubSaveRefused'].map(name => fnOf(HUB, name)).join('\n');
 const BUDGET = HUB.match(/const HUB_SAVE_TIMEOUT_MS = \d+;/)[0];
 
 const tick = () => new Promise((r) => setImmediate(r));
@@ -83,7 +83,7 @@ function realm({ commit, source = SAVE_FN }) {
 // The shipped function with the bound removed, rebuilt from the CURRENT source
 // (lazily, so only the case that needs it is affected).
 const oldSaveFn = () => {
-    const bounded = 'await hubWithTimeout(commit(), HUB_SAVE_TIMEOUT_MS);';
+    const bounded = 'await hubWithTimeout(write = commit(), HUB_SAVE_TIMEOUT_MS);';
     const saving = /\s*if \(status\) status\.textContent = hubT\('hub\.pp\.saving'[^\n]*\n/;
     assert.ok(SAVE_FN.includes(bounded), 'the bounded commit must still be there to un-do');
     assert.match(SAVE_FN, saving, 'the in-flight status must still be there to un-do');
@@ -133,6 +133,28 @@ test('5. a commit that REJECTS still reports the connection failure', async () =
     await r.run();
     assert.match(r.status.textContent, /^Save failed/);
     assert.equal(r.calls.warn.length, 1);
+});
+
+// Both fail without the change: any refusal was called a failed connection, and
+// one that came after the wait message was not shown at all.
+test('6. a refusal names its reason, also when it comes late', async () => {
+    const refusal = Object.assign(new Error('Quota exceeded.'), { code: 'resource-exhausted' });
+    const says = /^Not saved: the app has reached its limit for today\. It works again at 10:00.*What you typed is still here/s;
+    const now = realm({ commit: () => Promise.reject(refusal) });
+    await now.run();
+    assert.match(now.status.textContent, says);
+
+    let refuse;
+    const late = realm({ commit: () => new Promise((_, no) => { refuse = no; }) });
+    const done = late.run();
+    for (let i = 0; i < 5; i++) await tick();
+    late.fireTimers();
+    await settled(done);
+    assert.match(late.status.textContent, /keep the tab open/i);
+    refuse(refusal);
+    await tick();
+    assert.match(late.status.textContent, says);
+    assert.equal(late.unsaved(), '1', 'the grades still count as unsaved');
 });
 
 test('a week counts as saved only when its save came through, and not what was typed meanwhile', async () => {

@@ -102,9 +102,11 @@ as "team no longer exists" unless the team was only ever local.
 
 ### Teacher-side removal and deletion
 
-- `stripMemberFromTeamCloud(teamId, email)` — the cloud strip shared by the
+- `stripMemberFromTeamCloud(teamId, email, toId)` — the cloud strip shared by the
   team card's member × and the roster panel's move/unassign, transactional so a
-  mid-flight student join cannot be erased. Afterwards, when it freed a seat,
+  mid-flight student join cannot be erased. In a move (`toId`) the same
+  transaction takes the seat on the new team, or refuses and leaves the student
+  where they were. Afterwards, when it freed a seat,
   it best-effort retires the team's `T###` (`PseudonymisedIds.retireTeamId`;
   see Retiring an id below), then best-effort releases the removed student's
   current-week role claims in `roleRotationHistory`; past weeks are retained
@@ -152,7 +154,7 @@ joins. Everything after creation is field-scoped:
 |---|---|
 | `syncMembershipToFirebase` | Student side, membership keys only |
 | `syncTeacherFieldsToFirebase` | `roster` plus conditionally `condition`/`name`; never `members`/`captainId` |
-| `syncRosterEntryToFirebase` | Per-entry `arrayUnion`/`arrayRemove` deltas, so a whole-array write cannot resurrect an email the erasure cascade removed |
+| `_writeSeats`, `syncRosterRemovalToFirebase` | Per-entry `arrayUnion`/`arrayRemove` deltas, so a whole-array write cannot resurrect an email the erasure cascade removed. The first is a transaction that counts the seats on the server and refuses a fifth |
 | `syncHealFieldsToFirebase` | `classId`/`condition` only, `update()` never `set()` — a heal must not resurrect a deleted team |
 
 `setClassCondition(classNameOrId, condition)` restamps every team in a
@@ -834,9 +836,13 @@ app hands it on by itself, and nothing on the screen asks the team to.
   (`app.js _enterSeat` from `renderCurrentLocation`), the writing page
   (`showWritingTask`) or the AR view (`scene-viewer.html enterSeat`, at load and
   on a station change); the first check-in makes the document with `firstAt`.
-  The Recorder's device also checks in every 30 s, wherever it is in the
+  The Recorder's device also checks in every 40 s, wherever it is in the
   scenario, while the page is on screen (and again when it comes back on
-  screen). The shell stops checking in on leaving the scenario's screens.
+  screen): the longest pace at which one lost check-in does not pass the seat.
+  Each is a write, and a read on every phone that follows the record. No seat can
+  pass while they arrive, so the Recorder's own phone follows the record only until
+  it has read it with a teammate in it, and again when a check-in is not confirmed
+  by the time of the next (`holds`, `keepUp`). The shell stops checking in on leaving the scenario's screens.
   A check-in under a role the device does not hold also tells the completion
   page that the student had company (`company`, read by `app.js _hadCompanyThisRun`).
 - **The rule** (`decide`, pure). With `RECORDER_QUIET_MS` (90 s, read off
@@ -867,11 +873,14 @@ app hands it on by itself, and nothing on the screen asks the team to.
   form opens with the Recorder's last broadcast carried over
   (`_seedFallbackFromRecorder`) and its Decide options open, everyone else's
   banner and cue name the heir, and a Recorder whose phone comes back watches and
-  suggests there and holds the seat again at the next station. A report they sent
-  while offline is refused: they are told so once (`_tellSeatPassed`), the check
+  suggests there and holds the seat again at the next station. A report they had
+  sent while offline is the team's when it comes in, as long as the heir has not
+  sent one ("A sent report stays", below). Where the heir has, it is refused:
+  they are told so once (`_tellSeatPassed`), the check
   of it, the mark that opens Next and a finished story are taken back
-  (`_sendTurnedDown`), and their writing page lists what they wrote that the heir's report does not have, to be
-  read out (`_showOwnAnswers`), until the heir sends it. Their own copy stays on
+  (`_sendTurnedDown`). Until the heir sends, the writing page of a Recorder who
+  had not sent lists what they wrote that the heir's report does not have, to be
+  read out (`_showOwnAnswers`). Their own copy stays on
   the phone: it takes no teammate's draft over it before it knows who writes
   (`_recoverDraftFromTeam`), and an answer that holds its own kept check-in alone,
   with no `firstAt`, is not taken for the record (`look`). A tap on the language
@@ -882,13 +891,30 @@ app hands it on by itself, and nothing on the screen asks the team to.
   passes once the lesson is over or paused (`over`, asked as the seat is taken),
   and a phone takes none in its first 5 s back on screen (`WAKE_MS`): one that
   slept through a pause or an End learns of it a moment after it wakes.
-  After 30 s or more without the server (`cutAt`: the followed record comes from
+  After 20 s or more without the server (`cutAt`: the followed record comes from
   the cache, or a takeover fails for want of a connection or is answered only
   after 5 s) the device counts the
   90 s from its return, because a router without internet cuts the Recorder off
   with the rest of the team (seam `SEAT-TEAM-OFFLINE`). At the database's daily
   limit (`resource-exhausted`) it does the same and tries no second time before
-  the next record arrives.
+  the next record arrives, and the page tells the student (`tellLimit`,
+  [08-pwa-offline.md](08-pwa-offline.md)).
+- **A sent report stays** (seam `SENT-REPORT-STAYS`). The rules take a report
+  that the Recorder sent, and its sent draft, after the seat has passed too, for
+  as long as the station has none of a teammate's (`currentReportWriter`,
+  `keepsDraftSeat`). On the heir's page the form closes under the sent report
+  for its whole 30 s of Undo, counted from the moment it came in
+  (`_onPendingSubmissionAppeared`, `_reportOnItsWay`), and lists what the heir
+  had written that it does not have (`_showOwnAnswers`); after Undo those lines
+  go into the blanks that it left empty (`_putOwnAnswersBack`), and the heir
+  sends the whole. The phone that sent it, once it knows that its seat has passed,
+  leaves the end of that time to the others (`settle` in `_localSubmitFallback`).
+  The sending phone can miss the server's answer on a weak line and send the
+  same version again: one that was taken back is taken back once more, quietly
+  (`_takenBack`). Where the lesson ended first, the end hands in the heir's
+  draft and the sent report comes in later: Grading shows the sent one
+  ([02-teacher-flow.md](02-teacher-flow.md)). Before 31 Dec 2026 the report was
+  refused, and the heir's older draft was what the teacher got.
 - **What a page knows** (seam `SEAT-KNOWN-AT-END`). The station page does not
   follow the record: its check-in reads it, and a seat once read stays on the
   device for its next page (`marsvet-seats`), as a written seat never changes.
@@ -923,10 +949,11 @@ app hands it on by itself, and nothing on the screen asks the team to.
 - **The screen stays on.** The Recorder's device asks for a Screen Wake Lock
   while in the scenario, so a phone that would otherwise sleep does not hand
   the seat on; it is released on leaving.
-- **Cost.** Two check-ins a minute from each team's Recorder and a few per
-  station from each device, one roster read per write in the rules, and one read
-  per write for each device that follows the record, within the Spark plan for
-  a class at a time.
+- **Cost.** Three check-ins every two minutes from each team's Recorder and a
+  few per station from each device, one roster read per write in the rules, and
+  one read per write for each teammate's device (the Recorder's own does not
+  read its check-ins). What a whole lesson costs is in `docs/OPERATIONS.md`,
+  "What a lesson costs".
 
 ### Teacher → student channels: `hints`, `nudges`, `interventions`
 
@@ -1221,10 +1248,10 @@ the symmetric sharing gate reads. On top of that, per surface:
   keeps out of scoring) is `pending` in `processTeamsForLeaderboard`: the
   hub's board shows "Pending" with no score, trend or health verdict and
   lists it after the scored teams, `generateHealthAlerts` raises nothing for
-  it, the average, top score and health counts leave it out, and the CSV
+  it, the average, top score and health counts leave it out, and the file
   leaves its score cells empty. Before, it read 0% with a Warning.
 
-**CSV units.** The word count, balance and sharing columns hold the displayed
+**The file.** "Export to Excel" saves an `.xlsx` (`exportRows`, `MV.xlsx`). The word count, balance and sharing columns hold the displayed
 component scores from 0 to 100. For example, 85 words in the 20 to 150 word
 band score 50%. The vocabulary column is the mean percentage across final
 station reports. Progress Delta is measured in percentage points.
@@ -1263,9 +1290,9 @@ where `total` is the preset's three weights (exactly the 0.85 the line used
 to hold, for the default) — with all three present the rescale is the identity.
 Without it the symmetric arm's composite was structurally capped at 75. A
 symmetric team is in a research arm and so always uses the default; the
-formula holds for any preset all the same. The breakdown and leaderboard
-CSV show the effective weights to two decimal places. For a shared brief the
-sharing score is blank in the CSV and its effective weight is zero. Stored
+formula holds for any preset all the same. The breakdown and the leaderboard
+file show the effective weights to two decimal places. For a shared brief the
+sharing score is blank in the file and its effective weight is zero. Stored
 `weights` still identify the preset before rescaling.
 
 `infoSharingMeasurable` is `_shareButtonShown(condition, events)`: false for
@@ -1289,7 +1316,8 @@ category share a rank (1, 1, 3). The student window still uses adjacent rows.
 1. **Demo mode** — localStorage mocks only; stale mocks are purged per team on
    real init.
 2. **Teacher surfaces** (`FirebaseService.getAllSessionsWithEvents` present) —
-   aggregates the class-scoped sessions-plus-events feed.
+   aggregates the class-scoped sessions-plus-events feed, by the class's id
+   (`_inClass`; by its name for the testing sandbox and for a session with no id).
    `_aggregateTeamsFromSessions` pools all device page-sessions of one
    team run and dedupes events by `eventId`; one entry per device would show 0%
    turn balance and info sharing on every real team.
@@ -1315,19 +1343,25 @@ quality per scenario; its channel key mirrors `marsvetTeamChannelKey`.
 the doc id's `__`-prefix to equal the caller's uid and pin `publishedBy` to it),
 throttled by `PUBLISH_THROTTLE_MS`
 (5 min), `demo_`-prefixed sessions and, for an admin, who reads them all, other
-teachers' sessions filtered out (`_ownLessons`), and paper-arm teams
+teachers' sessions filtered out (`_ownLessons`), the sessions and
+paper marks of a deleted class left out, a class's lessons from
+before the newest 500 added (`docs/architecture/06-research-analytics.md`,
+"A class's whole programme"), and paper-arm teams
 overlaid from the hub's `paperProgress` log (`_fetchPaperTeamEntries`;
 the `W0` training week is skipped, as `isPracticeScenario` skips the AR arm's)
 so an all-paper class still gets a snapshot. The mean uses percentage marks.
 For example, `8/10` contributes 80. A mark with no denominator is out of
 100, so the hub's progress log asks before it saves a bare number up to 20 and
-writes it as `17/20` (`mcPpScaleGrades`). A missing or invalid mark stays out of the mean. The leaderboard CSV
+writes it as `17/20` (`mcPpScaleGrades`). A missing or invalid mark stays out of the mean. The leaderboard file
 appends `Score Basis` (Composite, Writing grade or Participation). Paper teams
 have no app-only breakdown or health verdict. Participation counts attendance
 and station boxes and stays out of the class mean and top score. Document id `{teacherUid}__{class}`
 so teachers never clobber each other. `fetchPublishedClassTeams` reads
 it back scoped: student context matches by own-team presence; teacher context
 only among the owning teacher's documents, never cross-teacher by class name.
+When a class is deleted the hub deletes its document, and when it is renamed it
+moves it to the new name (`retireClassSnapshot`), so the next class that gets
+the old name does not show these teams to its students.
 
 ### UI (`ar-app/js/leaderboard-ui.js`)
 

@@ -223,7 +223,8 @@ test('MV-WALK-02: repeated visits keep original tick indices and displaced headi
         const html = els['checklist-items'].innerHTML;
         assert.doesNotMatch(html, /<span>\s*_+\s*<\/span>/);
         const indices = [...html.matchAll(/data-index="(\d+)"/g)].map(m => +m[1]);
-        assert.deepEqual(indices, i ? [0, 1, 2, 3, 4, 6, 7] : [0, 1, 2, 3, 4, 6]);
+        // The report's title and its ready-made lines (Location, To) are no items.
+        assert.deepEqual(indices, i ? [3, 4, 6, 7] : [2, 3, 4, 6]);
         app.trackChecklistItem(indices.at(-1), true);
         if (!i) assert.match(html.slice(html.lastIndexOf('</label>')), /INVITATION TO RETURN/);
     }
@@ -247,8 +248,41 @@ test('the list of what to include names every part of the handover, not the firs
         app.switchScaffoldLevel('low');
         const html = els['checklist-items'].innerHTML;
         for (const part of parts[i]) assert.ok(html.includes('>' + part + '<'), part);
-        assert.deepEqual([...html.matchAll(/data-index="(\d+)"/g)].map(m => +m[1]), [0, 1, 2, 3, 4, 5, 6, 7], 'only the first eight have a tick');
+        assert.deepEqual([...html.matchAll(/data-index="(\d+)"/g)].map(m => +m[1]), i ? [3, 4, 5, 6, 7] : [4, 5, 7], 'only the original first eight have a tick');
     });
+});
+
+// The list named the report's own title and lines that come filled in
+// ("Location: Guest Arrival and Welcome"), as if the team had to write them.
+// Fails against the unmodified tree: 1 of 1.
+test('the list of what to include names only what the team writes', () => {
+    const { app, els } = writing();
+    const listed = (scenario, i) => {
+        app.currentScenario = scenario;
+        app.currentLocationIndex = i;
+        app.currentScaffolding = scenario.locations[i].writingTask.scaffolding;
+        app.switchScaffoldLevel('low');
+        return [...els['checklist-items'].innerHTML.matchAll(/<(?:span|div [^>]*)>([^<]*)<\/(?:span|div)>/g)].map(m => m[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'"));
+    };
+    const of = (id) => data.MARSVET_normalizeScenarioShape(scenarios.find(s => s.id === id));
+    assert.deepEqual(listed(of('tourism-01'), 0), ['GUEST DETAILS', 'Guest status', 'SPECIAL NEEDS AND REQUESTS IDENTIFIED',
+        'ROOM ASSIGNMENT CHECK', 'PRE-ARRIVAL QUALITY CHECK', 'LATE CHECK-IN PROTOCOL', 'RECOMMENDATIONS TO THE FRONT DESK']);
+    for (const lang of ['en', 'el']) {
+        app.currentLanguage = lang;
+        for (const s of scenarios.map(x => of(x.id))) {
+            s.locations.forEach((loc, i) => {
+                const template = loc.writingTask?.scaffolding?.high?.template;
+                if (!template) return;
+                const items = listed(s, i);
+                assert.ok(items.length >= 3, `${s.id} ${i}: ${items}`);
+                assert.ok(!items.includes(template.split('\n')[0].trim()), `${s.id} ${i}: the title`);
+                assert.deepEqual(items.filter(x => /^(?:Location|Case|Client|Site|To)\b|: \S|^"/.test(x)), [], `${s.id} ${i}`);
+            });
+        }
+    }
+    // A teacher's form that opens with a part, not a title, keeps it.
+    assert.match(app.extractChecklistFromTemplate('PLAN\n___\n\nCOSTS\n___'), /PLAN[\s\S]*COSTS/);
+    assert.match(app.extractChecklistFromTemplate('PLAN\nCOSTS'), /PLAN[\s\S]*COSTS/);
 });
 
 // The new cold room's list read "Result: [ ] Pass [ ] Fail" beside a tick box of

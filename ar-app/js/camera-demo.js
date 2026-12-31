@@ -565,6 +565,14 @@
         else if (station) showStation(station, scenarioOf(station));
         else {
             showAll(byScenario);
+            // A mistyped address, or an old print's: say so, over the list.
+            if (params.get('station') || params.get('card')) {
+                document.getElementById('cd-how').hidden = true;
+                document.getElementById('cd-all').open = true;
+                note.textContent = word('This station does not exist. Choose one of the stations below.', 'Αυτός ο σταθμός δεν υπάρχει. Διάλεξε έναν από τους παρακάτω.');
+                showNote(false);
+                return;
+            }
             var lead = find(FEATURED) || find(Object.keys(targets).sort()[0]);
             if (lead) showFeatured(lead, scenarioOf(lead));
             reveal();

@@ -17,7 +17,7 @@
  * a cleared browser or a kiosk double-submit each file a genuine second
  * document (the doc id carries Date.now()). research-questionnaire.html says
  * so in its own source, twice: "nothing in the export dedupes them." Two
- * S-FLCAS rows for one participant at one timepoint double-weight that
+ * anxiety rows for one participant at one timepoint double-weight that
  * student in SPSS and fan a paired T1→T2 merge into a many-to-many join.
  *
  * The two exports treat duplicates differently on purpose, and the tests
@@ -155,7 +155,7 @@ test('the page does not invent which wave is currently open', () => {
 // ── The RAW archive labels, never drops ──────────────────────────
 
 test('questionnairesToCSV keeps every row and labels the duplicates', () => {
-    const { DataExport } = loadUmd([MV_CORE, 'ar-app/analytics/data-export.js']);
+    const { DataExport } = loadUmd([MV_CORE, 'ar-app/js/pseudonymised-ids.js', 'ar-app/analytics/data-export.js']);
     const csv = DataExport.questionnairesToCSV(['b', 'a', 'c'].map((id) => ({
         id, teacherUid: id === 'c' ? 'second' : 'first', studentId: 'P_11223344', timepoint: 'T1',
     })));
@@ -194,7 +194,7 @@ test('the raw ranking is deterministic and behaves', () => {
 });
 
 test('an answer that names no teacher counts with the same student\'s answers that do', () => {
-    const { DataExport } = loadUmd([MV_CORE, 'ar-app/analytics/data-export.js']);
+    const { DataExport } = loadUmd([MV_CORE, 'ar-app/js/pseudonymised-ids.js', 'ar-app/analytics/data-export.js']);
     const marks = (rows) => Object.fromEntries(DataExport.flattenQuestionnaires(rows.map(([id, studentId, teacherUid], i) =>
         ({ id, studentId, teacherUid, timepoint: 'T1', timestamp: `2026-10-0${i + 1}T08:00:00.000Z` })))
         .map((r) => [r.response_id, [r.duplicate_wave_count, r.duplicate_wave_rank]]));

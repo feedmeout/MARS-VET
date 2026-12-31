@@ -152,7 +152,7 @@ function usedKeys() {
     const found = new Map();
     for (const full of allFiles()) {
         const src = readSource(full, 'utf8');
-        for (const m of src.matchAll(/(?:i18nT|_t|tdT|hubT)\(\s*'([a-zA-Z0-9_.]+)'/g)) {
+        for (const m of src.matchAll(/(?:i18nT|_t|tdT|hubT)(?:\?\.)?\(\s*'([a-zA-Z0-9_.]+)'/g)) {
             if (!found.has(m[1])) found.set(m[1], new Set());
             found.get(m[1]).add(full);
         }

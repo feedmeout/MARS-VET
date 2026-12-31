@@ -41,7 +41,7 @@
                 'td.btn.clearData': 'Clear Data',
                 'td.btn.recalculate': 'Recalculate',
                 'td.btn.exportGrades': 'Export Grades',
-                'td.btn.exportGrades.title': 'Download a CSV file with one line per team: the grade the app works out and, beside it, your own grade where you gave one. Not the same as the exports above.',
+                'td.btn.exportGrades.title': 'Download an Excel file with one line per team: the grade the app works out and, beside it, your own grade where you gave one. Not the same as the exports above.',
                 'td.btn.cancel': 'Cancel',
                 'td.btn.close': 'Close',
                 // KPI labels
@@ -193,6 +193,7 @@
                 // Submissions table
                 'td.sub.view': 'View report',
                 'td.sub.fromHub': 'graded in the hub',
+                'td.sub.gradeNotRead': 'could not be read',
                 // Grading modal
                 'td.modal.team': 'Team:',
                 'td.modal.role': 'Role:',
@@ -209,7 +210,8 @@
                 'td.modal.gradedBy': 'Graded by',
                 'td.modal.unknown': 'Unknown',
                 // Rubric options
-                // Grade labels (CSV export + getGradeLabel)
+                // Grade labels (the grade file + getGradeLabel)
+                'td.grade.sheet': 'Grades',
                 'td.grade.excellent': 'Excellent',
                 'td.grade.veryGood': 'Very Good',
                 'td.grade.good': 'Good',
@@ -239,6 +241,7 @@
                 'td.research.exportAllCsv': 'Export All (CSV)',
                 'td.research.truncated': 'Only the newest 500 sessions (and the newest 500 events of each) are loaded here, and the events of older sessions load a few lessons at a time on each visit, so the three tables leave out data. For the complete tables, use the export in the hub\'s Admin tab.',
                 'td.research.paperLog': 'The paper progress log holds only the classes of your own account. For other teachers\' paper classes, attendance stays empty in the analysis files.',
+                'td.research.paperLogAll': 'The paper progress log and the attendance in the analysis files hold the paper classes of every teacher.',
                 'td.research.study.label': 'Study',
                 'td.research.study.all': 'All dates',
                 'td.research.study.hint': 'A study keeps only the records dated on its days, in every table that has dates. The list shows the studies the admin has given days in the hub\'s Research programme. With two or more, the analysis files also list any learner seen in two studies.',
@@ -246,6 +249,8 @@
                 'td.research.study.programme.student-evaluation': 'Student evaluation',
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Grades recalculated from current data.',
+                'td.alert.gradesNotRead': 'The file was not made: some of the lessons could not be read. Check your connection and try again.',
+                'td.alert.handGradesNotRead': 'The file was not made: the grades that you gave could not be read. Check your connection and try again.',
                 'td.alert.dataExportMissing': 'The export tool did not load. Reload the page and try again.',
                 'td.alert.analysisExportMissing': 'The analysis tool did not load. Reload the page and try again.',
                 'td.alert.analysisExportEmpty': 'No participants to export yet. The analysis dataset is built from sessions and questionnaire responses — sign in as a teacher and check that at least one of those exists.',
@@ -253,7 +258,10 @@
                 'td.alert.manipExportEmpty': 'No team has AR sessions to export yet. The manipulation check is built from the teams\' AR sessions — sign in as a teacher and check that at least one exists.',
                 'td.alert.observerExportEmpty': 'No observer codes to export yet. They are typed in under Grading in the hub, for a paper class, from the observer coding sheet of the print kit.',
                 'td.alert.researchExportFailed': 'The export could not be built. Reading it needs a signed-in teacher account — sign in and try again.',
-                'td.alert.readFailed': 'Export stopped. Could not read {collections}.',
+                'td.alert.readFailed': 'Export stopped. No file was saved. Could not read {collections}.',
+                'td.alert.readLimit': 'The app has reached its limit for today. It works again at 10:00 in the morning (Greek time).',
+                'td.alert.readLine': 'Check the connection. If it works, the app may have reached its limit for today. It then works again at 10:00 in the morning (Greek time).',
+                'td.alert.readKept': 'The events read so far are kept on your device. The next export goes on from there.',
                 'td.confirm.clearData': 'Clear Data removes the sample data and the copy of the session records the dashboard keeps on the device. Nothing in the database is deleted. The dashboard reloads the available records. Sessions the device has not sent yet stay on it until they are sent.\n\nContinue?',
                 'td.alert.clearPartial': 'Some of the data on the device may not have been cleared. Reload the page and try again.'
             },
@@ -274,7 +282,7 @@
                 'td.btn.clearData': 'Καθαρισμός δεδομένων',
                 'td.btn.recalculate': 'Νέος υπολογισμός',
                 'td.btn.exportGrades': 'Εξαγωγή βαθμών',
-                'td.btn.exportGrades.title': 'Λήψη αρχείου CSV με μία γραμμή για κάθε ομάδα: ο βαθμός που υπολογίζει η εφαρμογή και, δίπλα, ο δικός σας βαθμός όπου έχετε βάλει. Είναι άλλο αρχείο από τις εξαγωγές παραπάνω.',
+                'td.btn.exportGrades.title': 'Λήψη αρχείου Excel με μία γραμμή για κάθε ομάδα: ο βαθμός που υπολογίζει η εφαρμογή και, δίπλα, ο δικός σας βαθμός όπου έχετε βάλει. Είναι άλλο αρχείο από τις εξαγωγές παραπάνω.',
                 'td.btn.cancel': 'Ακύρωση',
                 'td.btn.close': 'Κλείσιμο',
                 // KPI labels
@@ -426,6 +434,7 @@
                 // Submissions table
                 'td.sub.view': 'Προβολή αναφοράς',
                 'td.sub.fromHub': 'βαθμολογήθηκε στον χώρο εκπαιδευτικού',
+                'td.sub.gradeNotRead': 'δεν διαβάστηκε',
                 // Grading modal
                 'td.modal.team': 'Ομάδα:',
                 'td.modal.role': 'Ρόλος:',
@@ -442,7 +451,8 @@
                 'td.modal.gradedBy': 'Βαθμολόγηση από',
                 'td.modal.unknown': 'Άγνωστη',
                 // Rubric options
-                // Grade labels (CSV export + getGradeLabel)
+                // Grade labels (the grade file + getGradeLabel)
+                'td.grade.sheet': 'Βαθμοί',
                 'td.grade.excellent': 'Άριστα',
                 'td.grade.veryGood': 'Πολύ καλά',
                 'td.grade.good': 'Καλά',
@@ -472,6 +482,7 @@
                 'td.research.exportAllCsv': 'Εξαγωγή όλων (CSV)',
                 'td.research.truncated': 'Εδώ φορτώνονται μόνο οι 500 πιο πρόσφατες συνεδρίες (και τα 500 πιο πρόσφατα συμβάντα της καθεμιάς), και τα συμβάντα των παλαιότερων συνεδριών φορτώνονται λίγα μαθήματα τη φορά σε κάθε επίσκεψη· γι’ αυτό οι τρεις πίνακες παραλείπουν δεδομένα. Για τους πλήρεις πίνακες, χρησιμοποιήστε την εξαγωγή στην καρτέλα «Διαχείριση» του χώρου εκπαιδευτικού.',
                 'td.research.paperLog': 'Η πρόοδος των τάξεων με χαρτί περιλαμβάνει μόνο τις τάξεις αυτού του λογαριασμού. Για τις τάξεις με χαρτί άλλων εκπαιδευτικών, οι παρουσίες μένουν κενές στα αρχεία ανάλυσης.',
+                'td.research.paperLogAll': 'Η πρόοδος των τάξεων με χαρτί και οι παρουσίες στα αρχεία ανάλυσης περιλαμβάνουν τις τάξεις όλων των εκπαιδευτικών.',
                 'td.research.study.label': 'Μελέτη',
                 'td.research.study.all': 'Όλες οι ημερομηνίες',
                 'td.research.study.hint': 'Μια μελέτη κρατά μόνο τις εγγραφές με ημερομηνία μέσα στις ημέρες της, σε κάθε πίνακα που έχει ημερομηνίες. Η λίστα δείχνει τις μελέτες στις οποίες ο διαχειριστής έχει ορίσει ημέρες στο Ερευνητικό πρόγραμμα του χώρου εκπαιδευτικού. Όταν είναι δύο ή περισσότερες, τα αρχεία της ανάλυσης δείχνουν επίσης κάθε μαθητή που εμφανίζεται σε δύο μελέτες.',
@@ -479,6 +490,8 @@
                 'td.research.study.programme.student-evaluation': 'Αξιολόγηση από μαθητές',
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Οι βαθμοί υπολογίστηκαν ξανά από τα τωρινά δεδομένα.',
+                'td.alert.gradesNotRead': 'Το αρχείο δεν φτιάχτηκε: δεν ήταν δυνατή η ανάγνωση κάποιων μαθημάτων. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.',
+                'td.alert.handGradesNotRead': 'Το αρχείο δεν φτιάχτηκε: δεν ήταν δυνατή η ανάγνωση των βαθμών που βάλατε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.',
                 'td.alert.dataExportMissing': 'Δεν φορτώθηκε το εργαλείο εξαγωγής. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.',
                 'td.alert.analysisExportMissing': 'Δεν φορτώθηκε το εργαλείο ανάλυσης. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.',
                 'td.alert.analysisExportEmpty': 'Δεν υπάρχουν ακόμη συμμετέχοντες για εξαγωγή. Το Σύνολο Δεδομένων Ανάλυσης φτιάχνεται από τις συνεδρίες και τις απαντήσεις στα ερωτηματολόγια: συνδεθείτε ως εκπαιδευτικός και ελέγξτε ότι υπάρχει τουλάχιστον ένα από τα δύο.',
@@ -486,7 +499,10 @@
                 'td.alert.manipExportEmpty': 'Καμία ομάδα δεν έχει ακόμη συνεδρίες AR για εξαγωγή. Ο Έλεγχος Χειρισμού φτιάχνεται από τις συνεδρίες AR των ομάδων: συνδεθείτε ως εκπαιδευτικός και ελέγξτε ότι υπάρχει τουλάχιστον μία.',
                 'td.alert.observerExportEmpty': 'Δεν υπάρχει ακόμη κωδικοποίηση παρατήρησης για εξαγωγή. Καταχωρείται στη «Βαθμολόγηση» του χώρου εκπαιδευτικού, για τάξη που δουλεύει σε χαρτί, από το φύλλο κωδικοποίησης παρατήρησης του έντυπου σετ σταθμών.',
                 'td.alert.researchExportFailed': 'Η εξαγωγή δεν φτιάχτηκε. Χρειάζεται συνδεδεμένο λογαριασμό εκπαιδευτικού: συνδεθείτε και δοκιμάστε ξανά.',
-                'td.alert.readFailed': 'Η εξαγωγή διακόπηκε. Δεν ήταν δυνατή η ανάγνωση των συλλογών {collections}.',
+                'td.alert.readFailed': 'Η εξαγωγή διακόπηκε και δεν αποθηκεύτηκε κανένα αρχείο. Δεν ήταν δυνατή η ανάγνωση των συλλογών {collections}.',
+                'td.alert.readLimit': 'Η εφαρμογή έφτασε το όριό της για σήμερα. Θα λειτουργεί ξανά στις 10:00 το πρωί (ώρα Ελλάδας).',
+                'td.alert.readLine': 'Ελέγξτε τη σύνδεση. Αν λειτουργεί, ίσως η εφαρμογή έφτασε το όριό της για σήμερα. Τότε θα λειτουργεί ξανά στις 10:00 το πρωί (ώρα Ελλάδας).',
+                'td.alert.readKept': 'Τα συμβάντα που διαβάστηκαν έως τώρα φυλάσσονται σε αυτή τη συσκευή. Η επόμενη εξαγωγή συνεχίζει από εκεί.',
                 'td.confirm.clearData': 'Ο καθαρισμός αφαιρεί τα δοκιμαστικά δεδομένα και το αντίγραφο των συνεδριών που κρατά η σελίδα σε αυτή τη συσκευή. Από τη βάση δεδομένων δεν διαγράφεται τίποτα. Η σελίδα φορτώνει ξανά τις διαθέσιμες εγγραφές. Όσες συνεδρίες η συσκευή δεν έχει στείλει ακόμη μένουν σε αυτήν μέχρι να σταλούν.\n\nΝα γίνει ο καθαρισμός;',
                 'td.alert.clearPartial': 'Ίσως δεν καθαρίστηκαν όλα τα δεδομένα της συσκευής. Φορτώστε ξανά τη σελίδα και δοκιμάστε πάλι.'
             }
@@ -1280,6 +1296,19 @@
             return (allData || []).filter(d => !(d && (d.cut || isPracticeSession(d.session))));
         }
 
+        // The sessions of the whole programme, once the Grades tab or the grade
+        // file has read the ones before the window (gatherAllSessionData). A
+        // grade counts them all; the other panels show the window.
+        let _programmeData = [];
+
+        /** The window's sessions, with those that it leaves out or cuts part way. */
+        function withWholeProgramme(entries) {
+            const held = new Set(entries.filter(d => !d.cut).map(d => d.session.sessionId || d.session.id));
+            const rest = _programmeData.filter(d => !held.has(d.session.sessionId || d.session.id));
+            const known = new Set(rest.map(d => d.session.sessionId || d.session.id));
+            return entries.filter(d => !known.has(d.session.sessionId || d.session.id)).concat(rest);
+        }
+
         function renderAllPanels(allData) {
             // The panels that score read the practice-free set; the live
             // panels (who is online, the team table, the activity feed, the
@@ -1300,7 +1329,7 @@
                 collaboration: updateCollaborativeMetrics,
                 storytelling: updateStorytellingMetrics,
                 languageLearning: updateLanguageLearningMetrics,
-                grades: updateGradesTable,
+                grades: () => updateGradesTable(scoredSessions(withWholeProgramme(allData))),
             };
             Object.keys(panels).forEach(name => {
                 try { panels[name](SCORED_PANELS.has(name) ? scored : allData); }
@@ -1329,11 +1358,23 @@
          * disagree, and a scenario redesign changes one number.
          *
          * A story that a teacher wrote has one report, at its last station, so
-         * a figure about a story asks with the story's code. The hub around the
-         * frame answers (as for tdStoryName); the shared value stands for a
-         * story it does not hold, and on this page opened on its own.
+         * a figure about a story asks with the story's code. The team's own
+         * sessions of it (`runs`) answer first (session_start, storyReports):
+         * so a colleague's story and one that was deleted since count right,
+         * which the hub of an administrator does not hold, and an edited one
+         * counts as it was played, the last time where a team played it twice.
+         * Then the hub around the frame answers (as for tdStoryName); the
+         * shared value stands for a story it does not hold, and on this page
+         * opened on its own.
          */
-        function stationsPerScenario(story) {
+        function stationsPerScenario(story, runs) {
+            let asked = 0, at = '';
+            (runs || []).forEach(d => d.session.scenarioId === story && d.events.forEach(e => {
+                const n = e.data && e.data.storyReports;
+                const when = d.session.startTime || '';
+                if (Number.isInteger(n) && n > 0 && when >= at) { asked = n; at = when; }
+            }));
+            if (asked) return asked;
             try {
                 const reports = story && window.parent.hubStoryReports(story);
                 if (reports > 0) return reports;
@@ -1506,14 +1547,17 @@
                         session: d.session,
                         events: [...d.events],
                         runs: [d],
-                        sessionCount: 1,
+                        // `teamRecord`: the session that keeps a report whose
+                        // student's data was erased (scripts/team-record.mjs).
+                        // It is nobody's visit.
+                        sessionCount: d.session.teamRecord ? 0 : 1,
                         scenarios: new Set([d.session.scenarioId].filter(Boolean)),
                         roles: new Set([d.session.role].filter(Boolean))
                     });
                 } else {
                     cur.events.push(...d.events);
                     cur.runs.push(d);
-                    cur.sessionCount++;
+                    if (!d.session.teamRecord) cur.sessionCount++;
                     if (d.session.scenarioId) cur.scenarios.add(d.session.scenarioId);
                     if (d.session.role) cur.roles.add(d.session.role);
                     // Keep the newest session's metadata (status/endTime/role).
@@ -1543,7 +1587,8 @@
             const real = realSessions(allData);
 
             document.getElementById('stat-active-teams').textContent = activeTeams.length;
-            document.getElementById('stat-total-sessions').textContent = real.length;
+            // The sessions of the rows below: a lesson the window cuts is in neither.
+            document.getElementById('stat-total-sessions').textContent = teams.reduce((n, t) => n + t.sessionCount, 0);
             document.getElementById('teams-online').textContent = `${activeTeams.length} ${tdT('td.team.online')}`;
             const teamsOnline2 = document.getElementById('teams-online-2');
             // The teams-online badge sits directly above the team table, so a bare
@@ -1605,12 +1650,16 @@
                 const key = dashboardTeamKey(d.session);
                 teamsSeen.add(key);
                 const story = JSON.stringify([key, d.session.scenarioId]);
-                if (!sent.has(story)) sent.set(story, new Set());
+                if (!sent.has(story)) sent.set(story, { key, runs: [], stations: new Set() });
+                const run = sent.get(story);
+                run.runs.push(d);
                 d.events.forEach(e => {
-                    if (e.eventType === 'writing_submission' && Number.isInteger(e.data?.locationIndex)) sent.get(story).add(e.data.locationIndex);
+                    if (e.eventType === 'writing_submission' && Number.isInteger(e.data?.locationIndex)) run.stations.add(e.data.locationIndex);
                     if (e.eventType === 'scenario_completion') teamsCompleted.add(key);
                 });
-                if (sent.get(story).size >= stationsPerScenario(d.session.scenarioId)) teamsCompleted.add(key);
+            });
+            sent.forEach(({ key, runs, stations }) => {
+                if (stations.size >= stationsPerScenario(runs[0].session.scenarioId, runs)) teamsCompleted.add(key);
             });
             const completionRate = teamsSeen.size > 0
                 ? Math.round((teamsCompleted.size / teamsSeen.size) * 100)
@@ -1664,7 +1713,7 @@
                 });
                 const uniqueCompletedLocations = reports.size;
                 const stories = Math.max(1, d.scenarios.size);
-                const stations = [...d.scenarios].reduce((n, id) => n + stationsPerScenario(id), 0) || stationsPerScenario();
+                const stations = [...d.scenarios].reduce((n, id) => n + stationsPerScenario(id, d.runs), 0) || stationsPerScenario();
                 const progress = Math.min(100, Math.round((uniqueCompletedLocations / stations) * 100));
                 const isCompleted = completed.size === stories;
                 const isActive = isSessionLive(d, Date.now());
@@ -2280,7 +2329,7 @@
          * Same team, two sets of inputs to calculateGreekGrade, two different
          * final grades. A solo student who reloads once mid-scenario halves
          * all three exported components while the on-screen grade does not
-         * move. The teacher hands in the CSV, so the student is graded on a
+         * move. The teacher hands in the file, so the student is graded on a
          * deflated number they were never shown.
          *
          * One function now, used by both. Anything that changes the grade
@@ -2338,7 +2387,8 @@
                 const s = data.sessions[0].session;
                 const teamName = s.teamName || 'Unknown';
                 const teamLabel = [teamName, s.className || s.classId, teamCode(s)].filter(Boolean).join(' · ');
-                const sessionCount = data.sessions.length;
+                // Not the team's own record of a report (groupByTeam).
+                const sessionCount = data.sessions.filter(d => !d.session.teamRecord).length;
                 const participantCount = Math.max(1, data.participants.size);
                 const team = { teamName, teamLabel, teamId: s.teamId, sessionCount, participantCount };
                 // Only the exported file asks for a team of the lesson the window
@@ -2354,7 +2404,7 @@
                 // carries 40% of calculateGreekGrade, so the wrong constant
                 // capped every team's grade. computeTeamGradeMetrics now serves the
                 // exported gradebook too, so one fix reaches both.
-                const expectedLocations = [...data.scenarios].reduce((n, id) => n + stationsPerScenario(id), 0) || stationsPerScenario();
+                const expectedLocations = [...data.scenarios].reduce((n, id) => n + stationsPerScenario(id, data.sessions), 0) || stationsPerScenario();
 
                 // Completion based on actual submitted work
                 const completionPct = Math.min(100,
@@ -2474,8 +2524,11 @@
         // Local + Firestore merge. Used by the export helpers so exports
         // include student-originated sessions the teacher's browser has
         // never seen. Falls back to local-only when FirebaseService is
-        // unavailable.
-        async function gatherAllSessionData(submissionIds, onScreen) {
+        // unavailable. `whole`: with the teacher's sessions from before the
+        // window, for the grades. When they or the window cannot be read from
+        // the server, the page goes on with what it has and the grade file is
+        // not made (the error is thrown).
+        async function gatherAllSessionData(submissionIds, onScreen, whole) {
             // stripDemoSessions: the raw dump and the gradebook must not
             // carry the Demo button's fabricated sessions (see above). The
             // list of reports on the page shows them, like its other panels.
@@ -2486,12 +2539,31 @@
             }
             let remote = [];
             try {
-                remote = await window.FirebaseService.getAllSessionsWithEvents(500);
+                remote = await window.FirebaseService.getAllSessionsWithEvents(500, { strict: !!whole && !onScreen });
             } catch (err) {
+                if (whole && !onScreen) throw err;
                 console.warn('[Export] Firestore fetch failed; exporting local-only data:', err);
                 return local;
             }
             if (!Array.isArray(remote) || remote.length === 0) return local;
+            let earlier = [];
+            if (whole && typeof window.FirebaseService.getEarlierSessions === 'function') {
+                try {
+                    earlier = await window.FirebaseService.getEarlierSessions();
+                    if (!earlier) throw new Error('the index is not ready');
+                } catch (err) {
+                    if (!onScreen) throw err;
+                    earlier = [];
+                    console.warn('[Grades] The lessons before the window could not be read:', err);
+                }
+            }
+            if (earlier.length) {
+                // A lesson of the teacher's that the window cuts is whole with them.
+                const own = earlier[0].session.teacherUid;
+                const inWindow = new Set(remote.map(d => d.session.sessionId || d.session.id));
+                remote = remote.map(d => (d.cut && d.session.teacherUid === own) ? { ...d, cut: false } : d)
+                    .concat(earlier.filter(d => !inWindow.has(d.session.sessionId || d.session.id)));
+            }
 
             const bySessionId = new Map();
             for (const entry of local) {
@@ -2513,11 +2585,17 @@
                 const events = mergeEventArrays(prior ? prior.events : [], entry.events || []);
                 bySessionId.set(id, { session: entry.session, events, eventsComplete: entry.eventsComplete, cut: entry.cut });
             }
-            return Array.from(bySessionId.values()).sort((a, b) => {
+            const all = Array.from(bySessionId.values()).sort((a, b) => {
                 const ta = new Date(a.session.startTime || 0).getTime();
                 const tb = new Date(b.session.startTime || 0).getTime();
                 return tb - ta;
             });
+            if (earlier.length) {
+                // The Grades table counts them from now on, as the file does.
+                _programmeData = stripDemoSessions(all);
+                updateGradesTable(scoredSessions(withWholeProgramme(_lastMergedData)));
+            }
+            return all;
         }
 
         /**
@@ -2536,8 +2614,9 @@
          * stops recognising is a hand-entered grade silently discarded, which
          * is the defect fetchManualTeamGrades exists to close.
          *
-         * Returns roster id (or legacy name) -> { grade, gradedBy, count }, or an empty map when
-         * offline/unauthenticated — the auto grades still export.
+         * Returns roster id (or legacy name) -> { grade, gradedBy, count }, or an empty map where
+         * there is no Firebase. Throws when the grades cannot be read from the server:
+         * without them the file would call a team the teacher graded "auto".
          */
         async function fetchManualTeamGrades() {
             const byTeam = new Map();
@@ -2557,7 +2636,7 @@
                 const base = (FS && typeof FS._scopedCollection === 'function')
                     ? await FS._scopedCollection('gradingDecisions')
                     : firebase.firestore().collection('gradingDecisions');
-                const snap = await base.get();
+                const snap = await base.get({ source: 'server' });
                 // Drop other teachers' decisions. An admin still reads the
                 // whole collection and the join below buckets by display
                 // name, so another teacher's "Team 1" would merge into the current
@@ -2616,7 +2695,7 @@
                     }
                 });
 
-                // Flatten to what the CSV needs. Distinct grades, in insertion
+                // Flatten to what the file needs. Distinct grades, in insertion
                 // order, so a single-report team is byte-identical to before.
                 byTeam.forEach((t, team) => {
                     const grades = [...new Set(t.reports.values())];
@@ -2629,8 +2708,8 @@
                     });
                 });
             } catch (e) {
-                // Unauthenticated / offline — auto grades still export.
                 console.warn('[Grades] Could not read gradingDecisions for export:', e);
+                throw e;
             }
             return byTeam;
         }
@@ -2639,28 +2718,38 @@
             // The same practice-free set the on-screen gradebook reads, and the
             // teams whose only lesson is the one the window cuts: a grade that
             // the teacher gave them is in the file, without calculated figures.
-            const gathered = await gatherAllSessionData();
+            // The window is the account's newest sessions; the lessons before it
+            // are read too, so every team is here with its whole programme. A
+            // file with some of them missing would look complete, so none is
+            // made when they cannot be read.
+            let gathered;
+            try {
+                gathered = await gatherAllSessionData(null, false, true);
+            } catch (err) {
+                console.warn('[Grades] The lessons could not be read:', err);
+                mvAlert(tdT('td.alert.gradesNotRead'));
+                return;
+            }
             const scored = scoredSessions(gathered);
             const scoredTeams = new Set(scored.map(d => dashboardTeamKey(d.session)));
             const allData = scored.concat(gathered.filter(d => d.cut && !isPracticeSession(d.session) &&
                 !scoredTeams.has(dashboardTeamKey(d.session))));
-            const manual = await fetchManualTeamGrades();
+            let manual;
+            try {
+                manual = await fetchManualTeamGrades();
+            } catch (_) {
+                mvAlert(tdT('td.alert.handGradesNotRead'));
+                return;
+            }
 
-            // The CSV keeps its own 1-20 column rather than overwriting it
+            // The file keeps its own 1-20 column rather than overwriting it
             // with the teacher's entry: the hub accepts free text ("A", "B",
             // "85/100"), so coercing that into a column labelled 1-20 would
             // put two different scales under one heading. Teacher Grade and
             // Grade Source make the hand-entered value present AND
             // distinguishable — which is what a gradebook has to be.
-            let csv = 'Team,Sessions,Students,Submissions,Completion %,Writing Score,' +
-                'Engagement Score,Final Grade (1-20),Grade Level,Teacher Grade,Grade Source,Graded By\n';
-            // CSV/formula-injection guard, as in data-export.js escapeCSV:
-            // Excel/Sheets execute a cell beginning with = + - @ (or a
-            // leading tab/CR) as a formula, quoted or not. Team names and
-            // grade strings are free text, so they get the guard, and are
-            // always quoted (MV.csv.cell, js/shared/mv-core.js); a missing
-            // name is written as "null", as it always has been.
-            const textCell = (v) => MV.csv.cell(v, { quote: 'always', numbers: 'text', nullText: true });
+            const table = [['Team', 'Sessions', 'Students', 'Submissions', 'Completion %', 'Writing Score',
+                'Engagement Score', 'Final Grade (1-20)', 'Grade Level', 'Teacher Grade', 'Grade Source', 'Graded By']];
             const rows = computeTeamGradeMetrics(allData);
             const names = new Map();
             rows.forEach(m => names.set(m.teamName, (names.get(m.teamName) || 0) + 1));
@@ -2676,8 +2765,8 @@
                     : hand.conflict ? 'teacher (conflicting)'
                     : hand.reportCount > 1 ? `teacher (${hand.reportCount} reports)`
                     : 'teacher';
-                csv += [
-                    textCell(m.teamLabel || m.teamName),
+                table.push([
+                    m.teamLabel || m.teamName,
                     m.sessionCount,
                     m.participantCount,
                     m.submissionCount,
@@ -2686,15 +2775,17 @@
                     m.engagementScore,
                     m.grade,
                     m.grade === null ? tdT('td.grade.incomplete') : getGradeLabel(m.grade),
-                    hand ? textCell(hand.grade) : '',
+                    hand ? hand.grade : '',
                     source,
-                    hand ? textCell(hand.gradedBy) : ''
-                ].join(',') + '\n';
+                    hand ? hand.gradedBy : ''
+                ]);
             });
 
-            const gradesFile = `student-grades-${new Date().toISOString().split('T')[0]}.csv`;
-            downloadFile(csv, gradesFile, 'text/csv');
-            // Every CSV ships the register of known dataset discontinuities
+            // A workbook and not a CSV: a Greek Excel shows a comma file in one
+            // column and reads the grade "10/20" as a date (js/shared/mv-xlsx.js).
+            const gradesFile = `student-grades-${new Date().toISOString().split('T')[0]}.xlsx`;
+            MV.xlsx.download(gradesFile, tdT('td.grade.sheet'), table);
+            // Every export ships the register of known dataset discontinuities
             // beside it (analytics/data-export.js).
             window.MARSVET_downloadDiscontinuityRegister({ files: [gradesFile], delayMs: 500 });
         }
@@ -3293,7 +3384,7 @@
             // the actual text to e.data.responseText. The panel could never
             // find anything.
             const submissionIds = new Map();
-            const read = await gatherAllSessionData(submissionIds, true);
+            const read = await gatherAllSessionData(submissionIds, true, true);
             // Any phone of the team can log the report once Undo closes, in its
             // own session. The list names the role of the student who sent it,
             // as the exports and the hub's Grading do (report-credit.js).
@@ -3346,7 +3437,10 @@
             // an assessment saved on ANOTHER device (or via the hub's
             // grading panel) shows up here too. Grades live in the shared
             // collection, not only in the grading browser's localStorage, so "saved
-            // successfully" is not a same-device-only promise.
+            // successfully" is not a same-device-only promise. When the server
+            // did not answer, a report without a grade here may have one, and
+            // the list says so.
+            const gradeUnread = () => submissions.forEach(s => { s.gradeUnread = true; });
             try {
                 if (typeof firebase !== 'undefined' && firebase.firestore &&
                     firebase.apps && firebase.apps.length) {
@@ -3357,6 +3451,7 @@
                         ? await FS._scopedCollection('gradingDecisions')
                         : firebase.firestore().collection('gradingDecisions');
                     const decSnap = await base.get();
+                    if (decSnap.metadata?.fromCache) gradeUnread();
                     const byId = {};
                     decSnap.docs.forEach(d => { byId[d.id] = d.data(); });
                     // The overlay applied a decision ONLY when it carried a
@@ -3398,7 +3493,7 @@
                     }));
                 }
             } catch (e) {
-                // Unauthenticated / offline — local grades still render.
+                gradeUnread();
                 console.warn('[Grades] Could not overlay gradingDecisions:', e);
             }
 
@@ -3461,7 +3556,7 @@
                                         // page cannot enter one.
                                         ? `<span style="font-weight: bold; color: var(--secondary);">${escapeHtml(s.teacherGrade)}</span>
                                            <br><small style="color: var(--text-light);">${tdT('td.sub.fromHub')}</small>`
-                                        : '<span style="color: var(--text-light);">-</span>'}
+                                        : `<span style="color: var(--text-light);">${s.gradeUnread ? tdT('td.sub.gradeNotRead') : '-'}</span>`}
                                 </td>
                                 <td>
                                     <button data-index="${i}" data-on-click="openSubmissionModal(Number(this.dataset.index))" class="btn btn-outline btn-sm">
@@ -3575,7 +3670,7 @@
                         </select>
                         <p id="research-study-hint" style="font-size:0.8rem;color:#3E4A57;margin:4px 0 0;">${tdT('td.research.study.hint')}</p>
                     </div>
-                    <p style="font-size:0.8rem;color:#3E4A57;margin:0 0 20px;">${tdT('td.research.paperLog')}</p>
+                    <p id="research-paper-log" style="font-size:0.8rem;color:#3E4A57;margin:0 0 20px;">${tdT('td.research.paperLog')}</p>
 
                     <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px;">
                         <div style="border:1px solid #D0D7DE;border-radius:6px;padding:16px;">
@@ -3697,6 +3792,11 @@
                     select.addEventListener('change', scope);
                 });
             }
+            // An administrator's files hold every teacher's paper logs.
+            window.FirebaseService?.resolveTeacherScope?.().then((scope) => {
+                const note = document.getElementById('research-paper-log');
+                if (note && scope && scope.isAdmin) note.textContent = tdT('td.research.paperLogAll');
+            }).catch(() => { /* the note stays on this account's classes */ });
         }
 
         function closeResearchExportPanel() {
@@ -3891,6 +3991,7 @@
                     setTimeout(() => downloadFile(overlap, `study_overlap_${dateStr}.${ext}`, mime), 1500);
                 }
                 closeResearchExportPanel();
+                if (ex.paperLogsRefused) mvAlert(tdT('td.research.paperLog'));
             } catch (e) {
                 console.error('[analysis export] failed:', e);
                 reportResearchExportError(e, 'td.alert.analysisExportFailed');
@@ -3900,7 +4001,11 @@
         }
 
         function reportResearchExportError(error, fallback) {
-            mvAlert(error?.collections ? tdT('td.alert.readFailed').replace('{collections}', error.collections) : tdT(fallback));
+            if (!error?.collections) { mvAlert(tdT(fallback)); return; }
+            const why = error.why || {};       // analytics/events-copy.js
+            mvAlert([tdT('td.alert.readFailed').replace('{collections}', error.collections),
+                why.limit && tdT('td.alert.readLimit'), why.line && tdT('td.alert.readLine'), why.kept && tdT('td.alert.readKept')
+            ].filter(Boolean).join('\n\n'));
         }
 
         // The manipulation check (research-analytics-export.js), one row per
@@ -3989,6 +4094,7 @@
             try {
                 await ex.downloadAllExports({ format: 'csv' });
                 closeResearchExportPanel();
+                if (ex.paperLogsRefused) mvAlert(tdT('td.research.paperLog'));
             } catch (e) {
                 console.error('[research export] download all failed:', e);
                 reportResearchExportError(e, 'td.alert.researchExportFailed');

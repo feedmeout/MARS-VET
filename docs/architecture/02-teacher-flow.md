@@ -8,7 +8,7 @@ no bundler:
 |---|---|---|
 | Teacher login | `ar-app/teacher-login.html` | Sign-in, registration, PIN activation request, pending-approval waiting room |
 | Teacher hub | `ar-app/hub.html` (~25,200 lines, HTML + its own scripts in `ar-app/js/pages/hub/`) | Classes, rosters, sessions, grading, authoring, print kits, analytics, admin |
-| Orchestration dashboard | `ar-app/teacher-dashboard/index.html` + `dashboard.js` (~5,500) | Live monitoring and interventions |
+| Orchestration dashboard | `ar-app/teacher-dashboard/index.html` + `dashboard.js` (~6,200) | Live monitoring and interventions |
 | Attention queue | `ar-app/teacher-dashboard/attention-queue.js` (~2,550) + `attention-spec.json` | "Who needs help now" rail, mounted on **both** the hub and the dashboard; its team-stuck rule is also the dashboard's stuck alert (`stuckTeams`) |
 | Collaboration rule | `ar-app/js/collab-trend.js` | "Collaboration dropping", one rule read by the dashboard's per-team alert and the rail's `collab-dropping` card |
 
@@ -157,8 +157,9 @@ reveals only after the gate. When the sign-in state or the teacher's doc has
 not answered after 9 seconds (`GATE_ANSWER_WAIT_MS`), `showHubStillWaiting` lays a
 notice over the hidden page: the connection is not responding, and one **Try
 again** button that reloads. The gate goes on waiting under it, so a late answer
-is treated like a prompt one, and the notice itself lets nobody in. Firestore
-gives a held read up after about 10 seconds: the browser's cached copy of the doc
+is treated like a prompt one, and the notice itself lets nobody in. A page on its
+way to the login page (`window.hubLeaving`) shows none. Firestore gives
+a held read up after about 10 seconds: the browser's cached copy of the doc
 answers if there is one, and otherwise the read has failed (step 3).
 
 1. **SDK sanity.** If Firebase is configured but the CDN script never arrived,
@@ -390,6 +391,17 @@ renders `MCAllStudents`; Admin runs `loadTeacherList()` and
 `mcLoadTeacherPinStatus()`; Analytics lazily loads the LA dashboard iframe
 (`ensureDashboardFrameLoaded`).
 
+The browser's Back and Forward move inside the hub. Each click that opens
+another place (`hubPlace`: the main tab, its inner tab, the open class) adds a
+step to the browser's history, without a change of the address; `popstate`
+opens that place again (`hubGoToPlace`) with the functions that the buttons use.
+Back from the first place leaves the hub, as does Back with no click before it.
+Over an open question or the New class form Back closes that first, as Cancel
+does, and the tab stays (`hubOnBack`, `mvCancelCard`); a name typed in the form
+is lost only after a question, also when the page is left.
+A class that was renamed or deleted since is not opened. The steps inside the
+story, scene and subject editors are not kept.
+
 My Classes has three columns: class sidebar, class detail pane, and the attention
 rail (`#attn-panel`, in `#mc-attn-aside`). The rail shows only while a lesson
 runs (`mcAttnRailWanted`: active, or locked within the last half hour), open
@@ -588,13 +600,19 @@ sandbox Reset) section. Every control carries an
   board. See `04-collab-realtime.md` § Scoring.
 - **Class name** (`mcSettingsRenameClass`): uniqueness and reserved-name
   guards; migrates the condition assignment and the PseudonymisedIds classroom
-  mapping so teams keep the same C##.
+  mapping so teams keep the same C##. A class of a paper condition asks first:
+  the `P_` code of its students is made of their name and the class name
+  (`freeTextIdentityKey`), so a new name gives every one of them a new code and
+  the answers of before no longer join.
+  While the server has not answered, the line under the field says that the new
+  name is being saved; when the save fails, the dialog says why and the line
+  that the class was not renamed. **Delete class** does the same.
 - **Delete class** (`mcSettingsDeleteClass`): the confirm names the
   live-session consequence when one applies; ends the session first and aborts on
   failure; removes the class from `marsvet-classes`/`teacherClasses`, releases its
   device-local name → C## mapping (so a class re-created under the same name
   mints a fresh C## instead of inheriting the deleted class's teams), deletes its
-  condition assignment, clears the selection. Teams and research data in Firebase
+  condition assignment and its published standings, clears the selection. Teams and research data in Firebase
   are deliberately untouched.
 - **Sandbox only** — **Reset sandbox** (`mcV2ResetDefaultClass`) replaces
   Delete for the built-in `Default Class`. Deletes the teacher's own
@@ -637,7 +655,7 @@ sandbox Reset) section. Every control carries an
   internally). Create teams with a condition picker locked to the class pin
   (`_conditionPickerHtml`), plus per-team management. All team CRUD writes
   the `teams` collection from `ar-app/js/team-manager.js` (set/update/delete in
-  `syncToFirebase`, `syncHealFieldsToFirebase`, `syncRosterEntryToFirebase`,
+  `syncToFirebase`, `syncHealFieldsToFirebase`, `_writeSeats`, `syncRosterRemovalToFirebase`,
   `syncTeacherFieldsToFirebase`, `syncMembershipToFirebase`,
   `deleteFromFirebase`); role claims live in `roleRotationHistory`
   (`stripMemberFromTeamCloud`, `deleteFromFirebase`).
@@ -654,6 +672,15 @@ sandbox Reset) section. Every control carries an
   The menu beside a name (`assign`) reads the class's teams again before it
   writes. It changes nothing when the chosen team is gone or full, or when a
   waiting student is on a team of another class by then (`_takenElsewhere`).
+  The seats are counted once more in the write itself: `_writeSeats` is a
+  transaction that reads the team on the server, refuses a fifth student
+  (roster and members together) and, in a move, takes the student off the old
+  team in the same commit. When two devices fill a last seat together, the
+  second reads that the team is full, and its list shows the four who sit
+  there. Without a line a transaction is not kept for later: nothing is
+  changed, and the teacher is told that the assignment was not saved.
+  Students placed together (the bulk move, **Form teams**) go in one
+  transaction.
 
 ### Session sub-tab (`mcRenderSessionSubtab`)
 
@@ -703,7 +730,8 @@ Two surfaces on one tab, switched by the class's pinned arm.
    for the selected class (scoped `teacherId == uid`; the admin waiver was
    deliberately removed) → class codes → `sessions` docs (`where classCode in …`,
    unioned with `className ==` and `classId == specId`, all scoped `teacherUid ==
-   uid`) → LA session ids → `events` with `eventType == 'writing_submission'`
+   uid`; of these only the ones whose team or lesson has the class's id count,
+   because a name comes back when a class is deleted or renamed) → LA session ids → `events` with `eventType == 'writing_submission'`
    (chunked `in` queries with index-fallback tiers, deduped by logical event
    identity across live and replay copies) → the teacher's own
    `gradingDecisions` (`where teacherUid == uid`, every class's, joined to the
@@ -716,10 +744,16 @@ Two surfaces on one tab, switched by the class's pinned arm.
    the analytics dashboard. Reports from the Week-0 training scenario
    (`LeaderboardSystem.isPracticeScenario` on the session's scenario) are
    dropped before grouping: the training scenario is excluded from all
-   scoring, and the pane says so under its intro note.
+   scoring, and the pane says so under its intro note. A team's station can
+   hold two reports of one lesson: its end hands in the draft of the teammate
+   in the Recorder's seat while the report that the Recorder had sent is still
+   on a phone with no connection. The card shows the one that the team sent
+   itself (`pendingSubmissionId`), the latest first, and the latest of all
+   where none was sent.
 2. An **auto-grade overlay** joins `cases_info_integration_validation` events
    keyed by team + scenario + location, with a session fallback: a suggested
-   percentage plus a Facts/Open/Roles-integrated breakdown. `unvalidated`
+   percentage plus a Facts/Open/Roles-integrated breakdown. A sent report takes
+   its sender's own check first. `unvalidated`
    results ("could not be checked") are never pre-filled as a number.
 3. Submissions group into **one card per (team, scenario, location)** — a
    collaborative report is one shared artifact and whoever tapped submit is just
@@ -747,8 +781,10 @@ Two surfaces on one tab, switched by the class's pinned arm.
    re-grade is accepted only on the teacher's own decision or an unstamped
    legacy one. `teamId` must not be a colleague's team, except for an admin and for
    a report of the teacher's own lesson (`mayGradeTeam` in `firestore.rules`).
-   The commit is time-bounded; a
-   timeout shows a persistent "grade not confirmed — keep the tab open" alert
+   When the report was graded on another computer in the meantime, the hub asks
+   which grade stays; "Keep the saved grade" copies that decision to the report's
+   other submissions, so the card leaves the waiting list. The commit is
+   time-bounded; a timeout shows a persistent "grade not confirmed — keep the tab open" alert
    rather than a false failure or success.
 5. The graded list is paged (10 most recent, "Show all" toggle). A closed row
    names the team, its grade, the story, the station and the word count.
@@ -776,6 +812,12 @@ scenario is excluded from all scoring. `window.mcPpSave` merges the edited cells
 of the weeks in `_ppDirty` with the latest book in a transaction. Where two
 devices changed the same cell to different values, the teacher sees both and
 can confirm a replacement or leave the entries in the form.
+
+**PAPER classes — a paper student's answers** (the `#ppd` section under the observer
+coding, `mcPpdFind`). "Delete a paper student's answers" takes the class and the name as
+they are typed at the survey, counts the teacher's own answers under the code they make,
+and after a yes files a `deletionRequests` document
+([07-security-privacy.md](07-security-privacy.md), "Filing a request").
 
 **PAPER classes — observer coding** (the `#ppo` section under the log, `mcPpo*`).
 The teacher (or an observer in the room) types in the printed set's observer sheet:
@@ -868,8 +910,10 @@ ended and a demo that starts again set `window.hubLeaving` first.
     registered subject, that each question has its text and two options or more
     (the phones leave out a question without options; `checkEditAnswers` asks the
     same of an edited story, and words in each option, and
-    `saveScenarioToFirebase` asks for its title), a `___` blank where full writing help applies, and
-    every media address: `unseenMedia` finds one the students' Station Info
+    `saveScenarioToFirebase` asks for its title), a `___` blank where full writing help applies,
+    the writing instructions where it does not (from week 4 on, `storyFullHelp`: the
+    phones show no form there, and the editor's save asks the same at every station
+    with a writing task), and every media address: `unseenMedia` finds one the students' Station Info
     panel would not show (it draws images and diagrams over https, and links
     videos and documents). It then converts via `storyToScenario()` and writes
     `customScenarios/{uid}__{scenarioId}` with `ownerUid` (id built by
@@ -973,7 +1017,7 @@ ended and a demo that starts again set `window.hubLeaving` first.
 
     | Side | `data-cm` | What it holds |
     |---|---|---|
-    | 1 | `case` | The situation; the four steps with their minutes (check, share, connect, report: 4, 7, 4 and 5 of 20, the app's shares); the picture with every point's number on it and a line from the number to its object; a line of writing for each point, with a box the Critic ticks once the whole team has heard it. A clue that every role sees is asked here, with a column of boxes for each role; a point for some roles only says "Only on the cards of: …" and has room for what the team learned. At the foot, upside down, the answers to the questions asked here; the first step tells the team to cover them |
+    | 1 | `case` | The situation; the four steps with their minutes (check, share, connect, report: 4, 7, 4 and 5 of 20, the app's shares); the picture with every point's number on it and a line from the number to its object; under it the pictures the teacher gave by web address, with their captions; a line of writing for each point, with a box the Critic ticks once the whole team has heard it. A clue that every role sees is asked here, with a column of boxes for each role; a point for some roles only says "Only on the cards of: …" and has room for what the team learned. At the foot, upside down, the answers to the questions asked here; the first step tells the team to cover them |
     | 2 | `report` | The decision points of the station, for the vote before the writing, as in the app; the task with its language aim (seam `LANGUAGE-AIM`); the form in weeks 0 to 3 and for a library scenario, with a free line for what it does not ask, lines to write on otherwise; the hints; the sentence starters of the task's genre, in English in every set (seam `STARTERS-BY-GENRE`); the station's words; the check before signing; the four signatures. A Greek set says over the form that the report is written in English, as the app does. The team keeps the sheet, for the next station's report asks for facts of this one, and hands them all in at the end |
     | 3 and 4, Asymmetric | `cards`, `data-face` | Four cards to cut out, one for each role, printed front and back: what the role does, its piece of evidence, its key detail and job, and the question of every clue that only some roles see and this role is among |
     | 3 and 4, Symmetric | `evidence`, `data-face` | One sheet that the whole team reads: every role's piece, what each role does with its job, and the question of every clue, with a column of boxes for each role |
@@ -993,6 +1037,17 @@ ended and a demo that starts again set `window.hubLeaving` first.
     label and prompt in the list. A point that a teacher adds to a copy of a built-in
     story comes after the others, with its label and prompt and without a number on
     the picture.
+
+    **A picture by web address prints too.** The images and diagrams of a station's
+    media (`arObjects`), which the app shows under Station Info, stand on the case,
+    three to a row; all the pictures of a side share the room that one has, so the
+    text keeps its letters. The hub's Content-Security-Policy lets a page show a
+    picture of any https address, and showing or printing it needs no permission
+    from its server. `cmReadPictures` waits eight seconds for each. One that does
+    not come (gone, refused, or an address without https) does not stop the set, as a
+    scene's own picture does: the note over the pages names it and its station before
+    anybody prints, and says to upload it in the Scene Builder. Videos and documents
+    are links in the app and are not printed. (Seam `PAPER-WEB-PICTURES`.)
 
     **One decision at a time.** The app tells a team where its choice led before it
     asks the next question. A side with more than one decision box therefore says to
@@ -1125,8 +1180,9 @@ ended and a demo that starts again set `window.hubLeaving` first.
   is selected. Above the table a line states the weights in force, e.g.
   "Scoring: Standard (word count 35 · turn balance 25 · info sharing 25 ·
   consensus +15)", the documented defaults where an educator sees the board; its
-  Export CSV appends each team's preset and weights as five last columns. The
-  board pools every run of the class's window (the newest 500 sessions), and a
+  The Excel file appends each team's preset and weights as five last columns. The
+  board pools every run of the class (its newest 500 sessions, by the class's id,
+  so the lessons from before a rename count too), and a
   device that does not hold their events yet reads them a lesson or two per
   visit under the read bound (`docs/architecture/06-research-analytics.md`); a
   run still loading is neither scored nor counted Done, and a second line says
@@ -1164,11 +1220,12 @@ live-sync), and the role responsibility table.
   (`scopeResearchQuery` — the admin waiver is deliberate here; the export
   *is* the deployment-wide dataset), merges into the `DataExport` pipeline's three
   research tables (learning_analytics, rashomon_sharing, session_log), and adds
-  `questionnaires`, `paper_micro_surveys`, owner-scoped `paperProgress`
-  (`fetchOwnedPaperProgress`) and the provisional→final id crosswalk from
-  `pseudonymised_ids` (`fetchIdCrosswalk`). The paper log is the account's own
-  for an admin too, because the rules `list` it by owner alone; the note beside
-  the buttons and the closing message say so. **7 CSVs** plus
+  `questionnaires`, `paper_micro_surveys`, `paperProgress`
+  (`fetchPaperProgress`: every teacher's for an admin, the account's own for
+  anyone else) and the provisional→final id crosswalk from
+  `pseudonymised_ids` (`fetchIdCrosswalk`). Where the deployed rules still list a
+  paper log to its owner alone, an admin's export holds the account's own logs
+  and the closing message says so. **7 CSVs** plus
   `known_discontinuities_<date>.json` (the seam register a CSV cannot carry; see
   06-research-analytics.md), or one JSON bundle with the register in its metadata.
   A **Study** selector above the buttons (filled by `loadExportStudies` when the
@@ -1214,15 +1271,20 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
 ### Live listeners and scoping (`setupRealtimeListeners`)
 
 - **`sessions`** `where endTime == null`, plus `where teacherUid == uid` for
-  non-admins. Each doc is a student's LA session; docs group into team cards keyed
-  `teamName || doc id` (`updateGroup`). A team's last session stays for a minute
+  non-admins. Each doc is a student's LA session; docs group into one card a team
+  (`_teamOf`: by the team's id, and for a phone that sent none by the name, unless the
+  class or the teacher is another). The card's key is the name it shows; when another
+  team on the page has the same name (another teacher's, on an admin's page), the class
+  or the team's code is added to it (`_newGroupId`). Events, team documents, drafts and
+  hints find their card by the session or the team's id. A team's last session stays for a minute
   after it closes (`_sessionClosed`): every page change closes it, and the AR view opens it
   again. `_sessionBelongsToCurrentClass`
   checks the teacher and lesson code first. Where the code is missing, it uses
   the class id, then time with a 10-minute
   clock-skew tolerance — so a lagging school tablet does not erase a present
   student and a concurrent second class does not leak in.
-- **`events`** ordered desc, limit 100, plus the teacherUid scope. Feeds the
+- **`events`** from ten minutes before the lesson (the rail's own question,
+  `eventsSince`; the newest 100 without the rail), plus the teacherUid scope. Feeds the
   activity feed, per-team stats, the "active within 10 min" definition
   (`ACTIVE_WINDOW_MS`, 85) and the selected team's collaboration tiles.
 - **`teams`** scoped `where classId == <current class>` once a session resolves —
@@ -1235,6 +1297,11 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   a reload. When the startup question had no answer, the listener's first one stands
   for it and lifts "Session unknown".
 - All listeners drop docs mid-erasure via `MarsErasure.isErasing`.
+- The database ends a listener that it refuses (its rules, or the free plan's reads of
+  the day used up) for good. `_listen`, and `listen` on the rail, ask again by
+  themselves (`js/connection-watch.js` `listen`): after 1, 2, 4 and 8 minutes, then
+  every 15, as each try counts as a read, and not in a tab behind another one. The
+  first answer after a refusal also closes the sessions that ended meanwhile.
 
 ### Panels
 
@@ -1270,7 +1337,9 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   announces each change (`marsvet-connection`). The strip under the header then
   says since when, and that the teams are shown as they were at that time. While it
   lasts no alert is raised about a team, and the page goes on by itself when the
-  connection is back.
+  connection is back. With a connection but refused listeners it reads "No news", and
+  the strip says since when, that the page keeps trying, and, with the day's limit
+  reached, that the app works again at 10:00 in the morning, Greek time.
   On a phone (up to 600 px) the header is four short rows: the way back beside
   the language switch, the title and its connection, the session code, then
   the buttons side by side, each an icon over its word.
@@ -1289,7 +1358,9 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   live cards via a MutationObserver, so the KPI and the rail cannot disagree; it
   is a button that brings the rail into view (`showNeedsAttention`). On a phone
   the four sit in one short row.
-- **Teams Overview grid**: one card per team; clicking selects. On a phone a card
+- **Teams Overview grid**: one card per team; clicking selects. While it waits for
+  teams it also says that students who take no part in the research are not shown (the
+  app signs them out and writes nothing, so the page cannot see them). On a phone a card
   is a short row (name, status, station and progress). Its progress, its
   details' and the KPI's Avg Progress are the share of the lesson's reports
   that the team has sent (`_displayProgress`, from the drafts feed);
@@ -1305,7 +1376,7 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   `getSessionDuration`), Members, Last Active — then the **per-role share of
   logged contributions** (a stacked bar and each role's name and percentage beside its
   icon, from `_teamTurnCounts`, the canonical turn set over the team's events of the
-  lesson, `_lessonEvents`: the rail's feed of the last hour with this page's own, which
+  lesson, `_lessonEvents`: the rail's feed of the lesson with this page's own, which
   keeps only the class's last 500; dashes when nothing is
   logged; `_roleShareHTML`; an icon is lit when a member's seat holds the
   role, so in a team of two or three a paired seat lights both of its roles,
@@ -1321,8 +1392,9 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   a dialog, and **Open grading**, `_teamReportsHTML` / `openTeamReport`), the actions
   card ("Send to <team>") and Collaboration Analytics (turn-taking doughnut via
   Chart.js over the canonical `contribution-types.js` turn set, turn balance, info
-  integration, word count (each station's newest report), hints used — the hints the teacher sent from the page
-  plus the help the team opened, each named under the figure). Narrower than
+  integration, word count (each station's newest report), hints used — the hints the teacher sent in the lesson
+  plus the help the team opened, each named under the figure; those sent before the
+  page was loaded are read once from `hints` when the team is chosen, `_readHintsSent`). Narrower than
   1200 px the rail comes before the teams, and the team panel opens as a sheet
   titled with the team's name when a team is chosen (`selectGroup` →
   `_showTeamPanel` → `_openTeamSheet`; a dialog while open, Escape or Close shut
@@ -1345,7 +1417,7 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
 - **Alert engine** (`checkGroupAlerts`): **stuck** (`stuck_group`), the
   rail's own team-stuck rule read through `AttentionQueue.stuckTeams()` (nothing
   from the team for 5 minutes: no event, no change to its open draft, no help
-  request, no report; over the rail's events of the last hour), raised for the teams the rule names (matched by
+  request, no report; over the rail's events of the lesson), raised for the teams the rule names (matched by
   team id, `_stuckByRule`) and cleared when it stops naming them
   (`_clearRuleAlerts`); while the rule has no reading (the rail not mounted, or its
   events not yet arrived) nothing is raised. The rail's re-render is the cue
@@ -1495,9 +1567,12 @@ stopped again, or a later pause was forgotten (`isDismissed`).
   **codes** are included as `code_XXXX` ids (`teamIdsFor`) because a device whose roster
   read was denied publishes under them. No teams resolved means **no listener at
   all**, not an unscoped one.
-- `events` from the last hour, and from no more than ten minutes before the lesson
-  started, scoped `teacherUid == uid` for non-admins. The time
-  it starts from goes by ten minutes and stays for the lesson (`eventsSince`), and the
+- `events` from ten minutes before the lesson started (from an hour back with no
+  lesson, or an hour after the time of one that nobody ended was up), scoped
+  `teacherUid == uid` for non-admins. The time
+  it starts from goes by ten minutes and is the same whenever a page opens in the
+  lesson (`eventsSince`), so a page loaded again within half an hour pays only for
+  what is new, and the
   live dashboard's feed asks with the same one: two equal queries on a page are one listener, so
   the database delivers and counts each event once. The
   queue **waits for `window.MARSVET_TEACHER_SCOPE`** (`waitForTeacherScope`)
@@ -1521,7 +1596,11 @@ stopped again, or a later pause was forgotten (`isDismissed`).
   nothing arrives from any team, and the rules would name them all as stuck. So the
   queue judges nothing until 20 s after the connection is back: the cards stay as
   they were, a card can still be dismissed, `stuckTeams()` returns null, and the
-  footer and the empty panel say that the page has no connection.
+  footer and the empty panel say that the page has no connection. While the database
+  refuses the events, the drafts or the reports, only the rules that read a team's
+  silence wait (`waitingRules`; with the day's limit reached `not-joined` too, as the
+  teams are not read again either). A request for help still raises its card, and the
+  footer and the empty panel say since when there is no news.
 - All snapshots pass the erasure filter.
 
 ### Signals
@@ -1532,11 +1611,11 @@ submission-flagged`.
 
 | Signal | Priority | Fires when | Actions |
 |---|---|---|---|
-| `help-requested` | high | a `help-requests` doc with the lesson's class code, whatever its time (the phone's clock may be wrong); shows team, role and the note | **Mark resolved** → deletes the doc |
+| `help-requested` | high | a `help-requests` doc with the lesson's class code, whatever its time; shows team, role, the note and how long ago: by the server's time, and without one by the moment this page had it, never by the phone's clock | **Mark resolved** → deletes the doc |
 | `permission-denied` | high | a `client_errors` doc in the session window containing `NotAllowedError`; headline "browser permission blocked" | **Send fix steps** → hint "Allow the site in your browser's site settings, then reload the page." (+ `textEl`) with Chrome's site-settings support URL, to the team, or to every joined team when the error carries no team id |
 | `not-joined` | high | session **active**, at least 8 min in (`SESSION_START_GRACE_MIN`), and a team has fewer members than its roster (`maxSize` for a team without one) — so a fully-rostered team nobody could join still fires, and a team that has lost a student for good does not; with some members in, the card says that the team is not complete (`headlineSome`) and how many have joined | **Show class code** (display + clipboard; there is no push channel to someone not in the app); **Reassign role** → opens My Classes → Teams |
 | `not-unlocked` | high | session state `locked` for at least 3 min (`NOT_UNLOCKED_THRESHOLD_MIN`) and the lesson's time not over | **Unlock now** → `window.unlockClassSession()` on the hub, awaiting its boolean, or a direct `classSessions` update on the standalone dashboard |
-| `team-stuck` | med | session active; team has members and has not finished the story; nothing from the team since the start for at least 5 min: no event of any kind, no change to its open draft, no help request, no report (a team that has done nothing at all: 10 min from the start). The time of a pause is not counted. Until 3 Dec 2026 the rule timed the team at its station (10 min without a new location and 5 without a hotspot), which flagged teams at work at one station. **PAPER-arm teams are excluded** (`isPaperArmTeam`) — they emit no AR telemetry, and flagging them permanently would bias teacher attention by study arm. The live dashboard's stuck alert reads the same rule (`stuckTeams`). Headline "may be stuck"; detail: "Nothing from the team for {minutes} minutes: no clue opened, nothing shared, no writing. They may need help." | **Send hint** → hint doc to the team: "Teacher hint: open AR View again and look closely — there may be clues you missed." (+ `textEl`, `kind: 'location'`) |
+| `team-stuck` | med | session active; team has members and has not finished the story; nothing from the team since the start for at least 5 min: no event of any kind, no change to its open draft, no help request, no report (a team that has done nothing at all: 10 min from the start). The time of a pause is not counted, also after a reload: the lesson's document keeps the pauses that are over (`pauses`). Until 3 Dec 2026 the rule timed the team at its station (10 min without a new location and 5 without a hotspot), which flagged teams at work at one station. **PAPER-arm teams are excluded** (`isPaperArmTeam`) — they emit no AR telemetry, and flagging them permanently would bias teacher attention by study arm. The live dashboard's stuck alert reads the same rule (`stuckTeams`). Headline "may be stuck"; detail: "Nothing from the team for {minutes} minutes: no clue opened, nothing shared, no writing. They may need help." | **Send hint** → hint doc to the team: "Teacher hint: open AR View again and look closely — there may be clues you missed." (+ `textEl`, `kind: 'location'`) |
 | `idle-writer` | med | session active; a `teamDrafts` doc for the current class, not submitted, updated after session start, idle at least 5 min (`IDLE_WRITER_THRESHOLD_MIN`), the time of a pause not counted | **Send nudge** → `nudges` doc "Keep going — you are on the right track." (+ `textEl`); **Add scaffolding** (spec id `add-scaffolding`) → `interventions` `{kind:'scaffolding-bump', delta: 1}`, the document the dashboard's HIGH button writes: full writing support for the current lesson, which the dashboard's LOW takes back off |
 | `collab-dropping` | low | session active for at least 10 min; an **AR-arm** team (paper teams log no app telemetry) that has not finished the story, where a role that acted earlier in the session (contribution, vote, share or hotspot tap) has logged nothing in the last 10 min while its teammates logged at least 3 contributions — `evalCollabDropping` over the events cache, the same rule (`js/collab-trend.js`) as the dashboard's per-team alert. Detail names the quiet role(s) in the teacher's language | **Nudge turn-taking** (`nudge-turns`) → hint doc to the team: "Teacher note: make sure every role gets a turn — ask your quietest teammate what their role found." (+ `textEl`) |
 | `submission-flagged` | low | a `pendingSubmissions` doc with `status:'final'` finalised inside the session's window, for a team in the current class: a form with blanks left empty (the team's `teamDrafts` doc holds them; the words of an option nobody ticked are not one), or free writing below 60 words; either above 250 (`evalSubmissionFlagged`) | **Review** → opens My Classes → Grading |
@@ -1566,7 +1645,7 @@ Line numbers are `ar-app/hub.html` unless another file is named.
 | `teacherConditions/{uid}` | pin hydration on every sign-in; `watchConditionPins` listener while the hub is open | `saveConditionAssignments` per-class merge; the listener's give-back; one-time migration write |
 | `settings/classes`, `settings/conditionAssignments` | legacy one-time migrations | legacy compatibility write, one release |
 | `classSessions` | recovery (`dashboard.js`), doc watchers (`dashboard.js`), grading class-code join, sandbox-reset sweep, student live-follow (`app.js`) | supersede-other-class end, prior-active sweep, publish, lock, unlock, end, end-on-class-delete; `dashboard.js` (end, lock and auto-lock paths); attention-queue unlock; revision marker delete-only |
-| `teams` | Teams-tab hydration; dashboard listener scoped by classId; `team-manager.js` reads (`fetchTeamFromFirebase`, `refreshClassTeamsFromCloud`, `syncTeamCounterFromCloud`, `loadTeamsFromFirebase`, `_retireTeamIdIfPlayed`) | `team-manager.js` CRUD (`syncToFirebase`, `syncHealFieldsToFirebase`, `syncRosterEntryToFirebase`, `syncTeacherFieldsToFirebase`, `syncMembershipToFirebase`, `deleteFromFirebase`); Students-tab roster/member strips |
+| `teams` | Teams-tab hydration; dashboard listener scoped by classId; `team-manager.js` reads (`fetchTeamFromFirebase`, `refreshClassTeamsFromCloud`, `syncTeamCounterFromCloud`, `loadTeamsFromFirebase`, `_retireTeamIdIfPlayed`) | `team-manager.js` CRUD (`syncToFirebase`, `syncHealFieldsToFirebase`, `_writeSeats`, `syncRosterRemovalToFirebase`, `syncTeacherFieldsToFirebase`, `syncMembershipToFirebase`, `deleteFromFirebase`); Students-tab roster/member strips |
 | `roleRotationHistory` | Students-tab claim lookup; `team-manager.js` (`stripMemberFromTeamCloud`, `deleteFromFirebase`) | current-week claim release; team-manager claim writes |
 | `sessions` | grading join (scoped `teacherUid`); dashboard groups listener (`dashboard.js`); exports | — student-written |
 | `events` | grading `writing_submission` + auto-grade validation events; dashboard feed (`dashboard.js`); attention-queue last-hour cache; exports | `condition_assigned` log |
@@ -1578,9 +1657,9 @@ Line numbers are `ar-app/hub.html` unless another file is named.
 | `customScenarios/{uid}__{id}` | editor load, hub overlay, dashboard scenario labels | editor save / reset, story publish, scene-builder wiring |
 | `customScenes/{cs__uid__…}` | scene-builder load/delete checks | scene save, delete, legacy retire |
 | `subjects/{id}` | SubjectsRegistry load | save, delete |
-| `paperProgress/{uid}__{specId}` | paper-grading load (legacy adopt); export (`fetchOwnedPaperProgress`, owner-scoped) | `mcPpSave` transaction |
+| `paperProgress/{uid}__{specId}` | paper-grading load (legacy adopt); export (`fetchPaperProgress`: all for an admin, else owner-scoped) | `mcPpSave` transaction |
 | `observer_codes/{uid}__{classId}__{teamId}__W#__S#` | Grading pane observer coding (`mcPpoLoad`); research export (owner-scoped) | `mcPpoSave` (whole-record `set`) |
-| `questionnaires`, `paper_micro_surveys` | exports only | — |
+| `questionnaires`, `paper_micro_surveys` | exports; the count before a paper student's answers are deleted (`mcPpdFind`) | — |
 | `pseudonymised_ids` | exports (`fetchIdCrosswalk`); the `T###` mint census reads the retired team ids (`PseudonymisedIds.highestRetiredTeamNum`) | `team_T###` at mint (`PseudonymisedIds.mintTeamId`); its `retired` mark (`PseudonymisedIds.retireTeamId`, from `TeamManager.deleteTeam` and `stripMemberFromTeamCloud`) |
 
 ---
@@ -1611,6 +1690,12 @@ Line numbers are `ar-app/hub.html` unless another file is named.
   page has its own `withWriteDeadline`) and the UI distinguishes
   rejected, unconfirmed and confirmed. No hub page enables IndexedDB persistence,
   so a queued write dies with the tab — and the timeout copy says exactly that.
+  A refused class save, grade, paper grade or placement in a team names its
+  reason (`hubSaveRefused`): signed out, no right, no connection, or the free
+  plan's limit for the day (`resource-exhausted`), with the hour from which the
+  app works again (10:00 in Greece). At that limit Firestore refuses a
+  transaction but keeps a plain write waiting without a word, so a grade that
+  is not answered in 10 s asks once with a transaction (`hubAtDayLimit`).
   The dashboard is the exception: `Dashboard.init` enables offline persistence
   with `synchronizeTabs`.
 

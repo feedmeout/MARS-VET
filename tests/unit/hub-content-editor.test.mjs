@@ -419,6 +419,7 @@ test('a question with a single option is not saved as finished', async () => {
 /**
  * The title emptied in the form of a story that has one: it was saved, and
  * students in English saw a story without a title. A new story asks for it.
+ * The message spoke of publishing, and the teacher had pressed Save.
  * Fails against the unmodified tree: 1 of 1.
  */
 test('an edited story is not saved without its title', async () => {
@@ -427,11 +428,47 @@ test('an edited story is not saved without its title', async () => {
         field('edit-name-en').value = title;
         await ctx.saveScenarioToFirebase();
         assert.equal(ctx.saved, undefined);
-        assert.deepEqual(alerts.splice(0), ['Please enter a story title before publishing.']);
+        assert.deepEqual(alerts.splice(0), ['The story has no title. Write one before you save.']);
     }
     field('edit-name-en').value = 'Our title';
     assert.deepEqual((await save()).name.en, 'Our title');
     assert.deepEqual(alerts, []);
+});
+
+/**
+ * The same emptied in the editor: from week 4 on the students of that station
+ * met an empty writing task. A form opened at a station without a task and
+ * left blank makes none, or the team would owe a report there. Fails against
+ * the unmodified tree: 1 of 1.
+ */
+test('from week 4 on, an edited story is not saved with a writing task without instructions', async () => {
+    const late = { ...scenario(), week: 4 };
+    const { ctx, field, alerts, save } = await editor(late);
+    ctx.switchWritingLocation('1');
+    field('edit-writing-instructions').value = ' ';
+    ctx.switchWritingLocation('0');
+    await ctx.saveScenarioToFirebase();
+    assert.equal(ctx.saved, undefined);
+    assert.match(alerts.splice(0)[0], /station 2 has no instructions/);
+    assert.equal(field('writing-location-select').value, 1, 'the station is on screen');
+    field('edit-writing-instructions').value = 'Write it';
+    assert.equal((await save()).locations[1].writingTask.instruction.en, 'Write it');
+    assert.deepEqual(alerts, []);
+
+    // A story of the wizard: one report, at its last station.
+    const own = { ...scenario(), week: 4 };
+    own.locations[0].writingTask = null;
+    const second = await editor(own);
+    second.field('edit-writing-instructions').value = 'No, not here';
+    second.ctx.switchWritingLocation('1');
+    second.ctx.switchWritingLocation('0');
+    second.field('edit-writing-instructions').value = '';
+    assert.equal((await second.save()).locations[0].writingTask, null);
+    assert.deepEqual(second.alerts, []);
+
+    const early = await editor({ ...scenario(), week: 3 });
+    early.field('edit-writing-instructions').value = '';
+    assert.equal((await early.save()).locations[0].writingTask.instruction.en, '', 'the form of week 3 is enough');
 });
 
 test('MV-X-28 lines round-trip as hints and unchanged translations follow their lines', async () => {

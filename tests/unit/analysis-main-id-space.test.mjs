@@ -366,8 +366,9 @@ test('paper_progress and the attendance join read the same fetch', () => {
         'exportPaperProgress must go through the shared fetch');
     assert.ok(!/collection\('paperProgress'\)/.test(body),
         'and must not carry a second copy of the query');
-    const fetches = SRC.match(/collection\('paperProgress'\)/g) || [];
-    assert.equal(fetches.length, 1, 'exactly one paperProgress query in the module');
+    const reader = SRC.indexOf('async _getPaperProgressDocs(');
+    const outside = SRC.slice(0, reader) + SRC.slice(SRC.indexOf('\n    }\n', reader));
+    assert.ok(!/collection\('paperProgress'\)/.test(outside), 'the shared fetch alone asks for the logs');
 });
 
 test('paper_progress carries the writing grade, as the hub export does, and never the note', async () => {
@@ -378,8 +379,8 @@ test('paper_progress carries the writing grade, as the hub export does, and neve
     const table = JSON.parse(await ex.exportPaperProgress({ format: 'json' }));
     assert.deepEqual(table.map((r) => r.writing_grade), ['17/20', null]);
     const csv = await ex.exportPaperProgress();
-    assert.match(csv.split('\n')[0], /,station2_done,writing_grade$/);
-    assert.match(csv.split('\n')[1], /,17\/20$/);
+    assert.match(csv.split('\n')[0], /,station2_done,writing_grade,teacher_id$/);
+    assert.match(csv.split('\n')[1], /,17\/20,$/);
     assert.doesNotMatch(csv, /Private/);
 });
 

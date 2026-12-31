@@ -15,14 +15,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { hubSource } from './source.mjs';
+import { hubSource, fn } from './source.mjs';
 
 const HUB = hubSource();
 
 const RENAME = (() => {
     const at = HUB.indexOf('function mcSettingsRenameClass()');
     assert.notEqual(at, -1, 'mcSettingsRenameClass not found — renamed?');
-    return HUB.slice(at, at + 5000);
+    return fn(HUB, 'mcSettingsRenameClass');
 })();
 
 test('the mapping migration runs BEFORE the class is saved', () => {

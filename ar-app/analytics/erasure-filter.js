@@ -53,6 +53,18 @@
             if (!Array.isArray(docs)) return [];
             return docs.filter((d) => !MarsErasure.isErasing(d));
         },
+
+        /**
+         * The query for the tagged docs alone, for a caller that keeps a copy
+         * of what it read and asks which of its docs were tagged since. It
+         * finds docs to leave out; it never stands in for keep().
+         *
+         * @param {object} query - Firestore query or collection
+         * @returns {object} the query for the docs that are mid-erasure
+         */
+        tagged(query) {
+            return query.where('_erasurePending', '==', true);
+        },
     };
 
     root.MarsErasure = MarsErasure;

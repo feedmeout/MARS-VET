@@ -101,6 +101,43 @@ the default run). After a target SVG changes, recompile its camera target:
   does not have, no test that cannot fail.
 - One branch per change, reset from `origin/main` after each merge.
 
+## What a lesson costs
+
+The database is on the free plan: 50,000 reads and 20,000 writes a day for the
+whole app, counted from 10:00 to 10:00 Athens time. When either is used up, no
+page has data and no lesson can run until 10:00.
+
+Measured on 31 December 2026 on the emulators, with one team of four at a real
+pace and the teacher's live page open, and calculated for a class of 28 (seven
+teams), 45 minutes and two stations:
+
+| | Reads | Writes |
+|---|---|---|
+| The students' phones | 8,050 | 5,280 |
+| The teacher's live page | 4,750 | 12 |
+| **The lesson** | **12,800** | **5,300** |
+| The hub open beside it on another device | 3,950 more | 3 more |
+
+- **How many fit in a day**: three such lessons, with room for the rest of the
+  day's use. A fourth would take all that is left of both limits. For classes of
+  another size, count the teams: a team of four costs about 1,850 reads and
+  760 writes, so plan for no more than 20 teams a day.
+- **What the writes are**: six in ten are the research events, one document
+  each, and the live page reads each of them once. The rest are the Recorder's
+  check-ins (`teamSeats`), the session records and the report's drafts.
+- **When more are planned**: put them on different days, or on the two sides of
+  10:00, since a lesson that ends before 10:00 counts with the day before. Keep
+  one teacher page open for each lesson. Leave the Analytics page, exports,
+  backups and erasure runs for a day without lessons: they read thousands of
+  documents from the same allowance.
+- **What is used so far today**: Firebase console, Firestore Database, Usage.
+- **Before a change adds a listener, a timer or a write to every lesson**,
+  multiply it: a write that the team follows costs a write and up to five
+  reads, for each team, each time. These tests hold the counts:
+  `tests/unit/recorder-seat.test.mjs` (the check-ins),
+  `tests/unit/role-week-from-id.test.mjs` (the role claims) and
+  `tests/firestore-rules/team-read-cost.test.mjs` (what a rule looks up).
+
 ## Deliberate product decisions (do not "fix")
 
 - **The printed set is four sides of A4 for each station and team** (the owner,

@@ -14,7 +14,8 @@ const uid = 'teacher';
 const user = { uid, email: 'test@example.org' };
 const auth = () => ({ currentUser: user });
 const firebase = { auth, firestore: { FieldValue: { serverTimestamp: Date.now, arrayRemove: id => ({ remove: id }) } } };
-const bounded = { hubWithTimeout: loadFn(hub, 'hubWithTimeout'), HUB_SAVE_TIMEOUT_MS: 25 };
+const bounded = { hubWithTimeout: loadFn(hub, 'hubWithTimeout'), HUB_SAVE_TIMEOUT_MS: 25,
+    hubSaveRefused: loadFn(hub, 'hubSaveRefused', { hubT: t, hubErrorText: loadFn(hub, 'hubErrorText', { hubT: t }) }) };
 const pending = () => new Promise(() => {});
 const storage = () => {
     const data = new Map();
@@ -76,6 +77,8 @@ test('MV-X-17: creating and deleting stop on refusal and continue on a late conf
             scope.AppState.setSelectedClass = name => selected.push(name);
             const ids = { 'mc-v2-new-name': { value: 'Created' }, 'mc-new-class-status': status };
             const pins = { New: {} };
+            // The line under Delete says that the save is on its way (class-saving.test.mjs).
+            scope.mcSettingsShowStatus = noop;
             const saving = loadFn(hub, create ? 'mcV2SubmitCreateClass' : 'mcSettingsDeleteClass', {
                 ...scope, mvConfirm: async () => true, mcValidDeliberationSeconds: () => true,
                 mcV2GetSelectedRadio: name => (name === 'mc-v2-track' ? 'tourism' : ''),

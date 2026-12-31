@@ -109,9 +109,11 @@ test('all six quick actions and Broadcast share the fixed path', () => {
     // bypass the resolver and silently regress.
     const calls = (SRC.match(/this\.sendMessageToGroup\(/g) || []).length;
     assert.ok(calls >= 6, `expected every action to route through it, found ${calls}`);
-    // And only sendMessageToGroup may address the hints collection.
-    const hintWrites = (SRC.match(/collection\('hints'\)/g) || []).length;
+    // And only sendMessageToGroup may write to the hints collection (the page
+    // also reads there what the lesson's teams were sent: _readHintsSent).
+    const hintWrites = (SRC.match(/collection\('hints'\)\s*\.doc\(/g) || []).length;
     assert.equal(hintWrites, 1, 'only one place may write hints');
+    assert.equal((SRC.match(/collection\('hints'\)\s*\.(?!doc\()\w+/g) || []).join(), "collection('hints')\n                .where", 'and one reads them');
 });
 
 test('broadcast doc ids cannot collide', () => {
@@ -145,11 +147,11 @@ test('the teams listener reads the field team docs actually have', () => {
     assert.notEqual(end, -1, 'the scope refresher follows it');
     const listener = SRC.slice(start, end);
     assert.ok(listener.length > 400, 'the extracted listener must not be empty');
-    assert.match(listener, /this\.groups\[data\.name\]/,
+    assert.match(listener, /this\._teamOf\(\{ teamId: data\.id, teamName: data\.name,/,
         'the guard must read data.name');
-    assert.ok(!/this\.groups\[data\.teamName\]/.test(listener),
+    assert.ok(!/\bdata\.teamName\]/.test(listener) && !/teamName: data\.teamName/.test(listener),
         'data.teamName is always undefined on a team doc');
-    assert.match(listener, /renderGroupCard\(data\.name\)/,
+    assert.match(listener, /this\.groups\[groupId\]\.teamData = data;[\s\S]*renderGroupCard\(groupId\)/,
         'the re-render must use the same key — it passed undefined before');
 });
 

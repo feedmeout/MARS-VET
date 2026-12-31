@@ -246,7 +246,8 @@ test('in Greek, in one language', () => {
     assert.equal(p.chip(), 'Πρότεινες το A στον Καταγραφέα');
     p.answer('a', 'recorder');
     assert.equal(p.chip(), 'Ο Καταγραφέας έστειλε την απάντηση της ομάδας: A');
-    assert.equal(p.label(), 'Απάντηση');
+    // Not «Απάντηση» alone, which can be read as "give an answer".
+    assert.equal(p.label(), 'Δες την απάντηση');
     const h = page({ role: 'critic', lang: 'el' });
     h.ds.suggestOption(OPTIONS[0], null);
     h.seat('critic');

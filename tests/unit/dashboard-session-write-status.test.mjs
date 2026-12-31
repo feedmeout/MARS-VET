@@ -244,6 +244,20 @@ test('case 2c: a page that has lost the platform says so, and judges no team', a
     win.MARSVET_Connection.offlineSince = null;
     D.updateConnectionStatus('online');
     assert.equal(word.textContent, 'Connected');
+
+    // The connection is there, and the database refuses the page its news.
+    win.MARSVET_Connection.refusedSince = Date.now() - 60_000;
+    D.updateConnectionStatus('online');
+    D.updateAlertBar();
+    assert.equal(word.textContent, 'No news');
+    assert.equal(dot.className, 'status-dot offline');
+    assert.match(bar.innerHTML, /No news from the teams since .+\. The page keeps trying by itself; until then, the teams are shown as they were\./);
+    win.MARSVET_Connection.limitReached = true;
+    D.updateAlertBar();
+    assert.match(bar.innerHTML, /No news from the teams since .+: the app has reached its limit for today\. It works again at 10:00 in the morning, Greek time/);
+    win.MARSVET_Connection.offlineSince = Date.now();
+    D.updateConnectionStatus('online');
+    assert.equal(word.textContent, 'No connection', 'the connection first');
 });
 
 test('opening an unconfirmed Start from the hub keeps End available without announcing Active', async () => {

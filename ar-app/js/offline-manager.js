@@ -13,6 +13,8 @@ const OfflineManager = {
     isOnline: navigator.onLine,
     serviceWorkerRegistration: null,
     isInitialized: false,
+    // The database's free quota for the day is used up and something waits (limitReached).
+    limit: false,
 
     /**
      * Initialize offline manager
@@ -88,6 +90,7 @@ const OfflineManager = {
                 st.textContent = `
                     .offline-indicator { position: sticky; top: 0; flex: none; grid-row: 1; pointer-events: none; background: #B3261E; color: white; padding: 8px 16px; text-align: center; font-size: 0.85rem; z-index: 9999; display: none; }
                     .offline-indicator.visible { display: block; }
+                    .offline-indicator.at-limit { background: #3E4A57; }
                     .offline-indicator-icon { margin-right: 8px; }
                 `;
                 (document.head || document.documentElement).appendChild(st);
@@ -104,7 +107,17 @@ const OfflineManager = {
     updateOfflineIndicator() {
         const indicator = document.getElementById('offline-indicator');
         if (indicator) {
-            if (this.isOnline) {
+            const atLimit = !!(this.isOnline && this.limit);
+            if (this._limitAsked !== undefined) {
+                const icon = indicator.querySelector('.micon');
+                if (icon) icon.className = 'micon ' + (atLimit ? 'micon-clock' : 'micon-wifi-off');
+                indicator.classList.toggle('at-limit', atLimit);
+            }
+            if (atLimit) {
+                const label = indicator.querySelector(':scope > span:not(.offline-indicator-icon)');
+                if (label) label.textContent = this._limitText();
+                indicator.classList.add('visible');
+            } else if (this.isOnline) {
                 indicator.classList.remove('visible');
             } else {
                 // Re-resolve the copy on every show — the banner is created
@@ -141,6 +154,7 @@ const OfflineManager = {
         if (!window.MarsStates) return;
         const writingScreen = document.getElementById('writing-screen');
         if (!writingScreen) return;
+        this._limitBySubmit();
         let host = document.getElementById('writing-offline-state');
         if (!this.isOnline && writingScreen.classList.contains('active')) {
             if (!host) {
@@ -203,6 +217,71 @@ const OfflineManager = {
             });
         this._offlineProbe = probe;
         return probe;
+    },
+
+    /**
+     * A page heard from the database that the day's free quota is used up
+     * (resource-exhausted). Firestore keeps each write on the device and sends
+     * it by itself once the quota is back, at 10:00 in Greece, but only while
+     * the app is open: the student is told to open it again, for as long as
+     * something waits.
+     */
+    limitReached() {
+        if (this._limitAsked) return;
+        let waits = null;
+        try { waits = window.firebase.firestore().waitForPendingWrites(); } catch (e) { return; }
+        this._limitAsked = true;
+        const over = () => { this._limitAsked = this.limit = false; this.updateOfflineIndicator(); };
+        // With nothing waiting this answers at once, and nothing is said.
+        const show = setTimeout(() => { this.limit = true; this.updateOfflineIndicator(); }, 500);
+        waits.then(() => { clearTimeout(show); over(); }, () => { clearTimeout(show); over(); });
+    },
+
+    /**
+     * A write from the report's page, to the document `ref`. At the limit it
+     * waits in the queue and nobody hears of it, so where it has no answer
+     * after 20 seconds though the phone has a network, one read asks why. The
+     * writes that follow meanwhile ask nothing.
+     */
+    watchWrite(write, ref) {
+        if (this._watching) return;
+        this._watching = true;
+        const rest = () => { this._watching = false; };
+        const ask = setTimeout(() => {
+            if (!this.isOnline || this._limitAsked) { rest(); return; }
+            ref.firestore.runTransaction((tx) => tx.get(ref))
+                .catch((err) => { if (err?.code === 'resource-exhausted') this.limitReached(); })
+                .then(rest, rest);
+        }, 20000);
+        const answered = () => { clearTimeout(ask); rest(); };
+        write.then(answered, answered);
+    },
+
+    /**
+     * The same words right under the Submit bar: the line at the top scrolls
+     * away with the page, and it is after Submit that a student asks whether
+     * the report has gone.
+     */
+    _limitBySubmit() {
+        const bar = document.getElementById('writing-actions');
+        let note = document.getElementById('writing-limit-note');
+        if (!bar || !this.isOnline || !this.limit) { note?.remove(); return; }
+        if (!note) {
+            note = document.createElement('p');
+            note.id = 'writing-limit-note';
+            note.style.cssText = 'background:#E9EDF1; border-left:4px solid #3E4A57; border-radius:8px; padding:10px 14px; margin:12px 0; color:#2B3440; font-size:0.95rem; line-height:1.45;';
+            bar.insertAdjacentElement('afterend', note);
+        }
+        note.textContent = this._limitText();
+    },
+
+    /** Before 10:00 in the morning the day's quota is back the same morning. */
+    _limitText() {
+        return new Date().getHours() < 10
+            ? this._statesT('offline.limitMorning',
+                'The app has reached its limit for now. Your work is safe on the device. To send it, open the app on the same device after 10:00.')
+            : this._statesT('offline.limit',
+                'The app has reached its limit for today. Your work is safe on the device. To send it, open the app on the same device tomorrow after 10:00.');
     },
 
     // The LoginI18n lookup (MV.i18n.makeT, js/shared/mv-core.js).

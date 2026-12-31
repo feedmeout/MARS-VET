@@ -42,8 +42,9 @@
     //    written under exactly the same name so exports align with the analysis
     //    workbooks column-for-column. Greek wording follows the study's
     //    back-translated administration versions; the English source text
-    //    (Botes et al. 2022; Peng & Woodrow 2010; Klepsch et al. 2017) is
-    //    kept for the EN toggle.
+    //    (Horwitz, Horwitz & Cope 1986; Peng & Woodrow 2010; Klepsch et al.
+    //    2017) is kept for the EN toggle. The sflcas_ items are eight items of
+    //    the FLCAS, not the published S-FLCAS (note FLCAS-EIGHT-ITEMS).
     const SCALES = {
         agree5: {
             n: 5,
@@ -192,13 +193,32 @@
     //    progress data. When present, the manual name/class fields are
     //    hidden and every wave links automatically; typing is only needed
     //    on a shared kiosk device with no login.
-    const AUTO_ID = (() => {
+    const STORED_ID = (() => {
         try {
             const v = localStorage.getItem('marsvet-participant-id') ||
                       localStorage.getItem('marsvet-student-id') || '';
             return /^S\d{3}(-[a-z0-9]{4,})?$/.test(v) ? v : '';
         } catch (e) { return ''; }
     })();
+    //    The code says who used the app on the device, not who answers now. On
+    //    the device of a teacher signed in to the hub it is a left-over: used
+    //    there, it put a whole class under one student. So that device asks
+    //    for the class and the name, and init() gives the code back only to
+    //    its own student, if it is they who are signed in.
+    //    In the demo one visitor is the teacher and the student at once.
+    function hubTeacher() {
+        try {
+            if (sessionStorage.getItem('marsvet-demo-mode') === '1') return '';
+            return localStorage.getItem('marsvet-classes-owner-uid') || '';
+        } catch (e) { return ''; }
+    }
+    let AUTO_ID = hubTeacher() ? '' : STORED_ID;
+    function codeIsTheirs(user) {
+        try {
+            return !!user && !user.isAnonymous && user.uid !== hubTeacher() &&
+                user.uid === localStorage.getItem('marsvet-owner-uid');
+        } catch (e) { return false; }
+    }
 
     // ── The answer's owning teacher. Records are isolated per teacher:
     // firestore.rules lets only the
@@ -255,6 +275,47 @@
         return src;
     }
 
+    // ── The class. Half of a paper student's code, and typed in as many ways
+    //    as there are hands. At the teacher's device it is chosen from their
+    //    paper classes (js/paper-classes.js). A paper student who signed in on
+    //    their own phone has a class already, the one of the team their teacher
+    //    put them in, and that name goes into paperStudentId and not what they
+    //    would type: the code of their station surveys was made from it. It
+    //    takes one read, of the teacher's class list, which holds no student.
+    //    With no connection, or no team on the phone, the class is typed.
+    function paintClassField(name) {
+        if (name) {
+            const box = document.getElementById('class-name');
+            box.value = name;
+            box.readOnly = true;
+        } else if (!AUTO_ID && window.MARSVET_PaperClasses) {
+            window.MARSVET_PaperClasses.field();
+        }
+        const field = document.getElementById('class-name');
+        const known = field.tagName === 'SELECT' || field.readOnly === true;
+        document.getElementById('hint-class-typed').hidden = known;
+        document.getElementById('hint-class-known').hidden = !known;
+    }
+    function accountTeam() {
+        try {
+            const arm = JSON.parse(localStorage.getItem('marsvet-condition') || 'null') || {};
+            const joined = JSON.parse(localStorage.getItem('marsvet-team') || 'null') || {};
+            const held = JSON.parse(localStorage.getItem('marsvet_teams') || 'null') || {};
+            return (held.teams || []).find((t) => t && t.id && t.id === (arm.teamId || joined.teamId)) || {};
+        } catch (e) { return {}; }
+    }
+    async function accountClassName() {
+        try {
+            const team = accountTeam();
+            if (!dbReady || !team.classId || !team.createdBy) return '';
+            const list = await withTimeout(
+                firebase.firestore().collection('teacherClasses').doc(team.createdBy).get(), SAVE_TIMEOUT_MS);
+            const own = ((list.exists && list.data().classes) || [])
+                .filter((c) => c && c.name && c.specId === team.classId);
+            return own.length === 1 ? String(own[0].name) : '';
+        } catch (e) { return ''; }
+    }
+
     function currentWave() { return document.getElementById('timepoint').value; }
 
     // ── One-time lock (signed-in students only). Each wave is answered
@@ -266,14 +327,42 @@
         try { return JSON.parse(localStorage.getItem(DONE_KEY) || '{}') || {}; }
         catch (e) { return {}; }
     }
-    function markDone(wave) {
+    function markDone(wave, when) {
         try {
             const m = doneMap();
-            m[wave] = new Date().toISOString();
+            m[wave] = when || new Date().toISOString();
             localStorage.setItem(DONE_KEY, JSON.stringify(m));
         } catch (e) { /* storage unavailable */ }
     }
     function waveLocked() { return !!(AUTO_ID && doneMap()[currentWave()]); }
+
+    // ── Sent already, on another phone or before signing out. The lock is on
+    //    the device alone and goes with the sign-out, so a student who signed
+    //    in again filled the whole wave in once more, and was refused at
+    //    Submit or, with another owner in the id, counted twice. The server is
+    //    asked when the wave opens, once, with the write saveDoc() confirms an
+    //    answer with: an existing answer takes its own id again, anything else
+    //    is refused, and no answer is read. The owner in the id is the class
+    //    session's teacher, or none before one is joined; the team's teacher
+    //    stands in for a session that the phone no longer holds.
+    const askedWaves = {};
+    async function askWhetherSent() {
+        const wave = currentWave();
+        if (!AUTO_ID || !dbReady || askedWaves[wave] || waveLocked() || consentWithdrawn() || navigator.onLine === false) return;
+        askedWaves[wave] = true;
+        if (window.MARSVET_ensureKioskAuth) await window.MARSVET_ensureKioskAuth();
+        const owners = new Set([owningTeacherUid(false), accountTeam().createdBy, 'none'].filter(Boolean));
+        const sent = await Promise.all([...owners].map((owner) => {
+            const doc = { id: 'q_' + wave + '_' + owner + '_' + AUTO_ID };
+            const ref = firebase.firestore().collection('questionnaires').doc(doc.id);
+            return withTimeout(ref.update(doc), SAVE_TIMEOUT_MS).then(() => true, () => false);
+        }));
+        if (!sent.includes(true)) return;
+        markDone(wave, 'sent');   // when is not known: the profile shows the tick without a date
+        if (currentWave() !== wave || doneShowing) return;
+        clearAnswers();
+        renderForm();
+    }
 
     /**
      * True when the visible form has nothing in it yet. Used to decide
@@ -379,25 +468,102 @@
      * device, else the typed name+class, else the empty string for a kiosk
      * student who has not identified themselves yet — and refuse to restore a
      * draft whose owner is not the one at the keyboard now.
+     *
+     * Name AND class, as their research code reads them: the class alone may
+     * be chosen already, for everybody, and capitals or accents make nobody
+     * another student.
      */
     function draftOwner() {
         if (AUTO_ID) return 'id:' + AUTO_ID;
-        const n = (document.getElementById('student-name') || {}).value || '';
-        const c = (document.getElementById('class-name') || {}).value || '';
-        const both = (n.trim() + '|' + c.trim()).toLowerCase();
+        const n = ((document.getElementById('student-name') || {}).value || '').trim();
+        const c = ((document.getElementById('class-name') || {}).value || '').trim();
+        const ids = typeof window !== 'undefined' && window.PseudonymisedIds;
+        const both = !n || !c ? '|' : (ids ? ids.freeTextIdentityKey(c, n) : (n + '|' + c).toLowerCase());
         return both === '|' ? '' : 'free:' + both;
+    }
+
+    /**
+     * The drafts of the other students who left one in the tab, by owner. They
+     * wait there until the same student answers again, and are offered to
+     * nobody else: the app student whose code was left on a teacher's device,
+     * or a classmate called away from the kiosk.
+     */
+    function keptDrafts() {
+        try { return (JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null') || {}).kept || {}; }
+        catch (e) { return {}; }
     }
 
     function saveDraft() {
         try {
+            const kept = keptDrafts();
+            delete kept[draftOwner()];
             sessionStorage.setItem(DRAFT_KEY,
-                JSON.stringify({ wave: currentWave(), owner: draftOwner(), a: answerStash }));
+                JSON.stringify({ wave: currentWave(), owner: draftOwner(), a: answerStash,
+                    ...(Object.keys(kept).length ? { kept } : {}) }));
         } catch (e) { /* storage unavailable — drafts are best-effort */ }
     }
 
-    /** The abandon path the kiosk never had. */
+    /** The abandon path the kiosk never had. The kept drafts stay. */
     function clearDraft() {
-        try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ }
+        try {
+            const kept = keptDrafts();
+            if (Object.keys(kept).length) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ kept }));
+            else sessionStorage.removeItem(DRAFT_KEY);
+        } catch (e) { /* ignore */ }
+    }
+
+    /** The current draft joins the kept ones, under the student who gave it. */
+    function keepDraft() {
+        try {
+            const left = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
+            if (!left || !left.owner || !left.a || !Object.keys(left.a).length) return clearDraft();
+            sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ kept:
+                { ...left.kept, [left.owner]: { wave: left.wave, a: left.a } } }));
+        } catch (e) { /* as in saveDraft */ }
+    }
+
+    /** The answers of `owner`'s kept draft of the wave go in the form, where nothing is answered yet. */
+    function takeUpDraft(owner) {
+        const own = owner ? keptDrafts()[owner] : null;
+        if (!own || own.wave !== currentWave()) return false;
+        stashAnswers();
+        Object.keys(own.a).forEach((k) => { if (!(k in answerStash)) answerStash[k] = own.a[k]; });
+        // Emptied first, as in offerDraft: renderForm() reads the controls back.
+        document.getElementById('form-host').innerHTML = '';
+        return true;
+    }
+
+    /**
+     * Another class or name at the kiosk is another student. The answers on
+     * the page were given under the name before: they leave the page and wait
+     * for their own student, and are not sent under the new code. Whoever only
+     * put a slip in their name right is offered them back.
+     */
+    let sitting = '';
+    function studentChanged() {
+        const now = draftOwner(), before = sitting;
+        if (AUTO_ID || now === before) return;
+        sitting = now;
+        const answered = before && !formUntouched();
+        if (before) {
+            hideDraftOffer();   // but not for a first name: they may be about to say yes
+            refusalSaid = '';
+            keepDraft();
+            document.getElementById('form-host').innerHTML = '';
+            Object.keys(answerStash).forEach((k) => delete answerStash[k]);
+        }
+        const back = takeUpDraft(now);
+        renderForm();
+        if (Object.keys(answerStash).length) saveDraft();
+        if (answered && now && !back) {
+            offerDraft(() => {
+                takeUpDraft(before);
+                const kept = keptDrafts();
+                delete kept[before];
+                try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ kept })); } catch (e) { /* as in saveDraft */ }
+            });
+        }
+        paintRefusal();
     }
 
     /**
@@ -490,7 +656,7 @@
      * ("There are unfinished answers on the device. Are they yours?") is by
      * then literally true of B's own work. adopt() merges A's values over B's
      * on every shared item code, re-stamps the draft as B's, and B submits
-     * A's S-FLCAS and WTC answers under B's research code with their own
+     * A's anxiety and WTC answers under B's research code with their own
      * destroyed. The same button stayed live after a submit and after "Next
      * student", so a third student could adopt A's answers too.
      */
@@ -520,7 +686,7 @@
         // The draft stops being current at exactly the moments clearAnswers() runs
         // (submitted/queued, or kiosk hand-over) — drop the persisted copy
         // so the next student can never inherit it.
-        try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* best effort */ }
+        clearDraft();
     }
 
     /**
@@ -663,6 +829,38 @@
         document.title = lang === 'el' ? 'MARS-VET — Ερωτηματολόγιο έρευνας' : 'MARS-VET — Research questionnaire';
         renderForm();
         if (consentWithdrawn()) showNotInResearch();
+        else if (typeof paintRefusal === 'function') paintRefusal();
+    }
+
+    /**
+     * A refusal on the teacher's device closes the questionnaire to the
+     * student who gave it and to nobody else. The record holds no name. Where
+     * their app code was left with it, the hub's teams may say who they are;
+     * and since the names can fail to match, every student there is asked
+     * before the questions, in words that tell them of no one's refusal.
+     */
+    let refusalSaid = '';
+    function kioskRefusal() {
+        if (AUTO_ID || !STORED_ID || consentWithdrawn() || !consentWithdrawn(true)) return '';
+        const field = (id) => (document.getElementById(id).value || '').trim();
+        if (refusalSaid === 'yes' || (window.MARSVET_PaperClasses &&
+            window.MARSVET_PaperClasses.isAppStudent(field('class-name'), field('student-name')))) return 'said';
+        return refusalSaid === 'no' ? '' : 'ask';
+    }
+    function paintRefusal() {
+        const now = kioskRefusal();
+        document.getElementById('refusal-card').hidden = !now;
+        document.getElementById('refusal-ask').hidden = now !== 'ask';
+        document.getElementById('refusal-said').hidden = now !== 'said';
+        document.getElementById('form-host').hidden = !!now;
+        document.getElementById('submit-btn').parentElement.hidden = !!now;
+        return !!now;
+    }
+    function answerRefusal(answer) {
+        refusalSaid = answer;
+        paintRefusal();
+        (answer === 'yes' ? document.getElementById('refusal-said') : document.querySelector('#form-host input, #form-host select'))
+            ?.focus({ preventScroll: true });
     }
 
     /**
@@ -676,8 +874,8 @@
         host.innerHTML = '<div class="card" style="text-align:center; padding:28px 20px;"><div id="not-in-research" style="font-weight:600;"></div></div>';
         document.getElementById('not-in-research').textContent = AUTO_ID
             ? (lang === 'el'
-                ? 'Δεν συμμετέχεις στην έρευνα, οπότε δεν έχεις ερωτηματολόγιο να συμπληρώσεις. Αν άλλαξες γνώμη, πάτησε «Παροχή Συγκατάθεσης» στην εφαρμογή, στη σελίδα «Η ομάδα σου».'
-                : 'You are not taking part in the research, so you have no questionnaire to fill in. If you have changed your mind, choose “Give Consent” in the app, on the Team Setup page.')
+                ? 'Δεν συμμετέχεις στην έρευνα, οπότε δεν έχεις ερωτηματολόγιο να συμπληρώσεις. Αν άλλαξες γνώμη, πάτησε «Παροχή Συγκατάθεσης» στην εφαρμογή, στη σελίδα «Η ομάδα σου» ή, σε τάξη με έντυπο υλικό, στο προφίλ σου.'
+                : 'You are not taking part in the research, so you have no questionnaire to fill in. If you have changed your mind, choose “Give Consent” in the app, on the Team Setup page or, in a class that works on paper, on your profile.')
             : withdrawnText();
         document.getElementById('setup-card').style.display = 'none';
         document.getElementById('submit-btn').parentElement.style.display = 'none';
@@ -865,9 +1063,17 @@
         // my data" branch of withdrawal already clears it, and a device that
         // is merely holding it has not published anything.
         if (consentWithdrawn()) return;
-        // At the teacher's kiosk only the answers of the student who used the
-        // app on the device (an S### code) stay; a kiosk answer has a P_ code.
+        // On the teacher's device it stops the answers of the student who gave
+        // it, whose app code is still there. A kiosk answer has a P_ code, and
+        // another final S### is another student's: they go. A code that cannot
+        // be told from theirs stays.
         const refusal = consentWithdrawn(true);
+        const finalId = (id) => {
+            try { id = window.PseudonymisedIds.translate(String(id)) || id; } catch (e) { /* as it is */ }
+            return /^S\d{3}$/.test(id) ? id : '';
+        };
+        const theirs = refusal && typeof STORED_ID !== 'undefined' ? finalId(STORED_ID) : '';
+        const held = (id) => refusal && !/^P_/.test(id) && !(theirs && finalId(id) && finalId(id) !== theirs);
         let q = [];
         try { q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return; }
         if (!q.length) return;
@@ -881,7 +1087,7 @@
         // Did any of the signed-in student's own waves finally land?
         let landed = false;
         for (const doc of q) {
-            if (networkDown || (refusal && !/^P_/.test(String(doc && doc.studentId)))) { remaining.push(doc); continue; }
+            if (networkDown || held(String(doc && doc.studentId))) { remaining.push(doc); continue; }
             let sent = false;
             try {
                 await saveDoc(doc);
@@ -907,12 +1113,15 @@
             // the old id to the new one. An exact match alone left exactly the
             // waves submitted offline unlocked. A classmate's final id
             // translates to itself, so a shared kiosk still locks nothing.
-            let mine = !!(sent && doc && AUTO_ID && doc.studentId === AUTO_ID);
-            if (sent && doc && AUTO_ID && !mine && doc.studentId) {
+            // On a teacher's device the lock is still that of the student whose
+            // code is there: they find it when they sign in again.
+            const code = AUTO_ID || (typeof STORED_ID === 'string' ? STORED_ID : '');
+            let mine = !!(sent && doc && code && doc.studentId === code);
+            if (sent && doc && code && !mine && doc.studentId) {
                 try {
                     const P = (typeof window !== 'undefined') ? window.PseudonymisedIds : null;
                     mine = !!(P && typeof P.translate === 'function' &&
-                              P.translate(String(doc.studentId)) === AUTO_ID);
+                              P.translate(String(doc.studentId)) === code);
                 } catch (e) { mine = false; }
             }
             if (mine && doc.timepoint) {
@@ -984,6 +1193,7 @@
             status.textContent = withdrawnText();
             return;
         }
+        if (typeof paintRefusal === 'function' && paintRefusal()) return;
         // The check reads owningTeacherUid itself; showOwner only repaints
         // the note.
         if (!AUTO_ID && !owningTeacherUid(true)) {
@@ -1103,7 +1313,7 @@
             unqueueDoc(doc.id);
             queued = false;
             if (outcome === 'already-submitted') {
-                if (AUTO_ID) markDone(doc.timepoint);
+                if (AUTO_ID) markDone(doc.timepoint, 'sent');
                 alreadySubmitted(doc.timepoint);
                 btn.disabled = false;
                 return;
@@ -1177,6 +1387,7 @@
         // downstream. Back to whatever the teacher's link said.
         restoreTeacherWave();
         document.getElementById('student-name').value = '';
+        sitting = refusalSaid = '';
         document.getElementById('done-card').style.display = 'none';
         document.getElementById('setup-card').style.display = '';
         document.getElementById('form-host').style.display = '';
@@ -1184,6 +1395,7 @@
         document.getElementById('submit-btn').disabled = false;
         document.getElementById('status').textContent = '';
         renderForm();
+        paintRefusal();
         window.scrollTo({ top: 0 });
         document.querySelector('#setup-card h2').focus({ preventScroll: true });
     }
@@ -1257,7 +1469,10 @@
             const adopt = () => {
                 Object.assign(answerStash, draft.a);
             };
-            if (draft && (draft.wave !== currentWave() || (AUTO_ID && !mine))) {
+            if (draft && draft.owner && !AUTO_ID && !mine) {
+                // A named student's, at the kiosk: it waits for them.
+                keepDraft();
+            } else if (draft && (draft.wave !== currentWave() || (AUTO_ID && !mine))) {
                 clearDraft();
             } else if (mine && draft.a && typeof draft.a === 'object') {
                 adopt();
@@ -1296,10 +1511,16 @@
         if (typeof showOwner === 'function') {
             showOwner();
             window.addEventListener('storage', (e) => {
+                // A teacher signs in to the hub while the page is open under a
+                // student's code: it opens again and asks who answers. The
+                // answers given are in that student's draft.
+                if (AUTO_ID && hubTeacher() && e && e.key === 'marsvet-classes-owner-uid') { location.reload(); return; }
                 if (!e || e.key === null || e.key === 'marsvet-classes-owner-uid' || e.key === 'marsvet-active-class-session') showOwner();
+                // The class list follows the hub too.
+                if (window.MARSVET_PaperClasses && window.MARSVET_PaperClasses.concerns(e)) paintClassField();
             });
         }
-        if (AUTO_ID) {
+        function showStudent() {
             // A signed-in PAPER student keeps the name box: it is what
             // mints the bridge to their kiosk micro-surveys (see
             // submitQuestionnaire). Everyone else still has it hidden.
@@ -1309,6 +1530,7 @@
                 _paperArm = !!_c && String(_c.condition || _c).indexOf('PAPER_') === 0;
             } catch (e) { _paperArm = false; }
             document.getElementById('manual-identity').style.display = _paperArm ? 'contents' : 'none';
+            if (_paperArm) accountClassName().then((name) => { if (name) paintClassField(name); });
             document.getElementById('auto-identity').style.display = 'block';
             document.getElementById('auto-identity-code').textContent = AUTO_ID;
             // Signed-in device: the way back is the student profile, and the
@@ -1318,21 +1540,46 @@
             document.getElementById('done-next-btn').style.display = 'none';
             document.getElementById('done-back-btn').style.display = '';
         }
+        if (AUTO_ID) showStudent();
         // The hint belongs to the identity boxes, not to one arm. It was
         // only un-hidden inside the signed-in PAPER branch, so the pure-kiosk
         // student — the one person who has nothing but the two identity boxes, and
         // whose typing IS their research code — never saw the instruction that
         // makes their waves join.
-        (function showIdentityHint() {
+        function showIdentityHint() {
             const hint = document.getElementById('paper-bridge-hint');
             const manual = document.getElementById('manual-identity');
             if (!hint || !manual) return;
             hint.style.display = manual.style.display === 'none' ? 'none' : '';
-        })();
+        }
+        showIdentityHint();
         document.getElementById('timepoint').addEventListener('change', () => {
             hideDraftOffer();
-            renderForm();
+            if (typeof takeUpDraft === 'function' && takeUpDraft(draftOwner())) { renderForm(); saveDraft(); }
+            else renderForm();
+            askWhetherSent();
         });
+        if (typeof paintClassField === 'function') paintClassField();
+        // Bubbles from the class field in both its forms.
+        document.getElementById('manual-identity').addEventListener('change', () => studentChanged());
+        if (typeof takeUpDraft === 'function') {
+            sitting = draftOwner();
+            takeUpDraft(sitting);
+        }
         applyLang();
         flushQueue();
+        if (typeof askWhetherSent === 'function') askWhetherSent();
+        if (typeof codeIsTheirs !== 'function' || AUTO_ID || !STORED_ID || !window.MARSVET_ensureKioskAuth) return;
+        window.MARSVET_ensureKioskAuth().then((user) => {
+            if (!codeIsTheirs(user)) return;
+            AUTO_ID = STORED_ID;
+            sitting = '';
+            hideDraftOffer();
+            showOwner();
+            showStudent();
+            showIdentityHint();
+            takeUpDraft(draftOwner());
+            applyLang();
+            askWhetherSent();
+        });
     })();

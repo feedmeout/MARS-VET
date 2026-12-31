@@ -96,12 +96,12 @@ whole install. Three consequences visible in the list:
   specific research cost — the AR arm kept collecting on a dead network while
   the paper arm silently stopped.
 
-`OPTIONAL_CACHE_FILES` is 75 entries cached **best-effort**: `assets/scenes-spec.json`
+`OPTIONAL_CACHE_FILES` is 76 entries cached **best-effort**: `assets/scenes-spec.json`
 (fetched by `ar-app/js/ar-hotspots.js`), `assets/illustrations.svg`, the 30 scene
 illustrations (26 for the twelve scenarios and training, 2 each for `tourism-x1`
 and `hvac-refrigeration-x1`), the 30 matching `*_target.svg` marker images (swapped in by
 `ensureTarget()` in `ar-app/js/ar-overlay.js`), `js/boot-watchdog.js`,
-`js/paper-kiosk-setup.js`, the four icons `manifest.json` declares plus the iOS
+`js/paper-kiosk-setup.js`, `js/paper-classes.js`, the four icons `manifest.json` declares plus the iOS
 touch icon, and six subject thumbnails. The rationale
 in the file is explicit: art degrades gracefully, the shell does not, so a
 missing illustration must not be able to fail the install. `js/boot-watchdog.js`
@@ -439,7 +439,7 @@ Loaded by ten pages: `index.html`, `scene-viewer.html`, `student-progress.html`,
 `teacher-dashboard/index.html`, `analytics/teacher-dashboard.html`. Not loaded by
 `offline.html` or `demo.html`, neither of which has a third-party dependency.
 
-On `ar-app/paper-survey.html` it is followed immediately by
+On `ar-app/paper-survey.html` it is followed by `js/paper-classes.js` and
 `js/paper-kiosk-setup.js` — the form is already typeable while the Firebase
 tags hang, the watchdog's only affordance is a reload, and with the saver below the
 third-party tags everything the teacher typed was discarded by that reload.
@@ -614,8 +614,10 @@ followed by a reload or navigation. The whole thing is raced against a 6 s guard
 and never blocks the sign-out. Inside the guard it first deletes
 `marsvet-la-events`, the IndexedDB database in which `firebase-service.js` keeps
 the events of finished sessions a teacher's dashboard or leaderboard has read
-(`EVENT_STORE_DB`; the read bound in `06-research-analytics.md`), so the next
-person at a staff-room browser finds neither copy.
+and the research exports' copy of the events
+(`EVENT_STORE_DB`; both in `06-research-analytics.md`), so the next
+person at a staff-room browser finds none of these copies. When another tab holds
+that database open, the sign-out waits up to two seconds for the deletion.
 
 ### What buffers, and how it commits
 
@@ -675,7 +677,8 @@ still-open session is re-synced on the next load.
   `flushQueue()` runs once on load, returns early if
   `consentWithdrawn()` (a withdrawal must stop the queue, or answers given
   before it are transmitted after it; at a teacher's kiosk only the `S###`
-  answers stay), stops at the first timeout rather than
+  answers stay; when the next student signs in on the device they are dropped,
+  `MARSVET_clearStudentState`), stops at the first timeout rather than
   serially timing out on ten items, sets the per-wave completion lock only for
   responses that actually landed, and re-reads the queue before writing
   back so a response queued *during* the flush is not erased. Doc ids are
@@ -735,6 +738,26 @@ present on that page, plus — only on the writing screen, watched by a
 card ("Your work is safe…"). On reconnect, a 3-second `offline.reconnected`
 toast. All copy is bilingual via `LoginI18n`, falling back to a page-local
 `window.i18nT` shim on `scene-viewer.html`, which has no `LoginI18n`.
+
+**The day's free quota is used up** (`resource-exhausted`): the network works
+and the database refuses every call until midnight in California, 10:00 in
+Greece. Firestore takes the refusal for a passing one: a queued write stays in
+its IndexedDB queue and is tried again every minute or so, for as long as a page
+of the app is open, and goes out when a page is opened after the reset. A queued
+write tells the page nothing, so where one of the report's has no answer after 20 seconds though the phone has a
+network, one read asks why (`OfflineManager.watchWrite`, from `_sendDraftNow` and
+`_finalizeTeamDraft`). The calls that hear an answer themselves call
+`limitReached()`: the check-in for the Recorder's seat (`recorder-seat.js`
+`tellLimit`) and the commit of a report (`session-lock.js`).
+While `waitForPendingWrites()` is unsettled, the bar then says, in grey with a
+clock, that the app has reached its limit for today, that the work is safe on
+this device, and that it is sent by opening the app here the next day after
+10:00 (`offline.limit`; before 10:00, `offline.limitMorning` says the same
+morning). The report's page says the same right under its Submit bar
+(`_limitBySubmit`). Both go as soon as nothing waits. A team's
+answer at a decision is a transaction, which does not queue: it waits on the page
+and on the device for as long as the lesson runs, tried every two minutes, and
+its line names the limit too (`decision.waitingForLimit`).
 
 **A cold offline boot** (device has the shell cached, no network at all): the
 Firebase SDK comes from the precache with the rest of the shell, so the page

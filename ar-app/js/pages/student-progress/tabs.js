@@ -65,6 +65,7 @@
                         const t = document.querySelector('.tab[data-tab="' + k + '"]');
                         if (t) t.style.display = 'none';
                     });
+                    showPaperConsent();
                 }
                 document.querySelectorAll('.tab').forEach(btn => {
                     btn.addEventListener('click', () => window.showProgressTab(btn.getAttribute('data-tab')));

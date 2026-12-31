@@ -21,7 +21,8 @@
  * and on some of them: as PDFs, the buttons and the browser's own print command
  * give exactly these pages, on A4, and leave the page as it was; on a screen that
  * makes everything larger, the same sides; with a picture that does not come, no
- * pages and a word about it.
+ * pages and a word about it; a teacher's pictures by web address on the case, and
+ * the name of one that does not come before anybody prints.
  *
  * What the sheets say is checked without a browser
  * (tests/unit/print-set-four-sides.test.mjs, tests/unit/prescene-kit-golden.test.mjs).
@@ -336,6 +337,58 @@ test('a picture that does not come: no set, for no team can work without it, and
     await show(page, 'tourism-01');
     expect(await sides(page)).toHaveLength(10);
     expect(await faults(page)).toEqual([]);
+});
+
+test('a teacher\'s pictures by web address print on the case, and one that does not come is named before anybody prints', async ({ page }, info) => {
+    test.setTimeout(120_000);
+    // Another server, that sends pictures and no permission to read them, as most do.
+    await page.route('https://pictures.test/**', (route) => {
+        const size = /(\d+)x(\d+)/.exec(route.request().url());
+        return size ? route.fulfill({ contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="${size[1]}" height="${size[2]}"><rect width="100%" height="100%" fill="#8ab"/></svg>` })
+            : route.fulfill({ status: 404, contentType: 'text/html', body: 'No such picture' });
+    });
+    await openPrint(page);
+    await page.evaluate(() => {
+        const image = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"/>');
+        window.CustomScenes = { readForLocation: async () => ({ image, hotspots: [{ n: 1, x: 40, y: 40, label: 'The valve', observation: 'Is it shut?' }] }) };
+    });
+    const at = (file, en, type = 'image') => ({ type, url: `https://pictures.test/${file}`, caption: { en, el: '' } });
+    const told = Object.fromEntries(['navigator', 'narrator', 'recorder', 'critic'].map((r) => [r, 'The door stood open at nine.']));
+    const story = (first, second) => ({
+        id: 'custom-web', name: 'Web', week: 2, estimatedDuration: 40, locations: [
+            { id: 'a', name: 'Plant room', customSceneId: 'p', content: { scenario: 'The unit stopped at night.', roleExclusiveInfo: told }, arObjects: first },
+            { id: 'b', name: 'Office', content: { scenario: 'The log is on the desk.', roleExclusiveInfo: told }, arObjects: second, writingTask: { instruction: 'Write what happened.' } }],
+    });
+    const printed = (station) => page.locator(`#physical-cards-output .cm-sheet[data-cm="case"][data-station="${station}"] .cm-media img`);
+    const note = page.locator('#cards-print-note');
+
+    for (const version of VERSIONS) {
+        await show(page, story(
+            [at('plate-800x600.svg', 'The rating plate of the compressor, as the night guard photographed it at the start of the shift'), at('gauge-300x900.svg', 'The gauge', 'diagram')],
+            [at('one-1600x400.svg', 'One'), at('two-400x400.svg', 'Two'), at('three-500x700.svg', 'Three'), at('four-900x600.svg', 'Four')]), 'en', version);
+        expect(await sides(page), version).toHaveLength(9);
+        expect(await faults(page), version).toEqual([]);
+        await expect(printed(1)).toHaveCount(2);
+        await expect(printed(2)).toHaveCount(4);
+        await expect(note).toContainText('Each team gets 4 sheets of A4');
+        await expect(note).not.toContainText(/missing|Small letters/);
+    }
+    // A picture alone at its station gets the room that a scene has: over 100 mm of it.
+    await show(page, story([], [at('alone-900x600.svg', 'Alone')]));
+    expect(await faults(page)).toEqual([]);
+    expect(await printed(2).evaluate((img) => parseFloat(img.style.width))).toBeGreaterThan(100);
+
+    // Refused by its server, or over http: the rest of the set is whole, and the note says which one and what to do.
+    await show(page, story([at('plate-800x600.svg', 'The plate')], [at('gone.png', 'The <b>old</b> log'), { type: 'image', url: 'http://pictures.test/9x9.png' }]));
+    expect(await sides(page)).toHaveLength(9);
+    expect(await faults(page)).toEqual([]);
+    await expect(printed(1)).toHaveCount(1);
+    await expect(printed(2)).toHaveCount(0);
+    await expect(note).toContainText('Pictures missing from the sheets: “The <b>old</b> log” (station 2), “http://pictures.test/9x9.png” (station 2). They did not load from their web address. Save each picture and upload it in the Scene Builder');
+    await expect(page.getByRole('button', { name: 'Print the team sheets' })).toBeEnabled();
+    // The next set has none of them, and the note is its own.
+    await show(page, 'tourism-01');
+    await expect(note).not.toContainText('missing');
 });
 
 test('a screen that makes everything larger (125 %, 150 %) gives the very same sides', async ({ playwright, baseURL }, info) => {

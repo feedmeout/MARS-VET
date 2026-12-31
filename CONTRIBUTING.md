@@ -87,13 +87,18 @@ prove that the requester owns the pseudonym, and leaves the rest for an admin
 to decide in the hub. For an approved `S###` without an account, `markRequest`
 uses the uid only if exactly one `studentIdClaims` document matches. A `P_`
 code spanning different `teacherUid` values goes back to `pending` for review.
-A missing teacher counts as a separate value.
+A missing teacher counts as a separate value. The review approves a teacher's
+request for a `P_` code only if every row under it is theirs, and marking an
+`S###` files a request for each `P_` code its questionnaires name
+(`followPaperCodes`).
 
 The mark step tags the matching documents and starts a grace window (7 days
 by default). When it expires, `purgeExpired` repeats the checks and marks
 late arrivals under the same request before deleting tagged documents.
 `redactReportField` keeps the team's text in `teamDrafts` and
-`pendingSubmissions` and removes only matching author identifiers. A teacher's
+`pendingSubmissions` and removes only matching author identifiers. A team
+report's event stays in Grading as the team's own record, without the student
+(`keepTeamReport`, `scripts/team-record.mjs`). A teacher's
 roster-only e-mail stays. `.github/workflows/erasure-processor.yml` runs the
 review, mark and purge steps every day on `main`, then checks whether any request has
 waited more than 14 days for review and fails the run if so. It can also be

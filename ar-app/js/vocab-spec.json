@@ -274,8 +274,8 @@
       "el": "ροή αέρα",
       "ipa": "/ˈeə.fləʊ/",
       "def": {
-        "en": "The movement of air through the condenser for heat exchange",
-        "el": "Η κίνηση αέρα μέσω του συμπυκνωτή για ανταλλαγή θερμότητας"
+        "en": "The movement of air through equipment or a room",
+        "el": "Η κίνηση του αέρα μέσα από μια συσκευή ή έναν χώρο"
       }
     },
     "airflow-disruption": {
@@ -787,8 +787,8 @@
       "el": "κλιμάκωση",
       "ipa": "/ˌɛs.kəˈleɪ.ʃən/",
       "def": {
-        "en": "When a complaint is raised to a higher level due to unsatisfied resolution",
-        "el": "Όταν μια καταγγελία ανεβαίνει σε υψηλότερο επίπεδο λόγω μη ικανοποιητικής επίλυσης"
+        "en": "When a complaint goes to a higher level because it was not solved",
+        "el": "Όταν ένα παράπονο ανεβαίνει σε υψηλότερο επίπεδο επειδή δεν λύθηκε"
       }
     },
     "escalation-procedure": {
@@ -1057,8 +1057,8 @@
       "el": "ασταθής ταλάντωση",
       "ipa": "/ˈhʌn.tɪŋ/",
       "def": {
-        "en": "Unstable oscillation in temperature or pressure control",
-        "el": "Ασταθής ταλάντωση στον έλεγχο θερμοκρασίας ή πίεσης"
+        "en": "When a valve keeps opening and closing too much, often because it is too large",
+        "el": "Όταν μια βαλβίδα ανοίγει και κλείνει συνεχώς, συχνά επειδή είναι πολύ μεγάλη"
       }
     },
     "identity-verification": {
@@ -1180,7 +1180,7 @@
     },
     "liquid-slugging": {
       "en": "liquid slugging",
-      "el": "επιστροφή υγρού ψυκτικού",
+      "el": "υγρό πλήγμα",
       "ipa": "/ˈlɪk.wɪd ˈslʌɡ.ɪŋ/",
       "def": {
         "en": "Dangerous condition where liquid refrigerant enters the compressor",
@@ -1264,8 +1264,8 @@
       "el": "νυχτερινός ελεγκτής",
       "ipa": "/naɪt ˈɔː.dɪ.tə/",
       "def": {
-        "en": "A hotel worker who works during night hours to check rooms, manage guests and control the front desk operations.",
-        "el": "Υπάλληλος ξενοδοχείου που εργάζεται κατά τις νυχτερινές ώρες για έλεγχο δωματίων, εξυπηρέτηση επισκεπτών και διαχείριση της υποδοχής."
+        "en": "A hotel worker who runs the front desk at night and checks and closes the day's accounts.",
+        "el": "Υπάλληλος ξενοδοχείου που κρατά τη ρεσεψιόν τη νύχτα και ελέγχει και κλείνει τους λογαριασμούς της ημέρας."
       }
     },
     "night-desk": {
@@ -1705,8 +1705,8 @@
       "el": "υπερθέρμανση",
       "ipa": "/ˈsuː.pə.hiːt/",
       "def": {
-        "en": "Temperature of refrigerant vapour above its saturation temperature",
-        "el": "Θερμοκρασία των ατμών ψυκτικού πάνω από τη θερμοκρασία κορεσμού"
+        "en": "How many degrees the refrigerant vapour is above its saturation temperature",
+        "el": "Πόσους βαθμούς πάνω από τη θερμοκρασία κορεσμού είναι οι ατμοί του ψυκτικού"
       }
     },
     "supplier-contract": {

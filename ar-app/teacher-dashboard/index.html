@@ -240,7 +240,7 @@
                     <div class="empty-state">
                         <div class="empty-icon"><span class="micon micon-radio" aria-hidden="true"></span></div>
                         <div class="empty-title" data-i18n="dash.teams.waitingTitle">Waiting for teams</div>
-                        <div class="empty-text" data-i18n="dash.teams.waitingText">Teams appear here when students join the session.</div>
+                        <div class="empty-text" data-i18n="dash.teams.waitingText">Teams appear here when students join the session. Students who take no part in the research are not shown here, because the app saves nothing from them.</div>
                     </div>
                 </div>
             </section>
@@ -393,16 +393,13 @@
                                     <span class="stat-value" id="info-integration-value">0%</span>
                                 </div>
                                 <!-- The qualifier is not decoration. The
-                                     two stats count from the moment the dashboard was
-                                     opened (plus whatever the initial 100-event
-                                     backfill carried); they are not lesson totals,
-                                     and a teacher comparing two teams needs to
-                                     know both figures start at the same arbitrary
-                                     moment. Visible text rather than a title=
+                                     two stats count the lesson on screen and no
+                                     earlier one, which a teacher comparing two
+                                     teams needs to know. Visible text, not a title=
                                      tooltip, which never surfaces on a tablet. -->
                                 <div class="stat-item">
                                     <span class="stat-label"><span data-i18n="dash.analytics.words">Words Submitted</span>
-                                        <span class="stat-qualifier" data-i18n="dash.analytics.sinceOpening">since opening</span></span>
+                                        <span class="stat-qualifier" data-i18n="dash.analytics.inLesson">in the lesson</span></span>
                                     <span class="stat-value" id="word-count-value">0</span>
                                 </div>
                                 <!-- Hints Used counts both halves of "a hint
@@ -414,7 +411,7 @@
                                      it does not read "0" after two hints sent. -->
                                 <div class="stat-item">
                                     <span class="stat-label"><span data-i18n="dash.analytics.hints">Hints Used</span>
-                                        <span class="stat-qualifier" data-i18n="dash.analytics.sinceOpening">since opening</span></span>
+                                        <span class="stat-qualifier" data-i18n="dash.analytics.inLesson">in the lesson</span></span>
                                     <span class="stat-value" id="hints-used-value">0</span>
                                 </div>
                                 <p class="stat-note" id="hints-used-note">0 sent by you · 0 opened by the team</p>

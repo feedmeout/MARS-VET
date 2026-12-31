@@ -158,7 +158,7 @@
                     ]
                 }
             },
-            // Pool-winterize post-it on the window, deadline 25 Oct (navigator, critic) — freeze risk.
+            // Pool-winterize post-it on the window, deadline 25 Oct (navigator, critic) — before the storms.
             tour04_pool_winterize: {
                 anim: 'mark', anchor: { x: 892, y: 238 }, status: 'beacon', order: 3,
                 mark: { w: 75, h: 62 }, ringOff: { x: 10, y: 118 },

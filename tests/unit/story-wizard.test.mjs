@@ -306,11 +306,37 @@ test('full writing help needs a ___ blank in the Challenges tab, while light hel
     }
     field('story-week').value = '4';
     field('scaffold-high').value = '';
+    field('writing-instructions').value = 'Report what you found.';
     await hub.publishStory();
     assert.equal(docs.size, 1);
     hub.ResearchConfig = { getScaffoldingLevel: () => 'HIGH' };
     await hub.publishStory();
     assert.match(alerts.at(-1), /___/);
+});
+
+/**
+ * From week 4 on there is no form, so without an instruction the students met
+ * an empty writing task. In weeks 1 to 3 the form says what to write. Fails
+ * against the unmodified tree: 1 of 1.
+ */
+test('from week 4 on, a story whose writing task has no instructions is not published', async () => {
+    const { hub, field, alerts, docs } = wizard();
+    for (const text of ['', '  \n']) {
+        field('story-week').value = '4';
+        field('writing-instructions').value = text;
+        await hub.publishStory();
+        assert.equal(docs.size, 0);
+        assert.match(alerts.at(-1), /The writing task has no instructions.*“Challenges” tab/);
+        assert.equal(field('step-5').style.display, 'block');
+        assert.ok(field('writing-instructions').focused);
+    }
+    field('story-week').value = '3';
+    await hub.publishStory();
+    assert.equal(docs.size, 1, 'the form of week 3 is enough');
+    field('story-week').value = '4';
+    field('writing-instructions').value = 'Report what you found.';
+    await hub.publishStory();
+    assert.equal([...docs.values()][0].week, 4);
 });
 
 test('a picture students would not see is not published: the teacher is told its address and shown the tab', async () => {

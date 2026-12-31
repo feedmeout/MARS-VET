@@ -242,7 +242,7 @@ deny.
 | `posttest_surveys` | `isExistingAdmin()` | — | — | — | — |
 | `paper_micro_surveys` | stamped teacher or admin | signed in, seven fields plus optional `teacherUid` | signed in, identical retry at the response id | — | key-lock, owner stamp |
 | `questionnaires` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | `auth` and `isValidQuestionnaire()` | `auth` and identical document only | — | required wave items, owner stamp |
-| `paperProgress/{docId}` | `get`: teacher, legacy bare id or `docId.split('__')[0]==uid`; `list`: teacher **and** `teacherUid == uid` | teacher, same id rule, `teacherUid == uid` if present | same | same | id + stamp |
+| `paperProgress/{docId}` | `get`: teacher, legacy bare id or `docId.split('__')[0]==uid`; `list`: teacher **and** `teacherUid == uid`, or an admin | teacher, same id rule, `teacherUid == uid` if present | same | same | id + stamp |
 | `aggregates` | `auth` | teacher | teacher | teacher | — |
 | `team_metrics` | `auth` | `auth` | — | — | writer removed |
 | `session_flags` | `get` by session owner or admin, `list` by admin | session owner or admin | session owner or admin | session owner or admin | `sessions/{sessionId}.teacherUid` |
@@ -254,7 +254,7 @@ deny.
 | `pseudonymised_ids/{id}` | `get`: `auth`; `list`: teacher | `auth` **and** `pseudonymMapValueIsOpaque()` | teacher, or `auth` touching only `assignedAt`/`updatedAt` | teacher | shape allowlist |
 | `pseudonymised_ids_meta/{id}` | `auth` | `auth`; `studentCounter`: int `next` in 1..501 | `auth`; `studentCounter`: int, 1..501, strictly forward **or** healing a value > 500 | teacher | bounds |
 | `secureSettings/{id}` | `isNonAnonymousAccount()` **and** no `students/{uid}` doc | admin (`teachers/{uid}.isAdmin`) | admin | admin | — |
-| `deletionRequests/{id}` | `isExistingAdmin()` | `auth` + 6-key lock + caps + `status == 'pending'` | **`false`** | **`false`** | key-lock |
+| `deletionRequests/{id}` | `isExistingAdmin()` | `auth` + 7-key lock + caps + `status == 'pending'`; `teacherUid` only the filer's own, a teacher's, on a `P_` code with no `authUid` | **`false`** | **`false`** | key-lock |
 | `erasureAudit/{id}` | `isExistingAdmin()` | **`false`** | **`false`** | **`false`** | Admin-SDK only |
 | `hints` | **`true`** | teacher | teacher | teacher | — |
 | `nudges` | **`true`** | teacher | teacher | teacher | — |
@@ -640,6 +640,14 @@ button labels — "Delete my data" / "Keep my data". Cancel, Escape and
 click-outside all resolve to keep; nothing is deleted unless the destructive
 button is chosen.
 
+The button stands on Team Setup, which a student of a paper class never sees:
+`_routeToPaperLanding()` sends them to their profile. A signed-in one has it in the
+profile's Research tab (`showPaperConsent()` in
+`ar-app/js/pages/student-progress/progress.js`). It opens `index.html?consent=1`,
+where the notice of a paper class stays on screen with the same buttons
+(`_paperConsentView()`, `maybeShowPaperNotice()` in `app.js`), so the question, the
+request and what leaves the device are the same for every student.
+
 `ConsentManager.revokeConsent(clearData)` (`app.js`) then, in order:
 
 1. Sets `marsvet_guest_mode = 'true'` **first**, so analytics stop before
@@ -725,6 +733,21 @@ The document shape, matching the rule's `hasOnly` lock exactly:
 }
 ```
 
+**For the answers of a paper student at the shared computer** nobody is signed in
+who could ask. They stand under a `P_` code made from the typed class and name, and
+there are two ways to them:
+
+- The student has also signed in, and typed their class and name in a questionnaire
+  there: that row's `paperStudentId` names the code, and the processor follows it from
+  the student's own request (below).
+- The teacher asks, in the class's Grading tab, "Delete a paper student's answers"
+  (`mcPpdFind` in `ar-app/js/pages/hub/controller.js`). The hub makes the code from the
+  class and the name as they are typed at the survey (`PseudonymisedIds.paperCodesFor`,
+  which only reads), counts the teacher's own answers under it, says that everybody who
+  wrote exactly that name in that class loses theirs, and files `{pseudonym: <the code>,
+  authUid: null, teacherUid: <the teacher>, …, source: 'hub-paper-answers'}`. The typed
+  name is in no record, no storage and no log.
+
 No PII flows through `deletionRequests`. Create requires `request.auth != null`
 because the cascade keys off `pseudonym` and no rule can prove a caller owns
 one; the queue pairs pseudonyms with auth uids, so reads are admin-only
@@ -743,7 +766,7 @@ Three modes, all idempotent, all needing Google credentials (keyless federation 
 |---|---|---|
 | MARK (default) | `node scripts/process-deletion-requests.mjs` | tag matching docs `_erasurePending` / `_erasureRequestId` / `_erasureMarkedAt`, write an `erasureAudit` record, move the request to `status:'marked'` with a `purgeAfter` deadline |
 | PURGE | `… --purge` | `purgeExpired` repeats `markRequest` for each expired request using its original id and deadline. It redacts shared documents, deletes tagged records and the learner's account, then sets `status:'done'` and drops the request's identifiers. The audit loses them after `ERASURE_KEEP_PAIR_DAYS` (35 days by default). Until then `purgeLateRows` deletes, on every run, what a second phone of the learner still sends under the old pseudonym; never for a paper code, or for a number that an account holds now. |
-| CANCEL | `… --cancel <requestId>` | strip the three tags from every doc marked for that request, `status:'cancelled'` |
+| CANCEL | `… --cancel <requestId>` | strip the three tags from every doc marked for that request, put the held team reports back (`releaseHeldReports`), do the same for the requests that followed the student's paper codes, `status:'cancelled'` |
 
 `--dry-run` works in all three. `ERASURE_GRACE_DAYS` defaults to 7.
 
@@ -752,11 +775,35 @@ For an approved `S###` without `authUid`, `markRequest` looks up
 request, audit and purge. Zero or multiple matches are logged by request id
 and only the pseudonym is processed. This lookup runs after approval.
 
+A phone files one request for each id it has had, all with its account. The
+purge of one waits while another of them is `pending`, and the output names
+both by request id: the reports of both can stand under one session, which the
+purge would take. A cancel leaves the team's session while a report kept for
+another request still stands under it (`releaseHeldReports`).
+
 For `P_` codes, `markWhere` collects `teacherUid` across every matching page of
 the cascade before any batch commits. A missing teacher counts as its own value.
 If values differ, `markRequest` returns the request to `pending` for an admin.
 The same check at purge catches collisions that arrived during the grace period.
-`unmarkRequest` releases earlier tags for that request.
+`unmarkRequest` releases earlier tags for that request. The entry of the code in
+`pseudonymised_ids` is made on the device and names no teacher, so it does not count.
+
+Two students of one class who type the same name share a code, so a code is erased
+without a person's decision only when `paperCodeHeld` finds every row under it, in every
+collection, to be of one teacher:
+
+- `autoReview` approves a request with `teacherUid` when that teacher owns every row. Else it
+  stays `pending` with the reason in `lastError` and `autoReview.reason`.
+- `followPaperCodes` runs when an approved request of a signed-in student is marked, while
+  their questionnaires are still there. Each code they name becomes a request of its own,
+  `<requestId>-paper-<n>` with `fromRequest`, its own grace week, purge and audit. It
+  starts as approved if the rows are of the teacher of the questionnaire that names it
+  and no other student's questionnaire names it, else as `pending` with the reason in
+  `lastError`. The student's own request never waits for it, and a repeated run files no
+  second one. Cancelling the student's request cancels these too.
+
+Both are checked again at every mark until the purge, which also removes
+`questionnaires.paperStudentId` where a remaining row still names the code.
 
 The GitHub Actions workflow `.github/workflows/erasure-processor.yml` runs
 REVIEW + MARK then PURGE daily at 03:15 UTC, with a `concurrency` group so two
@@ -783,6 +830,7 @@ marked, then hard-deleted:
 | `diagnosticResults` | `pseudonym` |
 | `writingSubmissions` | `pseudonym` |
 | `help-requests` | `studentId` |
+| `erasureHeld` | `participantId` |
 | `pseudonymised_ids` | `pseudoId` |
 
 The field names are **not** uniformly `pseudonym`, and once were: the cascade
@@ -811,7 +859,7 @@ documents are **never marked**, only redacted at purge, and the document is kept
 | `redactTeamShares` | `teamShares` | `shares.<role>` entries whose `by` is the pseudonym |
 | `redactReportField` | `teamDrafts` | only `writerUid` matching the account. The team keeps the text. |
 | `redactReportField` | `events`, `sessions` | After the participant's rows are deleted, purge removes their `userId` from any remaining rows they uploaded for a classmate on a shared device. |
-| `redactReportEvents` | `events` | In reports recorded, or taken back, on a teammate's device, the value of `data.recorderStudentId` becomes `erased`. The event stays the teammate's; the Grading card then names nobody as the sender. |
+| `redactReportEvents` | `events`, `erasureHeld` | In reports recorded, or taken back, on a teammate's device, the value of `data.recorderStudentId` becomes `erased`, and the writer's time on it goes (`data.timeSpentSeconds`, `data.recorderSubmittedAtMs`). The event stays the teammate's; the Grading card then names nobody as the sender. |
 | `redactReportField` and `redactFinalizedBy` | `pendingSubmissions` | only `recorderStudentId` and `finalizedBy` values matching the pseudonym or uid. The team keeps the text and any other teammate's attribution. Purge and cancel also clear tags left by earlier processor versions. |
 | `scrubDeletedStudentTombstone` | `deletedStudents` | `name` and `email`. The doc itself must survive — it is what blocks a re-registration. |
 
@@ -820,13 +868,27 @@ the withdrawing learner stays visible in their team, because tagging the
 document would make the team disappear for the three teammates who did not
 withdraw.
 
-A second cost falls on the teammates' marks. Grading and the grade file count a
-report by the `writing_submission` event of the device that sent it, as a rule
-the Recorder's, and that event is hidden from the mark step on and deleted at the
-purge. The team keeps the text in `pendingSubmissions` and `teamDrafts`, but the
-report leaves Grading, and the automatic columns of the grade file fall for the
-whole team. A grade that the teacher entered stays in the file's Teacher Grade
-column (`fetchManualTeamGrades`).
+**The team's reports stay the team's.** Grading and the grade file count a report
+by the `writing_submission` event of the device that sent it, as a rule the
+Recorder's. The mark step does not hide that event. It rewrites it in place as
+the team's own record (`keepTeamReport`; `scripts/team-record.mjs` lists the
+fields that may stay): the text, the counts made from it, the automatic mark, the
+station and the team. The student's code, account, session and times are not on
+it. Its document id stays, because the teacher's grade is kept under it, and it
+gets a session of the team (`sessions/teamrecord_<hash>`, `teamRecord: true`)
+that names no student and gives the lesson's hour. A teammate who wrote the
+report stays named as its writer. The original event waits, tagged, in
+`erasureHeld`, a collection that the rules open to nobody: the purge deletes it
+and a cancel puts it back. The three writes are one batch, so a run that stops
+half way leaves each report as it was or done. So the report, its automatic mark
+and its hand grade stay through the seven days and after them. The team's session
+does not count as a visit on the dashboard, and the research tables, whose rows
+are students, leave it out. A report that a second phone sends after the purge
+becomes the team's in the same way; when no earlier report left the team a
+session, one is made from the report and the team's document (`sessionOfReport`).
+A report handed in without a team goes with its student, and the job's output
+names one that arrives late. The part of the calculated grade that counts the actions of each student
+is worked out from the students who remain.
 
 **Deliberately excluded:** `learnerProfiles` — keyed by sanitised email, which
 erasure-by-pseudonym cannot reach, and resolving pseudonym→email here would
@@ -864,7 +926,8 @@ counts, phase and a `namedAccount` yes/no stay.
 **Supervision: the hub's Erasure requests section.** The owner is the admin who
 supervises the erasure, and the point is a kept record. The hub's Admin tab
 carries an Erasure requests section (`ar-app/js/erasure-requests.js`, admins
-only) that reads `deletionRequests` and `erasureAudit` and lets an admin review pending requests. It
+only) that reads `deletionRequests` and `erasureAudit` and lets an admin review pending requests. For
+a paper code it says who asked and, when one waits, why. It
 lists the open requests (pending, marked, failed) with the date each becomes
 final — the grace deadline `purgeAfter` once marked, an estimate (next 03:15
 UTC run plus seven days) while still waiting, and a flag when a request has
@@ -925,6 +988,14 @@ unfiltered rows:
   until sign-out (`MARSVET_clearFirestoreCache` deletes the database with the
   Firestore cache) or until newer sessions push it out, the same as the
   Firestore cache's copy of the same reads.
+  The same database holds the research exports' copy of the events
+  (`ar-app/analytics/events-copy.js`): pseudonymous research data of the students
+  on the computer an administrator or a teacher exports from. It is bound to the
+  account that read it and leaves out the senders' account ids. It is deleted at
+  sign-out, when another account opens the hub or the dashboard, and after seven
+  days (when either page next opens). An export that finds a kept learner tagged
+  or deleted drops the whole copy before it makes a file; until that export, or
+  the seven days, the data of a learner who left stays on that computer.
 - `keepVisible()` in `ar-app/teacher-dashboard/attention-queue.js` —
   every snapshot the attention rail consumes, including the `client_errors`
   listener in the same file, a collection not in the cascade today; the rule the

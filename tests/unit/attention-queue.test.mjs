@@ -40,9 +40,10 @@ const draftRow = () => {
 /**
  * Load attention-queue.js in an isolated realm with stubbed host objects.
  * `storage` seeds localStorage (shared object returned for persistence
- * assertions); `teams` is what the stub TeamManager returns.
+ * assertions); `teams` is what the stub TeamManager returns; `clock.now` is
+ * the page's own clock, where a case moves it.
  */
-function loadQueue({ storage = {}, teams = [] } = {}) {
+function loadQueue({ storage = {}, teams = [], clock = null } = {}) {
     const store = storage; // shared by reference — reuse simulates a reload
     const localStorage = {
         getItem: (k) => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null),
@@ -82,6 +83,7 @@ function loadQueue({ storage = {}, teams = [] } = {}) {
         setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
         fetch: () => Promise.resolve({ ok: false }),
     };
+    if (clock) ctx.Date = class extends Date { static now() { return clock.now; } };
     ctx.globalThis = ctx;
     vm.runInNewContext(code, withMV(ctx));
     return { api: win.AttentionQueue, store, win, doc, calls };
@@ -313,6 +315,36 @@ test('Unlock after a long pause does not name every team as stuck and every Reco
     assert.equal(api._test.evalTeamStuck(next, teams, now).length, 1);
 });
 
+// Fails against the unmodified tree: team-stuck and idle-writer. The page kept
+// the pause in its memory, so after a reload the pause was silence.
+test('a page loaded after the pause takes it from the lesson, and names no team for it', () => {
+    const now = Date.now();
+    const at = (minAgo) => new Date(now - minAgo * MIN).toISOString();
+    const teams = [teamFixture({ maxSize: 1 })];
+    const reload = (session) => {
+        const { api } = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify(session) }, teams });
+        api._caches.recentEvents = [{ teamId: 'team_1', eventType: 'hotspot_view', timestamp: at(9) }];
+        api._caches.teamDrafts = [{ id: 'd1', teamKey: 'team_1', submitted: false, updatedAtMs: now - 9 * MIN, words: 5 }];
+        api._test.computeSignals();
+        api._test.computeSignals();
+        return { api, cards: api._state.signals.map((s) => s.signal).join() };
+    };
+    const paused = sessionFixture(now, { pauses: [{ from: at(18), to: at(16) }, { from: at(8), to: at(1) }] });
+    const { api, cards } = reload(paused);
+    assert.equal(cards, '', 'two of the nine minutes were silence');
+    assert.equal(api._test.evalTeamStuck(paused, teams, now + 4 * MIN)[0].agoMin, 6, 'and six four minutes later');
+    assert.match(reload(sessionFixture(now)).cards, /team-stuck/, 'without a pause the team is named');
+    assert.match(reload(sessionFixture(now, { pauses: [{ from: 'x' }, null] })).cards, /team-stuck/, 'nor does a broken record hide it');
+    // The page that saw the pause itself counts it once.
+    const store = { 'marsvet-active-session': JSON.stringify({ ...sessionFixture(now), state: 'locked', lockedAt: at(8) }) };
+    const open = loadQueue({ storage: store, teams }).api;
+    open._test.computeSignals();
+    store['marsvet-active-session'] = JSON.stringify(sessionFixture(now, { pauses: [{ from: at(8), to: at(1) }] }));
+    open._caches.recentEvents = [{ teamId: 'team_1', eventType: 'hotspot_view', timestamp: at(9) }];
+    open._test.computeSignals();
+    assert.equal(open._test.evalTeamStuck(sessionFixture(now), teams, now + 3 * MIN)[0].agoMin, 5);
+});
+
 // The end of the pause restarted the count: the card of a team silent for twenty
 // minutes went for five more, and with a pause now and then a team that never
 // began was not named at all.
@@ -344,6 +376,40 @@ test('a request for help from a phone whose clock is behind is shown', () => {
     const cards = api._test.evalHelpRequested(session, [teamFixture()], now);
     assert.equal(cards.length, 1);
     assert.equal(cards[0].agoMin, 3, 'and never as pressed before the lesson began');
+});
+
+// Fails against the unmodified tree: 15 minutes, then a request in the future
+// that hides a silent team, and one with the server's time that is not shown.
+test('the age of a request is the server\'s, or the time since this page had it, never the phone\'s', () => {
+    const clock = { now: Date.now() };
+    const teams = [teamFixture()], session = sessionFixture(clock.now);
+    const { api, win } = loadQueue({ teams, clock });
+    const listeners = {};
+    win.MarsErasure = { keep: docs => docs };
+    win.MARSVET_TEACHER_SCOPE = { uid: 'teacher' };
+    win.db = { collection: name => ({
+        where() { return this; },
+        onSnapshot(fn) { listeners[name] = fn; return () => {}; }
+    }) };
+    win.currentSession = session;
+    draw(api);
+    const send = (rows) => listeners['help-requests']({ docs: rows.map(([id, createdAt]) => ({ id, data: () => ({ teamId: 'team_1', createdAt }) })) });
+    const ages = () => Array.from(api._test.evalHelpRequested(session, teams, clock.now)).map((c) => c.agoMin);
+    const phone = (min) => new Date(clock.now + min * MIN).toISOString();
+    const server = (min) => { const ms = clock.now + min * MIN; return { toMillis: () => ms, valueOf: () => String(ms / 1000) }; };
+
+    const slow = phone(-180), fast = phone(180);
+    send([['slow', slow], ['fast', fast]]);
+    assert.deepEqual(ages(), [1, 1]);
+    clock.now += 4 * MIN;
+    const all = [['slow', slow], ['fast', fast], ['server', server(-3)], ['ahead', server(5)]];
+    send(all);
+    assert.deepEqual(ages(), [4, 4, 3, 1]);
+    clock.now += 6 * MIN;
+    send(all);
+    assert.deepEqual(ages(), [10, 10, 9, 6], 'and they grow with the clock of this page');
+    assert.equal(api._test.evalTeamStuck(session, [teamFixture({ maxSize: 1 })], clock.now).length, 1,
+        'nor does a phone set to the afternoon keep its silent team off the page');
 });
 
 test('not-unlocked respects its 3-minute threshold', () => {
@@ -428,6 +494,47 @@ test('without a connection no team is judged, and a card can still be put away',
     assert.match(text(), /Test Team \(MARS-1234\)/);
     api.dismiss('team-stuck:team_1');
     assert.equal(api._state.signals.length, 0);
+});
+
+// The database refuses the page the teams' news (its rules, or the day's free reads
+// used up). Every team would read as stuck, and the panel said "Live". Fails without the change.
+test('while the database refuses the teams\' news, their silence is not judged and a request for help still comes', () => {
+    const now = Date.now();
+    const session = sessionFixture(now, { startTime: new Date(now - 30 * MIN).toISOString() });
+    const teams = [teamFixture({ members: ['a', 'b', 'c', 'd'] }), teamFixture({ id: 'team_2', name: 'Late Team', code: 'MARS-5678', members: ['e'] })];
+    const { api, win } = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify(session) }, teams });
+    api._state.eventsLoaded = true;
+    api._caches.recentEvents.push({ teamId: 'team_1', eventType: 'hotspot_tap', timestamp: new Date(now - 9 * MIN).toISOString() });
+    let refused = ['events'];
+    win.MARSVET_Connection = { offlineSince: null, backAt: 0, limitReached: false, refusedSince: new Date(2026, 11, 23, 10, 42).getTime(),
+        refused: (names) => (names.some((n) => refused.includes(n)) ? win.MARSVET_Connection.refusedSince : null) };
+    const text = draw(api);
+    const cards = () => Array.from(api._state.signals, (s) => s.id).join();
+    api.refresh();
+    assert.equal(cards(), 'not-joined:team_2', 'who has joined is still read');
+    assert.equal(api.stuckTeams(), null);
+    assert.match(text(), /No news since \S*10:42/);
+
+    win.MARSVET_Connection.limitReached = true;    // then the teams are not read again either
+    teams[0].members = ['a'];
+    api.refresh();
+    assert.equal(cards(), 'not-joined:team_2', 'the cards stay as they were');
+    api._caches.helpRequests.push({ id: 'h1', teamId: 'team_1', role: 'recorder', note: 'Help', createdAtMs: now, seenMs: now });
+    api.refresh();
+    assert.match(cards(), /help-requested/);
+    api.dismissAll();
+    assert.match(text(), /No news from the teams The app has reached its limit for today\. It works again at 10:00 in the morning, Greek time, and the page keeps trying by itself\./);
+    win.MARSVET_Connection.limitReached = false;
+    teams[0].members = ['a', 'b', 'c', 'd'];
+    api.refresh();
+    assert.match(text(), /The database does not answer this page, and the page keeps trying by itself\./);
+    assert.doesNotMatch(text(), /No current alerts|Live/);
+
+    // Only the requests for help are refused: the teams are judged as ever.
+    refused = ['help-requests'];
+    api._caches.helpRequests.length = 0;
+    api.refresh();
+    assert.match(cards(), /team-stuck:team_1/);
 });
 
 // Found 25 Dec 2026: beside "Start unconfirmed", and after a reload with the Wi-Fi

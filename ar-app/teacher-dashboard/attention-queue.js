@@ -423,9 +423,9 @@
     // ─── Live caches populated by Firestore listeners ─────────────────────
 
     var caches = {
-        helpRequests: [],     // { id, teamId, studentId, note: {en,el}, createdAt }
+        helpRequests: [],     // { id, teamId, studentId, note: {en,el}, createdAtMs, seenMs }
         permissionErrors: [], // { id, sessionId, studentId, timestamp }
-        recentEvents: [],     // { teamId, eventType, timestamp }  (last hour)
+        recentEvents: [],     // { teamId, eventType, timestamp }  (the lesson so far, eventsSince)
         submissions: [],      // { id, teamId, scenarioId, locationIndex, wordCount, status, finalizedAt }
         teamDrafts: [],       // { id, teamKey, scenarioId, locationIndex, words, text, submitted, wordCount, updatedAtMs }
         // LA session id -> team id (or null) for every session that logged an
@@ -653,7 +653,7 @@
         // its event (a draft marked sent also stands for a station left).
         (caches.teamDrafts || []).forEach(function (d) { if (!d.submitted) bump(d.teamKey, d.updatedAtMs); });
         (caches.helpRequests || []).forEach(function (r) {
-            bump(r.teamId, r.createdAtMs || (r.createdAt ? new Date(r.createdAt).getTime() : 0));
+            bump(r.teamId, r.createdAtMs);
         });
         (caches.submissions || []).forEach(function (sub) {
             bump(sub.teamId, sub.recordedAtMs);
@@ -854,12 +854,12 @@
         var sessionStart = new Date(session.startTime).getTime();
         var out = [];
         caches.helpRequests.forEach(function (req) {
-            var ts = req.createdAtMs || (req.createdAt && new Date(req.createdAt).getTime());
+            var ts = req.createdAtMs;
             if (!ts) return;
-            // A time from before the lesson is a phone's slow clock, or a fast
-            // one on this computer: the listener asks by the class code, which
-            // is new in every lesson. Left out, the request was never shown,
-            // while the student read that the teacher had been told.
+            // A time from before the lesson is a fast clock on this computer:
+            // the listener asks by the class code, which is new in every
+            // lesson. Left out, the request was never shown, while the student
+            // read that the teacher had been told.
             var agoMin = Math.max(1, Math.floor((now - Math.max(ts, sessionStart)) / 60000));
             var team = teams.filter(function (t) { return t.id === req.teamId; })[0];
             out.push({
@@ -991,23 +991,65 @@
         var c = (typeof window !== 'undefined' && window.MARSVET_Connection) || null;
         return (c && c.offlineSince) || null;
     }
+    function refusedSince() {
+        var c = (typeof window !== 'undefined' && window.MARSVET_Connection) || null;
+        return (c && c.refusedSince) || null;
+    }
     function cannotHear() {
         var c = (typeof window !== 'undefined' && window.MARSVET_Connection) || null;
         return !!(c && (c.offlineSince || (c.backAt && Date.now() - c.backAt < HEAR_AGAIN_MS)));
+    }
+
+    // The rules that wait, by the card each raises, while the database refuses
+    // the page what shows a team at work: its silence says nothing then, and
+    // their cards stay as they were. The other rules go on, a request for help
+    // above all.
+    function waitingRules() {
+        var c = (typeof window !== 'undefined' && window.MARSVET_Connection) || null;
+        if (!c || !c.refused || !c.refused(['events', 'teamDrafts', 'pendingSubmissions'])) return {};
+        var rules = { 'team-stuck': evalTeamStuck, 'idle-writer': evalIdleWriter, 'collab-dropping': evalCollabDropping };
+        // With the day's limit reached the teams are not read again either
+        // (hydrateTeamsIfStale), so who has joined is not known.
+        if (c.limitReached) rules['not-joined'] = evalNotJoined;
+        return rules;
+    }
+
+    // Listen, and ask again after a refusal (js/connection-watch.js). Not
+    // before the sign-in is back: that refusal is right, and syncSubscriptions
+    // asks again with the account.
+    function listen(news, query, next, untold) {
+        function warn(err) { console.warn('[AttentionQueue] ' + news + ' listener:', err); }
+        var c = window.MARSVET_Connection;
+        if (!c || !c.listen || !authUid()) return query.onSnapshot(next, warn);
+        return c.listen(query, next, { news: untold ? null : news, refused: warn });
+    }
+
+    // The pauses of the lesson: the one that runs, and those that are over,
+    // which its record keeps (js/app-state.js changeLesson). A page loaded
+    // after a pause would otherwise count it as silence.
+    function notePauses(session, now) {
+        if (!session) return;
+        function note(from, to) {
+            var held = caches.pauses.filter(function (p) {
+                return p.id === session.sessionId && p.from === from;
+            })[0];
+            if (held) held.to = to;
+            else caches.pauses.push({ id: session.sessionId, from: from, to: to });
+        }
+        (Array.isArray(session.pauses) ? session.pauses : []).forEach(function (p) {
+            var from = Date.parse(p && p.from), to = Math.min(Date.parse(p && p.to), now);
+            if (to > from) note(from, to);
+        });
+        if (session.state === 'locked') {
+            note(Math.min(session.lockedAtMs || Date.parse(session.lockedAt || '') || now, now), now);
+        }
     }
 
     function computeSignals() {
         ensureDismissedLoaded();
         var session = getCurrentSession();
         var now = Date.now();
-        if (session && session.state === 'locked') {
-            var from = Math.min(session.lockedAtMs || Date.parse(session.lockedAt || '') || now, now);
-            var pause = caches.pauses[caches.pauses.length - 1];
-            if (!pause || pause.id !== session.sessionId || pause.from !== from) {
-                caches.pauses.push(pause = { id: session.sessionId, from: from, to: now });
-            }
-            pause.to = now;
-        }
+        notePauses(session, now);
         if (cannotHear()) {
             state.signals = state.signals.filter(function (s) { return !isDismissed(s); });
             // A lesson started, or a page opened, without a connection: the
@@ -1028,9 +1070,11 @@
             state.signals = [];
             return;
         }
-        var all = [];
+        var waiting = waitingRules();
+        var all = state.signals.filter(function (s) { return waiting[s.signal]; });
         var atWork = teamsAtWork(session, teams);
         EVALUATORS.forEach(function (fn) {
+            if (Object.keys(waiting).some(function (card) { return waiting[card] === fn; })) return;
             // No reading of the events yet, so no team-stuck card: the rule
             // reads an empty cache as nobody having moved (state.eventsLoaded).
             if (fn === evalTeamStuck && state.eventsLoaded === false) return;
@@ -1119,6 +1163,15 @@
             body = lang === 'el'
                 ? 'Η σελίδα έχασε τη σύνδεση και συνεχίζει μόνη της μόλις επιστρέψει. Ως τότε, κοιτάξτε τις ομάδες στην τάξη.'
                 : 'The page has lost its connection and goes on by itself when it is back. Until then, look at the teams in the classroom.';
+        } else if (silence === 'refused') {
+            title = lang === 'el' ? 'Δεν έρχονται νέα από τις ομάδες' : 'No news from the teams';
+            body = window.MARSVET_Connection.limitReached
+                ? (lang === 'el'
+                    ? 'Η εφαρμογή έφτασε το όριό της για σήμερα. Λειτουργεί ξανά από τις 10:00 το πρωί, και η σελίδα ξαναδοκιμάζει μόνη της. Ως τότε, κοιτάξτε τις ομάδες στην τάξη.'
+                    : 'The app has reached its limit for today. It works again at 10:00 in the morning, Greek time, and the page keeps trying by itself. Until then, look at the teams in the classroom.')
+                : (lang === 'el'
+                    ? 'Η βάση δεδομένων δεν απαντά σε αυτή τη σελίδα, και η σελίδα ξαναδοκιμάζει μόνη της. Ως τότε, κοιτάξτε τις ομάδες στην τάξη.'
+                    : 'The database does not answer this page, and the page keeps trying by itself. Until then, look at the teams in the classroom.');
         } else if (silence === 'over') {
             title = lang === 'el' ? 'Ο χρόνος τελείωσε' : 'Time is up';
             body = lang === 'el'
@@ -1320,11 +1373,14 @@
 
         var footerLabel;
         var offline = live && offlineSince();
-        var silence = offline ? 'offline' : live && timeRanOut(session, Date.now()) ? 'over' : '';
-        if (offline) {
+        var over = live && timeRanOut(session, Date.now());
+        var refused = !offline && !over && live && refusedSince();
+        var silence = offline ? 'offline' : over ? 'over' : refused ? 'refused' : '';
+        if (offline || refused) {
             var clock = (window.MarsI18n && typeof window.MarsI18n.formatTime === 'function')
-                ? window.MarsI18n.formatTime(offline) : new Date(offline).toTimeString().slice(0, 5);
-            footerLabel = (lang === 'el' ? 'Χωρίς σύνδεση από τις ' : 'No connection since ') + clock;
+                ? window.MarsI18n.formatTime(offline || refused) : new Date(offline || refused).toTimeString().slice(0, 5);
+            footerLabel = (offline ? (lang === 'el' ? 'Χωρίς σύνδεση από τις ' : 'No connection since ')
+                : (lang === 'el' ? 'Χωρίς νέα από τις ' : 'No news since ')) + clock;
         } else if (silence === 'over') {
             footerLabel = lang === 'el' ? 'Ο χρόνος του μαθήματος τελείωσε' : 'The session time is up';
         } else if (live) {
@@ -1595,17 +1651,14 @@
         var slices = chunks.map(function () { return []; });
         chunks.forEach(function (chunk, i) {
             try {
-                var unsub = db.collection(collection)
-                    .where('teamId', 'in', chunk)
-                    .onSnapshot(function (snap) {
+                var unsub = listen(collection, db.collection(collection)
+                    .where('teamId', 'in', chunk), function (snap) {
                         if (listeners !== state.unsubFns) return;
                         var rows = [];
                         keepVisible(snap).forEach(function (doc) { rows.push(mapDoc(doc)); });
                         slices[i] = rows;
                         onCache(Array.prototype.concat.apply([], slices));
                         refresh();
-                    }, function (err) {
-                        console.warn('[AttentionQueue] ' + collection + ' listener:', err);
                     });
                 state.unsubFns.push(unsub);
             } catch (e) {
@@ -1867,6 +1920,7 @@
                 writeHintDoc(meta.teamId, {
                     text: 'Teacher note: make sure every role gets a turn — ask your quietest teammate what their role found.',
                     textEl: 'Σημείωση εκπαιδευτικού: φροντίστε να πάρει τον λόγο κάθε ρόλος — ρωτήστε το πιο σιωπηλό μέλος της ομάδας τι βρήκε ο ρόλος του.',
+                    kind: 'turns',   // not one of the hints the live page counts
                 }).then(function (ok) {
                     toast(ok
                         ? (lang === 'el' ? 'Υπενθύμιση στάλθηκε' : 'Nudge sent')
@@ -2039,27 +2093,31 @@
         try {
             // Scoped to this teacher as well as the class: the rules let a
             // teacher read only the requests stamped with their own uid.
-            var unsubHelp = db.collection('help-requests')
+            var unsubHelp = listen('help-requests', db.collection('help-requests')
                 .where('classCode', '==', session.classCode || '__none__')
-                .where('teacherUid', '==', authUid() || '__none__')
-                .onSnapshot(function (snap) {
+                .where('teacherUid', '==', authUid() || '__none__'), function (snap) {
                     if (listeners !== state.unsubFns) return;
+                    var before = caches.helpRequests;
                     caches.helpRequests = [];
                     keepVisible(snap).forEach(function (doc) {
                         var d = doc.data() || {};
+                        // The server's time, and without one (a phone with an
+                        // older app, whose own clock may be wrong) the moment
+                        // this page had the request. Never later than that.
+                        var held = before.filter(function (r) { return r.id === doc.id; })[0];
+                        var seen = (held && held.seenMs) || Date.now();
+                        var at = d.createdAt && typeof d.createdAt.toMillis === 'function' ? d.createdAt.toMillis() : seen;
                         caches.helpRequests.push({
                             id: doc.id,
                             teamId: d.teamId || null,
                             studentId: d.studentId || null,
                             role: d.role || null,
                             note: d.note || null,
-                            createdAt: d.createdAt || null,
-                            createdAtMs: d.createdAt ? new Date(d.createdAt).getTime() : null,
+                            createdAtMs: Math.min(at, seen),
+                            seenMs: seen,
                         });
                     });
                     refresh();
-                }, function (err) {
-                    console.warn('[AttentionQueue] help-requests listener:', err);
                 });
             state.unsubFns.push(unsubHelp);
         } catch (e) { console.warn('[AttentionQueue] help-requests subscribe failed:', e); }
@@ -2071,10 +2129,9 @@
         // so evalPermissionDenied still attributes each report through the
         // teacher-scoped events feed (caches.sessionTeams) before it can card.
         try {
-            var unsubErrs = db.collection('client_errors')
+            var unsubErrs = listen('client_errors', db.collection('client_errors')
                 .where('teacherUid', '==', authUid() || '__none__')
-                .where('timestamp', '>=', new Date(sessionStartMs).toISOString())
-                .onSnapshot(function (snap) {
+                .where('timestamp', '>=', new Date(sessionStartMs).toISOString()), function (snap) {
                     if (listeners !== state.unsubFns) return;
                     caches.permissionErrors = [];
                     keepVisible(snap).forEach(function (doc) {
@@ -2089,9 +2146,7 @@
                         });
                     });
                     refresh();
-                }, function (err) {
-                    console.warn('[AttentionQueue] client_errors listener:', err);
-                });
+                }, true);
             state.unsubFns.push(unsubErrs);
         } catch (e) { console.warn('[AttentionQueue] client_errors subscribe failed:', e); }
 
@@ -2200,7 +2255,7 @@
             drawCards();
         });
 
-        // events — last hour, used by team-stuck. The events collection is
+        // events — the lesson so far, used by team-stuck. The events collection is
         // teacher-scoped server-side (firestore.rules): a non-admin teacher
         // may only query their own teacherUid stamp, so wait for the host
         // page (hub.html or dashboard.js) to publish the resolved scope on
@@ -2215,9 +2270,8 @@
                 if (scope && !scope.isAdmin) {
                     evtQuery = evtQuery.where('teacherUid', '==', scope.uid);
                 }
-                var unsubEvts = evtQuery
-                    .where('timestamp', '>=', sinceIso)
-                    .onSnapshot(function (snap) {
+                var unsubEvts = listen('events', evtQuery
+                    .where('timestamp', '>=', sinceIso), function (snap) {
                         if (listeners !== state.unsubFns) return;
                         var first = !state.eventsLoaded;
                         state.eventsLoaded = true;
@@ -2279,8 +2333,6 @@
                         // (getTeamEvents). Later ones reach them by the
                         // page's own feed.
                         if (first) drawCards();
-                    }, function (err) {
-                        console.warn('[AttentionQueue] events listener:', err);
                     });
                 state.unsubFns.push(unsubEvts);
             } catch (e) { console.warn('[AttentionQueue] events subscribe failed:', e); }
@@ -2300,14 +2352,16 @@
     function now() { return Date.now(); }
 
     /**
-     * From when on the events are read: an hour back, to the ten minutes,
-     * and no more than ten minutes before the lesson started (the time a
-     * device's clock may be slow, dashboard.js CLASS_MEMBERSHIP_SKEW_MS):
-     * nothing on the page counts an earlier lesson's events, and an hour back
-     * from a lesson that follows another read the whole of the other. For the
-     * lesson's first three quarters of an hour the time is also the same
-     * whenever a page opens, so a page opened again asks the same question,
-     * which the browser's own copy answers but for what is new.
+     * From when on the events are read: ten minutes before the lesson started
+     * (the time a device's clock may be slow, dashboard.js
+     * CLASS_MEMBERSHIP_SKEW_MS), to the ten minutes. Nothing on the page counts
+     * an earlier lesson's events, and an hour back from a lesson that follows
+     * another read the whole of the other. The time is the same whenever a page
+     * opens, so a page opened again asks the same question, which the browser's
+     * own copy answers but for what is new; in a double period an hour back was
+     * another question every ten minutes, paid in full, and left out the first
+     * part of the lesson. An hour after its time is up a lesson that nobody
+     * ended is history: then, and with no lesson, an hour back.
      * The live dashboard's feed (dashboard.js) asks from the same time, so
      * the two are one query, and the database delivers and counts each event
      * once: a class of 28 logs some 3,300 in a lesson, and its plan has
@@ -2320,7 +2374,10 @@
         var id = session.sessionId || null;
         if (id && state.eventsFrom && state.eventsFrom.id === id) return state.eventsFrom.since;
         var slot = 10 * 60 * 1000;
-        var from = Math.max(now() - 60 * 60 * 1000, (Math.min(Date.parse(session.startTime), now()) || 0) - slot);
+        var hourAgo = now() - 60 * 60 * 1000;
+        var start = Math.min(Date.parse(session.startTime), now()) || 0;
+        var length = Number(session.durationMs) || Number(session.autoLockAfterMinutes) * 60000 || 0;
+        var from = start + length >= hourAgo ? start - slot : hourAgo;
         var since = new Date(Math.floor(from / slot) * slot).toISOString();
         state.eventsFrom = { id: id, since: since };
         return since;
@@ -2498,7 +2555,7 @@
          * @returns {Array<{teamId: string, who: string, minutes: number}>|null}
          */
         stuckTeams: function () {
-            if (!state.mountEl || state.eventsLoaded !== true || cannotHear()) return null;
+            if (!state.mountEl || state.eventsLoaded !== true || cannotHear() || waitingRules()['team-stuck']) return null;
             var session = getCurrentSession();
             var teams = getTeams(session);
             var t = Date.now();

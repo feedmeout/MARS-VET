@@ -32,6 +32,7 @@
     <script src="../js/event-actions.js"></script>
     <script src="../js/actions/analytics-dashboard.js"></script>
     <script src="../js/shared/mv-core.js"></script>
+    <script src="../js/shared/mv-xlsx.js"></script>
     <!-- Chart.js 4.4.1, self-hosted (school networks routinely block CDNs,
          which left the dashboard throwing "Chart is not defined" and
          rendering nothing). The file and its hash are in
@@ -128,6 +129,9 @@
          app at all, and the only thing exercising the module was its unit
          tests. It reads the same teacher-gated collections the panel already
          reads, so it belongs on the dashboard. -->
+    <!-- The copy of the events this device keeps for the exports. MUST load
+         before the export module, which reads them all again without it. -->
+    <script src="events-copy.js"></script>
     <script src="research-analytics-export.js"></script>
     <!-- Webfonts, loaded so they can NEVER block the page. See the note in
          scene-viewer.html: a CSS @import is script-blocking, so an unreachable
@@ -1250,7 +1254,7 @@
                     <h3><span><span class="micon micon-chart-column" aria-hidden="true"></span></span> <span data-i18n="td.panel.studentGrades">Automatic Team Grades (scale 1–20)</span></h3>
                     <div style="display: flex; gap: 8px;">
                         <button class="btn btn-outline btn-sm" data-on-click="recalculateGrades()"><span class="micon micon-rotate-cw" aria-hidden="true"></span> <span data-i18n="td.btn.recalculate">Recalculate</span></button>
-                        <button class="btn btn-primary btn-sm" data-on-click="exportGrades()" data-i18n-title="td.btn.exportGrades.title" title="Download a CSV file with one line per team: the grade the app works out and, beside it, your own grade where you gave one. Not the same as the exports above."><span class="micon micon-download" aria-hidden="true"></span> <span data-i18n="td.btn.exportGrades">Export Grades</span></button>
+                        <button class="btn btn-primary btn-sm" data-on-click="exportGrades()" data-i18n-title="td.btn.exportGrades.title" title="Download an Excel file with one line per team: the grade the app works out and, beside it, your own grade where you gave one. Not the same as the exports above."><span class="micon micon-download" aria-hidden="true"></span> <span data-i18n="td.btn.exportGrades">Export Grades</span></button>
                     </div>
                 </div>
                 <div class="card-body">

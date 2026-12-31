@@ -19,7 +19,8 @@
  * cover the shared docs (teams, paperProgress, roleRotationHistory,
  * teamShares, teamDrafts, pendingSubmissions.recorderStudentId and
  * pendingSubmissions.finalizedBy) that are scrubbed rather
- * than deleted. That file is the single source of truth; the list is
+ * than deleted. A team's reports stay with the team, without the student
+ * (scripts/team-record.mjs). That file is the single source of truth; the list is
  * deliberately not duplicated here.
  *
  * Usage from ConsentManager.revokeConsent(true):

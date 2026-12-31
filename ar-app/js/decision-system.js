@@ -870,11 +870,7 @@ class DecisionSystem {
         const claim = (typeof this._claimOfficialAnswer === 'function')
             ? await this._claimOfficialAnswer(option, {
                 pausesSeen,
-                onWait: () => {
-                    this._finalizeGateNote(this._t('decision.waitingForConnection',
-                        "No connection. The team's answer is sent when you are back online.",
-                        'Χωρίς σύνδεση. Η απάντηση της ομάδας θα σταλεί μόλις επανέλθει η σύνδεση.'));
-                },
+                onWait: (atLimit) => this._finalizeGateNote(this._waitingWords(atLimit)),
                 confirmedAt,
             }) : null;
         this._clearPendingAnswer(waiting);
@@ -2173,7 +2169,8 @@ class DecisionSystem {
      *   { local: true }          no record to use (solo practice, no database);
      *   { written: false }       the record refuses this device for another reason.
      * While the record cannot be reached (offline, contention) the answer
-     * waits and is tried again, with `opts.onWait` told once: a refused or
+     * waits and is tried again, with `opts.onWait` told once (with `true` at
+     * the database's daily limit, also after a lost connection): a refused or
      * failed commit is never taken for "no answer there" (Codex QA on cbcdaba).
      * @private
      */
@@ -2271,14 +2268,24 @@ class DecisionSystem {
                     // about 65 documents, and one try after another used up
                     // the limit for reads too.
                     atLimit = !!(e && e.code === 'resource-exhausted');
-                    if (!told && typeof opts.onWait === 'function') {
-                        told = true;
-                        try { opts.onWait(); } catch (_) { /* the wait goes on */ }
+                    if ((!told || (atLimit && told !== 'limit')) && typeof opts.onWait === 'function') {
+                        told = atLimit ? 'limit' : 'wait';
+                        try { opts.onWait(atLimit); } catch (_) { /* the wait goes on */ }
                     }
                 }
                 await new Promise((resolve) => setTimeout(resolve, atLimit ? 120000 : Math.min(3000, 250 * Math.pow(2, tries))));
             }
         })();
+    }
+
+    /** The line of a team answer that waits for the record: no connection, or the database's limit for the day. @private */
+    _waitingWords(atLimit) {
+        return atLimit ? this._t('decision.waitingForLimit',
+            "The app has reached its limit for now. The team's answer is sent if it works again during the lesson. Tell your teacher.",
+            'Η εφαρμογή έφτασε το όριό της για την ώρα. Η απάντηση της ομάδας θα σταλεί αν ξαναλειτουργήσει μέσα στο μάθημα. Πες το στον εκπαιδευτικό σου.')
+            : this._t('decision.waitingForConnection',
+                "No connection. The team's answer is sent when you are back online.",
+                'Χωρίς σύνδεση. Η απάντηση της ομάδας θα σταλεί μόλις επανέλθει η σύνδεση.');
     }
 
     /**

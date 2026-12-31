@@ -31,6 +31,7 @@ import {
     existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, readdirSync, rmSync, statSync,
 } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
+import { WRITER_FIELDS, isTeamReport, teamIdOf, teamReport, teamSession, teamSessionId } from './team-record.mjs';
 
 export const FORMAT = 'marsvet-firestore-backup/1';
 export const MAGIC = Buffer.from('MVBKUP01');
@@ -61,11 +62,13 @@ export const OVERLAP_MS = 5 * 60 * 1000;
  * teams' members/roster fields), the account <-> S### reservations
  * (studentIdClaims), the pseudonym registry (pseudonymised_ids, whose old
  * docs can carry typed names in internalId), the teachers' own names and
- * e-mails, and the erasure records that pair a pseudonym with an account.
+ * e-mails, the erasure records that pair a pseudonym with an account, and the
+ * events an erasure holds back whole (erasureHeld).
  */
 export const IDENTITY_COLLECTIONS = [
     'students', 'deletedStudents', 'users', 'studentIdClaims', 'teachers',
     'pseudonymised_ids', 'deletionRequests', 'erasureAudit', 'consentRecords', 'teacherConditions',
+    'erasureHeld',
 ];
 /** Collections split field by field: these fields go to identity/, the rest to research/. */
 export const IDENTITY_FIELDS = {
@@ -95,6 +98,7 @@ export const CASCADE = [
     { collection: 'diagnosticResults',      keyField: 'pseudonym' },
     { collection: 'writingSubmissions',     keyField: 'pseudonym' },
     { collection: 'help-requests',          keyField: 'studentId' },
+    { collection: 'erasureHeld',            keyField: 'participantId' },
     { collection: 'pseudonymised_ids',      keyField: 'pseudoId' },
 ];
 export const UID_KEYED = ['users', 'students', 'studentIdClaims'];
@@ -287,16 +291,50 @@ export function splitRecord(rec) {
 export function completedErasures(auditDocs) {
     return auditDocs
         .filter((a) => a && a.phase === 'purged')
-        .map((a) => ({ requestId: a.requestId || a.id, pseudonym: a.pseudonym || null, authUid: a.authUid || null }));
+        .map((a) => ({
+            requestId: a.requestId || a.id, pseudonym: a.pseudonym || null, authUid: a.authUid || null,
+            // A paper code comes from the class and the name, so what was
+            // answered under it after the purge is not what was erased.
+            ...(/^P_/.test(a.pseudonym) && a.purgedAt && a.purgedAt.toMillis ? { until: new Date(a.purgedAt.toMillis()).toISOString() } : {}),
+        }));
+}
+
+/**
+ * The team reports among the events of erased students, which stay as the
+ * team's (team-record.mjs): session id -> the team's session that takes its
+ * place, or null where that one is in the files already. The sessions and the
+ * events of a backup lie in different files, and a pass that stopped half way
+ * has changed some of them, so all of them are read first.
+ */
+export function teamReportSessions(records, erasures) {
+    const pseudos = new Set(erasures.map((e) => e.pseudonym).filter(Boolean));
+    const sessions = new Map(), reports = new Map(), changed = new Set(), there = new Set();
+    for (const { p, d, merge } of pseudos.size ? records : []) {
+        const [coll, id, more] = p.split('/');
+        if (merge || more || !d || typeof d !== 'object') continue;
+        if (d.teamRecord === true) (coll === 'sessions' ? there.add(id) : changed.add(d.sessionId));
+        else if (!pseudos.has(d.participantId)) continue;
+        else if (coll === 'sessions') sessions.set(id, d);
+        else if (coll === EVENTS && isTeamReport(d)) reports.set(d.sessionId, reports.get(d.sessionId) || teamIdOf(d));
+    }
+    const out = new Map();
+    for (const [id, d] of sessions) {
+        if (!reports.has(id) && !changed.has(teamSessionId(id))) continue;
+        const team = teamSession(id, d, reports.get(id));
+        if (team) out.set(id, team);
+    }
+    for (const id of reports.keys()) if (!out.has(id) && there.has(teamSessionId(id))) out.set(id, null);
+    return out;
 }
 
 /**
  * Apply every completed erasure to one record, the way the purge did to
  * Firestore (process-deletion-requests.mjs): drop what the cascade deletes,
- * strip what the redactors strip. Returns the record (possibly changed) or
- * null when it must go.
+ * strip what the redactors strip, keep a team's report without the student
+ * (`reports` from teamReportSessions). Returns the record (possibly changed)
+ * or null when it must go.
  */
-export function eraseRecord(rec, erasures) {
+export function eraseRecord(rec, erasures, reports = new Map()) {
     if (!erasures.length) return rec;
     const parts = rec.p.split('/');
     const coll = parts[0];
@@ -304,12 +342,18 @@ export function eraseRecord(rec, erasures) {
     let d = rec.d;
     if (!top || !d || typeof d !== 'object') return rec;
     const ids = new Set(erasures.map((e) => e.requestId));
-    const pseudos = new Set(erasures.map((e) => e.pseudonym).filter(Boolean));
+    const pseudos = new Set(erasures.filter((e) => !(e.until && d.timestamp > e.until)).map((e) => e.pseudonym).filter(Boolean));
     const uids = new Set(erasures.map((e) => e.authUid).filter(Boolean));
 
     if (TAGGED_COLLECTIONS.includes(coll) && ids.has(d._erasureRequestId)) return null;
     const cascade = CASCADE.find((c) => c.collection === coll);
-    if (cascade && pseudos.has(d[cascade.keyField])) return null;
+    if (cascade && pseudos.has(d[cascade.keyField])) {
+        // The identity half of a record (splitRecord) goes in any case.
+        if (rec.merge) return null;
+        if (coll === EVENTS && isTeamReport(d) && reports.has(d.sessionId)) return { ...rec, d: teamReport(d, pseudos) };
+        const team = coll === 'sessions' && reports.get(parts[1]);
+        return team ? { ...rec, p: `sessions/${team.sessionId}`, d: team } : null;
+    }
     if (UID_KEYED.includes(coll) && uids.has(parts[1])) return null;
 
     let changed = false;
@@ -346,6 +390,7 @@ export function eraseRecord(rec, erasures) {
             if (typeof v === 'string') { copy(); delete d.counts[k]; }
         }
     }
+    if (coll === 'questionnaires' && pseudos.has(d.paperStudentId)) { copy(); delete d.paperStudentId; }
     if (coll === 'paperProgress') {
         const holds = (s) => (s && typeof s === 'object') ? pseudos.has(s.id) : pseudos.has(s);
         if (Array.isArray(d.students) && d.students.some(holds)) { copy(); d.students = d.students.filter((s) => !holds(s)); }
@@ -364,7 +409,11 @@ export function eraseRecord(rec, erasures) {
         for (const r of Object.keys(d.shares)) if (d.shares[r] && pseudos.has(d.shares[r].by)) { copy(); delete d.shares[r]; }
     }
     if ((coll === 'sessions' || coll === EVENTS) && uids.has(d.userId)) { copy(); delete d.userId; }
-    if (coll === EVENTS && d.data && pseudos.has(d.data.recorderStudentId)) { copy(); d.data.recorderStudentId = 'erased'; }
+    if (coll === EVENTS && d.data && pseudos.has(d.data.recorderStudentId)) {
+        copy();
+        d.data.recorderStudentId = 'erased';
+        for (const field of WRITER_FIELDS) delete d.data[field];
+    }
     if (coll === 'teamDrafts' && uids.has(d.writerUid)) { copy(); delete d.writerUid; }
     if (coll === 'pendingSubmissions') {
         for (const field of ['recorderStudentId', 'finalizedBy']) {
@@ -382,11 +431,11 @@ export function eraseRecord(rec, erasures) {
 }
 
 /** Erase within one record list. Returns { records, dropped, changed }. */
-export function eraseRecords(records, erasures) {
+export function eraseRecords(records, erasures, reports) {
     let dropped = 0, changed = 0;
     const out = [];
     for (const r of records) {
-        const e = eraseRecord(r, erasures);
+        const e = eraseRecord(r, erasures, reports);
         if (e === null) { dropped++; continue; }
         if (e !== r) changed++;
         out.push(e);
@@ -554,9 +603,13 @@ export function dataFiles(out, identityRoot) {
  */
 export function applyErasuresToFiles(key, files, erasures) {
     let dropped = 0, changed = 0, rewritten = 0;
+    const reports = teamReportSessions((function* () {
+        if (!erasures.some((e) => e.pseudonym)) return;
+        for (const { root, file } of files) yield* readRecords(key, root, file);
+    })(), erasures);
     for (const { root, file } of files) {
         const recs = readRecords(key, root, file);
-        const r = eraseRecords(recs, erasures);
+        const r = eraseRecords(recs, erasures, reports);
         if (r.dropped || r.changed) {
             writeRecords(key, root, file, r.records);
             dropped += r.dropped; changed += r.changed; rewritten++;

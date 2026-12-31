@@ -74,6 +74,9 @@
             document.title = lang === 'el'
                 ? 'MARS-VET — Έρευνα σταθμού (έντυπη συνθήκη)'
                 : 'MARS-VET — Station survey (paper condition)';
+            // The class, week and station on the page, and how many questions
+            // the class is asked, follow the language.
+            if (window.MARSVET_PaperKioskSetup) window.MARSVET_PaperKioskSetup.repaint();
         }
         function toggleLang(target) {
             const now = localStorage.getItem('marsvet_language') || 'el';
@@ -113,15 +116,15 @@
         window.addEventListener('storage', function (e) {
             if (!e || e.key === null || e.key === 'marsvet-classes-owner-uid' || e.key === 'marsvet-active-class-session' ||
                 e.key === 'marsvet_guest_mode' || e.key === 'marsvet_research_consent') showOwner();
+            // The class list follows the hub too (js/paper-classes.js).
+            if (window.MARSVET_PaperClasses && MARSVET_PaperClasses.concerns(e)) window.MARSVET_PaperKioskSetup.refreshClass();
         });
 
         // ── Teacher setup survives a reload ────────────────────────────────
         // Moved to js/paper-kiosk-setup.js, loaded at the top of the page
         // BEFORE the Firebase tags: the form is typeable while
         // they hang, and with the saver down here everything the teacher
-        // typed during a stall was discarded by the watchdog's retry. The
-        // language toggle just re-ran; let the echo follow it.
-        window.MARSVET_PaperKioskSetup && window.MARSVET_PaperKioskSetup.repaint();
+        // typed during a stall was discarded by the watchdog's retry.
 
         let savedCount = 0;
         function startSurvey() {
@@ -154,6 +157,24 @@
                 document.getElementById('class-name').focus();
                 return;
             }
+            // Typed where the device's teacher has no paper class to choose: a
+            // class of theirs that uses the app has no station survey.
+            const arm = window.MARSVET_PaperClasses ? MARSVET_PaperClasses.armOf(rawCls) : '';
+            if (arm.startsWith('AR_')) {
+                statusEl.style.color = '#B3261E';
+                updateStatus(document.documentElement.lang === 'el'
+                    ? `Η τάξη ${rawCls} χρησιμοποιεί την εφαρμογή. Αυτή η έρευνα είναι για τάξεις με έντυπο υλικό.`
+                    : `Class ${rawCls} uses the app. The survey is for paper classes.`);
+                document.getElementById('class-name').focus();
+                return;
+            }
+            // A refusal left on the teacher's device closes the page to nobody
+            // but the student who gave it.
+            if (window.MARSVET_PaperClasses && pmsRefusalOnDevice() && MARSVET_PaperClasses.isAppStudent(rawCls, name)) {
+                statusEl.style.color = '#B3261E';
+                updateStatus(window.PaperMicroSurvey.t('withdrawn'));
+                return;
+            }
             if (!owner) {
                 statusEl.style.color = '#B3261E';
                 updateStatus(document.documentElement.lang === 'el'
@@ -184,7 +205,8 @@
                 ? PseudonymisedIds.resolveFreeTextStudentId(rawCls, name)
                 // Module missing entirely — never fall back to the raw name.
                 : '';
-            window.PaperMicroSurvey.show(stationId, { studentId });
+            const setup = window.MARSVET_PaperKioskSetup;
+            window.PaperMicroSurvey.show(stationId, { studentId, twoQuestions: !!(setup && setup.asksTwo && setup.asksTwo()) });
         }
 
         window.addEventListener('paper-micro-survey-complete', () => {

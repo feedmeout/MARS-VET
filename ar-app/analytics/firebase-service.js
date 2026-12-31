@@ -54,7 +54,8 @@ const EVENT_WRITE_CHUNK = 450;
 //     event held.
 // Worst case per page: 3,000 history reads, plus the live lesson (each of its
 // events about once, and one read per heartbeat), plus the sessions query
-// (<= 500, unchanged) and, past a full one, LESSON_LOOK_BACK once. The hub runs two pages (itself and the dashboard frame),
+// (<= 500, unchanged) and, past a full one, LESSON_LOOK_BACK once, on the
+// dashboard only. The hub runs two pages (itself and the dashboard frame),
 // so a visit on a device that holds nothing costs at most 6,000 history
 // reads, and one that holds the history costs only the live lesson. A class of
 // 30 logs about 30 sessions of ~60 events a lesson (~1,800 reads), so a cold
@@ -75,6 +76,8 @@ const EVENT_READ_TIMEOUT_MS = 20 * 1000;
 // of a full window to find the lessons that go on there (_olderSessions).
 const LESSON_SPAN_MS = 12 * 60 * 60 * 1000;
 const LESSON_LOOK_BACK = 200;
+// How long a page leaves that read alone after it failed.
+const LESSON_LOOK_BACK_PAUSE_MS = 10 * 60 * 1000;
 // The most sessions whose events one page keeps in memory: one full window
 // (500) and room to switch class, least recently read dropped first, and
 // never a session of the window being returned.
@@ -147,6 +150,11 @@ class FirebaseService {
         // The sessions around the end of a full window, per class asked for
         // (_olderSessions).
         this._olderDocs = new Map();
+        // Where the account's newest sessions stop, when they are not all of
+        // them, and the sessions from before that, per class asked for
+        // (getEarlierSessions).
+        this._windowStart = null;
+        this._earlierDocs = new Map();
         this._historyReadsLeft = EVENT_HISTORY_READS_PER_PAGE;
         this._storeChecked = new Map();
         this._eventsOwner = null;
@@ -1141,7 +1149,13 @@ class FirebaseService {
      * shows up for any teacher that opens the dashboard.
      *
      * @param {number} [limit=500] - Upper bound on sessions returned.
-     * @param {{className?: string}} [opts] - When className is given, the
+     * @param {{classId?: string, className?: string, markCut?: boolean, strict?: boolean}} [opts] -
+     *   strict: from the server, or an error: for a file that would look
+     *   complete. Any other read may be answered from the device's own copy,
+     *   and one that fails gives an empty list. markCut: false for a caller that never looks at `cut` (_markCut): it
+     *   saves the read past a full window. With a classId the window is that
+     *   class's own, and its lessons from before a rename are in it. When
+     *   className is given (or the read by id fails), the
      *   fetch window is scoped to that class SERVER-SIDE. Without it, the
      *   newest `limit` sessions across ALL the caller's classes share one
      *   budget — a few weeks into a term the early weeks fall out of the
@@ -1149,7 +1163,26 @@ class FirebaseService {
      *   shrink, because the post-hoc class filter ran only after the fetch.
      */
     async getAllSessionsWithEvents(limit = 500, opts = {}) {
-        if (!this.db) return [];
+        const strict = !!(opts && opts.strict);
+        if (!this.db) {
+            if (strict && window.IS_FIREBASE_CONFIGURED) throw new Error('no database');
+            return [];
+        }
+        await this._cacheOwner();
+
+        const markCut = !(opts && opts.markCut === false);
+        if (opts && opts.classId) {
+            try {
+                const own = await this._ownSessions(opts.classId);
+                const snap = await own.orderBy('startTime', 'desc').limit(limit).get();
+                const before = markCut ? this._olderSessions(own, snap, limit, 'id:' + opts.classId) : [];
+                const sessions = this._visibleDocs(snap).map(doc => ({ id: doc.id, ...doc.data() }));
+                return this._markCut(await this._windowEvents(sessions), await before);
+            } catch (err) {
+                // Its index is still being built, or the read failed: by name, as below.
+                console.warn('[Firebase] the sessions of the class could not be read by its id:', err);
+            }
+        }
 
         let sessionDocs = [];
         let older = [];
@@ -1161,13 +1194,15 @@ class FirebaseService {
             const scoped = (opts && opts.className)
                 ? base.where('className', '==', opts.className)
                 : base;
-            const snap = await scoped
+            const newest = scoped
                 .orderBy('startTime', 'desc')
-                .limit(limit)
-                .get();
-            older = this._olderSessions(scoped, snap, limit, (opts && opts.className) || '');
+                .limit(limit);
+            const snap = await (strict ? this._timedRead(newest.get({ source: 'server' })) : newest.get());
+            if (markCut) older = this._olderSessions(scoped, snap, limit, (opts && opts.className) || '');
             sessionDocs = this._visibleDocs(snap);
+            if (scoped === base) this._noteWindow(snap, limit);
         } catch (err) {
+            if (strict) throw err;
             // The class-scoped shape needs its composite index; if that (or a
             // transient failure) rejects, fall back to the unscoped window —
             // the consumers' post-hoc class filter still applies, so the fallback
@@ -1180,7 +1215,7 @@ class FirebaseService {
                         .orderBy('startTime', 'desc')
                         .limit(limit)
                         .get();
-                    older = this._olderSessions(base, snap, limit);
+                    if (markCut) older = this._olderSessions(base, snap, limit);
                     sessionDocs = this._visibleDocs(snap);
                 } catch (err2) {
                     console.warn('[Firebase] getAllSessionsWithEvents sessions query failed:', err2);
@@ -1198,6 +1233,68 @@ class FirebaseService {
         // an empty list rather than killing the batch, and is retried.
         const sessions = sessionDocs.map(doc => ({ id: doc.id, ...doc.data() }));
         return this._markCut(await this._windowEvents(sessions), await older);
+    }
+
+    /**
+     * The signed-in teacher's own sessions, of one class by its id or of all.
+     * An admin's too: every teacher's first class is C01, so with no answer on
+     * who is signed in there is no such read.
+     * @private
+     */
+    async _ownSessions(classId) {
+        const scope = await this.resolveTeacherScope();
+        if (!scope) throw new Error('no teacher is signed in');
+        const own = this.db.collection('sessions').where('teacherUid', '==', scope.uid);
+        return classId ? own.where('classId', '==', classId) : own;
+    }
+
+    /** Where a window of the account's newest sessions stops; null when it holds them all. @private */
+    _noteWindow(snap, limit) {
+        this._windowStart = (snap.size >= limit && snap.docs.length)
+            ? snap.docs[snap.docs.length - 1].data().startTime : null;
+    }
+
+    /** Whether the account has sessions that its window of the newest ones leaves out. */
+    get windowIsFull() {
+        return !!this._windowStart;
+    }
+
+    /**
+     * The teacher's own sessions, of one class or of all, that the window of
+     * the account's newest ones leaves out, with their events, newest first
+     * (some of the window's last can be among them). None while the window
+     * holds everything, and nothing is read then. A page reads them once, and
+     * after that only what has left the window since. Null while the index is
+     * still being built. Any other failure throws: a caller must not take part
+     * of a class for all of it.
+     */
+    async getEarlierSessions(classId = null, limit = 2000) {
+        if (!this.db) return [];
+        await this._cacheOwner();
+        const until = this._windowStart;
+        if (!until) return [];
+        const before = this._earlierDocs.get(classId);
+        const read = (async () => {
+            const held = (before && await before.catch(() => null)) || { until: '', sessions: new Map(), full: false };
+            if (until <= held.until) return held;
+            const own = (await this._ownSessions(classId)).where('startTime', '<=', until);
+            // From the server only: without a connection the device's own copy
+            // can hold a part of the class.
+            const snap = await this._timedRead((held.until ? own.where('startTime', '>=', held.until) : own)
+                .orderBy('startTime', 'desc').limit(limit).get({ source: 'server' }));
+            const sessions = new Map(this._visibleDocs(snap).map(doc => [doc.id, { id: doc.id, ...doc.data() }]));
+            held.sessions.forEach((session, id) => { if (!sessions.has(id)) sessions.set(id, session); });
+            return { until, sessions, full: held.full || snap.size >= limit };
+        })();
+        this._earlierDocs.set(classId, read);
+        try {
+            const { sessions, full } = await read;
+            return this._markCut(await this._windowEvents([...sessions.values()]), full ? null : []);
+        } catch (err) {
+            if (!err || err.code !== 'failed-precondition') throw err;
+            console.warn('[Firebase] the earlier sessions need an index that is not ready:', err);
+            return null;
+        }
     }
 
     /**
@@ -1230,7 +1327,8 @@ class FirebaseService {
      * The sessions of the half day before a full window, newest first; none
      * for a window that holds everything, null when they could not be read.
      * One read per page and class: as new sessions push the window on, those
-     * that leave it are already held.
+     * that leave it are already held. The live view asks at every snapshot, so
+     * a read that failed is left alone for LESSON_LOOK_BACK_PAUSE_MS.
      * @private
      */
     async _olderSessions(base, snap, limit, className = '') {
@@ -1242,8 +1340,12 @@ class FirebaseService {
         };
         try {
             const held = this._olderDocs.get(className);
-            const known = held && past(await held.catch(() => []));
-            if (known) return known;
+            if (held && held.failedAt) {
+                if (Date.now() - held.failedAt < LESSON_LOOK_BACK_PAUSE_MS) return null;
+            } else if (held) {
+                const known = past(await held);
+                if (known) return known;
+            }
             const since = new Date(Date.parse(oldest.data().startTime) - LESSON_SPAN_MS).toISOString();
             const read = this._timedRead(base.where('startTime', '>', since)
                 .orderBy('startTime', 'desc')
@@ -1251,6 +1353,7 @@ class FirebaseService {
                 .limit(LESSON_LOOK_BACK)
                 .get()).then((got) => snap.docs.concat(got.docs));
             this._olderDocs.set(className, read);
+            read.catch(() => this._olderDocs.set(className, { failedAt: Date.now() }));
             return past(await read);
         } catch (err) {
             console.warn('[Firebase] the sessions before the window could not be read:', err);
@@ -1282,20 +1385,33 @@ class FirebaseService {
         return pass;
     }
 
-    /** One pass of _windowEvents. @private */
-    async _windowEventsPass(sessions, changed) {
-        const keyOf = (session) => session.sessionId || session.id;
-        // The device store is per signed-in teacher: a page with no teacher
-        // scope (a student, the demo) keeps nothing there, and another
-        // teacher signing in on the same page starts from nothing. A null scope
-        // from a transient failure keeps the page's cache.
+    /**
+     * The signed-in teacher, for whom the page holds what it has read: another
+     * teacher signing in on the same page starts from nothing. A null scope
+     * from a transient failure keeps the page's cache. Asked before a window
+     * is read, or the new account's own would be cleared with the old one's.
+     * @private
+     */
+    async _cacheOwner() {
         const scope = await this.resolveTeacherScope();
         const owner = (scope && scope.uid) || null;
         if (owner && this._eventsOwner && owner !== this._eventsOwner) {
             this._eventsCache.clear();
             this._storeChecked.clear();
+            this._olderDocs.clear();
+            this._earlierDocs.clear();
+            this._windowStart = null;
         }
         if (owner) this._eventsOwner = owner;
+        return owner;
+    }
+
+    /** One pass of _windowEvents. @private */
+    async _windowEventsPass(sessions, changed) {
+        const keyOf = (session) => session.sessionId || session.id;
+        // The device store is per signed-in teacher: a page with no teacher
+        // scope (a student, the demo) keeps nothing there.
+        const owner = await this._cacheOwner();
         await this._loadFromStore(owner, sessions, keyOf);
 
         const jobs = [];
@@ -1338,7 +1454,10 @@ class FirebaseService {
         const inWindow = new Set(sessions.map(keyOf));
         for (const key of [...this._eventsCache.keys()]) {
             if (this._eventsCache.size <= EVENT_CACHE_SESSIONS) break;
-            if (!inWindow.has(key)) this._eventsCache.delete(key);
+            if (inWindow.has(key)) continue;
+            this._eventsCache.delete(key);
+            // Looked for in the device store again at its next use, however soon.
+            this._storeChecked.delete(key);
         }
 
         return sessions.map((session) => {
@@ -1683,7 +1802,7 @@ class FirebaseService {
         // the unsubscribe function synchronously.
         let unsub = null;
         let cancelled = false;
-        this._scopedCollection('sessions').then(base => {
+        this._cacheOwner().then(() => this._scopedCollection('sessions')).then(base => {
             if (cancelled) return;
             unsub = this._attachSessionsSnapshot(base, onChange, limit);
         });
@@ -1720,6 +1839,7 @@ class FirebaseService {
             pendingChanged.clear();
             if (!snap || disposed) return;
 
+            this._noteWindow(snap, limit);
             const sessions = this._visibleDocs(snap).map(doc => ({ id: doc.id, ...doc.data() }));
             // Per-session failure must not lose the rest of the batch; the
             // cache (bounded by entries) is the page's, shared with the poll.
@@ -1859,7 +1979,7 @@ class FirebaseService {
             // All sessions the caller may read (own stamp, or all for admin)
             const base = await this._scopedCollection('sessions');
             const sessionsSnapshot = await base.get();
-            const sessions = this._visibleDocs(sessionsSnapshot).map(doc => doc.data());
+            const sessions = this._visibleDocs(sessionsSnapshot).map(doc => doc.data()).filter(s => !s.teamRecord);
 
             // Calculate stats
             const totalSessions = sessions.length;

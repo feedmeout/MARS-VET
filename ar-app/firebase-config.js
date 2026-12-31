@@ -166,6 +166,35 @@ window.MARSVET_clearDemoResidue = function () {
 // policy and keeps its own sweep in app.js, which preserves that record on
 // purpose. Callers can re-add keys via opts.preserve.
 window.MARSVET_clearStudentState = function (opts) {
+    // A refusal holds back what its student had answered with no connection
+    // (flushQueue of the questionnaire, FirebaseService.guestMode). The sweep
+    // takes the refusal away and leaves the queues, so the next student's
+    // sign-in sent those answers. They go with the student who refused; a
+    // classmate's row, and a paper student's (P_ code), stay.
+    function dropRefusedAnswers() {
+        var read = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } };
+        try {
+            var said = read('marsvet_research_consent') || {};
+            if (localStorage.getItem('marsvet_guest_mode') !== 'true' &&
+                !(said.revoked === true || said.declined === true || said.dataCollection === false)) return;
+            var map = read('marsvet_pseudonymised_ids') || {}, codes = map.students || {}, mine = [];
+            var add = function (id) { if (typeof id === 'string' && id.trim() && mine.indexOf(id.trim()) === -1) mine.push(id.trim()); };
+            [localStorage.getItem('marsvet-participant-id'), localStorage.getItem('marsvet-student-id'),
+                map.reservedStudentId, map.provisionalStudentId].forEach(add);
+            // Answers may wait under the provisional code that the final one replaced.
+            mine.slice().forEach(function (id) { add(codes[id]); });
+            Object.keys(codes).forEach(function (id) { if (mine.indexOf(codes[id]) !== -1) add(id); });
+            ['marsvet_questionnaire_queue', 'marsvet-paper-micro-surveys', 'marsvet-fb-offline-queue'].forEach(function (k) {
+                var rows = read(k);
+                if (!Array.isArray(rows)) return;
+                var kept = rows.filter(function (row) {
+                    var id = row && (row.studentId || (row.data && row.data.participantId));
+                    return mine.indexOf(String(id || '').trim()) === -1;
+                });
+                if (kept.length !== rows.length) localStorage.setItem(k, JSON.stringify(kept));
+            });
+        } catch (_) { /* storage unavailable */ }
+    }
     // What the tab itself remembers of a student's lesson: the questionnaire
     // draft, and the clocks, seat and messages that outlast the AR round trip.
     // A log-out keeps the tab, so the next student on the phone went on with
@@ -175,6 +204,7 @@ window.MARSVET_clearStudentState = function (opts) {
         try { sessionStorage.removeItem(k); } catch (_) {}
     });
     if (opts && opts.tabOnly) return [];
+    dropRefusedAnswers();
     try {
         var PRESERVE = {
             // Device/browser preferences — not owned by any one student.
@@ -209,7 +239,7 @@ window.MARSVET_clearStudentState = function (opts) {
             // queues the answers, and the flush runs on the NEXT load of
             // research-questionnaire.html. A shared classroom tablet — exactly
             // where dropped wifi and a student handover coincide — deleted the
-            // S-FLCAS / WTC / cognitive-load response of the student before.
+            // anxiety / WTC / cognitive-load response of the student before.
             // Those are the study's primary outcome measures, and the loss is
             // silent: the student saw the done card, because the queue write
             // succeeded.
@@ -911,12 +941,15 @@ window.MARSVET_clearFirestoreCache = async function MARSVET_clearFirestoreCache(
             // analytics/firebase-service.js) is a copy of the same reads,
             // kept by the app rather than the SDK so a teacher's next visit
             // does not read the term's history again: it goes with the cache.
-            // Its own connections are short-lived, so nothing holds it open.
+            // Its own connections are short-lived: one that is open now (an
+            // export under way in another tab) closes in a moment, and the
+            // delete goes through then.
             await new Promise(function (resolve) {
                 try {
                     if (typeof indexedDB === 'undefined') { resolve(); return; }
                     var del = indexedDB.deleteDatabase('marsvet-la-events');
-                    del.onsuccess = del.onerror = del.onblocked = function () { resolve(); };
+                    del.onsuccess = del.onerror = function () { resolve(); };
+                    del.onblocked = function () { setTimeout(resolve, 2000); };
                 } catch (e) { resolve(); }
             });
             try {
