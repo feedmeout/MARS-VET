@@ -490,3 +490,25 @@ test('MV-WALK-04: Characters describes reading and team discussion, keyboard ope
     assert.deepEqual(lines, ['Ready?', 'Έτοιμοι;']);
     assert.deepEqual(events, Array(2).fill(['character_line_opened', 'speaker']));
 });
+
+// A team of four that has lost two students goes on as a team of two, and its
+// Critic is the Recorder too. The report went out as the Critic's, and sent
+// without a connection it was refused once the seat had passed to a teammate:
+// firestore.rules (currentReportWriter) takes a late report of the Recorder only.
+test('the report of a student who holds the Critic and the Recorder is sent as the Recorder\'s', async () => {
+    const sentAs = async (currentRole, roles) => {
+        const ctx = writing();
+        let report;
+        ctx.SessionLock = { writePendingSubmission: (r) => { report = r; return new Promise(() => {}); } };
+        ctx.els['team-response'].value = 'Dear guest, we are sorry for the delay.';
+        ctx.CASES.validateInfoIntegration = () => ({ score: 1, feedback: [] });
+        Object.assign(ctx.app, { studentId: 'S001', currentRole, _getEffectiveRoles: () => roles });
+        await ctx.app._submitWritingTaskInner();
+        return report.submittedByRole;
+    };
+    assert.equal(await sentAs('critic', ['critic', 'recorder']), 'recorder');
+    assert.equal(await sentAs('recorder', ['recorder', 'critic']), 'recorder');
+    // A teammate in the seat still sends under their own role.
+    assert.equal(await sentAs('critic', ['critic']), 'critic');
+    assert.equal(await sentAs('narrator', ['navigator', 'narrator']), 'narrator');
+});

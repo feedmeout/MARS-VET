@@ -546,7 +546,7 @@ The transactional 30 s team-undo window.
 |---|---|---|
 | `teamId` | string | team channel (rules cap 256) |
 | `recorderStudentId` | string \| null \| deleted | submitter's id, removed at purge |
-| `submittedByRole` | string \| null | which **role** pressed Submit (lower-cased, ≤ 40 chars) |
+| `submittedByRole` | string \| null | which **role** pressed Submit (lower-cased, ≤ 40 chars); `recorder` where one student holds the Recorder and the Critic |
 | `sessionId` | string, optional | the running lesson (`classSessions` id) |
 | `scenarioId` | string | scenario |
 | `locationIndex` | number | station index |

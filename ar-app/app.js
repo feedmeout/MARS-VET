@@ -17491,8 +17491,11 @@ class MARSVETApp {
                 // the Recorder: the Recorder's seat passes to a teammate when
                 // the Recorder is away, precisely so a teammate can submit,
                 // and that is the case the undo strip was getting wrong on
-                // every device in the team.
-                submittedByRole: this.currentRole || '',
+                // every device in the team. Where one student holds the Critic
+                // and the Recorder (a team of two), it is the Recorder's: sent
+                // offline as the Critic's, the rules refused it once the seat
+                // had passed (currentReportWriter).
+                submittedByRole: this._getEffectiveRoles().includes('recorder') ? 'recorder' : (this.currentRole || ''),
                 sessionId: window.MARSVET_RecorderSeat?.lessonId?.(),
                 scenarioId: this.currentScenario.id,
                 locationIndex: this.currentLocationIndex,
