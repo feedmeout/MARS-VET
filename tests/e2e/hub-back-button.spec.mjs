@@ -67,6 +67,17 @@ test('Back and Forward go through the tabs and classes the teacher opened, and l
     await page.waitForURL(/\/demo\.html/);
 });
 
+test('a step is there as soon as the click is done, though the page is still busy', async ({ page }) => {
+    // Back pressed while Analytics loads its dashboard left out the tab before it.
+    const places = await page.evaluate(() => ['content-library', 'analytics-hub'].map((tab) => {
+        document.querySelector(`.tab-nav .tab-btn[data-on-click*="${tab}"]`).click();
+        return history.state && history.state.hubPlace.tab;
+    }));
+    expect(places).toEqual(['content-library', 'analytics-hub']);
+    await page.goBack();
+    await expect(page.locator('.tab-content.active')).toHaveAttribute('id', 'content-library');
+});
+
 test('Back does not open a class that is no longer there, and a page loaded again keeps its steps', async ({ page, isMobile }) => {
     test.skip(isMobile, 'the same at any width');
     const errors = [];

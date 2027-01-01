@@ -486,17 +486,23 @@
                 mcRenderClassList();
             }
         }
+        // Before the click's own work: the step it starts from is where the
+        // page is now (it may have moved by itself, or a class got a new name).
+        let hubFrom = null;
+        function hubBeforeClick() {
+            hubFrom = hubPlace();
+            hubKeepPlace(hubFrom);
+            setTimeout(hubAfterClick, 0);   // for a click that is stopped on its way up
+        }
+        // At the end of the click itself. A timer alone came late on a busy page
+        // (Analytics loads its dashboard), and Back went two steps.
+        function hubAfterClick() {
+            const to = hubPlace();
+            if (JSON.stringify(to) !== JSON.stringify(hubFrom)) hubKeepPlace(to, true);
+        }
         document.addEventListener('DOMContentLoaded', () => {
-            // Before the click's own work: the step it starts from is where the
-            // page is now (it may have moved by itself, or a class got a new name).
-            window.addEventListener('click', () => {
-                const from = hubPlace();
-                hubKeepPlace(from);
-                setTimeout(() => {
-                    const to = hubPlace();
-                    if (JSON.stringify(to) !== JSON.stringify(from)) hubKeepPlace(to, true);
-                }, 0);
-            }, true);
+            window.addEventListener('click', hubBeforeClick, true);
+            window.addEventListener('click', hubAfterClick);
             hubStep = (history.state && history.state.hubStep) || 0;   // a page loaded again
             window.addEventListener('popstate', hubOnBack);
         });
