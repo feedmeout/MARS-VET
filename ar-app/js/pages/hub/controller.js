@@ -16129,15 +16129,18 @@
         }
 
         // A word that was there keeps its level. A new one has none, and every
-        // class is offered it (getCEFRWordBankTerms).
+        // class is offered it (getCEFRWordBankTerms). The Greek begins at the "="
+        // or, without one, at its first letter; the box then shows what was read.
         function updateHelperWords(text) {
             const task = currentEditScenario?.locations?.[currentWritingLocationIndex]?.writingTask;
             if (!task) return;
             const before = new Map((task.helperWords || []).map(v => [v.term, v]));
             task.helperWords = text.split('\n').map(line => {
-                const [term, ...el] = line.split('=').map(part => part.trim());
-                return { ...before.get(term), term, el: el.join(' = ') };
+                const [english] = line.match(/^[^=\p{Script=Greek}]*/u);
+                const term = english.replace(/[\s:–-]+$/, '').trim();
+                return { ...before.get(term), term, el: line.slice(english.length).replace('=', '').trim() };
             }).filter(v => v.term);
+            renderHelperWords();
         }
 
         // Render vocabulary edit list

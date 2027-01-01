@@ -118,10 +118,11 @@ test('a teacher reads, changes and removes the helper words of the word bank, ea
     const box = field('edit-helper-words');
     assert.equal(box.value, 'door = πόρτα\nreduce = μειώνω');
     const type = (text) => { box.value = text; actions['updateHelperWords(this.value)'].call(box, {}); };
-    type('door = πόρτα\n\n  lift=σηκώνω \nheavy\n= κενό');
+    type('door = πόρτα\n\n  lift=σηκώνω \nheavy\n= κενό\nkey card: κάρτα-κλειδί\ncheck-in άφιξη');
+    assert.equal(box.value, 'door = πόρτα\nlift = σηκώνω\nheavy\nkey card = κάρτα-κλειδί\ncheck-in = άφιξη', 'the box shows what was read');
     let words = (await save()).locations.map((l) => l.writingTask.helperWords);
-    assert.deepEqual(words[0], [{ term: 'door', cefr: 'A2', el: 'πόρτα' }, { term: 'lift', el: 'σηκώνω' }, { term: 'heavy', el: '' }],
-        'a word that was there keeps its level, a new one has none');
+    assert.deepEqual(words[0], [{ term: 'door', cefr: 'A2', el: 'πόρτα' }, { term: 'lift', el: 'σηκώνω' }, { term: 'heavy', el: '' },
+        { term: 'key card', el: 'κάρτα-κλειδί' }, { term: 'check-in', el: 'άφιξη' }], 'a word that was there keeps its level, a new one has none');
     assert.equal(words[1], undefined, 'the other station as it was');
     type('');
     words = (await save()).locations.map((l) => l.writingTask.helperWords);
