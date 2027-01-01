@@ -366,7 +366,9 @@ sign-in page always did; buttons and headings are nouns («Αποθήκευση�
 terms on ordinary screens. Keys shared with the student table (`grading.*`,
 `progress.*`, most `leaderboard.*`) keep the student's Greek byte for byte,
 because the same module shows them to students; so do the scenario editor's
-example texts that show what a student reads.
+example texts that show what a student reads. A quotation in Greek stands in
+«…», and one inside it in “…”, in every story too
+(`tests/unit/correct-greek-and-uk-english.test.mjs`).
 
 | English | Greek |
 |---|---|
