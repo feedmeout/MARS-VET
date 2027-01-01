@@ -4504,6 +4504,26 @@
         },
         notFolded: 'No correction is applied: the words are a change to the scaffold, not an error. The stations\' terms, ' +
             'their levels and every measure of vocabulary use are unchanged.'
+    }, {
+        id: 'WORDS-AT-THE-BLANK',
+        metric: 'The use of the word bank on the writing page (hint_usage of hintType word_bank, which counts in ' +
+            'hints_used, and writing_support_toggled of support wordBank)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'AR_ASYMMETRIC_SCAFFOLDED', 'not_assigned'],
+        summary: 'On the report form a button, "Words", stands under the blank in use and opens the word bank\'s words ' +
+            'there. Before, they stood only in "Help me write" below the form, on a phone two to three screens from the ' +
+            'first blank. Students may use them more often from then on.',
+        fixCommittedUtc: '2027-01-02',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'From this build on writing_support_toggled carries place: blank for the button under a blank, help ' +
+            'for "Help me write". An event without it is from before. hint_usage does not say where a word was tapped.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the scaffold\'s place changed, not its words. The report\'s text and ' +
+            'scaffolding_intensity_delivered, which says what is shown on arrival, are unchanged.'
     }],
     };
     }

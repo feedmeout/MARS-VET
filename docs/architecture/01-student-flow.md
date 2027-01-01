@@ -914,14 +914,20 @@ line, with the button to write unchanged.
   from line to line (`.ws-chips`). The word bank has six words or more for a
   class at any level (`10-i18n-content.md`, "Helper words"); on a Greek page each
   shows its short Greek (`_greekWord`), and a tap writes the English alone.
+  On the form the same words open under the blank in use with "Words" /
+  «Λέξεις» (`_placeBlankWords`, `toggleBlankWords`; seam `WORDS-AT-THE-BLANK`):
+  one row in the page's flow, folded at first, which goes along to the next
+  blank while that blank stays where it was tapped. No row in a watcher's form,
+  after sending, or where no word bank is offered.
 - **Layout** (every class, since the user test of 2 Dec 2026): the form comes
   first and flows in the page; `renderStructuredTemplate` puts each line in a
   `.tpl-line` block, each blank in a `label.tpl-field` with the words before
   it and each checkbox in a `label.tpl-check` with its option
   (`MARSVETApp._groupTemplateParts`), and app-styles.css ("The report form,
   every class") gives every blank 44 px and, on a phone, a row of its own.
-  The wrappers add no text: `_serializeStructuredTemplate` returns the same
-  report as before, which the hub's answer key relies on. The Submit bar
+  The wrappers add no text and the "Words" row is left out, so
+  `_serializeStructuredTemplate` returns the same report as before, which the
+  hub's answer key relies on. The Submit bar
   (`#writing-actions`) stands in the page right after the form, with
   "4 of 10 blanks filled" (`_updateFillCount`); where the count does not fit
   beside the button (Greek on a phone) the button takes a row of its own
