@@ -779,6 +779,7 @@ const Dashboard = {
                         // Was renderGroupCard(data.teamName) — undefined, so
                         // even a group that DID match never re-rendered.
                         this.renderGroupCard(groupId);
+                        if (this.selectedGroupId === groupId) this._renderTeamActions?.();
                     }
                 });
             };
@@ -2342,6 +2343,37 @@ const Dashboard = {
         set('attention-preview', group ? quote(this._quickWords('attention', group)) : '');
         const hint = document.getElementById('actions-hint');
         if (hint) hint.hidden = !!group;
+        this._lockScaffold?.(!!group && this._scaffoldFixedByStudy(id));
+    },
+
+    /**
+     * Is the chosen team in the "Same tool" study? Its condition decides the
+     * writing help in every week, and its students' app takes no change from
+     * here (app.js _applyScaffoldingBump), so the page offers none.
+     */
+    _scaffoldFixedByStudy(groupId) {
+        const group = this.groups && this.groups[groupId];
+        const team = (group && group.teamData) || (this._teamDocs || {})[this._realTeamId(groupId)];
+        return /_(UN)?SCAFFOLDED$/.test(String((team && team.condition) || ''));
+    },
+
+    /** The two scaffolding buttons, pressable or locked with the reason under them. */
+    _lockScaffold(fixed) {
+        const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
+        document.querySelectorAll('.scaffold-btn').forEach((btn) => { btn.disabled = fixed; });
+        const say = (elId, key, text) => {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            el.setAttribute('data-i18n', key);   // a language switch redraws the same line
+            el.textContent = T(key, text);
+        };
+        if (fixed) {
+            say('scaffold-caption', 'dash.scaffold.captionFixed', 'Scaffolding Level');
+            say('scaffold-note', 'dash.scaffold.noteFixed', 'Fixed because the class is part of a research study.');
+        } else {
+            say('scaffold-caption', 'dash.scaffold.caption', 'Scaffolding Level (Weeks 1–3: HIGH, Weeks 4–6: LOW)');
+            say('scaffold-note', 'dash.scaffold.note', 'Note: Scaffolding is automatically set based on week number');
+        }
     },
 
     _showTeamPanel() {
@@ -2772,8 +2804,8 @@ const Dashboard = {
                 severity: 'warning',
                 message: T('dash.alert.stuck', `${group.id} may be stuck: nothing from the team for ${stuck.minutes} minutes`,
                     { team: group.id, minutes: stuck.minutes }),
-                suggestions: [T('dash.alert.s.sendHint', 'Send a hint'), T('dash.alert.s.checkHelp', 'Check if they need help'),
-                    T('dash.alert.s.adjustScaffold', 'Adjust scaffolding level')]
+                suggestions: [T('dash.alert.s.sendHint', 'Send a hint'), T('dash.alert.s.checkHelp', 'Check if they need help')]
+                    .concat(this._scaffoldFixedByStudy?.(group.id) ? [] : T('dash.alert.s.adjustScaffold', 'Adjust scaffolding level'))
             });
         } else if (stuck === false) {
             this._clearRuleAlerts(group.id, 'stuck_group');
@@ -3085,6 +3117,7 @@ const Dashboard = {
             this._requireTeam();
             return;
         }
+        if (this._scaffoldFixedByStudy?.(this.selectedGroupId)) return false;
 
         // A second tap within the hold is the first one again, not a second
         // change: like the other per-team buttons, it writes nothing.

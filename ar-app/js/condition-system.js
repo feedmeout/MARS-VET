@@ -1,9 +1,9 @@
 /**
  * MARS-VET Condition System
  *
- * Implements the research condition logic for 2×2 factorial design.
+ * Implements the research condition logic for the app's two study types.
  *
- * RESEARCH DESIGN:
+ * RESEARCH DESIGN, "AR vs paper" (2×2 factorial design):
  * - AR_ASYMMETRIC Condition: AR-enabled information asymmetry
  *   - Same QR/station → DIFFERENT content per role
  *   - Requires collaboration to share role-exclusive information
@@ -15,6 +15,12 @@
  * KEY PRINCIPLE: AR is methodologically necessary for BOTH conditions.
  * The ONLY difference is whether content is role-differentiated (AR_ASYMMETRIC)
  * or identical (AR_SYMMETRIC).
+ *
+ * RESEARCH DESIGN, "Same tool":
+ * - AR_ASYMMETRIC_SCAFFOLDED and AR_ASYMMETRIC_UNSCAFFOLDED. Both get the
+ *   AR_ASYMMETRIC lesson as it is, role by role. The ONLY difference is the
+ *   writing help: all of it or none of it, in every week
+ *   (ResearchConfig.getScaffoldingLevel).
  */
 
 const ConditionSystem = {
@@ -24,7 +30,9 @@ const ConditionSystem = {
     // Valid conditions
     CONDITIONS: {
         AR_ASYMMETRIC: 'AR_ASYMMETRIC',
-        AR_SYMMETRIC: 'AR_SYMMETRIC'
+        AR_SYMMETRIC: 'AR_SYMMETRIC',
+        AR_ASYMMETRIC_SCAFFOLDED: 'AR_ASYMMETRIC_SCAFFOLDED',
+        AR_ASYMMETRIC_UNSCAFFOLDED: 'AR_ASYMMETRIC_UNSCAFFOLDED'
     },
 
     // Current condition state
@@ -58,7 +66,7 @@ const ConditionSystem = {
 
     /**
      * Set the condition for the current session/team
-     * @param {string} condition - 'AR_ASYMMETRIC' or 'AR_SYMMETRIC'
+     * @param {string} condition - one of CONDITIONS, or a paper arm
      * @param {object} metadata - Additional metadata (teamId, setBy, etc.)
      */
     setCondition(condition, metadata = {}) {
@@ -128,17 +136,27 @@ const ConditionSystem = {
 
     /**
      * Get the current condition
-     * @returns {string|null} 'AR_ASYMMETRIC', 'AR_SYMMETRIC', or null if not set
+     * @returns {string|null} one of CONDITIONS, a paper arm, or null if not set
      */
     getCondition() {
         return this.currentCondition;
     },
 
     /**
-     * Check if current condition is AR_ASYMMETRIC (role-differentiated)
+     * Check if the current condition is role-differentiated: AR_ASYMMETRIC,
+     * or either arm of the "Same tool" study, which get the same lesson.
      */
     isAsymmetric() {
-        return this.currentCondition === this.CONDITIONS.AR_ASYMMETRIC;
+        return this.currentCondition === this.CONDITIONS.AR_ASYMMETRIC || this.isSameTool();
+    },
+
+    /**
+     * Is the class in the "Same tool" study, where the arm decides the
+     * writing help and neither the week nor the teacher changes it?
+     */
+    isSameTool() {
+        return this.currentCondition === this.CONDITIONS.AR_ASYMMETRIC_SCAFFOLDED
+            || this.currentCondition === this.CONDITIONS.AR_ASYMMETRIC_UNSCAFFOLDED;
     },
 
     /**
@@ -202,7 +220,7 @@ const ConditionSystem = {
 
     /**
      * Check if timeline assembly panel should be shown.
-     * Only shown in AR_ASYMMETRIC condition where sharing is required.
+     * Only shown where roles get different information and sharing is required.
      */
     shouldShowTimelineAssembly() {
         return this.isAsymmetric();

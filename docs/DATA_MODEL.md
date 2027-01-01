@@ -353,7 +353,7 @@ Client-side substitute for an Admin-SDK account delete (Cloud Functions are not 
 | `classCode`, `className` | string \| null | live-class link, from `marsvet-active-class-session` |
 | `teamId`, `classId` | string \| null | from the `marsvet-team` blob (T###/C##) |
 | `teacherUid` | string \| null | **ownership stamp**; scopes every teacher read |
-| `condition` | string | `AR_ASYMMETRIC` \| `AR_SYMMETRIC` \| `PAPER_*` \| `'not_assigned'` |
+| `condition` | string | `AR_ASYMMETRIC` \| `AR_SYMMETRIC` \| `PAPER_*` \| `AR_ASYMMETRIC_SCAFFOLDED` \| `AR_ASYMMETRIC_UNSCAFFOLDED` \| `'not_assigned'` |
 | `conditionSetAt`, `conditionSetBy` | string | condition provenance |
 | `device` | map | `getDeviceInfo()` snapshot |
 | `weekNumber` | number \| null | repeated-measures factor, from the class-week key — for a library extension run too, which the exports tell apart by `scenario_kind` |
@@ -482,7 +482,7 @@ Immutable, append-only research log.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `condition` | string | `AR_ASYMMETRIC` \| `AR_SYMMETRIC` \| `PAPER_ASYMMETRIC` \| `PAPER_SYMMETRIC` |
+| `condition` | string | `AR_ASYMMETRIC` \| `AR_SYMMETRIC` \| `PAPER_ASYMMETRIC` \| `PAPER_SYMMETRIC` \| `AR_ASYMMETRIC_SCAFFOLDED` \| `AR_ASYMMETRIC_UNSCAFFOLDED` |
 | `setAt` | ISO string | when assigned |
 | `teamName` | string | team display name |
 | `setBy` | string | default `'teacher'` |

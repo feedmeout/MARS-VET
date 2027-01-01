@@ -102,7 +102,8 @@ test('case 4: the unused helper says so; the starter helpers are live now', () =
     // writing-supports-fade.test.mjs runs them).
     const starters = APP.slice(APP.indexOf('    getSentenceStarters() {'), APP.indexOf('    insertStarter(starter, hintType'));
     assert.doesNotMatch(starters, /Legacy: unused/);
-    assert.match(APP, /const starters = this\.getSentenceStarters\(\);/, 'the supports read the starters');
+    assert.match(APP, /const starters = features\.sentenceStartersOffered !== false \? this\.getSentenceStarters\(\) : \[\];/,
+        'the supports read the starters');
     assert.match(APP, /this\.insertStarter\(entry\.term, 'word_bank'\)/, 'a word-bank chip inserts through it');
     assert.match(APP, /this\.insertStarter\(starter, 'sentence_starter'\)/, 'a starter chip too');
 });

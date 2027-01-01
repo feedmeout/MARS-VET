@@ -300,9 +300,12 @@ test('the list of what to include shows no empty brackets of the form', () => {
     assert.doesNotMatch(html, /\[ ?\]/);
 });
 
-test('MV-WALK-02: the four prompts without forms keep their full instructions without a dummy checklist', () => {
+test('MV-WALK-02: a prompt without a form keeps its full instruction without a dummy checklist', () => {
     const { app, els } = writing();
-    for (const s of scenarios.filter(s => /hvac-refrigeration-0[56]$/.test(s.id))) {
+    for (const authored of scenarios.filter(s => /hvac-refrigeration-0[56]$/.test(s.id))) {
+        // As a teacher's own story: a full prompt and questions, and no form.
+        const s = JSON.parse(JSON.stringify(authored));
+        for (const loc of s.locations) delete loc.writingTask.scaffolding.high;
         app.currentScenario = data.MARSVET_normalizeScenarioShape(s);
         for (const [i, loc] of s.locations.entries()) {
             app.currentLocationIndex = i;

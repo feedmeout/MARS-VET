@@ -80,6 +80,8 @@
                 'td.scaffold.desc': 'Distribution of student activity across the two scaffolding levels — weeks 1–3 are HIGH, weeks 4–6 are LOW.',
                 'td.scaffold.high': 'HIGH (Wk 1–3)',
                 'td.scaffold.low': 'LOW (Wk 4–6)',
+                'td.scaffold.none': 'NONE (research condition)',
+                'td.level.none': 'none',
                 'td.level.high': 'high',
                 'td.level.medium': 'medium',
                 'td.level.low': 'low',
@@ -321,6 +323,8 @@
                 'td.scaffold.desc': 'Πόση από τη δουλειά των μαθητών έγινε με πλήρη βοήθεια στο γράψιμο (εβδομάδες 1–3) και πόση με λίγη βοήθεια (εβδομάδες 4–6).',
                 'td.scaffold.high': 'Πλήρης βοήθεια (εβδ. 1–3)',
                 'td.scaffold.low': 'Λίγη βοήθεια (εβδ. 4–6)',
+                'td.scaffold.none': 'Καμία βοήθεια (ερευνητική συνθήκη)',
+                'td.level.none': 'χωρίς βοήθεια',
                 'td.level.high': 'πλήρης βοήθεια',
                 'td.level.medium': 'μέτρια βοήθεια',
                 'td.level.low': 'λίγη βοήθεια',
@@ -557,8 +561,8 @@
             const k = id.toLowerCase() === 'unknown role' ? 'unknown' : id.toLowerCase();
             return Object.prototype.hasOwnProperty.call(TD_I18N.el, 'td.roleId.' + k) ? tdT('td.roleId.' + k) : id;
         }
-        // The writing-support level a submission records (high, medium, low),
-        // the same way.
+        // The writing-support level a submission records (high, medium, low,
+        // none), the same way.
         function tdLevelName(level) {
             const id = String(level || '');
             if (TD_LANG !== 'el') return id;
@@ -1976,7 +1980,7 @@
         // SCAFFOLDING
         // ==========================================
         function updateScaffolding(allData) {
-            const counts = { high: 0, medium: 0, low: 0 };
+            const counts = { high: 0, medium: 0, low: 0, none: 0 };
 
             allData.forEach(d => {
                 d.events.filter(e => e.eventType === 'scaffolding_selection').forEach(e => {
@@ -1985,9 +1989,11 @@
                 });
             });
 
-            const total = counts.high + counts.medium + counts.low;
+            const total = counts.high + counts.medium + counts.low + counts.none;
+            const noneRow = document.getElementById('scaffold-none-row');
+            if (noneRow) noneRow.hidden = !counts.none;
 
-            ['high', 'medium', 'low'].forEach(level => {
+            ['high', 'medium', 'low', 'none'].forEach(level => {
                 const pct = total > 0 ? Math.round((counts[level] / total) * 100) : 0;
                 const el = document.getElementById(`scaffold-${level}`);
                 if (el) {
@@ -3541,7 +3547,9 @@
                                 <td style="font-size: 0.85rem;">${escapeHtml(tdDateTime(s.timestamp))}</td>
                                 <td>${Number(s.wordCount) || 0}</td>
                                 <td>
-                                    ${(s.scaffoldingLevel === 'high' || s.scaffoldingLevel === 'medium' || s.scaffoldingLevel === 'low')
+                                    ${s.scaffoldingLevel === 'none'
+                                        ? `<span class="badge badge-info">${escapeHtml(tdLevelName('none'))}</span>`
+                                        : (s.scaffoldingLevel === 'high' || s.scaffoldingLevel === 'medium' || s.scaffoldingLevel === 'low')
                                         ? `<span class="badge ${s.scaffoldingLevel === 'high' ? 'badge-danger' : s.scaffoldingLevel === 'low' ? 'badge-success' : 'badge-warning'}">
                                         <span style="color:${s.scaffoldingLevel === 'high' ? '#B3261E' : s.scaffoldingLevel === 'medium' ? '#A05F12' : '#1F7A4D'}">●</span> ${escapeHtml(tdLevelName(s.scaffoldingLevel))}
                                     </span>`

@@ -155,7 +155,7 @@ test('the structured template calls it, not just the textarea', () => {
 // ── the premise ──────────────────────────────────────────────────────────────
 
 test('HIGH is the level for the weeks this affected', () => {
-    const lvl = method(CFG, 'getScaffoldingLevel(weekNumber) {');
+    const lvl = method(CFG, 'getScaffoldingLevel(weekNumber, condition = null) {');
     assert.match(lvl, /HIGH/, 'the level table must still name HIGH');
     assert.match(CFG, /week/i);
 });

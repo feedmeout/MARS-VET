@@ -373,6 +373,26 @@ function MARSVET_scenarioKind(scenarioId) {
     return (/-x\d+$/.test(id) && !/^custom-/.test(id)) ? 'extension' : 'sequence';
 }
 
+/**
+ * Is the arm one of the AR arms whose roles each see their own information?
+ * AR_ASYMMETRIC, and the two of the "Same tool" study, which use the same
+ * story and cards with and without the writing scaffolding.
+ */
+function MARSVET_isAsymmetricAr(condition) {
+    return /^AR_ASYMMETRIC(_(UN)?SCAFFOLDED)?$/.test(String(condition || ''));
+}
+
+/**
+ * The arm that decided a session's scaffolding: that of a "Same tool" class,
+ * and none for the training scenario, which is the same in every arm.
+ * research-analytics-export.js _helpArm is the same rule.
+ */
+function MARSVET_helpArm(sessionData) {
+    const sd = sessionData || {};
+    return /^AR_ASYMMETRIC_(UN)?SCAFFOLDED$/.test(String(sd.condition || ''))
+        && !/^week0-/.test(String(sd.scenarioId || '')) ? sd.condition : null;
+}
+
 // safeParseStored, the guarded read of a JSON value in localStorage, is
 // MV.json.parseStored in js/shared/mv-core.js.
 
@@ -2425,8 +2445,8 @@ class DataExportManager {
         // Collect from stored / injected sessions
         this._resolveSessionRecords(injectedSessions).forEach(rec => {
             const sessionData = rec.session || {};
-            // Only include AR_ASYMMETRIC condition sharing data
-            if (sessionData.condition && sessionData.condition !== 'AR_ASYMMETRIC') return;
+            // Only include sharing data of the AR arms with role-divided information
+            if (sessionData.condition && !MARSVET_isAsymmetricAr(sessionData.condition)) return;
 
             // Preferred source: persisted `rashomon_sharing` events (full schema,
             // including sharing_order + story_completeness) logged at share time.
@@ -2465,7 +2485,7 @@ class DataExportManager {
         // asymmetric-only file.
         const currentCondition = window.LA?.sessionData?.condition ||
             window.ConditionSystem?.getCondition?.() || null;
-        if (currentCondition && currentCondition !== 'AR_ASYMMETRIC') {
+        if (currentCondition && !MARSVET_isAsymmetricAr(currentCondition)) {
             // If current session is not asymmetric, remove live records
             // (stored session records are already filtered above)
             records = records.filter(r => {
@@ -2854,7 +2874,7 @@ class DataExportManager {
                 attended: true,
                 ar_technical_issue: sessionFlags.ar_technical_issue,
                 used_backup_paper: sessionFlags.used_backup_paper,
-                scaffolding_level: this._getScaffoldingLevel(weekNumber),
+                scaffolding_level: this._getScaffoldingLevel(weekNumber, MARSVET_helpArm(sd)),
                 scenario_kind: MARSVET_scenarioKind(sd.scenarioId)
             });
         }
@@ -2890,7 +2910,7 @@ class DataExportManager {
                 attended: !hasEvents && rec.eventsComplete === false ? null : hasEvents,
                 ar_technical_issue: sessionFlags.ar_technical_issue,
                 used_backup_paper: sessionFlags.used_backup_paper,
-                scaffolding_level: this._getScaffoldingLevel(weekNumber),
+                scaffolding_level: this._getScaffoldingLevel(weekNumber, MARSVET_helpArm(sd)),
                 // Sequence or library extension: an extension run keeps the
                 // class's week above (see MARSVET_scenarioKind).
                 scenario_kind: MARSVET_scenarioKind(sd.scenarioId)
@@ -2990,9 +3010,12 @@ class DataExportManager {
      * Uses ResearchConfig if available, otherwise defaults to HIGH.
      *
      * @param {number} weekNumber - The week number
-     * @returns {string} 'HIGH' or 'LOW'
+     * @param {string|null} [arm] - from MARSVET_helpArm: an arm of the "Same
+     *   tool" study decides the level, in every week
+     * @returns {string} 'HIGH', 'LOW' or 'NONE'
      */
-    _getScaffoldingLevel(weekNumber) {
+    _getScaffoldingLevel(weekNumber, arm = null) {
+        if (arm) return arm === 'AR_ASYMMETRIC_SCAFFOLDED' ? 'HIGH' : 'NONE';
         // An UNKNOWN week is null, not 'HIGH'. At one time nothing
         // stamped weekNumber onto a session doc, so _getScaffoldingLevel used to stamp every
         // row of the study 'HIGH' — a fabricated value for the scaffolding

@@ -106,12 +106,13 @@ test('the variable lists are slash-separated, as SPSS requires', () => {
     // The slash rule is what the case pins, on both tables.
     // analysis_longitudinal labels scenario_kind too (sequence or library
     // extension, a per-row column like scaffolding_level), so its block
-    // holds five variables.
+    // holds five variables. study_type is labelled in every table that
+    // carries it, so one more in each.
     const ex = loadExporter();
-    const expected = { analysis_main: 3, analysis_longitudinal: 5 };
+    const expected = { analysis_main: 4, analysis_longitudinal: 6 };
     for (const [table, count] of Object.entries(expected)) {
         const block = valueLabels(ex.exportSpssSyntax(table));
-        const vars = block.match(/^\s*\/?\s*(medium|mechanism|condition|scenario_kind|scaffolding_level)\b/gm) || [];
+        const vars = block.match(/^\s*\/?\s*(medium|mechanism|condition|study_type|scenario_kind|scaffolding_level)\b/gm) || [];
         assert.equal(vars.length, count, `${count} variables expected in the ${table} block:\n${block}`);
         assert.equal((block.match(/^\s*\//gm) || []).length, count - 1,
             'every variable after the first is introduced by a slash');

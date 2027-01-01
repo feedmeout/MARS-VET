@@ -3,7 +3,7 @@
  * teacher's, in both languages.
  *
  * Every screen of the open demo is covered at 390 px, in English, in Greek
- * and in research mode, the Help tab's scaffolding note included (unit pin: tests/unit/justified-everywhere.test.mjs). The specs
+ * and in research mode, the Help tab's two notes included (unit pin: tests/unit/justified-everywhere.test.mjs). The specs
  * below walk the screens a student and a teacher meet most and find any
  * block of running text that is not justified: two lines or more, eight
  * words or more, with a sentence's punctuation. Headings, buttons, labels,
@@ -141,7 +141,9 @@ for (const lang of ['el', 'en']) {
         await allJustified(page, 'Data collection');
         await tab('help');
         await allJustified(page, 'Help');
-        await expect(page.locator('.help-note')).toHaveCSS('text-align', 'justify');
+        const notes = page.locator('.help-note');
+        await expect(notes).toHaveCount(2);   // one per study type
+        for (const note of await notes.all()) await expect(note).toHaveCSS('text-align', 'justify');
     });
 }
 

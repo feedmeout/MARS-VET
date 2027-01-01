@@ -1107,7 +1107,7 @@ class MARSVETApp {
                 // later corrected to ASYMMETRIC. Keep listening until the
                 // asymmetric arm actually arrives, then detach.
                 const initOnAsym = (e) => {
-                    if (e.detail && e.detail.condition === 'AR_ASYMMETRIC' && window.LivingStory) {
+                    if (e.detail && window.ConditionSystem?.isAsymmetric() && window.LivingStory) {
                         window.removeEventListener('condition-changed', initOnAsym);
                         window.LivingStory.setLanguage(this.currentLanguage);
                         window.LivingStory.init();
@@ -6470,9 +6470,14 @@ class MARSVETApp {
      * Returns the teacher-forced scaffolding level ('high') if a bump is
      * active for the team, else null. Read by loadScaffolding() so the
      * override wins over the week/CEFR default and persists across locations.
+     *
+     * None in the "Same tool" study: the writing help is what its two arms
+     * differ in, so nothing but the arm decides it there. The same test stands
+     * in _applyScaffoldingBump, for a bump sent from an older live page.
      * @private
      */
     _getScaffoldOverride() {
+        if (window.ConditionSystem?.isSameTool?.()) return null;
         if (this._scaffoldOverride) return this._scaffoldOverride;
         const key = this._scaffoldOverrideKey();
         if (!key) return null;
@@ -6544,16 +6549,8 @@ class MARSVETApp {
         if (this.currentScaffolding && typeof this.switchScaffoldLevel === 'function') {
             const section = document.getElementById('scaffolding-section');
             if (section && !section.classList.contains('hidden')) {
-                // The same week loadScaffolding serves (a library scenario's is the class's).
-                const week = (typeof window.getScaffoldingWeekForScenario === 'function')
-                    ? window.getScaffoldingWeekForScenario(this.currentScenario, this.getCurrentWeek())
-                    : (this.currentScenario && this.currentScenario.week);
-                let level;
-                if (window.ResearchConfig) {
-                    level = window.ResearchConfig.getScaffoldingLevel(week).toLowerCase();
-                } else {
-                    level = (week <= 3) ? 'high' : 'low';
-                }
+                // The level loadScaffolding serves.
+                const level = this._scaffoldingLevelNow();
                 // preserveWork for the same reason the bump does: the
                 // team may be mid-sentence, and an intervention must never
                 // cost them what they have already written.
@@ -6578,6 +6575,7 @@ class MARSVETApp {
      * @private
      */
     _applyScaffoldingBump(live) {
+        if (window.ConditionSystem?.isSameTool?.()) return;
         const already = this._scaffoldOverride === 'high';
         this._scaffoldOverride = 'high';
         this._scaffoldOverrideAt = Date.now();
@@ -11123,10 +11121,29 @@ class MARSVETApp {
      */
     _redrawForArm() {
         if (!this.currentScenario || !this._lessonOnScreen()) return;
+        this._redrawWritingForArm?.();
         if (this._sharedInformation(window.ConditionSystem.getCondition()) === this._briefingShared) return;
         this.showRoleActions();
         // What the team has told already, on a card that is new to this page.
         this._applyRemoteTeamShares?.(0);
+    }
+
+    /**
+     * The same for an open report: in the "Same tool" study the arm decides
+     * the writing help, so a class that is put into it, or moved from one of
+     * its arms to the other, gets the new arm's help at once. What the team
+     * has written stays: a form they have begun is theirs until they send it,
+     * and the next station opens as the arm says.
+     * @private
+     */
+    _redrawWritingForArm() {
+        if (!this.currentScaffolding || !this._scaffoldLevelAsked) return;
+        if (!document.getElementById('writing-screen')?.classList.contains('active')) return;
+        const level = this._getScaffoldOverride() || this._scaffoldingLevelNow();
+        if (level === this._scaffoldLevelAsked) return;
+        this._scaffoldLevelAsked = level;
+        this.switchScaffoldLevel(level, { preserveWork: true });
+        this._renderTaskInstruction();
     }
 
     showRoleActions() {
@@ -13361,6 +13378,10 @@ class MARSVETApp {
      * Support's text is kept whole), and no aim line is added. An instruction
      * a teacher wrote stays whole too: their form need not list the rest of
      * it, and "Γράψτε στον κ. Παπαδόπουλο" would end at "κ.".
+     *
+     * A teacher's story of weeks 1-3 may carry no instruction, because its
+     * form says what to write. In a class without scaffolding there is no
+     * form, so the task gets a line of its own.
      * @private
      */
     _renderTaskInstruction() {
@@ -13369,7 +13390,9 @@ class MARSVETApp {
             ? this.currentScenario.locations[this.currentLocationIndex] : null;
         const task = loc && loc.writingTask;
         if (!el || !task) return;
-        const full = String(this.getText(task.instruction) || '').trim();
+        const full = String(this.getText(task.instruction) || '').trim()
+            || (this._activeScaffoldLevel === 'none'
+                ? window.i18nT('writing.plainTask', 'Write your team’s report for the station: what you found, what you decided and why.') : '');
         const sr = document.getElementById('structured-response');
         const templateOnScreen = !!(this._writingSupports && this._writingSupports.template)
             && !!(sr && sr.style.display !== 'none' && typeof sr.querySelector === 'function' && sr.querySelector('input, textarea'));
@@ -15332,31 +15355,40 @@ class MARSVETApp {
         return short.length >= 5 && long.startsWith(short);
     }
 
+    /**
+     * The writing help the open scenario runs with: 'high', 'low' or 'none'.
+     *
+     * The level is week-based: HIGH for weeks 1-3, LOW for weeks 4-6
+     * (ResearchConfig.getScaffoldingLevel is the canonical rule). There is no
+     * MEDIUM level in the study. The class's CEFR level never changes the
+     * level: it decides which of the supports the level allows start shown
+     * (switchScaffoldLevel -> _resolveWritingSupports).
+     * A library extension scenario has no week of its own and runs at the
+     * level of the week the class is on (getScaffoldingWeekForScenario);
+     * every sequence scenario runs at its own week.
+     *
+     * In the "Same tool" study the class's arm decides it instead: all the
+     * help or none, in every week. The training scenario is the same in every
+     * arm, so it is asked for without one.
+     * @private
+     */
+    _scaffoldingLevelNow() {
+        const scenario = this.currentScenario;
+        const week = (typeof window.getScaffoldingWeekForScenario === 'function')
+            ? window.getScaffoldingWeekForScenario(scenario, this.getCurrentWeek())
+            : (scenario && scenario.week);
+        if (!window.ResearchConfig) return (week <= 3) ? 'high' : 'low';
+        const arm = this._isPracticeRun?.() ? null : (window.ConditionSystem?.getCondition?.() || null);
+        return window.ResearchConfig.getScaffoldingLevel(week, arm).toLowerCase();
+    }
+
     async loadScaffolding(scaffolding) {
         if (!scaffolding) {
             document.getElementById('scaffolding-section').classList.add('hidden');
             return;
         }
 
-        document.getElementById('scaffolding-section').classList.remove('hidden');
-
-        // Scaffolding level is week-based: HIGH for weeks 1-3, LOW for weeks 4-6
-        // (ResearchConfig.getScaffoldingLevel is the canonical rule). There is no
-        // MEDIUM level in the study. The class's CEFR level never changes the
-        // level: it decides which of the supports the level allows start shown
-        // (switchScaffoldLevel -> _resolveWritingSupports).
-        // A library extension scenario has no week of its own and runs at the
-        // level of the week the class is on (getScaffoldingWeekForScenario);
-        // every sequence scenario runs at its own week.
-        let defaultLevel;
-        const week = (typeof window.getScaffoldingWeekForScenario === 'function')
-            ? window.getScaffoldingWeekForScenario(this.currentScenario, this.getCurrentWeek())
-            : this.currentScenario.week;
-        if (window.ResearchConfig) {
-            defaultLevel = window.ResearchConfig.getScaffoldingLevel(week).toLowerCase();
-        } else {
-            defaultLevel = (week <= 3) ? 'high' : 'low';
-        }
+        let defaultLevel = this._scaffoldingLevelNow();
 
         // Teacher "Add scaffolding" intervention overrides the week/CEFR
         // default for the team (see _initTeacherInterventionsListener). Only
@@ -15368,6 +15400,7 @@ class MARSVETApp {
 
         // Store scaffolding data for tab switching
         this.currentScaffolding = scaffolding;
+        this._scaffoldLevelAsked = defaultLevel;
         this.switchScaffoldLevel(defaultLevel);
     }
 
@@ -15412,6 +15445,11 @@ class MARSVETApp {
             window.LA.trackScaffoldingSelection(level, this.currentLocationIndex);
         }
 
+        // "Help me write" goes with the help: a class without scaffolding has
+        // the task and an empty box.
+        const help = document.getElementById('scaffolding-section');
+        if (help) help.classList[level === 'none' ? 'add' : 'remove']('hidden');
+
         // Update scaffolding level indicator (replaces old tabs)
         const labelEl = document.getElementById('scaffolding-level-label');
         const descEl = document.getElementById('scaffolding-level-desc');
@@ -15433,8 +15471,9 @@ class MARSVETApp {
             indicatorEl.style.background = `${info.color}`;
         }
 
-        // Get scaffolding data
-        const scaffold = this.currentScaffolding?.[level];
+        // Get scaffolding data. 'none' is a level like the others, with nothing
+        // in it: left undefined, it would fall back to the help the scenario has.
+        const scaffold = level === 'none' ? {} : this.currentScaffolding?.[level];
         const container = document.getElementById('scaffold-content');
         const structuredResponse = document.getElementById('structured-response');
         const guidedFreeform = document.getElementById('guided-freeform');
@@ -15444,10 +15483,9 @@ class MARSVETApp {
             // The early `return` fired BEFORE the block below that reveals a
             // writing surface, and #guided-freeform (which holds the
             // #team-response textarea) defaults to display:none. So a student
-            // whose team was bumped on a scenario with no highScaffolding —
-            // hvac-refrigeration-05 and -06 carry lowScaffolding only — got an
-            // error string and NO WAY TO WRITE AT ALL. They could not compose
-            // or submit the team's response.
+            // whose team was bumped on a scenario with no form (a teacher's own
+            // story may have none) got an error string and NO WAY TO WRITE AT
+            // ALL. They could not compose or submit the team's response.
             //
             // Fall back to whatever level the scenario does have. The teacher
             // asked for more support; the honest answer when there is none to
@@ -15526,10 +15564,13 @@ class MARSVETApp {
         // A kept structured surface still needs a template to re-render from;
         // without one the branch below would replace the team's filled blanks
         // with a "not available" notice, which is the loss preserveWork guards against.
+        // Only HIGH carries one, so a form the team has begun is rendered from
+        // there when its help is taken back to LOW or to none.
+        const form = scaffold.template || this.currentScaffolding?.high?.template;
         // The level's own surface is the fade's: the full template under HIGH
         // (fullSentenceTemplates), withdrawn under LOW.
         let renderStructured = keepSurface
-            ? (structuredVisibleNow && !!scaffold.template)
+            ? (structuredVisibleNow && !!form)
             : (supports ? supports.template : level === 'high');
 
         if (renderStructured) {
@@ -15537,9 +15578,9 @@ class MARSVETApp {
             structuredResponse.style.display = 'block';
             guidedFreeform.style.display = 'none';
 
-            if (scaffold.template) {
+            if (form) {
                 // Parse template into fillable fields
-                structuredResponse.innerHTML = this.renderStructuredTemplate(scaffold.template);
+                structuredResponse.innerHTML = this.renderStructuredTemplate(form);
             } else {
                 const noTpl = window.i18nT ? window.i18nT('writing.noTemplate', 'The response template is not available for the current scenario.') : 'The response template is not available for the current scenario.';
                 structuredResponse.innerHTML = `<p>${this.escapeHTML(noTpl)}</p>`;
@@ -15549,6 +15590,7 @@ class MARSVETApp {
         }
         if (!renderStructured) {
             // LOW scaffolding (level === 'low'): Minimal support with checklist only
+            // No scaffolding (level === 'none'): the same box without the checklist
             // NOTE: MEDIUM scaffolding does not exist in the study
             // Also reached for level === 'high' when a bump is preserving a
             // freeform surface the team is already writing on — the
@@ -15570,7 +15612,7 @@ class MARSVETApp {
                 const box = list.querySelector(`input[data-index="${i}"]`);
                 if (box) box.checked = true;
             }
-            // The fade's checklistEnabled (true at both levels in the study).
+            // The fade's checklistEnabled (true at HIGH and LOW).
             const checklistBox = document.getElementById('writing-checklist');
             if (checklistBox) checklistBox.style.display = checklistItems && (!supports || supports.checklist) ? '' : 'none';
 
@@ -15614,13 +15656,15 @@ class MARSVETApp {
      *
      *   the FADE   the week's scaffolding level (HIGH weeks 1-3, LOW weeks 4-6,
      *              identical across conditions; a teacher bump raises it to
-     *              HIGH) decides what is allowed, read from
+     *              HIGH), or in the "Same tool" study the arm's (HIGH or NONE
+     *              in every week), decides what is allowed, read from
      *              ResearchConfig.getScaffoldingFeatures: the template
      *              (fullSentenceTemplates), the worked example (examplesShown),
      *              the hints (hintsAvailable), the LOW checklist
      *              (checklistEnabled), and the word bank's starting state
      *              (wordBankAlwaysVisible: visible under HIGH, hidden under LOW,
-     *              where the student can reveal it);
+     *              where the student can reveal it; neither it nor the sentence
+     *              starters are offered under NONE);
      *   the LEVEL  the class's CEFR variant (getStudentCEFRLevel ->
      *              getCEFRVariant) decides which of the allowed sentence
      *              starters, worked example and hints start shown, and the
@@ -15635,7 +15679,7 @@ class MARSVETApp {
      * @private
      */
     _resolveWritingSupports(level, scaffold) {
-        const fadeLevel = level === 'low' ? 'LOW' : 'HIGH';
+        const fadeLevel = level === 'none' ? 'NONE' : level === 'low' ? 'LOW' : 'HIGH';
         const RC = window.ResearchConfig;
         const features = (RC && typeof RC.getScaffoldingFeatures === 'function')
             ? RC.getScaffoldingFeatures(fadeLevel)
@@ -15650,9 +15694,9 @@ class MARSVETApp {
             || { wordBank: true, sentenceStarters: false, examples: false, hints: true };
         const location = (this.currentScenario && Array.isArray(this.currentScenario.locations))
             ? this.currentScenario.locations[this.currentLocationIndex] : null;
-        const terms = (typeof window.getCEFRWordBankTerms === 'function')
+        const terms = (features.wordBankOffered !== false && typeof window.getCEFRWordBankTerms === 'function')
             ? window.getCEFRWordBankTerms(location, variant && variant.vocabularyTier) : [];
-        const starters = this.getSentenceStarters();
+        const starters = features.sentenceStartersOffered !== false ? this.getSentenceStarters() : [];
         const example = (scaffold && typeof scaffold.example === 'string') ? scaffold.example.trim() : '';
         const hints = (scaffold && Array.isArray(scaffold.hints)) ? scaffold.hints : [];
 

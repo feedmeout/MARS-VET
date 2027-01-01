@@ -36,7 +36,7 @@ const LA = read('ar-app/analytics/la-module.js');
 // The real resolver, lifted, with ResearchConfig injectable so both the
 // authoritative path and the standalone fallback are exercised.
 function makeResolver({ withConfig = true } = {}) {
-    const at = RAE.indexOf('getScaffoldingLevel(weekNumber) {');
+    const at = RAE.indexOf('getScaffoldingLevel(weekNumber, arm = null) {');
     assert.notEqual(at, -1, 'getScaffoldingLevel must exist');
     const open = RAE.indexOf('{', at);
     let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
@@ -57,14 +57,10 @@ function makeResolver({ withConfig = true } = {}) {
     }
     const method = RAE.slice(at, i + 1);
 
-    // The real ResearchConfig mapping, also lifted rather than reimplemented.
-    const cfgAt = CONFIG.indexOf('getScaffoldingLevel(weekNumber) {');
-    const cfgEnd = CONFIG.indexOf('\n    },', cfgAt);
-    const cfgBody = CONFIG.slice(cfgAt, cfgEnd + 6);
-
-    const win = withConfig
-        ? { ResearchConfig: new Function('console', `return ({ ${cfgBody} });`)({ warn() {} }) }
-        : {};
+    // The real ResearchConfig, run rather than reimplemented.
+    const win = {};
+    if (withConfig) new Function('window', 'console', CONFIG)(win, { warn() {}, log() {} });
+    assert.equal(!!win.ResearchConfig, withConfig);
     // eslint-disable-next-line no-new-func
     const obj = new Function('window', `return ({
         ${method}
@@ -187,8 +183,8 @@ test('a fresh session has no assigned level and a resume only restores the store
 
 test('the SPSS labels do not invent a level that never occurs', () => {
     // The label is not "(high, medium, low)" with value labels 1 high 2 medium
-    // 3 low. There is no medium level — ResearchConfig returns HIGH or LOW —
-    // so an analyst following it would have written syntax for a category that
+    // 3 low. There is no medium level — ResearchConfig returns HIGH, LOW or, in
+    // the "Same tool" study, NONE — so an analyst following it would have written syntax for a category that
     // never occurs. The fix moved the generator into a file the dashboard loads,
     // which puts it within reach of the console; no button calls it.
     //
@@ -196,11 +192,11 @@ test('the SPSS labels do not invent a level that never occurs', () => {
     // numeric codes. The column is emitted as the STRING 'HIGH' / 'LOW'
     // (getScaffoldingLevel), and SPSS rejects numeric value labels on a string
     // variable, so the form the pin required was itself syntax an analyst
-    // could not run. The intent — exactly two levels, no invented middle one —
+    // could not run. The intent — the levels that occur, no invented middle one —
     // is unchanged; the labels now quote the strings the CSV contains.
     assert.match(RAE, /exportSpssSyntax\(tableName = 'analysis_main'\)/,
         'the SPSS generator must be here, not in a module no page loads');
-    assert.match(RAE, /scaffolding_level 'HIGH' '[^']+' 'LOW' '[^']+'\./);
+    assert.match(RAE, /scaffolding_level 'HIGH' '[^']+' 'LOW' '[^']+'",\s+"\s+'NONE' '[^']+'\./);
     assert.ok(!/2 'medium'/.test(RAE), 'no invented middle level');
     assert.ok(!/'MEDIUM'/.test(RAE), 'no invented middle level, in either form');
     assert.ok(!/Assigned scaffolding level \(high, medium, low\)/.test(RAE));
@@ -208,7 +204,7 @@ test('the SPSS labels do not invent a level that never occurs', () => {
 
 test('the label discloses that the level comes from the week', () => {
     // An analyst must be able to tell a recorded level from an inferred one.
-    assert.match(RAE, /scaffolding_level: 'Scaffolding for that week \(1-3 HIGH, 4-6 LOW\)'/,
+    assert.match(RAE, /scaffolding_level: 'Scaffolding for that week \(1-3 HIGH, 4-6 LOW\); in the Same tool study by condition \(HIGH or NONE\)'/,
         'the SPSS variable label states the derivation rule outright');
 });
 

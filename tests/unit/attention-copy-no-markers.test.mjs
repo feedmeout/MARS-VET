@@ -188,6 +188,7 @@ test('case 5: every team-addressed card leads with the team name and falls back 
         fn(AQ, 'timeRanOut'),
         fn(AQ, 'sessionIsOpen'),
         fn(AQ, 'isPaperArmTeam'),
+        fn(AQ, 'isHelpFixedTeam'),
         fn(AQ, 'evalNotJoined'),
         fn(AQ, 'evalTeamStuck'),
         fn(AQ, 'evalIdleWriter'),

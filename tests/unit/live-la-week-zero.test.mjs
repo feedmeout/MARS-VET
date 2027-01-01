@@ -121,9 +121,9 @@ test('case 3: a live session with no week anywhere stays null on both branches',
 });
 
 test('case 4: _getScaffoldingLevel no longer claims nothing writes the week', () => {
-    const at = DE.indexOf('_getScaffoldingLevel(weekNumber) {');
+    const at = DE.indexOf('_getScaffoldingLevel(weekNumber, arm = null) {');
     assert.notEqual(at, -1);
-    const body = DE.slice(at, at + 600);
+    const body = DE.slice(at, at + 700);
     assert.ok(!/Nothing writes\s*\n?\s*\/\/\s*sessionNumber\/weekNumber onto a session doc/.test(body),
         'stale present-tense claim; la-module startSession stamps weekNumber');
     assert.match(body, /At one time nothing/, 'the history is kept, in the past tense');

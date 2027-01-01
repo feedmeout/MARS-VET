@@ -66,8 +66,9 @@ const PLAIN = {
     'hub.ce.s5.scaffolding': 'Writing help templates',
 };
 
-// Panels shown only in research mode keep the study's terms.
-const RESEARCH_ONLY = /^hub\.(an\.data\.|help\.rc\.)/;
+// Panels shown only in research mode keep the study's terms, and so do the
+// names of a class's research condition.
+const RESEARCH_ONLY = /^(hub\.(an\.data\.|help\.rc\.|mc\.settings\.cond\.)|team\.cond\.)/;
 // Not rendered anywhere any more (the Overview tab was removed); the
 // Scenario editor's own "Location" fields name a scene's place, not a station.
 const NOT_ON_SCREEN = new Set(['hub.overview.stat.specializations', 'hub.ce.edit.locationLabel']);

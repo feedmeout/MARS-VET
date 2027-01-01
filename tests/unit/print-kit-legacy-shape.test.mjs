@@ -4,8 +4,8 @@
  * Four locations in the shipped catalogue still use the ORIGINAL authoring shape:
  * hvac-refrigeration-05 (both stations) and hvac-refrigeration-06 (both stations). They
  * author vocabulary and role instructions at the LOCATION level instead of under
- * `content`, and writingTask.prompt / .lowScaffolding instead of .instruction /
- * .scaffolding.{low,high}.
+ * `content`, writingTask.prompt instead of .instruction, and the hints of weeks 4-6 as
+ * .promptQuestions.
  *
  * app.js repairs that at runtime, so the AR arm never sees a problem. hub.html makes the
  * paper arm's printed set and does NOT load app.js, so it has to read the original keys

@@ -95,12 +95,13 @@ test('each station row carries its camera fallbacks, appended at the end', async
     assert.equal(row('sess_p', 1).ar_camera_fallback_reasons, null);
 
     const header = (await ex.exportStations({ format: 'csv' })).replace(/^﻿/, '').split('\n')[0].split(',');
-    assert.deepEqual(header.slice(-16), ['scenario_kind', 'ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
+    // study_type was appended after them (same-tool-study.test.mjs).
+    assert.deepEqual(header.slice(-17, -1), ['scenario_kind', 'ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
         'ar_camera_room_sec', 'ar_camera_picture_sec', 'ar_camera_models_sec', 'ar_camera_tilt_sec', 'ar_camera_tapped_3d',
         'ar_scene_3d_sec', 'ar_scene_3d_models_sec', 'ar_scene_3d_turn_sec', 'ar_scene_3d_tapped',
         'ar_camera_other_cards', 'ar_camera_other_card_stations'], 'appended after every earlier column');
     const exported = (await ex.exportStationsCSV()).replace(/^﻿/, '').split('\n')[0].split(',');
-    assert.deepEqual(exported.slice(-15), ['ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
+    assert.deepEqual(exported.slice(-16, -1), ['ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
         'ar_camera_room_sec', 'ar_camera_picture_sec', 'ar_camera_models_sec', 'ar_camera_tilt_sec', 'ar_camera_tapped_3d',
         'ar_scene_3d_sec', 'ar_scene_3d_models_sec', 'ar_scene_3d_turn_sec', 'ar_scene_3d_tapped',
         'ar_camera_other_cards', 'ar_camera_other_card_stations'], 'stations_export too');

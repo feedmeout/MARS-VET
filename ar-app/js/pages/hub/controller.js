@@ -2891,8 +2891,8 @@
             const scenario = JSON.parse(scenarioJson);
             // Repair the legacy shape first. hvac-refrigeration-05 and
             // -06 (both stations each) author vocabulary and role instructions
-            // at the location level, and writingTask.prompt/.lowScaffolding
-            // rather than .instruction/.scaffolding. app.js normalises that for
+            // at the location level, and writingTask.prompt/.promptQuestions
+            // rather than .instruction/.hints. app.js normalises that for
             // the AR arm; the hub does not load app.js, so every read below
             // missed and the PAPER arm's kit for weeks 5-6 printed with no
             // writing task, no scaffolding hints, no role task steps and no
@@ -7215,7 +7215,7 @@
 
         // The class's pinned research condition (Settings → Research
         // Condition; conditionAssignments is keyed by class NAME), validated
-        // against the four assignable arms. Null when the class has no pin.
+        // against the assignable arms. Null when the class has no pin.
         function mcClassPinnedCondition(className) {
             try {
                 const a = (typeof getConditionAssignments === 'function')
@@ -9694,14 +9694,33 @@
             // condition too so their students carry PAPER_* (which drives the
             // student-app paper notice + the hub's paper progress log), and so
             // their psychometrics/paper measures are tagged with the arm.
-            const condItems = [
-                { v: 'AR_ASYMMETRIC',    k: 'hub.mc.settings.cond.arAsym',    d: 'AR + Asymmetric' },
-                { v: 'AR_SYMMETRIC',     k: 'hub.mc.settings.cond.arSym',     d: 'AR + Symmetric' },
-                { v: 'PAPER_ASYMMETRIC', k: 'hub.mc.settings.cond.paperAsym', d: 'Paper + Asymmetric' },
-                { v: 'PAPER_SYMMETRIC',  k: 'hub.mc.settings.cond.paperSym',  d: 'Paper + Symmetric' }
+            // The arms stand under the study they belong to, as in the New
+            // class form: "AR vs paper" compares tools, "Same tool" compares
+            // one tool with and without its writing help.
+            const condStudies = [
+                { name: hubT('hub.mc.study.paper', 'AR vs paper'),
+                  about: hubT('hub.mc.study.paper.p', 'Compares two tools: some classes use AR, others use printed material. The writing help follows the week.'),
+                  arms: [
+                    { v: 'AR_ASYMMETRIC',    k: 'hub.mc.settings.cond.arAsym',    d: 'AR + Asymmetric' },
+                    { v: 'AR_SYMMETRIC',     k: 'hub.mc.settings.cond.arSym',     d: 'AR + Symmetric' },
+                    { v: 'PAPER_ASYMMETRIC', k: 'hub.mc.settings.cond.paperAsym', d: 'Paper + Asymmetric' },
+                    { v: 'PAPER_SYMMETRIC',  k: 'hub.mc.settings.cond.paperSym',  d: 'Paper + Symmetric' }
+                  ] },
+                { name: hubT('hub.mc.study.same', 'Same tool'),
+                  about: hubT('hub.mc.study.same.p', 'Every class uses the same AR story, with different information for each role. Only the writing help differs. The training is the same for all.'),
+                  arms: [
+                    { v: 'AR_ASYMMETRIC_SCAFFOLDED',   k: 'hub.mc.settings.cond.arScaf',   d: 'AR with scaffolding' },
+                    { v: 'AR_ASYMMETRIC_UNSCAFFOLDED', k: 'hub.mc.settings.cond.arNoScaf', d: 'AR without scaffolding' }
+                  ] }
             ];
             const condOptions = `<option value="" ${!currentCondition ? 'selected' : ''}>${hubT('hub.mc.settings.cond.notAssigned', 'Not assigned')}</option>`
-                + condItems.map(c => `<option value="${c.v}" ${currentCondition === c.v ? 'selected' : ''}>${hubT(c.k, c.d)}</option>`).join('');
+                + condStudies.map(s => `<optgroup label="${s.name}">`
+                    + s.arms.map(c => `<option value="${c.v}" ${currentCondition === c.v ? 'selected' : ''}>${hubT(c.k, c.d)}</option>`).join('')
+                    + '</optgroup>').join('');
+            // What the class's study is; both of them while none is chosen.
+            const condStudyHelp = condStudies
+                .filter(s => !currentCondition || s.arms.some(c => c.v === currentCondition))
+                .map(s => `<span style="display: block; margin-top: 6px;"><strong>${s.name}:</strong> ${s.about}</span>`).join('');
 
             // One settings row: label + short helper on the left, control on
             // the right (wraps on narrow screens). Keeps the tab calm and
@@ -9749,7 +9768,7 @@
                         <div class="mv-research-only">
                         ${row(
                             hubT('hub.mc.settings.condHdr', 'Research condition'),
-                            conditionHelp,
+                            conditionHelp + condStudyHelp,
                             `<select data-on-change="mcSettingsAssignCondition(this.value)" id="mc-settings-condition" aria-label="${hubT('hub.mc.settings.condHdr', 'Research condition')}" style="${selectStyle}">${condOptions}</select>`,
                             'mc-settings-condition-status'
                         )}
@@ -10032,24 +10051,30 @@
                 : hubT('hub.mc.settings.infoSetRole', 'Set to Role-divided information'), 'success');
         }
 
-        // The four research conditions of the 2×2 design (medium × symmetry).
-        // PAPER_* teams use printed station cards (no app); AR_* teams use the
-        // app. Used to validate + label condition assignments everywhere.
+        // The research conditions: the four of the 2×2 design "AR vs paper"
+        // (medium × symmetry), then the two of "Same tool" (the AR story with
+        // and without its writing help). PAPER_* teams use printed station
+        // cards (no app); AR_* teams use the app. Used to validate + label
+        // condition assignments everywhere.
         const CONDITION_LABELS = {
             AR_ASYMMETRIC: 'AR + Asymmetric',
             AR_SYMMETRIC: 'AR + Symmetric',
             PAPER_ASYMMETRIC: 'Paper + Asymmetric',
-            PAPER_SYMMETRIC: 'Paper + Symmetric'
+            PAPER_SYMMETRIC: 'Paper + Symmetric',
+            AR_ASYMMETRIC_SCAFFOLDED: 'AR with scaffolding',
+            AR_ASYMMETRIC_UNSCAFFOLDED: 'AR without scaffolding'
         };
 
         // Active-language label for a research condition — keeps the Class
         // screen badge and the Settings status message in sync with the
-        // radio options (all four resolve through the same i18n keys).
+        // radio options (all six resolve through the same i18n keys).
         const CONDITION_LABEL_KEYS = {
             AR_ASYMMETRIC: 'hub.mc.settings.cond.arAsym',
             AR_SYMMETRIC: 'hub.mc.settings.cond.arSym',
             PAPER_ASYMMETRIC: 'hub.mc.settings.cond.paperAsym',
-            PAPER_SYMMETRIC: 'hub.mc.settings.cond.paperSym'
+            PAPER_SYMMETRIC: 'hub.mc.settings.cond.paperSym',
+            AR_ASYMMETRIC_SCAFFOLDED: 'hub.mc.settings.cond.arScaf',
+            AR_ASYMMETRIC_UNSCAFFOLDED: 'hub.mc.settings.cond.arNoScaf'
         };
         function mcConditionLabel(code) {
             return CONDITION_LABEL_KEYS[code]
@@ -11518,7 +11543,10 @@
         // ONE builder for the pending card and the graded card, so two
         // renderings of the same report cannot drift apart; a mirror that
         // appears on only one of the two lists would be a defect.
-        function mcRenderAnswerMirror(reportText, scenarioId, locationIndex) {
+        //
+        // `arm` is the team's research condition (null without one): in the
+        // "Same tool" study it decides the writing help, not the week.
+        function mcRenderAnswerMirror(reportText, scenarioId, locationIndex, arm = null) {
             // Quotes escaped as well as angle brackets, unlike the other esc()
             // in hub.html: one of the escaped values lands in an ATTRIBUTE
             // (the mark's aria-label), where a double quote would break out of
@@ -11563,10 +11591,7 @@
                 // mismatch". The teacher saw twelve to twenty-five unanswered
                 // blanks next to a report that fully satisfied the week's task,
                 // with nothing on screen saying the template was never asked
-                // for. Four shipped scenarios are affected (tourism 4/5/6,
-                // hvac 4); hvac 5/6 carry no HIGH key and already fell through
-                // to the honest "no authored answer key" branch — which is what
-                // all the LOW weeks should look like.
+                // for. All six shipped scenarios of weeks 4-6 carry a key.
                 if (scenario && window.ResearchConfig && ResearchConfig.getScaffoldingLevel
                     && scenario.week != null) {
                     weekLevel = String(ResearchConfig.getScaffoldingLevel(scenario.week)).toUpperCase();
@@ -11580,6 +11605,10 @@
                         ? (getClasses() || []).find(c => c && c.name === AppState.getSelectedClassName()) : null;
                     const _week = window.getScaffoldingWeekForScenario(scenario, _cls && Number.isInteger(_cls.week) ? _cls.week : null);
                     weekLevel = String(ResearchConfig.getScaffoldingLevel(_week)).toUpperCase();
+                }
+                // The training scenario is the same in every arm.
+                if (scenario && scenario.week !== 0 && window.ResearchConfig?.isSameToolCondition?.(arm)) {
+                    weekLevel = ResearchConfig.getScaffoldingLevel(scenario.week, arm);
                 }
                 // Decide on the REPORT, not on the calendar. The week
                 // rule above is the level the team was ASSIGNED, and the
@@ -11601,6 +11630,9 @@
                 if (location && window.AnswerKey) {
                     mirror = window.AnswerKey.buildMirror(location, reportText || '', lang);
                     if (mirror && !mirror.aligned && weekLevel === 'LOW') mirror = null;
+                    // Without scaffolding there was no form either. A report that fills one in is from
+                    // before the class took this study type, and keeps its key.
+                    if (mirror && !mirror.aligned && weekLevel === 'NONE') mirror = null;
                 }
             } catch (e) {
                 console.warn('[Grading] answer key unavailable:', e);
@@ -11609,7 +11641,9 @@
                 return `<div class="mc-grading-split">${reportPane}
                     <div class="mc-grading-side">
                         <p class="mc-grading-pane-title">${hubT('hub.mc.grading.mirrorKey', 'Answer key')}</p>
-                        <div class="mc-key"><div class="mc-key-note">${weekLevel === 'LOW'
+                        <div class="mc-key"><div class="mc-key-note">${weekLevel === 'NONE'
+                            ? hubT('hub.mc.grading.mirrorNoScaffold', 'The team’s research condition has no writing help: the team wrote free prose, with no template and no blanks to fill. No answer key applies, so grade the report on its own terms.')
+                            : weekLevel === 'LOW'
                             ? hubT('hub.mc.grading.mirrorLowScaffold', 'The week runs with light writing help: the team wrote free prose, with no template and no blanks to fill. No answer key applies, so grade the report on its own terms.')
                             : hubT('hub.mc.grading.mirrorNoKey', 'The scenario has no authored answer key, so there is nothing to check the report against.')}</div></div>
                     </div></div>`;
@@ -12387,7 +12421,7 @@
                         locationIndex: (typeof g.locationIndex === 'number') ? g.locationIndex : null,
                     };
                     return {
-                        gid, teamName: g.teamName, scenarioId: g.scenarioId, locationIndex: g.locationIndex,
+                        gid, teamName: g.teamName, teamKey: g.teamKey, scenarioId: g.scenarioId, locationIndex: g.locationIndex,
                         canonical, contributors, count: g.subs.length, allGraded, awaitingGrade, autoGrade,
                         grade: gradedRef ? gradedRef.grade : null,
                         feedback: gradedRef ? gradedRef.feedback : null,
@@ -12400,6 +12434,12 @@
                 const graded = groups.filter(g => g.allGraded);
 
                 const teamLabelOf = (g) => esc(g.teamName || hubT('hub.mc.grading.teamUnnamed', 'Team (unnamed)'));
+                // The class's research condition, or the team's own where the class has none.
+                const armOf = (g) => {
+                    try {
+                        return mcClassPinnedCondition(selected) || (TeamManager.getTeam(g.teamKey) || {}).condition || null;
+                    } catch (e) { return null; }
+                };
                 const metaLineOf = (g) => {
                     const scenario = esc(mcScenarioDisplayName(g.scenarioId));
                     // Numbers only: both come from the event's untyped data
@@ -12471,7 +12511,7 @@
                                      graded view below has, so the report's own line breaks were
                                      collapsed into a single paragraph — the sections ran together
                                      even within the sliver that was visible. -->
-                                ${mcRenderAnswerMirror(g.canonical && g.canonical.text, g.scenarioId, g.locationIndex)}
+                                ${mcRenderAnswerMirror(g.canonical && g.canonical.text, g.scenarioId, g.locationIndex, armOf(g))}
                                 ${g.awaitingGrade
                                     ? `<p role="status">${hubT('hub.mc.grading.saveTimeoutTitle', 'Grade not confirmed')}</p>`
                                     : `<button class="btn btn-primary btn-sm" data-gid="${mcV2Escape(g.gid)}" data-on-click="gradeTeamReport(this.dataset.gid)">${hubT('hub.mc.grading.gradeTeamBtn', 'Grade team report')}</button>`}
@@ -12538,7 +12578,7 @@
                                         ${hubT('hub.mc.grading.lblSubmitted', 'Submitted:')} ${fmtWhen(g.canonical && g.canonical.timestamp)}
                                     </div>
                                     ${autoGradeBlockOf(g)}
-                                    ${mcRenderAnswerMirror(g.canonical && g.canonical.text, g.scenarioId, g.locationIndex)}
+                                    ${mcRenderAnswerMirror(g.canonical && g.canonical.text, g.scenarioId, g.locationIndex, armOf(g))}
                                     <div style="font-size: 0.85rem; overflow-wrap: anywhere;">
                                         <strong>${hubT('hub.mc.grading.lblFeedback', 'Feedback:')}</strong> <span style="white-space: pre-line;">${feedback}</span>
                                     </div>

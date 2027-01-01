@@ -43,9 +43,11 @@ const TeamManager = {
     TEST_TEAM_CONDITION: 'AR_ASYMMETRIC', // seed fallback when the class has no pinned condition
     TEST_TEAM_CLASS_ID: 'verification',
 
-    // The four assignable research conditions (2×2: medium × symmetry).
+    // The assignable research conditions (ResearchConfig.CLASS_CONDITIONS):
+    // the 2×2 of "AR vs paper" (medium × symmetry), then the two of "Same tool".
     // Used to validate a class pin before it overrides a team's condition.
-    CLASS_CONDITIONS: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+    CLASS_CONDITIONS: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC',
+        'AR_ASYMMETRIC_SCAFFOLDED', 'AR_ASYMMETRIC_UNSCAFFOLDED'],
 
     // The captain slot of a team the TEACHER formed at a known size (the
     // hub's "Form teams", createTeam's `size` option). Its first student is
@@ -211,7 +213,7 @@ const TeamManager = {
             name: options.name || this.getRandomTeamName(),
             code: requestedCode,
             classId: specClassId,
-            condition: options.condition || null, // AR_ASYMMETRIC or AR_SYMMETRIC
+            condition: options.condition || null, // one of CLASS_CONDITIONS, or none
             createdAt: new Date().toISOString(),
             // The signed-in teacher's uid, so cross-teacher ownership
             // can be enforced (two teachers' first classes both mint the

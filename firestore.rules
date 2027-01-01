@@ -2142,7 +2142,8 @@ service cloud.firestore {
         [d.get('prior_ar_experience', 0), d.get('prior_vr_experience', 0)].hasOnly([0, 1]) &&
         d.get('gender', 'male') in ['male', 'female', 'other', 'no_answer'] &&
         d.get('l1', 'greek') in ['greek', 'other'] &&
-        d.get('condition', null) in [null, 'AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'] &&
+        d.get('condition', null) in [null, 'AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC',
+                                     'AR_ASYMMETRIC_SCAFFOLDED', 'AR_ASYMMETRIC_UNSCAFFOLDED'] &&
         d.get('age', 16) is number && d.get('age', 16) >= 10 && d.get('age', 16) <= 99 &&
         d.get('years_english', 0) is number && d.get('years_english', 0) >= 0 && d.get('years_english', 0) <= 20;
     }

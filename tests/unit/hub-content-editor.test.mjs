@@ -260,7 +260,7 @@ test('MV-X-27 normalises the merged HVAC-05/06 stations before an untouched save
         locations.forEach((loc, i) => {
             const wt = saved.locations[i].writingTask;
             assert.equal(wt.instruction.en, loc.writingTask.prompt.en);
-            assert.equal(wt.scaffolding.low.hints[0].el, loc.writingTask.lowScaffolding.promptQuestions[0].el);
+            assert.equal(wt.scaffolding.low.hints[0].el, loc.writingTask.scaffolding.low.promptQuestions[0].el);
             assert.equal(saved.locations[i].content.vocabulary.length, loc.vocabulary.length);
         });
     }

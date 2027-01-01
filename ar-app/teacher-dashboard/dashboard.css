@@ -969,6 +969,14 @@ body {
     color: var(--primary-dark);
 }
 
+/* A team whose research condition decides the help: #scaffold-note says so. */
+.scaffold-btn:disabled {
+    cursor: default;
+    background: var(--bg);
+    border-color: var(--border);
+    color: var(--text-light);
+}
+
 .quick-actions {
     display: grid;
     grid-template-columns: repeat(2, 1fr);

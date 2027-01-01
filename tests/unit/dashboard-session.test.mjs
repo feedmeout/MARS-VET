@@ -37,6 +37,7 @@ function stubElement() {
         querySelector: () => null,
         querySelectorAll: () => [],
         addEventListener() {},
+        setAttribute() {},
         insertAdjacentHTML() {},
         removeChild() {},
         appendChild() {},

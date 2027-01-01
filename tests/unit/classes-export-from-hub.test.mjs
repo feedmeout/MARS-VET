@@ -206,7 +206,7 @@ function exporter(db, who) {
     return ex;
 }
 
-const HEADER = 'class_id,teacher_id,school_id,condition,medium,mechanism';
+const HEADER = 'class_id,teacher_id,school_id,condition,medium,mechanism,study_type';
 
 test('case 1: the classes table is not empty: one row per class the hub saved', async () => {
     const who = { current: ADMIN };
@@ -225,14 +225,15 @@ test('case 2: each row carries the ids the other tables join on, and its pinned 
     const rows = await exporter(db, who).getClasses({});
     const byClass = Object.fromEntries(Array.from(rows, (r) => [r.class_id, { ...r }]));
     assert.deepEqual(byClass.C01, { class_id: 'C01', teacher_id: 'TCH1', school_id: 'SCH1',
-        condition: 'AR_ASYM', medium: 'AR', mechanism: 'ASYMMETRIC' });
+        condition: 'AR_ASYM', medium: 'AR', mechanism: 'ASYMMETRIC', study_type: 'AR_VS_PAPER' });
     assert.deepEqual(byClass.C03, { class_id: 'C03', teacher_id: 'TCH2', school_id: 'SCH2',
-        condition: 'PAPER_SYM', medium: 'PAPER', mechanism: 'SYMMETRIC' });
+        condition: 'PAPER_SYM', medium: 'PAPER', mechanism: 'SYMMETRIC', study_type: 'AR_VS_PAPER' });
     // No pin: no arm, and never a factor level.
     for (const id of ['C02', 'C00']) {
         assert.equal(byClass[id].condition, 'not_assigned', id);
         assert.equal(byClass[id].medium, 'UNKNOWN', id);
         assert.equal(byClass[id].mechanism, 'UNKNOWN', id);
+        assert.equal(byClass[id].study_type, 'UNKNOWN', id);
     }
 });
 

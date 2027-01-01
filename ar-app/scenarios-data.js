@@ -7998,13 +7998,40 @@ const SCENARIOS_DATA = {
               "genreFamily": "note",
               "prompt": {"en": "Write an email to your supervisor explaining which option you chose and why. Include your risk assessment and what you'll do if the decision doesn't work out as planned.", "el": "Γράψτε email στον προϊστάμενό σας και εξηγήστε ποια επιλογή διαλέξατε και γιατί. Να περιέχει την εκτίμηση κινδύνου και τι θα κάνετε αν η απόφαση δεν εξελιχθεί όπως τη σχεδιάσατε."},
               "scaffoldingLevel": "low",
-              "lowScaffolding": {
-                "instruction": {"en": "Write a professional email justifying your decision. Address the technical reasoning, risk factors, and contingency plan.", "el": "Γράψτε επαγγελματικό email που να αιτιολογεί την απόφασή σας. Καλύψτε το τεχνικό σκεπτικό, τους παράγοντες κινδύνου και το σχέδιο έκτακτης ανάγκης."},
-                "promptQuestions": [
-                  {"en": "What option did you choose and why?", "el": "Ποια επιλογή διαλέξατε και γιατί;"},
-                  {"en": "What could go wrong and how will you handle it?", "el": "Τι μπορεί να πάει στραβά και πώς θα το αντιμετωπίσετε;"},
-                  {"en": "What would you do differently next time?", "el": "Τι θα κάνατε διαφορετικά την επόμενη φορά;"}
-                ]
+              "scaffolding": {
+                "high": {
+                  "template": "DECISION EMAIL TO THE SUPERVISOR\n\nTo: Our supervisor\nFrom: _______________\nDate: _______________\nSubject: Walk-in cooler at Taverna Thalassa\n\nWHAT WE FOUND:\nThe part that failed, and how: _______________\nSuction pressure (normal 2-3 bar): _______________\nCooler temperature (target 0-4 °C): _______________\nMarks on the old valve and what they show: _______________\n\nWHAT IS AT RISK:\nWhat the owner can lose: _______________\nTime until the seafood reaches +7 °C: _______________\n\nTHE THREE OPTIONS:\nProblem with the valve in the van: _______________\nWhen the correct valve can be here: _______________\nDanger of the capillary tube: _______________\n\nOUR DECISION:\nThe option we chose: _______________\nThe main reason: _______________\n\nIF THE PLAN FAILS:\nWhat we will do: _______________",
+                  "answers": [
+                    null,
+                    null,
+                    {"accept":{"en":["expansion valve","tev","seized","stuck","jammed","shut"],"el":["εκτονωτικη","tev","μπλοκαρισμεν","κολλημεν","μαγκωσ","κλειστη"],"also":["thermostatic valve","valve is closed","valve closed","valve stays closed","valve does not open","valve did not open","valve is broken","valve failed","valve has failed","valve has closed","it is closed","blocked valve","valve blocked","valve is blocked","valve broke","broken valve","does not open","will not open","valve is not working","valve does not work","κλειστη βαλβιδα"]},"hint":{"en":"Which part lets no refrigerant through, and in which position did it stop?","el":"Ποιο εξάρτημα δεν αφήνει το ψυκτικό να περάσει και σε ποια θέση σταμάτησε;"}},
+                    {"num":{"value":0.5,"tol":0},"unit":"bar","hint":{"en":"Read the low-pressure gauge.","el":"Διαβάστε το μανόμετρο χαμηλής πίεσης."}},
+                    {"num":{"value":5,"tol":0},"unit":"°C","hint":{"en":"What does the thermometer of the cooler show now?","el":"Τι δείχνει τώρα το θερμόμετρο του θαλάμου;"}},
+                    {"accept":{"en":["wrench","earlier repair","previous repair","old damage"],"el":["κλειδι","προηγουμεν","παλια επισκευ","φθορα"],"also":["dent","prior repair","prior damage","old repair","past repair","repaired before","fixed before","temporary fix","was hit","hit it","hit the valve","hit with","was tapped","tapped with","a tool","repaired it","was repaired","repair before","quick repair","quick fix","cheap repair"]},"hint":{"en":"Which tool left the marks, and when was it used?","el":"Ποιο εργαλείο άφησε τα σημάδια και πότε χρησιμοποιήθηκε;"}},
+                    {"accept":{"en":["seafood","3,000","wedding","8,000"],"el":["θαλασσιν","3.000","γαμο","8.000","ψαρι"],"also":["fish","food","3000","8000","her stock","the stock","customers","reputation","her money","contract","catering","the order","big order"]},"hint":{"en":"What is inside the cooler, and what is planned for Sunday?","el":"Τι υπάρχει μέσα στον θάλαμο και τι έχει προγραμματιστεί για την Κυριακή;"}},
+                    {"accept":{"en":["2.5 hours","2.5","two and a half"],"el":["2,5 ωρες","2,5","δυομισι"],"also":["2 1/2","2 and a half","two and half","2 hours and a half","two hours and a half","2 hours and 30","2 hours 30","2h30","2h 30","2 h 30","150 minutes"]},"hint":{"en":"Ask the Critic how fast a failed cooler gets warm.","el":"Ρωτήστε τον Κριτικό πόσο γρήγορα ζεσταίνεται ένας χαλασμένος θάλαμος."}},
+                    {"accept":{"en":["not an exact match","too small","smaller","4 kw","weak cooling","overheat"],"el":["οχι ακριβ","δεν ταιριαζ","μικροτερ","πολυ μικρ","4 kw","υπερθερμ","υποκαταστατ"],"also":["substitute","undersized","wrong size","different size","not exact","not the same","not the right","not the correct","not match","does not fit","33","cools badly","poor cooling","bad cooling","too little refrigerant","weaker","wrong valve","wrong part","wrong type","different type","different model","size is wrong","size is not","tes-5","not strong enough","not powerful enough","not big enough","less capacity","lower capacity","capacity is low","not suitable"]},"hint":{"en":"Compare the valve in the van with the one that failed.","el":"Συγκρίνετε τη βαλβίδα του βαν με αυτή που χάλασε."}},
+                    {"accept":{"en":["10 pm","22:00","tonight","courier"],"el":["10 μ.μ.","22:00","αποψε","ταχυμεταφορ"],"also":["this evening","same night","same evening","by 10$","at 10$","before 10$","until 10$"]},"hint":{"en":"Ask the Recorder what is in stock, and how fast it can come.","el":"Ρωτήστε τον Καταγραφέα τι είναι διαθέσιμο και πόσο γρήγορα μπορεί να έρθει."}},
+                    {"accept":{"en":["liquid slugging","liquid refrigerant","compressor"],"el":["υγρο πληγμα","υγρο ψυκτικο","συμπιεστ"],"also":["slug","liquid"]},"hint":{"en":"What can reach the compressor, and what does it do there?","el":"Τι μπορεί να φτάσει στον συμπιεστή και τι προκαλεί εκεί;"}},
+                    null,
+                    null,
+                    null
+                  ],
+                  "hints": [
+                    {"en": "Write the facts first, then your decision", "el": "Γράψτε πρώτα τα στοιχεία και μετά την απόφασή σας"},
+                    {"en": "Give a number for each risk where your team has one", "el": "Δώστε έναν αριθμό για κάθε κίνδυνο, όπου τον έχει η ομάδα σας"},
+                    {"en": "Say what you will do if the plan fails", "el": "Πείτε τι θα κάνετε αν το σχέδιο αποτύχει"},
+                    {"en": "Write in clear, professional English", "el": "Γράψτε σε καθαρά, επαγγελματικά Αγγλικά"}
+                  ]
+                },
+                "low": {
+                  "instruction": {"en": "Write a professional email justifying your decision. Address the technical reasoning, risk factors, and contingency plan.", "el": "Γράψτε επαγγελματικό email που να αιτιολογεί την απόφασή σας. Καλύψτε το τεχνικό σκεπτικό, τους παράγοντες κινδύνου και το σχέδιο έκτακτης ανάγκης."},
+                  "promptQuestions": [
+                    {"en": "What option did you choose and why?", "el": "Ποια επιλογή διαλέξατε και γιατί;"},
+                    {"en": "What could go wrong and how will you handle it?", "el": "Τι μπορεί να πάει στραβά και πώς θα το αντιμετωπίσετε;"},
+                    {"en": "What would you do differently next time?", "el": "Τι θα κάνατε διαφορετικά την επόμενη φορά;"}
+                  ]
+                }
               }
             },
             "keyDiscovery": {
@@ -8409,13 +8436,41 @@ const SCENARIOS_DATA = {
               "genreFamily": "report",
               "prompt": {"en": "Document this checkpoint in an incident report. Include: current status, decisions made so far, rationale, and anticipated next steps. This entry may be reviewed by your company and possibly regulators.", "el": "Καταγράψτε αυτό το σημείο ελέγχου σε αναφορά συμβάντος. Να περιέχει: τρέχουσα κατάσταση, αποφάσεις ως τώρα, αιτιολόγηση και αναμενόμενα επόμενα βήματα. Η καταχώριση μπορεί να ελεγχθεί από την εταιρεία σας και ίσως από τις αρχές."},
               "scaffoldingLevel": "low",
-              "lowScaffolding": {
-                "instruction": {"en": "Write a factual, professional incident report entry. Document what has happened, why decisions were made, and what comes next. Use precise, objective language.", "el": "Γράψτε τεκμηριωμένη, επαγγελματική καταχώριση αναφοράς συμβάντος. Καταγράψτε τι έχει συμβεί, γιατί πάρθηκαν οι αποφάσεις και τι ακολουθεί. Χρησιμοποιήστε ακριβή, αντικειμενική γλώσσα."},
-                "promptQuestions": [
-                  {"en": "What is the current status of the equipment and product?", "el": "Ποια είναι η τρέχουσα κατάσταση εξοπλισμού και προϊόντων;"},
-                  {"en": "What decisions have been made and why?", "el": "Ποιες αποφάσεις έχουν παρθεί και γιατί;"},
-                  {"en": "What are the next steps and potential outcomes?", "el": "Ποια είναι τα επόμενα βήματα και τα πιθανά αποτελέσματα;"}
-                ]
+              "scaffolding": {
+                "high": {
+                  "template": "INCIDENT REPORT ENTRY\n\nSite: Taverna Thalassa, walk-in cooler\nDate and time: _______________\nWritten by: _______________\n\nSTATUS NOW:\nProduct temperature (+7 °C is the limit in the plan): _______________\nCompressor temperature and condition: _______________\nService report when we checked it: _______________\nWhat the inspector has on file: _______________\n\nWHAT HAPPENED BEFORE:\nEarlier work on the same valve: _______________\nWhy no courier came tonight: _______________\n\nDECISIONS AND REASONS:\nWhat happens to the seafood, and why: _______________\nWhat we write about the parts we used: _______________\nWhat we told the inspector: _______________\n\nNEXT STEPS:\nFor the compressor: _______________\nWhen the correct valve arrives: _______________\nThe order at risk, its value and its day: _______________\nWhat we check until the repair is finished: _______________",
+                  "answers": [
+                    null,
+                    null,
+                    {"num":{"value":8,"tol":0},"unit":"°C","hint":{"en":"What does the product thermometer show now?","el":"Τι δείχνει τώρα το θερμόμετρο του προϊόντος;"}},
+                    {"accept":{"en":["92","overheat","hot"],"el":["92","υπερθερμ","καυτ"],"also":["too warm","very warm","not normal","worn","under strain","is damaged","was damaged","^damaged","bearings"]},"hint":{"en":"Read the temperature of the compressor. Is it normal?","el":"Διαβάστε τη θερμοκρασία του συμπιεστή. Είναι φυσιολογική;"}},
+                    {"accept":{"en":["blank","empty","no entries"],"el":["κενη","αδεια","εκκρεμ","χωρις καταχωρ"],"also":["nothing","not filled","not complete","not written","not done","incomplete","unfinished","outstanding","missing","nobody filled","no one filled","nobody wrote","no one wrote","without any","without entries","no information","not been completed","not been filled","no data","no text"]},"hint":{"en":"Look at the clipboard. What is written on the report?","el":"Δείτε το ντοσιέ. Τι γράφει η αναφορά;"}},
+                    {"accept":{"en":["warning","3 months","flag"],"el":["προειδοποιησ","3 μηνες","επισημανσ"],"also":["warned","three months","earlier violation","previous violation","prior violation","old violation","food safety problem","problem with food safety","problem with the food safety","previous problem","earlier problem"]},"hint":{"en":"What happened at the inspection three months ago?","el":"Τι έγινε στον έλεγχο πριν από τρεις μήνες;"}},
+                    {"accept":{"en":["wrench","6 months","50"],"el":["κλειδι","6 μηνες","50"],"also":["six months","hit the valve","was hit","tapped","quick fix","temporary fix","cheap repair","cheap fix","quick repair","temporary repair","bad repair","poor repair","hit it"]},"hint":{"en":"Ask the Narrator about the cheap repair.","el":"Ρωτήστε τον Αφηγητή για τη φτηνή επισκευή."}},
+                    {"accept":{"en":["approval","supervisor","8:45","too late"],"el":["εγκρισ","προισταμεν","8:45","αργ"],"also":["20:45","8:15","20:15","approved late","not approved","after the deadline","missed the deadline","passed the deadline","answered late","late answer","the boss","deadline passed","deadline had passed","was late","were late","replied late","late reply"]},"hint":{"en":"Who had to say yes, and at what time did the answer come?","el":"Ποιος έπρεπε να πει ναι και τι ώρα ήρθε η απάντηση;"}},
+                    {"accept":{"en":["discard","throw away","thrown away","not safe","above the limit"],"el":["πετα","πετιουντ","απορριψ","απορριπτ","δεν ειναι ασφαλ","πανω απο το οριο"],"also":["throw it away","throw them away","throw everything away","throw it out","throw out","thrown out","dispose","destroy","unsafe","over the limit","above 7","over 7","above +7","over +7","too warm","cannot be served","cannot be used","cannot serve","must not be served","must not serve","not serve it","not serve the","threw","the bin","the trash","the rubbish","the garbage","trash","rubbish"]},"hint":{"en":"Compare the product temperature with the limit in the plan of the restaurant.","el":"Συγκρίνετε τη θερμοκρασία του προϊόντος με το όριο στο σχέδιο του εστιατορίου."}},
+                    {"accept":{"en":["substitute","the truth","every part","not the original"],"el":["υποκαταστατ","αληθεια","καθε ανταλλακτικ","οχι το αρχικ"],"also":["honest","true","exactly what","what we fitted","what we used","what we installed","which parts","all the parts","all parts","real part","part number","temporary part","temporary valve","not exact","not an exact","not approved","non standard","tes-5","smaller valve","5,000","5000","exact part","exact valve","report them all","report all","name them","real name","all the details","every detail","everything we","is temporary"]},"hint":{"en":"The owner asked you to hide one thing. What must the report say about it?","el":"Η ιδιοκτήτρια ζήτησε να κρύψετε κάτι. Τι πρέπει να λέει η αναφορά για αυτό;"}},
+                    null,
+                    {"accept":{"en":["switch it off","switch off","turn it off","isolate","check"],"el":["σβησ","σβην","κλεισ","κλειν","απενεργοποι","απομονω","ελεγχ","ελεγξ"],"also":["turn off","switch the compressor off","turn the compressor off","switched off","turned off","stop it","stop the compressor","stop running","let it cool","cool down","inspect","test it","test the","shut it down","shut down","shut it off","keep it off","leave it off","stays off","stay off","not run it","not use it","not start it","replace","repair it","change the oil","new oil"]},"hint":{"en":"It is running hot. What must happen before anyone opens the system?","el":"Λειτουργεί υπερθερμασμένος. Τι πρέπει να γίνει πριν ανοίξει κανείς το σύστημα;"}},
+                    {"accept":{"en":["monday","10 am","10:00"],"el":["δευτερα","10 π.μ.","10:00"]},"hint":{"en":"Ask the Navigator for the day and the time.","el":"Ρωτήστε τον Πλοηγό για την ημέρα και την ώρα."}},
+                    {"accept":{"en":["wedding","8,000","sunday"],"el":["γαμο","8.000","κυριακη"],"also":["catering","8000"]},"hint":{"en":"Read the contract on the counter.","el":"Διαβάστε το συμβόλαιο στον πάγκο."}},
+                    null
+                  ],
+                  "hints": [
+                    {"en": "Write only what you saw, measured or decided", "el": "Γράψτε μόνο όσα είδατε, μετρήσατε ή αποφασίσατε"},
+                    {"en": "Give a time or a number wherever your team has one", "el": "Δώστε ώρα ή αριθμό όπου τα έχει η ομάδα σας"},
+                    {"en": "Say why you took each decision", "el": "Πείτε γιατί πήρατε κάθε απόφαση"},
+                    {"en": "Write in clear, professional English", "el": "Γράψτε σε καθαρά, επαγγελματικά Αγγλικά"}
+                  ]
+                },
+                "low": {
+                  "instruction": {"en": "Write a factual, professional incident report entry. Document what has happened, why decisions were made, and what comes next. Use precise, objective language.", "el": "Γράψτε τεκμηριωμένη, επαγγελματική καταχώριση αναφοράς συμβάντος. Καταγράψτε τι έχει συμβεί, γιατί πάρθηκαν οι αποφάσεις και τι ακολουθεί. Χρησιμοποιήστε ακριβή, αντικειμενική γλώσσα."},
+                  "promptQuestions": [
+                    {"en": "What is the current status of the equipment and product?", "el": "Ποια είναι η τρέχουσα κατάσταση εξοπλισμού και προϊόντων;"},
+                    {"en": "What decisions have been made and why?", "el": "Ποιες αποφάσεις έχουν παρθεί και γιατί;"},
+                    {"en": "What are the next steps and potential outcomes?", "el": "Ποια είναι τα επόμενα βήματα και τα πιθανά αποτελέσματα;"}
+                  ]
+                }
               }
             },
             "keyDiscovery": {
@@ -9333,13 +9388,41 @@ const SCENARIOS_DATA = {
               "genreFamily": "note",
               "prompt": {"en": "Write an email to both team leads summarizing the conflict and proposing a path forward. Be diplomatic but clear about what needs to happen.", "el": "Γράψτε email στους επικεφαλής των δύο ομάδων που να συνοψίζει τη σύγκρουση και να προτείνει πορεία επίλυσης. Κρατήστε διπλωματικό τόνο, αλλά πείτε καθαρά τι πρέπει να γίνει."},
               "scaffoldingLevel": "low",
-              "lowScaffolding": {
-                "instruction": {"en": "Write a professional coordination email that acknowledges both teams' concerns, summarizes the technical conflict, and proposes next steps. Maintain neutrality while driving toward resolution.", "el": "Γράψτε επαγγελματικό email συντονισμού που να αναγνωρίζει τις ανησυχίες και των δύο ομάδων, να συνοψίζει την τεχνική σύγκρουση και να προτείνει επόμενα βήματα. Κρατήστε ουδέτερη στάση και οδηγήστε ταυτόχρονα προς τη λύση."},
-                "promptQuestions": [
-                  {"en": "What are the key concerns from each team?", "el": "Ποιες είναι οι βασικές ανησυχίες κάθε ομάδας;"},
-                  {"en": "What options have been identified?", "el": "Ποιες επιλογές έχουν εντοπιστεί;"},
-                  {"en": "What do you recommend and why?", "el": "Τι προτείνετε και γιατί;"}
-                ]
+              "scaffolding": {
+                "high": {
+                  "template": "COORDINATION EMAIL TO BOTH TEAMS\n\nTo: Alexis Papadimitriou (HVAC) and Maria Stefanidou (Electrical)\nFrom: _______________\nDate: _______________\nSubject: Cable tray in the server room\n\nTHE CONFLICT:\nWhat blocks the cold air: _______________\nTemperature at the racks (limit 35 °C): _______________\nHow the two plans came into conflict: _______________\n\nWHAT EACH TEAM IS WORRIED ABOUT:\nHVAC team: _______________\nElectrical team: _______________\n\nWHAT IT COSTS TO WAIT:\nFor each day after the deadline: _______________\nPUE penalty for one year: _______________\nTime we have to agree: _______________\n\nWHAT IS POSSIBLE:\nWhat the load certificate allows: _______________\nAnother route for the cables: _______________\n\nOUR PROPOSAL:\nWhat we propose: _______________\nWhat each team gives and gets: _______________\nNext step, who and by when: _______________",
+                  "answers": [
+                    null,
+                    null,
+                    {"accept":{"en":["cable tray","tray","cables"],"el":["καλωδιοσκαλα","καλωδι","σχαρα"],"also":["cable"]},"hint":{"en":"What crosses the cold aisle above the racks?","el":"Τι περνά πάνω από τον ψυχρό διάδρομο;"}},
+                    {"num":{"value":38,"tol":0},"unit":"°C","hint":{"en":"Ask the Navigator for the temperature of the hot spots.","el":"Ρωτήστε τον Πλοηγό για τη θερμοκρασία στα θερμά σημεία."}},
+                    {"accept":{"en":["approved separately","the meeting was cancelled","never compared"],"el":["εγκριθηκαν χωριστα","χωριστ","ακυρωθηκε","δεν συγκριθηκαν"],"also":["separate approval","separately","cancelled","canceled","no meeting","compare","not checked","never checked","nobody checked","no one checked","check them together","checked together","put them together","overlaid","overlay","no coordination","did not meet","did not talk","never met","never talked","meeting did not","put the two","put the plans","did not communicate","no communication","bad communication","poor communication","lack of communication","lack of coordination","bad coordination","poor coordination","does not show the tray","did not show the tray","different approval","two approvals","different times","did not know"]},"hint":{"en":"Each team had an approved plan. What did nobody do with the two plans?","el":"Κάθε ομάδα είχε εγκεκριμένο σχέδιο. Τι δεν έκανε κανείς με τα δύο σχέδια;"}},
+                    {"accept":{"en":["airflow","cold air","hot spots","cooling"],"el":["ροη αερα","ψυχρο αερα","θερμα σημεια","ψυξη"],"also":["air flow","free space","clear space","clear path","nothing in front","no obstacle","no obstruction","temperature","overheat","servers","less air","air cannot","block the air","blocks the air","need space","too hot","heat"]},"hint":{"en":"What do the cooling units need in front of them?","el":"Τι χρειάζονται μπροστά τους οι μονάδες ψύξης;"}},
+                    {"accept":{"en":["21,600","cost","180 m","more cable"],"el":["21.600","κοστος","180 m","επιπλεον καλωδι"],"also":["21600","180 metres","180 meters","longer cable","extra cable","expensive","money","price","voltage drop","reroute","rerouting","re-route","new route","move the cables","move all the cables","move their cables","extra work","more work"]},"hint":{"en":"Ask the Narrator what a full reroute means for the electrical team.","el":"Ρωτήστε τον Αφηγητή τι σημαίνει για τους ηλεκτρολόγους μια πλήρης αναδρομολόγηση."}},
+                    {"accept":{"en":["5,000"],"el":["5.000"],"also":["5000","5 000","5k","five thousand"]},"hint":{"en":"Ask the Recorder what one late day costs.","el":"Ρωτήστε τον Καταγραφέα πόσο κοστίζει μία μέρα καθυστέρησης."}},
+                    {"accept":{"en":["168,000"],"el":["168.000"],"also":["168000","168 000","168k","168 thousand"]},"hint":{"en":"Read the penalty clause in the contract.","el":"Διαβάστε τη ρήτρα ποινής στη σύμβαση."}},
+                    {"accept":{"en":["48 hours","two days"],"el":["48 ωρες","δυο μερες","δυο ημερες"],"also":["48","2 days","48h"]},"hint":{"en":"Ask the Recorder how long the teams have.","el":"Ρωτήστε τον Καταγραφέα πόσο χρόνο έχουν οι ομάδες."}},
+                    {"accept":{"en":["raise the tray","3.0 m","higher"],"el":["ανυψωσ","ανεβασ","3,0 m","3.0 m","ψηλοτερ"],"also":["raise","lift","move it up","move the tray up","3 m","3m","3 metres","3 meters","three metres","three meters","500 kg","3.0","strong enough","hold the tray","carry the tray","hang the tray"]},"hint":{"en":"How high can the tray go?","el":"Πόσο ψηλά μπορεί να πάει η καλωδιοσκάλα;"}},
+                    {"accept":{"en":["ceiling","plenum","split"],"el":["οροφη","ψευδοροφη","δυο διαδρομες","χωρισμ","χωρισου","χωριζ","μοιρα"],"also":["12 m","12m","12 metres","12 meters","two routes","two paths","two parts","two ways","different route","other route","another way","half of","around the room","around the aisle","along the wall","under the floor"]},"hint":{"en":"Look at the options of your decision. Where else can the cables go?","el":"Δείτε τις επιλογές της απόφασής σας. Από πού αλλού μπορούν να περάσουν τα καλώδια;"}},
+                    null,
+                    null,
+                    null
+                  ],
+                  "hints": [
+                    {"en": "Describe the worry of each team in a fair way", "el": "Περιγράψτε με δίκαιο τρόπο τι ανησυχεί κάθε ομάδα"},
+                    {"en": "Use the numbers, they blame nobody", "el": "Χρησιμοποιήστε τους αριθμούς, γιατί δεν κατηγορούν κανέναν"},
+                    {"en": "Say what each team gives and what it gets", "el": "Πείτε τι δίνει και τι παίρνει κάθε ομάδα"},
+                    {"en": "Write in clear, professional English", "el": "Γράψτε σε καθαρά, επαγγελματικά Αγγλικά"}
+                  ]
+                },
+                "low": {
+                  "instruction": {"en": "Write a professional coordination email that acknowledges both teams' concerns, summarizes the technical conflict, and proposes next steps. Maintain neutrality while driving toward resolution.", "el": "Γράψτε επαγγελματικό email συντονισμού που να αναγνωρίζει τις ανησυχίες και των δύο ομάδων, να συνοψίζει την τεχνική σύγκρουση και να προτείνει επόμενα βήματα. Κρατήστε ουδέτερη στάση και οδηγήστε ταυτόχρονα προς τη λύση."},
+                  "promptQuestions": [
+                    {"en": "What are the key concerns from each team?", "el": "Ποιες είναι οι βασικές ανησυχίες κάθε ομάδας;"},
+                    {"en": "What options have been identified?", "el": "Ποιες επιλογές έχουν εντοπιστεί;"},
+                    {"en": "What do you recommend and why?", "el": "Τι προτείνετε και γιατί;"}
+                  ]
+                }
               }
             },
             "keyDiscovery": {
@@ -9767,15 +9850,43 @@ const SCENARIOS_DATA = {
               "genreFamily": "note",
               "prompt": {"en": "Write a joint recommendation and meeting summary documenting the integrated solutions developed by both teams, the Technical Director's approval, and the action items assigned. This serves as both the technical recommendation and official coordination meeting record.", "el": "Γράψτε κοινή εισήγηση και σύνοψη σύσκεψης που να τεκμηριώνει τις ενιαίες λύσεις των δύο ομάδων, την έγκριση της τεχνικής διευθύντριας και τις ενέργειες που ανατέθηκαν. Θα είναι ταυτόχρονα η τεχνική εισήγηση και το επίσημο πρακτικό της σύσκεψης συντονισμού."},
               "scaffoldingLevel": "low",
-              "lowScaffolding": {
-                "instruction": {"en": "Create a professional technical recommendation and meeting summary that presents the combined solution, demonstrates team alignment, documents the approval decision, and lists action items with owners and deadlines. Use clear, action-oriented language throughout.", "el": "Συντάξτε επαγγελματική τεχνική εισήγηση και σύνοψη σύσκεψης που να παρουσιάζει τη συνδυασμένη λύση, να δείχνει τη συμφωνία των ομάδων, να τεκμηριώνει την έγκριση και να απαριθμεί ενέργειες με υπευθύνους και προθεσμίες. Χρησιμοποιήστε σαφή, πρακτική γλώσσα."},
-                "promptQuestions": [
-                  {"en": "What are the key trade-offs between options and why was this solution chosen?", "el": "Ποιοι είναι οι βασικοί συμβιβασμοί μεταξύ των επιλογών και γιατί επιλέχθηκε αυτή η λύση;"},
-                  {"en": "Why did both teams agree on this recommendation?", "el": "Γιατί συμφώνησαν και οι δύο ομάδες σε αυτή την εισήγηση;"},
-                  {"en": "What risks remain and how are they addressed?", "el": "Ποιοι κίνδυνοι παραμένουν και πώς αντιμετωπίζονται;"},
-                  {"en": "What decisions were made and who approved them?", "el": "Ποιες αποφάσεις πάρθηκαν και ποιος τις ενέκρινε;"},
-                  {"en": "What action items emerged and who owns each?", "el": "Ποιες ενέργειες προέκυψαν και ποιος είναι υπεύθυνος για καθεμία;"}
-                ]
+              "scaffolding": {
+                "high": {
+                  "template": "JOINT RECOMMENDATION AND MEETING SUMMARY\n\nProject: DataVault data centre\nDate: _______________\nPresent: _______________\n\nTHE SOLUTION WE RECOMMEND:\nWhat the HVAC team changes: _______________\nAirflow after the change: _______________\nWhat the electrical team changes: _______________\n\nIS IT WITHIN THE LIMITS:\nBudget limit for the changes: _______________\nCost of both changes: _______________\nDays of work (we have 4): _______________\nPUE (target 1.42): _______________\n\nTHE CHILLED WATER PIPE:\nThe danger in the electrical room: _______________\nThe route we recommend, and why: _______________\n\nRISKS AND APPROVAL:\nA risk that remains, and how we watch it: _______________\nWho approves the solution: _______________\n\nACTIONS:\nAction 1, who and by when: _______________\nAction 2, who and by when: _______________",
+                  "answers": [
+                    null,
+                    null,
+                    {"accept":{"en":["raise the ducts","ducts","option a"],"el":["ανυψωση αεραγωγ","αεραγωγ","επιλογη α"],"also":["duct","raise","300 mm","300mm","3,000","3000"]},"hint":{"en":"Ask the Navigator which option works best.","el":"Ρωτήστε τον Πλοηγό ποια επιλογή αποδίδει καλύτερα."}},
+                    {"num":{"value":85,"tol":0},"unit":"%","hint":{"en":"What share of the planned airflow comes back?","el":"Ποιο ποσοστό της ροής αέρα του σχεδίου επιστρέφει;"}},
+                    {"accept":{"en":["under the floor","60%","underfloor"],"el":["κατω απο το δαπεδο","60%","δαπεδο"],"also":["below the floor","beneath the floor","floor","60 percent","60 per cent","60 %","4,500","4500","most cables","most of the cables"]},"hint":{"en":"Ask the Narrator where most of the cables go.","el":"Ρωτήστε τον Αφηγητή πού πηγαίνουν τα περισσότερα καλώδια."}},
+                    {"accept":{"en":["10,000"],"el":["10.000"],"also":["10000","10 000","10k","ten thousand"]},"hint":{"en":"Read the approval email.","el":"Διαβάστε το email έγκρισης."}},
+                    {"accept":{"en":["7,500"],"el":["7.500"],"also":["7500","7 500"]},"hint":{"en":"Add the cost of the two changes, or ask the Recorder.","el":"Προσθέστε το κόστος των δύο αλλαγών ή ρωτήστε τον Καταγραφέα."}},
+                    {"accept":{"en":["3.5"],"el":["3,5","τρεισημισι"],"also":["3 1/2","3 and a half","three and a half"]},"hint":{"en":"How long does the work take when the teams work in parallel?","el":"Πόσο διαρκεί η εργασία όταν οι ομάδες δουλεύουν παράλληλα;"}},
+                    {"accept":{"en":["1.41"],"el":["1,41"]},"hint":{"en":"Ask the Critic for the forecast.","el":"Ρωτήστε τον Κριτικό για την πρόβλεψη."}},
+                    {"accept":{"en":["water","live equipment","2000 a","leak"],"el":["νερο","υπο ταση","2000 a","διαρρο"],"also":["2000a","2,000 a","electric shock","short circuit","flood","switchgear","switchboard"]},"hint":{"en":"What is above the switchgear, and why is that forbidden?","el":"Τι υπάρχει πάνω από τον πίνακα και γιατί απαγορεύεται;"}},
+                    null,
+                    null,
+                    {"accept":{"en":["ioanna nikolaou","technical director"],"el":["ιωαννα νικολαου","τεχνικη διευθυντρια"],"also":["ioanna","nikolaou","the director","the client","ιωαννα","νικολαου","διευθυντρια"]},"hint":{"en":"Who signs for the client?","el":"Ποιος υπογράφει για τον πελάτη;"}},
+                    null,
+                    null
+                  ],
+                  "hints": [
+                    {"en": "Put the change of each team next to its cost", "el": "Γράψτε δίπλα σε κάθε αλλαγή και το κόστος της"},
+                    {"en": "Show with numbers that the solution is within the limits", "el": "Δείξτε με αριθμούς ότι η λύση είναι μέσα στα όρια"},
+                    {"en": "Give every action a person and a day", "el": "Δώστε σε κάθε ενέργεια έναν υπεύθυνο και μία ημέρα"},
+                    {"en": "Write in clear, professional English", "el": "Γράψτε σε καθαρά, επαγγελματικά Αγγλικά"}
+                  ]
+                },
+                "low": {
+                  "instruction": {"en": "Create a professional technical recommendation and meeting summary that presents the combined solution, demonstrates team alignment, documents the approval decision, and lists action items with owners and deadlines. Use clear, action-oriented language throughout.", "el": "Συντάξτε επαγγελματική τεχνική εισήγηση και σύνοψη σύσκεψης που να παρουσιάζει τη συνδυασμένη λύση, να δείχνει τη συμφωνία των ομάδων, να τεκμηριώνει την έγκριση και να απαριθμεί ενέργειες με υπευθύνους και προθεσμίες. Χρησιμοποιήστε σαφή, πρακτική γλώσσα."},
+                  "promptQuestions": [
+                    {"en": "What are the key trade-offs between options and why was this solution chosen?", "el": "Ποιοι είναι οι βασικοί συμβιβασμοί μεταξύ των επιλογών και γιατί επιλέχθηκε αυτή η λύση;"},
+                    {"en": "Why did both teams agree on this recommendation?", "el": "Γιατί συμφώνησαν και οι δύο ομάδες σε αυτή την εισήγηση;"},
+                    {"en": "What risks remain and how are they addressed?", "el": "Ποιοι κίνδυνοι παραμένουν και πώς αντιμετωπίζονται;"},
+                    {"en": "What decisions were made and who approved them?", "el": "Ποιες αποφάσεις πάρθηκαν και ποιος τις ενέκρινε;"},
+                    {"en": "What action items emerged and who owns each?", "el": "Ποιες ενέργειες προέκυψαν και ποιος είναι υπεύθυνος για καθεμία;"}
+                  ]
+                }
               }
             },
             "keyDiscovery": {

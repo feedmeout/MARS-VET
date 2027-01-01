@@ -577,6 +577,7 @@
         }
 
         .h-bar-item:last-child { margin-bottom: 0; }
+        .h-bar-item[hidden] { display: none; }
 
         .h-bar-label {
             min-width: 130px;
@@ -968,6 +969,13 @@
                             <span class="h-bar-label"><span style="color:#57626E">●</span> <span data-i18n="td.scaffold.low">LOW (Wk 4–6)</span></span>
                             <div class="h-bar-track">
                                 <div class="h-bar-fill h-bar-low" id="scaffold-low" style="width: 0%">0%</div>
+                            </div>
+                        </div>
+                        <!-- Only for classes in the study condition without scaffolding. -->
+                        <div class="h-bar-item" id="scaffold-none-row" hidden>
+                            <span class="h-bar-label"><span style="color:#8A5A12">●</span> <span data-i18n="td.scaffold.none">NONE (research condition)</span></span>
+                            <div class="h-bar-track">
+                                <div class="h-bar-fill" id="scaffold-none" style="width: 0%; background: #8A5A12;">0%</div>
                             </div>
                         </div>
                     </div>

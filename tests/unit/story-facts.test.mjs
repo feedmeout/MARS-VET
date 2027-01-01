@@ -592,7 +592,7 @@ test('the hotel handover: the pressure test is 38 bar for 24 hours, on the card 
 test('the walk-in cooler: +7 °C is the limit of the restaurant\'s plan, and no rule closes it for a set time', () => {
     const texts = words(story('hvac-refrigeration-05'));
     const limit = texts.filter((t) => /7 ?°C/.test(t) && /limit|όριο|thrown away|πετιούνται/.test(t));
-    assert.equal(limit.length, 10, 'two findings, the Critic\'s key detail, and the later card with its scene, in English and in Greek');
+    assert.equal(limit.length, 11, 'two findings, the Critic\'s key detail, and the later card with its scene, in English and in Greek, and the line of the report form');
     for (const t of limit) assert.match(t, /plan|σχέδιο/i);
     const falseReport = texts.filter((t) => /5[.,]?000/.test(t));
     assert.equal(falseReport.length, 4, 'the card and its scene, in English and in Greek');

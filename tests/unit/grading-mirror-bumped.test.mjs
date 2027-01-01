@@ -22,7 +22,7 @@
  * team use it". So the hub builds the mirror either way and lets the evidence
  * decide; a LOW week that did not align is the designed case and still gets the
  * note. Measured against the shipped catalogue below: free prose aligns nowhere, a
- * filled template aligns in all 24 keyed locations.
+ * filled template aligns in all 28 keyed locations.
  *
  * Run via:  cd tests && npm run test:unit
  */
