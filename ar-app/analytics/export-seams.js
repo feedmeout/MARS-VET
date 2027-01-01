@@ -4400,6 +4400,87 @@
         notFolded: 'The item columns hold the answers as given: reverse sflcas_4 and sflcas_5 before working out a ' +
             'reliability from them. A new export scores every stored answer as the S-FLCAS, so leave out answers from ' +
             'before the change: they belong to other items and cannot be pooled or compared with later ones.'
+    }, {
+        id: 'SAME-TOOL-STUDY',
+        metric: 'condition, medium, mechanism and scaffolding_level of the classes of the second study type, and every ' +
+            'measure of their writing (word_count, professional_vocab_ratio, hints_used, the score of ' +
+            'cases_info_integration_validation)',
+        affectedConditions: ['AR_ASYMMETRIC_SCAFFOLDED', 'AR_ASYMMETRIC_UNSCAFFOLDED'],
+        summary: 'A class can take part in one of two studies, and study_type says which. AR_VS_PAPER is the 2x2 of medium ' +
+            'and information, unchanged. In SAME_TOOL both groups use the AR stories with role-divided cards, and the ' +
+            'condition decides the writing help: AR_SCAFFOLDED has the form, the word list, the sentence starters and the ' +
+            'hints in every week (scaffolding_level HIGH), AR_UNSCAFFOLDED has the task and an empty page (NONE); a task ' +
+            'that asks to complete a form says there to write the report. The ' +
+            'training scenario is the same in both, with help. A teacher\'s "Add writing support" changes nothing there. ' +
+            'After sending, AR_SCAFFOLDED reads how many of its checked answers match; AR_UNSCAFFOLDED reads that the ' +
+            'report was sent and that the teacher will assess it, as a free text has no answer key.',
+        fixCommittedUtc: '2027-01-01',
+        boundaryIsApproximate: true,
+        boundaryNote: 'No class could take part in it before the page deployed after the merge.',
+        detection: 'study_type is SAME_TOOL.',
+        columns: {
+            raw: 'condition',
+            corrected: null,
+            flag: 'study_type'
+        },
+        notFolded: 'Both conditions read medium AR and mechanism ASYMMETRIC: a model of the 2x2 keeps the rows with study_type ' +
+            'AR_VS_PAPER. Between the two groups compare the grades and the questionnaires. Their word counts, the ' +
+            'vocabulary ratio and the automatic score are taken from filled blanks in the one and from free prose in the ' +
+            'other, and without help hints_used counts the words looked up alone.'
+    }, {
+        id: 'HVAC-LATE-FORMS',
+        metric: 'checklist_tick and the list "What to include" in hvac-refrigeration-05 and hvac-refrigeration-06, and their ' +
+            'reports where a teacher added writing support',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The two HVAC stories of weeks 5 and 6 have a form with an answer key, as every other story. In the weeks of ' +
+            'light help the form is not shown; the list names its parts. Before, these two stories had no list, and "Add ' +
+            'writing support" had no form to open.',
+        fixCommittedUtc: '2027-01-01',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new catalogue.',
+        detection: 'A checklist_tick in one of the two stories comes from after the change.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Ticks never counted toward hints_used. Reports written as free text are scored as before.'
+    }, {
+        id: 'BEGUN-FORM-STAYS',
+        metric: 'word_count and the text of a report in weeks 4 to 6, where a teacher added writing support and took it back',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A form that a team has begun stays on the page, with its answers, when the teacher takes the added help ' +
+            'back. Before, the page went back to the empty box, and the report held only what the team wrote there.',
+        fixCommittedUtc: '2027-01-01',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Not marked in the data: such a team has a scaffolding_selection with level high and then low at the ' +
+            'same station.',
+        columns: {
+            raw: 'word_count',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Answers that were hidden before the change are not brought back.'
+    }, {
+        id: 'SUGGESTED-GRADE-KEY-ONLY',
+        metric: 'The grades that teachers give to reports written as free text (gradingDecisions, the grade file of a class)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Grading suggests a grade only for a report whose answers were compared with an answer key, and 0 for an ' +
+            'empty one. Before, a free text had one too, marked "estimate — no answer key": the share of the role ' +
+            'cards\' information found in it, up to 100, which stood in the grade box, so that one tap recorded it.',
+        fixCommittedUtc: '2027-01-01',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a teacher when their browser loads the page deployed after the merge.',
+        detection: 'Not marked in the data. A grade from before that equals the score of the report\'s ' +
+            'cases_info_integration_validation, times 100, where that event has no graded field, may be the suggestion.',
+        columns: {
+            raw: 'grade',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored grades stay as the teacher saved them. The check is logged as before, and no grade is worked ' +
+            'out from it for a free text.'
     }],
     };
     }

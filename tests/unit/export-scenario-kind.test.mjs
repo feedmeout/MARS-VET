@@ -206,13 +206,16 @@ const BEFORE = {
 };
 // Columns appended AFTER scenario_kind since, each at the end in its turn:
 // the stations table's camera AR columns, then its 3D scene columns, then
-// the other stations' cards the camera saw (research-analytics-export
-// buildStationRecord). scenario_kind keeps its place behind the earlier ones.
+// the other stations' cards the camera saw, then the study type
+// (research-analytics-export buildStationRecord). scenario_kind keeps its place behind the earlier ones.
 const AFTER = {
     stations: ['ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec', 'ar_camera_room_sec', 'ar_camera_picture_sec',
         'ar_camera_models_sec', 'ar_camera_tilt_sec', 'ar_camera_tapped_3d',
         'ar_scene_3d_sec', 'ar_scene_3d_models_sec', 'ar_scene_3d_turn_sec', 'ar_scene_3d_tapped',
-        'ar_camera_other_cards', 'ar_camera_other_card_stations'],
+        'ar_camera_other_cards', 'ar_camera_other_card_stations', 'study_type'],
+    // The study of the arm, AR vs paper or Same tool (same-tool-study.test.mjs).
+    analysis_longitudinal: ['study_type'],
+    sessions_export: ['study_type'],
 };
 const appended = (table, header) =>
     assert.deepEqual(plain(header), [...BEFORE[table], 'scenario_kind', ...(AFTER[table] || [])],
@@ -388,10 +391,10 @@ test('sessions and stations: kind appended, week_number and scaffolding_level un
     appended('stations', csvHeader(await ex.exportStationsCSV()));
     const exported = await ex.exportSessionsCSV();
     appended('sessions_export', csvHeader(exported));
-    assert.deepEqual(exported.split('\n').slice(1).map((l) => l.split(',').pop()),
+    const kindAt = csvHeader(exported).indexOf('scenario_kind');
+    assert.deepEqual(exported.split('\n').slice(1).map((l) => l.split(',')[kindAt]),
         SESSIONS.map((s) => KIND[s.participantId]));
-    // validateExportData reads week_number and scaffolding_level by position;
-    // appending keeps both where it looks.
+    // validateExportData finds week_number and scaffolding_level by name.
     const checks = await ex.validateExportData({ 'stations_export_x.csv': await ex.exportStationsCSV() });
     assert.ok(checks.passed.includes('Scaffolding levels match week numbers'), JSON.stringify(plain(checks)));
 });
@@ -422,7 +425,7 @@ test('observer_codes: the kind follows scenario_id and coded_at', () => {
     assert.deepEqual(plain(rows.map((r) => r.scenario_kind)), ['sequence', 'extension', 'sequence']);
     assert.deepEqual(plain(rows.map((r) => r.week_number)), [3, 3, 3], 'week_number is the coded week');
     const keys = plain(Object.keys(rows[0]));
-    assert.deepEqual(keys.slice(-3), ['scenario_id', 'coded_at', 'scenario_kind'], 'appended after the last column');
+    assert.deepEqual(keys.slice(-4), ['scenario_id', 'coded_at', 'scenario_kind', 'study_type'], 'appended after the last column');
     assert.deepEqual(keys.slice(0, 10), ['team_id', 'class_id', 'condition', 'medium', 'mechanism',
         'week_number', 'station_number', 'scaffolding_level', 'data_source', 'coder']);
 });

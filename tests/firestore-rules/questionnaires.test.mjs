@@ -89,6 +89,19 @@ test('questionnaires: an account-tagged response (classId + condition) is accept
         validQuestionnaire({ classId: 'C01', condition: 'PAPER_ASYMMETRIC' })));
 });
 
+// A student's answers carry the condition of their class. One that the rules do
+// not know would lose the whole questionnaire.
+test('questionnaires: every condition that a class can have is accepted, an unknown one is not', async () => {
+    const responses = collection(anonymous(), 'questionnaires');
+    for (const condition of ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC',
+        'AR_ASYMMETRIC_SCAFFOLDED', 'AR_ASYMMETRIC_UNSCAFFOLDED']) {
+        await assertSucceeds(addDoc(responses, validQuestionnaire({ classId: 'C01', condition })));
+    }
+    for (const condition of ['AR_ASYMMETRIC_OTHER', 'AR_SCAFFOLDED', 'PAPER_ASYMMETRIC_SCAFFOLDED']) {
+        await assertFails(addDoc(responses, validQuestionnaire({ classId: 'C01', condition })));
+    }
+});
+
 test('questionnaires: extra/unexpected fields are rejected', async () => {
     await assertFails(addDoc(collection(anonymous(), 'questionnaires'),
         validQuestionnaire({ evilField: 'pwn' })));

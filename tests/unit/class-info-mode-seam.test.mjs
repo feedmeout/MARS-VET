@@ -380,7 +380,7 @@ test('case 14: no export module can see the class settings', () => {
         const classes = body(RAE, 'async getClasses(options = {}) {');
         const row = classes.slice(classes.indexOf('rows.push({'), classes.indexOf('});', classes.indexOf('rows.push({')));
         const keys = [...row.matchAll(/^\s+(\w+)[:,]/gm)].map((m) => m[1]);
-        assert.deepEqual(keys, ['class_id', 'teacher_id', 'school_id', 'condition', 'medium', 'mechanism']);
+        assert.deepEqual(keys, ['class_id', 'teacher_id', 'school_id', 'condition', 'medium', 'mechanism', 'study_type']);
     }
     // The team export stays an explicit whitelist. Rewritten on purpose
     // (18 Dec 2026): membersNotInStudy, a count, joined it

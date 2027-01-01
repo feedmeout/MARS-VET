@@ -1056,16 +1056,26 @@ service cloud.firestore {
     // their own stamp, admins read everything, legacy/unattributed events
     // (no stamp) are admin-only. Non-admin list queries MUST carry
     // `where('teacherUid','==',uid)`.
-    // Append-only for every client: there is no update rule and no delete
-    // rule. The behavioural telemetry is an immutable event stream, so an
-    // analysis can audit and replay it, and nothing a client sends, an
-    // admin's included, can change or remove an event once written (which
-    // also makes the stamp tamper-proof). The LA Dashboard's Clear Data
+    // Append-only for every client: there is no delete rule, and the update
+    // rule takes only the same event again. The behavioural telemetry is an
+    // immutable event stream, so an analysis can audit and replay it, and
+    // nothing a client sends, an admin's included, can change what an event
+    // says or remove it once written (which also makes the stamp
+    // tamper-proof). The LA Dashboard's Clear Data
     // button only clears the dashboard's copy on the device. The one path
     // that removes events is the right to erasure, run by the scheduled
     // erasure job (scripts/process-deletion-requests.mjs) with the Admin SDK,
     // which rules do not govern. The grading overlay is its own collection
     // (see gradingDecisions below).
+    //
+    // The same event again: the student app writes an event under its own id
+    // (eventId) and sends it once more when it does not know that it arrived,
+    // because the page closed or the line dropped before the answer came.
+    // That second write is an update. It is taken from the account that wrote
+    // the event, when nothing in it differs but savedAt, which moves to the
+    // time of that write. So one event is one document, however often a phone
+    // sends it. Refused, the phone could not tell "it is there" from "the
+    // rules do not take it" and would send it on every load.
     // Create needs a signed-in caller and an event-shaped document, so a
     // stranger cannot post events of any shape and size stamped with a
     // teacher's uid into that teacher's research export and dashboard. The
@@ -1174,6 +1184,10 @@ service cloud.firestore {
           request.auth.uid == resource.data.teacherUid) ||
         isExistingAdmin();
       allow create: if request.auth != null && isValidEvent();
+      allow update: if request.auth != null &&
+        resource.data.get('userId', null) == request.auth.uid &&
+        request.resource.data.get('savedAt', null) == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['savedAt']);
     }
 
     // Conditions - experimental condition tracking.
@@ -1474,7 +1488,8 @@ service cloud.firestore {
 
     // Grading decisions - teacher-only overlay on writing_submission events.
     // Doc id === the event's eventId so there's a natural 1:1 join with the
-    // events collection without touching the immutable research data.
+    // events collection without touching the immutable research data (since
+    // January 2027 the event's own document has that id too).
     // Written only by the authenticated teacher hub, so writes are gated to
     // real teachers. Reads are not `request.auth != null`: every student
     // signs in anonymously, so that would let every student device read every
@@ -2142,7 +2157,8 @@ service cloud.firestore {
         [d.get('prior_ar_experience', 0), d.get('prior_vr_experience', 0)].hasOnly([0, 1]) &&
         d.get('gender', 'male') in ['male', 'female', 'other', 'no_answer'] &&
         d.get('l1', 'greek') in ['greek', 'other'] &&
-        d.get('condition', null) in [null, 'AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'] &&
+        d.get('condition', null) in [null, 'AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC',
+                                     'AR_ASYMMETRIC_SCAFFOLDED', 'AR_ASYMMETRIC_UNSCAFFOLDED'] &&
         d.get('age', 16) is number && d.get('age', 16) >= 10 && d.get('age', 16) <= 99 &&
         d.get('years_english', 0) is number && d.get('years_english', 0) >= 0 && d.get('years_english', 0) <= 20;
     }

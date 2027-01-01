@@ -415,7 +415,8 @@ fallback and the briefing's `condition === 'AR_SYMMETRIC'`) over every
 scenario, location, hotspot, role, condition and team size: they agree.
 
 `isAsymCondition` is `String(condition).indexOf('_ASYM') !== -1`, so it matches
-both the short URL form `AR_ASYM` and the canonical `AR_ASYMMETRIC`.
+both the short URL form `AR_ASYM` and the canonical `AR_ASYMMETRIC`, and with it
+the two arms of the Same tool study, whose cards are role-divided too.
 `isARCondition` is `indexOf('AR_') === 0` (plus explicit long forms).
 
 `role` may also be a list: the roles a student's seat holds. Four roles operate

@@ -162,12 +162,12 @@ test('every high-scaffold template has an answers array aligned with its blanks'
             keyed++;
         });
     }
-    // 24 = (6 study weeks + the Week 0 training scenario) × 2 locations,
+    // 28 = (6 study weeks + the Week 0 training scenario) × 2 locations,
     // duplicated across the 2 sector buckets the training scenario lives in:
     // hvac 7×2 + tourism 7×2 − but only high-scaffold templates count, and
     // every location of every scenario ships one. Bump the tripwire when a
     // scenario is added or removed on purpose.
-    assert.equal(templates, 24, `expected 24 high templates, saw ${templates}`);
+    assert.equal(templates, 28, `expected 28 high templates, saw ${templates}`);
     assert.ok(blanks >= 300, `expected 300+ blanks across templates, saw ${blanks}`);
     assert.ok(keyed >= 200, `expected 200+ answered blanks, saw ${keyed}`);
 });

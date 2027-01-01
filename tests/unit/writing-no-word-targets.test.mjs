@@ -5,7 +5,7 @@
  * report has about five minutes (the Phase 3 the catalogue's header gives),
  * and the one length a student meets is the optional 80 words of the free
  * writing's quality line (app.js, `targetWords`). The four legacy HVAC week 5
- * and 6 stations carried 150 to 350 words in `lowScaffolding.instruction`, a
+ * and 6 stations carried 150 to 350 words in `scaffolding.low.instruction`, a
  * field no screen and no printed kit shows; an author reading it would take it
  * for the task's length. What has to hold, on the built catalogue in node:vm:
  *   1. no instruction, prompt or scaffolding instruction of any writing task
@@ -49,9 +49,9 @@ test('1. no writing task names a number of words', () => {
 });
 
 test('2. the legacy instructions keep their sentences', () => {
-    const legacy = tasks.filter(({ task }) => task.lowScaffolding && task.lowScaffolding.instruction);
+    const legacy = tasks.filter(({ task }) => task.scaffolding.low.instruction);
     assert.equal(legacy.length, 4, 'hvac-refrigeration-05 and -06, both stations');
-    const en = legacy.map(({ task }) => task.lowScaffolding.instruction.en);
+    const en = legacy.map(({ task }) => task.scaffolding.low.instruction.en);
     assert.deepEqual(en, [
         'Write a professional email justifying your decision. Address the technical reasoning, risk factors, and contingency plan.',
         'Write a factual, professional incident report entry. Document what has happened, why decisions were made, and what comes next. Use precise, objective language.',
@@ -59,7 +59,7 @@ test('2. the legacy instructions keep their sentences', () => {
         'Create a professional technical recommendation and meeting summary that presents the combined solution, demonstrates team alignment, documents the approval decision, and lists action items with owners and deadlines. Use clear, action-oriented language throughout.',
     ]);
     for (const { id, task } of legacy) {
-        assert.match(task.lowScaffolding.instruction.el, /^(Γράψτε|Συντάξτε) [^()]+$/, id + ': the Greek, without the bracket');
+        assert.match(task.scaffolding.low.instruction.el, /^(Γράψτε|Συντάξτε) [^()]+$/, id + ': the Greek, without the bracket');
     }
 });
 

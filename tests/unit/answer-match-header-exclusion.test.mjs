@@ -133,7 +133,8 @@ test('case 4: the two definitions really differ, and the mixed entries take the 
     const real = measure();
     assert.ok(real.purelyExcluded > real.startsDigitExcluded,
         'if these ever coincide the distinction in the header is moot');
-    assert.deepEqual(real.mixed.sort(), ['0 a', '0a', '1 km', '15 m', '1km', '28°c', '28°c', '3 of', '35 %', '35%', '40th', '5th', '5ο', '9 am', '9am']);
+    assert.deepEqual(real.mixed.sort(), ['0 a', '0a', '1 km', '10k', '12 m', '12m', '15 m', '168k', '1km', '28°c', '28°c', '2h30', '3 m', '3 of', '35 %', '35%',
+        '3m', '4 kw', '4 kw', '40th', '48h', '5k', '5th', '5ο', '60 %', '60%', '60%', '9 am', '9am']);
     // "5th" is not purely numeric: whole-word text rule, no digit boundary.
     assert.equal(AM.gradeAgainstSpec({ accept: { en: ['5th'] } }, 'the 5th floor'), 'correct');
     assert.equal(AM.gradeAgainstSpec({ accept: { en: ['5th'] } }, 'the 15th floor'), 'wrong');

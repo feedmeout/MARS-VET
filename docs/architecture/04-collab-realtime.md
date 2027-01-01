@@ -63,8 +63,8 @@ teacher's size when the last student leaves.
   rules cannot validate on a query.
 - **Sandbox**: `ensureSandboxTeam(specClassId, classCondition)` seeds
   or heals one recognisable team with code `MARS-1234` (`TEST_TEAM_CODE`), syncing only the healed fields via `syncHealFieldsToFirebase`.
-- **Conditions**: `CLASS_CONDITIONS = ['AR_ASYMMETRIC','AR_SYMMETRIC','PAPER_ASYMMETRIC','PAPER_SYMMETRIC']`
-  — the 2×2 design. `getAllowedSizes(condition)` returns `[2,3,4]`
+- **Conditions**: `CLASS_CONDITIONS` — the four arms of the 2×2 and the two of the
+  Same tool study, as in `js/research-config.js`. `getAllowedSizes(condition)` returns `[2,3,4]`
   for every arm, assigned or not: four roles operate in every team, and a
   team of two or three seats one student on a pair of roles
   (`TeamComposition.seatsFor`; see 01-student-flow.md, role claims).

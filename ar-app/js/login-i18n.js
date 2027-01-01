@@ -202,6 +202,8 @@
                                               el: 'Δούλεψε με την ομάδα σου πάνω στην εργασία γραφής. Η λίστα πιο πάνω σε βοηθά να γράψεις την απάντηση.' },
         'writing.teamResponse.noList': { en: 'Write your team’s response here.',
                                          el: 'Γράψε εδώ την απάντηση της ομάδας σου.' },
+        'writing.plainTask':           { en: 'Write your team’s report for the station: what you found, what you decided and why.',
+                                         el: 'Γράψε την αναφορά της ομάδας σου για τον σταθμό: τι βρήκε, τι αποφάσισε και γιατί.' },
         'writing.open.received':      { en: 'Response submitted', el: 'Η απάντηση υποβλήθηκε' },
         'writing.open.scope':         { en: 'Your teacher will assess how well your writing meets the task.',
                                         el: 'Ο/Η εκπαιδευτικός σου θα αξιολογήσει πόσο καλά ανταποκρίνεται το κείμενό σου στο ζητούμενο.' },

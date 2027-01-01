@@ -214,7 +214,9 @@ test('exportManipulationCheck fetches, builds and formats; CSV header in column 
         't2_manip_asymmetry', 't2_manip_sharing', 't2_manip_role_clarity', 't2_responses',
         't3_manip_asymmetry', 't3_manip_sharing', 't3_manip_role_clarity', 't3_responses',
         // Appended: sequence or library extension (export-scenario-kind.test.mjs).
-        'scenario_kind'].join(','));
+        'scenario_kind',
+        // and the study of the arm (same-tool-study.test.mjs).
+        'study_type'].join(','));
     const json = JSON.parse(await ex.exportManipulationCheck({ format: 'json' }));
     assert.equal(json.length, 1);
     assert.equal(json[0].t2_manip_asymmetry, 4);

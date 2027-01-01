@@ -169,12 +169,12 @@ test('a corrupt override is treated as absent', () => {
 
 test('unavailable storage cannot break the writing screen', () => {
     const self = { teamId: 'T007', _scaffoldOverride: null, getCurrentWeek: () => 3 };
-    const obj = new Function('localStorage', 'JSON', 'Number', 'Date', 'console',
+    const obj = new Function('window', 'localStorage', 'JSON', 'Number', 'Date', 'console',
         `return ({
             ${method(APP, '_scaffoldOverrideKey')},
             ${method(APP, '_getScaffoldOverride')},
             ${method(APP, '_writeScaffoldOverride')}
-        });`)({ getItem() { throw new Error('denied'); },
+        });`)({}, { getItem() { throw new Error('denied'); },
                 setItem() { throw new Error('denied'); },
                 removeItem() { throw new Error('denied'); } },
         JSON, Number, Date, { log() {}, warn() {} });
@@ -226,8 +226,11 @@ test('the listener routes the reset kind', () => {
 
 test('the reset re-renders at the ASSIGNED level, not a hardcoded one', () => {
     const fn = code(method(APP, '_clearScaffoldingBump'));
-    assert.match(fn, /window\.ResearchConfig\.getScaffoldingLevel\(week\)\.toLowerCase\(\)/);
-    assert.match(fn, /level = \(week <= 3\) \? 'high' : 'low';/);
+    // Asked from the one method the load path asks too (the class's arm can decide it: same-tool-study.test.mjs).
+    assert.match(fn, /const level = this\._scaffoldingLevelNow\(\);/);
+    const now = code(method(APP, '_scaffoldingLevelNow'));
+    assert.match(now, /window\.ResearchConfig\.getScaffoldingLevel\(week, arm\)\.toLowerCase\(\)/);
+    assert.match(now, /\(week <= 3\) \? 'high' : 'low';/);
     // And it must not cost the team what they have written.
     assert.match(fn, /this\.switchScaffoldLevel\(level, \{ preserveWork: true \}\)/);
 });

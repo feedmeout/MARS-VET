@@ -1,9 +1,18 @@
 /**
  * MARS-VET Research Configuration
  *
- * Study Structure:
+ * Two study types, one arm per class:
+ *
+ * "AR vs paper" (AR_VS_PAPER), the 2x2 of medium and information:
  * - Weeks 1-3: HIGH scaffolding sessions
  * - Weeks 4-6: LOW scaffolding sessions
+ *
+ * "Same tool" (SAME_TOOL): every class works with the AR story and its
+ * role-divided cards, and the arm decides the writing scaffolding instead of
+ * the week:
+ * - AR_ASYMMETRIC_SCAFFOLDED: HIGH in every week
+ * - AR_ASYMMETRIC_UNSCAFFOLDED: NONE in every week
+ * The training scenario (week 0) is the same in every arm of both types.
  *
  * Sessions: 6 intervention sessions (Weeks 1-6) x 2 stations each = 12 stations per student
  * Pre-test and post-test surveys are delivered out-of-band (not tied to an intervention week).
@@ -49,9 +58,10 @@ const ResearchConfig = {
 
     /**
      * Scaffolding levels available in the study
-     * NOTE: Only HIGH and LOW are used. MEDIUM does not exist.
+     * NOTE: HIGH and LOW are the fade over the weeks. NONE exists only in the
+     * "Same tool" study, in its arm without scaffolding. MEDIUM does not exist.
      */
-    SCAFFOLDING_LEVELS: ['HIGH', 'LOW'],
+    SCAFFOLDING_LEVELS: ['HIGH', 'LOW', 'NONE'],
 
     /**
      * Week ranges for scaffolding levels.
@@ -67,11 +77,19 @@ const ResearchConfig = {
     LOW_SCAFFOLDING_WEEKS: [4, 5, 6],
 
     /**
-     * Get scaffolding level based on week number
+     * Get scaffolding level based on week number, or on the class's arm in a
+     * "Same tool" study, where the arm decides it and the week does not.
+     *
+     * The training scenario is the same in every arm, so a caller that asks
+     * for it passes no arm.
      * @param {number} weekNumber - The week number (1-6)
-     * @returns {string} 'HIGH' or 'LOW'
+     * @param {string|null} [condition] - The class's arm, as stored or as exported
+     * @returns {string} 'HIGH', 'LOW' or 'NONE'
      */
-    getScaffoldingLevel(weekNumber) {
+    getScaffoldingLevel(weekNumber, condition = null) {
+        const byArm = this.isSameToolCondition(condition)
+            ? this.SAME_TOOL_SCAFFOLDING[this.normalizeCondition(condition)] : null;
+        if (byArm) return byArm;
         // Week 0 is the training scenario (Ministry of Augmentation) — it
         // deliberately runs with full support so students meet the HIGH
         // writing UI they will see in weeks 1-3.
@@ -97,9 +115,47 @@ const ResearchConfig = {
     // ==========================================
 
     /**
-     * Study conditions (2x2 factorial design)
+     * Study conditions of the "AR vs paper" type (2x2 factorial design)
      */
     CONDITIONS: ['AR_ASYM', 'PAPER_ASYM', 'AR_SYM', 'PAPER_SYM'],
+
+    /**
+     * The two arms of the "Same tool" type and the scaffolding each gives.
+     * Keyed by the export code, like CONDITIONS.
+     */
+    SAME_TOOL_SCAFFOLDING: {
+        AR_SCAFFOLDED: 'HIGH',
+        AR_UNSCAFFOLDED: 'NONE'
+    },
+
+    /**
+     * The arms a teacher can give a class, as they are stored on the class
+     * and on its teams. Files that are loaded without this one keep a list of
+     * their own (team-manager.js, team-manager-ui.js, leaderboard-system.js,
+     * the hub's CONDITION_LABELS, the research export);
+     * tests/unit/same-tool-study.test.mjs holds them all to this list.
+     */
+    CLASS_CONDITIONS: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC',
+        'AR_ASYMMETRIC_SCAFFOLDED', 'AR_ASYMMETRIC_UNSCAFFOLDED'],
+
+    /**
+     * Is the arm one of the "Same tool" study?
+     * @param {string} condition - The arm, as stored or as exported
+     * @returns {boolean}
+     */
+    isSameToolCondition(condition) {
+        return Object.prototype.hasOwnProperty.call(this.SAME_TOOL_SCAFFOLDING, this.normalizeCondition(condition));
+    },
+
+    /**
+     * Which study an arm belongs to.
+     * @param {string} condition - The arm, as stored or as exported
+     * @returns {string|null} 'AR_VS_PAPER', 'SAME_TOOL', or null with no arm
+     */
+    studyTypeOf(condition) {
+        if (this.isSameToolCondition(condition)) return 'SAME_TOOL';
+        return this.CONDITIONS.includes(this.normalizeCondition(condition)) ? 'AR_VS_PAPER' : null;
+    },
 
     /**
      * Check if condition is AR-based
@@ -130,7 +186,9 @@ const ResearchConfig = {
             'AR_ASYMMETRIC': 'AR_ASYM',
             'AR_SYMMETRIC': 'AR_SYM',
             'PAPER_ASYMMETRIC': 'PAPER_ASYM',
-            'PAPER_SYMMETRIC': 'PAPER_SYM'
+            'PAPER_SYMMETRIC': 'PAPER_SYM',
+            'AR_ASYMMETRIC_SCAFFOLDED': 'AR_SCAFFOLDED',
+            'AR_ASYMMETRIC_UNSCAFFOLDED': 'AR_UNSCAFFOLDED'
         };
         return mapping[condition] || condition;
     },
@@ -202,12 +260,31 @@ const ResearchConfig = {
         examplesShown: false
     },
 
+    // ==========================================
+    // NO SCAFFOLDING ("Same tool" study, the arm without it)
+    // ==========================================
+    // The task and an empty box. wordBankOffered and sentenceStartersOffered
+    // are false at this level alone: HIGH and LOW both offer the two, and the
+    // class's CEFR level decides how they start.
+
+    NO_SCAFFOLDING_FEATURES: {
+        fullSentenceTemplates: false,
+        wordBankAlwaysVisible: false,
+        wordBankOffered: false,
+        sentenceStartersOffered: false,
+        guidedDecisionPoints: 0,
+        hintsAvailable: false,
+        checklistEnabled: false,
+        examplesShown: false
+    },
+
     /**
      * Get scaffolding features for a given level
-     * @param {string} level - 'HIGH' or 'LOW'
+     * @param {string} level - 'HIGH', 'LOW' or 'NONE'
      * @returns {Object}
      */
     getScaffoldingFeatures(level) {
+        if (level === 'NONE') return this.NO_SCAFFOLDING_FEATURES;
         return level === 'HIGH'
             ? this.HIGH_SCAFFOLDING_FEATURES
             : this.LOW_SCAFFOLDING_FEATURES;
@@ -233,6 +310,8 @@ const ResearchConfig = {
 Object.freeze(ResearchConfig);
 Object.freeze(ResearchConfig.HIGH_SCAFFOLDING_FEATURES);
 Object.freeze(ResearchConfig.LOW_SCAFFOLDING_FEATURES);
+Object.freeze(ResearchConfig.NO_SCAFFOLDING_FEATURES);
+Object.freeze(ResearchConfig.SAME_TOOL_SCAFFOLDING);
 
 // Make available globally
 window.ResearchConfig = ResearchConfig;

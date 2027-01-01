@@ -484,7 +484,7 @@ nothing else would catch it; the test compares raw source slices.
 
 **5. A table entry's English must equal the call site's fallback, byte for
 byte.** (`hub-greek-coverage.test.mjs`) Curly apostrophes, the em dash in
-`estimate — no answer key`, the ellipsis in `Refreshing roster…`: all of it.
+`Paper class — accounts only`, the ellipsis in `Refreshing roster…`: all of it.
 Copying a string into a table invites "improving" it, and an improved entry
 silently changes what a teacher reads with no diff near the page. The test
 parses the fallbacks out of `hub.html` and `js/team-manager-ui.js`
@@ -722,7 +722,7 @@ per-learner levels are specified in the model and not implemented.
 fade decides which are **allowed** (`ResearchConfig.getScaffoldingFeatures`):
 HIGH shows the template, the word bank visible and the worked example
 available; LOW withdraws the template, hides the word bank (revealable) and
-offers no example. The fade fixes the word bank's starting state in both
+offers no example; NONE (the Same tool study without scaffolding) allows nothing. The fade fixes the word bank's starting state in both
 phases, so `supports.wordBank` does not override it. `app.js`
 `_resolveWritingSupports` combines the two; the student toggles each allowed
 support, and each toggle is logged (`writing_support_toggled`).
@@ -882,6 +882,7 @@ answer.
   "genre": "Calibration slip",
   "genreFamily": "report",                        // report | reply | note, see below
   "instruction": { "en": "…", "el": "…" },
+  "instructionWithoutForm": { "en": "…", "el": "…" },  // optional, see below
   "languageAim": { "en": "…", "el": "…" },        // optional, see below
   "scaffolding": {
     "high": {
@@ -897,7 +898,10 @@ answer.
 
 Which level renders is decided by **week, not condition**:
 `ResearchConfig.getScaffoldingLevel` (`ar-app/js/research-config.js`) —
-week 0 → HIGH, weeks 1–3 → HIGH, weeks 4–6 → LOW. There is no MEDIUM.
+week 0 → HIGH, weeks 1–3 → HIGH, weeks 4–6 → LOW. There is no MEDIUM. The one
+exception is the Same tool study, where the condition decides: HIGH or NONE in
+every week but training. A class of it can therefore reach the form of any week,
+so every built-in story needs one.
 
 **Language aim.** With the template on screen the task line shows the
 instruction's first sentence only (`app.js` `_renderTaskInstruction`), so a
@@ -913,6 +917,14 @@ aim under the task where the form prints, unless the printed instruction
 already holds it (`generateCaseMats`). Without the template the whole
 instruction stands and no aim line is added.
 `tests/unit/writing-language-aim.test.mjs` holds it.
+
+**Without the form.** Four tasks ask the team to complete a form or a record
+(`hvac-refrigeration-01`, `hvac-refrigeration-x1`, `tourism-01` and
+`tourism-03`, first station each). The Same tool group without scaffolding has
+no form, so there the page shows `instructionWithoutForm` in its place ("Write
+the incident report …", the rest word for word). A new task that speaks of a
+form needs one too (`tests/unit/same-tool-study.test.mjs`). An instruction that
+a teacher rewrote is shown as they wrote it.
 
 **Sentence starters.** The writing supports' starters follow the task's
 genre (owner's decision of 18 December 2026, seam `STARTERS-BY-GENRE`).
@@ -1007,11 +1019,11 @@ beside its key; there only the phrase itself is left out.
 `tests/unit/scenario-grading-data.test.mjs` asserts the shape across the
 whole catalogue (blanks counted as `/_{3,}/g`), plus that the split sector
 files carry `answers` arrays `JSON.stringify`-identical to the canonical
-file's, plus tripwires: exactly 24 high templates, ≥300 blanks, ≥200 answered
-blanks — today 24 / 383 / 241. **Bump the 24 deliberately
-when you add or remove a scenario.** (It is 24 rather than 28 because
-`hvac-refrigeration-05` and `-06` — both stations each — author no HIGH
-template at all; see *legacy shapes* below.)
+file's, plus tripwires: exactly 28 high templates, ≥300 blanks, ≥200 answered
+blanks — today 28 / 442 / 280. **Bump the 28 deliberately
+when you add or remove a scenario.** (It was 24 until the two HVAC stories of
+weeks 5 and 6 got their forms with the "Same tool" study type, whose group
+with scaffolding writes on a form in every week.)
 
 `ar-app/js/answer-key.js` `buildMirror` refuses to render a key at all when
 `blankLabels(template).length !== answers.length` — an off-by-one key beside
@@ -1215,11 +1227,10 @@ a print bug. Prefer `question`/`prompt` for new content; if you use
 Four locations still use the original authoring shape:
 `hvac-refrigeration-05` and `hvac-refrigeration-06`, both stations each.
 They put `vocabulary` and `roleSpecificInstructions` at the **location**
-level rather than under `content`, and write `writingTask.prompt` /
-`.genre` / `.lowScaffolding` instead of `.instruction` / `.type` /
-`.scaffolding.low`. The normaliser also maps `.highScaffolding`, but none of
-the four authors one — which is why the catalogue ships 24 HIGH templates
-rather than 28.
+level rather than under `content`, and write `writingTask.prompt` / `.genre`
+instead of `.instruction` / `.type`, and `scaffolding.low.promptQuestions`
+instead of `.hints`. The normaliser also maps `.lowScaffolding` and
+`.highScaffolding`, which a copy saved by a teacher may still hold.
 
 `ar-app/js/scenario-normalize.js` repairs them, idempotently (every branch is
 `if (!modern && legacy)`), mutating in place:

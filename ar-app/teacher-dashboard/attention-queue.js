@@ -267,13 +267,19 @@
 
     // Is the team in the PAPER arm? Signals derived from AR app
     // telemetry must not be raised against a team that is not in the app; see
-    // evalTeamStuck. team.condition is written by team-manager.js as one of the
-    // four 2x2 cells (AR_ASYMMETRIC / AR_SYMMETRIC / PAPER_ASYMMETRIC /
-    // PAPER_SYMMETRIC). An unset condition is treated as AR, which is the
+    // evalTeamStuck. team.condition is written by team-manager.js as one of its
+    // CLASS_CONDITIONS (AR_… / PAPER_…). An unset condition is treated as AR, which is the
     // pre-existing behaviour and the safe direction: a missing arm keeps the
     // signal rather than silencing it.
     function isPaperArmTeam(team) {
         return String((team && team.condition) || '').indexOf('PAPER') === 0;
+    }
+
+    // Is the team in the "Same tool" study, whose condition decides the
+    // writing help? Its students' app takes no change of it (app.js
+    // _applyScaffoldingBump), so no card offers one.
+    function isHelpFixedTeam(team) {
+        return /_(UN)?SCAFFOLDED$/.test(String((team && team.condition) || ''));
     }
 
     // Newest student-produced timestamp attributable to the session's OWN
@@ -735,6 +741,8 @@
             var wordCount = (typeof d.typedWords === 'number') ? d.typedWords
                 : (typeof d.words === 'number') ? d.words
                 : (d.text ? String(d.text).trim().split(/\s+/).filter(Boolean).length : 0);
+            var meta = { teamId: team.id, draftId: d.id };
+            if (isHelpFixedTeam(team)) meta.helpFixed = true;
             out.push({
                 id: 'idle-writer:' + d.id,
                 signal: 'idle-writer',
@@ -744,7 +752,7 @@
                     ((typeof currentLang === 'function' && currentLang() === 'el') ? 'Καταγραφέας' : 'Recorder'),
                 tokens: { minutes: String(idleMin), wordCount: String(wordCount) },
                 agoMin: idleMin,
-                meta: { teamId: team.id, draftId: d.id },
+                meta: meta,
             });
         });
         return out;
@@ -1269,7 +1277,10 @@
         var dismissLabel = hubText('hub.attn.dismiss', {
             en: 'Hide the alert', el: 'Απόκρυψη αυτής της ειδοποίησης',
         });
-        var actions = (spec.actions || []).map(function (a) {
+        var actions = (spec.actions || []).filter(function (a) {
+            // add-scaffolding, or its old id from a cached spec
+            return !(item.meta && item.meta.helpFixed && /-scaffolding$/.test(a.id));
+        }).map(function (a) {
             return '<button class="attn-action ' + escapeHtml(a.kind) + '" type="button" ' +
                 'data-attn-action="' + escapeHtml(a.id) + '" data-attn-id="' + escapeHtml(item.id) + '">' +
                 escapeHtml(L(a.label)) + '</button>';

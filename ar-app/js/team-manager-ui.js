@@ -98,8 +98,10 @@ const TeamManagerUI = {
         return (typeof window.i18nT === 'function') ? window.i18nT(key, fallback) : fallback;
     },
 
-    // The four assignable class conditions (must match hub.html condItems).
-    CLASS_CONDITIONS: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+    // The assignable class conditions (ResearchConfig.CLASS_CONDITIONS, the
+    // ones the class Settings tab offers).
+    CLASS_CONDITIONS: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC',
+        'AR_ASYMMETRIC_SCAFFOLDED', 'AR_ASYMMETRIC_UNSCAFFOLDED'],
 
     // Card titles: the sandbox test team's stored name embeds its join code
     // ("Test Team (MARS-1234)") which the card body prints again — show the
@@ -256,7 +258,9 @@ const TeamManagerUI = {
             AR_ASYMMETRIC:    { label: this._t('team.cond.badge.arAsym', 'AR · Asymmetric'),       bg: '#E7F1E3', fg: '#1F4A36', bd: '#1F7A4D' },
             AR_SYMMETRIC:     { label: this._t('team.cond.badge.arSym', 'AR · Symmetric'),         bg: '#EEF1F8', fg: '#333F66', bd: '#4E5F94' },
             PAPER_ASYMMETRIC: { label: this._t('team.cond.badge.paperAsym', 'Paper · Asymmetric'), bg: '#F5EDDC', fg: '#6B4514', bd: '#A05F12' },
-            PAPER_SYMMETRIC:  { label: this._t('team.cond.badge.paperSym', 'Paper · Symmetric'),   bg: '#FBF1F0', fg: '#7A271F', bd: '#B3261E' }
+            PAPER_SYMMETRIC:  { label: this._t('team.cond.badge.paperSym', 'Paper · Symmetric'),   bg: '#FBF1F0', fg: '#7A271F', bd: '#B3261E' },
+            AR_ASYMMETRIC_SCAFFOLDED:   { label: this._t('team.cond.badge.arScaf', 'AR · With scaffolding'),      bg: '#E6F1F6', fg: '#0A4596', bd: '#0D5DC1' },
+            AR_ASYMMETRIC_UNSCAFFOLDED: { label: this._t('team.cond.badge.arNoScaf', 'AR · Without scaffolding'), bg: '#F1F3F5', fg: '#3E4A57', bd: '#6B7785' }
         };
         const m = map[team && team.condition];
         if (!m) return '';
@@ -740,7 +744,9 @@ const TeamManagerUI = {
                 AR_ASYMMETRIC:    this._t('team.cond.badge.arAsym',    'AR · Asymmetric'),
                 AR_SYMMETRIC:     this._t('team.cond.badge.arSym',     'AR · Symmetric'),
                 PAPER_ASYMMETRIC: this._t('team.cond.badge.paperAsym', 'Paper · Asymmetric'),
-                PAPER_SYMMETRIC:  this._t('team.cond.badge.paperSym',  'Paper · Symmetric')
+                PAPER_SYMMETRIC:  this._t('team.cond.badge.paperSym',  'Paper · Symmetric'),
+                AR_ASYMMETRIC_SCAFFOLDED:   this._t('team.cond.badge.arScaf',   'AR · With scaffolding'),
+                AR_ASYMMETRIC_UNSCAFFOLDED: this._t('team.cond.badge.arNoScaf', 'AR · Without scaffolding')
             };
             const label = PIN_LABELS[pin];
             return '<select id="tm-condition" class="tm8-select" disabled '
@@ -766,6 +772,8 @@ const TeamManagerUI = {
             + '<option value="">' + this._t('team.cond.none', 'No Condition') + '</option>'
             + '<option value="AR_ASYMMETRIC">' + this._t('team.cond.asym', 'Asymmetric') + '</option>'
             + '<option value="AR_SYMMETRIC">' + this._t('team.cond.sym', 'Symmetric') + '</option>'
+            + '<option value="AR_ASYMMETRIC_SCAFFOLDED">' + this._t('team.cond.scaf', 'With scaffolding') + '</option>'
+            + '<option value="AR_ASYMMETRIC_UNSCAFFOLDED">' + this._t('team.cond.noScaf', 'Without scaffolding') + '</option>'
             + '</select>';
     },
 

@@ -5,9 +5,10 @@
  * Four locations in the shipped catalogue still use the ORIGINAL authoring
  * shape: hvac-refrigeration-05 (both stations) and hvac-refrigeration-06 (both
  * stations). They put vocabulary and role instructions at the LOCATION level
- * rather than under `content`, and they write `writingTask.prompt` /
- * `.lowScaffolding` / `.highScaffolding` instead of `.instruction` /
- * `.scaffolding.{low,high}`.
+ * rather than under `content`, and they write `writingTask.prompt` instead of
+ * `.instruction` and the hints of weeks 4-6 as `.promptQuestions`. A copy that
+ * a teacher saved earlier may still hold `.lowScaffolding` / `.highScaffolding`
+ * instead of `.scaffolding.{low,high}`.
  *
  * WHY A FILE AND NOT A METHOD. It lived on the app class, so only
  * index.html got the repair — and hub.html, which generates the PAPER arm's

@@ -66,8 +66,10 @@ const PLAIN = {
     'hub.ce.s5.scaffolding': 'Writing help templates',
 };
 
-// Panels shown only in research mode keep the study's terms.
-const RESEARCH_ONLY = /^hub\.(an\.data\.|help\.rc\.)/;
+// Panels shown only in research mode keep the study's terms, and so do the
+// names of a class's research condition. The help of the English level names one;
+// the ordinary view has its own (cefrHelpPlain).
+const RESEARCH_ONLY = /^(hub\.(an\.data\.|help\.rc\.|mc\.settings\.(cond\.|cefrHelp$))|team\.cond\.)/;
 // Not rendered anywhere any more (the Overview tab was removed); the
 // Scenario editor's own "Location" fields name a scene's place, not a station.
 const NOT_ON_SCREEN = new Set(['hub.overview.stat.specializations', 'hub.ce.edit.locationLabel']);
@@ -87,6 +89,7 @@ test('no ordinary screen keeps the research or developer term', () => {
         .filter(([, v]) => /\bWeek 0\b|Specialization|Subject \/ Track|Deliberation time|^CEFR level|LA Dashboard|Story & Content Editor|[Ss]caffold|Complete System Overview|^Location:$/.test(v.en || ''))
         .map(([k, v]) => `${k}: ${v.en}`);
     assert.deepEqual(left, []);
+    assert.match(HUB, /<span class="mv-research-only">\$\{hubT\('hub\.mc\.settings\.cefrHelp', /);
     // The fallbacks at the call sites say the same as the table.
     for (const [key, en] of Object.entries(PLAIN)) {
         const calls = [...HUB.matchAll(new RegExp(`hubT\\('${key.replace(/\./g, '\\.')}', '([^']*)'\\)`, 'g'))].map((m) => m[1]);

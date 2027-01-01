@@ -192,8 +192,13 @@
         'dash.scaffold.low':        { en: 'Back to the week\'s support',          el: 'Επιστροφή στη βοήθεια της εβδομάδας' },
         'dash.scaffold.note':       { en: 'Note: Scaffolding is automatically set based on week number',
                                       el: 'Σημείωση: η βοήθεια στο γράψιμο ορίζεται αυτόματα από την εβδομάδα' },
+        // A team in the "Same tool" study: its condition decides the help.
+        'dash.scaffold.captionFixed': { en: 'Scaffolding Level',                  el: 'Βοήθεια στο γράψιμο' },
+        'dash.scaffold.noteFixed':  { en: 'Fixed because the class is part of a research study.',
+                                      el: 'Ορίζεται σταθερά επειδή η τάξη συμμετέχει σε ερευνητική μελέτη.' },
         'dash.scaffold.level.high': { en: 'high',                                 el: 'πλήρης' },
         'dash.scaffold.level.low':  { en: 'low',                                  el: 'λίγη' },
+        'dash.scaffold.level.none': { en: 'none',                                 el: 'καμία' },
 
         // ── The chosen team's figures ───────────────────────────────────
         'dash.analytics.title':     { en: 'Collaboration Analytics',              el: 'Πώς συνεργάζεται η ομάδα' },

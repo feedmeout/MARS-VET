@@ -353,7 +353,7 @@ Client-side substitute for an Admin-SDK account delete (Cloud Functions are not 
 | `classCode`, `className` | string \| null | live-class link, from `marsvet-active-class-session` |
 | `teamId`, `classId` | string \| null | from the `marsvet-team` blob (T###/C##) |
 | `teacherUid` | string \| null | **ownership stamp**; scopes every teacher read |
-| `condition` | string | `AR_ASYMMETRIC` \| `AR_SYMMETRIC` \| `PAPER_*` \| `'not_assigned'` |
+| `condition` | string | `AR_ASYMMETRIC` \| `AR_SYMMETRIC` \| `PAPER_*` \| `AR_ASYMMETRIC_SCAFFOLDED` \| `AR_ASYMMETRIC_UNSCAFFOLDED` \| `'not_assigned'` |
 | `conditionSetAt`, `conditionSetBy` | string | condition provenance |
 | `device` | map | `getDeviceInfo()` snapshot |
 | `weekNumber` | number \| null | repeated-measures factor, from the class-week key — for a library extension run too, which the exports tell apart by `scenario_kind` |
@@ -421,12 +421,14 @@ The teacher-side live lesson: class code, scenario, shared clock, lock state.
 
 Immutable, append-only research log.
 
-- **Path**: `events/{eventId}` — **auto-id**; the payload carries its own `eventId`
-  (`'evt_' + ts + '_' + random`).
+- **Path**: `events/{eventId}` — the event's own id (`'evt_' + ts + '_' + random`),
+  which the payload carries too, so an event that is sent twice is one document.
+  (Versions of the app before January 2027 stored it under an auto-id, and the hub's
+  `condition_assigned` still has one; readers therefore dedupe on the field.)
 - **Writers**: `la-module.js` `logEvent()` → `FirebaseService.saveEvent` /
   `saveEventsBatch`, which strip the local `_synced` flag and stamp `teacherUid`
-  (fallback), `userId` and `savedAt`. A localStorage replay re-sends unsynced events on
-  the next load, deduped via `_synced`. One teacher-side writer: the hub logs
+  (fallback), `userId` and `savedAt`. A localStorage replay re-sends the events that are
+  not marked `_synced` on the next load. One teacher-side writer: the hub logs
   `condition_assigned` events `{eventType, className, condition, assignedBy: <teacher
   uid — the same value as teacherUid>, teacherUid, userId, timestamp}` (a server time,
   and none of the other fields below), the same doc whether
@@ -445,16 +447,18 @@ Immutable, append-only research log.
   `data` a map within the size limits of `eventDataOk()`, `userId` the writer's own. It
   enumerates no key set, so a new field
   still writes, and it reads no other document (events are the highest-volume write on
-  a Spark-plan quota). **No `update` and no
-  `delete` rule** — the stream is append-only for every client, admins included, so it
-  can be audited and replayed, and the stamps are tamper-proof. The right to erasure
+  a Spark-plan quota). **No `delete` rule, and an `update` for one case only**: the same
+  event once more, from the account that sent it, with nothing changed but `savedAt`,
+  which must be the server's time. A phone sends an event again when the answer to the
+  first write did not reach it. So the stream is append-only for every client, admins
+  included: it can be audited and replayed, and the stamps are tamper-proof. The right to erasure
   removes events through the Admin SDK processor, which rules do not govern. (An
   admin delete backed the LA dashboard's Clear Data until the stream became
   append-only; Clear Data now clears the dashboard's copy on the device.)
 
 | Field | Type | Meaning |
 |---|---|---|
-| `eventId` | string `evt_*` | client-minted id (the doc still gets a random Firestore id) |
+| `eventId` | string `evt_*` | client-minted id, and the id of the document |
 | `sessionId` | string `sess_*` | joins to `sessions` |
 | `participantId` | string `S###` | pseudonym — erasure key |
 | `teacherUid` | string \| null | ownership stamp, frozen at session start |
@@ -482,7 +486,7 @@ Immutable, append-only research log.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `condition` | string | `AR_ASYMMETRIC` \| `AR_SYMMETRIC` \| `PAPER_ASYMMETRIC` \| `PAPER_SYMMETRIC` |
+| `condition` | string | `AR_ASYMMETRIC` \| `AR_SYMMETRIC` \| `PAPER_ASYMMETRIC` \| `PAPER_SYMMETRIC` \| `AR_ASYMMETRIC_SCAFFOLDED` \| `AR_ASYMMETRIC_UNSCAFFOLDED` |
 | `setAt` | ISO string | when assigned |
 | `teamName` | string | team display name |
 | `setBy` | string | default `'teacher'` |

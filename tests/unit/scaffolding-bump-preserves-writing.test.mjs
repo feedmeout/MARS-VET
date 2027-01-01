@@ -12,9 +12,12 @@
  *   HIGH -> HIGH. A week 1-3 team is on HIGH by default, so the usual bump does not change level. It must not rebuild
  *   the structured inputs either, or every blank the Recorder filled comes back empty.
  *
+ *   HIGH -> LOW. The teacher takes the added help back. LOW has no template, so a form the team has begun is rendered
+ *   from HIGH's: hidden, its answers would be lost and an empty box submitted.
+ *
  *   Missing level. The `if (!scaffold)` early return must come AFTER the block that reveals a writing surface.
- *   hvac-refrigeration-05 and -06 ship lowScaffolding only, and #guided-freeform defaults to display:none, so an early
- *   return would leave a bumped team with no writable input.
+ *   A teacher's own story may have no form, and #guided-freeform defaults to display:none, so an early return would
+ *   leave a bumped team with no writable input.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -348,6 +351,27 @@ test('loadScaffolding still calls it without opts', () => {
     assert.match(body, /this\.switchScaffoldLevel\(defaultLevel\);/);
 });
 
+test('taking the help back keeps a form that the team has begun', () => {
+    // Weeks 4-6: a bump gives the form, the team fills it in, and the teacher
+    // presses LOW again. LOW has no template to render from, so the form was
+    // hidden with the team's answers in it and an empty box was submitted. The
+    // same when a class is moved to the arm without scaffolding.
+    for (const level of ['low', 'none']) {
+        const s = screen({ surface: 'structured', fields: ['R-290', ''], checks: [true] });
+        s.run(level, { preserveWork: true });
+        assert.equal(s.state().structuredVisible, true, level);
+        assert.equal(s.state().freeformVisible, false, level);
+        assert.deepEqual(s.state().fields, ['R-290', ''], level);
+        assert.deepEqual(s.state().checks, [true], level);
+        assert.match(s.collect(), /R-290/, level + ': and that is what the team sends');
+        // A form with nothing in it is not work: the level's own page comes.
+        const empty = screen({ surface: 'structured', fields: ['', ''], checks: [false] });
+        empty.run(level, { preserveWork: true });
+        assert.equal(empty.state().structuredVisible, false, level);
+        assert.equal(empty.state().freeformVisible, true, level);
+    }
+});
+
 test('LOW is still LOW', () => {
     const s = screen({ surface: 'structured', fields: ['x', 'y'], checks: [true] });
     s.run('low');
@@ -385,7 +409,7 @@ test('a watcher is still re-locked and re-mirrored after the render', () => {
 // ---------------------------------------------------------------------------
 
 test('a bump on a LOW-only scenario falls back instead of dying', () => {
-    // hvac-refrigeration-05 and -06 ship lowScaffolding only.
+    // A teacher's own story may have no form.
     const s = screen({
         surface: 'freeform',
         textareaValue: PARAGRAPH,
@@ -440,8 +464,9 @@ test('the fallback forwards opts, so a bump stays a bump', () => {
 // ---------------------------------------------------------------------------
 
 test('only mid-writing RE-RENDERS preserve', () => {
-    // The bump, (since the fix) the reset that takes it back off, and (I1) the
-    // language-toggle re-render. All three re-render the writing screen
+    // The bump, (since the fix) the reset that takes it back off, (I1) the
+    // language-toggle re-render, and a change of the class's arm in the "Same
+    // tool" study, which decides the help. All four re-render the writing screen
     // while the team may be mid-sentence; the normal load path must not,
     // for the reason the trap case below explains.
     const body = code(APP);
@@ -451,7 +476,7 @@ test('only mid-writing RE-RENDERS preserve', () => {
         'the language toggle must re-render hints without dropping typed work');
     const calls = (body.match(/switchScaffoldLevel\(/g) || []).length;
     const preserving = (body.match(/preserveWork: true/g) || []).length;
-    assert.equal(preserving, 3, 'the bump, the reset, the language toggle — and nothing else');
+    assert.equal(preserving, 4, 'the bump, the reset, the language toggle, the change of arm — and nothing else');
     assert.ok(calls >= 5, 'definition, load path, fallback, bump, reset and toggle');
     // The load path, specifically, still does not.
     assert.match(body, /this\.switchScaffoldLevel\(defaultLevel\);/);

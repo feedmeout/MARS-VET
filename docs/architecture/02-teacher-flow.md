@@ -457,8 +457,11 @@ measures it at 390 px and checks a 1366 px laptop keeps its layout.
   "Default Class" and the sandbox's name on screen reserved), Subject/Track (built-in HVAC/Tourism plus registry
   subjects; none is picked in advance, since a class keeps its subject, unless the
   form was opened for one, and Create class asks for it; what the form refuses
-  stands under its field), **research condition** (`AR_ASYMMETRIC | AR_SYMMETRIC |
-  PAPER_ASYMMETRIC | PAPER_SYMMETRIC`, or not assigned; condition radios),
+  stands under its field), **research condition** (condition radios: not assigned,
+  or one of two framed study types, "AR vs paper" with `AR_ASYMMETRIC | AR_SYMMETRIC |
+  PAPER_ASYMMETRIC | PAPER_SYMMETRIC`, and "Same tool" with `AR_ASYMMETRIC_SCAFFOLDED |
+  AR_ASYMMETRIC_UNSCAFFOLDED`; the class Settings list them under the same two
+  headings, see 06-research-analytics.md),
   starting week (0 = training … 6), CEFR level (`#mc-v2-new-cefr`, A1–B2, default
   B1; stored only when it differs, and kept under a research condition, since
   the level is the same in every arm), Information (`#mc-v2-new-info`,
@@ -754,15 +757,21 @@ Two surfaces on one tab, switched by the class's pinned arm.
 2. An **auto-grade overlay** joins `cases_info_integration_validation` events
    keyed by team + scenario + location, with a session fallback: a suggested
    percentage plus a Facts/Open/Roles-integrated breakdown. A sent report takes
-   its sender's own check first. `unvalidated`
-   results ("could not be checked") are never pre-filled as a number.
+   its sender's own check first. Only answers compared with an answer key
+   (`graded: 'answers'`) earn a suggestion, and a report with nothing in it a
+   0 (`suggestedGrade`). A free text and an `unvalidated` result ("could not be
+   checked") show "none", and their grade box opens empty: the check only looks
+   for words of the role cards there, which says nothing about the quality of
+   the text, and a teacher who confirms a number records it as the grade.
 3. Submissions group into **one card per (team, scenario, location)** — a
    collaborative report is one shared artifact and whoever tapped submit is just
    the stamp. The card shows contributors, meta, the auto-grade block, and the
    full report via `mcRenderAnswerMirror`, which reconstructs the report
    against the authored answer key for HIGH-template weeks. The mirror decides on
    evidence of template use, not the calendar, so a scaffolding-bumped team in
-   weeks 4–6 still gets the key.
+   weeks 4–6 still gets the key. In the Same tool study the arm of the team's
+   class decides instead of the week (`armOf`), and a report written without
+   scaffolding has a note of its own.
 4. **Grade team report** (`gradeTeamReport`): one dialog — the grade,
    pre-filled with the auto-suggestion (as "N/100"), and optional feedback. The
    grade must be a number out of 20 or out of 100 and is saved as "17/20" or
@@ -1195,9 +1204,9 @@ ended and a demo that starts again set `window.hubLeaving` first.
 
 ## hub.html: Help
 
-Static teacher documentation: the four conditions of the 2×2 (with the
-Paper+Symmetric print-toggle warning), the week-based scaffolding rule (weeks 1–3
-HIGH, 4–6 LOW, orthogonal to condition), the five-step student workflow, where
+Static teacher documentation: the two study types, with the four conditions of the
+2×2 (and the Paper+Symmetric print-toggle warning) and the two of "Same tool", the
+scaffolding rule (weeks 1–3 HIGH, 4–6 LOW; in "Same tool" the condition decides), the five-step student workflow, where
 writing happens (in-app, one device per student, Recorder types, drafts
 live-sync), and the role responsibility table.
 
@@ -1471,7 +1480,10 @@ team first" (`_requireTeam`).
 
 `kind` is `'scaffolding-bump'` for High and **`'scaffolding-reset'`** for Low:
 Low returns the team to its *assigned* level, because forcing LOW would change
-the experimental condition mid-study. The optimistic button flip reverts on
+the experimental condition mid-study. In the Same tool study the scaffolding is
+the condition itself: both buttons are off for such a team, with the reason under
+them (`_scaffoldFixedByStudy`, `_lockScaffold`), its cards have no "Add writing
+support" (`isHelpFixedTeam`), and the student app ignores one that arrives. The optimistic button flip reverts on
 failure, and while a change waits for the line; it lights again when the change lands. `createdAt` must stay an **ISO string** — the student's live/backlog
 discrimination is a string comparison, and a Firestore Timestamp compares false
 there, so the bump would apply with no notification.

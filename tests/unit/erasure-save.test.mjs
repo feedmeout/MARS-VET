@@ -161,9 +161,8 @@ test('a late write failure during cache cleanup cannot put the deleted writing b
     const pending = new Promise((resolve, reject) => { rejectUpload = reject; });
     const started = [];
     service.db = {
-        collection: () => ({
-            add: (data) => { started.push(data.eventId); return pending; },
-            doc: () => ({ set: (data) => { started.push(data.sessionId); return pending; } }),
+        collection: (name) => ({
+            doc: () => ({ set: (data) => { started.push(name === 'events' ? data.eventId : data.sessionId); return pending; } }),
         }),
     };
     const event = service.saveEvent({ eventId: 'mine', participantId: 'S007', data: { text: 'My report' } });

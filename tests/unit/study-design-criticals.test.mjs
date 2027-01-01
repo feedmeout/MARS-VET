@@ -200,12 +200,12 @@ test('and the attention queue raises the student who cannot get in', () => {
 test('scaffolding_level is derived from the same week as week_number', () => {
     const body = code(RAE);
     assert.match(body, /const wk = s\.weekNumber \?\? this\.extractWeekNumber\(s\.scenarioId\);/);
-    assert.match(body, /week_number: wk,\s*\n\s*scaffolding_level: this\.getScaffoldingLevel\(wk\),/);
+    assert.match(body, /week_number: wk,\s*\n\s*scaffolding_level: this\.getScaffoldingLevel\(wk, this\._helpArm\(s\)\),/);
 });
 
 test('the longitudinal table reuses the week it already computed', () => {
     const body = code(RAE);
-    assert.match(body, /week_number: sessionWeek,\s*\n\s*scaffolding_level: this\.getScaffoldingLevel\(sessionWeek\),/);
+    assert.match(body, /week_number: sessionWeek,\s*\n\s*scaffolding_level: this\.getScaffoldingLevel\(sessionWeek, this\._helpArm\(session\)\),/);
     // And that variable really is the fallback-applied one.
     assert.match(body, /const sessionWeek = session\.weekNumber \?\? this\.extractWeekNumber\(session\.scenarioId\);/);
 });

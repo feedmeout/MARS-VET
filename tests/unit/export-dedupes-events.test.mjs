@@ -9,8 +9,10 @@
  * live write, and syncLocalStorageToFirebase skips anything so stamped, but the
  * confirmation is a Promise and window.location.href unloads the page before it
  * resolves, so the stamp never reaches localStorage and the next page's replay
- * writes the event again under a new random id. Delivery is at-least-once by
- * construction; eventId is the idempotency key.
+ * sends the event again. Until January 2027 each time under a new random id, and
+ * an older version of the app still does; now it is the same document
+ * (event-write-once.test.mjs). Delivery is at-least-once by construction; eventId
+ * is the idempotency key.
  *
  * research-analytics-export.js and the teacher dashboard dedupe by eventId, and so
  * does analytics/data-export.js, which hub.html and the teacher dashboard both
@@ -139,12 +141,11 @@ test('and the shipping exporter applies it at its one fetch point', () => {
     assert.match(body, /this\.db\.collection\('events'\)/);
 });
 
-// ── the premise: events are the only collection that can duplicate ───────────
+// ── the source: one document per event, so the dedupe is for older records ────
 
-test('events get random document ids, so a re-write duplicates', () => {
-    assert.match(method(FS_SVC, 'saveEvent'),
-        /this\.db\.collection\('events'\)\.add\(/,
-        'if this ever becomes .doc(eventId).set() the duplicate stops at the source');
+test('an event is stored under its own id, so a re-write is the same document', () => {
+    assert.match(method(FS_SVC, 'saveEvent'), /this\._eventRef\(event\)\.set\(this\._eventDoc\(event\)\)/);
+    assert.match(method(FS_SVC, '_eventRef'), /event\?\.eventId \? events\.doc\(event\.eventId\) : events\.doc\(\)/);
 });
 
 test('sessions are keyed by their own id, so they cannot', () => {

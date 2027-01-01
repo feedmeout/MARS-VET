@@ -3,10 +3,9 @@
  *
  * extractChecklistFromTemplate returns two literal paragraphs: one when there is
  * no HIGH template at all, one when the template has no heading lines.
- * hvac-refrigeration-05 and -06 (weeks 5-6, LOW by ResearchConfig) author
- * lowScaffolding only (no scaffolding.high.template on any of their locations),
- * so every Greek-UI HVAC student in those weeks reaches the fallback under a
- * Greek "What to Include:" heading. Both go through window.i18nT, like the
+ * Every built-in story has a form; a story that a teacher wrote may have none, and
+ * in weeks 4-6 its Greek-UI students reach the fallback under a Greek "What to
+ * Include:" heading. Both go through window.i18nT, like the
  * neighbouring strings on the same branch ('writing.noScaffolding',
  * 'writing.noTemplate', 'writing.hintsHeading'), with catalogue entries
  * ('writing.checklistFollowTask', 'writing.checklistIncludeAll') in

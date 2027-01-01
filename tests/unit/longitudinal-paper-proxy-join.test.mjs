@@ -231,11 +231,11 @@ test('the corrected columns are APPENDED, not inserted', () => {
         const csv = await ex.exportAnalysisLongitudinal({ format: 'csv' });
         const header = csv.split('\n')[0].split(',');
         // scenario_kind (sequence or library extension) was appended after
-        // the two, by the same rule; export-scenario-kind.test.mjs pins it.
-        assert.equal(header[header.length - 1], 'scenario_kind');
-        assert.equal(header[header.length - 2], 'info_sharing_double_counted');
-        assert.equal(header[header.length - 3], 'info_sharing_events_deduped');
-        assert.ok(header.indexOf('team_discussed') < header.length - 3,
+        // the two, by the same rule (export-scenario-kind.test.mjs pins it),
+        // and the study type after that.
+        assert.deepEqual(header.slice(-4), ['info_sharing_events_deduped', 'info_sharing_double_counted',
+            'scenario_kind', 'study_type']);
+        assert.ok(header.indexOf('team_discussed') < header.length - 4,
             'the pre-existing columns keep their positions');
     })();
 });

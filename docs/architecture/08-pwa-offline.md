@@ -662,7 +662,9 @@ which an index-based mark would not). On a later online load,
 `syncLocalStorageToFirebase()` walks `la_sessions` / `la_session_<id>`, skips
 sessions in `la_synced_sessions`, and replays the events without `_synced`, except
 those in the offline queue and those whose live save is under way. Each event is
-flagged **only when it landed**. A session with `endTime === null` is never marked synced, so a
+flagged **only when it landed**. An event whose answer never came, because the page
+closed first, goes up a second time here and lands on its own document
+(`events/{eventId}`), so it is stored once. A session with `endTime === null` is never marked synced, so a
 still-open session is re-synced on the next load.
 
 **4. Per-instrument queues on the two survey surfaces.**

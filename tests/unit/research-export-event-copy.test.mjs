@@ -43,14 +43,18 @@
  *  16. a store that never answers, or takes nothing, gives a whole read;
  *  17. the hub's Admin export reads through the same copy, as an admin and as a
  *      teacher, and the two pages share it;
- *  18. both pages say why an export stopped and that the next one goes on.
+ *  18. both pages say why an export stopped and that the next one goes on;
+ *  19. an event that a phone sends again, which moves its savedAt, stays one row
+ *      and does not cost a whole read.
  *
  * Without the copy, cases 1 and 2 fail on the number of reads, and case 3
  * because there is no copy to look into. Without the check for a write on its
  * way, case 7 fails: the kept copy had no time to go on from, and every later
  * export stopped with an error. Case 8 fails when only the sessions' tags are
  * looked at: the learner's events stayed in the tables until the sessions were
- * tagged too, and a report whose tag was taken back stayed out for good.
+ * tagged too, and a report whose tag was taken back stayed out for good. Case 19
+ * fails when the copy keeps the older savedAt: the server counts one event fewer
+ * before the time the copy goes on from, and everything was read again.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -520,6 +524,24 @@ test('14. the server counts the events before a copy is used', async () => {
         for (const id of [...data.events.keys()]) if (/^s3_e00/.test(id)) data.events.delete(id);
         assert.equal((await counting(data, page(data, idb, who)).tables()).text, await whole(data, who), 'deleted by hand, its session left');
         assert.doesNotMatch(kept(idb), /s3_e00/);
+    }
+});
+
+test('19. an event that a phone sends again is read with the news, and the copy stays in use', async () => {
+    for (const isAdmin of [false, true]) {
+        const who = { uid: 'T1', isAdmin };
+        const data = term(400);
+        const idb = fakeIndexedDB();
+        await counting(data, page(data, idb, who)).tables();
+        // A week later: the same events once more, beside a new lesson.
+        session(data, 's_new', 'S001', 'T1', 30, T0 + 7 * 86400000);
+        for (const id of ['s1_e0010', 's2_e0399', 's3_e0000']) data.events.get(id).savedAt = T0 + 7 * 86400000;
+        const next = await counting(data, page(data, idb, who)).tables();
+        assert.equal(next.text, await whole(data, who));
+        assert.ok(next.reads < 400, `${next.reads}: the new lesson and the three, not the term`);
+        const last = await counting(data, page(data, idb, who)).tables();
+        assert.equal(last.text, next.text);
+        assert.ok(last.reads < 50, `${last.reads}: kept with their newer time`);
     }
 });
 

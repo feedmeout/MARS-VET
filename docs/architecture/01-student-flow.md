@@ -881,8 +881,13 @@ line, with the button to write unchanged.
 - Level is week-based — `ResearchConfig.getScaffoldingLevel`
   (`js/research-config.js`): week 0 HIGH, weeks 1–3 HIGH, weeks 4–6 LOW,
   anything out of range HIGH. There is no MEDIUM. A teacher "Add scaffolding"
-  intervention can raise it per team (`_getScaffoldOverride`, app.js).
-- **HIGH** renders a fill-in-the-blank template. **LOW** shows a textarea.
+  intervention can raise it per team (`_getScaffoldOverride`, app.js). In a class
+  of the Same tool study the condition decides it in every week but training
+  (`_scaffoldingLevelNow`), and that intervention has no effect.
+- **HIGH** renders a fill-in-the-blank template. **LOW** shows a textarea. **NONE**,
+  the Same tool study without scaffolding, shows the full task and a textarea, and
+  hides the whole writing help (`#scaffolding-section`). A task that asks to complete a
+  form has another wording there (`writingTask.instructionWithoutForm`).
   `extractChecklistFromTemplate` builds the checklist from the HIGH template:
   the parts the team writes, without the report's own title and the lines that
   come filled in ("Location: …", "Case: …").
@@ -891,8 +896,9 @@ line, with the button to write unchanged.
   the first eight slots as plain text. With a task prompt and no template,
   the full instruction stands alone. For open writing, `renderSceneObservations`
   reminds students to choose details appropriate for the reader.
-  A mid-task bump preserves in-progress work (`switchScaffoldLevel` with
-  `preserveWork`).
+  A mid-task change of level preserves in-progress work (`switchScaffoldLevel` with
+  `preserveWork`): free text stays in its box when help is added, and a form the
+  team has begun stays when it is taken back, though LOW and NONE carry none.
 - **Writing supports** (`_resolveWritingSupports`, `_renderWritingSupports`):
   a toggle per support the week's level allows — word bank, sentence starters,
   worked example, hints — each starting as the class's CEFR level says

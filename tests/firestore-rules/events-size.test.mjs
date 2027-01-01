@@ -28,7 +28,7 @@ import {
     assertSucceeds,
 } from '@firebase/rules-unit-testing';
 import {
-    addDoc, collection, doc, serverTimestamp, writeBatch, Timestamp, Bytes,
+    addDoc, collection, doc, serverTimestamp, setDoc, writeBatch, Timestamp, Bytes,
 } from 'firebase/firestore';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -230,6 +230,27 @@ test('an offline replay of 450 events commits as one batch', async () => {
         .filter((p) => !['condition_assigned', 'writing_submission'].includes(p.eventType));
     for (let i = 0; i < 450; i++) batch.set(doc(collection(db, 'events')), all[i % all.length]);
     await assertSucceeds(batch.commit());
+});
+
+test('every event the app writes is taken a second time, one by one and as a batch', async () => {
+    // A phone sends an event again under the same id when the answer to the
+    // first did not reach it (events.test.mjs). The rules refused such a batch,
+    // of one event or ten, with the message of a batch that is too large.
+    const db = anon();
+    const all = Object.entries(PAYLOADS).filter(([, p]) => p.eventType !== 'condition_assigned');
+    for (const round of ['first', 'second']) {
+        for (const [name, payload] of all) {
+            await assertSucceeds(setDoc(doc(db, 'events', 'evt_' + name.replace(/\W/g, '_')), payload)).catch((err) => {
+                throw new Error(`${name}, the ${round} time: ${err.message}`);
+            });
+        }
+    }
+    const plain = all.map(([, p]) => p).filter((p) => p.eventType !== 'writing_submission');
+    for (let round = 0; round < 2; round++) {
+        const batch = writeBatch(db);
+        for (let i = 0; i < 450; i++) batch.set(doc(db, 'events', 'evt_again_' + i), plain[i % plain.length]);
+        await assertSucceeds(batch.commit());
+    }
 });
 
 test('the costliest events keep room to grow', async () => {

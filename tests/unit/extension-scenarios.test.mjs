@@ -782,10 +782,14 @@ test('an extension runs its writing at the class week\'s scaffolding level; the 
     assert.equal(W.getScaffoldingWeekForScenario(t02, 5), 2, 'a sequence scenario keeps its own week');
     assert.equal(W.getScaffoldingWeekForScenario(null, 5), undefined);
     // The surfaces that decide the level use it: the writing screen (with the
-    // class's week), the teacher's override reset, and the grading mirror.
+    // class's week) and the teacher's override reset through one rule, and the
+    // grading mirror.
     const APP = appSource();
-    assert.equal((APP.match(/getScaffoldingWeekForScenario\(this\.currentScenario, this\.getCurrentWeek\(\)\)/g) || []).length, 2);
-    assert.match(fn(HUB, 'function mcRenderAnswerMirror(reportText, scenarioId, locationIndex) {'),
+    assert.match(fn(APP, '_scaffoldingLevelNow() {'), /getScaffoldingWeekForScenario\(scenario, this\.getCurrentWeek\(\)\)/);
+    for (const from of ['async loadScaffolding(scaffolding) {', '_clearScaffoldingBump(live) {']) {
+        assert.match(fn(APP, from), /this\._scaffoldingLevelNow\(\)/, from);
+    }
+    assert.match(fn(HUB, 'function mcRenderAnswerMirror(reportText, scenarioId, locationIndex, arm = null) {'),
         /window\.isExtensionScenario\(scenario\)[\s\S]*getScaffoldingWeekForScenario\(scenario, _cls/);
     // The research export reads the session's recorded week (the class's) and
     // never invents one from an extension id.

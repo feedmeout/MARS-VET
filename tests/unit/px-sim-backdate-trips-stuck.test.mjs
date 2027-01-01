@@ -63,6 +63,7 @@ const evaluators = new Function('caches', 'Date', 'Math', [
     lift(AQ, 'function timeRanOut(session, now) {'),
     lift(AQ, 'function sessionIsOpen(session, now) {'),
     lift(AQ, 'function isPaperArmTeam(team) {'),
+    lift(AQ, 'function isHelpFixedTeam(team) {'),
     IDLE_CONST[0],
     lift(AQ, 'function evalTeamStuck(session, teams, now) {'),
     lift(AQ, 'function evalIdleWriter(session, teams, now) {'),

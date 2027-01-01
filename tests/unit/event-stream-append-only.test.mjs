@@ -5,9 +5,11 @@
  * The research design holds the telemetry as an immutable event stream chosen for
  * integrity, since an append-only stream can be audited and replayed; hints used
  * is one of the six core outcomes computed from it.
- *   - /events allows create and read only: no client deletes or changes an event,
- *     admins included (the emulator suite pins it:
- *     tests/firestore-rules/events.test.mjs "events: append-only");
+ *   - /events allows create and read, and the same event once more from the
+ *     account that sent it, which moves its savedAt and nothing else: no client
+ *     deletes an event or changes what it says, admins included (the emulator
+ *     suite pins it: tests/firestore-rules/events.test.mjs "events: append-only"
+ *     and "the same event sent again");
  *   - no client code path deletes an event; Clear Data clears the dashboard's copy
  *     on the device (the sample data and the copies of sessions the database
  *     holds) and keeps a session the device has not sent, whose events exist
@@ -70,14 +72,23 @@ function clientFiles() {
     return out;
 }
 
-test('firestore.rules: /events takes new events and reads them, and nothing else', () => {
+test('firestore.rules: /events takes new events, the same one again, and reads them, and nothing else', () => {
     const at = RULES.indexOf('match /events/{eventId} {');
     assert.notEqual(at, -1);
     const block = RULES.slice(at, RULES.indexOf('\n    }', at));
     // A signed-in caller and an event-shaped doc (it was `if true`).
     assert.match(block, /allow create: if request\.auth != null && isValidEvent\(\);/);
     assert.match(block, /allow read:/);
-    assert.doesNotMatch(block, /allow (delete|update|write)\b/, 'append-only for every client, admins included');
+    assert.doesNotMatch(block, /allow (delete|write)\b/, 'append-only for every client, admins included');
+    // The one update: by the account that wrote it, with nothing changed but the
+    // time of saving, which is the server's.
+    const updates = [...block.matchAll(/allow update: if ([^;]+);/g)].map((m) => m[1].replace(/\s+/g, ' '));
+    assert.deepEqual(updates, [
+        "request.auth != null && resource.data.get('userId', null) == request.auth.uid && " +
+        "request.resource.data.get('savedAt', null) == request.time && " +
+        "request.resource.data.diff(resource.data).affectedKeys().hasOnly(['savedAt'])",
+    ]);
+    assert.equal(block.split('allow update').length - 1, 1);
 });
 
 test('no client code path deletes an event', () => {

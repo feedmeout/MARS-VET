@@ -81,8 +81,8 @@ test('Grading shows the report the team sent and its own check, not the draft ha
         events: {
             sent: event('writing_submission', 'S1', '2027-03-01T08:40:00Z', { responseText: 'THE REPORT SENT', wordCount: 90, pendingSubmissionId: ID, recorderStudentId: 'S1' }),
             draft: event('writing_submission', 'S2', '2027-03-01T08:45:00Z', { responseText: 'THE OLDER DRAFT', wordCount: 5 }),
-            sentCheck: event('cases_info_integration_validation', 'S1', '2027-03-01T08:40:00Z', { score: 91 }),
-            draftCheck: event('cases_info_integration_validation', 'S2', '2027-03-01T08:45:00Z', { score: 13 }),
+            sentCheck: event('cases_info_integration_validation', 'S1', '2027-03-01T08:40:00Z', { score: 0.91, graded: 'answers' }),
+            draftCheck: event('cases_info_integration_validation', 'S2', '2027-03-01T08:45:00Z', { score: 0.13, graded: 'answers' }),
         },
         gradingDecisions: {},
     };
@@ -114,7 +114,7 @@ test('Grading shows the report the team sent and its own check, not the draft ha
     const page = els['mc-pending-submissions'].innerHTML;
     assert.match(page, /THE REPORT SENT/);
     assert.doesNotMatch(page, /THE OLDER DRAFT/);
-    assert.match(page, /91/, 'its own check');
+    assert.match(page, / 91\/100/, 'its own check');
     assert.doesNotMatch(page, /\b13\b/);
     // A lesson that ended with no report sent still shows what was handed in.
     delete store.events.sent;

@@ -7,7 +7,9 @@
  * Research Design:
  * - Year 1: 2×2 factorial (AR/Paper × Asymmetric/Symmetric), ~240 students
  * - Year 2: Adaptive design based on Year 1 results, ~160-200 students
- * - Conditions: AR_ASYM, PAPER_ASYM, AR_SYM, PAPER_SYM
+ * - Conditions: AR_ASYM, PAPER_ASYM, AR_SYM, PAPER_SYM ("AR vs paper" study);
+ *   AR_SCAFFOLDED, AR_UNSCAFFOLDED ("Same tool" study). Column study_type
+ *   tells the two studies apart.
  *
  * REQUIRES analytics/erasure-filter.js to be loaded first: every Firestore
  * read here goes through window.MarsErasure.keep() so docs mid-erasure never
@@ -320,7 +322,7 @@ class ResearchAnalyticsExport {
             student_id: this.anonymizeId(s.participantId || s.userId),
             team_id: this.teamIdOf(s),
             week_number: wk,
-            scaffolding_level: this.getScaffoldingLevel(wk),
+            scaffolding_level: this.getScaffoldingLevel(wk, this._helpArm(s)),
             session_date: this.formatDate(s.startTime),
             session_duration_sec: this.calculateDuration(s.startTime, s.endTime),
             attended: s.attended !== false,
@@ -387,7 +389,7 @@ class ResearchAnalyticsExport {
         // null for them — same as before; only the factor columns change.
         const isAR = medium === 'AR';
         const weekNumber = session.weekNumber ?? this.extractWeekNumber(session.scenarioId);
-        const scaffoldingLevel = this.getScaffoldingLevel(weekNumber);
+        const scaffoldingLevel = this.getScaffoldingLevel(weekNumber, this._helpArm(session));
 
         // Extract metrics from events
         const writingSubmissions = events.filter(e => e.eventType === 'writing_submission');
@@ -681,7 +683,9 @@ class ResearchAnalyticsExport {
                     const n = Number(e.data?.card_location);
                     return e.data?.card_location == null || !Number.isFinite(n) ? '' : String(n + 1);
                 }).join(';')
-                : null
+                : null,
+            // Appended: which of the two studies the arm belongs to (studyTypeOf).
+            study_type: this.studyTypeOf(condition)
         };
     }
 
@@ -1136,7 +1140,7 @@ class ResearchAnalyticsExport {
                 mechanism,
                 week_number: d.week,
                 station_number: d.station,
-                scaffolding_level: this.getScaffoldingLevel(d.week),
+                scaffolding_level: this.getScaffoldingLevel(d.week, this._helpArm(d)),
                 data_source: OC.DATA_SOURCE,
                 coder: d.coder,
                 ...metrics,
@@ -1148,6 +1152,8 @@ class ResearchAnalyticsExport {
                 // Appended. The hub's form fills scenario_id with the week's
                 // own scenario, so a coded lesson reads 'sequence'.
                 scenario_kind: this.scenarioKind(d.scenarioId),
+                // Appended: the study of the arm (studyTypeOf).
+                study_type: this.studyTypeOf(condition),
             });
         }
         return rows;
@@ -1352,6 +1358,8 @@ class ResearchAnalyticsExport {
                 t3_responses: s3 ? s3.n : 0,
                 // Appended: sequence or library extension (scenarioKind).
                 scenario_kind: b.kind,
+                // Appended: the study of the arm (studyTypeOf).
+                study_type: this.studyTypeOf(b.condition),
             });
         }
         return rows;
@@ -1750,7 +1758,10 @@ class ResearchAnalyticsExport {
                 // the student's rows carry (_classCheck). Flags only: they
                 // drop and change nothing. Appended, like the columns above.
                 arm_check: check.arm,
-                never_joined_class: check.neverJoined
+                never_joined_class: check.neverJoined,
+                // Appended: which of the two studies the arm belongs to
+                // (studyTypeOf). The 2x2 model reads AR_VS_PAPER rows only.
+                study_type: this.studyTypeOf(condition)
             });
         }
 
@@ -1839,8 +1850,8 @@ class ResearchAnalyticsExport {
     async _classCheckRecords() {
         const out = { classes: new Map(), members: null, teamIds: new Set(), joined: new Map() };
         if (!this.db) return out;
-        // A pin counts only when it names one of the four arms, as getClasses reads it.
-        const ARMS = ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'];
+        // A pin counts only when it names one of the arms, as getClasses reads it.
+        const ARMS = this.CLASS_ARMS;
         const teacher = (uid) => {
             if (!out.classes.has(uid)) out.classes.set(uid, { bySpec: new Map(), arms: new Map() });
             return out.classes.get(uid);
@@ -2092,7 +2103,7 @@ class ResearchAnalyticsExport {
                 // whole purpose is the week-over-week HIGH->LOW progression. Reusing it
                 // also avoids a duplicate derivation.
                 week_number: sessionWeek,
-                scaffolding_level: this.getScaffoldingLevel(sessionWeek),
+                scaffolding_level: this.getScaffoldingLevel(sessionWeek, this._helpArm(session)),
                 // AR metrics
                 word_count: avgWordCount,
                 turn_balance: avgTurnBalance,
@@ -2110,7 +2121,9 @@ class ResearchAnalyticsExport {
                 info_sharing_double_counted: infoSharingDoubleCounted,
                 // Appended: a run of the six-week sequence or of a library
                 // extension scenario. week_number stays the class's week.
-                scenario_kind: this.scenarioKind(session.scenarioId)
+                scenario_kind: this.scenarioKind(session.scenarioId),
+                // Appended: the study of the arm (studyTypeOf).
+                study_type: this.studyTypeOf(condition)
             });
             seenStudentWeeks.add(`${sessionStudent}|${sessionWeek}`);
         }
@@ -2184,7 +2197,8 @@ class ResearchAnalyticsExport {
                 info_sharing_double_counted: null,
                 // The kiosk is keyed by week and names no scenario, so the
                 // row reads 'sequence' (scenarioKind with no id).
-                scenario_kind: this.scenarioKind(null)
+                scenario_kind: this.scenarioKind(null),
+                study_type: this.studyTypeOf(cond)
             });
         }
 
@@ -2378,7 +2392,7 @@ class ResearchAnalyticsExport {
         const sessionRecords = sessions.map(session => {
             const condition = this.mapCondition(session.condition);
             const weekNumber = session.weekNumber ?? this.extractWeekNumber(session.scenarioId);
-            const scaffoldingLevel = this.getScaffoldingLevel(weekNumber);
+            const scaffoldingLevel = this.getScaffoldingLevel(weekNumber, this._helpArm(session));
             const sessionEvents = events.filter(e => e.sessionId === session.sessionId);
             const stationEvents = this.groupByStation(sessionEvents);
             const stationsCompleted = Object.keys(stationEvents).length;
@@ -2397,7 +2411,9 @@ class ResearchAnalyticsExport {
                 technical_issues: session.technicalIssues ?? null,
                 stations_completed: Math.min(stationsCompleted, 2), // Max 2 per session
                 // Appended (scenarioKind): sequence or library extension.
-                scenario_kind: this.scenarioKind(session.scenarioId)
+                scenario_kind: this.scenarioKind(session.scenarioId),
+                // Appended: the study of the arm (studyTypeOf).
+                study_type: this.studyTypeOf(condition)
             };
         });
 
@@ -2446,12 +2462,17 @@ class ResearchAnalyticsExport {
                 results.failed.push('LA metrics should be empty for Paper conditions');
             }
 
-            // Check 2: scaffolding_level = HIGH for weeks 2-3, LOW for weeks 4-5
+            // Check 2: scaffolding_level = HIGH for weeks 2-3, LOW for weeks 4-5.
+            // In the "Same tool" study the arm decides it: HIGH or NONE, whatever the week.
+            const at = (name) => headers.indexOf(name);
             const weekScaffoldingCorrect = stationLines.every(line => {
                 const cols = line.split(',');
-                const week = parseInt(cols[8]); // week_number column
-                const scaffolding = cols[9]; // scaffolding_level column
+                const week = parseInt(cols[at('week_number')]);
+                const scaffolding = cols[at('scaffolding_level')];
                 if (!week || !scaffolding) return true;
+                const arm = cols[at('condition')];
+                if (arm === 'AR_SCAFFOLDED') return scaffolding === 'HIGH';
+                if (arm === 'AR_UNSCAFFOLDED') return scaffolding === 'NONE';
                 return (week <= 3 && scaffolding === 'HIGH') || (week >= 4 && scaffolding === 'LOW');
             });
             if (weekScaffoldingCorrect) {
@@ -2599,9 +2620,9 @@ class ResearchAnalyticsExport {
         try {
             const { lists, pins } = await this._classRecords();
             const { teachers: teacherStamps, schools: schoolStamps } = await this._teacherStampsByUid();
-            // A pin counts only when it names one of the four arms, as the
+            // A pin counts only when it names one of the arms, as the
             // hub and the leaderboard read it (_fetchClassPresets).
-            const ARMS = ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'];
+            const ARMS = this.CLASS_ARMS;
             const rows = [];
             for (const doc of lists) {
                 const uid = doc.id;
@@ -2622,6 +2643,7 @@ class ResearchAnalyticsExport {
                         condition,
                         medium,
                         mechanism,
+                        study_type: this.studyTypeOf(condition),
                     });
                 }
             }
@@ -3720,15 +3742,23 @@ class ResearchAnalyticsExport {
         return Math.round((max - min) / 1000);
     }
 
+    /** The arms a class can be given, as they are stored (ResearchConfig.CLASS_CONDITIONS). */
+    get CLASS_ARMS() {
+        return ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC',
+            'AR_ASYMMETRIC_SCAFFOLDED', 'AR_ASYMMETRIC_UNSCAFFOLDED'];
+    }
+
     mapCondition(condition) {
         const mapping = {
             'AR_ASYMMETRIC': 'AR_ASYM',
             'AR_SYMMETRIC': 'AR_SYM',
             'PAPER_ASYMMETRIC': 'PAPER_ASYM',
-            'PAPER_SYMMETRIC': 'PAPER_SYM'
+            'PAPER_SYMMETRIC': 'PAPER_SYM',
+            'AR_ASYMMETRIC_SCAFFOLDED': 'AR_SCAFFOLDED',
+            'AR_ASYMMETRIC_UNSCAFFOLDED': 'AR_UNSCAFFOLDED'
         };
         // The raw value is deliberately passed through when it is not one of
-        // the four: 'not_assigned' in the `condition` column tells an analyst
+        // the arms: 'not_assigned' in the `condition` column tells an analyst
         // WHY a row has no arm, which a flattened 'UNKNOWN' would hide. It is
         // deriveFactors() below — never a string test at a call site — that
         // decides whether a code counts as a cell of the 2x2.
@@ -3750,11 +3780,16 @@ class ResearchAnalyticsExport {
      * group would still look plausible, so nothing would prompt anyone to check
      * it, and every between-condition test would run on a contaminated cell.
      *
-     * Only the four canonical codes yield a factor level. Anything else is
+     * Only the codes of the arms yield a factor level. Anything else is
      * UNKNOWN in BOTH columns. The row is still emitted — a dropped row is a
      * gap nobody can see, and the count of unresolved arms is itself a
      * finding — but it can never be counted into a real cell, and
      * `medium != 'UNKNOWN'` selects exactly the assigned participants.
+     *
+     * The two arms of the "Same tool" study both use the AR story with
+     * role-divided information, so their factor levels are those of AR_ASYM.
+     * They are not cells of the 2x2: a 2x2 model keeps the rows with
+     * study_type AR_VS_PAPER (studyTypeOf).
      *
      * Add a condition here ONLY by adding it to FACTORS. Reintroducing a
      * `startsWith`/`includes` test anywhere reintroduces the default arm.
@@ -3764,10 +3799,34 @@ class ResearchAnalyticsExport {
             'AR_ASYM':    { medium: 'AR',    mechanism: 'ASYMMETRIC' },
             'AR_SYM':     { medium: 'AR',    mechanism: 'SYMMETRIC'  },
             'PAPER_ASYM': { medium: 'PAPER', mechanism: 'ASYMMETRIC' },
-            'PAPER_SYM':  { medium: 'PAPER', mechanism: 'SYMMETRIC'  }
+            'PAPER_SYM':  { medium: 'PAPER', mechanism: 'SYMMETRIC'  },
+            'AR_SCAFFOLDED':   { medium: 'AR', mechanism: 'ASYMMETRIC' },
+            'AR_UNSCAFFOLDED': { medium: 'AR', mechanism: 'ASYMMETRIC' }
         };
         return FACTORS[mappedCondition] ||
             { medium: 'UNKNOWN', mechanism: 'UNKNOWN' };
+    }
+
+    /**
+     * `study_type`: which study an arm belongs to, for a code already through
+     * mapCondition(). AR_VS_PAPER is the 2x2 of medium and information;
+     * SAME_TOOL compares the AR story with and without its writing
+     * scaffolding; UNKNOWN is a row with no arm.
+     */
+    studyTypeOf(mappedCondition) {
+        if (this.deriveFactors(mappedCondition).medium === 'UNKNOWN') return 'UNKNOWN';
+        return /^AR_(UN)?SCAFFOLDED$/.test(mappedCondition) ? 'SAME_TOOL' : 'AR_VS_PAPER';
+    }
+
+    /**
+     * The arm that decided a run's scaffolding, for getScaffoldingLevel: the
+     * arm of a "Same tool" class, and none for the training scenario, which is
+     * the same in every arm.
+     * @private
+     */
+    _helpArm(row) {
+        const arm = this.mapCondition(row && row.condition);
+        return this.studyTypeOf(arm) === 'SAME_TOOL' && !/^week0-/.test(String(row.scenarioId || '')) ? arm : null;
     }
 
     /**
@@ -3852,7 +3911,13 @@ class ResearchAnalyticsExport {
         return (/-x\d+$/.test(id) && !/^custom-/.test(id)) ? 'extension' : 'sequence';
     }
 
-    getScaffoldingLevel(weekNumber) {
+    /**
+     * @param {number} weekNumber
+     * @param {string|null} [arm] from _helpArm: a "Same tool" arm decides the
+     *   level, in every week and when the week is unknown
+     */
+    getScaffoldingLevel(weekNumber, arm = null) {
+        if (arm) return arm === 'AR_SCAFFOLDED' ? 'HIGH' : 'NONE';
         // Week 0 (training) genuinely ran with HIGH scaffolding — export it
         // truthfully instead of a null from the falsy guard.
         if (weekNumber === 0) return 'HIGH';
@@ -4178,9 +4243,10 @@ class ResearchAnalyticsExport {
             student_id: 'Pseudonymised student identifier (P_ codes can repeat across teachers)',
             team_id: 'Pseudonymised team identifier',
             class_id: 'Pseudonymised class identifier (empty if unmapped)',
-            condition: 'Experimental cell (2x2)',
+            condition: 'Research condition: a cell of the 2x2, or an arm of the Same tool study',
             medium: 'Factor 1: delivery medium (AR vs PAPER)',
             mechanism: 'Factor 2: information symmetry (ASYMMETRIC vs SYMMETRIC)',
+            study_type: 'Study the condition belongs to (AR vs paper, or Same tool with and without scaffolding)',
         };
         const MAIN = {
             teacher_id: 'Pseudonymised teacher identifier (TCH#, reserved at the teacher\'s first hub sign-in; empty for a teacher who has not signed in since)',
@@ -4223,7 +4289,7 @@ class ResearchAnalyticsExport {
         };
         const LONGITUDINAL = {
             week_number: 'Study week (0 = training, 1-6 = intervention)',
-            scaffolding_level: 'Scaffolding for that week (1-3 HIGH, 4-6 LOW)',
+            scaffolding_level: 'Scaffolding for that week (1-3 HIGH, 4-6 LOW); in the Same tool study by condition (HIGH or NONE)',
             word_count: 'Mean words of the team report per station in the session, credited to the Recorder (0 for teammates) — AR ARMS ONLY',
             turn_balance: 'Mean turn-taking balance 0-1 per station in the session — AR ARMS ONLY',
             info_sharing_events: 'Information-sharing acts in the session — AR ARMS ONLY',
@@ -4255,30 +4321,37 @@ class ResearchAnalyticsExport {
             '',
             // String variables, so the values are quoted and variables are
             // separated by '/'. UNKNOWN / not_assigned are the unresolved-arm
-            // codes deriveFactors keeps OUT of the four cells; they are
-            // labelled so an analyst sees them as such, not as a fifth cell.
+            // codes deriveFactors keeps OUT of the cells; they are
+            // labelled so an analyst sees them as such, not as one more cell.
             'VALUE LABELS',
             "    medium 'AR' 'AR app' 'PAPER' 'Paper kit' 'UNKNOWN' 'Arm never resolved (not a cell)'",
             "    /mechanism 'ASYMMETRIC' 'Asymmetric information' 'SYMMETRIC' 'Symmetric information'",
             "        'UNKNOWN' 'Arm never resolved (not a cell)'",
             "    /condition 'AR_ASYM' 'AR x asymmetric' 'AR_SYM' 'AR x symmetric'",
             "        'PAPER_ASYM' 'Paper x asymmetric' 'PAPER_SYM' 'Paper x symmetric'",
+            "        'AR_SCAFFOLDED' 'Same tool: AR with scaffolding' 'AR_UNSCAFFOLDED' 'Same tool: AR without scaffolding'",
             // scaffolding_level is a per-week factor that only
             // analysis_longitudinal emits; SPSS rejects a VALUE LABELS command
             // that names an undefined variable, taking every label in the
             // command with it, so analysis_main's block ends at condition.
-            "        'UNKNOWN' 'Arm never resolved (not a cell)' 'not_assigned' 'Arm never assigned (not a cell)'"
+            "        'UNKNOWN' 'Arm never resolved (not a cell)' 'not_assigned' 'Arm never assigned (not a cell)'",
+            "    /study_type 'AR_VS_PAPER' 'AR vs paper (2x2)' 'SAME_TOOL' 'Same tool: AR with vs without scaffolding'",
+            "        'UNKNOWN' 'No arm'"
                 + (tableName === 'analysis_longitudinal' ? '' : '.'),
             ...(tableName === 'analysis_longitudinal' ? [
                 // scenario_kind is per row too, so it is labelled on the
                 // longitudinal table only, like scaffolding_level.
                 "    /scenario_kind 'sequence' 'Six-week sequence scenario (weeks 0-6, training included)'",
                 "        'extension' 'Library extension scenario, outside the sequence'",
-                "    /scaffolding_level 'HIGH' 'High scaffolding (weeks 0-3)' 'LOW' 'Low scaffolding (weeks 4-6)'.",
+                "    /scaffolding_level 'HIGH' 'High scaffolding (weeks 0-3)' 'LOW' 'Low scaffolding (weeks 4-6)'",
+                "        'NONE' 'No scaffolding (Same tool study)'.",
             ] : []),
             '',
             '* Analysis notes.',
-            '* - medium x mechanism are the 2x2 factors; condition is their product.',
+            "* - medium x mechanism are the 2x2 factors; condition is their product. Keep study_type = 'AR_VS_PAPER' for that model:",
+            '*   both conditions of the Same tool study carry medium AR and mechanism ASYMMETRIC.',
+            "* - study_type = 'SAME_TOOL' compares AR with and without scaffolding. Compare grades and questionnaires: word counts,",
+            '*   the vocabulary ratio and hints used measure filled blanks in the one condition and free prose in the other.',
             '* - cefr_level is a string (A1, A2, B1 or B2), the class level stamped per session; no value labels needed.',
             '* - week_number supports the repeated-measures model (analysis_longitudinal).',
             ...(tableName === 'analysis_longitudinal' ? [

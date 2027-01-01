@@ -984,7 +984,8 @@ const LeaderboardSystem = {
         const names = new Map();
         const withoutId = [this.SANDBOX_CLASS_NAME];
         let listed = false;
-        const ARMS = ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'];
+        const ARMS = ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC',
+            'AR_ASYMMETRIC_SCAFFOLDED', 'AR_ASYMMETRIC_UNSCAFFOLDED'];
         const pinned = (map, name) => !!(map && map[name] && ARMS.indexOf(map[name].condition) !== -1);
         try {
             const [classesSnap, pinsSnap] = await Promise.all([

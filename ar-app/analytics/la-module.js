@@ -1926,14 +1926,13 @@ class LearningAnalytics {
         //
         // And REMEMBER that it landed. logEvent is one of two writers for
         // the same event: the append above puts it in the localStorage array
-        // that syncLocalStorageToFirebase replays on the next page load, and
-        // nothing told that replay the copy was already sent. Event docs get
-        // random ids, so the replay minted a second document for every event
-        // logged since the previous load — measured on the emulator as a
-        // rashomon_sharing row appearing after an AR round trip in which the
-        // student pressed nothing. Marking the object (not an index) keeps it
-        // correct through the quota truncation in saveToLocalStorage, which
-        // reslices the array.
+        // that syncLocalStorageToFirebase replays on the next page load. The
+        // mark tells that replay the copy was already sent; without it every
+        // load would send every event since the previous one again. (A second
+        // copy makes no second document, since an event is stored under its
+        // own id, but it costs one of the day's writes.) Marking the object
+        // (not an index) keeps it correct through the quota truncation in
+        // saveToLocalStorage, which reslices the array.
         if (window.FirebaseService && window.FirebaseService.isInitialized) {
             Promise.resolve(window.FirebaseService.saveEvent(event))
                 .then((ok) => {

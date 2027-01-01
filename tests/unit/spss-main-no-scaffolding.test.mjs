@@ -53,7 +53,7 @@ test('analysis_main declares no value labels for scaffolding_level', () => {
     const block = valueLabels(loadExporter().exportSpssSyntax('analysis_main'));
     assert.ok(!block.includes('scaffolding_level'), `a variable analysis_main lacks is labelled:\n${block}`);
     // The command still terminates cleanly after the last clause it keeps.
-    assert.match(block, /'not_assigned' 'Arm never assigned \(not a cell\)'\.$/);
+    assert.match(block, /'not_assigned' 'Arm never assigned \(not a cell\)'\s+\/study_type '[^.]+' 'No arm'\.$/);
     assert.ok(block.includes('medium ') && block.includes('/mechanism ') && block.includes('/condition '),
         'the factors the table does carry keep their labels');
 });
@@ -61,7 +61,7 @@ test('analysis_main declares no value labels for scaffolding_level', () => {
 test('analysis_longitudinal still labels scaffolding_level, the table that emits it', () => {
     const ex = loadExporter();
     const block = valueLabels(ex.exportSpssSyntax('analysis_longitudinal'));
-    assert.match(block, /\/scaffolding_level 'HIGH' '[^']+' 'LOW' '[^']+'\.$/);
+    assert.match(block, /\/scaffolding_level 'HIGH' '[^']+' 'LOW' '[^']+'\s+'NONE' '[^']+'\.$/);
     for (const v of [ex.getScaffoldingLevel(2), ex.getScaffoldingLevel(5)]) {
         assert.ok(block.includes(`'${v}' '`), `scaffolding value '${v}' has no label`);
     }

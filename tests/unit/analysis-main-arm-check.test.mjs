@@ -221,9 +221,9 @@ const EXISTING = ['student_id', 'team_id', 'class_id', 'teacher_id', 'school_id'
     'sflcas_total_delayed', 'wtc_total_delayed', 'sflcas_change_delayed', 'wtc_change_delayed',
     'duplicate_waves_pre', 'duplicate_waves_post', 'duplicate_waves_delayed'];
 
-test('case 1: the existing columns keep their names and order; the two checks come last', async () => {
+test('case 1: the existing columns keep their names and order; the two checks, then the study type, come last', async () => {
     const csv = await exporter(ADMIN).exportAnalysisMain({ format: 'csv' });
-    assert.deepEqual(csv.split('\n')[0].split(','), [...EXISTING, 'arm_check', 'never_joined_class']);
+    assert.deepEqual(csv.split('\n')[0].split(','), [...EXISTING, 'arm_check', 'never_joined_class', 'study_type']);
 });
 
 // ─── 2-3. An admin's export ────────────────────────────────────────────────
@@ -297,7 +297,7 @@ test('case 6: CSV writes TRUE/FALSE/blank, JSON booleans and null; SPSS labels b
     const header = lines[0].split(',');
     const tail = (id) => {
         const cells = lines.find((l) => l.startsWith(id + ',')).split(',');
-        return cells.slice(header.length - 2);
+        return cells.slice(header.length - 3, header.length - 1);
     };
     assert.deepEqual(tail('S001'), ['match', 'FALSE']);
     assert.deepEqual(tail('S003'), ['unknown', 'TRUE']);

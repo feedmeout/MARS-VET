@@ -40,17 +40,33 @@ readers/exporters. `ar-app/paper-survey.html` and
 
 ## Study design: arms, weeks, and how a class is assigned
 
-### The four arms
+### Two study types, six arms
 
-The 2×2 is medium (AR / Paper) × mechanism (Asymmetric / Symmetric).
+A class takes part in one of two studies, or in none (`not_assigned`):
 
-Three spellings of the same four cells exist and each has one owner:
+- **AR vs paper** (`study_type` `AR_VS_PAPER`): the 2×2 of medium (AR / Paper) ×
+  mechanism (Asymmetric / Symmetric). Its four arms are the cells. The writing
+  help follows the week.
+- **Same tool** (`SAME_TOOL`): both groups use the AR stories with role-divided
+  cards, and the arm decides the writing help. `AR_ASYMMETRIC_SCAFFOLDED` has the
+  form, the word list, the sentence starters and the hints in every week;
+  `AR_ASYMMETRIC_UNSCAFFOLDED` has the task and an empty page in every week. What
+  is not writing help stays in both: the clues, the decisions, the coaching, the
+  vocabulary pop-ups and the check before sending. The training scenario is the
+  same in both, with help.
+
+The list is `ResearchConfig.CLASS_CONDITIONS`; `studyTypeOf(condition)` gives the
+study and `isSameToolCondition(condition)` asks for the second one.
+`tests/unit/same-tool-study.test.mjs` holds every other list in the app, and the
+database rules, to it.
+
+Three spellings of the arms exist and each has one owner:
 
 | Where | Values | File |
 |---|---|---|
-| Runtime, stamped on sessions/events | `AR_ASYMMETRIC`, `AR_SYMMETRIC`, `PAPER_ASYMMETRIC`, `PAPER_SYMMETRIC` | `ar-app/js/condition-system.js` (`CONDITIONS` holds only the two AR values; the two `PAPER_*` values pass `isPaperCondition()`) |
-| Teacher UI labels | `AR + Asymmetric`, `AR + Symmetric`, `Paper + Asymmetric`, `Paper + Symmetric` | `ar-app/hub.html` `CONDITION_LABELS` |
-| Export codes | `AR_ASYM`, `PAPER_ASYM`, `AR_SYM`, `PAPER_SYM` | `ar-app/js/research-config.js` `CONDITIONS`; mapping in `research-analytics-export.js` `mapCondition()` |
+| Runtime, stamped on sessions/events | `AR_ASYMMETRIC`, `AR_SYMMETRIC`, `PAPER_ASYMMETRIC`, `PAPER_SYMMETRIC`, `AR_ASYMMETRIC_SCAFFOLDED`, `AR_ASYMMETRIC_UNSCAFFOLDED` | `ar-app/js/condition-system.js` (`CONDITIONS` holds the AR values; the two `PAPER_*` values pass `isPaperCondition()`) |
+| Teacher UI labels | `AR + Asymmetric`, `AR + Symmetric`, `Paper + Asymmetric`, `Paper + Symmetric`, `AR with scaffolding`, `AR without scaffolding` | `ar-app/js/pages/hub/controller.js` `CONDITION_LABELS` |
+| Export codes | `AR_ASYM`, `PAPER_ASYM`, `AR_SYM`, `PAPER_SYM`, `AR_SCAFFOLDED`, `AR_UNSCAFFOLDED` | `ar-app/js/research-config.js` `CONDITIONS` (the 2×2); mapping in `research-analytics-export.js` `mapCondition()` |
 
 `ar-app/analytics/research-analytics-export.js` `deriveFactors()` is the only
 place a code becomes factor levels, and it is a lookup table with no default
@@ -61,8 +77,16 @@ arm:
 'AR_SYM'     -> { medium: 'AR',    mechanism: 'SYMMETRIC'  }
 'PAPER_ASYM' -> { medium: 'PAPER', mechanism: 'ASYMMETRIC' }
 'PAPER_SYM'  -> { medium: 'PAPER', mechanism: 'SYMMETRIC'  }
+'AR_SCAFFOLDED', 'AR_UNSCAFFOLDED' -> { medium: 'AR', mechanism: 'ASYMMETRIC' }
 anything else-> { medium: 'UNKNOWN', mechanism: 'UNKNOWN' }
 ```
+
+Both arms of the Same tool study carry the factor levels of `AR_ASYM`, which they
+share, so a model of the 2×2 keeps the rows with `study_type = 'AR_VS_PAPER'`. The
+column stands last in `stations` (and `stations_export`), `sessions_export`, `classes`,
+`analysis_main`, `analysis_longitudinal`, `manipulation_check` and `observer_codes`
+(`studyTypeOf()`; `UNKNOWN` for a row with no arm). `teams` and `learning_analytics`
+keep the stored condition, which names the study by itself.
 
 `mapCondition()` deliberately passes an unrecognised value through unchanged, so
 `not_assigned` — the literal `la-module.js` writes when `ConditionSystem` has
@@ -206,6 +230,11 @@ the data:
 - `SCAFFOLDING_LEVELS: ['HIGH','LOW']` — there is no MEDIUM.
   `getScaffoldingLevel(week)`: week 0 (training) → `HIGH`, weeks 1–3 → `HIGH`,
   weeks 4–6 → `LOW`, out of range → warn and default `HIGH`.
+- `getScaffoldingLevel(week, condition)` with an arm of the Same tool study: `HIGH`
+  or `NONE` in every week (`SAME_TOOL_SCAFFOLDING`), whatever the week. At `NONE`
+  nothing is offered (`NO_SCAFFOLDING_FEATURES`). Callers leave the condition out
+  for the training scenario, and the exports do the same (`_helpArm`,
+  `MARSVET_helpArm`).
 - `ROLE_ASSIGNMENT_STRATEGY: 'rotation'` — teams fixed for six weeks, roles
   rotate (`ar-app/js/role-rotation.js`).
 
@@ -219,7 +248,8 @@ The exports do **not** trust `ResearchConfig`'s live-UI default: both
 `data-export._getScaffoldingLevel()` and
 `research-analytics-export.getScaffoldingLevel()` return `null` for a
 non-numeric week *and* for a numeric week outside 0–6, so an unknown week never
-gets a fabricated factor level.
+gets a fabricated factor level. In the Same tool study the level is the arm's,
+so it is known without the week.
 
 ---
 
@@ -256,8 +286,11 @@ Every event document has the shape below (`la-module.js` `logEvent`):
 
 `FirebaseService._eventDoc()` adds `userId` (the Firebase uid) and a
 `savedAt` server timestamp, and strips the local-only `_synced` flag before the
-write. Documents land in `events` with **random ids** — the `eventId` field is
-the only stable identity, which is why every consumer dedupes on it.
+write. An event is stored under its own id (`events/{eventId}`, `_eventRef()`), so
+one that is sent twice is one document. Before January 2027 each copy got a random
+id: in a trial lesson of 8 phones, 915 events were 1,046 documents. A phone that
+still runs an older version writes that way, so every consumer dedupes on the
+`eventId` field.
 
 ### Gates: when nothing is written
 
@@ -473,9 +506,11 @@ process compliance is *not* measured. See OPERATIONS.md.
 
 ### Persistence, retry and de-duplication
 
-The `events` collection is an append-only stream for every client: the rules
-allow `create` and `read` and nothing else, admins included, so the stream can
-be audited and replayed. The one path that removes events is the right to
+The `events` collection is an append-only stream for every client: nobody,
+admins included, deletes an event or changes what it says, so the stream can
+be audited and replayed. The rules allow `create`, `read` and one `update`: the
+same event once more from the account that sent it, which moves its `savedAt`
+and nothing else. The one path that removes events is the right to
 erasure, run by the deletion processor on the Admin SDK
 (`scripts/process-deletion-requests.mjs`). The LA dashboard's Clear Data clears
 the dashboard's copy on the device only: the sample data and the copies of
@@ -497,15 +532,18 @@ Each event is written twice by design and de-duplicated three ways.
    write is left unflagged and lands in the persisted offline queue
    (`localStorage['marsvet-fb-offline-queue']`, capped at 2000 newest-first);
    when the queue has sent it, `_markLocalEvents` flags the session's copy too.
-   `already-exists` counts as saved: the SDK sends a write again when the line
-   drops before the answer, and that is the answer to the second copy.
+   The SDK sends a write again when the line drops, or the page closes, before
+   the answer came: the second copy lands on the event's own document.
 3. **Firestore, replay.** `syncLocalStorageToFirebase()` walks `la_sessions`,
    skips ids listed in `la_synced_sessions`, and batches the events without
    `_synced` with `requeue:false`. It leaves out those that wait in the offline
    queue and those whose live save is under way (`_savingEvents`): they have
    their own way up. An event is flagged **only** when it landed, and a
    session is retired only when all its events are flagged, it is finished and
-   its own row landed.
+   its own row landed. An event whose live save was under way when the last page
+   closed may be in Firestore already; sent again, it changes nothing there.
+   Only under another account of the same phone is that second copy refused: the
+   event then stays on the phone and is tried again on each load.
    A session row that fails here is not queued either: the copy in `la_sessions`
    is sent again on the next load, and a row in the queue would outlive the
    student it belongs to.
@@ -893,14 +931,15 @@ consensus_source, team_id, scenario_kind
 event array (same formulas as `la-module`, with `turn_balance` returning `null`
 rather than 0 when nothing role-tagged happened).
 
-`rashomon_sharing` — one row per share, **AR_ASYMMETRIC only**:
+`rashomon_sharing` — one row per share, **only from the arms with role-divided cards on the app** (`AR_ASYMMETRIC` and
+the two of the Same tool study, `MARSVET_isAsymmetricAr`):
 
 ```
 team_id, session_number, location_index, role_shared, sharing_timestamp,
 sharing_order, sharing_method, story_completeness, scenario_kind
 ```
 
-Stored sessions whose `condition` is anything other than `AR_ASYMMETRIC` are
+Stored sessions of any other `condition` are
 skipped; live records are dropped when the current condition is not asymmetric.
 A share logged without its week (every early one, and one in week 0) takes its
 session's, by `_weekFromSession()`.
@@ -1043,7 +1082,7 @@ it each module logs an error and leaves the reports where they were logged.
 | Table | Grain | Notable columns |
 |---|---|---|
 | `schools` | one row per school | `school_id, teacher_count`, built from the `pseudonymousSchoolId` stamps on `teachers` (`getSchools` → `_teacherStampsByUid`); no school name, and the legacy `schools` collection is not read |
-| `classes` | one row per class | `class_id, teacher_id, school_id, condition, medium, mechanism`, built from the hub's class lists (`teacherClasses/{uid}.classes`) and research-arm pins (`teacherConditions/{uid}.assignments`) by `getClasses` → `_classRecords`: every teacher's for an admin, the teacher's own for anyone else. `class_id` is the class's C## (`specId`), the id the team and session docs carry; an unpinned class is `not_assigned`. No class name, pin e-mail or per-class setting is exported, and the legacy `classes` collection, which nothing writes, is not read |
+| `classes` | one row per class | `class_id, teacher_id, school_id, condition, medium, mechanism, study_type`, built from the hub's class lists (`teacherClasses/{uid}.classes`) and research-arm pins (`teacherConditions/{uid}.assignments`) by `getClasses` → `_classRecords`: every teacher's for an admin, the teacher's own for anyone else. `class_id` is the class's C## (`specId`), the id the team and session docs carry; an unpinned class is `not_assigned`. No class name, pin e-mail or per-class setting is exported, and the legacy `classes` collection, which nothing writes, is not read |
 | `teachers`, `teams` | metadata | explicit non-identifying selections — `teachers`: `id, role, activated, isAdmin, createdAt, teacher_id, school_id` (`id` is the eight digits of the teacher's `response_id`s, never the account id; the `TCH#` and `SCH#` stamps); `teams`: `id, name, classId, condition, maxSize, memberCount, membersNotInStudy, isConfigured, isFull, isActive, createdAt` (localStorage fallback reads team-manager's `{ teams: [...] }`). `membersNotInStudy` counts the members whose account record (`consentRecords`) says declined or withdrawn, matched by address through `students`, for the admin only (null for anyone else): they stay in their team and send nothing, so team measures that count every member read them as silent |
 | `sessions` | one row per session | `session_id, student_id, team_id, week_number, scaffolding_level, session_date, session_duration_sec, attended, technical_issues, scenario_kind` |
 | `stations` | one row per session × station | see below |
@@ -1101,11 +1140,11 @@ the page by a visit's last report, from its `ar_scene_3d_time` events (each
 visit's largest report, summed over visits; seam `SCENE-3D`); `0` and `false`
 where the view was offered and not used, `null` where it was not offered
 (paper, a scene without placed objects, a built-in station, rows before the
-event). Last, `ar_camera_other_cards` and `ar_camera_other_card_stations`: how
+event). Then `ar_camera_other_cards` and `ar_camera_other_card_stations`: how
 often the camera saw another station's card at the station, and those cards'
 stations (1-based, in order, `;`-separated), from its `ar_camera_other_card`
 events (seam `CARD-PICTURES`); `0` and `''` where none was seen, `null` for
-paper stations. The six LA metrics are `null` whenever
+paper stations. `study_type` closes the row. The six LA metrics are `null` whenever
 `medium !== 'AR'` — including for an unresolved arm. `word_count` is the **last**
 submission's count (a real `0` when the station was reached and left unwritten),
 never the sum. `turn_balance` uses the same Gini over the fixed four-role vector,
@@ -1165,7 +1204,7 @@ pupil's device stamps both. The two columns at the end of each row set it beside
 teachers' own records (`_classCheckRecords`, `_classCheck`), read as they stand at
 export time, once per export and shared with the classes and teams tables:
 
-- `arm_check` is `match` or `mismatch` when `condition` is one of the four arms and the
+- `arm_check` is `match` or `mismatch` when `condition` is one of the six arms and the
   owning teacher has pinned one on the student's class
   (`teacherConditions/{uid}.assignments`), and `unknown` otherwise. The class is the one
   the student's rows name (a session's `classId` or `className`, a questionnaire's
@@ -1173,7 +1212,7 @@ export time, once per export and shared with the classes and teams tables:
   newest session first, else the class of the one team or paper progress log that lists
   the student. A class pinned to another arm mid-study shows as `mismatch` on the rows
   written before the change. A student whose lessons were played in more than one of the
-  four arms reads `mismatch` whatever the pin, also when the class has none: `condition`
+  arms reads `mismatch` whatever the pin, also when the class has none: `condition`
   is the newest arm, while the averages of the row take in the lessons of both. Sessions
   outside a lesson and `not_assigned` do not count. `analysis_longitudinal` has a row per
   session with its own `condition`.
@@ -1211,7 +1250,7 @@ paper arm in T1, T2 or T3 under the same teacher. Without a match it stays
 `UNKNOWN`. `speaking_amount` and `team_discussed` are emitted only when
 `medium !== 'AR'` **and** a survey was actually found — otherwise `null`, not
 `false`. Both row shapes end with `scenario_kind` (a paper row, keyed by week and
-naming no scenario, is `sequence`).
+naming no scenario, is `sequence`) and `study_type`.
 
 **`manipulation_check`** (`exportManipulationCheck` → `buildManipulationCheckRows`)
 puts the asymmetry manipulation's telemetry beside its self-report, per team and
@@ -1234,7 +1273,7 @@ its devices, averaged) and `turn_balance_stations`; then the team means of
 `manip_asymmetry, manip_sharing, manip_role_clarity` at T2 and at T3 with
 `t2_responses` / `t3_responses` (students join their team through their newest
 session; the two waves repeat on each of the team's week rows), then
-`scenario_kind`. Telemetry columns are `null` outside the AR arms.
+`scenario_kind` and `study_type`. Telemetry columns are `null` outside the AR arms.
 
 **`observer_codes`** (`exportObserverCodes` → `buildObserverCodeRows`) is the paper
 arm's process measures, coded by a person: the tallies the teacher or an observer
@@ -1252,7 +1291,7 @@ shared their evidence; the app logs one share per role per station), `decision_v
 asked of the teacher; the app-side column also counts vocabulary taps, which paper
 has no equivalent for), `consensus_reached`, `word_count` (words in the report,
 counted after the lesson); then the raw `turns_*`, `shared_*`, `voted_*` per role,
-`scenario_id`, `coded_at` (UTC) and `scenario_kind`. A code not coded is empty, never 0, and a malformed
+`scenario_id`, `coded_at` (UTC), `scenario_kind` and `study_type`. A code not coded is empty, never 0, and a malformed
 document is skipped. The rows are construct-equivalent to the app's, not the same
 instrument: keep `data_source` in any model that pools them (R16 below).
 
@@ -1463,6 +1502,10 @@ every page that loads an export module must load it first. It publishes
 | `SENT-REPORT-STAYS` (discontinuity) | From 31 December 2026 a report that the Recorder sent with no connection is the team's when it comes in, though a teammate has taken the seat, as long as no teammate has sent one. Before, it was refused and the teammate's older draft was handed in. Where the lesson ended first, the station has two `writing_submission` events: the draft handed in by the end, and the sent report, which has a `pendingSubmissionId` and is the one to analyse. Reports refused before are not brought back. |
 | `ROOM-BUTTON-BAR` (discontinuity) | From 31 December 2026 the camera view's button for the 3D models stands in the bottom bar, before Decide, and reads "See in 3D". Before, it lay on the picture as "Tap to see in 3D" and could cover a sign of the scene or a clue's reading until it was tapped. What a tap does, and `ar_camera_time`, are unchanged; how often it is tapped (`tapped_3d`) may differ. No mark in the data: date AR rows by the deploy. |
 | `SFLCAS-PUBLISHED-ITEMS` (discontinuity) | From 1 January 2027 `sflcas_1` to `sflcas_8` are the published short form, the S-FLCAS (Botes et al., 2022), in its own order and in a Greek translation made for this study. Items 4 and 5 are positive: an answer x counts as 6 - x in the means, and the item columns hold the answers as given. Before, eight other items of the long FLCAS (Horwitz, Horwitz and Cope, 1986) stood under the same names and none was reversed. A new export scores every stored answer as the S-FLCAS, so leave out answers from before the change. No mark in the data: date an answer by its `timestamp` and the deploy. |
+| `SAME-TOOL-STUDY` (discontinuity) | From 1 January 2027 a class can take part in one of two studies, and `study_type` says which. `AR_VS_PAPER` is the 2×2, unchanged. In `SAME_TOOL` both groups use the AR stories with role-divided cards, and the condition decides the writing help in every week: `AR_SCAFFOLDED` has all of it (`scaffolding_level` `HIGH`), `AR_UNSCAFFOLDED` the task and an empty page (`NONE`). The training scenario is the same in both, with help. Both read medium `AR` and mechanism `ASYMMETRIC`, so a model of the 2×2 keeps the rows with `study_type` `AR_VS_PAPER`. Compare the two groups by grades and questionnaires: word counts, the vocabulary ratio and the automatic score come from filled blanks in the one and from free prose in the other. After sending, the team with scaffolding reads how many of its checked answers match, and the other reads that the report was sent and that the teacher will assess it: a free text has no answer key. |
+| `HVAC-LATE-FORMS` (discontinuity) | From 1 January 2027 `hvac-refrigeration-05` and `hvac-refrigeration-06` have a form with an answer key, as every other story. In the weeks of light help the form is not shown, and the list "What to include" names its parts; before, the two stories had no list, and "Add writing support" had no form to open. A `checklist_tick` in one of the two comes from after the change. Ticks never counted toward `hints_used`. |
+| `BEGUN-FORM-STAYS` (discontinuity) | From 1 January 2027 a form that a team has begun stays on the page, with its answers, when the teacher takes the added help back in a week of light help. Before, the page went back to the empty box, and the report held only what the team wrote there. No mark in the data: such a team has a `scaffolding_selection` with `level` `high` and then `low` at the same station. |
+| `SUGGESTED-GRADE-KEY-ONLY` (discontinuity) | From 1 January 2027 Grading suggests a grade only for a report whose answers were compared with an answer key, and 0 for an empty one. Before, a free text had one too, marked "estimate — no answer key": the share of the role cards' information found in it, up to 100, which stood in the grade box, so that one tap recorded it. A grade of a free text from before may be that number. Applies when the teacher's browser loads the new bundle; stored grades stay as saved. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker

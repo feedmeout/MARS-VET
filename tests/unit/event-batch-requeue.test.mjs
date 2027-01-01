@@ -11,9 +11,9 @@
  * were second copies, and a refused batch was refused again on every load. Each
  * event now goes up once, and a refused batch in halves.
  *
- * Re-enqueueing the whole batch is safe because batch.commit() is atomic, every
- * document or none, so a retry cannot duplicate a subset. (Event docs get random
- * ids, so a partial write would make retrying unsafe.)
+ * Re-enqueueing the whole batch is safe: batch.commit() is atomic, every document
+ * or none, and an event sent a second time lands on its own document
+ * (event-write-once.test.mjs).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -502,13 +502,6 @@ test('the replay of a session marks the events that landed and keeps the refused
     assert.equal(store.get('la_synced_sessions') || '[]', '[]', 'the session is not finished with');
 });
 
-test('a write the SDK sent twice is saved, not queued', async () => {
-    const { svc } = loadService();
-    svc.db.collection = () => ({ add: async () => { throw Object.assign(new Error('Document already exists'), { code: 'already-exists' }); } });
-    assert.equal(await svc.saveEvent(evt(1)), true);
-    assert.equal(svc.offlineQueue.length, 0);
-});
-
 test('an event in the queue and in its session goes up once', async () => {
     const { svc, store, committed, win } = loadService({ seed: {
         la_sessions: '["s1"]',
@@ -535,8 +528,7 @@ test('an event whose live save is under way is not replayed beside it', async ()
     } });
     svc.saveSession = async () => true;
     let answer;
-    const live = svc.db.collection;
-    svc.db.collection = () => ({ ...live(), add: () => new Promise((resolve) => { answer = resolve; }) });
+    svc.db.collection = () => ({ doc: () => ({ set: () => new Promise((resolve) => { answer = resolve; }) }) });
     const saving = svc.saveEvent(evt(1));
     await svc.syncLocalStorageToFirebase();
     assert.deepEqual(committed.map(e => e.eventId), ['e2']);

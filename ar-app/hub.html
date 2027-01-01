@@ -2775,6 +2775,12 @@
             .mc-attn-toggle { justify-content: center; }
         }
 
+        /* New class, Research condition: one box per study type. */
+        .mc-study { margin: 0; padding: 4px 12px 12px; border: 1px solid #C9D3DC; border-radius: 8px; min-width: 0;
+            display: flex; flex-direction: column; gap: 6px; }
+        .mc-study legend { padding: 0 6px; font-weight: 600; font-size: 0.9rem; }
+        .mc-study p { margin: 0 0 4px; font-size: 0.85rem; line-height: 1.4; color: var(--text-light); }
+
         .mc-grade-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 12px; }
         .mc-grade-row label { flex: 1 1 16rem; min-width: 0; text-align: justify; white-space: pre-line; }
         .mc-grade-row label:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
@@ -2797,7 +2803,7 @@
         .help-lead, .help-list li, .help-note, .help-roles td + td, .wizard-panel p,
         #scene-builder .section-card p, .materials-label, #mc-session-status-content :is(p, div),
         .mc-grade-card > div, .mc-roster-sub, .mc-key-note, .mc-key-tally, .mc-key-wrote, .mc-key-expected,
-        .data-category-header p, .lb8-scoring, #mc-session-scenario-full, #mc-session-week-note p {
+        .data-category-header p, .lb8-scoring, #mc-session-scenario-full, #mc-session-week-note p, .mc-study p {
             text-align: justify;
         }
         :is(.section-card > p, .mc-hint, .mc-grading-note, .mc-grading-report, .mc-set-help,
@@ -2805,7 +2811,7 @@
         .help-lead, .help-list li, .help-note, .help-roles td + td, .wizard-panel p,
         #scene-builder .section-card p, .materials-label, #mc-session-status-content :is(p, div),
         .mc-grade-card > div, .mc-roster-sub, .mc-key-note, .mc-key-tally, .mc-key-wrote, .mc-key-expected,
-        .data-category-header p, .lb8-scoring, #mc-session-scenario-full, #mc-session-week-note p):lang(el) {
+        .data-category-header p, .lb8-scoring, #mc-session-scenario-full, #mc-session-week-note p, .mc-study p):lang(el) {
             -webkit-hyphens: auto; hyphens: auto;
         }
         /* The Help tab's role table: each role's icon and name on one line, as
@@ -3087,32 +3093,51 @@
 
                     <div class="mv-research-only">
                         <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 8px;" data-i18n="hub.mc.modal.condition">Research condition</label>
-                        <!-- A chosen arm decides Information and deliberation
-                             time, so those two lock while one is picked. -->
-                        <div style="display: flex; flex-direction: column; gap: 6px;" data-on-change="mcV2SyncNewClassLocks()">
-                            <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
-                                <input type="radio" name="mc-v2-condition" value="AR_ASYMMETRIC" />
-                                <span><strong><span class="micon micon-shuffle" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.arAsym">AR + Asymmetric</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.asym">· role-differentiated content</span></span>
-                            </label>
-                            <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
-                                <input type="radio" name="mc-v2-condition" value="AR_SYMMETRIC" />
-                                <span><strong><span class="micon micon-clipboard-list" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.arSym">AR + Symmetric</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.sym">· identical content</span></span>
-                            </label>
-                            <!-- Paper arms: paper classes don't run the AR
-                                 lessons, but their students still create an
-                                 account (psychometrics questionnaire) and their
-                                 teacher logs weekly progress in the hub, so the
-                                 class needs a real PAPER_* condition to tag that
-                                 data with the arm and drive the student-app
-                                 paper notice. -->
-                            <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
-                                <input type="radio" name="mc-v2-condition" value="PAPER_ASYMMETRIC" />
-                                <span><strong><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.paperAsym">Paper + Asymmetric</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.paperAsym">· printed cards, role-differentiated</span></span>
-                            </label>
-                            <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
-                                <input type="radio" name="mc-v2-condition" value="PAPER_SYMMETRIC" />
-                                <span><strong><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.paperSym">Paper + Symmetric</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.paperSym">· printed cards, identical content</span></span>
-                            </label>
+                        <!-- Two studies, one box each: "AR vs paper" compares tools,
+                             "Same tool" compares one tool with and without its
+                             writing help. A chosen arm decides Information and
+                             deliberation time, so those two lock while one is
+                             picked. -->
+                        <div style="display: flex; flex-direction: column; gap: 10px;" data-on-change="mcV2SyncNewClassLocks()">
+                            <fieldset class="mc-study">
+                                <legend data-i18n="hub.mc.study.paper">AR vs paper</legend>
+                                <p data-i18n="hub.mc.study.paper.p">Compares two tools: some classes use AR, others use printed material. The writing help follows the week.</p>
+                                <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
+                                    <input type="radio" name="mc-v2-condition" value="AR_ASYMMETRIC" />
+                                    <span><strong><span class="micon micon-shuffle" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.arAsym">AR + Asymmetric</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.asym">· role-differentiated content</span></span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
+                                    <input type="radio" name="mc-v2-condition" value="AR_SYMMETRIC" />
+                                    <span><strong><span class="micon micon-clipboard-list" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.arSym">AR + Symmetric</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.sym">· identical content</span></span>
+                                </label>
+                                <!-- Paper arms: paper classes don't run the AR
+                                     lessons, but their students still create an
+                                     account (psychometrics questionnaire) and their
+                                     teacher logs weekly progress in the hub, so the
+                                     class needs a real PAPER_* condition to tag that
+                                     data with the arm and drive the student-app
+                                     paper notice. -->
+                                <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
+                                    <input type="radio" name="mc-v2-condition" value="PAPER_ASYMMETRIC" />
+                                    <span><strong><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.paperAsym">Paper + Asymmetric</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.paperAsym">· printed cards, role-differentiated</span></span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
+                                    <input type="radio" name="mc-v2-condition" value="PAPER_SYMMETRIC" />
+                                    <span><strong><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.paperSym">Paper + Symmetric</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.paperSym">· printed cards, identical content</span></span>
+                                </label>
+                            </fieldset>
+                            <fieldset class="mc-study">
+                                <legend data-i18n="hub.mc.study.same">Same tool</legend>
+                                <p data-i18n="hub.mc.study.same.p">Every class uses the same AR story, with different information for each role. Only the writing help differs. The training is the same for all.</p>
+                                <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
+                                    <input type="radio" name="mc-v2-condition" value="AR_ASYMMETRIC_SCAFFOLDED" />
+                                    <span><strong><span class="micon micon-square-pen" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.arScaf">AR with scaffolding</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.scaf">· all the writing help, every week</span></span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
+                                    <input type="radio" name="mc-v2-condition" value="AR_ASYMMETRIC_UNSCAFFOLDED" />
+                                    <span><strong><span class="micon micon-file-text" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.arNoScaf">AR without scaffolding</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.noScaf">· the task only, every week</span></span>
+                                </label>
+                            </fieldset>
                             <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
                                 <input type="radio" name="mc-v2-condition" value="" checked />
                                 <span><span data-i18n="hub.mc.modal.cond.none">Not assigned</span> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.none.desc">· choose later</span></span>
@@ -4934,6 +4959,8 @@ Remember to:
             <p style="margin-bottom: 16px; color: var(--text-light);" data-i18n="hub.help.rc.intro">
                 When you create a class, you can assign a research condition. It sets how
                 students work, what they see and what comparisons the data can support.
+                There are two types of study. All classes of one study take a condition
+                of the same type.
             </p>
             <style>
                 /* Each card: bold lead-in on its OWN line, then the explanation
@@ -4943,7 +4970,11 @@ Remember to:
                 .rc-grid p { text-align: justify; }
                 .rc-grid p > strong:first-child { display: block; text-align: justify; margin-bottom: 5px; }
                 .rc-grid p:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
+                /* One part per study type, its name above its conditions. */
+                .rc-study { margin: 22px 0 4px; font-size: 1.05rem; font-weight: 700; }
             </style>
+            <p class="rc-study" role="heading" aria-level="3" data-i18n="hub.mc.study.paper">AR vs paper</p>
+            <p style="margin: 0 0 12px; font-size: 0.9rem; color: var(--text-light);" data-i18n="hub.mc.study.paper.p">Compares two tools: some classes use AR, others use printed material. The writing help follows the week.</p>
             <div class="rc-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
                 <div style="background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 6px; padding: 16px;">
                     <h3 style="margin: 0 0 8px 0; color: #0C4E32;"><span class="micon micon-shuffle" aria-hidden="true"></span> <span data-i18n="hub.help.rc.asym.title">AR + Asymmetric</span></h3>
@@ -4984,11 +5015,41 @@ Remember to:
                 </div>
             </div>
             <div class="help-note" style="margin-top: 16px; padding: 12px 14px; background: #FAF6EC; border: 1px solid #EBD9A8; border-radius: 8px; font-size: 0.85rem; color: #78350f;" data-i18n-html="hub.help.rc.scaffold">
-                <strong><span class="micon micon-calendar" aria-hidden="true"></span> Scaffolding</strong> is set automatically by week, not by condition:
+                <strong><span class="micon micon-calendar" aria-hidden="true"></span> Scaffolding</strong> in the study is set automatically by week, not by condition:
                 weeks 1–3 use HIGH scaffolding (full templates, sentence frames, word
                 bank); weeks 4–6 use LOW scaffolding
                 (minimal checklist, hints on demand only). HIGH/LOW is the same in
                 both Asymmetric and Symmetric conditions.
+            </div>
+            <p class="rc-study" role="heading" aria-level="3" data-i18n="hub.mc.study.same">Same tool</p>
+            <p style="margin: 0 0 12px; font-size: 0.9rem; color: var(--text-light);" data-i18n="hub.mc.study.same.p">Every class uses the same AR story, with different information for each role. Only the writing help differs. The training is the same for all.</p>
+            <div class="rc-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+                <div style="background: #E6F1F6; border: 1px solid #9CC3D5; border-radius: 6px; padding: 16px;">
+                    <h3 style="margin: 0 0 8px 0; color: #0A4596;"><span class="micon micon-square-pen" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.arScaf">AR with scaffolding</span></h3>
+                    <p style="margin: 0 0 10px 0; font-size: 0.9rem; color: #23374A;" data-i18n-html="hub.help.rc.scaf.p1">
+                        <strong>The writing page gives all the help, in every week.</strong> The
+                        team fills in the blanks of a ready form and can open the word bank, the
+                        sentence starters, the hints and, in weeks 1–3, a worked example.
+                    </p>
+                </div>
+                <div style="background: #F1F3F5; border: 1px solid #C9D3DC; border-radius: 6px; padding: 16px;">
+                    <h3 style="margin: 0 0 8px 0; color: #3E4A57;"><span class="micon micon-file-text" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.arNoScaf">AR without scaffolding</span></h3>
+                    <p style="margin: 0 0 10px 0; font-size: 0.9rem; color: #3E4A57;" data-i18n-html="hub.help.rc.noScaf.p1">
+                        <strong>The writing page gives the task and an empty box, in every
+                        week.</strong> There is no form, word bank, sentence starters, hints,
+                        checklist or worked example. The story, the role cards, the clues and the
+                        decisions are the same as with scaffolding.
+                    </p>
+                </div>
+            </div>
+            <div class="help-note" style="margin-top: 16px; padding: 12px 14px; background: #FAF6EC; border: 1px solid #EBD9A8; border-radius: 8px; font-size: 0.85rem; color: #78350f;" data-i18n-html="hub.help.rc.same.note">
+                <strong>To compare the two conditions,</strong> use the grades and the
+                questionnaires. Word counts cannot be compared: with scaffolding the team
+                fills in blanks in a ready text, and without it the team writes the whole
+                text. After sending, only a team with scaffolding sees how many of its answers
+                match, because there are no set answers to compare a free text with. For the same
+                reason, the Grading tab suggests a grade for the forms only. “Add writing support”
+                on the live dashboard is locked for every “Same tool” class.
             </div>
             <p style="margin: 12px 0 0; padding: 12px 14px; background: #F1F0EC; border: 1px solid #D3CDC0; border-radius: 8px; font-size: 0.85rem; color: #4C4838;" data-i18n-html="hub.help.rc.erase">
                 <strong>A student of a paper class asks for their data to be deleted.</strong>

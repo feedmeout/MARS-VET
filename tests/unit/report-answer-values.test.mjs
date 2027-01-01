@@ -429,7 +429,7 @@ test('an answer that says "I do not know" counts in no blank of any story', () =
             });
         });
     }
-    assert.equal(blanks.size, 273, 'the walk found a different number of keyed blanks');
+    assert.equal(blanks.size, 312, 'the walk found a different number of keyed blanks');
     assert.deepEqual(counted, []);
 });
 

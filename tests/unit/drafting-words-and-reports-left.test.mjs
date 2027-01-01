@@ -74,7 +74,7 @@ test('a partly filled template counts only the words in its blanks', () => {
 
 test('the "no writing activity" card names the same words as the team\'s card', () => {
     const now = Date.now();
-    const idle = methodText(AQ, 'evalIdleWriter');
+    const idle = methodText(AQ, 'isHelpFixedTeam') + methodText(AQ, 'evalIdleWriter');
     const of = (data) => {
         const e = entry({ teamId: 'T1', updatedAt: now - 6 * 60000, ...data });
         const cards = new Function('caches', 'sessionIsOpen', 'IDLE_WRITER_THRESHOLD_MIN', 'currentLang', `${idle}\nreturn evalIdleWriter;`)(
