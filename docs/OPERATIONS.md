@@ -131,6 +131,15 @@ teams), 45 minutes and two stations:
   backups and erasure runs for a day without lessons: they read thousands of
   documents from the same allowance.
 - **What is used so far today**: Firebase console, Firestore Database, Usage.
+- **New accounts**: Firebase takes 100 sign-ups an hour from one network
+  address, and the phones of a school share one address. Three classes of 28 can
+  sign up in the same hour; the limit can be raised for a while in the console
+  (Authentication, Settings, Sign-up quota). Signing in has no such limit.
+- **What a phone downloads**: 2.75 MB in its first lesson, measured on
+  1 January 2027 with 28 phones in the first refrigeration lesson, so 77 MB for
+  the class. Every deploy makes each phone download the app again. Firebase's
+  pages name two free amounts for hosting, 360 MB a day and 10 GB a month; past
+  the limit the site is off on the free plan.
 - **Before a change adds a listener, a timer or a write to every lesson**,
   multiply it: a write that the team follows costs a write and up to five
   reads, for each team, each time. These tests hold the counts:

@@ -30,7 +30,7 @@ async function sync(ids) {
     const m = new Map([['la_sessions', JSON.stringify(ids)], ...ids.map((id) => ['la_session_' + id, copy(id)])]);
     const store = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
     // eslint-disable-next-line no-new-func
-    const Klass = new Function('localStorage', 'window', `return class { ${method(FS, 'syncLocalStorageToFirebase')} ${method(FS, '_readLocalSession')} };`)(store, {});
+    const Klass = new Function('localStorage', 'window', `return class { ${method(FS, 'syncLocalStorageToFirebase')} ${method(FS, '_readLocalSession')} ${method(FS, '_markSessionEvents')} };`)(store, {});
     const fs = new Klass();
     const sent = { sessions: [], events: 0 };
     Object.assign(fs, {

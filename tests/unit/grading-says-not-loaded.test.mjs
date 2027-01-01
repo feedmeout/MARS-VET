@@ -10,6 +10,10 @@
  *
  * Fails against the unmodified tree: 2 of 4 (the other two hold what stays).
  *
+ * The page's copy may hold some of the reports only: in a trial lesson on
+ * 1 January 2027 a slow line listed 12 of 14 with no word. The lists now say
+ * that some may be missing. Fails against the tree before that: 1 of 2.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -70,4 +74,14 @@ test('the server has none: the tab says so', async () => {
 
 test('reports kept on the computer still show without a line', async () => {
     assert.match(await grading({ sessions: SESSIONS, events: EVENTS }, true), /Team 1/);
+});
+
+test('and the list says that some may be missing', async () => {
+    assert.match(await grading({ sessions: SESSIONS, events: EVENTS }, true), /role="status"[^>]*>The connection is slow or lost\. Some reports may be missing/);
+});
+
+test('a list the server answered says no such thing', async () => {
+    const html = await grading({ sessions: SESSIONS, events: EVENTS }, false);
+    assert.match(html, /Team 1/);
+    assert.doesNotMatch(html, /connection is slow/);
 });

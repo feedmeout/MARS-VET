@@ -110,6 +110,7 @@ test('a replay keeps later arrivals and leaves absent owners null', async () => 
             return true;
         },
         async saveEventsBatch(events) { seen.push(events[0].teacherUid); return true; },
+        _markLocalEvents() {},
     };
     await loadMethod(FS, 'processOfflineQueue', { navigator: { onLine: true }, EVENT_WRITE_CHUNK: 450 }).call(service);
     assert.deepEqual(seen, [null, 'original']);

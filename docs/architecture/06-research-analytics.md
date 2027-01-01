@@ -495,19 +495,26 @@ Each event is written twice by design and de-duplicated three ways.
    when the document is in Firestore; `logEvent` then sets `event._synced = true`
    on the object held in the array and re-saves, so the replay skips it. A failed
    write is left unflagged and lands in the persisted offline queue
-   (`localStorage['marsvet-fb-offline-queue']`, capped at 2000 newest-first).
+   (`localStorage['marsvet-fb-offline-queue']`, capped at 2000 newest-first);
+   when the queue has sent it, `_markLocalEvents` flags the session's copy too.
+   `already-exists` counts as saved: the SDK sends a write again when the line
+   drops before the answer, and that is the answer to the second copy.
 3. **Firestore, replay.** `syncLocalStorageToFirebase()` walks `la_sessions`,
-   skips ids listed in `la_synced_sessions`, and batches
-   `(parsed.events).slice(highWaterMark).filter(e => !e._synced)` with
-   `requeue:false`. The high-water mark `la_synced_count_<sessionId>` and the
-   `la_synced_sessions` entry advance **only** on a successful batch, and a
-   session is retired only when it also has an `endTime` and its own row landed.
+   skips ids listed in `la_synced_sessions`, and batches the events without
+   `_synced` with `requeue:false`. It leaves out those that wait in the offline
+   queue and those whose live save is under way (`_savingEvents`): they have
+   their own way up. An event is flagged **only** when it landed, and a
+   session is retired only when all its events are flagged, it is finished and
+   its own row landed.
    A session row that fails here is not queued either: the copy in `la_sessions`
    is sent again on the next load, and a row in the queue would outlive the
    student it belongs to.
 4. **Batch chunking.** `saveEventsBatch` commits in chunks of 450 (Firestore
    rejects a WriteBatch over 500); each chunk is atomic so a retry cannot
-   duplicate a committed subset.
+   duplicate a committed subset. The rules judge a batch whole, so a refused
+   chunk goes up again in halves, down to the single event
+   (`_commitEvents`): one event they refuse no longer holds back the others.
+   `opts.saved` tells the caller which events landed.
 5. **Read-side dedupe.** `research-analytics-export._dedupeByEventId()` (first
    occurrence wins, records with no `eventId` pass through untouched) and the LA
    dashboard's own `eventId` set in `updateCollaborativeMetrics`. The dashboard
