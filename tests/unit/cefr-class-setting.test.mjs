@@ -184,7 +184,8 @@ test('case 3: Settings has a CEFR level row after the week, with plain help and 
     const RESEARCH = "The class's level of English. It decides which words the writing word bank "
         + 'offers and which writing supports open first: A1 and A2 start with the most help, B2 with the least. '
         + 'Students can still turn each support on or off. The level works the same way under every research '
-        + 'condition, and every session records it.';
+        + 'condition, but under “AR without scaffolding” it matters only in the training scenario: the other '
+        + 'stories give no writing help there. Every session records it.';
     assert.equal(r.help, 'English level (CEFR) ' + PLAIN + ' ' + RESEARCH);
     assert.ok(r.html.includes('<span class="mv-ordinary-only">' + PLAIN + '</span><span class="mv-research-only">' + RESEARCH + '</span>'));
     for (const l of LEVELS) {

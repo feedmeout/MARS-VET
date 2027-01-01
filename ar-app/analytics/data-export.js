@@ -3117,7 +3117,7 @@ class DataExportManager {
      *
      * Tables:
      *   1. learning_analytics — one row per student × session × location
-     *   2. rashomon_sharing   — one row per share event (AR_ASYMMETRIC only)
+     *   2. rashomon_sharing   — one row per share event (the AR conditions with role-divided information)
      *   3. session_log        — one row per student × session
      *
      * @param {string} format - 'json' or 'csv'

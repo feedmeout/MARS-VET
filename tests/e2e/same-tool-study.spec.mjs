@@ -8,6 +8,9 @@
  * study in the New class form and finds it in the class Settings, and a student
  * of each group opens the report of a week 2 and of a week 5 story.
  *
+ * Fails against the unmodified tree: 5 of 6 (the form of week 2 is the same in
+ * every condition).
+ *
  * Run via:  cd tests && npx playwright test e2e/same-tool-study.spec.mjs
  */
 import { test, expect } from '../fixtures.mjs';
