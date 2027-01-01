@@ -827,7 +827,7 @@ class FirebaseService {
                         });
                     }
                     const unsent = (parsed.events || []).filter((e) => !(e && e._synced));
-                    const freshEvents = unsent.filter((e) => !(e && queued.has(e.eventId)))
+                    const freshEvents = unsent.filter((e) => !(e?.eventId && queued.has(e.eventId)))
                         .map(e => ({ ...e, teacherUid: e?.teacherUid ?? null }));
                     let batchOk = true;
                     if (freshEvents.length > 0 || legacyCount !== null || remembered) {
