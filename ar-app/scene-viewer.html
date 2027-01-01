@@ -301,6 +301,8 @@
         html { overscroll-behavior: none; }
 
         * { box-sizing: border-box; }
+        /* A browser gives buttons and fields letters of its own (Arial); here they take the page's. */
+        button, input, select, textarea { font-family: inherit; }
 
         body {
             font-family: 'Commissioner', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;

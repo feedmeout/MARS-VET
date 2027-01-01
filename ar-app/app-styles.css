@@ -114,6 +114,14 @@ body {
     overflow-x: hidden;
 }
 
+/* A browser gives buttons and fields letters of its own (Arial); here they take the page's. */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
 /* Accessibility: visually hidden but exposed to assistive technology.
    Used for screen-reader-only transcripts, labels, and live regions. */
 .sr-only:not(:focus) {
