@@ -1212,7 +1212,7 @@ coded", never 0.
 | `paperStudentId` | bridge field: the paper-arm student's kiosk `P_<hex8>`, so psychometrics join to micro-surveys |
 | `classId`, `condition` | signed in: class and arm from the `marsvet-team` / `marsvet-condition` blobs (a class the student typed comes first). Kiosk: `classId` is the class's name, chosen from the paper classes of the device's teacher (`ar-app/js/paper-classes.js`) or typed where it holds none, and there is no `condition` |
 | `teacherUid` | **ownership stamp**, absent when no owner is known (then admin-only). Signed in: the class-session link `marsvet-active-class-session.teacherUid`, the value stamped on the student's sessions and events. Kiosk: the teacher signed into the hub on the device (`marsvet-classes-owner-uid`), then the class-session link; with neither, the kiosk keeps the answers in the form and sends nothing until a teacher signs in (seam `KIOSK-OWNER-REQUIRED`) |
-| `sflcas_*`, `wtc_*`, `icl/ecl/gcl_*`, `manip_*` | Likert item scores — the study's primary outcome measures. `sflcas_*` are eight items from the Foreign Language Classroom Anxiety Scale (Horwitz, Horwitz and Cope, 1986), not the published S-FLCAS (register note `FLCAS-EIGHT-ITEMS`) |
+| `sflcas_*`, `wtc_*`, `icl/ecl/gcl_*`, `manip_*` | Likert item scores — the study's primary outcome measures. `sflcas_*` are the eight items of the published S-FLCAS (Botes et al., 2022), stored as answered; the export reverses items 4 and 5 in the means (register note `SFLCAS-PUBLISHED-ITEMS`) |
 | `age, gender, l1, years_english, prior_ar_experience, prior_vr_experience` | demographics (T1) |
 
 ### paper_micro_surveys
