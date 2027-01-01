@@ -286,8 +286,11 @@ Every event document has the shape below (`la-module.js` `logEvent`):
 
 `FirebaseService._eventDoc()` adds `userId` (the Firebase uid) and a
 `savedAt` server timestamp, and strips the local-only `_synced` flag before the
-write. Documents land in `events` with **random ids** — the `eventId` field is
-the only stable identity, which is why every consumer dedupes on it.
+write. An event is stored under its own id (`events/{eventId}`, `_eventRef()`), so
+one that is sent twice is one document. Before January 2027 each copy got a random
+id: in a trial lesson of 8 phones, 915 events were 1,046 documents. A phone that
+still runs an older version writes that way, so every consumer dedupes on the
+`eventId` field.
 
 ### Gates: when nothing is written
 
@@ -503,9 +506,11 @@ process compliance is *not* measured. See OPERATIONS.md.
 
 ### Persistence, retry and de-duplication
 
-The `events` collection is an append-only stream for every client: the rules
-allow `create` and `read` and nothing else, admins included, so the stream can
-be audited and replayed. The one path that removes events is the right to
+The `events` collection is an append-only stream for every client: nobody,
+admins included, deletes an event or changes what it says, so the stream can
+be audited and replayed. The rules allow `create`, `read` and one `update`: the
+same event once more from the account that sent it, which moves its `savedAt`
+and nothing else. The one path that removes events is the right to
 erasure, run by the deletion processor on the Admin SDK
 (`scripts/process-deletion-requests.mjs`). The LA dashboard's Clear Data clears
 the dashboard's copy on the device only: the sample data and the copies of
@@ -527,15 +532,18 @@ Each event is written twice by design and de-duplicated three ways.
    write is left unflagged and lands in the persisted offline queue
    (`localStorage['marsvet-fb-offline-queue']`, capped at 2000 newest-first);
    when the queue has sent it, `_markLocalEvents` flags the session's copy too.
-   `already-exists` counts as saved: the SDK sends a write again when the line
-   drops before the answer, and that is the answer to the second copy.
+   The SDK sends a write again when the line drops, or the page closes, before
+   the answer came: the second copy lands on the event's own document.
 3. **Firestore, replay.** `syncLocalStorageToFirebase()` walks `la_sessions`,
    skips ids listed in `la_synced_sessions`, and batches the events without
    `_synced` with `requeue:false`. It leaves out those that wait in the offline
    queue and those whose live save is under way (`_savingEvents`): they have
    their own way up. An event is flagged **only** when it landed, and a
    session is retired only when all its events are flagged, it is finished and
-   its own row landed.
+   its own row landed. An event whose live save was under way when the last page
+   closed may be in Firestore already; sent again, it changes nothing there.
+   Only under another account of the same phone is that second copy refused: the
+   event then stays on the phone and is tried again on each load.
    A session row that fails here is not queued either: the copy in `la_sessions`
    is sent again on the next load, and a row in the queue would outlive the
    student it belongs to.

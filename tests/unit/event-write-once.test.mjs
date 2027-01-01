@@ -8,10 +8,12 @@
  *  1. TWO WRITERS, ONE BOOKKEEPING. logEvent sends every event to
  *     FirebaseService.saveEvent() at once AND appends it to the localStorage array
  *     that syncLocalStorageToFirebase() replays on the next page load. The live
- *     write marks the event, and the replay skips marked events; otherwise every
- *     load would re-push each event past the high-water mark as a SECOND document
- *     (event docs get random ids), inflating every count derived from raw event
- *     docs. The mark cannot be arithmetic: it is an INDEX into an array that
+ *     write marks the event, and the replay skips marked events. A page that
+ *     closes before the answer came cannot mark it, so the event is also stored
+ *     under its own id: in a trial lesson of 8 phones on 1 January 2027, 915
+ *     events were 1,046 documents, each copy under a random id, and every count
+ *     taken from the raw documents was too high.
+ *     The mark cannot be arithmetic: it is an INDEX into an array that
  *     saveToLocalStorage reslices under quota pressure and that startSession
  *     replaces wholesale on a tab resume, so the flag travels with the event.
  *     analytics/teacher-dashboard.html dedupes by eventId defensively as well.
@@ -114,8 +116,57 @@ test('both writers build the document the same way', () => {
     // added to one and not the other is a schema split down the middle of
     // one collection.
     const fs = code(FS);
-    assert.match(fs, /await this\.db\.collection\('events'\)\.add\(this\._eventDoc\(event\)\)/);
-    assert.match(fs, /batch\.set\(eventsRef\.doc\(\), this\._eventDoc\(event\)\)/);
+    assert.match(fs, /await this\._eventRef\(event\)\.set\(this\._eventDoc\(event\)\)/);
+    assert.match(fs, /batch\.set\(this\._eventRef\(event\), this\._eventDoc\(event\)\)/);
+    // No third one beside them.
+    assert.equal(fs.split('this._eventDoc(event)').length - 1, 2);
+    assert.equal(fs.split("collection('events').add(").length - 1, 0);
+});
+
+// Fails against the unmodified tree: 1 of 1.
+test('an event sent a second time, live, from the queue or by a replay, is still one document', async () => {
+    const docs = new Map();
+    const put = (id, data) => docs.set(id || 'random_' + docs.size, data);
+    const stored = new Map();
+    const ctx = withMV(vm.createContext({
+        window: { addEventListener() {} }, console: { log() {}, warn() {}, error() {} },
+        localStorage: {
+            getItem: (k) => (stored.has(k) ? stored.get(k) : null),
+            setItem: (k, v) => stored.set(k, String(v)),
+            removeItem: (k) => stored.delete(k),
+        },
+        firebase: { firestore: { FieldValue: { serverTimestamp: () => 'now' } } },
+        setTimeout, clearTimeout,
+    }));
+    ctx.window.localStorage = ctx.localStorage;
+    vm.runInContext(FS + '\nthis.S = FirebaseService;', ctx);
+    const svc = new ctx.S();
+    svc._isWriteBlocked = () => false;
+    svc.saveSession = async () => true;
+    svc.db = {
+        collection: () => ({
+            doc: (id) => ({ id, set: async (data) => put(id, data) }),
+            add: async (data) => put(null, data),
+        }),
+        batch() {
+            const rows = [];
+            return { set: (ref, data) => rows.push([ref.id, data]), commit: async () => rows.forEach((row) => put(...row)) };
+        },
+    };
+    const event = { eventId: 'evt_1_abc', sessionId: 's1', teacherUid: 't1', eventType: 'decision_made', data: { optionId: 'b' } };
+    // The page closes before the answer: saved, and not marked as saved.
+    stored.set('la_sessions', '["s1"]');
+    stored.set('la_session_s1', JSON.stringify({ session: { sessionId: 's1' }, events: [event] }));
+    assert.equal(await svc.saveEvent(event), true);
+    await svc.syncLocalStorageToFirebase();
+    svc.offlineQueue = [{ type: 'event', data: event }];
+    await svc.processOfflineQueue();
+    assert.deepEqual([...docs.keys()], ['evt_1_abc']);
+    assert.equal(docs.get('evt_1_abc').data.optionId, 'b');
+    // A row with no id of its own (an old queue) is still kept.
+    svc.offlineQueue = [{ type: 'event', data: { eventType: 'session_start' } }];
+    await svc.processOfflineQueue();
+    assert.equal(docs.size, 2);
 });
 
 test('and the export collapses any duplicate that still reaches it', () => {

@@ -216,7 +216,7 @@ deny.
 | `deletedStudents/{id}` | `get`: self or teacher; `list`: teacher **and** `deletedBy == uid` | teacher | teacher | teacher (= Restore) | — |
 | `sessions` | activated teacher matching `teacherUid` or admin | `auth`, own `userId` | `auth`, writer and ownership checks | — | `isValidSession()`, write-once stamps |
 | `classSessions` | `auth` | teacher, `teacherId == uid` | teacher, owner or legacy-null, owner not reassignable | teacher, owner or legacy-null | ownership |
-| `events` | activated teacher matching `teacherUid` or admin | `auth`, `isValidEvent()` | — (immutable log) | — (append-only: no client, admins included; erasure runs on the Admin SDK) | — |
+| `events` | activated teacher matching `teacherUid` or admin | `auth`, `isValidEvent()` | the same event again: own `userId`, nothing changed but `savedAt`, the server's time (immutable log) | — (append-only: no client, admins included; erasure runs on the Admin SDK) | — |
 | `conditions` | `isTeacher()` | **`true`** | — | — | — |
 | `interventions` | **`true`** | teacher | — | — | — |
 | `writingSubmissions` | `isExistingAdmin()` | — | — | — | legacy, no live writer |
@@ -283,7 +283,8 @@ can list flags or access flags for missing or unstamped sessions.
 stamped at write time from the `classSessions` doc resolved at class-join
 (`ar-app/js/session-join.js` `join()` stores it; `la-module.js` /
 `firebase-service.js` stamp it). The stamp is write-once on `sessions`
-(`match /sessions/{sessionId}` in `firestore.rules`) and there is no update rule at all on `events`.
+(`match /sessions/{sessionId}` in `firestore.rules`), and the update rule on `events` takes
+only the same event again, stamp included.
 Rules are not filters, so non-admin list queries **must** carry
 `where('teacherUid','==',uid)`; unstamped legacy/solo docs (`teacherUid` absent
 or `null`) are admin-only by construction, because the owner comparison errors
@@ -1029,7 +1030,8 @@ do anything a signed-in student can do, and every student is signed in. What
 the client *is* relied on for, honestly stated:
 
 - Stamping `teacherUid` on `sessions` and `events` at write time. The rules make
-  the stamp write-once on `sessions` and immutable on `events` (no update rule),
+  the stamp write-once on `sessions` and immutable on `events` (an update may move
+  `savedAt` alone),
   so a stamp cannot be *changed* — but the first stamp is the client's word.
   Unstamped data is admin-only, which is the fail-safe direction.
 - Stamping `teacherUids` on its own `students` doc at class-join

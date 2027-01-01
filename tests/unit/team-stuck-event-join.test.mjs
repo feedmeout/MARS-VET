@@ -300,8 +300,10 @@ test('firestore.rules imposes no key set on events, so the new field writes', ()
     // its `allow delete`, which went when the stream became append-only.)
     const block = RULES.slice(at, RULES.indexOf('\n    }', at));
     assert.match(block, /allow create: if request\.auth != null && isValidEvent\(\);/);
-    assert.ok(!/allow (delete|update|write)/.test(block), 'append-only');
-    assert.ok(!/hasOnly/.test(block), 'no key-set constraint to violate');
+    assert.ok(!/allow (delete|write)/.test(block), 'append-only');
+    // (The update rule names the one key that may differ when the same event is
+    // sent again; a new field is the same in both copies.)
+    assert.ok(!/hasOnly/.test(block.replace(/allow update: [^;]+;/, '')), 'no key-set constraint to violate');
     // The shape check caps the key COUNT and the known fields' sizes, and
     // enumerates no key set, so a new field still writes.
     const fnAt = RULES.indexOf('function isValidEvent() {');

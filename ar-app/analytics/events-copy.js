@@ -9,9 +9,10 @@
  * and a later one reads only what was saved since (savedAt, the server's time).
  *
  * The files must be those of a whole read, to the byte: a file that lacks rows
- * and looks complete is worse than no file. Clients cannot change or delete an
- * event (firestore.rules), but the erasure script tags, untags, deletes and
- * redacts them. So:
+ * and looks complete is worse than no file. Clients cannot delete an event or
+ * change what it says (firestore.rules); a phone that sends one again only
+ * moves its savedAt, and the copy takes the newer one. But the erasure script
+ * tags, untags, deletes and redacts them. So:
  *
  *   - An event is kept only while a session of the account vouches for it: the
  *     same learner's, and neither of the two tagged. The script takes both, so
@@ -252,9 +253,12 @@
                 const fresh = [];
                 const take = (snap) => {
                     if (waiting(snap)) keeping = false;
-                    const unseen = snap.docs.filter((d) => !held.has(d.id));
-                    fresh.push(...unseen);
-                    for (const d of unseen) held.set(d.id, d);
+                    // New to the copy, or sent again since: the copy's savedAt
+                    // is the older one then, and the server would count one
+                    // event fewer before `since`.
+                    const news = snap.docs.filter((d) => !held.has(d.id) || savedAt(held.get(d.id)) < savedAt(d));
+                    fresh.push(...news);
+                    for (const d of news) held.set(d.id, d);
                 };
                 let since = head.since;
                 // The events kept by their id alone, as they are now.

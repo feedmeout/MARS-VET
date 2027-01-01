@@ -537,19 +537,30 @@ class FirebaseService {
         this._savingEvents?.add(event.eventId);
         try {
             await this._authSettled();
-            await this.db.collection('events').add(this._eventDoc(event));
+            await this._eventRef(event).set(this._eventDoc(event));
             return true;
         } catch (error) {
-            // The SDK sends a write again when the line drops before the
-            // answer came. "Already exists" answers the second copy: the
-            // event is in Firestore, and the queue would only add another.
-            if (error?.code === 'already-exists') return true;
             console.error('Firebase: Event save error:', error);
             this._enqueueOffline({ type: 'event', data: event });
             return false;
         } finally {
             this._savingEvents?.delete(event.eventId);
         }
+    }
+
+    /**
+     * Where one event is stored: under its own id (a random one for a row
+     * that carries none).
+     *
+     * The SDK sends a write again when the line drops or the page closes
+     * before the answer came, and the next page's replay sends the event once
+     * more. Each copy lands on the document that is there and changes nothing
+     * in it but the time of saving (firestore.rules, /events).
+     * @private
+     */
+    _eventRef(event) {
+        const events = this.db.collection('events');
+        return event?.eventId ? events.doc(event.eventId) : events.doc();
     }
 
     /**
@@ -586,10 +597,7 @@ class FirebaseService {
         if (refused.inARow > 12) return [];
         try {
             const batch = this.db.batch();
-            const eventsRef = this.db.collection('events');
-            events.forEach(event => {
-                batch.set(eventsRef.doc(), this._eventDoc(event));
-            });
+            events.forEach(event => batch.set(this._eventRef(event), this._eventDoc(event)));
             await batch.commit();
             refused.inARow = 0;
             return events;
@@ -636,10 +644,9 @@ class FirebaseService {
             // committed events stay committed. The localStorage
             // replay opts OUT of the re-enqueue: unsynced events
             // will be retried, and holding the same
-            // events in the offline queue too would land them twice as
-            // separate documents with random ids. The exports drop the
-            // copies by eventId, but the copies still cost writes and
-            // inflate raw counts.
+            // events in the offline queue too would send them twice. The
+            // second time changes nothing in the database, but it costs
+            // one of the day's writes.
             if (opts.requeue !== false) {
                 left.forEach(event => this._enqueueOffline({ type: 'event', data: event }));
             }
@@ -724,7 +731,7 @@ class FirebaseService {
      * Mark the device's own copies of events that are in Firestore now.
      *
      * An event whose live save failed is in two places, the offline queue and
-     * the session's copy, and each sent it: two documents for one event.
+     * the session's copy, and each would send it.
      * @private
      */
     _markLocalEvents(events) {

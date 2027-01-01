@@ -601,7 +601,9 @@ class DataExportManager {
      * localStorage replay skips anything so stamped. What it cannot cover is
      * the unload race — the confirmation is a Promise, the navigation unloads the
      * page first, so the stamp never reaches storage and the next page's
-     * replay writes the event again under a fresh random document id.
+     * replay sends the event again. Since January 2027 that is the same
+     * document (FirebaseService._eventRef); before, and on a phone that
+     * still runs an older version, a second one under a random id.
      * Event delivery is at-least-once by construction; eventId is the
      * idempotency key, and every consumer has to honour it.
      *
