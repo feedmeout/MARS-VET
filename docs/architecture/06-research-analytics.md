@@ -1307,7 +1307,6 @@ every page that loads an export module must load it first. It publishes
 |---|---|
 | `R16-AR-ONLY-PROCESS` (gap) | The process measures come from different instruments — the app for AR arms, self-report micro-surveys for paper arms — and the app-side set is null for paper rows in every app-side table. Neither null is a zero; do not pool or difference them. Paper lessons the teacher or an observer coded also appear in `observer_codes` (`data_source = OBSERVER_CODED`, same column names and keys, construct-equivalent but a different instrument); a lesson nobody coded has no observer row. The columns that *do* support a clean four-cell contrast are named explicitly. |
 | `C1-DNT` (gap) | Do Not Track / GPC students contribute no `sessions` or `events` rows, while their work and questionnaires appear normally. |
-| `FLCAS-EIGHT-ITEMS` (gap; a note on a name) | `sflcas_1` to `sflcas_8` are eight items from the Foreign Language Classroom Anxiety Scale (Horwitz, Horwitz and Cope, 1986), not the published S-FLCAS. Do not report them as the S-FLCAS; no item is reversed; report the reliability from the study's own data. No value and no column name has changed. |
 | `33b-paper-id-namespace` (discontinuity) | Two seams in the paper id space; `howToTell` explains `P_<hex8>` vs `P###` vs `S###` and names `questionnaires.paper_student_id` as the bridge. |
 | `O-07` (discontinuity) | One "Mark shared" press logged twice, **AR_ASYMMETRIC only** — a condition-correlated error. Raw `info_sharing_events` is never altered; `info_sharing_events_deduped` and `info_sharing_double_counted` ship beside it. Affected rows are **detected** (same role, same location, timestamps within `DEDUPE_WINDOW_MS = 2000`), not inferred from a date, because the fix reaches each device when that device loads the new bundle. |
 | `R14-PAPER-SYM-KIT` (discontinuity) | The printed station kit took no condition and produced the asymmetric layout for every paper class, so `PAPER_SYMMETRIC` rows may be labelled symmetric while receiving the asymmetric treatment. Not detectable from the data — establish it from the teacher's printing record. |
@@ -1456,6 +1455,7 @@ every page that loads an export module must load it first. It publishes
 | `CHECKLIST-OWN-PARTS` (discontinuity) | From 31 December 2026 the list "What to include" (a report without a form, weeks 4 to 6) names only the parts that the team writes. Before, it began with the report's own title and named lines that come filled in ("Location: Guest Arrival and Welcome"), each with a tick box. Every other line keeps its `itemIndex`, so a `checklist_tick` with `itemIndex` 0 in a built-in story comes from before. Ticks never counted toward `hints_used`. |
 | `SENT-REPORT-STAYS` (discontinuity) | From 31 December 2026 a report that the Recorder sent with no connection is the team's when it comes in, though a teammate has taken the seat, as long as no teammate has sent one. Before, it was refused and the teammate's older draft was handed in. Where the lesson ended first, the station has two `writing_submission` events: the draft handed in by the end, and the sent report, which has a `pendingSubmissionId` and is the one to analyse. Reports refused before are not brought back. |
 | `ROOM-BUTTON-BAR` (discontinuity) | From 31 December 2026 the camera view's button for the 3D models stands in the bottom bar, before Decide, and reads "See in 3D". Before, it lay on the picture as "Tap to see in 3D" and could cover a sign of the scene or a clue's reading until it was tapped. What a tap does, and `ar_camera_time`, are unchanged; how often it is tapped (`tapped_3d`) may differ. No mark in the data: date AR rows by the deploy. |
+| `SFLCAS-PUBLISHED-ITEMS` (discontinuity) | From 1 January 2027 `sflcas_1` to `sflcas_8` are the published short form, the S-FLCAS (Botes et al., 2022), in its own order and in a Greek translation made for this study. Items 4 and 5 are positive: an answer x counts as 6 - x in the means, and the item columns hold the answers as given. Before, eight other items of the long FLCAS (Horwitz, Horwitz and Cope, 1986) stood under the same names and none was reversed. A new export scores every stored answer as the S-FLCAS, so leave out answers from before the change. No mark in the data: date an answer by its `timestamp` and the deploy. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker
@@ -1673,25 +1673,25 @@ Instruments and waves (`SECTIONS` in the page):
 
 | Construct | Codes | Waves | Scale |
 |---|---|---|---|
-| Foreign language anxiety | `sflcas_1..8` | T1, T2, T3 | 5-point agreement |
+| Foreign language anxiety (S-FLCAS) | `sflcas_1..8` | T1, T2, T3 | 5-point agreement |
 | WTC | `wtc_meaning_1..5`, `wtc_form_1..5` | T1, T2, T3 | 5-point |
 | Cognitive load | `icl_1..2`, `ecl_1..3`, `gcl_1..2` | T2 only | 7-point |
 | Condition checks | `manip_asymmetry`, `manip_sharing`, `manip_role_clarity` | T2, T3 | 5-point agreement |
 | Demographics | `age, gender, l1, years_english, prior_ar_experience, prior_vr_experience` | T1 only | — |
 
 Scoring lives in the export, not the page: `research-analytics-export._scoreWave()`
-takes **per-item means** with **no reverse-coded anxiety items** —
-`sflcas_total`, `wtc_meaning_total`, `wtc_form_total`, `wtc_total` (all ten WTC
+takes **per-item means** — `sflcas_total` (with **anxiety items 4 and 5
+reversed**), `wtc_meaning_total`, `wtc_form_total`, `wtc_total` (all ten WTC
 items), `icl_mean`, `ecl_mean`, `gcl_mean`.
 
-The anxiety items are eight items from the Foreign Language Classroom Anxiety
-Scale (Horwitz, Horwitz and Cope, 1986), chosen for this study. The column names
-read like the published short form, the S-FLCAS (Botes et al., 2022,
-doi 10.1093/applin/amac018), but the set is not that instrument: the S-FLCAS has
-two reverse-scored items and one on volunteering answers, and none of the three
-is here. The scores must not be reported as the S-FLCAS, and the reliability of
-the set must be reported from the study's own data (register note
-`FLCAS-EIGHT-ITEMS`).
+The anxiety items are the published short form of the Foreign Language Classroom
+Anxiety Scale, the S-FLCAS (Botes et al., 2022, doi 10.1093/applin/amac018,
+CC BY 4.0), in its own order and with "English" for "FL". The Greek was
+translated for this study and translated back, as no published Greek version was
+found, so the reliability must be reported from the study's own data. Items 4
+(not worried about mistakes) and 5 (confident when speaking) are positive: an
+answer x counts as 6 - x in `sflcas_total`, and the columns `sflcas_4` and
+`sflcas_5` hold it as given (register note `SFLCAS-PUBLISHED-ITEMS`).
 
 Identity has two branches:
 

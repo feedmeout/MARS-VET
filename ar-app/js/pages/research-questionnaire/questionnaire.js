@@ -42,9 +42,13 @@
     //    written under exactly the same name so exports align with the analysis
     //    workbooks column-for-column. Greek wording follows the study's
     //    back-translated administration versions; the English source text
-    //    (Horwitz, Horwitz & Cope 1986; Peng & Woodrow 2010; Klepsch et al.
-    //    2017) is kept for the EN toggle. The sflcas_ items are eight items of
-    //    the FLCAS, not the published S-FLCAS (note FLCAS-EIGHT-ITEMS).
+    //    (Botes et al. 2022; Peng & Woodrow 2010; Klepsch et al. 2017) is kept
+    //    for the EN toggle. The sflcas_ items are the published S-FLCAS in its
+    //    own order (Botes et al. 2022, doi 10.1093/applin/amac018, CC BY 4.0),
+    //    with "English" for "FL"; their Greek was translated for this study and
+    //    translated back. `reversed` marks the two positive ones: the answer is
+    //    stored as given and the export turns it round in the score
+    //    (_scoreWave; note SFLCAS-PUBLISHED-ITEMS).
     const SCALES = {
         agree5: {
             n: 5,
@@ -80,14 +84,14 @@
             id: 'sflcas', waves: ['T1', 'T2', 'T3'], scale: 'agree5',
             title: { el: 'Μέρος 1 — Πώς νιώθεις στο μάθημα των Αγγλικών', en: 'Part 1 — How you feel in your English class' },
             items: [
-                { code: 'sflcas_1', el: 'Δεν νιώθω ποτέ απόλυτα σίγουρος/η για τον εαυτό μου όταν μιλάω στο μάθημα των Αγγλικών.', en: 'I never feel quite sure of myself when I am speaking in my English class.' },
-                { code: 'sflcas_2', el: 'Τρέμω όταν ξέρω ότι πρόκειται να με σηκώσουν στο μάθημα των Αγγλικών.', en: 'I tremble when I know that I’m going to be called on in English class.' },
-                { code: 'sflcas_3', el: 'Με τρομάζει όταν δεν καταλαβαίνω τι λέει ο καθηγητής στα Αγγλικά.', en: 'It frightens me when I don’t understand what the teacher is saying in English.' },
-                { code: 'sflcas_4', el: 'Κατά τη διάρκεια του μαθήματος των Αγγλικών, πιάνω τον εαυτό μου να σκέφτεται πράγματα που δεν έχουν καμία σχέση με το μάθημα.', en: 'During English class, I find myself thinking about things that have nothing to do with the course.' },
-                { code: 'sflcas_5', el: 'Σκέφτομαι συνέχεια ότι οι άλλοι μαθητές είναι καλύτεροι από εμένα στα Αγγλικά.', en: 'I keep thinking that the other students are better at English than I am.' },
+                { code: 'sflcas_1', el: 'Ακόμη κι αν είμαι καλά προετοιμασμένος/η για το μάθημα των Αγγλικών, νιώθω άγχος γι’ αυτό.', en: 'Even if I am well prepared for English class, I feel anxious about it.' },
+                { code: 'sflcas_2', el: 'Νιώθω πάντα ότι οι άλλοι μαθητές μιλούν Αγγλικά καλύτερα από εμένα.', en: 'I always feel that the other students speak English better than I do.' },
+                { code: 'sflcas_3', el: 'Νιώθω την καρδιά μου να χτυπά δυνατά όταν πρόκειται να με σηκώσουν στο μάθημα των Αγγλικών.', en: 'I can feel my heart pounding when I’m going to be called on in English class.' },
+                { code: 'sflcas_4', reversed: true, el: 'Δεν ανησυχώ μήπως κάνω λάθη στο μάθημα των Αγγλικών.', en: 'I don’t worry about making mistakes in English class.' },
+                { code: 'sflcas_5', reversed: true, el: 'Νιώθω αυτοπεποίθηση όταν μιλάω στο μάθημα των Αγγλικών.', en: 'I feel confident when I speak in English class.' },
                 { code: 'sflcas_6', el: 'Αγχώνομαι και μπερδεύομαι όταν μιλάω στο μάθημα των Αγγλικών.', en: 'I get nervous and confused when I am speaking in my English class.' },
-                { code: 'sflcas_7', el: 'Νιώθω την καρδιά μου να χτυπά δυνατά όταν πρόκειται να με σηκώσουν στο μάθημα των Αγγλικών.', en: 'I feel my heart pounding when I’m going to be called on in English class.' },
-                { code: 'sflcas_8', el: 'Φοβάμαι ότι οι άλλοι μαθητές θα γελάσουν μαζί μου όταν μιλάω Αγγλικά.', en: 'I am afraid that the other students will laugh at me when I speak English.' }
+                { code: 'sflcas_7', el: 'Με πιάνει πανικός όταν πρέπει να μιλήσω χωρίς προετοιμασία στο μάθημα των Αγγλικών.', en: 'I start to panic when I have to speak without preparation in English class.' },
+                { code: 'sflcas_8', el: 'Ντρέπομαι να σηκώσω το χέρι μου για να απαντήσω στο μάθημα των Αγγλικών.', en: 'It embarrasses me to volunteer answers in my English class.' }
             ]
         },
         {

@@ -935,13 +935,17 @@ class ResearchAnalyticsExport {
     // ==========================================
 
     /**
-     * Score one questionnaire wave. Item codes and scoring follow the study
-     * appendix and the analysis workbooks exactly: NO reverse-coded anxiety
-     * items, WTC split 5 meaning / 5 form, subscale scores are per-item
-     * means. Missing components resolve to null, never NaN.
+     * Score one questionnaire wave. Subscale scores are per-item means, WTC
+     * split 5 meaning / 5 form. The anxiety items are the published S-FLCAS
+     * (Botes et al. 2022): 4 and 5 are positive, so an answer x counts as
+     * 6 - x and a higher mean is more anxious. The item columns hold the
+     * answers as given. Missing components resolve to null, never NaN.
      */
     _scoreWave(s) {
-        const sflcas = [1, 2, 3, 4, 5, 6, 7, 8].map(i => s[`sflcas_${i}`]);
+        // Only an answer is turned round: 6 - null would count as a 6.
+        const turned = (v) => (typeof v === 'number' ? 6 - v : v);
+        const sflcas = [1, 2, 3, 4, 5, 6, 7, 8].map(i => s[`sflcas_${i}`])
+            .map((v, i) => (i === 3 || i === 4 ? turned(v) : v));
         const wtcMeaning = [1, 2, 3, 4, 5].map(i => s[`wtc_meaning_${i}`]);
         const wtcForm = [1, 2, 3, 4, 5].map(i => s[`wtc_form_${i}`]);
         return {
@@ -1568,9 +1572,9 @@ class ResearchAnalyticsExport {
             const avgHintsUsed = this.calculateMean(studentStations.map(s => s.hints_used));
             const avgProfessionalVocabRatio = this.calculateMean(studentStations.map(s => s.professional_vocab_ratio));
 
-            // Calculate pre-post change scores (per-item means, no
-            // reverse-coding — see _scoreWave), to the three decimals of the
-            // means: a mean of eight items moves in steps of 0.125.
+            // Calculate pre-post change scores (per-item means, see
+            // _scoreWave), to the three decimals of the means: a mean of
+            // eight items moves in steps of 0.125.
             // Seam CHANGE-SCORE-DECIMALS.
             const preScore = pretest ? this._scoreWave(pretest) : null;
             const postScore = posttest ? this._scoreWave(posttest) : null;
@@ -4184,10 +4188,8 @@ class ResearchAnalyticsExport {
             cefr_level: 'CEFR level of the class (most recent session)',
             years_english: 'Years of prior English study',
             prior_ar_experience: 'Self-reported prior AR experience',
-            // Not the published S-FLCAS, whatever the column names suggest.
-            // Note FLCAS-EIGHT-ITEMS.
-            sflcas_total: 'Foreign language anxiety, mean of eight FLCAS items (not the published S-FLCAS), pre (T1)',
-            sflcas_total_post: 'Foreign language anxiety, mean of eight FLCAS items, post',
+            sflcas_total: 'Foreign language anxiety, S-FLCAS, mean of 8 items with 4 and 5 reversed, pre (T1)',
+            sflcas_total_post: 'Foreign language anxiety, S-FLCAS, mean of 8 items with 4 and 5 reversed, post',
             sflcas_change: 'Foreign language anxiety change (post minus pre)',
             wtc_total: 'Willingness to communicate, pre (T1)',
             wtc_total_post: 'Willingness to communicate, post',
@@ -4209,7 +4211,7 @@ class ResearchAnalyticsExport {
             // The delayed wave. Change scores are measured against the
             // PRE-test, not against T2: retention asks what survived from
             // baseline. Empty for a student who did not sit T3 — not zero.
-            sflcas_total_delayed: 'Foreign language anxiety, mean of eight FLCAS items, delayed post (T3)',
+            sflcas_total_delayed: 'Foreign language anxiety, S-FLCAS, mean of 8 items with 4 and 5 reversed, delayed post (T3)',
             wtc_total_delayed: 'Willingness to communicate, delayed post (T3)',
             sflcas_change_delayed: 'Foreign language anxiety change, T3 minus T1 (retention)',
             wtc_change_delayed: 'WTC change, T3 minus T1 (retention)',

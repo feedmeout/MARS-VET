@@ -189,20 +189,6 @@
         whyNotQuantified: 'Counting suppressed sessions would require the suppressed ' +
             'device to report itself, which is the collection the signal refuses. ' +
             'The gap is disclosed instead of measured.',
-    }, {
-        // A note on a name, not a gap in the data and not a break in time.
-        id: 'FLCAS-EIGHT-ITEMS',
-        summary: 'sflcas_1 to sflcas_8 are eight items from the Foreign Language Classroom Anxiety Scale (Horwitz, Horwitz ' +
-            'and Cope, 1986), chosen for this study. They are NOT the published short form, the S-FLCAS (Botes et al., 2022, ' +
-            'doi 10.1093/applin/amac018), which has two reverse-scored items and one on volunteering answers; none of the ' +
-            'three is here. Do not report the scores as the S-FLCAS, and do not compare them with its norms or its published ' +
-            'reliability. No item is reversed: a score is the plain mean of the eight, and higher means more anxious. Report ' +
-            'the reliability of the set from the data of the study. The column names stay as they are.',
-        affects: ['sflcas_1 to sflcas_8', 'sflcas_total', 'sflcas_total_post', 'sflcas_change',
-                  'sflcas_total_delayed', 'sflcas_change_delayed'],
-        doesNotAffect: ['wtc_total', 'wtc_total_post', 'wtc_change', 'icl_mean', 'ecl_mean', 'gcl_mean'],
-        quantified: false,
-        whyNotQuantified: 'Nothing is missing and no value has changed: the note says what the items are.',
     }],
         knownDiscontinuities: [MARSVET_PAPER_ID_SEAM, {
         id: 'O-07',
@@ -4392,6 +4378,28 @@
         },
         notFolded: 'Ticks never counted toward hints_used, and saved ticks stay as recorded. The forms of weeks 0 to 3 ' +
             'are untouched.'
+    }, {
+        id: 'SFLCAS-PUBLISHED-ITEMS',
+        metric: 'sflcas_1 to sflcas_8 of the questionnaires and the anxiety scores taken from them (sflcas_total, ' +
+            'sflcas_total_post, sflcas_total_delayed, sflcas_change, sflcas_change_delayed)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The eight anxiety items are the published short form, the S-FLCAS (Botes et al., 2022, doi ' +
+            '10.1093/applin/amac018), in its own order, in a Greek translation made for this study. Items 4 (not worried ' +
+            'about mistakes) and 5 (confident when speaking) are positive: an answer x counts as 6 - x in the mean, and a ' +
+            'higher mean is more anxious. Before, eight other items of the long FLCAS (Horwitz, Horwitz and Cope, 1986) ' +
+            'stood under the same column names and none was reversed; those scores are not S-FLCAS scores.',
+        fixCommittedUtc: '2027-01-01',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Not marked in the data: date an answer by its timestamp and the deploy.',
+        columns: {
+            raw: 'sflcas_1 to sflcas_8',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'The item columns hold the answers as given: reverse sflcas_4 and sflcas_5 before working out a ' +
+            'reliability from them. A new export scores every stored answer as the S-FLCAS, so leave out answers from ' +
+            'before the change: they belong to other items and cannot be pooled or compared with later ones.'
     }],
     };
     }
