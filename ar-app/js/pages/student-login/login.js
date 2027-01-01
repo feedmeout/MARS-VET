@@ -885,6 +885,20 @@
             return db.waitForPendingWrites().catch(() => db.waitForPendingWrites()).catch(() => {});
         }
 
+        // Does the database's limit for the day hold the work back? The connection
+        // is fine then, and the work goes out after 10:00. One read asks: a used-up
+        // read limit refuses the read itself, a used-up write limit the end of it.
+        function atDailyLimit() {
+            return new Promise((resolve) => {
+                const answer = (err) => resolve(!!err && err.code === 'resource-exhausted');
+                setTimeout(answer, 12000);
+                try {
+                    const me = db.doc('students/' + currentUser.uid);
+                    db.runTransaction((tx) => tx.get(me).catch((err) => { answer(err); throw err; })).then(() => answer(), answer);
+                } catch (_) { answer(); }
+            });
+        }
+
         // Logout
         async function handleLogout() {
             if (handleLogout.busy) return;
@@ -893,12 +907,16 @@
             // written without a connection on a phone handed to the next
             // student. It goes out first; when it cannot, the student decides,
             // as with the app's own Log out (js/pages/index/me-panel.js).
+            let limit = false;
+            const asks = setTimeout(() => { limit = atDailyLimit(); }, 1000);
             const sent = await Promise.race([
                 workSent.then(() => true),
                 new Promise((resolve) => setTimeout(() => resolve(false), 5000))
             ]);
-            if (!sent && !(await mvConfirm(joinI18n('studentLogin.unsent',
-                'Your latest work has not been sent yet. If you log out now, it is lost. Check your connection first.'),
+            clearTimeout(asks);
+            if (!sent && !(await mvConfirm(await limit
+                ? joinI18n('studentLogin.unsentLimit', 'Your latest work has not been sent yet. If you log out now, it is lost. Do not log out: open the app here in the morning, after 10:00.')
+                : joinI18n('studentLogin.unsent', 'Your latest work has not been sent yet. If you log out now, it is lost. Check your connection first.'),
                 { title: joinI18n('studentLogin.unsentTitle', 'Log out now?'),
                   okText: joinI18n('studentLogin.unsentOk', 'Log out anyway'),
                   cancelText: joinI18n('studentLogin.unsentCancel', 'Cancel'), danger: true }))) {

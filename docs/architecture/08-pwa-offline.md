@@ -565,7 +565,8 @@ synchronous throw, such as "already started", as a rejection).
 
 - `ar-app/js/pages/student-login/login.js`: what a student wrote without a
   connection goes out from the login page too, and its "Sign out" waits for it
-  and asks when it cannot be sent, as the app's Log out does, since signing out
+  and asks when it cannot be sent, as the app's Log out does (at the limit for the
+  day both say to open the app after 10:00; here one read asks, `atDailyLimit`), since signing out
   clears the cache.
 
 Between tabs the cache keeps its state in `localStorage`, and a write that fails

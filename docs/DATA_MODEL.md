@@ -546,7 +546,7 @@ The transactional 30 s team-undo window.
 |---|---|---|
 | `teamId` | string | team channel (rules cap 256) |
 | `recorderStudentId` | string \| null \| deleted | submitter's id, removed at purge |
-| `submittedByRole` | string \| null | which **role** pressed Submit (lower-cased, ≤ 40 chars) |
+| `submittedByRole` | string \| null | which **role** pressed Submit (lower-cased, ≤ 40 chars); `recorder` where one student holds the Recorder and the Critic |
 | `sessionId` | string, optional | the running lesson (`classSessions` id) |
 | `scenarioId` | string | scenario |
 | `locationIndex` | number | station index |
@@ -1065,7 +1065,8 @@ The transactional 30 s team-undo window.
   by stripping `/ \ # ? %` and truncating to 100 chars, or the literal `'default'`
   (`ar-app/js/leaderboard-system.js`).
 - **Writer**: `LeaderboardSystem.publishClassSnapshots` in teacher context —
-  `set({className, teams: [...], updatedAt: ISO, publishedBy: uid})`. `teams`
+  `set({className, classId, teams: [...], updatedAt: ISO, publishedBy: uid})`. `classId`
+  is the class's id in `teacherClasses` (`C01`), left out where it is not known. `teams`
   merges AR standings (from the publisher's own `sessions`) with PAPER-arm entries computed
   from `paperProgress` + `teams` (`_fetchPaperTeamEntries`). Runs are grouped by the
   class's id and published under its name in `teacherClasses`, so a renamed class keeps
@@ -1084,14 +1085,17 @@ The transactional 30 s team-undo window.
   at the default.
   Additive: entries published before it, and paper entries (grade means, not weighted
   composites), have no `weights`.
-- **Readers**: `fetchPublishedClassTeams` does an unauthenticated-friendly
-  whole-collection `.get()` behind a 5 s race and matches the student's own
-  team client-side. Loaded by `student-progress.html`, `hub.html` and
+- **Readers**: `fetchPublishedClassTeams`, behind a 5 s race. A student's phone gets the
+  doc under its class link's name; where that is missing (the class was renamed) or belongs
+  to another class that got the name, it lists that one teacher's docs and takes the one
+  with its own team's `classId`. It never matches by a team's name alone, so a student of a
+  deleted class sees no standings. Loaded by `student-progress.html`, `hub.html` and
   `analytics/teacher-dashboard.html`.
-- **Rules**: `read: if true`; `create, update` teacher **and**
-  `classId.split('__')[0] == request.auth.uid`, binding the doc id to the caller, with
-  keys locked to `['className','teams','updatedAt','publishedBy']`, `teams` capped at
-  200, and `publishedBy == uid`; `delete` owner-teacher or admin.
+- **Rules**: `get: if true`; `list` signed in, or admin; `create, update` teacher **and**
+  the doc id's first part (before `__`) `== request.auth.uid`, binding the doc id to the
+  caller, with keys locked to `['className','classId','teams','updatedAt','publishedBy']`,
+  `classId` a string, `teams` capped at 200, and `publishedBy == uid`; `delete`
+  owner-teacher or admin.
 
 ### paperProgress
 

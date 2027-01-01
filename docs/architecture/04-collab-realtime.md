@@ -1357,11 +1357,14 @@ appends `Score Basis` (Composite, Writing grade or Participation). Paper teams
 have no app-only breakdown or health verdict. Participation counts attendance
 and station boxes and stays out of the class mean and top score. Document id `{teacherUid}__{class}`
 so teachers never clobber each other. `fetchPublishedClassTeams` reads
-it back scoped: student context matches by own-team presence; teacher context
+it back scoped: student context takes the document under the class link's name, or
+the one with the `classId` of the phone's own team; teacher context
 only among the owning teacher's documents, never cross-teacher by class name.
 When a class is deleted the hub deletes its document, and when it is renamed it
 moves it to the new name (`retireClassSnapshot`), so the next class that gets
-the old name does not show these teams to its students.
+the old name does not show these teams to its students. The id tells the two
+apart on the phone: a renamed class is found by it, and a student of a deleted
+class sees no standings, not those of the teacher's other class.
 
 ### UI (`ar-app/js/leaderboard-ui.js`)
 

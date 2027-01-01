@@ -67,6 +67,17 @@ test('Back and Forward go through the tabs and classes the teacher opened, and l
     await page.waitForURL(/\/demo\.html/);
 });
 
+test('a step is there as soon as the click is done, though the page is still busy', async ({ page }) => {
+    // Back pressed while Analytics loads its dashboard left out the tab before it.
+    const places = await page.evaluate(() => ['content-library', 'analytics-hub'].map((tab) => {
+        document.querySelector(`.tab-nav .tab-btn[data-on-click*="${tab}"]`).click();
+        return history.state && history.state.hubPlace.tab;
+    }));
+    expect(places).toEqual(['content-library', 'analytics-hub']);
+    await page.goBack();
+    await expect(page.locator('.tab-content.active')).toHaveAttribute('id', 'content-library');
+});
+
 test('Back does not open a class that is no longer there, and a page loaded again keeps its steps', async ({ page, isMobile }) => {
     test.skip(isMobile, 'the same at any width');
     const errors = [];
@@ -142,6 +153,30 @@ test('Back closes an open question or the New class form first, and the tab stay
     await expect(title).toContainText(names[own]);
     await page.goBack();
     await expect(title).toContainText(names[other]);
+});
+
+test('Back closes "Delete Team?" and the scene library first, and the tab stays', async ({ page }) => {
+    await page.locator('.mc-class-btn').first().click();
+    const opener = page.locator('.tm8-icon-btn--danger').first(), question = page.locator('.tm-confirm-dialog');
+    await opener.click();
+    await expect(question).toBeVisible();
+    await page.goBack();
+    await expect(question).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await expect(page.locator('#mc-class-tabs [aria-selected="true"]')).toHaveAttribute('data-tab', 'teams');
+
+    await page.evaluate(() => document.querySelector('.tab-nav .tab-btn[data-on-click*="content-library"]').click());
+    await page.locator('button[data-cl-tab="scene-builder"]').click();
+    const library = page.locator('[data-scene-library]'), builder = page.locator('button[data-cl-tab="scene-builder"]');
+    await page.evaluate(() => { SceneLibrary.open({ packs: [], opener: document.querySelector('button[data-cl-tab="scene-builder"]') }); });
+    await expect(library).toBeVisible();
+    await page.goBack();
+    await expect(library).toHaveCount(0);
+    await expect(builder).toHaveClass(/active/);
+
+    // Nothing is open: Back goes to the tab before.
+    await page.goBack();
+    await expect(builder).not.toHaveClass(/active/);
 });
 
 test('leaving the hub with a name in the New class form is asked about', async ({ page }) => {

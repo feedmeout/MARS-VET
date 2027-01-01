@@ -440,14 +440,27 @@
                 hubStep = n;
             } catch (_) { /* Back works as before */ }
         }
-        // Back over an open question or the New class form closes that first, as
+        // Closes the card that stands open on the screen, as Cancel does: a question,
+        // "Delete Team?", the scene library or a story's preview. Never by a click on
+        // its button: a click keeps a step, and the browser has moved already.
+        let hubCloseStoryPreview = null;
+        function hubCloseCard() {
+            const shown = (card) => (document.querySelector(card)?.getClientRects().length || 0) > 0;
+            if (mvCancelCard()) return true;
+            if (shown('.tm-confirm-dialog')) TeamManagerUI._closeConfirm();
+            else if (shown('[data-scene-library]')) SceneLibrary.close();
+            else if (shown('#story-preview-modal')) hubCloseStoryPreview();
+            else return false;
+            return true;
+        }
+        // Back over an open card or the New class form closes that first, as
         // Cancel does: the browser has moved already, so it is sent back to the
         // step the page shows, and the tab stays.
         async function hubOnBack(e) {
             const state = e.state;
             if (!state || !state.hubPlace || state.hubStep === hubStep) return;
             const form = document.getElementById('mc-v2-create-class-modal');
-            const question = mvCancelCard();
+            const question = hubCloseCard();
             if (!question && !(form && form.getClientRects().length)) {
                 hubStep = state.hubStep;
                 hubGoToPlace(state.hubPlace);
@@ -473,17 +486,23 @@
                 mcRenderClassList();
             }
         }
+        // Before the click's own work: the step it starts from is where the
+        // page is now (it may have moved by itself, or a class got a new name).
+        let hubFrom = null;
+        function hubBeforeClick() {
+            hubFrom = hubPlace();
+            hubKeepPlace(hubFrom);
+            setTimeout(hubAfterClick, 0);   // for a click that is stopped on its way up
+        }
+        // At the end of the click itself. A timer alone came late on a busy page
+        // (Analytics loads its dashboard), and Back went two steps.
+        function hubAfterClick() {
+            const to = hubPlace();
+            if (JSON.stringify(to) !== JSON.stringify(hubFrom)) hubKeepPlace(to, true);
+        }
         document.addEventListener('DOMContentLoaded', () => {
-            // Before the click's own work: the step it starts from is where the
-            // page is now (it may have moved by itself, or a class got a new name).
-            window.addEventListener('click', () => {
-                const from = hubPlace();
-                hubKeepPlace(from);
-                setTimeout(() => {
-                    const to = hubPlace();
-                    if (JSON.stringify(to) !== JSON.stringify(from)) hubKeepPlace(to, true);
-                }, 0);
-            }, true);
+            window.addEventListener('click', hubBeforeClick, true);
+            window.addEventListener('click', hubAfterClick);
             hubStep = (history.state && history.state.hubStep) || 0;   // a page loaded again
             window.addEventListener('popstate', hubOnBack);
         });
@@ -18615,7 +18634,7 @@
             const closeBtn = preview.querySelector('#story-preview-close');
             wizard.insertBefore(preview, wizard.firstChild);
             const restore = MV.html.focusCard(preview, closeBtn);
-            const close = () => {
+            const close = hubCloseStoryPreview = () => {
                 document.removeEventListener('keydown', onKey);
                 preview.remove();
                 restore();

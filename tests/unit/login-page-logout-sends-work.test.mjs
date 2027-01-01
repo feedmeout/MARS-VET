@@ -13,6 +13,9 @@
  *
  * Fails against the unmodified tree: 4 of 4.
  *
+ * At the database's limit for the day the connection is fine, and the question
+ * sent the student to check it. The last two tests fail on that code.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -24,8 +27,9 @@ import { repoSource } from './source.mjs';
 const LOGIN = repoSource('ar-app/js/pages/student-login/login.js');
 
 /** The real login page with a student signed in; `queue()` settles when their earlier writes are sent. */
-async function page({ queue, answer }) {
-    const calls = [];
+async function page({ queue, answer, read = async () => ({}), commit = async () => {} }) {
+    const calls = [], asked = [];
+    let reads = 0;
     let observe, options;
     const el = () => ({ classList: { add() {}, remove() {}, contains: () => false }, setAttribute() {}, querySelector: () => null, style: {} });
     const user = { uid: 'a', email: 'a@example.invalid', displayName: 'Student A', emailVerified: true, metadata: {}, providerData: [] };
@@ -33,6 +37,8 @@ async function page({ queue, answer }) {
     const db = {
         waitForPendingWrites: () => { calls.push('wait'); return queue(); },
         collection: () => ({ doc: () => ({ get: async () => ({ exists: false }), set: async () => { calls.push('own write'); } }) }),
+        doc: (path) => path,
+        runTransaction: async (work) => { reads++; await work({ get: (ref) => { assert.equal(ref, 'students/a'); return read(); } }); await commit(); },
     };
     const window = {
         IS_FIREBASE_CONFIGURED: true,
@@ -48,13 +54,13 @@ async function page({ queue, answer }) {
         MV: { fb: { ensure: (o) => { options = o; return { auth, db, persistence: Promise.resolve() }; } } },
         document: { addEventListener() {}, getElementById: el, querySelector: el, querySelectorAll: () => [] },
         requestAnimationFrame() {}, Promise, Date, Map,
-        mvConfirm: async (message) => { calls.push('ask'); assert.match(message, /has not been sent/); return answer; },
+        mvConfirm: async (message) => { calls.push('ask'); asked.push(message); assert.match(message, /has not been sent/); return answer; },
         // The waits run at a hundredth of their length.
         setTimeout: (f, ms) => setTimeout(f, ms / 100), clearTimeout,
     };
     vm.runInNewContext(LOGIN, ctx);
     await observe(user);
-    return { calls, options, logout: () => ctx.handleLogout() };
+    return { calls, asked, options, reads: () => reads, logout: () => ctx.handleLogout() };
 }
 const never = () => new Promise(() => {});
 
@@ -74,6 +80,30 @@ test('unsent work: Cancel keeps the account and the queue, and a second press as
     const p = await page({ queue: never, answer: false });
     await p.logout(); await p.logout();
     assert.deepEqual(p.calls.slice(3), ['ask', 'ask']);
+});
+
+const refuses = (code) => async () => { throw Object.assign(new Error(code), { code }); };
+
+test('at the limit for the day the question names the morning, not the connection', async () => {
+    // The limit for reads refuses the read; the limit for writes lets it through and refuses the end.
+    for (const limit of [{ read: refuses('resource-exhausted') }, { commit: refuses('resource-exhausted') }]) {
+        const p = await page({ queue: never, answer: false, ...limit });
+        await p.logout();
+        assert.equal(p.asked.length, 1);
+        assert.match(p.asked[0], /Do not log out: open the app here in the morning, after 10:00\./);
+    }
+});
+
+test('with no connection the question names it, and work that has gone out costs no read', async () => {
+    for (const cut of [{ read: refuses('unavailable') }, { read: never }, {}]) {
+        const p = await page({ queue: never, answer: false, ...cut });
+        await p.logout();
+        assert.match(p.asked[0], /Check your connection first\./);
+        assert.equal(p.reads(), 1);
+    }
+    const sent = await page({ queue: async () => {} });
+    await sent.logout();
+    assert.equal(sent.reads(), 0);
 });
 
 test('unsent work: the phone can still go to the next student', async () => {
