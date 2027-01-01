@@ -37,7 +37,8 @@ async function page({ queue, answer, read = async () => ({}), commit = async () 
     const db = {
         waitForPendingWrites: () => { calls.push('wait'); return queue(); },
         collection: () => ({ doc: () => ({ get: async () => ({ exists: false }), set: async () => { calls.push('own write'); } }) }),
-        runTransaction: async (work) => { reads++; await work({ get: read }); await commit(); },
+        doc: (path) => path,
+        runTransaction: async (work) => { reads++; await work({ get: (ref) => { assert.equal(ref, 'students/a'); return read(); } }); await commit(); },
     };
     const window = {
         IS_FIREBASE_CONFIGURED: true,

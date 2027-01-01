@@ -893,7 +893,7 @@
                 const answer = (err) => resolve(!!err && err.code === 'resource-exhausted');
                 setTimeout(answer, 12000);
                 try {
-                    const me = db.collection('students').doc(currentUser.uid);
+                    const me = db.doc('students/' + currentUser.uid);
                     db.runTransaction((tx) => tx.get(me).catch((err) => { answer(err); throw err; })).then(() => answer(), answer);
                 } catch (_) { answer(); }
             });
