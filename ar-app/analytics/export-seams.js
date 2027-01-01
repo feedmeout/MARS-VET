@@ -4481,6 +4481,29 @@
         },
         notFolded: 'Stored grades stay as the teacher saved them. The check is logged as before, and no grade is worked ' +
             'out from it for a free text.'
+    }, {
+        id: 'WORD-BANK-SIX-WORDS',
+        metric: 'The word bank of the writing page (scaffolding_intensity_delivered.wordBankTermsCount, hint_usage of ' +
+            'hintType word_bank) and the words on the printed report sheet',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Each writing task has helper words: everyday words of its station, at A2 or B1 in the CEFR-J Wordlist. ' +
+            'In the app they fill the word bank up to six words for a class at any level; before, a class at B1 or ' +
+            'below had one or two words at most refrigeration stations. On a Greek page each word of the bank shows its ' +
+            'Greek. On paper the helper words stand on one line under the station\'s terms, for every class.',
+        fixCommittedUtc: '2027-01-01',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment. In the paper ' +
+            'arms the change starts with the set that the teacher printed after it, and paper leaves no timestamp.',
+        detection: 'wordBankTermsCount is 6 or more in every scaffolding_intensity_delivered whose word bank is on offer. ' +
+            'A hint_usage of hintType word_bank that names a word outside the station\'s vocabulary comes from this ' +
+            'build. The paper rows need the printing record.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the words are a change to the scaffold, not an error. The stations\' terms, ' +
+            'their levels and every measure of vocabulary use are unchanged.'
     }],
     };
     }

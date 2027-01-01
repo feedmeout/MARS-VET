@@ -209,9 +209,11 @@ test('case 5: a teacher-made scenario falls back to the template, level by level
     assert.deepEqual(Array.from(W.CEFR_LEVELS), LEVELS);
 });
 
+// The helper words that follow the terms: word-bank-every-level.test.mjs.
 test('case 6: the word bank lists the terms at or below the tier', () => {
     const tourism01 = ALL.find((x) => x.sc.id === 'tourism-01').sc.locations[0];
-    const terms = (tier) => Array.from(W.getCEFRWordBankTerms(tourism01, tier), (v) => v.term);
+    const termsAt = (loc, tier) => Array.from(W.getCEFRWordBankTerms(loc, tier)).filter((v) => v.definition).map((v) => v.term);
+    const terms = (tier) => termsAt(tourism01, tier);
     const byTier = (t) => vocabOf(tourism01).filter((v) => v.cefr === t).map((v) => v.term);
     assert.ok(byTier('A2').length && byTier('B1').length && byTier('B2').length, 'fixture: all three tiers present');
     assert.deepEqual(terms('A2'), byTier('A2'));
@@ -223,7 +225,7 @@ test('case 6: the word bank lists the terms at or below the tier', () => {
     const hvac01 = ALL.find((x) => x.sc.id === 'hvac-refrigeration-01').sc.locations[0];
     assert.ok(!vocabOf(hvac01).some((v) => v.cefr === 'A2'), 'fixture: no A2 term');
     const easiest = vocabOf(hvac01).filter((v) => v.cefr === 'B1').map((v) => v.term);
-    assert.deepEqual(Array.from(W.getCEFRWordBankTerms(hvac01, 'A2'), (v) => v.term), easiest);
+    assert.deepEqual(termsAt(hvac01, 'A2'), easiest);
     // An untiered term (a teacher-made scenario) is offered at every tier;
     // the older location-level vocabulary is read too.
     const custom = { vocabulary: [{ term: 'pallet' }, { term: 'forklift', cefr: 'B2' }, { term: '  ' }, null] };

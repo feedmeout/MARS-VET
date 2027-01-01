@@ -48,7 +48,7 @@ test('1. at the two stations a class at B1 or below gets terms below B2, a B2 cl
         assert.equal(location.id, id);
         for (const level of ['A1', 'A2', 'B1']) {
             const terms = bank(scenario, location, level);
-            assert.deepEqual(terms.map((v) => v.term), added, `${id} at ${level}`);
+            assert.deepEqual(terms.filter((v) => v.definition).map((v) => v.term), added, `${id} at ${level}`);
             assert.ok(terms.every((v) => RANK[v.cefr] < RANK.B2), `${id} at ${level}: below B2`);
         }
         assert.equal(bank(scenario, location, 'B2').length, vocab(location).length, `${id} at B2: every term`);

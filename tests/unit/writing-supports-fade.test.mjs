@@ -86,6 +86,7 @@ const METHODS = [
     'switchScaffoldLevel(level, opts = {}) {',
     '_resolveWritingSupports(level, scaffold) {',
     '_renderWritingSupports(state) {',
+    '_greekWord(entry) {',
     '_applyWritingSupportVisibility(state) {',
     'toggleWritingSupport(name) {',
     'insertWordBankTerm(index) {',
@@ -235,9 +236,11 @@ test('case 1: HIGH week, a class left at B1 — template, visible word bank, exa
     assert.deepEqual(s.pressed(), { wordBank: true, sentenceStarters: false, examples: false, hints: true },
         'all four offered: the word bank and the hints open, the example and the starters on request');
     assert.deepEqual(s.shownPanels(), { wordBank: true, sentenceStarters: false, examples: false, hints: true });
-    // The word bank lists the location's terms at or below B1 (or its easiest).
+    // The word bank lists the location's terms at or below B1 (or its easiest),
+    // then helper words (word-bank-every-level.test.mjs).
     const loc = s.sc.locations[0];
-    const atB1 = vocab(loc).filter((v) => v.cefr === 'A2' || v.cefr === 'B1').map((v) => v.term);
+    const atB1 = Array.from(s.ctx.getCEFRWordBankTerms(loc, 'B1'), (v) => v.term);
+    assert.deepEqual(atB1.slice(0, 2), ['defrost cycle', 'maintain']);
     assert.deepEqual(chips(s.els['ws-word-bank-terms'].innerHTML), atB1);
     assert.equal(s.els['ws-example-text'].textContent, loc.writingTask.scaffolding.high.example);
     // Logged: one delivery with both mechanisms, and no hint use. Hints shown
@@ -269,7 +272,7 @@ test('case 2: HIGH week, an A1 class — the example and the starters open too, 
     assert.deepEqual(s.shownPanels(), { wordBank: true, sentenceStarters: true, examples: true, hints: true });
     const loc = s.sc.locations[0];
     assert.deepEqual(chips(s.els['ws-word-bank-terms'].innerHTML),
-        vocab(loc).filter((v) => v.cefr === 'A2').map((v) => v.term), 'A2-tier words only');
+        [...vocab(loc), ...loc.writingTask.helperWords].filter((v) => v.cefr === 'A2').map((v) => v.term), 'A2-tier words only');
     assert.equal(chips(s.els['starter-buttons'].innerHTML).length, 8);
     // A2 keeps the example on request; the word bank is the same tier.
     const a2 = screen({ sector: 'tourism', id: 'tourism-01', cefr: 'A2' });
@@ -452,6 +455,30 @@ test('case 8: a chip inserts where the student writes, through insertStarter; a 
     assert.equal(ta.value, 'The two guests were moved.');
     // An index past the list does nothing.
     assert.doesNotThrow(() => s.app.insertWordBankTerm(999));
+});
+
+// Fails against the unmodified tree: 1 of 1.
+test('case 8b: on a Greek page each word has its short Greek under it, and a tap writes the English alone', () => {
+    const s = screen({ sector: 'tourism', id: 'tourism-01', cefr: 'A1' });
+    s.ctx.__vocabSpec = JSON.parse(read('ar-app/js/vocab-spec.json'));
+    const html = () => s.els['ws-word-bank-terms'].innerHTML;
+    s.app.switchScaffoldLevel('high');
+    assert.doesNotMatch(html(), /ws-chip-el|[Ͱ-Ͽ]/, 'an English page shows the English word alone');
+    s.app.currentLanguage = 'el';
+    s.app.switchScaffoldLevel('high');
+    const greek = [...html().matchAll(/<span class="ws-chip-el" lang="el">([^<]+)<\/span><\/button>/g)].map((m) => m[1]);
+    assert.equal(greek.length, 6, 'every word');
+    assert.equal(greek[0], Object.values(s.ctx.__vocabSpec.dict).find((d) => d.en === 'late check-in').el, 'a term: from the dictionary');
+    assert.equal(greek[4], s.sc.locations[0].writingTask.helperWords.find((v) => v.term === 'request').el, 'a helper word: its own');
+    const field = s.els['structured-response'].children[0];
+    s.app._lastWritingField = field;
+    s.app.insertWordBankTerm(4);
+    assert.equal(field.value, 'request ');
+    // A teacher's own words: escaped, and without a Greek word no empty line.
+    s.app.currentScenario = { locations: [{ content: { vocabulary: [{ term: 'pallet' }] }, writingTask: { helperWords: [{ term: 'box', el: '<b>κουτί' }] } }] };
+    s.app.switchScaffoldLevel('high');
+    assert.match(html(), />pallet<\/button>/);
+    assert.match(html(), />box<span class="ws-chip-el" lang="el">&lt;b&gt;κουτί<\/span>/);
 });
 
 test('case 9: the supports markup is escaped and labelled', () => {

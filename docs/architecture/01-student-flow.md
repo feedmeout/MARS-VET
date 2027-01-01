@@ -910,11 +910,10 @@ line, with the button to write unchanged.
   one. A word-bank or starter chip inserts through `insertStarter` into the
   blank last written in (HIGH) or the textarea (LOW), never into a watcher's
   read-only form. Toggles are logged (`writing_support_toggled`), the delivery
-  once per task (`scaffolding_intensity_delivered`). Each support's chips are
-  one sideways row (`.ws-chips`, faded at its right edge where more chips
-  follow) since 7 Dec 2026; before, each chip took a row of its own and the
-  supports ran to a long scroll. Which supports a level shows and opens is
-  unchanged.
+  once per task (`scaffolding_intensity_delivered`). Each support's chips wrap
+  from line to line (`.ws-chips`). The word bank has six words or more for a
+  class at any level (`10-i18n-content.md`, "Helper words"); on a Greek page each
+  shows its short Greek (`_greekWord`), and a tap writes the English alone.
 - **Layout** (every class, since the user test of 2 Dec 2026): the form comes
   first and flows in the page; `renderStructuredTemplate` puts each line in a
   `.tpl-line` block, each blank in a `label.tpl-field` with the words before

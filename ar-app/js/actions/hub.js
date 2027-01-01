@@ -201,6 +201,9 @@ MVActions.define({
     "addVocabItem()": function (event) {
         addVocabItem()
     },
+    "updateHelperWords(this.value)": function (event) {
+        updateHelperWords(this.value)
+    },
     "prevEditTab()": function (event) {
         prevEditTab()
     },

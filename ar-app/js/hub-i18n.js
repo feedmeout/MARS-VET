@@ -1277,6 +1277,9 @@
         'hub.ce.edit.addImage':    { en: '+ Add Image',                                                          el: '+ Προσθήκη εικόνας' },
         'hub.ce.edit.addVideo':    { en: '+ Add Video',                                                          el: '+ Προσθήκη βίντεο' },
         'hub.ce.edit.vocab':       { en: 'Vocabulary',                                                           el: 'Λεξιλόγιο' },
+        'hub.ce.edit.helperWords': { en: 'Simple words for the word bank',                                       el: 'Απλές λέξεις για την Τράπεζα λέξεων' },
+        'hub.ce.edit.helperWordsHelp': { en: 'One per line: English word = Greek. They fill the word bank up to six words for a class at a lower level.',
+                                     el: 'Μία σε κάθε γραμμή: αγγλική λέξη = ελληνική. Συμπληρώνουν την Τράπεζα λέξεων έως τις έξι λέξεις για τάξεις χαμηλότερου επιπέδου.' },
         'hub.ce.edit.saveChanges': { en: 'Save Changes',                                                         el: 'Αποθήκευση αλλαγών' },
         // Templates mode (header only; the template-card gallery is a follow-up)
         'hub.ce.tpl.title':        { en: 'Instructional Design Templates',                                        el: 'Πρότυπα διδακτικού σχεδιασμού' },

@@ -306,6 +306,21 @@ test('each station\'s report carries that station\'s own words, each with its me
     }
 });
 
+// Fails against the unmodified tree: 1 of 1.
+test('the task\'s helper words stand on one line under those words, with their Greek on a Greek set', () => {
+    // In the app they fill the word bank of a class at a lower level
+    // (word-bank-every-level.test.mjs). A class on paper has the same help.
+    for (const { scenario, lang, set, where } of SETS) {
+        scenario.locations.forEach((loc, i) => {
+            const words = loc.writingTask.helperWords.map((v) => (lang === 'el' ? `${v.term} ${v.el}` : v.term));
+            const line = all(sheetOf(set, 'report', i + 1).html, 'cm-wbmore').map((t) => t.replace(/\u00a0/g, ' '));
+            assert.ok(words.length, where);
+            assert.deepEqual(line, [words.join(' · ')], `${where} station ${i + 1}`);
+        });
+        for (const s of set.filter((x) => x.kind !== 'report')) assert.doesNotMatch(s.html, /class="cm-wbmore"/, `${where}: once`);
+    }
+});
+
 test('every decision stands on the report of its station, over the task, with its options lettered', () => {
     // The team shares first, then decides, then writes, as in the app.
     let decisions = 0;

@@ -657,6 +657,16 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Complete the calibration slip together. The Recorder types; everyone contributes; the Critic checks before you move on.",
                 "el": "Συμπληρώστε μαζί το δελτίο βαθμονόμησης. Ο Καταγραφέας πληκτρολογεί· όλοι συνεισφέρουν· ο Κριτικός ελέγχει πριν προχωρήσετε."
               },
+              "helperWords": [
+                { "term": "machine", "cefr": "A2", "el": "μηχανή" },
+                { "term": "error", "cefr": "A2", "el": "σφάλμα" },
+                { "term": "empty", "cefr": "A2", "el": "κενός" },
+                { "term": "complete", "cefr": "A2", "el": "πλήρης" },
+                { "term": "share", "cefr": "A2", "el": "μοιράζομαι" },
+                { "term": "contribution", "cefr": "B1", "el": "συνεισφορά" },
+                { "term": "mission", "cefr": "B1", "el": "αποστολή" },
+                { "term": "status", "cefr": "B1", "el": "κατάσταση" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "MINISTRY OF AUGMENTATION — CALIBRATION SLIP\nTeam name: Team Delta\nDate: 2 October\n\nOBSERVATIONS:\nThe Archive Checklist has 2 signature boxes.\nThe Filing-Bot error code is: QUIET-SHELF.\nThe empty shelf is reserved for: the newest report.\n\nTHE TORN REPORT (in time order):\n08:00 — The archivist unlocked the door.\n08:05 — A drawer jammed halfway.\n08:10 — Two clerks pulled it open together.\n08:15 — The files came out in the right order.\n\nOUR DIAGNOSIS:\nThe Filing-Bot will restart when every clerk signs the log.",
@@ -1144,6 +1154,14 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Complete the Augmented Operations Licence application in English. Every role dictates their own section to the Recorder. The Critic approves before you submit.",
                 "el": "Συμπληρώστε στα Αγγλικά την αίτηση για την Άδεια Επαυξημένων Επιχειρήσεων. Κάθε ρόλος υπαγορεύει τη δική του ενότητα στον Καταγραφέα. Ο Κριτικός εγκρίνει πριν την υποβολή."
               },
+              "helperWords": [
+                { "term": "promise", "cefr": "A2", "el": "υπόσχεση" },
+                { "term": "discover", "cefr": "A2", "el": "ανακαλύπτω" },
+                { "term": "include", "cefr": "A2", "el": "περιλαμβάνω" },
+                { "term": "deserve", "cefr": "B1", "el": "αξίζω" },
+                { "term": "contribute", "cefr": "B1", "el": "συνεισφέρω" },
+                { "term": "confirm", "cefr": "B1", "el": "επιβεβαιώνω" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "MINISTRY OF AUGMENTATION\nAPPLICATION: AUGMENTED OPERATIONS LICENCE\n\nSECTION 1 — TEAM\nTeam name: Team Delta. Route code: MA-12\n\nSECTION 2 — ROLES\nNavigator: Eleni. Narrator: Marios. Recorder: Sofia. Critic: Petros.\n\nSECTION 3 — ONE CONTRIBUTION PER ROLE\nOur Navigator found the route code on the wall map.\nOur Narrator discovered why the archive was closed.\nOur Recorder learned how to fill in a formal form.\nOur Critic checked every field twice.\n\nSECTION 4 — THE MINISTRY MOTTO\n\"(the motto, word for word)\"\n\nSECTION 5 — TEAM STATEMENT\nOur team deserves the licence because we talk before we press buttons.\nDuring the real missions, we promise to share every clue.",
@@ -2017,6 +2035,10 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write the guest arrival record for tonight's VIP check-in. Document who arrived, the special needs your team identified, the room assignment check, and what you recommend the front desk does next.",
                 "el": "Γράψτε την αναφορά άφιξης πελάτη για το αποψινό VIP check-in. Καταγράψτε ποιος έφτασε, τις ειδικές ανάγκες που εντόπισε η ομάδα σας, τον έλεγχο της ανάθεσης δωματίου και τι προτείνετε να κάνει στη συνέχεια η ρεσεψιόν."
               },
+              "helperWords": [
+                { "term": "request", "cefr": "A2", "el": "αίτημα" },
+                { "term": "prepare", "cefr": "A2", "el": "ετοιμάζω" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "GUEST ARRIVAL RECORD\n\nGUEST DETAILS:\nGuest name: Ms Anna Lindqvist. Status: Loyalty member. Arrival time: 22:40. Nights booked: 3.\n\nSPECIAL NEEDS AND REQUESTS IDENTIFIED:\nWheelchair user: tell housekeeping and the bell desk before 22:00. Needs a step-free room near the lift.\n\nROOM ASSIGNMENT CHECK:\nRoom 112 matches: step-free shower, next to the lift. The system shows no conflict.\n\nPRE-ARRIVAL QUALITY CHECK:\nShower chair missing; the request was not on the housekeeping list.\n\nLATE CHECK-IN PROTOCOL:\nA welcome call on arrival, because the lobby is quiet after 22:00.\n\nRECOMMENDATIONS TO THE FRONT DESK:\n1. Bring the shower chair now.\n2. Confirm the airport transfer for Friday.",
@@ -2438,6 +2460,13 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write the service recovery report for tonight's room problem. Explain what your team found wrong with the reserved room, the solution you offered the guest and why, the extra services you presented, and the follow-up actions you scheduled.",
                 "el": "Γράψτε την αναφορά αποκατάστασης εξυπηρέτησης για το αποψινό πρόβλημα δωματίου. Εξηγήστε τι πρόβλημα βρήκε η ομάδα σας στο κρατημένο δωμάτιο, τη λύση που προσφέρατε στον πελάτη και γιατί, τις επιπλέον υπηρεσίες που παρουσιάσατε και τις ενέργειες παρακολούθησης που προγραμματίσατε."
               },
+              "helperWords": [
+                { "term": "offer", "cefr": "A2", "el": "προσφέρω" },
+                { "term": "explain", "cefr": "A2", "el": "εξηγώ" },
+                { "term": "solution", "cefr": "A2", "el": "λύση" },
+                { "term": "extra", "cefr": "A2", "el": "επιπλέον" },
+                { "term": "discover", "cefr": "A2", "el": "ανακαλύπτω" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "CHECK-IN SERVICE RECOVERY REPORT\n\nTHE PROBLEM WE FOUND:\nThe air conditioning in the reserved room was broken. A housekeeper reported it at 20:10. Repair: two days.\n\nWHAT THE GUEST RECOVERY PROTOCOL REQUIRES:\nFirst, a room of the same or a better type. Second, a gesture of apology.\n\nSOLUTION OFFERED TO THE GUEST:\nRoom 316, the same type with a garden view, at no extra cost. We explained the fault honestly and apologised.\n\nGUEST ORIENTATION AND EXTRA SERVICES:\nWe presented the pool and the shuttle bus and offered a boat trip (€45). The guest booked it.\n\nFOLLOW-UP ACTIONS SCHEDULED:\nCourtesy call at 10:00; note in the guest profile; inform maintenance.",
@@ -3298,6 +3327,13 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write up your investigation of the conference complaint. Summarise what the client reported, the evidence your team examined, the facts you verified, and your preliminary explanation of what went wrong.",
                 "el": "Καταγράψτε την έρευνά σας για το παράπονο σχετικά με το συνέδριο. Συνοψίστε τι ανέφερε ο πελάτης, τα στοιχεία που εξέτασε η ομάδα σας, τα γεγονότα που επαληθεύσατε και την προκαταρκτική σας εξήγηση για το τι πήγε στραβά."
               },
+              "helperWords": [
+                { "term": "explain", "cefr": "A2", "el": "εξηγώ" },
+                { "term": "delay", "cefr": "A2", "el": "καθυστέρηση" },
+                { "term": "arrive", "cefr": "A2", "el": "φτάνω" },
+                { "term": "fact", "cefr": "A2", "el": "γεγονός" },
+                { "term": "cause", "cefr": "A2", "el": "προκαλώ" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "GUEST COMPLAINT INVESTIGATION\nCase: The wedding dinner complaint\n\nTHE COMPLAINT:\nThe bride's family complained that dinner was served 50 minutes late and the terrace was too cold. They posted it on Google Reviews.\n\nEVIDENCE WE EXAMINED:\nThe kitchen log: main course out at 21:50; the event order said 21:00. Weather report: 14 °C.\n\nFACTS OUR TEAM VERIFIED:\nDinner was 50 minutes late. No heaters were ordered.\n\nWHAT THE EVIDENCE CONFIRMS SO FAR:\nBoth complaints are confirmed.\n\nPRELIMINARY CAUSE:\nThe kitchen received the final guest list late.\n\nNEXT STEPS IN THE INVESTIGATION:\n1. Interview the head waiter. 2. Find the email with the guest list.",
@@ -3718,6 +3754,12 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write the service failure analysis for hotel management. Reconstruct the sequence of failures your team uncovered, name the root cause, and recommend corrective actions so this cannot happen at the next event.",
                 "el": "Γράψτε την ανάλυση αποτυχίας εξυπηρέτησης για τη διοίκηση του ξενοδοχείου. Ανασυνθέστε την αλληλουχία των αποτυχιών που αποκάλυψε η ομάδα σας, ονομάστε τη βασική αιτία και προτείνετε διορθωτικές ενέργειες ώστε να μην επαναληφθεί στην επόμενη εκδήλωση."
               },
+              "helperWords": [
+                { "term": "prevent", "cefr": "A2", "el": "αποτρέπω" },
+                { "term": "request", "cefr": "A2", "el": "αίτημα" },
+                { "term": "department", "cefr": "B1", "el": "τμήμα" },
+                { "term": "recommend", "cefr": "B1", "el": "συνιστώ" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "SERVICE FAILURE ANALYSIS\n\nSEQUENCE OF FAILURES (in the order they happened):\nFailure 1: The client changed the dinner time by email.\nFailure 2: Sales updated the order but did not print it.\nFailure 3: The kitchen worked from the old order.\n\nROOT CAUSE:\nChanges to the event order did not reach every department.\n\nCONTRIBUTING FACTORS:\nTwo versions of the order existed, and the terrace team was new.\n\nWHY NO ONE STOPPED IT IN TIME:\nEach department trusted its own copy.\n\nCORRECTIVE ACTIONS WE RECOMMEND:\n1. One shared event order for all departments.\n2. A 15-minute meeting before every event.\n\nRESPONSE TO THE CLIENT:\nApologise and refund the terrace hire.",
@@ -4701,6 +4743,11 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write the incident report for the missing valuables case. Record what the guest reported, the timeline your team has established so far, the statements collected, and the initial response the hotel has taken.",
                 "el": "Γράψτε την αναφορά συμβάντος για την υπόθεση των εξαφανισμένων τιμαλφών. Καταγράψτε τι ανέφερε η πελάτισσα, το χρονολόγιο που έχει τεκμηριώσει μέχρι στιγμής η ομάδα σας, τις καταθέσεις που συλλέξατε και την αρχική αντίδραση του ξενοδοχείου."
               },
+              "helperWords": [
+                { "term": "missing", "cefr": "A2", "el": "που λείπει" },
+                { "term": "enter", "cefr": "A2", "el": "μπαίνω" },
+                { "term": "fact", "cefr": "A2", "el": "γεγονός" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "GUEST INCIDENT REPORT\n\nWHAT WAS REPORTED:\nMr Okafor, Room 207, reported his laptop missing at 21:30, after dinner.\n\nTIMELINE YOUR TEAM ESTABLISHED:\n18:45 — The guest left for dinner.\n19:30 — Turndown service entered the room.\n19:40 — The attendant left a bag at lost property.\n21:30 — The guest called reception.\n\nSTATEMENTS COLLECTED:\nThe guest states that the laptop was on the bed. Housekeeping states that nothing was removed.\n\nEVIDENCE THAT DOES NOT FIT:\nThe lost-property book shows a bag from Room 207 at 19:40.\n\nINITIAL RESPONSE TAKEN:\nRoom secured: Yes. Guest informed of next steps: Yes.\n\nNEXT STEPS:\n1. Open the lost-property bag. 2. Interview the turndown attendant.",
@@ -5174,6 +5221,15 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write the closing report for the Room 318 case. Present the evidence your team gathered, state your conclusion about what actually happened, describe how the case was resolved with the guest, and recommend how to prevent a repeat.",
                 "el": "Γράψτε την τελική αναφορά για την υπόθεση του Δωματίου 318. Παρουσιάστε τα στοιχεία που συγκέντρωσε η ομάδα σας, διατυπώστε το συμπέρασμά σας για το τι πραγματικά συνέβη, περιγράψτε πώς επιλύθηκε η υπόθεση με την πελάτισσα και προτείνετε πώς θα αποφευχθεί η επανάληψη."
               },
+              "helperWords": [
+                { "term": "explain", "cefr": "A2", "el": "εξηγώ" },
+                { "term": "offer", "cefr": "A2", "el": "προσφέρω" },
+                { "term": "gather", "cefr": "A2", "el": "συγκεντρώνω" },
+                { "term": "private", "cefr": "A2", "el": "ιδιωτικός" },
+                { "term": "detail", "cefr": "A2", "el": "λεπτομέρεια" },
+                { "term": "conclusion", "cefr": "B1", "el": "συμπέρασμα" },
+                { "term": "prove", "cefr": "B1", "el": "αποδεικνύω" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "INCIDENT RESOLUTION REPORT\nCase: Room 207 — missing laptop (closing report)\n\nEVIDENCE AND STATEMENTS GATHERED:\nThe lost-property book, the attendant's statement and the keycard log all point to 19:30-19:40.\n\nWHAT ACTUALLY HAPPENED:\nThe attendant found the laptop bag on the floor, thought a previous guest had left it, and took it to lost property.\n\nWAS HOTEL STAFF AT FAULT:\nPartly: the attendant did not check the room's guest list.\n\nRESOLUTION WITH THE GUEST:\nThe duty manager returned the laptop, explained the mistake calmly and offered a free breakfast.\n\nPREVENTION RECOMMENDATIONS:\n1. Never remove belongings during turndown.\n2. Log every lost-property item with its room number.",
@@ -6151,6 +6207,14 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write the handover notes for Front Desk and Reservations. Record the status your team found, the outstanding issues and deadlines you discovered, and the priorities and warnings the winter team needs from you.",
                 "el": "Γράψτε τις σημειώσεις παράδοσης για τη Ρεσεψιόν και τις Κρατήσεις. Καταγράψτε την κατάσταση που βρήκε η ομάδα σας, τις εκκρεμότητες και τις προθεσμίες που εντοπίσατε, καθώς και τις προτεραιότητες και τις προειδοποιήσεις που χρειάζεται από εσάς η χειμερινή ομάδα."
               },
+              "helperWords": [
+                { "term": "complete", "cefr": "A2", "el": "πλήρης" },
+                { "term": "issue", "cefr": "A2", "el": "ζήτημα" },
+                { "term": "task", "cefr": "A2", "el": "εργασία" },
+                { "term": "agree", "cefr": "A2", "el": "συμφωνώ" },
+                { "term": "enter", "cefr": "A2", "el": "καταχωρίζω" },
+                { "term": "deadline", "cefr": "B1", "el": "προθεσμία" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "WINTER HANDOVER NOTES\n\nDepartment — Front Desk and Reservations\nFrom the summer team to the winter team\nDate: _______________\nPrepared by (team): _______________\n\nSTATUS WE FOUND:\nOverall condition of this department: _______________\nRecords that are complete and reliable: _______________\n\nOUTSTANDING ISSUES DISCOVERED:\nIssue 1 (booking or contract): _______________\nIssue 2 (staffing): _______________\nIssue 3 (money or invoices): _______________\n\nDEADLINES THE WINTER TEAM MUST NOT MISS:\nDeadline 1 (date and task): _______________\nDeadline 2 (date and task): _______________\nDeadline 3 (date and task): _______________\n\nVERBAL AGREEMENTS NEVER RECORDED:\nWhat was agreed only in conversation: _______________\nWhat must be entered into the system now: _______________\n\nPRIORITIES FOR THE INCOMING TEAM:\nPriority 1 (most urgent): _______________\nPriority 2: _______________\nPriority 3: _______________\n\nWARNINGS:\nWhat could go wrong if these items are ignored: _______________",
@@ -6546,6 +6610,13 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write the handover notes for Housekeeping, Maintenance, F&B and Events. Record the condition your team found, the safety and legal items with their deadlines, and the priorities and warnings the winter team must act on.",
                 "el": "Γράψτε τις σημειώσεις παράδοσης για το Τμήμα Ορόφων, τη Συντήρηση, το F&B και τις Εκδηλώσεις. Καταγράψτε την κατάσταση που βρήκε η ομάδα σας, τα θέματα ασφάλειας και τις νομικές υποχρεώσεις με τις προθεσμίες τους, καθώς και τις προτεραιότητες και τις προειδοποιήσεις για τις οποίες πρέπει να ενεργήσει η χειμερινή ομάδα."
               },
+              "helperWords": [
+                { "term": "repair", "cefr": "A2", "el": "επισκευή" },
+                { "term": "condition", "cefr": "A2", "el": "κατάσταση" },
+                { "term": "law", "cefr": "A2", "el": "νόμος" },
+                { "term": "collect", "cefr": "A2", "el": "παραλαμβάνω" },
+                { "term": "delay", "cefr": "A2", "el": "καθυστέρηση" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "WINTER HANDOVER NOTES\n\nDepartment — Housekeeping, Maintenance, F&B and Events\nFrom the summer team to the winter team\nDate: _______________\nPrepared by (team): _______________\n\nSTATUS WE FOUND:\nCondition of the building and rooms: _______________\nCondition of F&B and events records: _______________\n\nSAFETY AND LEGAL ITEMS:\nRepair needed before the autumn rains (and why): _______________\nInspection required by law (date and what depends on it): _______________\n\nOUTSTANDING ISSUES DISCOVERED:\nGuest property still held by the hotel: _______________\nDocument that must be collected before seasonal staff leave: _______________\n\nACTIONS ALREADY COMPLETED:\nAction 1: _______________\nAction 2: _______________\n\nPRIORITIES FOR THE INCOMING TEAM:\nPriority 1 (most urgent, with its deadline): _______________\nPriority 2: _______________\nPriority 3: _______________\n\nWARNINGS:\nThe biggest risk if these items are missed: _______________",
@@ -7573,6 +7644,14 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write the situation assessment for the duty manager before the decision meeting. Set out which guests are affected and what they need, the resources available, and the constraints and hidden costs your team discovered.",
                 "el": "Γράψτε την αξιολόγηση της κατάστασης για τον υπεύθυνο βάρδιας πριν από τη σύσκεψη απόφασης. Παρουσιάστε ποιοι πελάτες επηρεάζονται και τι χρειάζονται, τους διαθέσιμους πόρους, καθώς και τους περιορισμούς και τα κρυφά κόστη που ανακάλυψε η ομάδα σας."
               },
+              "helperWords": [
+                { "term": "offer", "cefr": "A2", "el": "προσφέρω" },
+                { "term": "promise", "cefr": "A2", "el": "υπόσχεση" },
+                { "term": "situation", "cefr": "A2", "el": "κατάσταση" },
+                { "term": "affect", "cefr": "B1", "el": "επηρεάζω" },
+                { "term": "available", "cefr": "B1", "el": "διαθέσιμος" },
+                { "term": "risk", "cefr": "B1", "el": "κίνδυνος" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "OVERBOOKING SITUATION ASSESSMENT\n\nFor the duty manager, before the decision meeting\nDate: _______________\nTeam Members: _______________\n\nTHE SITUATION:\nWhat happened and how many guests are affected: _______________\n\nGUESTS AFFECTED AND THEIR NEEDS:\nGuest or party 1 and what they were promised: _______________\nGuest or party 2 and what they were promised: _______________\nGuest or party 3 and what they were promised: _______________\n\nRESOURCES AVAILABLE:\nRooms or alternatives the hotel can offer: _______________\nOutside help the hotel can call on: _______________\n\nCONSTRAINTS AND COMPLICATIONS:\nWhat the law asks the hotel to do: _______________\nReputation risk we identified: _______________\nGuest with special circumstances: _______________\n\nHIDDEN COSTS DISCOVERED:\nThe cost that is not obvious at first sight: _______________\n\nWHAT ANY DECISION MUST PROTECT:\nFor the guests: _______________\nFor the hotel: _______________",
@@ -7989,6 +8068,16 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write the decision report for the double-booking crisis. Compare the options your team considered, state the decision taken for each guest and the reasons behind it, and set out the contingency and follow-up actions.",
                 "el": "Γράψτε την αναφορά απόφασης για την κρίση της διπλής κράτησης. Συγκρίνετε τις επιλογές που εξέτασε η ομάδα σας, διατυπώστε την απόφαση για κάθε πελάτη και τους λόγους πίσω από αυτήν, και ορίστε το εναλλακτικό σχέδιο και τις ενέργειες παρακολούθησης."
               },
+              "helperWords": [
+                { "term": "accept", "cefr": "A2", "el": "αποδέχομαι" },
+                { "term": "consider", "cefr": "A2", "el": "εξετάζω" },
+                { "term": "reason", "cefr": "A2", "el": "λόγος" },
+                { "term": "solution", "cefr": "A2", "el": "λύση" },
+                { "term": "move", "cefr": "A2", "el": "μετακινώ" },
+                { "term": "decision", "cefr": "B1", "el": "απόφαση" },
+                { "term": "available", "cefr": "B1", "el": "διαθέσιμος" },
+                { "term": "refuse", "cefr": "B1", "el": "αρνούμαι" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "DUTY MANAGER DECISION REPORT\n\nDouble-booking crisis — decision and reasons\nDate: _______________\nTeam Members: _______________\n\nOPTIONS WE CONSIDERED:\nOption A and its main risk: _______________\nOption B and its main risk: _______________\nOption C and its main risk: _______________\n\nNEW FACTS THAT CHANGED THE PICTURE:\nFact about a guest: _______________\nFact about insurance or booking terms: _______________\nFact about the press: _______________\n\nDECISION FOR EACH GUEST:\nThe honeymoon couple: _______________\nThe returning guest with mobility needs: _______________\nThe remaining guests: _______________\n\nREASONS FOR THE DECISION:\nMain reason, with the evidence behind it: _______________\nRisk we accepted, and why it is worth it: _______________\n\nCONTINGENCY PLAN:\nIf a guest refuses the offer, we will: _______________\n\nFOLLOW-UP ACTIONS:\nAction 1 (who and when): _______________\nAction 2 (who and when): _______________",
@@ -9015,6 +9104,10 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write the coordination brief after the first planning meetings. Record what each stakeholder needs, the hard limits your team discovered, and the conflicts that must be negotiated before the festival can go ahead.",
                 "el": "Γράψτε το ενημερωτικό σημείωμα συντονισμού μετά τις πρώτες συναντήσεις σχεδιασμού. Καταγράψτε τι χρειάζεται κάθε εμπλεκόμενος, τα αυστηρά όρια που εντόπισε η ομάδα σας και τις συγκρούσεις που πρέπει να διευθετηθούν πριν προχωρήσει το φεστιβάλ."
               },
+              "helperWords": [
+                { "term": "schedule", "cefr": "A2", "el": "πρόγραμμα" },
+                { "term": "conflict", "cefr": "B1", "el": "σύγκρουση" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "FESTIVAL COORDINATION BRIEF\n\nAegean Flavours Festival — planning summary\nDate: _______________\nTeam Members: _______________\n\nSTAKEHOLDERS AND WHAT EACH ONE NEEDS:\nThe festival organiser: _______________\nThe hotel's head chef: _______________\nThe guest chefs: _______________\nThe municipality or authorities: _______________\n\nHARD LIMITS WE DISCOVERED:\nFunding condition: _______________\nStaffing condition: _______________\nPermit or timing condition: _______________\n\nCONFLICTS IDENTIFIED:\nConflict 1 (who, with whom, about what): _______________\nConflict 2 (who, with whom, about what): _______________\n\nDEMANDS THAT CANNOT ALL BE MET AT ONCE:\nThe two demands that clash directly: _______________\n\nFIRST STEPS AGREED:\nStep 1 (who and by when): _______________\nStep 2 (who and by when): _______________",
@@ -9431,6 +9524,16 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write the action plan that comes out of the negotiation. Record the solutions your team agreed, who does what and by when, the safety and insurance actions required, and the contingency plan if something fails.",
                 "el": "Γράψτε το σχέδιο δράσης που προέκυψε από τη διαπραγμάτευση. Καταγράψτε τις λύσεις που συμφώνησε η ομάδα σας, ποιος κάνει τι και μέχρι πότε, τις απαιτούμενες ενέργειες ασφάλειας και ασφάλισης, καθώς και το εναλλακτικό σχέδιο αν κάτι αποτύχει."
               },
+              "helperWords": [
+                { "term": "agree", "cefr": "A2", "el": "συμφωνώ" },
+                { "term": "solution", "cefr": "A2", "el": "λύση" },
+                { "term": "space", "cefr": "A2", "el": "χώρος" },
+                { "term": "change", "cefr": "A2", "el": "αλλάζω" },
+                { "term": "receive", "cefr": "A2", "el": "λαμβάνω" },
+                { "term": "resolve", "cefr": "B1", "el": "επιλύω" },
+                { "term": "require", "cefr": "B1", "el": "απαιτώ" },
+                { "term": "risk", "cefr": "B1", "el": "κίνδυνος" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "FESTIVAL ACTION PLAN\n\nAegean Flavours Festival — agreed solutions and assignments\nDate: _______________\nTeam Members: _______________\n\nPROBLEMS RESOLVED IN THE NEGOTIATION:\nProblem 1 and the agreed solution: _______________\nProblem 2 and the agreed solution: _______________\nProblem 3 and the agreed solution: _______________\n\nCOMPROMISES MADE:\nWho gave up what, and what they received instead: _______________\nSecond compromise: _______________\n\nWHO DOES WHAT, BY WHEN:\nTask 1 (owner and deadline): _______________\nTask 2 (owner and deadline): _______________\nTask 3 (owner and deadline): _______________\nTask 4 (owner and deadline): _______________\n\nSAFETY AND INSURANCE ACTIONS:\nLayout change required (and the rule behind it): _______________\nPolicy that must be renewed before the event: _______________\n\nCONTINGENCY PLAN:\nIf a chef withdraws, we will: _______________\nIf a permit or deadline fails, we will: _______________\n\nHOW WE WILL KNOW THE PLAN WORKED:\nSuccess check on the day: _______________",
@@ -10531,6 +10634,15 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write in a warm, formal register: thank her, apologise and invite her back.",
                 "el": "Γράψτε σε ζεστό, επίσημο ύφος: ευχαριστήστε την, ζητήστε συγγνώμη και προσκαλέστε την να ξανάρθει."
               },
+              "helperWords": [
+                { "term": "reply", "cefr": "A2", "el": "απάντηση" },
+                { "term": "bill", "cefr": "A2", "el": "λογαριασμός" },
+                { "term": "promise", "cefr": "A2", "el": "υπόσχεση" },
+                { "term": "change", "cefr": "A2", "el": "αλλάζω" },
+                { "term": "apology", "cefr": "B1", "el": "συγγνώμη" },
+                { "term": "invitation", "cefr": "B1", "el": "πρόσκληση" },
+                { "term": "confirm", "cefr": "B1", "el": "επιβεβαιώνω" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "MANAGEMENT RESPONSE TO A GUEST REVIEW\n\nGREETING AND THANKS:\nDear Tom, thank you for writing about your weekend with us.\n\nWHAT WE CHECKED AND FOUND:\nOur records confirm that the pool towels ran out on Saturday afternoon and that the lift to the second floor was out of service for four hours.\n\nOUR APOLOGY:\nWe are truly sorry. You came for a relaxing weekend, and we let you down.\n\nWHAT WE HAVE CHANGED:\nPool towels are now checked every hour, and guests hear about any lift repair at check-in.\n\nINVITATION TO RETURN:\nWe would be glad to welcome you back.\n\nSigned: Guest Relations Manager",
@@ -11174,6 +11286,10 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Report what went wrong in the past tense, and give every action one owner and one deadline.",
                 "el": "Γράψτε σε αόριστο τι πήγε στραβά και δώστε σε κάθε ενέργεια έναν υπεύθυνο και μία προθεσμία."
               },
+              "helperWords": [
+                { "term": "explain", "cefr": "A2", "el": "εξηγώ" },
+                { "term": "deadline", "cefr": "B1", "el": "προθεσμία" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "INTERNAL SERVICE-RECOVERY NOTE\n\nTo: Heads of Front Office and Maintenance\n\n1. WHAT WENT WRONG:\nMaintenance: the shower in a family room leaked for two days.\nFront office: the guest reported it twice, but no work order was opened.\n\n2. ROOT CAUSE:\nDesk reports were not passed to maintenance at shift change.\n\n3. SERVICE RECOVERY FOR THE GUEST:\nRefund: none due. Goodwill gesture: dinner for two, worth €80, approved by the Front Office Manager.\n\n4. ACTIONS, OWNERS AND DEADLINES:\nWork orders: every desk report logged within 15 minutes. Owner: Front Office Manager. By: 1 June.\n\n5. PUBLIC REPLY:\nPosted within 72 hours of the review.",

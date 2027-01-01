@@ -110,6 +110,25 @@ test('the scenario editor names all four basic fields in both languages', () => 
     }
 });
 
+// Fails against the unmodified tree: 1 of 1.
+test('a teacher reads, changes and removes the helper words of the word bank, each station its own', async () => {
+    const open = scenario();
+    open.locations[0].writingTask.helperWords = [{ term: 'door', cefr: 'A2', el: 'πόρτα' }, { term: 'reduce', cefr: 'B1', el: 'μειώνω' }];
+    const { field, actions, save } = await editor(open);
+    const box = field('edit-helper-words');
+    assert.equal(box.value, 'door = πόρτα\nreduce = μειώνω');
+    const type = (text) => { box.value = text; actions['updateHelperWords(this.value)'].call(box, {}); };
+    type('door = πόρτα\n\n  lift=σηκώνω \nheavy\n= κενό\nkey card: κάρτα-κλειδί\ncheck-in άφιξη');
+    assert.equal(box.value, 'door = πόρτα\nlift = σηκώνω\nheavy\nkey card = κάρτα-κλειδί\ncheck-in = άφιξη', 'the box shows what was read');
+    let words = (await save()).locations.map((l) => l.writingTask.helperWords);
+    assert.deepEqual(words[0], [{ term: 'door', cefr: 'A2', el: 'πόρτα' }, { term: 'lift', el: 'σηκώνω' }, { term: 'heavy', el: '' },
+        { term: 'key card', el: 'κάρτα-κλειδί' }, { term: 'check-in', el: 'άφιξη' }], 'a word that was there keeps its level, a new one has none');
+    assert.equal(words[1], undefined, 'the other station as it was');
+    type('');
+    words = (await save()).locations.map((l) => l.writingTask.helperWords);
+    assert.deepEqual(words[0], []);
+});
+
 test('a story whose copy cannot be read is not opened: from the ready words a save would replace the teacher’s own', async () => {
     const { ctx, field, alerts } = await editor({ id: 'one' }, { name: { en: 'Our own words' } });
     assert.equal(field('edit-name-en').value, 'Our own words');

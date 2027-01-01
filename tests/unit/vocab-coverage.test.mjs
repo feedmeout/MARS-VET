@@ -24,8 +24,10 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const spec = JSON.parse(read('ar-app/js/vocab-spec.json'));
 const CATALOGUE = read('ar-app/scenarios-data.js');
 
+// A word with its Greek on one line is a helper word of the word bank: an
+// everyday word, which the dictionary would mark in every text.
 const catalogueTerms = [...new Set(
-    [...CATALOGUE.matchAll(/"term":\s*"([^"]+)"/g)].map((m) => m[1])
+    [...CATALOGUE.matchAll(/"term":\s*"([^"]+)",\s*\n/g)].map((m) => m[1])
 )];
 const dictEns = new Set(
     Object.values(spec.dict).map((v) => String(v.en || '').trim().toLowerCase())

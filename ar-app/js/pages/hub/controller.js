@@ -2662,7 +2662,7 @@
             .cm-panel h4 { font-weight: 800; margin-bottom: .5mm; }
             .cm-top + .cm-panel { border-top: 0; }
             .cm-panel ul { padding-left: 3.6mm; font-size: .95em; list-style: disc; }
-            .cm-wbterm { font-size: .95em; margin-bottom: .5mm; }
+            .cm-wbterm, .cm-wbmore { font-size: .95em; margin-bottom: .5mm; }
             .cm-quality { border: .3mm solid #18222e; border-radius: 1.4mm; padding: 1mm 2.2mm; font-size: .93em; }
             .cm-quality span { display: inline-block; margin-right: 4mm; }
             .cm-signrow { display: flex; gap: 5mm; }
@@ -3421,6 +3421,11 @@
                 const stationWords = (content.vocabulary || []).filter(v => tl(v.term));
                 const wordsHtml = stationWords.map(v =>
                     `<p class="cm-wbterm"><b>${tl(v.term)}</b> — ${tl(v.definition)}</p>`).join('');
+                // The app's word bank fills up with the task's helper words for
+                // a class at a lower level: on paper they stand on one line.
+                const helperWords = notesOnly ? [] : (task.helperWords || []).filter(v => tl(v.term));
+                const helperLine = helperWords.map(v =>
+                    `<b>${tl(v.term)}</b>${cardLang === 'el' && v.el ? '&nbsp;' + tl(v.el) : ''}`).join(' · ');
 
                 // What each role tells the others: its card, or its piece of the
                 // shared sheet.
@@ -3435,7 +3440,7 @@
                         <div>
                             ${taskHints.length ? `<div class="cm-panel"><h4>${L('beforeWrite')}</h4><ul>${taskHints.map(h => `<li>${tlx(h)}</li>`).join('')}</ul></div>` : ''}
                             ${taskStarters.length ? `<div class="cm-panel"><h4>${L('starters')}</h4><ul${enLang}>${taskStarters.map(t => `<li>${tl(t)}</li>`).join('')}</ul></div>` : ''}
-                            ${wordsHtml ? `<div class="cm-panel"><h4>${L('words')}</h4>${wordsHtml}</div>` : ''}
+                            ${wordsHtml || helperLine ? `<div class="cm-panel"><h4>${L('words')}</h4>${wordsHtml}${helperLine ? `<p class="cm-wbmore">${helperLine}</p>` : ''}</div>` : ''}
                         </div>
                     </div>
                     ${notesOnly ? `<p class="cm-quality">${L('ruleNotes')}</p>` : `<p class="cm-quality"><b>${L('quality')}</b> ${[items.length && 'q1', keyDetails.length && (symmetric ? 'symQ2' : 'q2'), 'q3'].filter(Boolean)
@@ -16114,8 +16119,33 @@
             renderARImagesList();
         }
 
+        // The helper words of the station's task, one on a line: "door = πόρτα".
+        // A station without a task has no word bank, so no box for them either.
+        function renderHelperWords() {
+            const task = currentEditScenario.locations?.[currentWritingLocationIndex]?.writingTask;
+            document.getElementById('edit-helper-words-box').hidden = !task;
+            document.getElementById('edit-helper-words').value = (task?.helperWords || [])
+                .map(v => v.el ? `${v.term} = ${v.el}` : v.term).join('\n');
+        }
+
+        // A word that was there keeps its level. A new one has none, and every
+        // class is offered it (getCEFRWordBankTerms). The Greek begins at the "="
+        // or, without one, at its first letter; the box then shows what was read.
+        function updateHelperWords(text) {
+            const task = currentEditScenario?.locations?.[currentWritingLocationIndex]?.writingTask;
+            if (!task) return;
+            const before = new Map((task.helperWords || []).map(v => [v.term, v]));
+            task.helperWords = text.split('\n').map(line => {
+                const [english] = line.match(/^[^=\p{Script=Greek}]*/u);
+                const term = english.replace(/[\s:–-]+$/, '').trim();
+                return { ...before.get(term), term, el: line.slice(english.length).replace('=', '').trim() };
+            }).filter(v => v.term);
+            renderHelperWords();
+        }
+
         // Render vocabulary edit list
         function renderVocabEditList() {
+            renderHelperWords();
             const container = document.getElementById('vocab-edit-list');
             container.innerHTML = '';
 
