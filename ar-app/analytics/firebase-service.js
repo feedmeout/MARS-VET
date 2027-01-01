@@ -125,6 +125,8 @@ class FirebaseService {
         // a memory-only queue would break "your work is safe — we'll sync when
         // you're back online" on any reload while offline.
         this.offlineQueue = [];
+        // The ids of the events whose live save has not been answered yet.
+        this._savingEvents = new Set();
         this.guestMode = false; // Set to true for guest users (no data collection)
 
         // Per-teacher read scope, resolved lazily from the signed-in user's
@@ -532,14 +534,21 @@ class FirebaseService {
             return false;
         }
 
+        this._savingEvents?.add(event.eventId);
         try {
             await this._authSettled();
             await this.db.collection('events').add(this._eventDoc(event));
             return true;
         } catch (error) {
+            // The SDK sends a write again when the line drops before the
+            // answer came. "Already exists" answers the second copy: the
+            // event is in Firestore, and the queue would only add another.
+            if (error?.code === 'already-exists') return true;
             console.error('Firebase: Event save error:', error);
             this._enqueueOffline({ type: 'event', data: event });
             return false;
+        } finally {
+            this._savingEvents?.delete(event.eventId);
         }
     }
 
@@ -563,8 +572,45 @@ class FirebaseService {
     }
 
     /**
+     * One batch of events; answers with those that landed.
+     *
+     * The rules judge a batch whole, so one event they refuse held back all
+     * the others, and the same batch was refused again on every load. A
+     * refused batch goes up again in halves, down to the single event.
+     * Any other failure (no connection, the day's limit) would meet every
+     * event alike, and so does a refusal of the account itself: after twelve
+     * in a row the rest waits for the next load.
+     * @private
+     */
+    async _commitEvents(events, refused) {
+        if (refused.inARow > 12) return [];
+        try {
+            const batch = this.db.batch();
+            const eventsRef = this.db.collection('events');
+            events.forEach(event => {
+                batch.set(eventsRef.doc(), this._eventDoc(event));
+            });
+            await batch.commit();
+            refused.inARow = 0;
+            return events;
+        } catch (error) {
+            console.error('Firebase: Batch save error:', error);
+            if (error?.code !== 'permission-denied' && error?.code !== 'invalid-argument') return [];
+            refused.inARow++;
+            if (events.length < 2) return [];
+            const half = Math.ceil(events.length / 2);
+            return [
+                ...await this._commitEvents(events.slice(0, half), refused),
+                ...await this._commitEvents(events.slice(half), refused),
+            ];
+        }
+    }
+
+    /**
      * Batch save multiple events.
      * GUEST MODE: No data is written for guest users.
+     * @param {Set} [opts.saved] takes the events that landed, for a caller
+     *   that has to know which ones when not all did.
      */
     async saveEventsBatch(events, opts = {}) {
         if (this._isWriteBlocked()) return;
@@ -579,30 +625,25 @@ class FirebaseService {
         // atomically, so a retry can never duplicate a subset of a
         // committed chunk (the same property, now per chunk).
         let allOk = true;
+        const refused = { inARow: 0 };
         for (let i = 0; i < events.length; i += EVENT_WRITE_CHUNK) {
             const slice = events.slice(i, i + EVENT_WRITE_CHUNK);
-            try {
-                const batch = this.db.batch();
-                const eventsRef = this.db.collection('events');
-                slice.forEach(event => {
-                    batch.set(eventsRef.doc(), this._eventDoc(event));
-                });
-                await batch.commit();
-            } catch (error) {
-                // A failed chunk is re-enqueued, not dropped;
-                // committed chunks stay committed. The localStorage
-                // replay opts OUT of the re-enqueue: unsynced events
-                // will be retried, and holding the same
-                // events in the offline queue too would land them twice as
-                // separate documents with random ids. The exports drop the
-                // copies by eventId, but the copies still cost writes and
-                // inflate raw counts.
-                console.error('Firebase: Batch save error:', error);
-                if (opts.requeue !== false) {
-                    slice.forEach(event => this._enqueueOffline({ type: 'event', data: event }));
-                }
-                allOk = false;
+            const landed = new Set(await this._commitEvents(slice, refused));
+            landed.forEach(event => opts.saved?.add(event));
+            const left = slice.filter(event => !landed.has(event));
+            if (!left.length) continue;
+            // What did not land is re-enqueued, not dropped;
+            // committed events stay committed. The localStorage
+            // replay opts OUT of the re-enqueue: unsynced events
+            // will be retried, and holding the same
+            // events in the offline queue too would land them twice as
+            // separate documents with random ids. The exports drop the
+            // copies by eventId, but the copies still cost writes and
+            // inflate raw counts.
+            if (opts.requeue !== false) {
+                left.forEach(event => this._enqueueOffline({ type: 'event', data: event }));
             }
+            allOk = false;
         }
         if (!allOk) this._capOfflineQueue();
         return allOk;
@@ -664,15 +705,63 @@ class FirebaseService {
             }
             for (let i = 0; i < events.length; i += EVENT_WRITE_CHUNK) {
                 const chunk = events.slice(i, i + EVENT_WRITE_CHUNK);
-                if (await this.saveEventsBatch(chunk.map(row => row.data), { requeue: false })) {
-                    const sent = new Set(chunk);
+                const landed = new Set();
+                const all = await this.saveEventsBatch(chunk.map(row => row.data), { requeue: false, saved: landed });
+                const sent = new Set(chunk.filter(row => all || landed.has(row.data)));
+                if (sent.size) {
                     this.offlineQueue = this.offlineQueue.filter(row => !sent.has(row));
+                    this._markLocalEvents([...sent].map(row => row.data));
                     if (i + EVENT_WRITE_CHUNK < events.length) this._persistOfflineQueue();
                 }
             }
         } finally {
             this._replaying = false;
             this._persistOfflineQueue();
+        }
+    }
+
+    /**
+     * Mark the device's own copies of events that are in Firestore now.
+     *
+     * An event whose live save failed is in two places, the offline queue and
+     * the session's copy, and each sent it: two documents for one event.
+     * @private
+     */
+    _markLocalEvents(events) {
+        const bySession = new Map();
+        for (const event of events) {
+            if (!event?.sessionId || !event.eventId) continue;
+            if (!bySession.has(event.sessionId)) bySession.set(event.sessionId, new Set());
+            bySession.get(event.sessionId).add(event.eventId);
+        }
+        bySession.forEach((sent, sessionId) => this._markSessionEvents(sessionId, sent));
+    }
+
+    /**
+     * Mark one session's events, on the page and in its stored copy, as sent.
+     * False when the device had no room for the marks: they are kept in
+     * memory for the next replay on this page.
+     * @private
+     */
+    _markSessionEvents(sessionId, sent) {
+        const mark = events => {
+            for (const e of events || []) {
+                if (e && sent.has(e.eventId)) e._synced = true;
+            }
+        };
+        const current = this._readLocalSession(sessionId);
+        if (window.LA && window.LA.sessionId === sessionId) mark(window.LA.events);
+        if (!current) return true;
+        mark(current.events);
+        try {
+            localStorage.setItem(`la_session_${sessionId}`, JSON.stringify(current));
+            return true;
+        } catch (error) {
+            if (!this._unpersistedEventMarks) this._unpersistedEventMarks = new Map();
+            this._unpersistedEventMarks.set(sessionId,
+                new Set([...(this._unpersistedEventMarks.get(sessionId) || []), ...sent]));
+            console.warn('Firebase: could not store event marks', sessionId, error);
+            return false;
         }
     }
 
@@ -712,6 +801,15 @@ class FirebaseService {
                 const data = localStorage.getItem(`la_session_${sessionId}`);
                 if (data) {
                     const parsed = JSON.parse(data);
+                    // An event in the offline queue is sent from there and
+                    // marked then (_markLocalEvents); one whose live save is
+                    // under way is marked by it, or joins the queue. Read
+                    // with the copy above, before anything is awaited. Until
+                    // they are marked the session is not finished with.
+                    const queued = new Set(this._savingEvents);
+                    for (const row of this.offlineQueue || []) {
+                        if (row?.type === 'event' && row.data?.eventId) queued.add(row.data.eventId);
+                    }
 
                     // Save session. Not queued when it fails: the copy here is
                     // sent again on the next load, and the queue outlives the
@@ -728,35 +826,24 @@ class FirebaseService {
                             if (e && (remembered?.has(e.eventId) || (i < Number(legacyCount) && e._synced === undefined))) e._synced = true;
                         });
                     }
-                    const freshEvents = (parsed.events || [])
-                        .filter((e) => !(e && e._synced))
+                    const unsent = (parsed.events || []).filter((e) => !(e && e._synced));
+                    const freshEvents = unsent.filter((e) => !(e && queued.has(e.eventId)))
                         .map(e => ({ ...e, teacherUid: e?.teacherUid ?? null }));
                     let batchOk = true;
                     if (freshEvents.length > 0 || legacyCount !== null || remembered) {
-                        if (freshEvents.length) batchOk = await this.saveEventsBatch(freshEvents, { requeue: false }) === true;
-                        if (batchOk) {
-                            const sent = new Set((parsed.events || []).map(e => e.eventId).filter(Boolean));
-                            const mark = events => {
-                                for (const e of events || []) {
-                                    if (e && sent.has(e.eventId)) e._synced = true;
-                                }
-                            };
-                            const current = this._readLocalSession(sessionId);
-                            if (window.LA && window.LA.sessionId === sessionId) mark(window.LA.events);
-                            if (current) {
-                                mark(current.events);
-                                try {
-                                    localStorage.setItem(`la_session_${sessionId}`, JSON.stringify(current));
-                                    this._unpersistedEventMarks?.delete(sessionId);
-                                    if (legacyCount !== null) localStorage.removeItem(countKey);
-                                } catch (error) {
-                                    if (!this._unpersistedEventMarks) this._unpersistedEventMarks = new Map();
-                                    this._unpersistedEventMarks.set(sessionId, sent);
-                                    console.warn('Firebase: could not store event marks', sessionId, error);
-                                }
+                        const landed = new Set();
+                        if (freshEvents.length) batchOk = await this.saveEventsBatch(freshEvents, { requeue: false, saved: landed }) === true;
+                        if (batchOk || landed.size) {
+                            const left = new Set(batchOk ? [] : freshEvents.filter(e => !landed.has(e)).map(e => e.eventId));
+                            const sent = new Set((parsed.events || []).map(e => e && e.eventId)
+                                .filter(id => id && !queued.has(id) && !left.has(id)));
+                            if (this._markSessionEvents(sessionId, sent)) {
+                                this._unpersistedEventMarks?.delete(sessionId);
+                                if (legacyCount !== null) localStorage.removeItem(countKey);
                             }
                         }
                     }
+                    if (freshEvents.length < unsent.length) batchOk = false;
 
                     // Mark as synced — but only FINISHED sessions: ended, or
                     // settled (_localSessionFinished). A session still in

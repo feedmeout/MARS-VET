@@ -3,9 +3,13 @@
  * saveEventsBatch re-enqueues on failure, so offline events are not dropped.
  *
  * A fresh failure joins the queue. A replay keeps the original row until
- * the server confirms the session or the whole event batch.
+ * the server confirms the session or the event.
  *
  * syncLocalStorageToFirebase marks events and retires finished sessions only on success.
+ *
+ * In a trial lesson with 28 phones on 1 January 2027 two in five event documents
+ * were second copies, and a refused batch was refused again on every load. Each
+ * event now goes up once, and a refused batch in halves.
  *
  * Re-enqueueing the whole batch is safe because batch.commit() is atomic, every
  * document or none, so a retry cannot duplicate a subset. (Event docs get random
@@ -433,6 +437,111 @@ test('the queue is bounded, keeping the NEWEST', () => {
             'the newest event must survive the cap');
         assert.equal(svc.offlineQueue[0].data.n, 500, 'the oldest were the ones dropped');
     });
+});
+
+// What the rules refuse, one by one or a whole batch of more than `most`.
+function rulesThatRefuse(svc, { ids = [], most = Infinity, all = false } = {}) {
+    const landed = [], requests = [];
+    const refusal = () => Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+    svc.db.batch = () => {
+        const rows = [];
+        return {
+            set: (ref, data) => rows.push(data.eventId),
+            commit: async () => {
+                requests.push(rows.length);
+                if (all || rows.length > most || rows.some(id => ids.includes(id))) throw refusal();
+                landed.push(...rows);
+            },
+        };
+    };
+    return { landed, requests };
+}
+const ids = (rows) => rows.map(row => row.data.eventId).join(',');
+
+// Fails against the unmodified tree: 6 of 7 (a refused account already stopped).
+test('one event the rules refuse does not hold back the others', async () => {
+    const { svc, store } = loadService();
+    const { landed } = rulesThatRefuse(svc, { ids: ['e5'] });
+    svc.offlineQueue = Array.from({ length: 20 }, (_, i) => ({ type: 'event', data: evt(i) }));
+    await svc.processOfflineQueue();
+    assert.equal(landed.length, 19);
+    assert.equal(new Set(landed).size, 19, 'each of them once');
+    assert.equal(ids(JSON.parse(store.get('marsvet-fb-offline-queue'))), 'e5');
+    await svc.processOfflineQueue();
+    assert.equal(landed.length, 19, 'and the next replay tries that one only');
+});
+
+test('a batch too large for the rules goes up in parts', async () => {
+    const { svc } = loadService();
+    const { landed } = rulesThatRefuse(svc, { most: 10 });
+    assert.equal(await svc.saveEventsBatch(Array.from({ length: 100 }, (_, i) => evt(i))), true);
+    assert.equal(new Set(landed).size, 100);
+    assert.equal(landed.length, 100);
+    assert.equal(svc.offlineQueue.length, 0);
+});
+
+test('a refused account gives up after a few requests and keeps every event', async () => {
+    const { svc } = loadService();
+    const { requests } = rulesThatRefuse(svc, { all: true });
+    await svc.saveEventsBatch(Array.from({ length: 900 }, (_, i) => evt(i)));
+    assert.ok(requests.length <= 13, requests.length + ' requests');
+    assert.equal(svc.offlineQueue.length, 900);
+});
+
+test('the replay of a session marks the events that landed and keeps the refused one', async () => {
+    const { svc, store } = loadService({ seed: {
+        la_sessions: '["s1"]',
+        la_session_s1: JSON.stringify({ session: { sessionId: 's1', endTime: '2026-07-25T11:00:00Z' }, events: [evt(1), evt(2), evt(3)] }),
+    } });
+    svc.saveSession = async () => true;
+    const { landed } = rulesThatRefuse(svc, { ids: ['e2'] });
+    await svc.syncLocalStorageToFirebase();
+    await svc.syncLocalStorageToFirebase();
+    assert.equal(landed.join(','), 'e1,e3', 'once each, over two loads');
+    assert.equal(JSON.parse(store.get('la_session_s1')).events.map(e => !!e._synced).join(','), 'true,false,true');
+    assert.equal(store.get('la_synced_sessions') || '[]', '[]', 'the session is not finished with');
+});
+
+test('a write the SDK sent twice is saved, not queued', async () => {
+    const { svc } = loadService();
+    svc.db.collection = () => ({ add: async () => { throw Object.assign(new Error('Document already exists'), { code: 'already-exists' }); } });
+    assert.equal(await svc.saveEvent(evt(1)), true);
+    assert.equal(svc.offlineQueue.length, 0);
+});
+
+test('an event in the queue and in its session goes up once', async () => {
+    const { svc, store, committed, win } = loadService({ seed: {
+        la_sessions: '["s1"]',
+        la_session_s1: JSON.stringify({ session: { sessionId: 's1', endTime: '2026-07-25T11:00:00Z' }, events: [evt(1), evt(2)] }),
+    } });
+    svc.saveSession = async () => true;
+    win.LA = { sessionId: 's1', events: [evt(1), evt(2)] };
+    svc.offlineQueue = [{ type: 'event', data: evt(1) }];
+    await svc.syncLocalStorageToFirebase();
+    assert.deepEqual(committed.map(e => e.eventId), ['e2'], 'the replay leaves the queued one');
+    assert.equal(store.get('la_synced_sessions') || '[]', '[]', 'and the session open');
+    await svc.processOfflineQueue();
+    assert.ok(JSON.parse(store.get('la_session_s1')).events.every(e => e._synced), 'marked in the stored copy');
+    assert.ok(win.LA.events.every(e => e._synced), 'and on the page');
+    await svc.syncLocalStorageToFirebase();
+    assert.deepEqual(committed.map(e => e.eventId), ['e2', 'e1']);
+    assert.equal(store.get('la_synced_sessions'), '["s1"]');
+});
+
+test('an event whose live save is under way is not replayed beside it', async () => {
+    const { svc, committed } = loadService({ seed: {
+        la_sessions: '["s1"]',
+        la_session_s1: JSON.stringify({ session: { sessionId: 's1' }, events: [evt(1), evt(2)] }),
+    } });
+    svc.saveSession = async () => true;
+    let answer;
+    const live = svc.db.collection;
+    svc.db.collection = () => ({ ...live(), add: () => new Promise((resolve) => { answer = resolve; }) });
+    const saving = svc.saveEvent(evt(1));
+    await svc.syncLocalStorageToFirebase();
+    assert.deepEqual(committed.map(e => e.eventId), ['e2']);
+    answer();
+    assert.equal(await saving, true);
 });
 
 test('saveSession still re-enqueues — the pattern this was missing', () => {

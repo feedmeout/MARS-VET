@@ -647,9 +647,10 @@ handler in `init()`, and `OfflineManager.processLocalQueue()` on network restore
 It returns immediately if `navigator.onLine === false` (replayed writes never
 settle while offline, so draining stranded the entries: gone from the persisted
 queue, duplicated into the SDK queue on every offline boot). It splits the queue
-into sessions and events, clears the in-memory array *first* so a failing save can
-re-enqueue without being wiped, saves sessions serially and events via
-`saveEventsBatch`, then re-persists.
+into sessions and events, saves sessions serially and events via
+`saveEventsBatch`, and takes a row out only when it landed. An event that landed
+is flagged in its session's copy too (`_markLocalEvents`), so the journal below
+does not send it a second time. Then it re-persists.
 
 **3. The analytics localStorage journal**, written by `logEvent()` in
 `ar-app/analytics/la-module.js`. Every event is pushed to `this.events` and
@@ -659,9 +660,9 @@ live write is confirmed the event **object** is stamped `_synced = true` and
 re-saved (the flag survives the quota truncation that reslices the array,
 which an index-based mark would not). On a later online load,
 `syncLocalStorageToFirebase()` walks `la_sessions` / `la_session_<id>`, skips
-sessions in `la_synced_sessions`, replays `(parsed.events||[]).slice(already).filter(e => !e._synced)`,
-and advances the `la_synced_count_<id>` high-water mark **only on a successful
-batch**. A session with `endTime === null` is never marked synced, so a
+sessions in `la_synced_sessions`, and replays the events without `_synced`, except
+those in the offline queue and those whose live save is under way. Each event is
+flagged **only when it landed**. A session with `endTime === null` is never marked synced, so a
 still-open session is re-synced on the next load.
 
 **4. Per-instrument queues on the two survey surfaces.**
