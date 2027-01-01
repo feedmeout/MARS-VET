@@ -913,6 +913,7 @@
         'studentLogin.goToHub':         { en: 'Go to your hub', el: 'Μετάβαση στον πίνακά σας' },
         'studentLogin.signOutToStudent':{ en: 'Sign out to use the student app', el: 'Αποσυνδεθείτε για να χρησιμοποιήσετε την εφαρμογή μαθητή' },
         'studentLogin.unsent':          { en: 'Your latest work has not been sent yet. If you log out now, it is lost. Check your connection first.', el: 'Η τελευταία δουλειά σου δεν έχει σταλεί ακόμα. Αν αποσυνδεθείς τώρα, θα χαθεί. Έλεγξε πρώτα τη σύνδεσή σου.' },
+        'studentLogin.unsentLimit':     { en: 'Your latest work has not been sent yet. If you log out now, it is lost. Do not log out: open the app here in the morning, after 10:00.', el: 'Η τελευταία δουλειά σου δεν έχει σταλεί ακόμα. Αν αποσυνδεθείς τώρα, θα χαθεί. Μην αποσυνδεθείς και άνοιξε εδώ την εφαρμογή το πρωί, μετά τις 10:00.' },
         'studentLogin.unsentTitle':     { en: 'Log out now?', el: 'Αποσύνδεση τώρα;' },
         'studentLogin.unsentOk':        { en: 'Log out anyway', el: 'Αποσύνδεση παρ’ όλα αυτά' },
         'studentLogin.unsentCancel':    { en: 'Cancel', el: 'Ακύρωση' },
