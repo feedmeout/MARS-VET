@@ -3905,6 +3905,11 @@ Remember to:
                                 <!-- Dynamically populated -->
                             </div>
                             <button class="btn btn-outline" data-on-click="addVocabItem()" data-i18n="hub.ce.btn.addVocab">+ Add Vocabulary Term</button>
+                            <div id="edit-helper-words-box" style="margin-top: 20px;">
+                                <label for="edit-helper-words" style="display: block; margin-bottom: 5px; font-weight: 500; font-size: 0.85rem;" data-i18n="hub.ce.edit.helperWords">Simple words for the word bank</label>
+                                <p id="edit-helper-words-help" style="font-size: 0.8rem; color: #3E4A57; margin-bottom: 5px;" data-i18n="hub.ce.edit.helperWordsHelp">One per line: English word = Greek. They fill the word bank up to six words for a class at a lower level.</p>
+                                <textarea id="edit-helper-words" aria-describedby="edit-helper-words-help" rows="8" data-on-change="updateHelperWords(this.value)" style="width: 100%; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;"></textarea>
+                            </div>
                         </div>
                     </div>
 

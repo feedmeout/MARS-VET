@@ -47,7 +47,8 @@
  *   vocabularyTier   the highest vocabulary tier the writing word bank lists.
  *                    Every vocabulary entry carries a tier ("cefr": "A2",
  *                    "B1" or "B2"); the word bank offers the location's terms
- *                    at or below the tier (getCEFRWordBankTerms). The tiers
+ *                    at or below the tier and, up to six in all, the task's
+ *                    helper words (getCEFRWordBankTerms). The tiers
  *                    are DRAFTED and await an EFL specialist's review.
  *   scaffoldingMode  'full' | 'collapsed' | 'minimal': how much of the support
  *                    opens by default. Recorded with every delivery
@@ -137,16 +138,37 @@ function getCEFRVariant(scenario, level) {
 }
 
 /**
- * The location's vocabulary entries the word bank offers at a tier: every
- * entry at or below it, plus every entry without a tier. When none qualifies,
- * the location's lowest-tier entries, so a fuller-support class never meets
- * an empty word bank. Reads content.vocabulary and the older location-level
- * vocabulary alike.
+ * HELPER WORDS (writingTask.helperWords)
+ * ======================================
+ * Everyday words for the report, at A2 and B1, each with its short Greek:
+ * words of the station's own English text that no blank of the scenario's
+ * report key accepts as an answer. Most vocabulary entries are B2 terms, so a
+ * weaker class had the emptier word bank: one or two words at most stations.
+ * They are help with writing, not target vocabulary: the station's words list,
+ * its counts and the measures of the words a report uses read
+ * content.vocabulary alone.
+ *
+ * The tiers of the built-in ones (A1 counts as A2) are the levels of The
+ * CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of
+ * Foreign Studies. Retrieved from http://www.cefr-j.org/download.html.
+ */
+const CEFR_WORD_BANK_FILL = 6;
+
+/**
+ * The words the word bank offers at a tier: every vocabulary entry of the
+ * location at or below it, plus every entry without a tier. When none
+ * qualifies, the location's lowest-tier entries. Then helper words at or below
+ * the tier, the nearest to it first, until the bank holds CEFR_WORD_BANK_FILL
+ * words. A helper word without a tier is a teacher's own and is always
+ * offered. Reads content.vocabulary and the older location-level vocabulary
+ * alike.
  */
 function getCEFRWordBankTerms(location, tier) {
   const vocab = (location && ((location.content && location.content.vocabulary) || location.vocabulary)) || [];
-  const entries = (Array.isArray(vocab) ? vocab : [])
+  const helpers = location && location.writingTask && location.writingTask.helperWords;
+  const worded = list => (Array.isArray(list) ? list : [])
     .filter(v => v && typeof v.term === 'string' && v.term.trim());
+  const entries = worded(vocab);
   const cap = CEFR_TIER_RANK[tier] || CEFR_TIER_RANK[CEFR_DEFAULT_LEVEL];
   const rank = v => CEFR_TIER_RANK[v.cefr] || 0;
   let picked = entries.filter(v => rank(v) <= cap);
@@ -154,7 +176,10 @@ function getCEFRWordBankTerms(location, tier) {
     const lowest = Math.min.apply(null, entries.map(rank));
     picked = entries.filter(v => rank(v) === lowest);
   }
-  return picked;
+  picked = picked.concat(worded(helpers).filter(v => !rank(v)));
+  const fill = worded(helpers).filter(v => rank(v) && rank(v) <= cap)
+    .sort((a, b) => rank(b) - rank(a));
+  return picked.concat(fill.slice(0, Math.max(0, CEFR_WORD_BANK_FILL - picked.length)));
 }
 
 // Read by app.js (the writing supports) on index.html.
@@ -943,6 +968,16 @@ const SCENARIOS_DATA = {
                 "en": "Complete the calibration slip together. The Recorder types; everyone contributes; the Critic checks before you move on.",
                 "el": "Συμπληρώστε μαζί το δελτίο βαθμονόμησης. Ο Καταγραφέας πληκτρολογεί· όλοι συνεισφέρουν· ο Κριτικός ελέγχει πριν προχωρήσετε."
               },
+              "helperWords": [
+                { "term": "machine", "cefr": "A2", "el": "μηχανή" },
+                { "term": "error", "cefr": "A2", "el": "σφάλμα" },
+                { "term": "empty", "cefr": "A2", "el": "κενός" },
+                { "term": "complete", "cefr": "A2", "el": "πλήρης" },
+                { "term": "share", "cefr": "A2", "el": "μοιράζομαι" },
+                { "term": "contribution", "cefr": "B1", "el": "συνεισφορά" },
+                { "term": "mission", "cefr": "B1", "el": "αποστολή" },
+                { "term": "status", "cefr": "B1", "el": "κατάσταση" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "MINISTRY OF AUGMENTATION — CALIBRATION SLIP\nTeam name: Team Delta\nDate: 2 October\n\nOBSERVATIONS:\nThe Archive Checklist has 2 signature boxes.\nThe Filing-Bot error code is: QUIET-SHELF.\nThe empty shelf is reserved for: the newest report.\n\nTHE TORN REPORT (in time order):\n08:00 — The archivist unlocked the door.\n08:05 — A drawer jammed halfway.\n08:10 — Two clerks pulled it open together.\n08:15 — The files came out in the right order.\n\nOUR DIAGNOSIS:\nThe Filing-Bot will restart when every clerk signs the log.",
@@ -1430,6 +1465,14 @@ const SCENARIOS_DATA = {
                 "en": "Complete the Augmented Operations Licence application in English. Every role dictates their own section to the Recorder. The Critic approves before you submit.",
                 "el": "Συμπληρώστε στα Αγγλικά την αίτηση για την Άδεια Επαυξημένων Επιχειρήσεων. Κάθε ρόλος υπαγορεύει τη δική του ενότητα στον Καταγραφέα. Ο Κριτικός εγκρίνει πριν την υποβολή."
               },
+              "helperWords": [
+                { "term": "promise", "cefr": "A2", "el": "υπόσχεση" },
+                { "term": "discover", "cefr": "A2", "el": "ανακαλύπτω" },
+                { "term": "include", "cefr": "A2", "el": "περιλαμβάνω" },
+                { "term": "deserve", "cefr": "B1", "el": "αξίζω" },
+                { "term": "contribute", "cefr": "B1", "el": "συνεισφέρω" },
+                { "term": "confirm", "cefr": "B1", "el": "επιβεβαιώνω" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "MINISTRY OF AUGMENTATION\nAPPLICATION: AUGMENTED OPERATIONS LICENCE\n\nSECTION 1 — TEAM\nTeam name: Team Delta. Route code: MA-12\n\nSECTION 2 — ROLES\nNavigator: Eleni. Narrator: Marios. Recorder: Sofia. Critic: Petros.\n\nSECTION 3 — ONE CONTRIBUTION PER ROLE\nOur Navigator found the route code on the wall map.\nOur Narrator discovered why the archive was closed.\nOur Recorder learned how to fill in a formal form.\nOur Critic checked every field twice.\n\nSECTION 4 — THE MINISTRY MOTTO\n\"(the motto, word for word)\"\n\nSECTION 5 — TEAM STATEMENT\nOur team deserves the licence because we talk before we press buttons.\nDuring the real missions, we promise to share every clue.",
@@ -2361,6 +2404,16 @@ const SCENARIOS_DATA = {
                 "en": "Write the initial inspection report on what you observed in the walk-in cooler. Include temperature readings, equipment condition, and your preliminary diagnosis.",
                 "el": "Γράψτε την αναφορά αρχικής επιθεώρησης για όσα παρατηρήσατε στον θάλαμο ψύξης. Συμπεριλάβετε μετρήσεις θερμοκρασίας, κατάσταση εξοπλισμού και προκαταρκτική διάγνωση."
               },
+              "helperWords": [
+                { "term": "temperature", "cefr": "A2", "el": "θερμοκρασία" },
+                { "term": "warm", "cefr": "A2", "el": "ζεστός" },
+                { "term": "air", "cefr": "A2", "el": "αέρας" },
+                { "term": "door", "cefr": "A2", "el": "πόρτα" },
+                { "term": "cause", "cefr": "A2", "el": "προκαλώ" },
+                { "term": "maintain", "cefr": "B1", "el": "διατηρώ" },
+                { "term": "moisture", "cefr": "B1", "el": "υγρασία" },
+                { "term": "inspection", "cefr": "B1", "el": "επιθεώρηση" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "WALK-IN COOLER INSPECTION REPORT\nClient: Aktaion Hotel kitchen. Equipment: Walk-in cooler\n\nTEMPERATURE CHECK:\nActual temperature 7 °C (target 2-4 °C). Status: Critical.\n\nEVAPORATOR INSPECTION:\nCoils covered in moderate frost. The fan is not running.\n\nDOOR SEAL INSPECTION:\nGasket in good condition. No air leakage detected.\n\nOTHER OBSERVATIONS:\nThe fan motor is hot and hums.\n\nPRELIMINARY DIAGNOSIS:\nThe cooler is not maintaining target temperature because:\n1. the evaporator fan motor has failed, so cold air does not circulate;\n2. frost is building up on the still coils.\n\nIMMEDIATE ACTIONS REQUIRED:\nReplace the fan motor; manual defrost.\n\nNEXT STEPS:\nProceed to condenser unit inspection: Yes",
@@ -2840,6 +2893,15 @@ const SCENARIOS_DATA = {
                 "en": "Use professional but understandable language.",
                 "el": "Χρησιμοποιήστε επαγγελματική αλλά κατανοητή γλώσσα."
               },
+              "helperWords": [
+                { "term": "clean", "cefr": "A2", "el": "καθαρίζω" },
+                { "term": "pressure", "cefr": "A2", "el": "πίεση" },
+                { "term": "increase", "cefr": "A2", "el": "αυξάνω" },
+                { "term": "regular", "cefr": "A2", "el": "τακτικός" },
+                { "term": "maintenance", "cefr": "B1", "el": "συντήρηση" },
+                { "term": "electricity", "cefr": "B1", "el": "ηλεκτρικό ρεύμα" },
+                { "term": "recommend", "cefr": "B1", "el": "συνιστώ" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "EXPLANATION FOR CUSTOMER\n\nDear Ms Karra,\n\nDuring my inspection of your outdoor cooling unit, I found:\n\nCONDITION OF CONDENSER:\nThe coils are clean, but stacked crates block the fan. System pressure: 21 bar (normal: 16-18 bar).\n\nWHY THIS MATTERS:\nWithout free airflow, the unit cannot move warm air away, so the compressor runs longer and uses more electricity.\n\nCONNECTION TO INDOOR PROBLEM:\nLess heat leaves outside, so your cold room cools more slowly.\n\nWHAT I RECOMMEND:\nKeep one metre clear around the unit and book maintenance every 3 months.\n\nBest regards,\nMaria Papadopoulos, CoolTech Services",
@@ -3752,6 +3814,15 @@ const SCENARIOS_DATA = {
                 "en": "Use past tense for events that already happened.",
                 "el": "Χρησιμοποιήστε αόριστο για γεγονότα που έχουν ήδη συμβεί."
               },
+              "helperWords": [
+                { "term": "door", "cefr": "A2", "el": "πόρτα" },
+                { "term": "power", "cefr": "A2", "el": "ρεύμα" },
+                { "term": "cause", "cefr": "A2", "el": "προκαλώ" },
+                { "term": "guard", "cefr": "A2", "el": "φύλακας" },
+                { "term": "freezer", "cefr": "B1", "el": "καταψύκτης" },
+                { "term": "overnight", "cefr": "B1", "el": "μέσα στη νύχτα" },
+                { "term": "observe", "cefr": "B1", "el": "παρατηρώ" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "PRELIMINARY INVESTIGATION FINDINGS\nCase: Harbour Fish Market cold store failure\n\nSCENE DESCRIPTION:\nWhen we arrived, the temperature was -6 °C (target: -18 °C). The floor was wet; the fish boxes were soft.\n\nWITNESS STATEMENT SUMMARY:\nThe cleaner reported that the door alarm sounded at 4:10 AM.\n\nTIMELINE (What we know so far):\n• 4:10 AM: The door alarm sounded.\n• 6:30 AM: The manager discovered the damage.\n\nINITIAL HYPOTHESES:\n1. A door was left open, because the alarm sounded first.\n2. A power cut, because the clocks were reset.\n\nEVIDENCE SUPPORTING/CONTRADICTING:\nHeavy frost by the door supports hypothesis 1.\n\nNEXT STEPS:\nWe need to examine the door sensor log.",
@@ -4259,6 +4330,15 @@ const SCENARIOS_DATA = {
                 "en": "Connect the maintenance history to the equipment failure using cause-and-effect language.",
                 "el": "Συνδέστε το ιστορικό συντήρησης με την αστοχία εξοπλισμού χρησιμοποιώντας γλώσσα αιτίου-αποτελέσματος."
               },
+              "helperWords": [
+                { "term": "level", "cefr": "A2", "el": "επίπεδο" },
+                { "term": "cause", "cefr": "A2", "el": "προκαλώ" },
+                { "term": "effect", "cefr": "A2", "el": "αποτέλεσμα" },
+                { "term": "check", "cefr": "A2", "el": "ελέγχω" },
+                { "term": "equipment", "cefr": "B1", "el": "εξοπλισμός" },
+                { "term": "electrical", "cefr": "B1", "el": "ηλεκτρικός" },
+                { "term": "previous", "cefr": "B1", "el": "προηγούμενος" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "TECHNICAL ANALYSIS - ROOT CAUSE INVESTIGATION\n\nCOMPRESSOR ROOM FINDINGS:\nThe condenser fan was seized and the compressor was very hot.\nError Code Analysis: E03 (high pressure), logged at 01:40.\n\nMAINTENANCE HISTORY REVIEW:\nThe fan bearings were last greased 20 months ago; the plan says every 6 months.\n\nCHAIN OF EVENTS (Cause → Effect):\nFirst, the dry bearings wore out. The worn bearings stopped the fan. As a result, the pressure rose. Eventually, the system shut down.\n\nTIMELINE UPDATE:\n• 01:40: E03 logged. • 03:15: Temperature alarm.\n\nCONCLUSION:\nThe evidence indicates that the failure was caused by missed lubrication. It was preventable.",
@@ -5199,6 +5279,15 @@ const SCENARIOS_DATA = {
                 "en": "Summarize the technician's perspective using reported speech. Document what he claims happened, what evidence supports his account, and what limitations or gaps exist in his version of events.",
                 "el": "Συνοψίστε την οπτική του τεχνικού χρησιμοποιώντας πλάγιο λόγο. Τεκμηριώστε τι ισχυρίζεται ότι συνέβη, ποια στοιχεία υποστηρίζουν την αφήγησή του και ποιοι περιορισμοί ή κενά υπάρχουν στην εκδοχή του."
               },
+              "helperWords": [
+                { "term": "claim", "cefr": "A2", "el": "ισχυρίζομαι" },
+                { "term": "return", "cefr": "A2", "el": "επιστρέφω" },
+                { "term": "visit", "cefr": "A2", "el": "επίσκεψη" },
+                { "term": "evidence", "cefr": "A2", "el": "αποδεικτικά στοιχεία" },
+                { "term": "measurement", "cefr": "B1", "el": "μέτρηση" },
+                { "term": "reduce", "cefr": "B1", "el": "μειώνω" },
+                { "term": "outdoor", "cefr": "B1", "el": "εξωτερικός" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "TECHNICIAN'S PERSPECTIVE SUMMARY\n\nGiorgos Petrou, the installation technician, provided the following account:\n\nWHAT GIORGOS CLAIMS HAPPENED:\nGiorgos stated that he had installed a ceiling unit in a bakery on 2 June. He explained that the ovens added a lot of heat. He claimed that the unit was the right size for the shop.\n\nEVIDENCE SUPPORTING HIS ACCOUNT:\nThe test results show that the shop cooled to 22 °C with the ovens off.\n\nGAPS OR LIMITATIONS IN HIS ACCOUNT:\nGiorgos did not measure the shop before the installation.\n\nKEY QUESTION FOR RESOLUTION:\nGiorgos believes the problem is the oven heat, not the unit.",
@@ -5703,6 +5792,15 @@ const SCENARIOS_DATA = {
                 "en": "Summarize the customer's perspective using reported speech. Document her concerns, what she says she was told, and what outcome she wants. Compare her account with the technician's version.",
                 "el": "Συνοψίστε την οπτική της πελάτισσας χρησιμοποιώντας πλάγιο λόγο. Τεκμηριώστε τις ανησυχίες της, τι λέει ότι της είπαν και ποια έκβαση θέλει. Συγκρίνετε την αφήγησή της με την εκδοχή του τεχνικού."
               },
+              "helperWords": [
+                { "term": "complaint", "cefr": "A2", "el": "παράπονο" },
+                { "term": "request", "cefr": "A2", "el": "αίτημα" },
+                { "term": "response", "cefr": "A2", "el": "απάντηση" },
+                { "term": "diary", "cefr": "A2", "el": "ημερολόγιο" },
+                { "term": "frustrated", "cefr": "B1", "el": "απογοητευμένος" },
+                { "term": "confirm", "cefr": "B1", "el": "επιβεβαιώνω" },
+                { "term": "comparison", "cefr": "B1", "el": "σύγκριση" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "CUSTOMER'S PERSPECTIVE SUMMARY\n\nEleni Daskalaki, the bakery owner, provided the following account:\n\nWHAT ELENI CLAIMS HAPPENED:\nEleni stated that she had asked for a unit for the whole shop. She explained that she expected 24 °C on summer mornings. She said that the shop reached 30 °C in July.\n\nCOMPARISON WITH TECHNICIAN'S ACCOUNT:\nBoth agree that the unit works with the ovens off. Giorgos claimed the size was right, but Eleni said the shop never cooled down.\n\nTHIRD PARTY INVOLVEMENT:\nThe supplier's brochure promised cooling for 60 m².\n\nCUSTOMER'S DESIRED OUTCOME:\nEleni is requesting a second unit at cost price because she believes the size was wrong.",
@@ -6661,6 +6759,15 @@ const SCENARIOS_DATA = {
                 "en": "Document the outdoor unit status for the incoming team. Use clear categories: COMPLETE, IN PROGRESS, NOT STARTED, BLOCKED. Include specific action items and any warnings or notes.",
                 "el": "Τεκμηριώστε την κατάσταση εξωτερικών μονάδων για την εισερχόμενη ομάδα. Χρησιμοποιήστε σαφείς κατηγορίες: ΟΛΟΚΛΗΡΩΜΕΝΟ, ΣΕ ΕΞΕΛΙΞΗ, ΔΕΝ ΞΕΚΙΝΗΣΕ, ΜΠΛΟΚΑΡΙΣΜΕΝΟ. Συμπεριλάβετε συγκεκριμένες ενέργειες και τυχόν προειδοποιήσεις ή σημειώσεις."
               },
+              "helperWords": [
+                { "term": "complete", "cefr": "A2", "el": "ολοκληρωμένος" },
+                { "term": "continue", "cefr": "A2", "el": "συνεχίζω" },
+                { "term": "delay", "cefr": "A2", "el": "καθυστέρηση" },
+                { "term": "material", "cefr": "A2", "el": "υλικό" },
+                { "term": "temporary", "cefr": "B1", "el": "προσωρινός" },
+                { "term": "remove", "cefr": "B1", "el": "αφαιρώ" },
+                { "term": "hazard", "cefr": "B1", "el": "κίνδυνος" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "SHIFT HANDOVER - OUTDOOR UNITS\n═══════════════════════════════════════\n\nDate: _______________\nOutgoing Team: Day Shift (Giorgos A., Katerina M.)\nIncoming Team: Night Shift (Stavros E., Eleni T.)\nTime of Handover: 6:00 PM\n\n═══════════════════════════════════════\nOUTDOOR UNIT STATUS SUMMARY\n═══════════════════════════════════════\n\nODU-1 (Floors 1-3):\n┌─────────────────────────────────────┐\n│ Installation:    [X] COMPLETE       │\n│ Electrical:      [X] COMPLETE       │\n│ Piping:          [X] Connected      │\n│ Pressure Test:   [ ] NOT DONE       │\n│ Comm Wiring:     [X] COMPLETE       │\n└─────────────────────────────────────┘\nStatus: READY FOR PRESSURE TEST\nAction Required: _______________\nWarning: _______________\n\nODU-2 (Floors 4-6):\n┌─────────────────────────────────────┐\n│ Installation:    [X] COMPLETE       │\n│ Electrical:      [ ] WAITING        │\n│ Piping:          [X] Connected      │\n│ Pressure Test:   [ ] NOT DONE       │\n│ Comm Wiring:     [ ] IN PROGRESS    │\n└─────────────────────────────────────┘\nStatus: BLOCKED - Waiting for 63A breaker\nExpected Delivery: _______________\nAction When Breaker Arrives: _______________\nRemaining Wiring: _______________\n\nODU-3 (Floors 7-9 + Restaurant):\n┌─────────────────────────────────────┐\n│ Installation:    [X] COMPLETE       │\n│ Electrical:      [X] COMPLETE       │\n│ Piping:          [ ] 2/4 DONE       │\n│ Pressure Test:   [ ] NOT DONE       │\n│ Comm Wiring:     [ ] NOT STARTED    │\n└─────────────────────────────────────┘\nStatus: IN PROGRESS\nNext Steps:\n1. _______________\n2. _______________\nWARNING: _______________\n\n═══════════════════════════════════════\nMATERIALS ON SITE\n═══════════════════════════════════════\nNitrogen: _______________\nCopper 1/4\": _______________\nCopper 3/8\": _______________\nInsulation: _______________\nFittings: _______________\n\nMATERIALS NEEDED: _______________\n\n═══════════════════════════════════════\nPRIORITIES FOR NIGHT SHIFT\n═══════════════════════════════════════\n1. _______________\n2. _______________\n3. _______________",
@@ -7115,6 +7222,12 @@ const SCENARIOS_DATA = {
                 "en": "Create a detailed room-by-room status document that the incoming technician can use to continue work without questions. Include problem rooms with clear explanations and next steps.",
                 "el": "Δημιουργήστε λεπτομερές έγγραφο κατάστασης δωμάτιο-δωμάτιο, που να μπορεί να χρησιμοποιήσει η τεχνικός που παραλαμβάνει για να συνεχίσει χωρίς απορίες. Συμπεριλάβετε τα προβληματικά δωμάτια με σαφείς εξηγήσεις και τα επόμενα βήματα."
               },
+              "helperWords": [
+                { "term": "missing", "cefr": "A2", "el": "που λείπει" },
+                { "term": "issue", "cefr": "A2", "el": "ζήτημα" },
+                { "term": "progress", "cefr": "B1", "el": "πρόοδος" },
+                { "term": "location", "cefr": "B1", "el": "θέση" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "INDOOR UNIT INSTALLATION STATUS\n═══════════════════════════════════════\n\nTechnician: Katerina Maniatis\nDate: _______________\nHandover To: Eleni Theodorou\n\n═══════════════════════════════════════\nFLOOR 1 (Rooms 101-108)\n═══════════════════════════════════════\n\n| Room | Mounted | Piped | Wired | Check  | Notes |\n|------|---------|-------|-------|--------|-------|\n| 101  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 102  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 103  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 104  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 105  | [X]     | [X]   | [X]   | [X]    | ⚠️ ___ |\n| 106  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 107  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 108  | [ ]     | [ ]   | [ ]   | [ ]    | ⛔ ___ |\n\nFloor 1 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOOR 2 (Rooms 201-208)\n═══════════════════════════════════════\n\n| Room | Status      | Notes                      |\n|------|-------------|----------------------------|\n| 201  | COMPLETE    |                            |\n| 202  | COMPLETE    |                            |\n| 203  | COMPLETE    |                            |\n| 204  | COMPLETE    |                            |\n| 205  | COMPLETE    |                            |\n| 206  | COMPLETE    |                            |\n| 207  | PARTIAL     | _______________            |\n| 208  | NO ACCESS   | _______________            |\n\nFloor 2 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOORS 3-4 STATUS\n═══════════════════════════════════════\n\nFloor 3: Rooms 301-303 COMPLETE, 304-308 _______________\nFloor 4: All rooms _______________, keys at _______________\n\n═══════════════════════════════════════\nPROBLEM ROOMS - DETAILED\n═══════════════════════════════════════\n\nRoom 105 Issue:\n• Problem: _______________\n• Temporary Fix: _______________\n• Permanent Fix Needed: _______________\n• Action for Night Shift: _______________\n\nRoom 207 Issue:\n• Problem: _______________\n• Parts Needed: _______________\n• When Available: _______________\n\nRoom 108 Issue:\n• Problem: _______________\n• Resolution: _______________\n• When Accessible: _______________\n\n═══════════════════════════════════════\nTOOL LOCATIONS\n═══════════════════════════════════════\n\nFloor 3 corridor: _______________\nFloor 4 storage: _______________\n\n═══════════════════════════════════════\nRECOMMENDED WORK ORDER FOR NIGHT SHIFT\n═══════════════════════════════════════\n\n1. _______________\n2. _______________\n3. _______________",
@@ -8002,6 +8115,16 @@ const SCENARIOS_DATA = {
               "genreFamily": "note",
               "prompt": {"en": "Write an email to your supervisor explaining which option you chose and why. Include your risk assessment and what you'll do if the decision doesn't work out as planned.", "el": "Γράψτε email στον προϊστάμενό σας και εξηγήστε ποια επιλογή διαλέξατε και γιατί. Να περιέχει την εκτίμηση κινδύνου και τι θα κάνετε αν η απόφαση δεν εξελιχθεί όπως τη σχεδιάσατε."},
               "scaffoldingLevel": "low",
+              "helperWords": [
+                { "term": "reason", "cefr": "A2", "el": "λόγος" },
+                { "term": "danger", "cefr": "A2", "el": "κίνδυνος" },
+                { "term": "lose", "cefr": "A2", "el": "χάνω" },
+                { "term": "choose", "cefr": "A2", "el": "επιλέγω" },
+                { "term": "owner", "cefr": "A2", "el": "ιδιοκτήτης" },
+                { "term": "decision", "cefr": "B1", "el": "απόφαση" },
+                { "term": "option", "cefr": "B1", "el": "επιλογή" },
+                { "term": "urgent", "cefr": "B1", "el": "επείγων" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "DECISION EMAIL TO THE SUPERVISOR\n\nTo: Our supervisor\nFrom: _______________\nDate: _______________\nSubject: Walk-in cooler at Taverna Thalassa\n\nWHAT WE FOUND:\nThe part that failed, and how: _______________\nSuction pressure (normal 2-3 bar): _______________\nCooler temperature (target 0-4 °C): _______________\nMarks on the old valve and what they show: _______________\n\nWHAT IS AT RISK:\nWhat the owner can lose: _______________\nTime until the seafood reaches +7 °C: _______________\n\nTHE THREE OPTIONS:\nProblem with the valve in the van: _______________\nWhen the correct valve can be here: _______________\nDanger of the capillary tube: _______________\n\nOUR DECISION:\nThe option we chose: _______________\nThe main reason: _______________\n\nIF THE PLAN FAILS:\nWhat we will do: _______________",
@@ -8440,6 +8563,16 @@ const SCENARIOS_DATA = {
               "genreFamily": "report",
               "prompt": {"en": "Document this checkpoint in an incident report. Include: current status, decisions made so far, rationale, and anticipated next steps. This entry may be reviewed by your company and possibly regulators.", "el": "Καταγράψτε αυτό το σημείο ελέγχου σε αναφορά συμβάντος. Να περιέχει: τρέχουσα κατάσταση, αποφάσεις ως τώρα, αιτιολόγηση και αναμενόμενα επόμενα βήματα. Η καταχώριση μπορεί να ελεγχθεί από την εταιρεία σας και ίσως από τις αρχές."},
               "scaffoldingLevel": "low",
+              "helperWords": [
+                { "term": "decide", "cefr": "A2", "el": "αποφασίζω" },
+                { "term": "receive", "cefr": "A2", "el": "λαμβάνω" },
+                { "term": "customer", "cefr": "A2", "el": "πελάτης" },
+                { "term": "arrive", "cefr": "A2", "el": "φτάνω" },
+                { "term": "health", "cefr": "A2", "el": "υγεία" },
+                { "term": "serious", "cefr": "B1", "el": "σοβαρός" },
+                { "term": "protect", "cefr": "B1", "el": "προστατεύω" },
+                { "term": "insurance", "cefr": "B1", "el": "ασφάλιση" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "INCIDENT REPORT ENTRY\n\nSite: Taverna Thalassa, walk-in cooler\nDate and time: _______________\nWritten by: _______________\n\nSTATUS NOW:\nProduct temperature (+7 °C is the limit in the plan): _______________\nCompressor temperature and condition: _______________\nService report when we checked it: _______________\nWhat the inspector has on file: _______________\n\nWHAT HAPPENED BEFORE:\nEarlier work on the same valve: _______________\nWhy no courier came tonight: _______________\n\nDECISIONS AND REASONS:\nWhat happens to the seafood, and why: _______________\nWhat we write about the parts we used: _______________\nWhat we told the inspector: _______________\n\nNEXT STEPS:\nFor the compressor: _______________\nWhen the correct valve arrives: _______________\nThe order at risk, its value and its day: _______________\nWhat we check until the repair is finished: _______________",
@@ -9392,6 +9525,15 @@ const SCENARIOS_DATA = {
               "genreFamily": "note",
               "prompt": {"en": "Write an email to both team leads summarizing the conflict and proposing a path forward. Be diplomatic but clear about what needs to happen.", "el": "Γράψτε email στους επικεφαλής των δύο ομάδων που να συνοψίζει τη σύγκρουση και να προτείνει πορεία επίλυσης. Κρατήστε διπλωματικό τόνο, αλλά πείτε καθαρά τι πρέπει να γίνει."},
               "scaffoldingLevel": "low",
+              "helperWords": [
+                { "term": "agree", "cefr": "A2", "el": "συμφωνώ" },
+                { "term": "move", "cefr": "A2", "el": "μετακινώ" },
+                { "term": "solution", "cefr": "A2", "el": "λύση" },
+                { "term": "schedule", "cefr": "A2", "el": "χρονοδιάγραμμα" },
+                { "term": "conflict", "cefr": "B1", "el": "σύγκρουση" },
+                { "term": "deadline", "cefr": "B1", "el": "προθεσμία" },
+                { "term": "propose", "cefr": "B1", "el": "προτείνω" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "COORDINATION EMAIL TO BOTH TEAMS\n\nTo: Alexis Papadimitriou (HVAC) and Maria Stefanidou (Electrical)\nFrom: _______________\nDate: _______________\nSubject: Cable tray in the server room\n\nTHE CONFLICT:\nWhat blocks the cold air: _______________\nTemperature at the racks (limit 35 °C): _______________\nHow the two plans came into conflict: _______________\n\nWHAT EACH TEAM IS WORRIED ABOUT:\nHVAC team: _______________\nElectrical team: _______________\n\nWHAT IT COSTS TO WAIT:\nFor each day after the deadline: _______________\nPUE penalty for one year: _______________\nTime we have to agree: _______________\n\nWHAT IS POSSIBLE:\nWhat the load certificate allows: _______________\nAnother route for the cables: _______________\n\nOUR PROPOSAL:\nWhat we propose: _______________\nWhat each team gives and gets: _______________\nNext step, who and by when: _______________",
@@ -9854,6 +9996,14 @@ const SCENARIOS_DATA = {
               "genreFamily": "note",
               "prompt": {"en": "Write a joint recommendation and meeting summary documenting the integrated solutions developed by both teams, the Technical Director's approval, and the action items assigned. This serves as both the technical recommendation and official coordination meeting record.", "el": "Γράψτε κοινή εισήγηση και σύνοψη σύσκεψης που να τεκμηριώνει τις ενιαίες λύσεις των δύο ομάδων, την έγκριση της τεχνικής διευθύντριας και τις ενέργειες που ανατέθηκαν. Θα είναι ταυτόχρονα η τεχνική εισήγηση και το επίσημο πρακτικό της σύσκεψης συντονισμού."},
               "scaffoldingLevel": "low",
+              "helperWords": [
+                { "term": "budget", "cefr": "A2", "el": "προϋπολογισμός" },
+                { "term": "accept", "cefr": "A2", "el": "αποδέχομαι" },
+                { "term": "danger", "cefr": "A2", "el": "κίνδυνος" },
+                { "term": "combine", "cefr": "B1", "el": "συνδυάζω" },
+                { "term": "recommend", "cefr": "B1", "el": "συνιστώ" },
+                { "term": "affect", "cefr": "B1", "el": "επηρεάζω" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "JOINT RECOMMENDATION AND MEETING SUMMARY\n\nProject: DataVault data centre\nDate: _______________\nPresent: _______________\n\nTHE SOLUTION WE RECOMMEND:\nWhat the HVAC team changes: _______________\nAirflow after the change: _______________\nWhat the electrical team changes: _______________\n\nIS IT WITHIN THE LIMITS:\nBudget limit for the changes: _______________\nCost of both changes: _______________\nDays of work (we have 4): _______________\nPUE (target 1.42): _______________\n\nTHE CHILLED WATER PIPE:\nThe danger in the electrical room: _______________\nThe route we recommend, and why: _______________\n\nRISKS AND APPROVAL:\nA risk that remains, and how we watch it: _______________\nWho approves the solution: _______________\n\nACTIONS:\nAction 1, who and by when: _______________\nAction 2, who and by when: _______________",
@@ -10959,6 +11109,14 @@ const SCENARIOS_DATA = {
                 "en": "Write the pressure test record and snag list for the new pipe run. Include the test gas, the readings with their times, every fault you found, and the actions needed before evacuation.",
                 "el": "Γράψτε το δελτίο δοκιμής πίεσης και τη λίστα ελαττωμάτων για το νέο δίκτυο σωληνώσεων. Συμπεριλάβετε το αέριο της δοκιμής, τις ενδείξεις με τις ώρες τους, κάθε πρόβλημα που βρήκατε και τις ενέργειες που χρειάζονται πριν από το κενό."
               },
+              "helperWords": [
+                { "term": "fault", "cefr": "A2", "el": "ελάττωμα" },
+                { "term": "fall", "cefr": "A2", "el": "πέφτω" },
+                { "term": "repeat", "cefr": "A2", "el": "επαναλαμβάνω" },
+                { "term": "flow", "cefr": "B1", "el": "ροή" },
+                { "term": "steady", "cefr": "B1", "el": "σταθερός" },
+                { "term": "inspection", "cefr": "B1", "el": "επιθεώρηση" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "PRESSURE TEST RECORD AND SNAG LIST\nSite: Kalamata bakery, new freezer room. Drawing: R-01\n\nPRESSURE TEST:\nTest gas: oxygen-free nitrogen\nPressure at 07:30: 28 bar\nPressure at 08:30: 26 bar\nResult: Fail\n\nLEAK SEARCH:\nLeak found at the elbow above the freezer door, with bubble spray.\n\nSNAG LIST:\n1. Two suction-line joints have black scale inside and out.\n2. One clip is missing, so the liquid line sags by 3 cm.\n3. The roof sleeve is sealed on both faces.\n\nACTIONS BEFORE EVACUATION:\nCut out the elbow, braze it again with nitrogen flowing, fit the missing clip and repeat the test for one hour.",
@@ -11676,6 +11834,12 @@ const SCENARIOS_DATA = {
                 "en": "Write to the depot manager, Andreas Petridis, about the commissioning of his cold room. Explain what you found, why the system cannot be charged yet, and your plan, with a realistic time for a cold room before the Thursday delivery.",
                 "el": "Γράψτε στον διευθυντή της αποθήκης, Ανδρέα Πετρίδη, για τη θέση σε λειτουργία του ψυκτικού του θαλάμου. Εξηγήστε τι βρήκατε, γιατί το σύστημα δεν μπορεί ακόμη να γεμίσει με ψυκτικό, και το σχέδιό σας, με ρεαλιστική εκτίμηση για το πότε ο θάλαμος θα είναι κρύος πριν από την παράδοση της Πέμπτης."
               },
+              "helperWords": [
+                { "term": "explain", "cefr": "A2", "el": "εξηγώ" },
+                { "term": "schedule", "cefr": "A2", "el": "χρονοδιάγραμμα" },
+                { "term": "delivery", "cefr": "B1", "el": "παράδοση" },
+                { "term": "deadline", "cefr": "B1", "el": "προθεσμία" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "COMMISSIONING STATUS\nCold room CR-1\n\nDear Ms Alexiou,\n\nWe tested your new flower cold room today.\n\nWHAT WE FOUND:\n• Vacuum 10 minutes after isolation: 380 microns (limit: 500 microns)\n• No leaks found.\n• Superheat 11 K, above the 5 to 8 K target.\n\nWHAT IT MEANS FOR YOU:\nThe system is tight and dry, but the expansion valve needs a small adjustment before we sign the sheet.\n\nOUR PLAN:\n1. Adjust the valve tomorrow at 09:00.\n2. Record the superheat again, sign the commissioning sheet and fix the F-gas label.\n\nThe cold room will be at +4 °C by: Wednesday, 12:00\n\nKind regards,\nKostas Raptis, CoolTech Services",
@@ -12721,6 +12885,16 @@ const SCENARIOS_DATA = {
                 "en": "Complete the calibration slip together. The Recorder types; everyone contributes; the Critic checks before you move on.",
                 "el": "Συμπληρώστε μαζί το δελτίο βαθμονόμησης. Ο Καταγραφέας πληκτρολογεί· όλοι συνεισφέρουν· ο Κριτικός ελέγχει πριν προχωρήσετε."
               },
+              "helperWords": [
+                { "term": "machine", "cefr": "A2", "el": "μηχανή" },
+                { "term": "error", "cefr": "A2", "el": "σφάλμα" },
+                { "term": "empty", "cefr": "A2", "el": "κενός" },
+                { "term": "complete", "cefr": "A2", "el": "πλήρης" },
+                { "term": "share", "cefr": "A2", "el": "μοιράζομαι" },
+                { "term": "contribution", "cefr": "B1", "el": "συνεισφορά" },
+                { "term": "mission", "cefr": "B1", "el": "αποστολή" },
+                { "term": "status", "cefr": "B1", "el": "κατάσταση" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "MINISTRY OF AUGMENTATION — CALIBRATION SLIP\nTeam name: Team Delta\nDate: 2 October\n\nOBSERVATIONS:\nThe Archive Checklist has 2 signature boxes.\nThe Filing-Bot error code is: QUIET-SHELF.\nThe empty shelf is reserved for: the newest report.\n\nTHE TORN REPORT (in time order):\n08:00 — The archivist unlocked the door.\n08:05 — A drawer jammed halfway.\n08:10 — Two clerks pulled it open together.\n08:15 — The files came out in the right order.\n\nOUR DIAGNOSIS:\nThe Filing-Bot will restart when every clerk signs the log.",
@@ -13208,6 +13382,14 @@ const SCENARIOS_DATA = {
                 "en": "Complete the Augmented Operations Licence application in English. Every role dictates their own section to the Recorder. The Critic approves before you submit.",
                 "el": "Συμπληρώστε στα Αγγλικά την αίτηση για την Άδεια Επαυξημένων Επιχειρήσεων. Κάθε ρόλος υπαγορεύει τη δική του ενότητα στον Καταγραφέα. Ο Κριτικός εγκρίνει πριν την υποβολή."
               },
+              "helperWords": [
+                { "term": "promise", "cefr": "A2", "el": "υπόσχεση" },
+                { "term": "discover", "cefr": "A2", "el": "ανακαλύπτω" },
+                { "term": "include", "cefr": "A2", "el": "περιλαμβάνω" },
+                { "term": "deserve", "cefr": "B1", "el": "αξίζω" },
+                { "term": "contribute", "cefr": "B1", "el": "συνεισφέρω" },
+                { "term": "confirm", "cefr": "B1", "el": "επιβεβαιώνω" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "MINISTRY OF AUGMENTATION\nAPPLICATION: AUGMENTED OPERATIONS LICENCE\n\nSECTION 1 — TEAM\nTeam name: Team Delta. Route code: MA-12\n\nSECTION 2 — ROLES\nNavigator: Eleni. Narrator: Marios. Recorder: Sofia. Critic: Petros.\n\nSECTION 3 — ONE CONTRIBUTION PER ROLE\nOur Navigator found the route code on the wall map.\nOur Narrator discovered why the archive was closed.\nOur Recorder learned how to fill in a formal form.\nOur Critic checked every field twice.\n\nSECTION 4 — THE MINISTRY MOTTO\n\"(the motto, word for word)\"\n\nSECTION 5 — TEAM STATEMENT\nOur team deserves the licence because we talk before we press buttons.\nDuring the real missions, we promise to share every clue.",
@@ -14081,6 +14263,10 @@ const SCENARIOS_DATA = {
                 "en": "Write the guest arrival record for tonight's VIP check-in. Document who arrived, the special needs your team identified, the room assignment check, and what you recommend the front desk does next.",
                 "el": "Γράψτε την αναφορά άφιξης πελάτη για το αποψινό VIP check-in. Καταγράψτε ποιος έφτασε, τις ειδικές ανάγκες που εντόπισε η ομάδα σας, τον έλεγχο της ανάθεσης δωματίου και τι προτείνετε να κάνει στη συνέχεια η ρεσεψιόν."
               },
+              "helperWords": [
+                { "term": "request", "cefr": "A2", "el": "αίτημα" },
+                { "term": "prepare", "cefr": "A2", "el": "ετοιμάζω" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "GUEST ARRIVAL RECORD\n\nGUEST DETAILS:\nGuest name: Ms Anna Lindqvist. Status: Loyalty member. Arrival time: 22:40. Nights booked: 3.\n\nSPECIAL NEEDS AND REQUESTS IDENTIFIED:\nWheelchair user: tell housekeeping and the bell desk before 22:00. Needs a step-free room near the lift.\n\nROOM ASSIGNMENT CHECK:\nRoom 112 matches: step-free shower, next to the lift. The system shows no conflict.\n\nPRE-ARRIVAL QUALITY CHECK:\nShower chair missing; the request was not on the housekeeping list.\n\nLATE CHECK-IN PROTOCOL:\nA welcome call on arrival, because the lobby is quiet after 22:00.\n\nRECOMMENDATIONS TO THE FRONT DESK:\n1. Bring the shower chair now.\n2. Confirm the airport transfer for Friday.",
@@ -14502,6 +14688,13 @@ const SCENARIOS_DATA = {
                 "en": "Write the service recovery report for tonight's room problem. Explain what your team found wrong with the reserved room, the solution you offered the guest and why, the extra services you presented, and the follow-up actions you scheduled.",
                 "el": "Γράψτε την αναφορά αποκατάστασης εξυπηρέτησης για το αποψινό πρόβλημα δωματίου. Εξηγήστε τι πρόβλημα βρήκε η ομάδα σας στο κρατημένο δωμάτιο, τη λύση που προσφέρατε στον πελάτη και γιατί, τις επιπλέον υπηρεσίες που παρουσιάσατε και τις ενέργειες παρακολούθησης που προγραμματίσατε."
               },
+              "helperWords": [
+                { "term": "offer", "cefr": "A2", "el": "προσφέρω" },
+                { "term": "explain", "cefr": "A2", "el": "εξηγώ" },
+                { "term": "solution", "cefr": "A2", "el": "λύση" },
+                { "term": "extra", "cefr": "A2", "el": "επιπλέον" },
+                { "term": "discover", "cefr": "A2", "el": "ανακαλύπτω" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "CHECK-IN SERVICE RECOVERY REPORT\n\nTHE PROBLEM WE FOUND:\nThe air conditioning in the reserved room was broken. A housekeeper reported it at 20:10. Repair: two days.\n\nWHAT THE GUEST RECOVERY PROTOCOL REQUIRES:\nFirst, a room of the same or a better type. Second, a gesture of apology.\n\nSOLUTION OFFERED TO THE GUEST:\nRoom 316, the same type with a garden view, at no extra cost. We explained the fault honestly and apologised.\n\nGUEST ORIENTATION AND EXTRA SERVICES:\nWe presented the pool and the shuttle bus and offered a boat trip (€45). The guest booked it.\n\nFOLLOW-UP ACTIONS SCHEDULED:\nCourtesy call at 10:00; note in the guest profile; inform maintenance.",
@@ -15362,6 +15555,13 @@ const SCENARIOS_DATA = {
                 "en": "Write up your investigation of the conference complaint. Summarise what the client reported, the evidence your team examined, the facts you verified, and your preliminary explanation of what went wrong.",
                 "el": "Καταγράψτε την έρευνά σας για το παράπονο σχετικά με το συνέδριο. Συνοψίστε τι ανέφερε ο πελάτης, τα στοιχεία που εξέτασε η ομάδα σας, τα γεγονότα που επαληθεύσατε και την προκαταρκτική σας εξήγηση για το τι πήγε στραβά."
               },
+              "helperWords": [
+                { "term": "explain", "cefr": "A2", "el": "εξηγώ" },
+                { "term": "delay", "cefr": "A2", "el": "καθυστέρηση" },
+                { "term": "arrive", "cefr": "A2", "el": "φτάνω" },
+                { "term": "fact", "cefr": "A2", "el": "γεγονός" },
+                { "term": "cause", "cefr": "A2", "el": "προκαλώ" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "GUEST COMPLAINT INVESTIGATION\nCase: The wedding dinner complaint\n\nTHE COMPLAINT:\nThe bride's family complained that dinner was served 50 minutes late and the terrace was too cold. They posted it on Google Reviews.\n\nEVIDENCE WE EXAMINED:\nThe kitchen log: main course out at 21:50; the event order said 21:00. Weather report: 14 °C.\n\nFACTS OUR TEAM VERIFIED:\nDinner was 50 minutes late. No heaters were ordered.\n\nWHAT THE EVIDENCE CONFIRMS SO FAR:\nBoth complaints are confirmed.\n\nPRELIMINARY CAUSE:\nThe kitchen received the final guest list late.\n\nNEXT STEPS IN THE INVESTIGATION:\n1. Interview the head waiter. 2. Find the email with the guest list.",
@@ -15782,6 +15982,12 @@ const SCENARIOS_DATA = {
                 "en": "Write the service failure analysis for hotel management. Reconstruct the sequence of failures your team uncovered, name the root cause, and recommend corrective actions so this cannot happen at the next event.",
                 "el": "Γράψτε την ανάλυση αποτυχίας εξυπηρέτησης για τη διοίκηση του ξενοδοχείου. Ανασυνθέστε την αλληλουχία των αποτυχιών που αποκάλυψε η ομάδα σας, ονομάστε τη βασική αιτία και προτείνετε διορθωτικές ενέργειες ώστε να μην επαναληφθεί στην επόμενη εκδήλωση."
               },
+              "helperWords": [
+                { "term": "prevent", "cefr": "A2", "el": "αποτρέπω" },
+                { "term": "request", "cefr": "A2", "el": "αίτημα" },
+                { "term": "department", "cefr": "B1", "el": "τμήμα" },
+                { "term": "recommend", "cefr": "B1", "el": "συνιστώ" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "SERVICE FAILURE ANALYSIS\n\nSEQUENCE OF FAILURES (in the order they happened):\nFailure 1: The client changed the dinner time by email.\nFailure 2: Sales updated the order but did not print it.\nFailure 3: The kitchen worked from the old order.\n\nROOT CAUSE:\nChanges to the event order did not reach every department.\n\nCONTRIBUTING FACTORS:\nTwo versions of the order existed, and the terrace team was new.\n\nWHY NO ONE STOPPED IT IN TIME:\nEach department trusted its own copy.\n\nCORRECTIVE ACTIONS WE RECOMMEND:\n1. One shared event order for all departments.\n2. A 15-minute meeting before every event.\n\nRESPONSE TO THE CLIENT:\nApologise and refund the terrace hire.",
@@ -16765,6 +16971,11 @@ const SCENARIOS_DATA = {
                 "en": "Write the incident report for the missing valuables case. Record what the guest reported, the timeline your team has established so far, the statements collected, and the initial response the hotel has taken.",
                 "el": "Γράψτε την αναφορά συμβάντος για την υπόθεση των εξαφανισμένων τιμαλφών. Καταγράψτε τι ανέφερε η πελάτισσα, το χρονολόγιο που έχει τεκμηριώσει μέχρι στιγμής η ομάδα σας, τις καταθέσεις που συλλέξατε και την αρχική αντίδραση του ξενοδοχείου."
               },
+              "helperWords": [
+                { "term": "missing", "cefr": "A2", "el": "που λείπει" },
+                { "term": "enter", "cefr": "A2", "el": "μπαίνω" },
+                { "term": "fact", "cefr": "A2", "el": "γεγονός" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "GUEST INCIDENT REPORT\n\nWHAT WAS REPORTED:\nMr Okafor, Room 207, reported his laptop missing at 21:30, after dinner.\n\nTIMELINE YOUR TEAM ESTABLISHED:\n18:45 — The guest left for dinner.\n19:30 — Turndown service entered the room.\n19:40 — The attendant left a bag at lost property.\n21:30 — The guest called reception.\n\nSTATEMENTS COLLECTED:\nThe guest states that the laptop was on the bed. Housekeeping states that nothing was removed.\n\nEVIDENCE THAT DOES NOT FIT:\nThe lost-property book shows a bag from Room 207 at 19:40.\n\nINITIAL RESPONSE TAKEN:\nRoom secured: Yes. Guest informed of next steps: Yes.\n\nNEXT STEPS:\n1. Open the lost-property bag. 2. Interview the turndown attendant.",
@@ -17238,6 +17449,15 @@ const SCENARIOS_DATA = {
                 "en": "Write the closing report for the Room 318 case. Present the evidence your team gathered, state your conclusion about what actually happened, describe how the case was resolved with the guest, and recommend how to prevent a repeat.",
                 "el": "Γράψτε την τελική αναφορά για την υπόθεση του Δωματίου 318. Παρουσιάστε τα στοιχεία που συγκέντρωσε η ομάδα σας, διατυπώστε το συμπέρασμά σας για το τι πραγματικά συνέβη, περιγράψτε πώς επιλύθηκε η υπόθεση με την πελάτισσα και προτείνετε πώς θα αποφευχθεί η επανάληψη."
               },
+              "helperWords": [
+                { "term": "explain", "cefr": "A2", "el": "εξηγώ" },
+                { "term": "offer", "cefr": "A2", "el": "προσφέρω" },
+                { "term": "gather", "cefr": "A2", "el": "συγκεντρώνω" },
+                { "term": "private", "cefr": "A2", "el": "ιδιωτικός" },
+                { "term": "detail", "cefr": "A2", "el": "λεπτομέρεια" },
+                { "term": "conclusion", "cefr": "B1", "el": "συμπέρασμα" },
+                { "term": "prove", "cefr": "B1", "el": "αποδεικνύω" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "INCIDENT RESOLUTION REPORT\nCase: Room 207 — missing laptop (closing report)\n\nEVIDENCE AND STATEMENTS GATHERED:\nThe lost-property book, the attendant's statement and the keycard log all point to 19:30-19:40.\n\nWHAT ACTUALLY HAPPENED:\nThe attendant found the laptop bag on the floor, thought a previous guest had left it, and took it to lost property.\n\nWAS HOTEL STAFF AT FAULT:\nPartly: the attendant did not check the room's guest list.\n\nRESOLUTION WITH THE GUEST:\nThe duty manager returned the laptop, explained the mistake calmly and offered a free breakfast.\n\nPREVENTION RECOMMENDATIONS:\n1. Never remove belongings during turndown.\n2. Log every lost-property item with its room number.",
@@ -18215,6 +18435,14 @@ const SCENARIOS_DATA = {
                 "en": "Write the handover notes for Front Desk and Reservations. Record the status your team found, the outstanding issues and deadlines you discovered, and the priorities and warnings the winter team needs from you.",
                 "el": "Γράψτε τις σημειώσεις παράδοσης για τη Ρεσεψιόν και τις Κρατήσεις. Καταγράψτε την κατάσταση που βρήκε η ομάδα σας, τις εκκρεμότητες και τις προθεσμίες που εντοπίσατε, καθώς και τις προτεραιότητες και τις προειδοποιήσεις που χρειάζεται από εσάς η χειμερινή ομάδα."
               },
+              "helperWords": [
+                { "term": "complete", "cefr": "A2", "el": "πλήρης" },
+                { "term": "issue", "cefr": "A2", "el": "ζήτημα" },
+                { "term": "task", "cefr": "A2", "el": "εργασία" },
+                { "term": "agree", "cefr": "A2", "el": "συμφωνώ" },
+                { "term": "enter", "cefr": "A2", "el": "καταχωρίζω" },
+                { "term": "deadline", "cefr": "B1", "el": "προθεσμία" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "WINTER HANDOVER NOTES\n\nDepartment — Front Desk and Reservations\nFrom the summer team to the winter team\nDate: _______________\nPrepared by (team): _______________\n\nSTATUS WE FOUND:\nOverall condition of this department: _______________\nRecords that are complete and reliable: _______________\n\nOUTSTANDING ISSUES DISCOVERED:\nIssue 1 (booking or contract): _______________\nIssue 2 (staffing): _______________\nIssue 3 (money or invoices): _______________\n\nDEADLINES THE WINTER TEAM MUST NOT MISS:\nDeadline 1 (date and task): _______________\nDeadline 2 (date and task): _______________\nDeadline 3 (date and task): _______________\n\nVERBAL AGREEMENTS NEVER RECORDED:\nWhat was agreed only in conversation: _______________\nWhat must be entered into the system now: _______________\n\nPRIORITIES FOR THE INCOMING TEAM:\nPriority 1 (most urgent): _______________\nPriority 2: _______________\nPriority 3: _______________\n\nWARNINGS:\nWhat could go wrong if these items are ignored: _______________",
@@ -18610,6 +18838,13 @@ const SCENARIOS_DATA = {
                 "en": "Write the handover notes for Housekeeping, Maintenance, F&B and Events. Record the condition your team found, the safety and legal items with their deadlines, and the priorities and warnings the winter team must act on.",
                 "el": "Γράψτε τις σημειώσεις παράδοσης για το Τμήμα Ορόφων, τη Συντήρηση, το F&B και τις Εκδηλώσεις. Καταγράψτε την κατάσταση που βρήκε η ομάδα σας, τα θέματα ασφάλειας και τις νομικές υποχρεώσεις με τις προθεσμίες τους, καθώς και τις προτεραιότητες και τις προειδοποιήσεις για τις οποίες πρέπει να ενεργήσει η χειμερινή ομάδα."
               },
+              "helperWords": [
+                { "term": "repair", "cefr": "A2", "el": "επισκευή" },
+                { "term": "condition", "cefr": "A2", "el": "κατάσταση" },
+                { "term": "law", "cefr": "A2", "el": "νόμος" },
+                { "term": "collect", "cefr": "A2", "el": "παραλαμβάνω" },
+                { "term": "delay", "cefr": "A2", "el": "καθυστέρηση" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "WINTER HANDOVER NOTES\n\nDepartment — Housekeeping, Maintenance, F&B and Events\nFrom the summer team to the winter team\nDate: _______________\nPrepared by (team): _______________\n\nSTATUS WE FOUND:\nCondition of the building and rooms: _______________\nCondition of F&B and events records: _______________\n\nSAFETY AND LEGAL ITEMS:\nRepair needed before the autumn rains (and why): _______________\nInspection required by law (date and what depends on it): _______________\n\nOUTSTANDING ISSUES DISCOVERED:\nGuest property still held by the hotel: _______________\nDocument that must be collected before seasonal staff leave: _______________\n\nACTIONS ALREADY COMPLETED:\nAction 1: _______________\nAction 2: _______________\n\nPRIORITIES FOR THE INCOMING TEAM:\nPriority 1 (most urgent, with its deadline): _______________\nPriority 2: _______________\nPriority 3: _______________\n\nWARNINGS:\nThe biggest risk if these items are missed: _______________",
@@ -19637,6 +19872,14 @@ const SCENARIOS_DATA = {
                 "en": "Write the situation assessment for the duty manager before the decision meeting. Set out which guests are affected and what they need, the resources available, and the constraints and hidden costs your team discovered.",
                 "el": "Γράψτε την αξιολόγηση της κατάστασης για τον υπεύθυνο βάρδιας πριν από τη σύσκεψη απόφασης. Παρουσιάστε ποιοι πελάτες επηρεάζονται και τι χρειάζονται, τους διαθέσιμους πόρους, καθώς και τους περιορισμούς και τα κρυφά κόστη που ανακάλυψε η ομάδα σας."
               },
+              "helperWords": [
+                { "term": "offer", "cefr": "A2", "el": "προσφέρω" },
+                { "term": "promise", "cefr": "A2", "el": "υπόσχεση" },
+                { "term": "situation", "cefr": "A2", "el": "κατάσταση" },
+                { "term": "affect", "cefr": "B1", "el": "επηρεάζω" },
+                { "term": "available", "cefr": "B1", "el": "διαθέσιμος" },
+                { "term": "risk", "cefr": "B1", "el": "κίνδυνος" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "OVERBOOKING SITUATION ASSESSMENT\n\nFor the duty manager, before the decision meeting\nDate: _______________\nTeam Members: _______________\n\nTHE SITUATION:\nWhat happened and how many guests are affected: _______________\n\nGUESTS AFFECTED AND THEIR NEEDS:\nGuest or party 1 and what they were promised: _______________\nGuest or party 2 and what they were promised: _______________\nGuest or party 3 and what they were promised: _______________\n\nRESOURCES AVAILABLE:\nRooms or alternatives the hotel can offer: _______________\nOutside help the hotel can call on: _______________\n\nCONSTRAINTS AND COMPLICATIONS:\nWhat the law asks the hotel to do: _______________\nReputation risk we identified: _______________\nGuest with special circumstances: _______________\n\nHIDDEN COSTS DISCOVERED:\nThe cost that is not obvious at first sight: _______________\n\nWHAT ANY DECISION MUST PROTECT:\nFor the guests: _______________\nFor the hotel: _______________",
@@ -20053,6 +20296,16 @@ const SCENARIOS_DATA = {
                 "en": "Write the decision report for the double-booking crisis. Compare the options your team considered, state the decision taken for each guest and the reasons behind it, and set out the contingency and follow-up actions.",
                 "el": "Γράψτε την αναφορά απόφασης για την κρίση της διπλής κράτησης. Συγκρίνετε τις επιλογές που εξέτασε η ομάδα σας, διατυπώστε την απόφαση για κάθε πελάτη και τους λόγους πίσω από αυτήν, και ορίστε το εναλλακτικό σχέδιο και τις ενέργειες παρακολούθησης."
               },
+              "helperWords": [
+                { "term": "accept", "cefr": "A2", "el": "αποδέχομαι" },
+                { "term": "consider", "cefr": "A2", "el": "εξετάζω" },
+                { "term": "reason", "cefr": "A2", "el": "λόγος" },
+                { "term": "solution", "cefr": "A2", "el": "λύση" },
+                { "term": "move", "cefr": "A2", "el": "μετακινώ" },
+                { "term": "decision", "cefr": "B1", "el": "απόφαση" },
+                { "term": "available", "cefr": "B1", "el": "διαθέσιμος" },
+                { "term": "refuse", "cefr": "B1", "el": "αρνούμαι" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "DUTY MANAGER DECISION REPORT\n\nDouble-booking crisis — decision and reasons\nDate: _______________\nTeam Members: _______________\n\nOPTIONS WE CONSIDERED:\nOption A and its main risk: _______________\nOption B and its main risk: _______________\nOption C and its main risk: _______________\n\nNEW FACTS THAT CHANGED THE PICTURE:\nFact about a guest: _______________\nFact about insurance or booking terms: _______________\nFact about the press: _______________\n\nDECISION FOR EACH GUEST:\nThe honeymoon couple: _______________\nThe returning guest with mobility needs: _______________\nThe remaining guests: _______________\n\nREASONS FOR THE DECISION:\nMain reason, with the evidence behind it: _______________\nRisk we accepted, and why it is worth it: _______________\n\nCONTINGENCY PLAN:\nIf a guest refuses the offer, we will: _______________\n\nFOLLOW-UP ACTIONS:\nAction 1 (who and when): _______________\nAction 2 (who and when): _______________",
@@ -21079,6 +21332,10 @@ const SCENARIOS_DATA = {
                 "en": "Write the coordination brief after the first planning meetings. Record what each stakeholder needs, the hard limits your team discovered, and the conflicts that must be negotiated before the festival can go ahead.",
                 "el": "Γράψτε το ενημερωτικό σημείωμα συντονισμού μετά τις πρώτες συναντήσεις σχεδιασμού. Καταγράψτε τι χρειάζεται κάθε εμπλεκόμενος, τα αυστηρά όρια που εντόπισε η ομάδα σας και τις συγκρούσεις που πρέπει να διευθετηθούν πριν προχωρήσει το φεστιβάλ."
               },
+              "helperWords": [
+                { "term": "schedule", "cefr": "A2", "el": "πρόγραμμα" },
+                { "term": "conflict", "cefr": "B1", "el": "σύγκρουση" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "FESTIVAL COORDINATION BRIEF\n\nAegean Flavours Festival — planning summary\nDate: _______________\nTeam Members: _______________\n\nSTAKEHOLDERS AND WHAT EACH ONE NEEDS:\nThe festival organiser: _______________\nThe hotel's head chef: _______________\nThe guest chefs: _______________\nThe municipality or authorities: _______________\n\nHARD LIMITS WE DISCOVERED:\nFunding condition: _______________\nStaffing condition: _______________\nPermit or timing condition: _______________\n\nCONFLICTS IDENTIFIED:\nConflict 1 (who, with whom, about what): _______________\nConflict 2 (who, with whom, about what): _______________\n\nDEMANDS THAT CANNOT ALL BE MET AT ONCE:\nThe two demands that clash directly: _______________\n\nFIRST STEPS AGREED:\nStep 1 (who and by when): _______________\nStep 2 (who and by when): _______________",
@@ -21495,6 +21752,16 @@ const SCENARIOS_DATA = {
                 "en": "Write the action plan that comes out of the negotiation. Record the solutions your team agreed, who does what and by when, the safety and insurance actions required, and the contingency plan if something fails.",
                 "el": "Γράψτε το σχέδιο δράσης που προέκυψε από τη διαπραγμάτευση. Καταγράψτε τις λύσεις που συμφώνησε η ομάδα σας, ποιος κάνει τι και μέχρι πότε, τις απαιτούμενες ενέργειες ασφάλειας και ασφάλισης, καθώς και το εναλλακτικό σχέδιο αν κάτι αποτύχει."
               },
+              "helperWords": [
+                { "term": "agree", "cefr": "A2", "el": "συμφωνώ" },
+                { "term": "solution", "cefr": "A2", "el": "λύση" },
+                { "term": "space", "cefr": "A2", "el": "χώρος" },
+                { "term": "change", "cefr": "A2", "el": "αλλάζω" },
+                { "term": "receive", "cefr": "A2", "el": "λαμβάνω" },
+                { "term": "resolve", "cefr": "B1", "el": "επιλύω" },
+                { "term": "require", "cefr": "B1", "el": "απαιτώ" },
+                { "term": "risk", "cefr": "B1", "el": "κίνδυνος" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "FESTIVAL ACTION PLAN\n\nAegean Flavours Festival — agreed solutions and assignments\nDate: _______________\nTeam Members: _______________\n\nPROBLEMS RESOLVED IN THE NEGOTIATION:\nProblem 1 and the agreed solution: _______________\nProblem 2 and the agreed solution: _______________\nProblem 3 and the agreed solution: _______________\n\nCOMPROMISES MADE:\nWho gave up what, and what they received instead: _______________\nSecond compromise: _______________\n\nWHO DOES WHAT, BY WHEN:\nTask 1 (owner and deadline): _______________\nTask 2 (owner and deadline): _______________\nTask 3 (owner and deadline): _______________\nTask 4 (owner and deadline): _______________\n\nSAFETY AND INSURANCE ACTIONS:\nLayout change required (and the rule behind it): _______________\nPolicy that must be renewed before the event: _______________\n\nCONTINGENCY PLAN:\nIf a chef withdraws, we will: _______________\nIf a permit or deadline fails, we will: _______________\n\nHOW WE WILL KNOW THE PLAN WORKED:\nSuccess check on the day: _______________",
@@ -22595,6 +22862,15 @@ const SCENARIOS_DATA = {
                 "en": "Write in a warm, formal register: thank her, apologise and invite her back.",
                 "el": "Γράψτε σε ζεστό, επίσημο ύφος: ευχαριστήστε την, ζητήστε συγγνώμη και προσκαλέστε την να ξανάρθει."
               },
+              "helperWords": [
+                { "term": "reply", "cefr": "A2", "el": "απάντηση" },
+                { "term": "bill", "cefr": "A2", "el": "λογαριασμός" },
+                { "term": "promise", "cefr": "A2", "el": "υπόσχεση" },
+                { "term": "change", "cefr": "A2", "el": "αλλάζω" },
+                { "term": "apology", "cefr": "B1", "el": "συγγνώμη" },
+                { "term": "invitation", "cefr": "B1", "el": "πρόσκληση" },
+                { "term": "confirm", "cefr": "B1", "el": "επιβεβαιώνω" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "MANAGEMENT RESPONSE TO A GUEST REVIEW\n\nGREETING AND THANKS:\nDear Tom, thank you for writing about your weekend with us.\n\nWHAT WE CHECKED AND FOUND:\nOur records confirm that the pool towels ran out on Saturday afternoon and that the lift to the second floor was out of service for four hours.\n\nOUR APOLOGY:\nWe are truly sorry. You came for a relaxing weekend, and we let you down.\n\nWHAT WE HAVE CHANGED:\nPool towels are now checked every hour, and guests hear about any lift repair at check-in.\n\nINVITATION TO RETURN:\nWe would be glad to welcome you back.\n\nSigned: Guest Relations Manager",
@@ -23238,6 +23514,10 @@ const SCENARIOS_DATA = {
                 "en": "Report what went wrong in the past tense, and give every action one owner and one deadline.",
                 "el": "Γράψτε σε αόριστο τι πήγε στραβά και δώστε σε κάθε ενέργεια έναν υπεύθυνο και μία προθεσμία."
               },
+              "helperWords": [
+                { "term": "explain", "cefr": "A2", "el": "εξηγώ" },
+                { "term": "deadline", "cefr": "B1", "el": "προθεσμία" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "INTERNAL SERVICE-RECOVERY NOTE\n\nTo: Heads of Front Office and Maintenance\n\n1. WHAT WENT WRONG:\nMaintenance: the shower in a family room leaked for two days.\nFront office: the guest reported it twice, but no work order was opened.\n\n2. ROOT CAUSE:\nDesk reports were not passed to maintenance at shift change.\n\n3. SERVICE RECOVERY FOR THE GUEST:\nRefund: none due. Goodwill gesture: dinner for two, worth €80, approved by the Front Office Manager.\n\n4. ACTIONS, OWNERS AND DEADLINES:\nWork orders: every desk report logged within 15 minutes. Owner: Front Office Manager. By: 1 June.\n\n5. PUBLIC REPLY:\nPosted within 72 hours of the review.",

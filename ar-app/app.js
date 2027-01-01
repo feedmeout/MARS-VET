@@ -15793,11 +15793,14 @@ class MARSVETApp {
         }
         // mousedown is cancelled so a tap does not take the caret out of the
         // field the student is writing in: the term goes where the caret is.
+        // On a Greek page the word's short Greek stands under it (a phone
+        // never shows a title); a tap writes the English word alone.
         const terms = document.getElementById('ws-word-bank-terms');
         if (terms) {
-            terms.innerHTML = state.terms.map((v, i) =>
-                `<button type="button" class="ws-chip" title="${this.escapeHTML(this.getText(v.definition) || '')}" data-on-mousedown="event.preventDefault()" data-index="${i}" data-on-click="window.app && window.app.insertWordBankTerm(Number(this.dataset.index))">${this.escapeHTML(v.term)}</button>`
-            ).join('');
+            terms.innerHTML = state.terms.map((v, i) => {
+                const greek = this.currentLanguage === 'el' ? this._greekWord(v) : '';
+                return `<button type="button" class="ws-chip" title="${this.escapeHTML(v.definition ? this.getText(v.definition) : '')}" data-on-mousedown="event.preventDefault()" data-index="${i}" data-on-click="window.app && window.app.insertWordBankTerm(Number(this.dataset.index))">${this.escapeHTML(v.term)}${greek ? `<span class="ws-chip-el" lang="el">${this.escapeHTML(greek)}</span>` : ''}</button>`;
+            }).join('');
         }
         const starters = document.getElementById('starter-buttons');
         if (starters) {
@@ -15854,6 +15857,18 @@ class MARSVETApp {
                     { fadeLevel: state.fadeLevel, cefrLevel: state.cefrLevel });
             }
         }
+    }
+
+    /**
+     * A word's short Greek: a helper word brings its own, a vocabulary term's
+     * is in the dictionary (js/vocab-spec.json). '' for a teacher's own term.
+     * @private
+     */
+    _greekWord(entry) {
+        if (entry.el) return entry.el;
+        const term = entry.term.trim().toLowerCase();
+        const known = Object.values(window.__vocabSpec?.dict || {}).find(d => d.en?.toLowerCase() === term);
+        return known?.el || '';
     }
 
     /** A word-bank chip: the term goes where the student is writing. */

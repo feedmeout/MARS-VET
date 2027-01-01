@@ -1139,6 +1139,12 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     overflow-wrap: anywhere;
     text-align: left;
 }
+/* A word's short Greek under it, on a Greek page. */
+.ws-chip-el {
+    display: block;
+    font-size: 0.8rem;
+    color: #2A3556;
+}
 /* The word bank's "Tap a word …" line went: the chips say it. */
 #ws-word-bank .ws-panel-note { display: none; }
 .ws-example-text {

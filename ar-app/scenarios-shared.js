@@ -31,7 +31,8 @@
  *   vocabularyTier   the highest vocabulary tier the writing word bank lists.
  *                    Every vocabulary entry carries a tier ("cefr": "A2",
  *                    "B1" or "B2"); the word bank offers the location's terms
- *                    at or below the tier (getCEFRWordBankTerms). The tiers
+ *                    at or below the tier and, up to six in all, the task's
+ *                    helper words (getCEFRWordBankTerms). The tiers
  *                    are DRAFTED and await an EFL specialist's review.
  *   scaffoldingMode  'full' | 'collapsed' | 'minimal': how much of the support
  *                    opens by default. Recorded with every delivery
@@ -121,16 +122,37 @@ function getCEFRVariant(scenario, level) {
 }
 
 /**
- * The location's vocabulary entries the word bank offers at a tier: every
- * entry at or below it, plus every entry without a tier. When none qualifies,
- * the location's lowest-tier entries, so a fuller-support class never meets
- * an empty word bank. Reads content.vocabulary and the older location-level
- * vocabulary alike.
+ * HELPER WORDS (writingTask.helperWords)
+ * ======================================
+ * Everyday words for the report, at A2 and B1, each with its short Greek:
+ * words of the station's own English text that no blank of the scenario's
+ * report key accepts as an answer. Most vocabulary entries are B2 terms, so a
+ * weaker class had the emptier word bank: one or two words at most stations.
+ * They are help with writing, not target vocabulary: the station's words list,
+ * its counts and the measures of the words a report uses read
+ * content.vocabulary alone.
+ *
+ * The tiers of the built-in ones (A1 counts as A2) are the levels of The
+ * CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of
+ * Foreign Studies. Retrieved from http://www.cefr-j.org/download.html.
+ */
+const CEFR_WORD_BANK_FILL = 6;
+
+/**
+ * The words the word bank offers at a tier: every vocabulary entry of the
+ * location at or below it, plus every entry without a tier. When none
+ * qualifies, the location's lowest-tier entries. Then helper words at or below
+ * the tier, the nearest to it first, until the bank holds CEFR_WORD_BANK_FILL
+ * words. A helper word without a tier is a teacher's own and is always
+ * offered. Reads content.vocabulary and the older location-level vocabulary
+ * alike.
  */
 function getCEFRWordBankTerms(location, tier) {
   const vocab = (location && ((location.content && location.content.vocabulary) || location.vocabulary)) || [];
-  const entries = (Array.isArray(vocab) ? vocab : [])
+  const helpers = location && location.writingTask && location.writingTask.helperWords;
+  const worded = list => (Array.isArray(list) ? list : [])
     .filter(v => v && typeof v.term === 'string' && v.term.trim());
+  const entries = worded(vocab);
   const cap = CEFR_TIER_RANK[tier] || CEFR_TIER_RANK[CEFR_DEFAULT_LEVEL];
   const rank = v => CEFR_TIER_RANK[v.cefr] || 0;
   let picked = entries.filter(v => rank(v) <= cap);
@@ -138,7 +160,10 @@ function getCEFRWordBankTerms(location, tier) {
     const lowest = Math.min.apply(null, entries.map(rank));
     picked = entries.filter(v => rank(v) === lowest);
   }
-  return picked;
+  picked = picked.concat(worded(helpers).filter(v => !rank(v)));
+  const fill = worded(helpers).filter(v => rank(v) && rank(v) <= cap)
+    .sort((a, b) => rank(b) - rank(a));
+  return picked.concat(fill.slice(0, Math.max(0, CEFR_WORD_BANK_FILL - picked.length)));
 }
 
 // Read by app.js (the writing supports) on index.html.

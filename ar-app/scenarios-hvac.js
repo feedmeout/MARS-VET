@@ -657,6 +657,16 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Complete the calibration slip together. The Recorder types; everyone contributes; the Critic checks before you move on.",
                 "el": "Συμπληρώστε μαζί το δελτίο βαθμονόμησης. Ο Καταγραφέας πληκτρολογεί· όλοι συνεισφέρουν· ο Κριτικός ελέγχει πριν προχωρήσετε."
               },
+              "helperWords": [
+                { "term": "machine", "cefr": "A2", "el": "μηχανή" },
+                { "term": "error", "cefr": "A2", "el": "σφάλμα" },
+                { "term": "empty", "cefr": "A2", "el": "κενός" },
+                { "term": "complete", "cefr": "A2", "el": "πλήρης" },
+                { "term": "share", "cefr": "A2", "el": "μοιράζομαι" },
+                { "term": "contribution", "cefr": "B1", "el": "συνεισφορά" },
+                { "term": "mission", "cefr": "B1", "el": "αποστολή" },
+                { "term": "status", "cefr": "B1", "el": "κατάσταση" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "MINISTRY OF AUGMENTATION — CALIBRATION SLIP\nTeam name: Team Delta\nDate: 2 October\n\nOBSERVATIONS:\nThe Archive Checklist has 2 signature boxes.\nThe Filing-Bot error code is: QUIET-SHELF.\nThe empty shelf is reserved for: the newest report.\n\nTHE TORN REPORT (in time order):\n08:00 — The archivist unlocked the door.\n08:05 — A drawer jammed halfway.\n08:10 — Two clerks pulled it open together.\n08:15 — The files came out in the right order.\n\nOUR DIAGNOSIS:\nThe Filing-Bot will restart when every clerk signs the log.",
@@ -1144,6 +1154,14 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Complete the Augmented Operations Licence application in English. Every role dictates their own section to the Recorder. The Critic approves before you submit.",
                 "el": "Συμπληρώστε στα Αγγλικά την αίτηση για την Άδεια Επαυξημένων Επιχειρήσεων. Κάθε ρόλος υπαγορεύει τη δική του ενότητα στον Καταγραφέα. Ο Κριτικός εγκρίνει πριν την υποβολή."
               },
+              "helperWords": [
+                { "term": "promise", "cefr": "A2", "el": "υπόσχεση" },
+                { "term": "discover", "cefr": "A2", "el": "ανακαλύπτω" },
+                { "term": "include", "cefr": "A2", "el": "περιλαμβάνω" },
+                { "term": "deserve", "cefr": "B1", "el": "αξίζω" },
+                { "term": "contribute", "cefr": "B1", "el": "συνεισφέρω" },
+                { "term": "confirm", "cefr": "B1", "el": "επιβεβαιώνω" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "MINISTRY OF AUGMENTATION\nAPPLICATION: AUGMENTED OPERATIONS LICENCE\n\nSECTION 1 — TEAM\nTeam name: Team Delta. Route code: MA-12\n\nSECTION 2 — ROLES\nNavigator: Eleni. Narrator: Marios. Recorder: Sofia. Critic: Petros.\n\nSECTION 3 — ONE CONTRIBUTION PER ROLE\nOur Navigator found the route code on the wall map.\nOur Narrator discovered why the archive was closed.\nOur Recorder learned how to fill in a formal form.\nOur Critic checked every field twice.\n\nSECTION 4 — THE MINISTRY MOTTO\n\"(the motto, word for word)\"\n\nSECTION 5 — TEAM STATEMENT\nOur team deserves the licence because we talk before we press buttons.\nDuring the real missions, we promise to share every clue.",
@@ -2075,6 +2093,16 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Write the initial inspection report on what you observed in the walk-in cooler. Include temperature readings, equipment condition, and your preliminary diagnosis.",
                 "el": "Γράψτε την αναφορά αρχικής επιθεώρησης για όσα παρατηρήσατε στον θάλαμο ψύξης. Συμπεριλάβετε μετρήσεις θερμοκρασίας, κατάσταση εξοπλισμού και προκαταρκτική διάγνωση."
               },
+              "helperWords": [
+                { "term": "temperature", "cefr": "A2", "el": "θερμοκρασία" },
+                { "term": "warm", "cefr": "A2", "el": "ζεστός" },
+                { "term": "air", "cefr": "A2", "el": "αέρας" },
+                { "term": "door", "cefr": "A2", "el": "πόρτα" },
+                { "term": "cause", "cefr": "A2", "el": "προκαλώ" },
+                { "term": "maintain", "cefr": "B1", "el": "διατηρώ" },
+                { "term": "moisture", "cefr": "B1", "el": "υγρασία" },
+                { "term": "inspection", "cefr": "B1", "el": "επιθεώρηση" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "WALK-IN COOLER INSPECTION REPORT\nClient: Aktaion Hotel kitchen. Equipment: Walk-in cooler\n\nTEMPERATURE CHECK:\nActual temperature 7 °C (target 2-4 °C). Status: Critical.\n\nEVAPORATOR INSPECTION:\nCoils covered in moderate frost. The fan is not running.\n\nDOOR SEAL INSPECTION:\nGasket in good condition. No air leakage detected.\n\nOTHER OBSERVATIONS:\nThe fan motor is hot and hums.\n\nPRELIMINARY DIAGNOSIS:\nThe cooler is not maintaining target temperature because:\n1. the evaporator fan motor has failed, so cold air does not circulate;\n2. frost is building up on the still coils.\n\nIMMEDIATE ACTIONS REQUIRED:\nReplace the fan motor; manual defrost.\n\nNEXT STEPS:\nProceed to condenser unit inspection: Yes",
@@ -2554,6 +2582,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Use professional but understandable language.",
                 "el": "Χρησιμοποιήστε επαγγελματική αλλά κατανοητή γλώσσα."
               },
+              "helperWords": [
+                { "term": "clean", "cefr": "A2", "el": "καθαρίζω" },
+                { "term": "pressure", "cefr": "A2", "el": "πίεση" },
+                { "term": "increase", "cefr": "A2", "el": "αυξάνω" },
+                { "term": "regular", "cefr": "A2", "el": "τακτικός" },
+                { "term": "maintenance", "cefr": "B1", "el": "συντήρηση" },
+                { "term": "electricity", "cefr": "B1", "el": "ηλεκτρικό ρεύμα" },
+                { "term": "recommend", "cefr": "B1", "el": "συνιστώ" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "EXPLANATION FOR CUSTOMER\n\nDear Ms Karra,\n\nDuring my inspection of your outdoor cooling unit, I found:\n\nCONDITION OF CONDENSER:\nThe coils are clean, but stacked crates block the fan. System pressure: 21 bar (normal: 16-18 bar).\n\nWHY THIS MATTERS:\nWithout free airflow, the unit cannot move warm air away, so the compressor runs longer and uses more electricity.\n\nCONNECTION TO INDOOR PROBLEM:\nLess heat leaves outside, so your cold room cools more slowly.\n\nWHAT I RECOMMEND:\nKeep one metre clear around the unit and book maintenance every 3 months.\n\nBest regards,\nMaria Papadopoulos, CoolTech Services",
@@ -3466,6 +3503,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Use past tense for events that already happened.",
                 "el": "Χρησιμοποιήστε αόριστο για γεγονότα που έχουν ήδη συμβεί."
               },
+              "helperWords": [
+                { "term": "door", "cefr": "A2", "el": "πόρτα" },
+                { "term": "power", "cefr": "A2", "el": "ρεύμα" },
+                { "term": "cause", "cefr": "A2", "el": "προκαλώ" },
+                { "term": "guard", "cefr": "A2", "el": "φύλακας" },
+                { "term": "freezer", "cefr": "B1", "el": "καταψύκτης" },
+                { "term": "overnight", "cefr": "B1", "el": "μέσα στη νύχτα" },
+                { "term": "observe", "cefr": "B1", "el": "παρατηρώ" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "PRELIMINARY INVESTIGATION FINDINGS\nCase: Harbour Fish Market cold store failure\n\nSCENE DESCRIPTION:\nWhen we arrived, the temperature was -6 °C (target: -18 °C). The floor was wet; the fish boxes were soft.\n\nWITNESS STATEMENT SUMMARY:\nThe cleaner reported that the door alarm sounded at 4:10 AM.\n\nTIMELINE (What we know so far):\n• 4:10 AM: The door alarm sounded.\n• 6:30 AM: The manager discovered the damage.\n\nINITIAL HYPOTHESES:\n1. A door was left open, because the alarm sounded first.\n2. A power cut, because the clocks were reset.\n\nEVIDENCE SUPPORTING/CONTRADICTING:\nHeavy frost by the door supports hypothesis 1.\n\nNEXT STEPS:\nWe need to examine the door sensor log.",
@@ -3973,6 +4019,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Connect the maintenance history to the equipment failure using cause-and-effect language.",
                 "el": "Συνδέστε το ιστορικό συντήρησης με την αστοχία εξοπλισμού χρησιμοποιώντας γλώσσα αιτίου-αποτελέσματος."
               },
+              "helperWords": [
+                { "term": "level", "cefr": "A2", "el": "επίπεδο" },
+                { "term": "cause", "cefr": "A2", "el": "προκαλώ" },
+                { "term": "effect", "cefr": "A2", "el": "αποτέλεσμα" },
+                { "term": "check", "cefr": "A2", "el": "ελέγχω" },
+                { "term": "equipment", "cefr": "B1", "el": "εξοπλισμός" },
+                { "term": "electrical", "cefr": "B1", "el": "ηλεκτρικός" },
+                { "term": "previous", "cefr": "B1", "el": "προηγούμενος" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "TECHNICAL ANALYSIS - ROOT CAUSE INVESTIGATION\n\nCOMPRESSOR ROOM FINDINGS:\nThe condenser fan was seized and the compressor was very hot.\nError Code Analysis: E03 (high pressure), logged at 01:40.\n\nMAINTENANCE HISTORY REVIEW:\nThe fan bearings were last greased 20 months ago; the plan says every 6 months.\n\nCHAIN OF EVENTS (Cause → Effect):\nFirst, the dry bearings wore out. The worn bearings stopped the fan. As a result, the pressure rose. Eventually, the system shut down.\n\nTIMELINE UPDATE:\n• 01:40: E03 logged. • 03:15: Temperature alarm.\n\nCONCLUSION:\nThe evidence indicates that the failure was caused by missed lubrication. It was preventable.",
@@ -4913,6 +4968,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Summarize the technician's perspective using reported speech. Document what he claims happened, what evidence supports his account, and what limitations or gaps exist in his version of events.",
                 "el": "Συνοψίστε την οπτική του τεχνικού χρησιμοποιώντας πλάγιο λόγο. Τεκμηριώστε τι ισχυρίζεται ότι συνέβη, ποια στοιχεία υποστηρίζουν την αφήγησή του και ποιοι περιορισμοί ή κενά υπάρχουν στην εκδοχή του."
               },
+              "helperWords": [
+                { "term": "claim", "cefr": "A2", "el": "ισχυρίζομαι" },
+                { "term": "return", "cefr": "A2", "el": "επιστρέφω" },
+                { "term": "visit", "cefr": "A2", "el": "επίσκεψη" },
+                { "term": "evidence", "cefr": "A2", "el": "αποδεικτικά στοιχεία" },
+                { "term": "measurement", "cefr": "B1", "el": "μέτρηση" },
+                { "term": "reduce", "cefr": "B1", "el": "μειώνω" },
+                { "term": "outdoor", "cefr": "B1", "el": "εξωτερικός" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "TECHNICIAN'S PERSPECTIVE SUMMARY\n\nGiorgos Petrou, the installation technician, provided the following account:\n\nWHAT GIORGOS CLAIMS HAPPENED:\nGiorgos stated that he had installed a ceiling unit in a bakery on 2 June. He explained that the ovens added a lot of heat. He claimed that the unit was the right size for the shop.\n\nEVIDENCE SUPPORTING HIS ACCOUNT:\nThe test results show that the shop cooled to 22 °C with the ovens off.\n\nGAPS OR LIMITATIONS IN HIS ACCOUNT:\nGiorgos did not measure the shop before the installation.\n\nKEY QUESTION FOR RESOLUTION:\nGiorgos believes the problem is the oven heat, not the unit.",
@@ -5417,6 +5481,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Summarize the customer's perspective using reported speech. Document her concerns, what she says she was told, and what outcome she wants. Compare her account with the technician's version.",
                 "el": "Συνοψίστε την οπτική της πελάτισσας χρησιμοποιώντας πλάγιο λόγο. Τεκμηριώστε τις ανησυχίες της, τι λέει ότι της είπαν και ποια έκβαση θέλει. Συγκρίνετε την αφήγησή της με την εκδοχή του τεχνικού."
               },
+              "helperWords": [
+                { "term": "complaint", "cefr": "A2", "el": "παράπονο" },
+                { "term": "request", "cefr": "A2", "el": "αίτημα" },
+                { "term": "response", "cefr": "A2", "el": "απάντηση" },
+                { "term": "diary", "cefr": "A2", "el": "ημερολόγιο" },
+                { "term": "frustrated", "cefr": "B1", "el": "απογοητευμένος" },
+                { "term": "confirm", "cefr": "B1", "el": "επιβεβαιώνω" },
+                { "term": "comparison", "cefr": "B1", "el": "σύγκριση" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "CUSTOMER'S PERSPECTIVE SUMMARY\n\nEleni Daskalaki, the bakery owner, provided the following account:\n\nWHAT ELENI CLAIMS HAPPENED:\nEleni stated that she had asked for a unit for the whole shop. She explained that she expected 24 °C on summer mornings. She said that the shop reached 30 °C in July.\n\nCOMPARISON WITH TECHNICIAN'S ACCOUNT:\nBoth agree that the unit works with the ovens off. Giorgos claimed the size was right, but Eleni said the shop never cooled down.\n\nTHIRD PARTY INVOLVEMENT:\nThe supplier's brochure promised cooling for 60 m².\n\nCUSTOMER'S DESIRED OUTCOME:\nEleni is requesting a second unit at cost price because she believes the size was wrong.",
@@ -6375,6 +6448,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Document the outdoor unit status for the incoming team. Use clear categories: COMPLETE, IN PROGRESS, NOT STARTED, BLOCKED. Include specific action items and any warnings or notes.",
                 "el": "Τεκμηριώστε την κατάσταση εξωτερικών μονάδων για την εισερχόμενη ομάδα. Χρησιμοποιήστε σαφείς κατηγορίες: ΟΛΟΚΛΗΡΩΜΕΝΟ, ΣΕ ΕΞΕΛΙΞΗ, ΔΕΝ ΞΕΚΙΝΗΣΕ, ΜΠΛΟΚΑΡΙΣΜΕΝΟ. Συμπεριλάβετε συγκεκριμένες ενέργειες και τυχόν προειδοποιήσεις ή σημειώσεις."
               },
+              "helperWords": [
+                { "term": "complete", "cefr": "A2", "el": "ολοκληρωμένος" },
+                { "term": "continue", "cefr": "A2", "el": "συνεχίζω" },
+                { "term": "delay", "cefr": "A2", "el": "καθυστέρηση" },
+                { "term": "material", "cefr": "A2", "el": "υλικό" },
+                { "term": "temporary", "cefr": "B1", "el": "προσωρινός" },
+                { "term": "remove", "cefr": "B1", "el": "αφαιρώ" },
+                { "term": "hazard", "cefr": "B1", "el": "κίνδυνος" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "SHIFT HANDOVER - OUTDOOR UNITS\n═══════════════════════════════════════\n\nDate: _______________\nOutgoing Team: Day Shift (Giorgos A., Katerina M.)\nIncoming Team: Night Shift (Stavros E., Eleni T.)\nTime of Handover: 6:00 PM\n\n═══════════════════════════════════════\nOUTDOOR UNIT STATUS SUMMARY\n═══════════════════════════════════════\n\nODU-1 (Floors 1-3):\n┌─────────────────────────────────────┐\n│ Installation:    [X] COMPLETE       │\n│ Electrical:      [X] COMPLETE       │\n│ Piping:          [X] Connected      │\n│ Pressure Test:   [ ] NOT DONE       │\n│ Comm Wiring:     [X] COMPLETE       │\n└─────────────────────────────────────┘\nStatus: READY FOR PRESSURE TEST\nAction Required: _______________\nWarning: _______________\n\nODU-2 (Floors 4-6):\n┌─────────────────────────────────────┐\n│ Installation:    [X] COMPLETE       │\n│ Electrical:      [ ] WAITING        │\n│ Piping:          [X] Connected      │\n│ Pressure Test:   [ ] NOT DONE       │\n│ Comm Wiring:     [ ] IN PROGRESS    │\n└─────────────────────────────────────┘\nStatus: BLOCKED - Waiting for 63A breaker\nExpected Delivery: _______________\nAction When Breaker Arrives: _______________\nRemaining Wiring: _______________\n\nODU-3 (Floors 7-9 + Restaurant):\n┌─────────────────────────────────────┐\n│ Installation:    [X] COMPLETE       │\n│ Electrical:      [X] COMPLETE       │\n│ Piping:          [ ] 2/4 DONE       │\n│ Pressure Test:   [ ] NOT DONE       │\n│ Comm Wiring:     [ ] NOT STARTED    │\n└─────────────────────────────────────┘\nStatus: IN PROGRESS\nNext Steps:\n1. _______________\n2. _______________\nWARNING: _______________\n\n═══════════════════════════════════════\nMATERIALS ON SITE\n═══════════════════════════════════════\nNitrogen: _______________\nCopper 1/4\": _______________\nCopper 3/8\": _______________\nInsulation: _______________\nFittings: _______________\n\nMATERIALS NEEDED: _______________\n\n═══════════════════════════════════════\nPRIORITIES FOR NIGHT SHIFT\n═══════════════════════════════════════\n1. _______________\n2. _______________\n3. _______________",
@@ -6829,6 +6911,12 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Create a detailed room-by-room status document that the incoming technician can use to continue work without questions. Include problem rooms with clear explanations and next steps.",
                 "el": "Δημιουργήστε λεπτομερές έγγραφο κατάστασης δωμάτιο-δωμάτιο, που να μπορεί να χρησιμοποιήσει η τεχνικός που παραλαμβάνει για να συνεχίσει χωρίς απορίες. Συμπεριλάβετε τα προβληματικά δωμάτια με σαφείς εξηγήσεις και τα επόμενα βήματα."
               },
+              "helperWords": [
+                { "term": "missing", "cefr": "A2", "el": "που λείπει" },
+                { "term": "issue", "cefr": "A2", "el": "ζήτημα" },
+                { "term": "progress", "cefr": "B1", "el": "πρόοδος" },
+                { "term": "location", "cefr": "B1", "el": "θέση" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "INDOOR UNIT INSTALLATION STATUS\n═══════════════════════════════════════\n\nTechnician: Katerina Maniatis\nDate: _______________\nHandover To: Eleni Theodorou\n\n═══════════════════════════════════════\nFLOOR 1 (Rooms 101-108)\n═══════════════════════════════════════\n\n| Room | Mounted | Piped | Wired | Check  | Notes |\n|------|---------|-------|-------|--------|-------|\n| 101  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 102  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 103  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 104  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 105  | [X]     | [X]   | [X]   | [X]    | ⚠️ ___ |\n| 106  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 107  | [X]     | [X]   | [X]   | [X]    | OK    |\n| 108  | [ ]     | [ ]   | [ ]   | [ ]    | ⛔ ___ |\n\nFloor 1 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOOR 2 (Rooms 201-208)\n═══════════════════════════════════════\n\n| Room | Status      | Notes                      |\n|------|-------------|----------------------------|\n| 201  | COMPLETE    |                            |\n| 202  | COMPLETE    |                            |\n| 203  | COMPLETE    |                            |\n| 204  | COMPLETE    |                            |\n| 205  | COMPLETE    |                            |\n| 206  | COMPLETE    |                            |\n| 207  | PARTIAL     | _______________            |\n| 208  | NO ACCESS   | _______________            |\n\nFloor 2 Summary: ___/8 complete\n\n═══════════════════════════════════════\nFLOORS 3-4 STATUS\n═══════════════════════════════════════\n\nFloor 3: Rooms 301-303 COMPLETE, 304-308 _______________\nFloor 4: All rooms _______________, keys at _______________\n\n═══════════════════════════════════════\nPROBLEM ROOMS - DETAILED\n═══════════════════════════════════════\n\nRoom 105 Issue:\n• Problem: _______________\n• Temporary Fix: _______________\n• Permanent Fix Needed: _______________\n• Action for Night Shift: _______________\n\nRoom 207 Issue:\n• Problem: _______________\n• Parts Needed: _______________\n• When Available: _______________\n\nRoom 108 Issue:\n• Problem: _______________\n• Resolution: _______________\n• When Accessible: _______________\n\n═══════════════════════════════════════\nTOOL LOCATIONS\n═══════════════════════════════════════\n\nFloor 3 corridor: _______________\nFloor 4 storage: _______________\n\n═══════════════════════════════════════\nRECOMMENDED WORK ORDER FOR NIGHT SHIFT\n═══════════════════════════════════════\n\n1. _______________\n2. _______________\n3. _______________",
@@ -7716,6 +7804,16 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "genreFamily": "note",
               "prompt": {"en": "Write an email to your supervisor explaining which option you chose and why. Include your risk assessment and what you'll do if the decision doesn't work out as planned.", "el": "Γράψτε email στον προϊστάμενό σας και εξηγήστε ποια επιλογή διαλέξατε και γιατί. Να περιέχει την εκτίμηση κινδύνου και τι θα κάνετε αν η απόφαση δεν εξελιχθεί όπως τη σχεδιάσατε."},
               "scaffoldingLevel": "low",
+              "helperWords": [
+                { "term": "reason", "cefr": "A2", "el": "λόγος" },
+                { "term": "danger", "cefr": "A2", "el": "κίνδυνος" },
+                { "term": "lose", "cefr": "A2", "el": "χάνω" },
+                { "term": "choose", "cefr": "A2", "el": "επιλέγω" },
+                { "term": "owner", "cefr": "A2", "el": "ιδιοκτήτης" },
+                { "term": "decision", "cefr": "B1", "el": "απόφαση" },
+                { "term": "option", "cefr": "B1", "el": "επιλογή" },
+                { "term": "urgent", "cefr": "B1", "el": "επείγων" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "DECISION EMAIL TO THE SUPERVISOR\n\nTo: Our supervisor\nFrom: _______________\nDate: _______________\nSubject: Walk-in cooler at Taverna Thalassa\n\nWHAT WE FOUND:\nThe part that failed, and how: _______________\nSuction pressure (normal 2-3 bar): _______________\nCooler temperature (target 0-4 °C): _______________\nMarks on the old valve and what they show: _______________\n\nWHAT IS AT RISK:\nWhat the owner can lose: _______________\nTime until the seafood reaches +7 °C: _______________\n\nTHE THREE OPTIONS:\nProblem with the valve in the van: _______________\nWhen the correct valve can be here: _______________\nDanger of the capillary tube: _______________\n\nOUR DECISION:\nThe option we chose: _______________\nThe main reason: _______________\n\nIF THE PLAN FAILS:\nWhat we will do: _______________",
@@ -8154,6 +8252,16 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "genreFamily": "report",
               "prompt": {"en": "Document this checkpoint in an incident report. Include: current status, decisions made so far, rationale, and anticipated next steps. This entry may be reviewed by your company and possibly regulators.", "el": "Καταγράψτε αυτό το σημείο ελέγχου σε αναφορά συμβάντος. Να περιέχει: τρέχουσα κατάσταση, αποφάσεις ως τώρα, αιτιολόγηση και αναμενόμενα επόμενα βήματα. Η καταχώριση μπορεί να ελεγχθεί από την εταιρεία σας και ίσως από τις αρχές."},
               "scaffoldingLevel": "low",
+              "helperWords": [
+                { "term": "decide", "cefr": "A2", "el": "αποφασίζω" },
+                { "term": "receive", "cefr": "A2", "el": "λαμβάνω" },
+                { "term": "customer", "cefr": "A2", "el": "πελάτης" },
+                { "term": "arrive", "cefr": "A2", "el": "φτάνω" },
+                { "term": "health", "cefr": "A2", "el": "υγεία" },
+                { "term": "serious", "cefr": "B1", "el": "σοβαρός" },
+                { "term": "protect", "cefr": "B1", "el": "προστατεύω" },
+                { "term": "insurance", "cefr": "B1", "el": "ασφάλιση" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "INCIDENT REPORT ENTRY\n\nSite: Taverna Thalassa, walk-in cooler\nDate and time: _______________\nWritten by: _______________\n\nSTATUS NOW:\nProduct temperature (+7 °C is the limit in the plan): _______________\nCompressor temperature and condition: _______________\nService report when we checked it: _______________\nWhat the inspector has on file: _______________\n\nWHAT HAPPENED BEFORE:\nEarlier work on the same valve: _______________\nWhy no courier came tonight: _______________\n\nDECISIONS AND REASONS:\nWhat happens to the seafood, and why: _______________\nWhat we write about the parts we used: _______________\nWhat we told the inspector: _______________\n\nNEXT STEPS:\nFor the compressor: _______________\nWhen the correct valve arrives: _______________\nThe order at risk, its value and its day: _______________\nWhat we check until the repair is finished: _______________",
@@ -9106,6 +9214,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "genreFamily": "note",
               "prompt": {"en": "Write an email to both team leads summarizing the conflict and proposing a path forward. Be diplomatic but clear about what needs to happen.", "el": "Γράψτε email στους επικεφαλής των δύο ομάδων που να συνοψίζει τη σύγκρουση και να προτείνει πορεία επίλυσης. Κρατήστε διπλωματικό τόνο, αλλά πείτε καθαρά τι πρέπει να γίνει."},
               "scaffoldingLevel": "low",
+              "helperWords": [
+                { "term": "agree", "cefr": "A2", "el": "συμφωνώ" },
+                { "term": "move", "cefr": "A2", "el": "μετακινώ" },
+                { "term": "solution", "cefr": "A2", "el": "λύση" },
+                { "term": "schedule", "cefr": "A2", "el": "χρονοδιάγραμμα" },
+                { "term": "conflict", "cefr": "B1", "el": "σύγκρουση" },
+                { "term": "deadline", "cefr": "B1", "el": "προθεσμία" },
+                { "term": "propose", "cefr": "B1", "el": "προτείνω" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "COORDINATION EMAIL TO BOTH TEAMS\n\nTo: Alexis Papadimitriou (HVAC) and Maria Stefanidou (Electrical)\nFrom: _______________\nDate: _______________\nSubject: Cable tray in the server room\n\nTHE CONFLICT:\nWhat blocks the cold air: _______________\nTemperature at the racks (limit 35 °C): _______________\nHow the two plans came into conflict: _______________\n\nWHAT EACH TEAM IS WORRIED ABOUT:\nHVAC team: _______________\nElectrical team: _______________\n\nWHAT IT COSTS TO WAIT:\nFor each day after the deadline: _______________\nPUE penalty for one year: _______________\nTime we have to agree: _______________\n\nWHAT IS POSSIBLE:\nWhat the load certificate allows: _______________\nAnother route for the cables: _______________\n\nOUR PROPOSAL:\nWhat we propose: _______________\nWhat each team gives and gets: _______________\nNext step, who and by when: _______________",
@@ -9568,6 +9685,14 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "genreFamily": "note",
               "prompt": {"en": "Write a joint recommendation and meeting summary documenting the integrated solutions developed by both teams, the Technical Director's approval, and the action items assigned. This serves as both the technical recommendation and official coordination meeting record.", "el": "Γράψτε κοινή εισήγηση και σύνοψη σύσκεψης που να τεκμηριώνει τις ενιαίες λύσεις των δύο ομάδων, την έγκριση της τεχνικής διευθύντριας και τις ενέργειες που ανατέθηκαν. Θα είναι ταυτόχρονα η τεχνική εισήγηση και το επίσημο πρακτικό της σύσκεψης συντονισμού."},
               "scaffoldingLevel": "low",
+              "helperWords": [
+                { "term": "budget", "cefr": "A2", "el": "προϋπολογισμός" },
+                { "term": "accept", "cefr": "A2", "el": "αποδέχομαι" },
+                { "term": "danger", "cefr": "A2", "el": "κίνδυνος" },
+                { "term": "combine", "cefr": "B1", "el": "συνδυάζω" },
+                { "term": "recommend", "cefr": "B1", "el": "συνιστώ" },
+                { "term": "affect", "cefr": "B1", "el": "επηρεάζω" }
+              ],
               "scaffolding": {
                 "high": {
                   "template": "JOINT RECOMMENDATION AND MEETING SUMMARY\n\nProject: DataVault data centre\nDate: _______________\nPresent: _______________\n\nTHE SOLUTION WE RECOMMEND:\nWhat the HVAC team changes: _______________\nAirflow after the change: _______________\nWhat the electrical team changes: _______________\n\nIS IT WITHIN THE LIMITS:\nBudget limit for the changes: _______________\nCost of both changes: _______________\nDays of work (we have 4): _______________\nPUE (target 1.42): _______________\n\nTHE CHILLED WATER PIPE:\nThe danger in the electrical room: _______________\nThe route we recommend, and why: _______________\n\nRISKS AND APPROVAL:\nA risk that remains, and how we watch it: _______________\nWho approves the solution: _______________\n\nACTIONS:\nAction 1, who and by when: _______________\nAction 2, who and by when: _______________",
@@ -10673,6 +10798,14 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Write the pressure test record and snag list for the new pipe run. Include the test gas, the readings with their times, every fault you found, and the actions needed before evacuation.",
                 "el": "Γράψτε το δελτίο δοκιμής πίεσης και τη λίστα ελαττωμάτων για το νέο δίκτυο σωληνώσεων. Συμπεριλάβετε το αέριο της δοκιμής, τις ενδείξεις με τις ώρες τους, κάθε πρόβλημα που βρήκατε και τις ενέργειες που χρειάζονται πριν από το κενό."
               },
+              "helperWords": [
+                { "term": "fault", "cefr": "A2", "el": "ελάττωμα" },
+                { "term": "fall", "cefr": "A2", "el": "πέφτω" },
+                { "term": "repeat", "cefr": "A2", "el": "επαναλαμβάνω" },
+                { "term": "flow", "cefr": "B1", "el": "ροή" },
+                { "term": "steady", "cefr": "B1", "el": "σταθερός" },
+                { "term": "inspection", "cefr": "B1", "el": "επιθεώρηση" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "PRESSURE TEST RECORD AND SNAG LIST\nSite: Kalamata bakery, new freezer room. Drawing: R-01\n\nPRESSURE TEST:\nTest gas: oxygen-free nitrogen\nPressure at 07:30: 28 bar\nPressure at 08:30: 26 bar\nResult: Fail\n\nLEAK SEARCH:\nLeak found at the elbow above the freezer door, with bubble spray.\n\nSNAG LIST:\n1. Two suction-line joints have black scale inside and out.\n2. One clip is missing, so the liquid line sags by 3 cm.\n3. The roof sleeve is sealed on both faces.\n\nACTIONS BEFORE EVACUATION:\nCut out the elbow, braze it again with nitrogen flowing, fit the missing clip and repeat the test for one hour.",
@@ -11390,6 +11523,12 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Write to the depot manager, Andreas Petridis, about the commissioning of his cold room. Explain what you found, why the system cannot be charged yet, and your plan, with a realistic time for a cold room before the Thursday delivery.",
                 "el": "Γράψτε στον διευθυντή της αποθήκης, Ανδρέα Πετρίδη, για τη θέση σε λειτουργία του ψυκτικού του θαλάμου. Εξηγήστε τι βρήκατε, γιατί το σύστημα δεν μπορεί ακόμη να γεμίσει με ψυκτικό, και το σχέδιό σας, με ρεαλιστική εκτίμηση για το πότε ο θάλαμος θα είναι κρύος πριν από την παράδοση της Πέμπτης."
               },
+              "helperWords": [
+                { "term": "explain", "cefr": "A2", "el": "εξηγώ" },
+                { "term": "schedule", "cefr": "A2", "el": "χρονοδιάγραμμα" },
+                { "term": "delivery", "cefr": "B1", "el": "παράδοση" },
+                { "term": "deadline", "cefr": "B1", "el": "προθεσμία" }
+              ],
               "scaffolding": {
                 "high": {
                   "example": "COMMISSIONING STATUS\nCold room CR-1\n\nDear Ms Alexiou,\n\nWe tested your new flower cold room today.\n\nWHAT WE FOUND:\n• Vacuum 10 minutes after isolation: 380 microns (limit: 500 microns)\n• No leaks found.\n• Superheat 11 K, above the 5 to 8 K target.\n\nWHAT IT MEANS FOR YOU:\nThe system is tight and dry, but the expansion valve needs a small adjustment before we sign the sheet.\n\nOUR PLAN:\n1. Adjust the valve tomorrow at 09:00.\n2. Record the superheat again, sign the commissioning sheet and fix the F-gas label.\n\nThe cold room will be at +4 °C by: Wednesday, 12:00\n\nKind regards,\nKostas Raptis, CoolTech Services",
