@@ -10631,10 +10631,7 @@ class MARSVETApp {
         try { this._renderLocationScene(scenario, location); }
         catch (err) { console.warn('[v3] scene render failed:', err); }
 
-        // Scenario narrative — wrap dictionary terms in tappable .vocab-word
-        // spans so students can tap-translate without leaving the page.
-        document.getElementById('scenario-text').innerHTML =
-            this._wrapVocabTargets(this.getText(content.scenario));
+        this._renderScenarioText(content.scenario);
 
         // Key Information (shown to students before AR) - hide panel if empty
         const keyInfoContent = this.renderKeyInformation(location);
@@ -11024,9 +11021,24 @@ class MARSVETApp {
             .then(spec => {
                 if (!spec) return;
                 window.__vocabSpec = spec;
+                // On the way back from a station's scene the page is drawn
+                // before the dictionary is here. Now the station's opening line
+                // gets its tappable words, and the word bank its terms' Greek.
+                const line = this.currentScenario?.locations?.[this.currentLocationIndex]?.content?.scenario;
+                if (line) this._renderScenarioText(line);
+                if (this._writingSupports) this._renderWordBank(this._writingSupports.terms);
                 window.MarsVocab.init({ dict: spec.dict || {}, lang: lang });
             })
             .catch(err => console.warn('[v6] vocab spec load failed:', err));
+    }
+
+    /**
+     * The station's opening line, its dictionary terms in tappable
+     * .vocab-word spans: a student can translate one without leaving the page.
+     * @private
+     */
+    _renderScenarioText(line) {
+        document.getElementById('scenario-text').innerHTML = this._wrapVocabTargets(this.getText(line));
     }
 
     /**
@@ -15791,17 +15803,7 @@ class MARSVETApp {
                 `<button type="button" class="ws-toggle" data-support="${k}" aria-pressed="${state.shown[k] ? 'true' : 'false'}" aria-controls="${panels[k]}" data-on-click="window.app && window.app.toggleWritingSupport(this.dataset.support)">${this.escapeHTML(names[k])}</button>`
             ).join('');
         }
-        // mousedown is cancelled so a tap does not take the caret out of the
-        // field the student is writing in: the term goes where the caret is.
-        // On a Greek page the word's short Greek stands under it (a phone
-        // never shows a title); a tap writes the English word alone.
-        const terms = document.getElementById('ws-word-bank-terms');
-        if (terms) {
-            terms.innerHTML = state.terms.map((v, i) => {
-                const greek = this.currentLanguage === 'el' ? this._greekWord(v) : '';
-                return `<button type="button" class="ws-chip" title="${this.escapeHTML(v.definition ? this.getText(v.definition) : '')}" data-on-mousedown="event.preventDefault()" data-index="${i}" data-on-click="window.app && window.app.insertWordBankTerm(Number(this.dataset.index))">${this.escapeHTML(v.term)}${greek ? `<span class="ws-chip-el" lang="el">${this.escapeHTML(greek)}</span>` : ''}</button>`;
-            }).join('');
-        }
+        this._renderWordBank(state.terms);
         const starters = document.getElementById('starter-buttons');
         if (starters) {
             starters.innerHTML = state.starters.map((s, i) =>
@@ -15816,6 +15818,23 @@ class MARSVETApp {
         if (list) list.textContent = offered.map(k => names[k]).join(', ');
         this._applyWritingSupportVisibility(state);
         this._bindWritingFieldFocus();
+    }
+
+    /**
+     * The word bank's words, each one a button. mousedown is cancelled so a tap
+     * does not take the caret out of the field the student is writing in: the
+     * term goes where the caret is. On a Greek page the word's short Greek
+     * stands under it (a phone never shows a title); a tap writes the English
+     * word alone.
+     * @private
+     */
+    _renderWordBank(words) {
+        const box = document.getElementById('ws-word-bank-terms');
+        if (!box) return;
+        box.innerHTML = words.map((v, i) => {
+            const greek = this.currentLanguage === 'el' ? this._greekWord(v) : '';
+            return `<button type="button" class="ws-chip" title="${this.escapeHTML(v.definition ? this.getText(v.definition) : '')}" data-on-mousedown="event.preventDefault()" data-index="${i}" data-on-click="window.app && window.app.insertWordBankTerm(Number(this.dataset.index))">${this.escapeHTML(v.term)}${greek ? `<span class="ws-chip-el" lang="el">${this.escapeHTML(greek)}</span>` : ''}</button>`;
+        }).join('');
     }
 
     /** Show or hide each support's panel, and press its toggle, as the state says. @private */

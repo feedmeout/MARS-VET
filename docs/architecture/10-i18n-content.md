@@ -1177,6 +1177,12 @@ Greek surfaces need explicit boundaries because JS `\b` is ASCII-based
 (the code uses a leading capture group plus a lookahead — no lookbehind, for
 iOS Safari < 16.4).
 
+On the way back from a station's scene (`?resume=ar`) the page is drawn before
+the dictionary has arrived. `_loadVocabSpec` then draws again what reads it: the
+station's opening line (`_renderScenarioText`) and the word bank's chips
+(`_renderWordBank`). Anything new that reads `window.__vocabSpec` while a page is
+drawn belongs there too.
+
 `ar-app/js/vocab.js` renders the popover: term, IPA, `el` translation, the
 language-selected `def`, a Speak button (Web Speech API, `u.lang = 'en-GB'`,
 rate 0.72 when slow) and a "mark as known" toggle persisted under

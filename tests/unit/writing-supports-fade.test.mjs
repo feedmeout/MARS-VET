@@ -86,6 +86,8 @@ const METHODS = [
     'switchScaffoldLevel(level, opts = {}) {',
     '_resolveWritingSupports(level, scaffold) {',
     '_renderWritingSupports(state) {',
+    '_renderWordBank(words) {',
+    '_loadVocabSpec() {',
     '_greekWord(entry) {',
     '_applyWritingSupportVisibility(state) {',
     'toggleWritingSupport(name) {',
@@ -479,6 +481,30 @@ test('case 8b: on a Greek page each word has its short Greek under it, and a tap
     s.app.switchScaffoldLevel('high');
     assert.match(html(), />pallet<\/button>/);
     assert.match(html(), />box<span class="ws-chip-el" lang="el">&lt;b&gt;κουτί<\/span>/);
+});
+
+// On the way back from a station's scene the writing page stands before the dictionary is there.
+// Fails against the unmodified tree: 1 of 1.
+test('case 8c: a term gets its Greek when the dictionary comes after the writing page; no panel opens for it', async () => {
+    const s = screen({ sector: 'tourism', id: 'tourism-01', cefr: 'A1' });
+    s.ctx.MarsVocab = { init() {} };
+    s.app._renderScenarioText = () => {};   // the station's line: vocab-word-marks.test.mjs
+    s.ctx.fetch = async () => ({ ok: true, json: async () => JSON.parse(read('ar-app/js/vocab-spec.json')) });
+    const greek = () => [...s.els['ws-word-bank-terms'].innerHTML.matchAll(/ws-chip-el/g)].length;
+    const panels = () => [s.els['writing-supports'].hidden, ...['ws-word-bank', 'sentence-starters', 'ws-example', 'scaffold-content'].map((x) => s.els[x].style.display)];
+    const arrive = async () => { s.app._loadVocabSpec(); await new Promise((r) => setTimeout(r, 0)); assert.ok(s.ctx.__vocabSpec); };
+    s.app.currentLanguage = 'el';
+    s.app.switchScaffoldLevel('high');
+    s.app.toggleWritingSupport('sentenceStarters');
+    const before = panels();
+    assert.equal(greek(), 2, 'the helper words bring their own');
+    await arrive();
+    assert.equal(greek(), 6, 'and now every word has it');
+    assert.deepEqual(panels(), before, 'every panel as the student left it');
+    // The next task offers no writing help: the dictionary does not bring it back.
+    s.app._renderWritingSupports(null);
+    await arrive();
+    assert.equal(s.els['writing-supports'].hidden, true);
 });
 
 test('case 9: the supports markup is escaped and labelled', () => {

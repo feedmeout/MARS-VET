@@ -18,8 +18,14 @@ test.beforeEach(async ({ context }) => {
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });
 
-/** demo.html → student → the training mission, in Greek → its first writing task, with the writing help open. */
+/**
+ * demo.html → student → the training mission, in Greek → its first writing task, with the writing help open. The
+ * dictionary comes last, as on the way back from a station's scene: the station's own term gets its Greek then.
+ */
 async function openHelp(page) {
+    let arrive;
+    const held = new Promise((done) => { arrive = done; });
+    await page.route('**/js/vocab-spec.json', async (route) => { await held; await route.continue(); });
     await page.goto('/demo.html');
     await page.locator('a.student').click();
     await page.waitForURL(/\/index\.html/);
@@ -27,10 +33,13 @@ async function openHelp(page) {
     await page.click('#start-btn');
     await page.locator('#scenario-list .scenario-card[data-scenario-id="week0-ministry-01"]').click();
     await expect(page.locator('#ar-screen')).toHaveClass(/active/);
-    await page.waitForFunction(() => window.__vocabSpec);
     await page.locator('#language-toggle-btn .mv-lang-opt[data-lang="el"]').click();
     await page.click('#writing-task-btn');
     await page.locator('#scaffolding-section > summary').click();
+    const term = page.locator('#ws-word-bank .ws-chip').first();
+    await expect(term).toHaveText(/^[a-z -]+$/i);
+    arrive();
+    await expect(term).toContainText(/[Ͱ-Ͽ]/);
 }
 
 /** Every station at every level: how many were shown, and what is wrong with their words. */
@@ -73,7 +82,7 @@ const everyStation = (page, lang) => page.evaluate((lang) => {
 
 for (const [screen, use] of [['a phone', { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true }], ['a computer', { viewport: { width: 1280, height: 900 } }]]) {
     test.describe(`on ${screen}`, () => {
-        test.use(use);
+        test.use({ ...use, serviceWorkers: 'block' });
 
         test('every station gives a class at any level six whole words, with their Greek on a Greek page', async ({ page }) => {
             await openHelp(page);
