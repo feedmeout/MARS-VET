@@ -11866,6 +11866,7 @@
                     (window.AppState && AppState.getSelectedClassSpecId) ? (AppState.getSelectedClassSpecId() || '') : '',
                     _selfUid || ''].join('|');
                 const _reuse = (_reuseRequested && _mcGradingReads && _mcGradingReads.key === _readsKey &&
+                    !_mcGradingReads.partial &&
                     Date.now() - _mcGradingReads.at < MC_GRADING_REUSE_MS) ? _mcGradingReads : null;
                 const _reads = _reuse || { key: _readsKey, at: Date.now(), sessions: null, events: {} };
                 const readClassSessions = async () => {
@@ -11969,6 +11970,16 @@
                 };
                 const laSessionResults = _reuse ? _reuse.sessions : await readClassSessions();
                 _reads.sessions = laSessionResults;
+                // On a slow line Firestore answers from the page's own copy,
+                // which may hold some of the reports only: 12 of 14 were
+                // listed with no word. The lists say so, and the next load
+                // reads everything again.
+                const ownCopy = (snaps) => {
+                    if (snaps.some(s => s.metadata?.fromCache)) _reads.partial = true;
+                };
+                const partialNote = () => _reads.partial
+                    ? `<p role="status" style="color: #7A5A10; margin-bottom: 10px;">${hubT('hub.mc.grading.partial', 'The connection is slow or lost. Some reports may be missing: press “Refresh” in a moment.')}</p>` : '';
+                ownCopy(laSessionResults);
                 const sessionIds = [];
                 const sessionById = {};
                 laSessionResults.forEach(snap => {
@@ -12049,6 +12060,7 @@
                     }
                     const results = (await Promise.all(batches)).flat();
                     if (eventType === 'writing_submission' && results.every(snap => !snap.docs.length)) unread(results);
+                    ownCopy(results);
                     // Dedupe by stable event identity: the live stream and the
                     // localStorage replay can both persist the same logical
                     // event (random doc ids). Keep the lexicographically-
@@ -12103,7 +12115,7 @@
                 if (events.length === 0) {
                     // Load-ticket guard — same reason as the sessionIds empty state.
                     if (_stale()) return;
-                    pendingEl.innerHTML = `<p>${hubT('hub.mc.grading.noSubs', 'No writing submissions.')}</p>`;
+                    pendingEl.innerHTML = `${partialNote()}<p>${hubT('hub.mc.grading.noSubs', 'No writing submissions.')}</p>`;
                     gradedEl.innerHTML = '';
                     return;
                 }
@@ -12215,6 +12227,7 @@
                 const decisions = {};
                 const saving = new Set();
                 const decSnap = await scopeToSelf(db.collection('gradingDecisions'), 'teacherUid').get();
+                ownCopy([decSnap]);
                 decSnap.docs.forEach(d => {
                     if (d.metadata?.hasPendingWrites) saving.add(d.id);
                     else decisions[d.id] = d.data();
@@ -12437,9 +12450,9 @@
                 };
 
                 if (pending.length === 0) {
-                    pendingEl.innerHTML = `<p>${hubT('hub.mc.grading.noPending', 'No pending submissions to grade.')}</p>`;
+                    pendingEl.innerHTML = `${partialNote()}<p>${hubT('hub.mc.grading.noPending', 'No pending submissions to grade.')}</p>`;
                 } else {
-                    pendingEl.innerHTML = pending.map(g => {
+                    pendingEl.innerHTML = partialNote() + pending.map(g => {
                         const when = fmtWhen(g.canonical && g.canonical.timestamp);
                         return `
                             <div class="mc-grade-card" style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--accent);">

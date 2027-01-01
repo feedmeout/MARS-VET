@@ -89,7 +89,7 @@ test('saveEvent says whether the event actually landed', () => {
 
 test('the replay skips what the live write already landed', () => {
     const fs = code(FS);
-    const at = fs.indexOf('const freshEvents = (parsed.events || [])');
+    const at = fs.indexOf('const unsent = (parsed.events || [])');
     assert.notEqual(at, -1);
     const region = fs.slice(at, at + 700);
     assert.match(region, /\.filter\(\(e\) => !\(e && e\._synced\)\)/);
