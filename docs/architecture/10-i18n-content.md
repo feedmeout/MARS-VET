@@ -1120,7 +1120,7 @@ and B1 classes get those two terms, a B2 class all six.
 (`CEFR_WORD_BANK_FILL`) for a class at any level:
 
 ```jsonc
-{ "term": "moisture", "cefr": "B1", "el": "υγρασία" }   // cefr: A2 | B1; el: one short Greek word
+{ "term": "moisture", "cefr": "B1", "el": "υγρασία" }   // cefr: A2 | B1; el: short Greek
 ```
 
 The easier a class's level, the fewer terms it has below it: at B1, ten of the
@@ -1131,11 +1131,14 @@ vocabulary: the station page, the dictionary, the glossary and every measure of
 vocabulary use leave them out. Their levels are those of a published list (A1
 counts as A2): The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo
 University of Foreign Studies. Retrieved from
-http://www.cefr-j.org/download.html. On a Greek page each word of the bank shows
-its Greek, a term's from the dictionary; the printed report sheet has the helper
-words on one line under the terms. A teacher edits them in the story editor
-("Simple words for the word bank"); a teacher's own has no level and is offered
-to every class. `tests/unit/word-bank-every-level.test.mjs` holds it.
+http://www.cefr-j.org/download.html. A word can be easier as a noun than as a
+verb, or the other way round: it has the level of the easier kind, and where its
+station uses the other kind, its Greek names both, the verb first (`promise`:
+`υπόσχομαι, υπόσχεση`). On a Greek page each word of the bank shows its Greek, a
+term's from the dictionary; the printed report sheet has the helper words on one
+line under the terms. A teacher edits them in the story editor ("Simple words for
+the word bank"); a teacher's own has no level and is offered to every class.
+`tests/unit/word-bank-every-level.test.mjs` holds it.
 
 **In the dictionary** (`ar-app/js/vocab-spec.json`, 180 `dict` entries for
 the twelve scenarios and training, plus the extension scenarios' new terms):
@@ -1173,6 +1176,12 @@ Entries are sorted longest-surface-first so `service panel` beats `service`.
 Greek surfaces need explicit boundaries because JS `\b` is ASCII-based
 (the code uses a leading capture group plus a lookahead — no lookbehind, for
 iOS Safari < 16.4).
+
+On the way back from a station's scene (`?resume=ar`) the page is drawn before
+the dictionary has arrived. `_loadVocabSpec` then draws again what reads it: the
+station's opening line (`_renderScenarioText`) and the word bank's chips
+(`_renderWordBank`). Anything new that reads `window.__vocabSpec` while a page is
+drawn belongs there too.
 
 `ar-app/js/vocab.js` renders the popover: term, IPA, `el` translation, the
 language-selected `def`, a Speak button (Web Speech API, `u.lang = 'en-GB'`,

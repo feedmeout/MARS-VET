@@ -190,7 +190,7 @@ test('resuming a paused lesson leaves one visit and the full duration for the ne
     Object.assign(app, {
         renderCurrentLocation: loadMethod(APP, 'renderCurrentLocation', { window, document }),
         _persistActiveScenario() {}, _armTeamShareSync() {}, _enterSeat() {}, _renderTrainingGuide() {},
-        _renderLocationScene() {}, getText() {}, _wrapVocabTargets() {}, renderKeyInformation() {},
+        _renderLocationScene() {}, getText() {}, _renderScenarioText() {}, renderKeyInformation() {},
         renderInfoOverlay() {}, renderVocabulary() {}, _refreshLocationNav() {}, _renderLocationDots() {},
         showRoleActions() {}
     });

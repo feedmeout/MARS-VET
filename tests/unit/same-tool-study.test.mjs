@@ -194,7 +194,7 @@ function writing(id, { lang = 'en', station = 0, edit = null, words = {} } = {})
         _snapshotStructuredFields: () => ({ fields: [], checks: [] }), _restoreStructuredFields() {}, _isDesignatedWriter: () => true,
         _setWritingSurfacesReadOnly() {}, _applyDraftToReadOnlyForm() {}, _lastDraftData: null, getCurrentWeek: () => scenario.week,
     };
-    for (const name of ['switchScaffoldLevel', '_resolveWritingSupports', '_renderWritingSupports', '_greekWord', '_applyWritingSupportVisibility',
+    for (const name of ['switchScaffoldLevel', '_resolveWritingSupports', '_renderWritingSupports', '_renderWordBank', '_greekWord', '_applyWritingSupportVisibility',
         '_bindWritingFieldFocus', 'getSentenceStarters', 'getStudentCEFRLevel', '_renderTaskInstruction']) {
         app[name] = loadMethod(APP, name, scope).bind(app);
     }

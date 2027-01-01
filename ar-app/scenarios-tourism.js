@@ -660,11 +660,10 @@ window.SCENARIOS_DATA["tourism"] = {
               "helperWords": [
                 { "term": "machine", "cefr": "A2", "el": "μηχανή" },
                 { "term": "error", "cefr": "A2", "el": "σφάλμα" },
-                { "term": "empty", "cefr": "A2", "el": "κενός" },
-                { "term": "complete", "cefr": "A2", "el": "πλήρης" },
+                { "term": "empty", "cefr": "A2", "el": "άδειος" },
+                { "term": "complete", "cefr": "A2", "el": "ολοκληρωμένος" },
                 { "term": "share", "cefr": "A2", "el": "μοιράζομαι" },
                 { "term": "contribution", "cefr": "B1", "el": "συνεισφορά" },
-                { "term": "mission", "cefr": "B1", "el": "αποστολή" },
                 { "term": "status", "cefr": "B1", "el": "κατάσταση" }
               ],
               "scaffolding": {
@@ -1155,7 +1154,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 "el": "Συμπληρώστε στα Αγγλικά την αίτηση για την Άδεια Επαυξημένων Επιχειρήσεων. Κάθε ρόλος υπαγορεύει τη δική του ενότητα στον Καταγραφέα. Ο Κριτικός εγκρίνει πριν την υποβολή."
               },
               "helperWords": [
-                { "term": "promise", "cefr": "A2", "el": "υπόσχεση" },
+                { "term": "promise", "cefr": "A2", "el": "υπόσχομαι, υπόσχεση" },
                 { "term": "discover", "cefr": "A2", "el": "ανακαλύπτω" },
                 { "term": "include", "cefr": "A2", "el": "περιλαμβάνω" },
                 { "term": "deserve", "cefr": "B1", "el": "αξίζω" },
@@ -3332,7 +3331,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 { "term": "delay", "cefr": "A2", "el": "καθυστέρηση" },
                 { "term": "arrive", "cefr": "A2", "el": "φτάνω" },
                 { "term": "fact", "cefr": "A2", "el": "γεγονός" },
-                { "term": "cause", "cefr": "A2", "el": "προκαλώ" }
+                { "term": "cause", "cefr": "A2", "el": "προκαλώ, αιτία" }
               ],
               "scaffolding": {
                 "high": {
@@ -7646,7 +7645,7 @@ window.SCENARIOS_DATA["tourism"] = {
               },
               "helperWords": [
                 { "term": "offer", "cefr": "A2", "el": "προσφέρω" },
-                { "term": "promise", "cefr": "A2", "el": "υπόσχεση" },
+                { "term": "promise", "cefr": "A2", "el": "υπόσχομαι, υπόσχεση" },
                 { "term": "situation", "cefr": "A2", "el": "κατάσταση" },
                 { "term": "affect", "cefr": "B1", "el": "επηρεάζω" },
                 { "term": "available", "cefr": "B1", "el": "διαθέσιμος" },
@@ -10637,7 +10636,7 @@ window.SCENARIOS_DATA["tourism"] = {
               "helperWords": [
                 { "term": "reply", "cefr": "A2", "el": "απάντηση" },
                 { "term": "bill", "cefr": "A2", "el": "λογαριασμός" },
-                { "term": "promise", "cefr": "A2", "el": "υπόσχεση" },
+                { "term": "promise", "cefr": "A2", "el": "υπόσχομαι, υπόσχεση" },
                 { "term": "change", "cefr": "A2", "el": "αλλάζω" },
                 { "term": "apology", "cefr": "B1", "el": "συγγνώμη" },
                 { "term": "invitation", "cefr": "B1", "el": "πρόσκληση" },

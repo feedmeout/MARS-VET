@@ -65,6 +65,29 @@ test('the text stays text: markup in it is escaped, and each paragraph marks its
     assert.equal(wrap(''), '');
 });
 
+// Fails against the unmodified tree: 1 of 1.
+test('on the way back from a station\'s scene the dictionary comes after the page: the line gets its tappable words then', async () => {
+    const line = { innerHTML: '' }, order = [];
+    const c = vm.createContext({ console, document: { getElementById: (id) => (id === 'scenario-text' ? line : null) },
+        fetch: async () => ({ ok: true, json: async () => SPEC }), MarsVocab: { init: () => order.push(line.innerHTML) } });
+    c.window = c;
+    withMV(c);
+    vm.runInContext('app = { ' + ['_loadVocabSpec', '_renderScenarioText', '_wrapVocabTargets', '_escapeHtml'].map(method).join(',\n') + ', getText: (t) => t.en };', c);
+    const scenario = { en: 'Outside, the condenser may add to the problem.' };
+    const arrive = async () => { c.app._loadVocabSpec(); await new Promise((r) => setTimeout(r, 0)); };
+    // No station yet, as at the start of a lesson: nothing is drawn.
+    await arrive();
+    assert.equal(line.innerHTML, '');
+    c.__vocabSpec = undefined;
+    Object.assign(c.app, { currentScenario: { locations: [{ content: { scenario: { en: 'Inside.' } } }, { content: { scenario } }] }, currentLocationIndex: 1 });
+    c.app._renderScenarioText(scenario);
+    assert.equal(line.innerHTML, scenario.en, 'the dictionary is not here yet');
+    await arrive();
+    const marked = 'Outside, the ' + span('condenser', 'condenser') + ' may add to the problem.';
+    assert.equal(line.innerHTML, marked);
+    assert.deepEqual(order, ['', marked], 'MarsVocab marks the words a student already knows, so they are there first');
+});
+
 test('every station line, in English and in Greek, is its own text with whole spans round its terms', () => {
     const c = { console: { log() {}, warn() {}, error() {} } };
     c.window = c;

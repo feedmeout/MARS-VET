@@ -16,9 +16,13 @@
  *   5. it answers no blank of its scenario;
  *   6. the training scenario, which stands in every sector, has the same ones;
  *   7. a teacher's own helper word (no level) is offered to every class, and a
- *      story without any keeps the bank it had.
+ *      story without any keeps the bank it had;
+ *   8. where a station uses a word as the harder kind (a noun or a verb), its
+ *      Greek names that kind too.
  *
- * Fails against the unmodified tree: 5 of 7 (1, 3, 4, 5 and 7).
+ * Fails against the unmodified tree: 5 of 7 (1, 3, 4, 5 and 7). Case 8 came a
+ * few hours later and fails on the first helper words: "promise" read only
+ * "υπόσχεση" beside a form that says "we promise to".
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -34,7 +38,7 @@ const RANK = { A2: 2, B1: 3, B2: 4 };
  * The helper words with their level in The CEFR-J Wordlist Version 1.5.
  * Compiled by Yukio Tono, Tokyo University of Foreign Studies. Retrieved from
  * http://www.cefr-j.org/download.html. A word can have one level as a noun and
- * another as a verb: the kind named here is the one its Greek translates.
+ * another as a verb: the kind named here, the easier one, is always in its Greek.
  */
 const LIST = {
     'A1 adjective': 'warm',
@@ -47,7 +51,7 @@ const LIST = {
     'B1 adjective': 'available electrical frustrated outdoor previous serious steady temporary urgent',
     'B1 adverb': 'overnight',
     'B1 noun': 'apology comparison conclusion conflict contribution deadline decision delivery department electricity equipment flow ' +
-        'freezer hazard inspection insurance invitation location maintenance measurement mission moisture option progress risk status',
+        'freezer hazard inspection insurance invitation location maintenance measurement moisture option progress risk status',
     'B1 verb': 'affect combine confirm contribute deserve maintain observe propose protect prove recommend reduce refuse remove require resolve',
 };
 const LISTED = new Map(Object.entries(LIST).flatMap(([kind, words]) => words.split(' ').map((w) => [w, kind.slice(0, 2)])));
@@ -101,7 +105,7 @@ test('3. a helper word has the level of the published list and a short Greek, an
             const at = `${where}: ${v.term}`;
             assert.ok(LISTED.has(v.term), `${at} is not in the list above: look its level up first`);
             assert.equal(v.cefr, LISTED.get(v.term) === 'A1' ? 'A2' : LISTED.get(v.term), at);
-            assert.match(v.el, /^[Ͱ-Ͽἀ-῿ ]{3,24}$/, at);
+            assert.match(v.el, /^[Ͱ-Ͽἀ-῿ ]{3,24}(, [Ͱ-Ͽἀ-῿ ]{3,12})?$/, at);
             used.add(v.term);
         }
         const all = [...words, ...termsOf(loc)].map((v) => v.term.toLowerCase());
@@ -170,5 +174,24 @@ test('7. a teacher\'s own helper word is offered to every class; a story without
     assert.equal(names(many, 'A2').length, 8, 'every word the teacher wrote, and none of the others past six');
     for (const writingTask of [undefined, {}, { helperWords: null }, { helperWords: 'door' }]) {
         assert.deepEqual(names({ content, writingTask }, 'A2'), ['pallet']);
+    }
+});
+
+test('8. where a station uses the harder kind of a word, its Greek names that kind too', () => {
+    const USED = {
+        promise: ['υπόσχομαι', 'week0-ministry-01 station 2', 'tourism-05 station 1', 'tourism-x1 station 1'],
+        request: ['ζητώ', 'hvac-refrigeration-03 station 2'],
+        cause: ['αιτία', 'hvac-refrigeration-02 station 1', 'hvac-refrigeration-02 station 2', 'tourism-02 station 1'],
+        fall: ['πτώση', 'hvac-refrigeration-x1 station 1'],
+    };
+    for (const [term, [greek, ...places]] of Object.entries(USED)) {
+        for (const place of places) {
+            const stations = STATIONS.filter(({ where }) => where === place);
+            assert.ok(stations.length, place);
+            for (const { loc } of stations) {
+                const word = helpersOf(loc).find((v) => v.term === term) || {};
+                assert.ok(String(word.el).split(', ').includes(greek), `${place}: ${term} = ${word.el}`);
+            }
+        }
     }
 });

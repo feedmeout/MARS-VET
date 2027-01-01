@@ -132,6 +132,10 @@ function getCEFRVariant(scenario, level) {
  * its counts and the measures of the words a report uses read
  * content.vocabulary alone.
  *
+ * A word can be easier as a noun than as a verb, or the other way round. It has
+ * the tier of the easier kind, and where its station uses the other kind, its
+ * Greek names both, the verb first ("promise": "υπόσχομαι, υπόσχεση").
+ *
  * The tiers of the built-in ones (A1 counts as A2) are the levels of The
  * CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of
  * Foreign Studies. Retrieved from http://www.cefr-j.org/download.html.

@@ -660,11 +660,10 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "helperWords": [
                 { "term": "machine", "cefr": "A2", "el": "μηχανή" },
                 { "term": "error", "cefr": "A2", "el": "σφάλμα" },
-                { "term": "empty", "cefr": "A2", "el": "κενός" },
-                { "term": "complete", "cefr": "A2", "el": "πλήρης" },
+                { "term": "empty", "cefr": "A2", "el": "άδειος" },
+                { "term": "complete", "cefr": "A2", "el": "ολοκληρωμένος" },
                 { "term": "share", "cefr": "A2", "el": "μοιράζομαι" },
                 { "term": "contribution", "cefr": "B1", "el": "συνεισφορά" },
-                { "term": "mission", "cefr": "B1", "el": "αποστολή" },
                 { "term": "status", "cefr": "B1", "el": "κατάσταση" }
               ],
               "scaffolding": {
@@ -1155,7 +1154,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "el": "Συμπληρώστε στα Αγγλικά την αίτηση για την Άδεια Επαυξημένων Επιχειρήσεων. Κάθε ρόλος υπαγορεύει τη δική του ενότητα στον Καταγραφέα. Ο Κριτικός εγκρίνει πριν την υποβολή."
               },
               "helperWords": [
-                { "term": "promise", "cefr": "A2", "el": "υπόσχεση" },
+                { "term": "promise", "cefr": "A2", "el": "υπόσχομαι, υπόσχεση" },
                 { "term": "discover", "cefr": "A2", "el": "ανακαλύπτω" },
                 { "term": "include", "cefr": "A2", "el": "περιλαμβάνω" },
                 { "term": "deserve", "cefr": "B1", "el": "αξίζω" },
@@ -3506,9 +3505,9 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "helperWords": [
                 { "term": "door", "cefr": "A2", "el": "πόρτα" },
                 { "term": "power", "cefr": "A2", "el": "ρεύμα" },
-                { "term": "cause", "cefr": "A2", "el": "προκαλώ" },
+                { "term": "cause", "cefr": "A2", "el": "προκαλώ, αιτία" },
                 { "term": "guard", "cefr": "A2", "el": "φύλακας" },
-                { "term": "freezer", "cefr": "B1", "el": "καταψύκτης" },
+                { "term": "freezer", "cefr": "B1", "el": "θάλαμος κατάψυξης" },
                 { "term": "overnight", "cefr": "B1", "el": "μέσα στη νύχτα" },
                 { "term": "observe", "cefr": "B1", "el": "παρατηρώ" }
               ],
@@ -4021,7 +4020,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               },
               "helperWords": [
                 { "term": "level", "cefr": "A2", "el": "επίπεδο" },
-                { "term": "cause", "cefr": "A2", "el": "προκαλώ" },
+                { "term": "cause", "cefr": "A2", "el": "προκαλώ, αιτία" },
                 { "term": "effect", "cefr": "A2", "el": "αποτέλεσμα" },
                 { "term": "check", "cefr": "A2", "el": "ελέγχω" },
                 { "term": "equipment", "cefr": "B1", "el": "εξοπλισμός" },
@@ -5483,7 +5482,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               },
               "helperWords": [
                 { "term": "complaint", "cefr": "A2", "el": "παράπονο" },
-                { "term": "request", "cefr": "A2", "el": "αίτημα" },
+                { "term": "request", "cefr": "A2", "el": "ζητώ, αίτημα" },
                 { "term": "response", "cefr": "A2", "el": "απάντηση" },
                 { "term": "diary", "cefr": "A2", "el": "ημερολόγιο" },
                 { "term": "frustrated", "cefr": "B1", "el": "απογοητευμένος" },
@@ -6913,8 +6912,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               },
               "helperWords": [
                 { "term": "missing", "cefr": "A2", "el": "που λείπει" },
-                { "term": "issue", "cefr": "A2", "el": "ζήτημα" },
-                { "term": "progress", "cefr": "B1", "el": "πρόοδος" },
+                { "term": "issue", "cefr": "A2", "el": "πρόβλημα" },
+                { "term": "progress", "cefr": "B1", "el": "εξέλιξη" },
                 { "term": "location", "cefr": "B1", "el": "θέση" }
               ],
               "scaffolding": {
@@ -10800,7 +10799,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               },
               "helperWords": [
                 { "term": "fault", "cefr": "A2", "el": "ελάττωμα" },
-                { "term": "fall", "cefr": "A2", "el": "πέφτω" },
+                { "term": "fall", "cefr": "A2", "el": "πέφτω, πτώση" },
                 { "term": "repeat", "cefr": "A2", "el": "επαναλαμβάνω" },
                 { "term": "flow", "cefr": "B1", "el": "ροή" },
                 { "term": "steady", "cefr": "B1", "el": "σταθερός" },
@@ -11525,7 +11524,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               },
               "helperWords": [
                 { "term": "explain", "cefr": "A2", "el": "εξηγώ" },
-                { "term": "schedule", "cefr": "A2", "el": "χρονοδιάγραμμα" },
+                { "term": "schedule", "cefr": "A2", "el": "πρόγραμμα" },
                 { "term": "delivery", "cefr": "B1", "el": "παράδοση" },
                 { "term": "deadline", "cefr": "B1", "el": "προθεσμία" }
               ],
