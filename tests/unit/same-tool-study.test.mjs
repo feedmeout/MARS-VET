@@ -483,4 +483,5 @@ test('19. the register that goes with every export explains the second study', (
     assert.deepEqual([...seam.affectedConditions], SAME);
     assert.match(seam.notFolded, /study_type AR_VS_PAPER/);
     assert.match(seam.notFolded, /compare the grades and the questionnaires/);
+    assert.match(seam.summary, /After sending, AR_SCAFFOLDED reads how many of its checked answers match/);
 });

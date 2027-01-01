@@ -4410,7 +4410,9 @@
             'and information, unchanged. In SAME_TOOL both groups use the AR stories with role-divided cards, and the ' +
             'condition decides the writing help: AR_SCAFFOLDED has the form, the word list, the sentence starters and the ' +
             'hints in every week (scaffolding_level HIGH), AR_UNSCAFFOLDED has the task and an empty page (NONE). The ' +
-            'training scenario is the same in both, with help. A teacher\'s "Add writing support" changes nothing there.',
+            'training scenario is the same in both, with help. A teacher\'s "Add writing support" changes nothing there. ' +
+            'After sending, AR_SCAFFOLDED reads how many of its checked answers match; AR_UNSCAFFOLDED reads that the ' +
+            'report was sent and that the teacher will assess it, as a free text has no answer key.',
         fixCommittedUtc: '2027-01-01',
         boundaryIsApproximate: true,
         boundaryNote: 'No class could take part in it before the page deployed after the merge.',
@@ -4459,6 +4461,25 @@
             flag: null
         },
         notFolded: 'Answers that were hidden before the change are not brought back.'
+    }, {
+        id: 'SUGGESTED-GRADE-KEY-ONLY',
+        metric: 'The grades that teachers give to reports written as free text (gradingDecisions, the grade file of a class)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Grading suggests a grade only for a report whose answers were compared with an answer key, and 0 for an ' +
+            'empty one. Before, a free text had one too, marked "estimate — no answer key": the share of the role ' +
+            'cards\' information found in it, up to 100, which stood in the grade box, so that one tap recorded it.',
+        fixCommittedUtc: '2027-01-01',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a teacher when their browser loads the page deployed after the merge.',
+        detection: 'Not marked in the data. A grade from before that equals the score of the report\'s ' +
+            'cases_info_integration_validation, times 100, where that event has no graded field, may be the suggestion.',
+        columns: {
+            raw: 'grade',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Stored grades stay as the teacher saved them. The check is logged as before, and no grade is worked ' +
+            'out from it for a free text.'
     }],
     };
     }

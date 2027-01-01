@@ -484,7 +484,7 @@ nothing else would catch it; the test compares raw source slices.
 
 **5. A table entry's English must equal the call site's fallback, byte for
 byte.** (`hub-greek-coverage.test.mjs`) Curly apostrophes, the em dash in
-`estimate — no answer key`, the ellipsis in `Refreshing roster…`: all of it.
+`Paper class — accounts only`, the ellipsis in `Refreshing roster…`: all of it.
 Copying a string into a table invites "improving" it, and an improved entry
 silently changes what a teacher reads with no diff near the page. The test
 parses the fallbacks out of `hub.html` and `js/team-manager-ui.js`

@@ -757,8 +757,12 @@ Two surfaces on one tab, switched by the class's pinned arm.
 2. An **auto-grade overlay** joins `cases_info_integration_validation` events
    keyed by team + scenario + location, with a session fallback: a suggested
    percentage plus a Facts/Open/Roles-integrated breakdown. A sent report takes
-   its sender's own check first. `unvalidated`
-   results ("could not be checked") are never pre-filled as a number.
+   its sender's own check first. Only answers compared with an answer key
+   (`graded: 'answers'`) earn a suggestion, and a report with nothing in it a
+   0 (`suggestedGrade`). A free text and an `unvalidated` result ("could not be
+   checked") show "none", and their grade box opens empty: the check only looks
+   for words of the role cards there, which says nothing about the quality of
+   the text, and a teacher who confirms a number records it as the grade.
 3. Submissions group into **one card per (team, scenario, location)** — a
    collaborative report is one shared artifact and whoever tapped submit is just
    the stamp. The card shows contributors, meta, the auto-grade block, and the

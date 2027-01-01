@@ -12216,6 +12216,7 @@
                             // and the suggestion must say so rather than
                             // presenting the cap as a grade.
                             unvalidated: d.unvalidated === true,
+                            guarded: d.guarded === true,
                             factualCorrect: d.factualCorrect, factualTotal: d.factualTotal,
                             openEarned: d.openEarned, openTotal: d.openTotal,
                             integrationMatched: d.integrationMatched, integrationTotal: d.integrationTotal,
@@ -12370,6 +12371,21 @@
                 // Short, stable ids so grade buttons reference a group without
                 // leaking the composite key into markup. Rebuilt every load.
                 window._mcGradingGroups = {};
+                // The grade that the auto-check suggests, out of 100, or null
+                // where it has none to give. Only answers compared with an
+                // answer key earn one, and the 0 of a report with nothing in
+                // it. A free text is never one of them: all the check can do
+                // there is look for words of the role cards, which says
+                // nothing about how good the text is, and a teacher who
+                // confirms it records it as the grade. In the Same tool study
+                // only the class without scaffolding would get such numbers.
+                // `unvalidated` means "could not be checked", NOT "scored
+                // N%": its capped score (≤ 0.5) is no grade either.
+                const suggestedGrade = (check, report) => {
+                    if (!check || typeof check.score !== 'number' || check.unvalidated) return null;
+                    const empty = check.guarded && !(Number(report && report.wordCount) > 0);
+                    return (check.graded === 'answers' || empty) ? Math.round(check.score * 100) : null;
+                };
                 const groups = [...groupsMap.values()].map((g, i) => {
                     g.subs.sort((a, b) => tsMs(b.timestamp) - tsMs(a.timestamp));
                     // The latest report text; the one the team sent itself
@@ -12387,13 +12403,8 @@
                     // submission's, else any sibling that carries one.
                     const autoGrade = (canonical && canonical.autoGrade)
                         || g.subs.map(s => s.autoGrade).find(Boolean) || null;
-                    // `unvalidated` means "could not be checked",
-                    // NOT "scored N%". Its capped score (≤ 0.5) must never be
-                    // pre-filled as a numeric suggestion: a custom scene with
-                    // no answer key would suggest ≤ 50/100 for every report,
-                    // and a teacher confirming records the cap as the grade.
-                    const suggested = (autoGrade && typeof autoGrade.score === 'number' && !autoGrade.unvalidated)
-                        ? String(Math.round(autoGrade.score * 100)) : '';
+                    const suggestion = suggestedGrade(autoGrade, canonical);
+                    const suggested = suggestion === null ? '' : String(suggestion);
                     const gid = 'g' + i;
                     window._mcGradingGroups[gid] = {
                         eventIds,
@@ -12422,7 +12433,7 @@
                     };
                     return {
                         gid, teamName: g.teamName, teamKey: g.teamKey, scenarioId: g.scenarioId, locationIndex: g.locationIndex,
-                        canonical, contributors, count: g.subs.length, allGraded, awaitingGrade, autoGrade,
+                        canonical, contributors, count: g.subs.length, allGraded, awaitingGrade, autoGrade, suggestion,
                         grade: gradedRef ? gradedRef.grade : null,
                         feedback: gradedRef ? gradedRef.feedback : null,
                         gradedAt: gradedRef ? gradedRef.gradedAt : null,
@@ -12462,29 +12473,29 @@
                 const autoGradeBlockOf = (g) => {
                     const a = g.autoGrade;
                     if (!a || typeof a.score !== 'number') return '';
-                    // An unvalidated result has no percentage to
-                    // show: the auto-check had nothing to check the report
-                    // against. Saying so beats anchoring the teacher to a cap.
-                    if (a.unvalidated) {
+                    // No grade to suggest (suggestedGrade): the auto-check had
+                    // nothing to check the report against. Saying so beats
+                    // anchoring the teacher to a number that means nothing.
+                    const pct = g.suggestion;
+                    if (pct === null) {
                         return `
                         <div style="background: #EEF6FF; border: 1px solid #CADEF5; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px;">
                             <div style="font-size: 0.85rem;"><strong>${hubT('hub.mc.grading.agSuggest', 'Auto-grade suggestion:')}</strong> ${hubT('hub.mc.grading.agUnvalidated', 'none — the report could not be auto-checked. Grade it by hand.')}</div>
                         </div>`;
                     }
-                    const pct = Math.round(a.score * 100);
                     const parts = [];
                     if (a.factualTotal > 0) parts.push(`${hubT('hub.mc.grading.agFacts', 'Facts')} ${a.factualCorrect}/${a.factualTotal}`);
                     if (a.openTotal > 0) parts.push(`${hubT('hub.mc.grading.agOpen', 'Open')} ${a.openEarned}/${a.openTotal}`);
                     if (a.integrationTotal > 0) parts.push(`${hubT('hub.mc.grading.agRoles', 'Roles integrated')} ${a.integrationMatched}/${a.integrationTotal}`);
-                    const est = (a.graded !== 'answers')
-                        ? ` <span style="color: var(--text-light); font-style: italic;">${hubT('hub.mc.grading.agEstimate', '(estimate — no answer key)')}</span>`
+                    const why = (a.graded !== 'answers')
+                        ? ` <span style="color: var(--text-light); font-style: italic;">${hubT('hub.mc.grading.agEmpty', '(nothing was written)')}</span>`
                         : '';
                     const breakdown = parts.length
                         ? `<div style="font-size: 0.8rem; color: var(--text-light); margin-top: 2px;">${esc(parts.join(' · '))}</div>`
                         : '';
                     return `
                         <div style="background: #EEF6FF; border: 1px solid #CADEF5; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px;">
-                            <div style="font-size: 0.85rem;"><strong>${hubT('hub.mc.grading.agSuggest', 'Auto-grade suggestion:')}</strong> ${pct}/100${est}</div>
+                            <div style="font-size: 0.85rem;"><strong>${hubT('hub.mc.grading.agSuggest', 'Auto-grade suggestion:')}</strong> ${pct}/100${why}</div>
                             ${breakdown}
                         </div>`;
                 };

@@ -12,7 +12,7 @@
  *   1. THE ENGLISH IN THE TABLE IS THE CALL SITE'S FALLBACK, BYTE FOR BYTE.
  *      Copying a string into a table invites improving it, and an "improved" table
  *      entry silently replaces what the teacher reads, with no diff anywhere near
- *      the page. Curly apostrophes, the `—` in "estimate — no answer key", the
+ *      the page. Curly apostrophes, the `—` in "Paper class — accounts only", the
  *      ellipsis in "Refreshing roster…": all of it must match. The test compares
  *      against the fallbacks parsed out of `hub.html` and `team-manager-ui.js`
  *      themselves.
@@ -41,7 +41,7 @@ const PANELS = {
     'the team-grading dialog': [
         'hub.mc.grading.teamNote', 'hub.mc.grading.teamUnnamed', 'hub.mc.grading.submissions',
         'hub.mc.grading.submittedBy', 'hub.mc.grading.agFacts', 'hub.mc.grading.agOpen',
-        'hub.mc.grading.agRoles', 'hub.mc.grading.agEstimate', 'hub.mc.grading.agSuggest',
+        'hub.mc.grading.agRoles', 'hub.mc.grading.agEmpty', 'hub.mc.grading.agSuggest',
         'hub.mc.grading.gradeTeamBtn', 'hub.mc.grading.enterTeamGradeSuggested',
         'hub.mc.grading.enterTeamGrade', 'hub.mc.grading.gradeTeamTitle',
         'hub.mc.grading.enterFeedback',
