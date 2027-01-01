@@ -435,6 +435,7 @@
         validatePack: validatePack,
         scenePath: scenePath,
         loadPacks: loadPacks,
-        open: open
+        open: open,
+        close: function () { if (openDialog) openDialog.close(null); }
     };
 })(typeof window !== 'undefined' ? window : this);

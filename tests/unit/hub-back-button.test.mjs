@@ -6,7 +6,9 @@
  * Cancel does, and the tab stays; a typed name is lost only after a question.
  * The steps themselves are tested in a browser (e2e/hub-back-button.spec.mjs).
  *
- * Fails without the change: there is no hubOnBack.
+ * "Delete Team?", the scene library and a story's preview are cards of their
+ * own, and Back left the tab behind them. Fails without the change: there is
+ * no hubCloseCard.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -16,17 +18,24 @@ import vm from 'node:vm';
 import { hubSource, fn } from './source.mjs';
 
 const HUB = hubSource();
-const CODE = ['hubKeepPlace', 'hubOnBack', 'mcV2NewClassTyped', 'mcV2CloseCreateClassModal'].map((name) => fn(HUB, name)).join('\n');
+const CODE = ['hubKeepPlace', 'hubCloseCard', 'hubOnBack', 'mcV2NewClassTyped', 'mcV2CloseCreateClassModal'].map((name) => fn(HUB, name)).join('\n');
 const A = { tab: 'my-classes', cls: 'A', sub: 'teams' }, B = { tab: 'my-classes', cls: 'B', sub: 'teams' };
 
-function hub({ question = false, form = false, typed = '', goOn = true } = {}) {
+const CARDS = ['.tm-confirm-dialog', '[data-scene-library]', '#story-preview-modal'];
+
+function hub({ question = false, form = false, typed = '', goOn = true, card = null, onScreen = true } = {}) {
     const log = { went: [], moved: [], asked: [] };
-    const state = { question };
+    const state = { question, card };
+    const closes = (which) => () => { assert.equal(state.card, which); state.card = null; };
     const modal = { style: { display: form ? 'flex' : 'none' }, getClientRects: () => (modal.style.display === 'none' ? [] : [{}]) };
     const history = { state: null, pushState(s) { history.state = s; }, replaceState(s) { history.state = s; }, go: (n) => log.moved.push(n) };
     const ctx = {
         history, JSON, hubT: (key, fallback) => fallback,
-        document: { getElementById: (id) => ({ 'mc-v2-create-class-modal': modal, 'mc-v2-new-name': { value: typed } }[id] || null) },
+        document: {
+            getElementById: (id) => ({ 'mc-v2-create-class-modal': modal, 'mc-v2-new-name': { value: typed } }[id] || null),
+            querySelector: (which) => (which === state.card ? { getClientRects: () => (onScreen ? [{}] : []) } : null),
+        },
+        TeamManagerUI: { _closeConfirm: closes(CARDS[0]) }, SceneLibrary: { close: closes(CARDS[1]) }, hubCloseStoryPreview: closes(CARDS[2]),
         mvCancelCard: () => { const was = state.question; state.question = false; return was; },
         hubLoseChanges: async (places) => { log.asked.push(...places); return goOn; },
         hubGoToPlace: (place) => log.went.push(place.cls),
@@ -59,6 +68,21 @@ test('Back over an open question cancels it and stays; the next Back moves', asy
     await next.again();
     await next.back();
     assert.deepEqual(next.log.went, ['A']);
+});
+
+test('Back closes "Delete Team?", the scene library and a story preview, and the next Back moves', async () => {
+    for (const card of CARDS) {
+        const h = hub({ card });
+        await h.back();
+        assert.deepEqual([h.state.card, h.log], [null, { went: [], moved: [1], asked: [] }], card);
+        await h.again();
+        await h.back();
+        assert.deepEqual(h.log.went, ['A'], card);
+        // Left open in a tab that is not on the screen, it holds nothing up.
+        const away = hub({ card, onScreen: false });
+        await away.back();
+        assert.deepEqual([away.state.card, away.log.went], [card, ['A']], card);
+    }
 });
 
 test('Back over the New class form closes it, and asks first when a name is typed', async () => {
