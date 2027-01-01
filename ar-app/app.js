@@ -17495,7 +17495,7 @@ class MARSVETApp {
                 // and the Recorder (a team of two), it is the Recorder's: sent
                 // offline as the Critic's, the rules refused it once the seat
                 // had passed (currentReportWriter).
-                submittedByRole: this._getEffectiveRoles().includes('recorder') ? 'recorder' : (this.currentRole || ''),
+                submittedByRole: this._getEffectiveRoles?.()?.includes('recorder') ? 'recorder' : (this.currentRole || ''),
                 sessionId: window.MARSVET_RecorderSeat?.lessonId?.(),
                 scenarioId: this.currentScenario.id,
                 locationIndex: this.currentLocationIndex,
