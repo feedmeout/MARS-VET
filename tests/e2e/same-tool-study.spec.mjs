@@ -103,10 +103,13 @@ test.describe('the student', () => {
             app.showWritingTask();
         }, [track, id]);
         await expect(page.locator('#writing-screen')).toHaveClass(/active/);
-        return page.evaluate(() => window.app.getText(window.app.currentScenario.locations[0].writingTask.instruction).trim());
+        return page.evaluate((formless) => {
+            const task = window.app.currentScenario.locations[0].writingTask;
+            return window.app.getText((formless && task.instructionWithoutForm) || task.instruction).trim();
+        }, condition === WITHOUT);
     }
 
-    for (const [track, id] of [['tourism', 'tourism-02'], ['hvac-refrigeration', 'hvac-refrigeration-05']]) {
+    for (const [track, id] of [['tourism', 'tourism-02'], ['hvac-refrigeration', 'hvac-refrigeration-01'], ['hvac-refrigeration', 'hvac-refrigeration-05']]) {
         test(`${id}: without scaffolding, the whole task and an empty box`, async ({ page }) => {
             const task = await report(page, WITHOUT, track, id);
             await expect(page.locator('#task-instruction')).toHaveText(task, { useInnerText: false });

@@ -13379,9 +13379,11 @@ class MARSVETApp {
      * a teacher wrote stays whole too: their form need not list the rest of
      * it, and "Γράψτε στον κ. Παπαδόπουλο" would end at "κ.".
      *
-     * A teacher's story of weeks 1-3 may carry no instruction, because its
-     * form says what to write. In a class without scaffolding there is no
-     * form, so the task gets a line of its own.
+     * In a class without scaffolding there is no form. A ready story whose
+     * instruction asks for one to be completed says "Write the report" there
+     * (writingTask.instructionWithoutForm), unless a teacher rewrote the
+     * instruction. A teacher's story of weeks 1-3 may carry no instruction,
+     * because its form says what to write: the task gets a line of its own.
      * @private
      */
     _renderTaskInstruction() {
@@ -13396,8 +13398,12 @@ class MARSVETApp {
         const sr = document.getElementById('structured-response');
         const templateOnScreen = !!(this._writingSupports && this._writingSupports.template)
             && !!(sr && sr.style.display !== 'none' && typeof sr.querySelector === 'function' && sr.querySelector('input, textarea'));
+        const teachers = this.currentScenario.ownerUid && this._isTeachersInstruction(full);
         let text = full;
-        if (templateOnScreen && !(this.currentScenario.ownerUid && this._isTeachersInstruction(full))) {
+        if (!templateOnScreen && !teachers && this._activeScaffoldLevel === 'none' && task.instructionWithoutForm) {
+            text = String(this.getText(task.instructionWithoutForm) || '').trim() || full;
+        }
+        if (templateOnScreen && !teachers) {
             const m = full.match(/^([\s\S]+?[.!?])(\s|$)/);
             if (m) text = m[1].trim();
             // .task-instruction keeps line breaks (white-space: pre-line).

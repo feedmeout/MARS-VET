@@ -2013,6 +2013,10 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Complete the guest arrival record for tonight's VIP check-in. Document who arrived, the special needs your team identified, the room assignment check, and what you recommend the front desk does next.",
                 "el": "Συμπληρώστε το αρχείο άφιξης πελάτη για το αποψινό VIP check-in. Καταγράψτε ποιος έφτασε, τις ειδικές ανάγκες που εντόπισε η ομάδα σας, τον έλεγχο της ανάθεσης δωματίου και τι προτείνετε να κάνει στη συνέχεια η ρεσεψιόν."
               },
+              "instructionWithoutForm": {
+                "en": "Write the guest arrival record for tonight's VIP check-in. Document who arrived, the special needs your team identified, the room assignment check, and what you recommend the front desk does next.",
+                "el": "Γράψτε την αναφορά άφιξης πελάτη για το αποψινό VIP check-in. Καταγράψτε ποιος έφτασε, τις ειδικές ανάγκες που εντόπισε η ομάδα σας, τον έλεγχο της ανάθεσης δωματίου και τι προτείνετε να κάνει στη συνέχεια η ρεσεψιόν."
+              },
               "scaffolding": {
                 "high": {
                   "example": "GUEST ARRIVAL RECORD\n\nGUEST DETAILS:\nGuest name: Ms Anna Lindqvist. Status: Loyalty member. Arrival time: 22:40. Nights booked: 3.\n\nSPECIAL NEEDS AND REQUESTS IDENTIFIED:\nWheelchair user: tell housekeeping and the bell desk before 22:00. Needs a step-free room near the lift.\n\nROOM ASSIGNMENT CHECK:\nRoom 112 matches: step-free shower, next to the lift. The system shows no conflict.\n\nPRE-ARRIVAL QUALITY CHECK:\nShower chair missing; the request was not on the housekeeping list.\n\nLATE CHECK-IN PROTOCOL:\nA welcome call on arrival, because the lobby is quiet after 22:00.\n\nRECOMMENDATIONS TO THE FRONT DESK:\n1. Bring the shower chair now.\n2. Confirm the airport transfer for Friday.",
@@ -4692,6 +4696,10 @@ window.SCENARIOS_DATA["tourism"] = {
               "instruction": {
                 "en": "Complete the incident report for the missing valuables case. Record what the guest reported, the timeline your team has established so far, the statements collected, and the initial response the hotel has taken.",
                 "el": "Συμπληρώστε την αναφορά συμβάντος για την υπόθεση των εξαφανισμένων τιμαλφών. Καταγράψτε τι ανέφερε η πελάτισσα, το χρονολόγιο που έχει τεκμηριώσει μέχρι στιγμής η ομάδα σας, τις καταθέσεις που συλλέξατε και την αρχική αντίδραση του ξενοδοχείου."
+              },
+              "instructionWithoutForm": {
+                "en": "Write the incident report for the missing valuables case. Record what the guest reported, the timeline your team has established so far, the statements collected, and the initial response the hotel has taken.",
+                "el": "Γράψτε την αναφορά συμβάντος για την υπόθεση των εξαφανισμένων τιμαλφών. Καταγράψτε τι ανέφερε η πελάτισσα, το χρονολόγιο που έχει τεκμηριώσει μέχρι στιγμής η ομάδα σας, τις καταθέσεις που συλλέξατε και την αρχική αντίδραση του ξενοδοχείου."
               },
               "scaffolding": {
                 "high": {

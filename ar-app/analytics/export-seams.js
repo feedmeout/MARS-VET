@@ -4409,7 +4409,8 @@
         summary: 'A class can take part in one of two studies, and study_type says which. AR_VS_PAPER is the 2x2 of medium ' +
             'and information, unchanged. In SAME_TOOL both groups use the AR stories with role-divided cards, and the ' +
             'condition decides the writing help: AR_SCAFFOLDED has the form, the word list, the sentence starters and the ' +
-            'hints in every week (scaffolding_level HIGH), AR_UNSCAFFOLDED has the task and an empty page (NONE). The ' +
+            'hints in every week (scaffolding_level HIGH), AR_UNSCAFFOLDED has the task and an empty page (NONE); a task ' +
+            'that asks to complete a form says there to write the report. The ' +
             'training scenario is the same in both, with help. A teacher\'s "Add writing support" changes nothing there. ' +
             'After sending, AR_SCAFFOLDED reads how many of its checked answers match; AR_UNSCAFFOLDED reads that the ' +
             'report was sent and that the teacher will assess it, as a free text has no answer key.',

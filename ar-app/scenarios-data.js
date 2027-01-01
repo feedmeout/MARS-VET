@@ -2357,6 +2357,10 @@ const SCENARIOS_DATA = {
                 "en": "Complete the initial inspection form documenting what you observed in the walk-in cooler. Include temperature readings, equipment condition, and your preliminary diagnosis.",
                 "el": "Συμπληρώστε τη φόρμα αρχικής επιθεώρησης τεκμηριώνοντας τι παρατηρήσατε στον θάλαμο ψύξης. Συμπεριλάβετε μετρήσεις θερμοκρασίας, κατάσταση εξοπλισμού και προκαταρκτική διάγνωση."
               },
+              "instructionWithoutForm": {
+                "en": "Write the initial inspection report on what you observed in the walk-in cooler. Include temperature readings, equipment condition, and your preliminary diagnosis.",
+                "el": "Γράψτε την αναφορά αρχικής επιθεώρησης για όσα παρατηρήσατε στον θάλαμο ψύξης. Συμπεριλάβετε μετρήσεις θερμοκρασίας, κατάσταση εξοπλισμού και προκαταρκτική διάγνωση."
+              },
               "scaffolding": {
                 "high": {
                   "example": "WALK-IN COOLER INSPECTION REPORT\nClient: Aktaion Hotel kitchen. Equipment: Walk-in cooler\n\nTEMPERATURE CHECK:\nActual temperature 7 °C (target 2-4 °C). Status: Critical.\n\nEVAPORATOR INSPECTION:\nCoils covered in moderate frost. The fan is not running.\n\nDOOR SEAL INSPECTION:\nGasket in good condition. No air leakage detected.\n\nOTHER OBSERVATIONS:\nThe fan motor is hot and hums.\n\nPRELIMINARY DIAGNOSIS:\nThe cooler is not maintaining target temperature because:\n1. the evaporator fan motor has failed, so cold air does not circulate;\n2. frost is building up on the still coils.\n\nIMMEDIATE ACTIONS REQUIRED:\nReplace the fan motor; manual defrost.\n\nNEXT STEPS:\nProceed to condenser unit inspection: Yes",
@@ -10951,6 +10955,10 @@ const SCENARIOS_DATA = {
                 "en": "Complete the pressure test record and snag list for the new pipe run. Include the test gas, the readings with their times, every fault you found, and the actions needed before evacuation.",
                 "el": "Συμπληρώστε το δελτίο δοκιμής πίεσης και τη λίστα ελαττωμάτων για το νέο δίκτυο σωληνώσεων. Συμπεριλάβετε το αέριο της δοκιμής, τις ενδείξεις με τις ώρες τους, κάθε πρόβλημα που βρήκατε και τις ενέργειες που χρειάζονται πριν από το κενό."
               },
+              "instructionWithoutForm": {
+                "en": "Write the pressure test record and snag list for the new pipe run. Include the test gas, the readings with their times, every fault you found, and the actions needed before evacuation.",
+                "el": "Γράψτε το δελτίο δοκιμής πίεσης και τη λίστα ελαττωμάτων για το νέο δίκτυο σωληνώσεων. Συμπεριλάβετε το αέριο της δοκιμής, τις ενδείξεις με τις ώρες τους, κάθε πρόβλημα που βρήκατε και τις ενέργειες που χρειάζονται πριν από το κενό."
+              },
               "scaffolding": {
                 "high": {
                   "example": "PRESSURE TEST RECORD AND SNAG LIST\nSite: Kalamata bakery, new freezer room. Drawing: R-01\n\nPRESSURE TEST:\nTest gas: oxygen-free nitrogen\nPressure at 07:30: 28 bar\nPressure at 08:30: 26 bar\nResult: Fail\n\nLEAK SEARCH:\nLeak found at the elbow above the freezer door, with bubble spray.\n\nSNAG LIST:\n1. Two suction-line joints have black scale inside and out.\n2. One clip is missing, so the liquid line sags by 3 cm.\n3. The roof sleeve is sealed on both faces.\n\nACTIONS BEFORE EVACUATION:\nCut out the elbow, braze it again with nitrogen flowing, fit the missing clip and repeat the test for one hour.",
@@ -14069,6 +14077,10 @@ const SCENARIOS_DATA = {
                 "en": "Complete the guest arrival record for tonight's VIP check-in. Document who arrived, the special needs your team identified, the room assignment check, and what you recommend the front desk does next.",
                 "el": "Συμπληρώστε το αρχείο άφιξης πελάτη για το αποψινό VIP check-in. Καταγράψτε ποιος έφτασε, τις ειδικές ανάγκες που εντόπισε η ομάδα σας, τον έλεγχο της ανάθεσης δωματίου και τι προτείνετε να κάνει στη συνέχεια η ρεσεψιόν."
               },
+              "instructionWithoutForm": {
+                "en": "Write the guest arrival record for tonight's VIP check-in. Document who arrived, the special needs your team identified, the room assignment check, and what you recommend the front desk does next.",
+                "el": "Γράψτε την αναφορά άφιξης πελάτη για το αποψινό VIP check-in. Καταγράψτε ποιος έφτασε, τις ειδικές ανάγκες που εντόπισε η ομάδα σας, τον έλεγχο της ανάθεσης δωματίου και τι προτείνετε να κάνει στη συνέχεια η ρεσεψιόν."
+              },
               "scaffolding": {
                 "high": {
                   "example": "GUEST ARRIVAL RECORD\n\nGUEST DETAILS:\nGuest name: Ms Anna Lindqvist. Status: Loyalty member. Arrival time: 22:40. Nights booked: 3.\n\nSPECIAL NEEDS AND REQUESTS IDENTIFIED:\nWheelchair user: tell housekeeping and the bell desk before 22:00. Needs a step-free room near the lift.\n\nROOM ASSIGNMENT CHECK:\nRoom 112 matches: step-free shower, next to the lift. The system shows no conflict.\n\nPRE-ARRIVAL QUALITY CHECK:\nShower chair missing; the request was not on the housekeeping list.\n\nLATE CHECK-IN PROTOCOL:\nA welcome call on arrival, because the lobby is quiet after 22:00.\n\nRECOMMENDATIONS TO THE FRONT DESK:\n1. Bring the shower chair now.\n2. Confirm the airport transfer for Friday.",
@@ -16748,6 +16760,10 @@ const SCENARIOS_DATA = {
               "instruction": {
                 "en": "Complete the incident report for the missing valuables case. Record what the guest reported, the timeline your team has established so far, the statements collected, and the initial response the hotel has taken.",
                 "el": "Συμπληρώστε την αναφορά συμβάντος για την υπόθεση των εξαφανισμένων τιμαλφών. Καταγράψτε τι ανέφερε η πελάτισσα, το χρονολόγιο που έχει τεκμηριώσει μέχρι στιγμής η ομάδα σας, τις καταθέσεις που συλλέξατε και την αρχική αντίδραση του ξενοδοχείου."
+              },
+              "instructionWithoutForm": {
+                "en": "Write the incident report for the missing valuables case. Record what the guest reported, the timeline your team has established so far, the statements collected, and the initial response the hotel has taken.",
+                "el": "Γράψτε την αναφορά συμβάντος για την υπόθεση των εξαφανισμένων τιμαλφών. Καταγράψτε τι ανέφερε η πελάτισσα, το χρονολόγιο που έχει τεκμηριώσει μέχρι στιγμής η ομάδα σας, τις καταθέσεις που συλλέξατε και την αρχική αντίδραση του ξενοδοχείου."
               },
               "scaffolding": {
                 "high": {

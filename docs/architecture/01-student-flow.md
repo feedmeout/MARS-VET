@@ -886,7 +886,8 @@ line, with the button to write unchanged.
   (`_scaffoldingLevelNow`), and that intervention has no effect.
 - **HIGH** renders a fill-in-the-blank template. **LOW** shows a textarea. **NONE**,
   the Same tool study without scaffolding, shows the full task and a textarea, and
-  hides the whole writing help (`#scaffolding-section`).
+  hides the whole writing help (`#scaffolding-section`). A task that asks to complete a
+  form has another wording there (`writingTask.instructionWithoutForm`).
   `extractChecklistFromTemplate` builds the checklist from the HIGH template:
   the parts the team writes, without the report's own title and the lines that
   come filled in ("Location: …", "Case: …").

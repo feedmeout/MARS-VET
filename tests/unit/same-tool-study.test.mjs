@@ -14,14 +14,15 @@
  *   3. the writing help: full with scaffolding and none without, in every week;
  *      the older conditions still follow the week; the training is the same for all;
  *   4. without scaffolding the writing page has the full task and an empty box,
- *      and nothing else, and a class that is moved gets the other page at once;
+ *      and nothing else, no task there speaks of a form, and a class that is moved
+ *      gets the other page at once;
  *   5. no teacher can add or take away help in such a class: the app ignores it,
  *      the live page locks its buttons and the cards do not offer it;
  *   6. the Grading pane goes by the condition, not by the week;
  *   7. the exports name the study, the condition and the help, and do not mix
  *      the two studies up.
  *
- * Fails against the unmodified tree: 21 of 21.
+ * Fails against the unmodified tree: 22 of 22.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -49,6 +50,8 @@ const plain = (x) => JSON.parse(JSON.stringify(x));
 const quoted = (text) => [...String(text).matchAll(/'((?:AR|PAPER)_[A-Z_]+)'/g)].map((m) => m[1]);
 const listAfter = (src, mark) => { const at = src.indexOf(mark); assert.notEqual(at, -1, mark); return quoted(src.slice(at, src.indexOf(']', at))); };
 const stories = Object.values(page.SCENARIOS_DATA).flatMap((d) => d.scenarios);
+/** Every story but the training: weeks 1 to 6 and the two extension stories, which have no week. */
+const lessons = stories.filter((s) => s.week !== 0);
 const story = (id) => page.MARSVET_normalizeScenarioShape(JSON.parse(JSON.stringify(stories.find((s) => s.id === id))));
 
 // ── 1 and 2: the lists and the names ────────────────────────────────────────
@@ -202,7 +205,7 @@ function writing(id, { lang = 'en', station = 0, edit = null, words = {} } = {})
 const visible = (e) => e.style.display !== 'none' && !e.hidden && !e.cls.has('hidden');
 
 test('7. without scaffolding: the full task, an empty box and nothing else, in every story', () => {
-    for (const s of stories.filter((x) => x.week >= 1)) {
+    for (const s of lessons) {
         for (const station of [0, 1]) {
             for (const lang of ['en', 'el']) {
                 const { app, el, logged, scenario } = writing(s.id, { lang, station });
@@ -213,7 +216,8 @@ test('7. without scaffolding: the full task, an empty box and nothing else, in e
                 assert.equal(visible(el('guided-freeform')), true, place + ': the box to write in');
                 assert.equal(visible(el('structured-response')), false, place + ': no form');
                 assert.equal(visible(el('writing-checklist')), false, place + ': no checklist');
-                assert.equal(el('task-instruction').textContent, scenario.locations[station].writingTask.instruction[lang], place + ': the whole task');
+                const task = scenario.locations[station].writingTask;
+                assert.equal(el('task-instruction').textContent, (task.instructionWithoutForm || task.instruction)[lang], place + ': the whole task');
                 const shown = logged.filter((x) => x[0] === 'delivered').map((x) => x[1]);
                 assert.equal(shown.length, 1, place);
                 assert.equal(shown[0].fadeLevel, 'NONE', place);
@@ -224,8 +228,44 @@ test('7. without scaffolding: the full task, an empty box and nothing else, in e
     }
 });
 
+test('7b. no task speaks of a form to the group that has none', () => {
+    // "Complete the initial inspection form" stood over an empty box.
+    // ("COMPLETE" is also a status in the handover of week 4, and "κενά" the gaps in a witness's story.)
+    const form = { en: /\bComplete the\b|\bfill(ed)? in\b|\bforms?\b|\bblanks?\b|\btemplate\b/, el: /συμπλήρωσ|συμπληρώ|φόρμα|έντυπο/i };
+    const other = [];
+    for (const s of lessons) {
+        for (const station of [0, 1]) {
+            for (const lang of ['en', 'el']) {
+                const line = (level, edit) => {
+                    const { app, el, scenario } = writing(s.id, { lang, station, edit });
+                    if (edit) { scenario.ownerUid = 't1'; app._isTeachersInstruction = () => true; }
+                    app.switchScaffoldLevel(level);
+                    app._renderTaskInstruction();
+                    return [el('task-instruction').textContent, scenario.locations[station].writingTask];
+                };
+                const place = `${s.id}/${station + 1} ${lang}`;
+                const [without, task] = line('none');
+                assert.doesNotMatch(without, form[lang], place);
+                if (!task.instructionWithoutForm) continue;
+                other.push(place);
+                // The same task: only its first sentence is put another way.
+                const rest = (t) => t.slice(t.search(/[.!?]\s/) + 1);
+                assert.notEqual(without, task.instruction[lang], place);
+                assert.equal(rest(without), rest(task.instruction[lang]), place + ': it asks for the same things');
+                // With the form, and with the light help of weeks 4 to 6, nothing changes.
+                assert.ok(task.instruction[lang].startsWith(line('high')[0]), place + ': with the form');
+                assert.equal(line('low')[0], task.instruction[lang], place + ': with light help');
+                // A teacher's own wording is never replaced.
+                const own = 'Γράψτε στον κ. Παπαδόπουλο. Πείτε τι βρήκατε.';
+                assert.equal(line('none', (t) => { t.instruction = { en: own, el: own }; })[0], own, place);
+            }
+        }
+    }
+    assert.equal(other.length, 8, other.join(', '));
+});
+
 test('8. with scaffolding: the form, the help and the same box of help in weeks 4 to 6 too', () => {
-    for (const s of stories.filter((x) => x.week >= 1)) {
+    for (const s of lessons) {
         for (const station of [0, 1]) {
             const { app, el, logged } = writing(s.id, { station });
             app.switchScaffoldLevel('high');

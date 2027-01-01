@@ -882,6 +882,7 @@ answer.
   "genre": "Calibration slip",
   "genreFamily": "report",                        // report | reply | note, see below
   "instruction": { "en": "…", "el": "…" },
+  "instructionWithoutForm": { "en": "…", "el": "…" },  // optional, see below
   "languageAim": { "en": "…", "el": "…" },        // optional, see below
   "scaffolding": {
     "high": {
@@ -916,6 +917,14 @@ aim under the task where the form prints, unless the printed instruction
 already holds it (`generateCaseMats`). Without the template the whole
 instruction stands and no aim line is added.
 `tests/unit/writing-language-aim.test.mjs` holds it.
+
+**Without the form.** Four tasks ask the team to complete a form or a record
+(`hvac-refrigeration-01`, `hvac-refrigeration-x1`, `tourism-01` and
+`tourism-03`, first station each). The Same tool group without scaffolding has
+no form, so there the page shows `instructionWithoutForm` in its place ("Write
+the incident report …", the rest word for word). A new task that speaks of a
+form needs one too (`tests/unit/same-tool-study.test.mjs`). An instruction that
+a teacher rewrote is shown as they wrote it.
 
 **Sentence starters.** The writing supports' starters follow the task's
 genre (owner's decision of 18 December 2026, seam `STARTERS-BY-GENRE`).

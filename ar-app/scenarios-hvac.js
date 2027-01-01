@@ -2071,6 +2071,10 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Complete the initial inspection form documenting what you observed in the walk-in cooler. Include temperature readings, equipment condition, and your preliminary diagnosis.",
                 "el": "Συμπληρώστε τη φόρμα αρχικής επιθεώρησης τεκμηριώνοντας τι παρατηρήσατε στον θάλαμο ψύξης. Συμπεριλάβετε μετρήσεις θερμοκρασίας, κατάσταση εξοπλισμού και προκαταρκτική διάγνωση."
               },
+              "instructionWithoutForm": {
+                "en": "Write the initial inspection report on what you observed in the walk-in cooler. Include temperature readings, equipment condition, and your preliminary diagnosis.",
+                "el": "Γράψτε την αναφορά αρχικής επιθεώρησης για όσα παρατηρήσατε στον θάλαμο ψύξης. Συμπεριλάβετε μετρήσεις θερμοκρασίας, κατάσταση εξοπλισμού και προκαταρκτική διάγνωση."
+              },
               "scaffolding": {
                 "high": {
                   "example": "WALK-IN COOLER INSPECTION REPORT\nClient: Aktaion Hotel kitchen. Equipment: Walk-in cooler\n\nTEMPERATURE CHECK:\nActual temperature 7 °C (target 2-4 °C). Status: Critical.\n\nEVAPORATOR INSPECTION:\nCoils covered in moderate frost. The fan is not running.\n\nDOOR SEAL INSPECTION:\nGasket in good condition. No air leakage detected.\n\nOTHER OBSERVATIONS:\nThe fan motor is hot and hums.\n\nPRELIMINARY DIAGNOSIS:\nThe cooler is not maintaining target temperature because:\n1. the evaporator fan motor has failed, so cold air does not circulate;\n2. frost is building up on the still coils.\n\nIMMEDIATE ACTIONS REQUIRED:\nReplace the fan motor; manual defrost.\n\nNEXT STEPS:\nProceed to condenser unit inspection: Yes",
@@ -10664,6 +10668,10 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "instruction": {
                 "en": "Complete the pressure test record and snag list for the new pipe run. Include the test gas, the readings with their times, every fault you found, and the actions needed before evacuation.",
                 "el": "Συμπληρώστε το δελτίο δοκιμής πίεσης και τη λίστα ελαττωμάτων για το νέο δίκτυο σωληνώσεων. Συμπεριλάβετε το αέριο της δοκιμής, τις ενδείξεις με τις ώρες τους, κάθε πρόβλημα που βρήκατε και τις ενέργειες που χρειάζονται πριν από το κενό."
+              },
+              "instructionWithoutForm": {
+                "en": "Write the pressure test record and snag list for the new pipe run. Include the test gas, the readings with their times, every fault you found, and the actions needed before evacuation.",
+                "el": "Γράψτε το δελτίο δοκιμής πίεσης και τη λίστα ελαττωμάτων για το νέο δίκτυο σωληνώσεων. Συμπεριλάβετε το αέριο της δοκιμής, τις ενδείξεις με τις ώρες τους, κάθε πρόβλημα που βρήκατε και τις ενέργειες που χρειάζονται πριν από το κενό."
               },
               "scaffolding": {
                 "high": {
