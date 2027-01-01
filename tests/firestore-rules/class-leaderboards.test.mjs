@@ -49,6 +49,14 @@ test('classLeaderboards: teacher CAN publish a standings snapshot', async () => 
     await assertSucceeds(setDoc(doc(authed('teacher-1'), 'classLeaderboards/teacher-1__B2_Tourism'), SNAPSHOT_DOC));
 });
 
+test('classLeaderboards: a snapshot CAN name its class by id, as text only', async () => {
+    await seedTeacher('teacher-1', { activated: true });
+    const board = doc(authed('teacher-1'), 'classLeaderboards/teacher-1__B2_Tourism');
+    await assertSucceeds(setDoc(board, { ...SNAPSHOT_DOC, classId: 'C01' }));
+    await assertFails(setDoc(board, { ...SNAPSHOT_DOC, classId: ['C01'] }));
+    await assertFails(setDoc(board, { ...SNAPSHOT_DOC, classRef: 'C01' }));
+});
+
 test('classLeaderboards: team entries CAN carry the weights their score used, and the old shape still passes', async () => {
     // publishClassSnapshots records each AR team's scoring weights beside its
     // compositeScore (LeaderboardSystem.weightsRecord). The rule locks only

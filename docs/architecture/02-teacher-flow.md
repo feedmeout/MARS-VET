@@ -397,7 +397,8 @@ step to the browser's history, without a change of the address; `popstate`
 opens that place again (`hubGoToPlace`) with the functions that the buttons use.
 Back from the first place leaves the hub, as does Back with no click before it.
 Over an open question or the New class form Back closes that first, as Cancel
-does, and the tab stays (`hubOnBack`, `mvCancelCard`); a name typed in the form
+does, and the tab stays (`hubOnBack`, `hubCloseCard`), and so it does over "Delete
+Team?", the scene library and a story's preview; a name typed in the form
 is lost only after a question, also when the page is left.
 A class that was renamed or deleted since is not opened. The steps inside the
 story, scene and subject editors are not kept.

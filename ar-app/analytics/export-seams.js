@@ -4327,7 +4327,8 @@
             'the Recorder\'s phone (data.finalizedVia local-offline) and once from the phone of the teammate.',
         fixCommittedUtc: '2026-12-31',
         boundaryIsApproximate: true,
-        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment. Where one student holds the ' +
+            'Critic and the Recorder (a team of two), the report was refused until 1 January 2027.',
         detection: 'Two writing_submission events of one team, story and station in one lesson: the one with a ' +
             'data.pendingSubmissionId is the report that the team sent, and the one to analyse. A report lost before the ' +
             'change has a recorder_seat_handover at the station and a writing_submission without that field.',

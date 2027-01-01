@@ -110,6 +110,8 @@ test('a renamed class takes its published standings along, and leaves none under
     await p.LB.retireClassSnapshot('3A', '3A morning');
     assert.deepEqual([...s.docs.classLeaderboards.keys()], ['me__3A morning']);
     assert.equal(s.docs.classLeaderboards.get('me__3A morning').className, '3A morning');
+    // Its students' phones still have the old name, and find it by the class's id.
+    assert.equal(s.docs.classLeaderboards.get('me__3A morning').classId, 'C01');
     assert.deepEqual(published(s, 'me__3A morning'), all('C01', 1));
     // One doc for 'A/B' and 'A_B': the other class's standings stay.
     s.docs.classLeaderboards.set('me__A_B', { className: 'A_B', teams: [] });

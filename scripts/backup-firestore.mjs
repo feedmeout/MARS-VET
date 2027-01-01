@@ -224,7 +224,8 @@ function writeEventChunk(key, out, identityRoot, state, records, kind) {
 
 function eventIdsHeld(key, out, state) {
     const ids = new Set();
-    for (const c of state.events.chunks) for (const r of L.readRecords(key, out, join(out, c.file))) ids.add(r.p);
+    // A chunk can hold the session of a late report as well (eraseRecords).
+    for (const c of state.events.chunks) for (const r of L.readRecords(key, out, join(out, c.file))) if (r.p.startsWith(L.EVENTS + '/')) ids.add(r.p);
     return ids;
 }
 

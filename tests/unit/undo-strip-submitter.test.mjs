@@ -133,8 +133,10 @@ test('the pending doc records which role submitted', () => {
 });
 
 test('and the submitting device fills it with its own seat', () => {
+    // The Recorder's where one student holds two roles and that is one of them
+    // (classroom-walkthrough has the case); the picked one otherwise.
     const b = code(APP);
-    assert.match(b, /submittedByRole: this\.currentRole \|\| ''/);
+    assert.match(b, /submittedByRole: this\._getEffectiveRoles\?\.\(\)\?\.includes\('recorder'\) \? 'recorder' : \(this\.currentRole \|\| ''\)/);
 });
 
 test('the strip reads the doc, not the local role', () => {

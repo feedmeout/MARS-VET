@@ -317,6 +317,36 @@ const twoIds = (early) => {
 };
 const unnamed = (list) => list.map((card) => card.replaceAll(EARLY, 'Unknown').replaceAll('Unknown-k3f9x2q', 'Unknown'));
 
+// It was dropped as a row of the erased student, and that backup, restored, did
+// not have it. Fails without the change.
+test('a backup taken while a late report waits for the next run holds it as that run leaves it', async () => {
+    const docs = lesson();
+    const late = Object.fromEntries(['check', 'first', 'second', 'alone'].map((id) => [id, docs.events[id]]));
+    for (const id of Object.keys(late)) delete docs.events[id];
+    const h = processor(REQUEST, docs);
+    await h.mark();
+    await h.purge();
+    Object.assign(docs.events, late);
+    docs.teams = { T001: { name: 'Rovers', classId: 'C01', condition: 'AR_ASYMMETRIC', createdBy: T } };
+    const erasures = completedErasures([{ id: 'req', phase: 'purged', pseudonym: 'S001', authUid: 'u-S001' }]);
+    const file = (name) => Object.entries(structuredClone(docs[name])).map(([id, d]) => ({ p: `${name}/${id}`, d }));
+    const pass = (files) => {
+        const reports = teamReportSessions(files.flat(), erasures);
+        return files.map((f) => eraseRecords(f, erasures, reports).records);
+    };
+    const plain = (records) => Object.fromEntries(records.filter(({ p }) => !p.startsWith('teams/'))
+        .map(({ p, d: { savedAt, ...d } }) => [p, d]));
+    // Each page as it is read, before it is written; then the pass over the files.
+    const pages = ['teams', 'sessions', 'events'].map(file).map((page) => eraseRecords(page, erasures).records);
+    assert.doesNotMatch(JSON.stringify(pages), /S001|sess_1"|sess_alone/);
+    const backup = pass(pages);
+    await h.purge();
+    const want = plain([...file('events'), ...file('sessions')]);
+    assert.ok(want['events/first'] && want['events/second'] && !want['events/alone']);
+    assert.deepEqual(plain(backup.flat()), want);
+    assert.deepEqual(plain(pass(backup).flat()), want, 'and another pass adds nothing');
+});
+
 test('a cancel of one request leaves the reports of the other their session', async () => {
     const want = unnamed(await cards(twoIds()));
     for (const cancelled of ['early', 'req']) {
