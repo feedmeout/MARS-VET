@@ -886,6 +886,8 @@ does not count as a visit on the dashboard, and the research tables, whose rows
 are students, leave it out. A report that a second phone sends after the purge
 becomes the team's in the same way; when no earlier report left the team a
 session, one is made from the report and the team's document (`sessionOfReport`).
+A backup taken before the next run of the job does the same with the report it
+finds (`teamReportSessions` in `scripts/backup-lib.mjs`), so it holds it too.
 A report handed in without a team goes with its student, and the job's output
 names one that arrives late. The part of the calculated grade that counts the actions of each student
 is worked out from the students who remain.

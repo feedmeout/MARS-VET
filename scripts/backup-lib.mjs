@@ -31,7 +31,7 @@ import {
     existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, readdirSync, rmSync, statSync,
 } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
-import { WRITER_FIELDS, isTeamReport, teamIdOf, teamReport, teamSession, teamSessionId } from './team-record.mjs';
+import { WRITER_FIELDS, isTeamReport, sessionOfReport, teamIdOf, teamReport, teamSession, teamSessionId } from './team-record.mjs';
 
 export const FORMAT = 'marsvet-firestore-backup/1';
 export const MAGIC = Buffer.from('MVBKUP01');
@@ -305,17 +305,28 @@ export function completedErasures(auditDocs) {
  * place, or null where that one is in the files already. The sessions and the
  * events of a backup lie in different files, and a pass that stopped half way
  * has changed some of them, so all of them are read first.
+ *
+ * A report that came in after the purge can have no session anywhere: the
+ * team's is made from the report and its team, as the erasure job does
+ * (keepTeamReport). It stands under its own id, and eraseRecords adds it.
  */
 export function teamReportSessions(records, erasures) {
     const pseudos = new Set(erasures.map((e) => e.pseudonym).filter(Boolean));
     const sessions = new Map(), reports = new Map(), changed = new Set(), there = new Set();
+    const teams = new Map(), kept = new Map();
     for (const { p, d, merge } of pseudos.size ? records : []) {
         const [coll, id, more] = p.split('/');
         if (merge || more || !d || typeof d !== 'object') continue;
-        if (d.teamRecord === true) (coll === 'sessions' ? there.add(id) : changed.add(d.sessionId));
-        else if (!pseudos.has(d.participantId)) continue;
+        if (coll === 'teams') teams.set(id, d);
+        else if (d.teamRecord === true) {
+            if (coll === 'sessions') there.add(id);
+            else { changed.add(d.sessionId); kept.set(d.sessionId, d); }
+        } else if (!pseudos.has(d.participantId)) continue;
         else if (coll === 'sessions') sessions.set(id, d);
-        else if (coll === EVENTS && isTeamReport(d)) reports.set(d.sessionId, reports.get(d.sessionId) || teamIdOf(d));
+        else if (coll === EVENTS && isTeamReport(d)) {
+            reports.set(d.sessionId, reports.get(d.sessionId) || teamIdOf(d));
+            kept.set(teamSessionId(d.sessionId), d);
+        }
     }
     const out = new Map();
     for (const [id, d] of sessions) {
@@ -324,6 +335,12 @@ export function teamReportSessions(records, erasures) {
         if (team) out.set(id, team);
     }
     for (const id of reports.keys()) if (!out.has(id) && there.has(teamSessionId(id))) out.set(id, null);
+    for (const team of out.values()) if (team) there.add(team.sessionId);
+    for (const [id, d] of kept) {
+        const teamId = teamIdOf(d);
+        const team = there.has(id) ? null : teamSession(id, sessionOfReport(d, teams.get(teamId) || null), teamId);
+        if (team) out.set(id, { ...team, sessionId: id });
+    }
     return out;
 }
 
@@ -331,8 +348,9 @@ export function teamReportSessions(records, erasures) {
  * Apply every completed erasure to one record, the way the purge did to
  * Firestore (process-deletion-requests.mjs): drop what the cascade deletes,
  * strip what the redactors strip, keep a team's report without the student
- * (`reports` from teamReportSessions). Returns the record (possibly changed)
- * or null when it must go.
+ * (`reports` from teamReportSessions; a report that names its team needs none:
+ * a late one is read from Firestore before the erasure job has seen it).
+ * Returns the record (possibly changed) or null when it must go.
  */
 export function eraseRecord(rec, erasures, reports = new Map()) {
     if (!erasures.length) return rec;
@@ -350,7 +368,7 @@ export function eraseRecord(rec, erasures, reports = new Map()) {
     if (cascade && pseudos.has(d[cascade.keyField])) {
         // The identity half of a record (splitRecord) goes in any case.
         if (rec.merge) return null;
-        if (coll === EVENTS && isTeamReport(d) && reports.has(d.sessionId)) return { ...rec, d: teamReport(d, pseudos) };
+        if (coll === EVENTS && isTeamReport(d) && (reports.has(d.sessionId) || teamIdOf(d))) return { ...rec, d: teamReport(d, pseudos) };
         const team = coll === 'sessions' && reports.get(parts[1]);
         return team ? { ...rec, p: `sessions/${team.sessionId}`, d: team } : null;
     }
@@ -439,6 +457,9 @@ export function eraseRecords(records, erasures, reports) {
         if (e === null) { dropped++; continue; }
         if (e !== r) changed++;
         out.push(e);
+        // The session that teamReportSessions made for a late report, once.
+        const made = reports && e.p.startsWith(EVENTS + '/') && e.d && e.d.teamRecord === true && reports.get(e.d.sessionId);
+        if (made) { out.push({ p: `sessions/${made.sessionId}`, d: made }); reports.delete(made.sessionId); changed++; }
     }
     return { records: out, dropped, changed };
 }
