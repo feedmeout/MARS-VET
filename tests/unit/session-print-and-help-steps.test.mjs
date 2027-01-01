@@ -1,12 +1,12 @@
 /**
- * The Session tab's single clock line and print link, and Help's first-lesson steps.
+ * The Session tab's single clock line and print link, Help's first-lesson steps and its link to the teacher videos.
  *
  * The live session card shows one clock line, "Running 15 min · locks automatically at 18:30", with times in 24-hour HH:MM
  * regardless of the browser's language, so two clocks never read as disagreeing. "Print materials for the lesson" on the
  * Session tab opens Print Materials on the printed station kits, preset to the class's scenario for its week (the running
  * lesson's, if any; a library scenario's lighter entry from week 4) and to the Information that matches the class (its research
  * arm, else its own setting). Help starts with "Your first lesson in 5 steps", each step one press from the screen it names;
- * Research mode comes below it.
+ * Research mode comes below it. Above it stands the link to the teacher videos, a shared Google Drive folder.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -118,6 +118,26 @@ test('Help starts with the first lesson in five steps, each one press from its s
     for (const m of help.matchAll(/data-i18n="(hub\.help\.first\.[\w.]+)">([^<]+)</g)) {
         assert.equal(map[m[1]] && map[m[1]].en, m[2], m[1]);
         assert.ok(/[Ͱ-Ͽ]/.test(map[m[1]].el), m[1] + ' has Greek');
+    }
+});
+
+test('Help links to the teacher videos, above the first lesson', () => {
+    const help = HUB.slice(HUB.indexOf('<div id="help" class="tab-content">'));
+    const at = help.indexOf('<div class="section-card" id="help-videos">');   // in every view, not only in Research mode
+    assert.ok(at !== -1 && at < help.indexOf('id="help-first-lesson"'), 'the videos come first');
+    const card = help.slice(at, help.indexOf('</div>', at));
+    const links = [...card.matchAll(/<a ([^>]+)>/g)].map((m) => m[1]);
+    assert.equal(links.length, 1);
+    // The address of the shared folder. It stays the same when a video is replaced or the folder is moved.
+    assert.match(links[0], /href="https:\/\/drive\.google\.com\/drive\/folders\/1llmwqhpRbNJgQvwbMGk1W0XApeDp6Bri"/);
+    assert.match(links[0], /target="_blank" rel="noopener"/, 'in a tab of its own: the hub stays open');
+    // The words on screen are the table's English, and each has Greek.
+    const map = table();
+    const words = [...card.matchAll(/data-i18n="([\w.]+)">([^<]+)</g)];
+    assert.deepEqual(words.map((m) => m[1]), ['hub.help.videos.title', 'hub.help.videos.p', 'hub.help.videos.open']);
+    for (const [, key, text] of words) {
+        assert.equal(map[key] && map[key].en, text.trim(), key);
+        assert.ok(/[Ͱ-Ͽ]/.test(map[key].el), key + ' has Greek');
     }
 });
 
