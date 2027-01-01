@@ -560,6 +560,8 @@
         'hub.mc.grading.lblFeedback': { en: 'Feedback:',                                                          el: 'Ανατροφοδότηση:' },
         'hub.mc.grading.noFeedback': { en: 'No feedback was recorded.',                                           el: 'Δεν καταγράφηκε ανατροφοδότηση.' },
         'hub.mc.grading.lblGradedAt': { en: 'Graded:',                                                            el: 'Βαθμολογήθηκε:' },
+        'hub.mc.grading.partial':  { en: 'The connection is slow or lost. Some reports may be missing: press “Refresh” in a moment.',
+                                     el: 'Η σύνδεση είναι αργή ή έχει χαθεί. Ίσως λείπουν αναφορές: πατήστε «Ανανέωση» σε λίγο.' },
         'hub.mc.grading.loadError': { en: 'Submissions could not be loaded. Please refresh and try again.',       el: 'Δεν ήταν δυνατή η φόρτωση των αναφορών. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.' },
         // ── The grading mirror ────────────────────────────────────────────
         // The card showed a report and a suggested percentage and nothing
@@ -2855,8 +2857,8 @@
                                           el: 'Οι τάξεις μου › «+ Νέα τάξη»: το όνομά της, η ειδικότητα και η εβδομάδα από την οποία ξεκινά.' },
         'hub.help.first.s1.go':         { en: 'New class',                                            el: 'Νέα τάξη' },
         'hub.help.first.s2.h':          { en: 'Form teams',                                           el: 'Σχηματίστε ομάδες' },
-        'hub.help.first.s2.p':          { en: 'The class’s Teams tab: tick the students who are waiting, choose a team size, press “Form teams”. Students join from their own phones, with no code.',
-                                          el: 'Η καρτέλα Ομάδες της τάξης: σημειώστε τους μαθητές που περιμένουν, διαλέξτε μέγεθος ομάδας, πατήστε «Σχηματισμός ομάδων». Οι μαθητές μπαίνουν από τα κινητά τους, χωρίς κωδικό.' },
+        'hub.help.first.s2.p':          { en: 'The class’s Teams tab: write your students’ names or e-mails in the search box, tick them, choose a team size, press “Form teams”. Students join from their own phones, with no code.',
+                                          el: 'Η καρτέλα Ομάδες της τάξης: γράψτε τα ονόματα ή τα e-mail των μαθητών σας στην αναζήτηση, σημειώστε τους, διαλέξτε μέγεθος ομάδας, πατήστε «Σχηματισμός ομάδων». Οι μαθητές μπαίνουν από τα κινητά τους, χωρίς κωδικό.' },
         'hub.help.first.s2.go':         { en: 'Teams tab',                                            el: 'Καρτέλα Ομάδες' },
         'hub.help.first.s3.h':          { en: 'Choose the week',                                      el: 'Διαλέξτε την εβδομάδα' },
         'hub.help.first.s3.p':          { en: 'The class’s Settings tab › “Curriculum week”. The week decides the scenario students play.',
