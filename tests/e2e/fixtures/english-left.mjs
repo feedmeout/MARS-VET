@@ -21,7 +21,7 @@
 /** Names and codes that stay in Latin letters in Greek too. */
 export const ALLOWED = [
     'MARS', 'VET', 'MARS-VET', 'PET', 'SET', 'CEFR', 'QR', 'AR', 'PIN', 'CSV', 'JSON', 'PDF', 'ID', 'IDs',
-    'HVAC', 'e-mail', 'email', 'mail', 'Excel', 'Google', 'YouTube', 'URL', 'SCH', 'PX', 'OK', 'LRS', 'xAPI',
+    'HVAC', 'e-mail', 'email', 'mail', 'Excel', 'Google', 'Drive', 'YouTube', 'URL', 'SCH', 'PX', 'OK', 'LRS', 'xAPI',
     'Python', 'SPSS',
     'Wi-Fi', 'WiFi', 'Chrome', 'Safari', 'Firefox', 'Edge', 'iPhone', 'iPad', 'Android',
     'SVG', 'PNG', 'API', 'GDPR', 'UTF', 'TXT', 'min', 'km', 'kW', 'kg', 'cm', 'mm', 'px', 'MB', 'KB',

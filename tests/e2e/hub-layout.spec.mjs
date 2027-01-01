@@ -11,7 +11,8 @@
  *   - the counts add up ("Students: 15 · In teams: 11 · Waiting: 4");
  *   - the session card has one clock line, and "Print materials for the
  *     lesson" opens station cards or the paper kit preset to the class;
- *   - Help starts with the first lesson in five steps;
+ *   - Help starts with the first lesson in five steps, under a link to the
+ *     teacher videos;
  *   - "Delete all teams" waits in a menu, and the × targets are 44 px.
  *
  * The rules behind them are run in tests/unit/class-workspace-layout and
@@ -132,6 +133,29 @@ test('Help starts with the first lesson in five steps, Research mode below', asy
     await expect(page.locator('#my-classes')).toBeVisible();
     await expect(selectedTab(page)).toHaveText('Teams');
 });
+
+for (const [device, viewport, lang, name] of [
+    ['a laptop', { width: 1366, height: 768 }, 'en', 'Open the videos'],
+    ['a phone', { width: 390, height: 844 }, 'el', 'Άνοιγμα των βίντεο'],
+]) {
+    test(`on ${device}, Help opens the teacher videos in a tab of their own (${lang})`, async ({ page, context }) => {
+        const folder = 'https://drive.google.com/drive/folders/1llmwqhpRbNJgQvwbMGk1W0XApeDp6Bri';
+        await context.route('https://drive.google.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<title>the folder</title>' }));
+        await page.setViewportSize(viewport);
+        await enterAsTeacher(page);
+        await page.locator(`.mv-lang-opt[data-lang="${lang}"]`).first().click();
+        await page.locator('nav.tab-nav').getByRole('button', { name: lang === 'el' ? 'Βοήθεια' : 'Help' }).click();
+        const link = page.locator('#help-videos').getByRole('link', { name });
+        await expect(link).toBeInViewport({ ratio: 1 });
+        const box = await link.boundingBox();
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        // The demo turns the platform's own links into demo tabs; this one leaves the platform.
+        const [videos] = await Promise.all([context.waitForEvent('page'), link.click()]);
+        await expect(videos).toHaveURL(folder);
+        await expect(videos).toHaveTitle('the folder');
+        await expect(page.locator('#help-first-lesson')).toBeVisible();
+    });
+}
 
 test('on a phone: "Delete all teams" waits in a menu, and each × is a 44 px target that overlaps no other', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

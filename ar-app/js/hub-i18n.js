@@ -1682,6 +1682,10 @@
         'hub.help.title':          { en: 'Help',                                                                  el: 'Βοήθεια' },
         'hub.help.intro':          { en: 'Teacher documentation — how the MARS-VET system works in practice.',
                                      el: 'Οδηγός για τον εκπαιδευτικό — πώς λειτουργεί το MARS-VET στην πράξη.' },
+        'hub.help.videos.title':   { en: 'Videos for teachers',                                                   el: 'Βίντεο για εκπαιδευτικούς' },
+        'hub.help.videos.p':       { en: 'Short videos show step by step what to do, from the first sign-in to grading. They are in Greek, with captions instead of sound. They open in Google Drive without an account.',
+                                     el: 'Σύντομα βίντεο δείχνουν βήμα βήμα τι να κάνετε, από την πρώτη σύνδεση ως τη βαθμολόγηση. Έχουν υπότιτλους αντί για ήχο. Ανοίγουν στο Google Drive χωρίς λογαριασμό.' },
+        'hub.help.videos.open':    { en: 'Open the videos',                                                       el: 'Άνοιγμα των βίντεο' },
         // Research conditions
         'hub.help.rc.title':       { en: 'Research Conditions',                                                   el: 'Ερευνητικές συνθήκες' },
         'hub.help.rc.intro':       { en: 'When you create a class, you can assign a research condition. It sets how students work, what they see and what comparisons the data can support. There are two types of study. All classes of one study take a condition of the same type.',

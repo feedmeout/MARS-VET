@@ -500,8 +500,9 @@ Print Materials on the printed set, preset to the class's scenario
 and Information. The Teams tab counts the class's own students ("15 students ·
 11 in teams · 4 waiting"); its team cards wrap in a grid, "Delete all teams"
 sits in a "More" menu, and every × is a 44 px target on a row of its own.
-Help opens with "Your first lesson in 5 steps" (`mcHelpGo`), Research mode
-below it.
+Help opens with a link to the teacher videos (`#help-videos`: a Google Drive
+folder that anyone with the link can open), then "Your first lesson in 5 steps"
+(`mcHelpGo`), Research mode below it.
 
 ### Settings sub-tab (`mcRenderSettingsSubtab`)
 
