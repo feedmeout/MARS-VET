@@ -1463,7 +1463,8 @@ service cloud.firestore {
       allow create, update: if isTeacher() &&
         classId.split('__')[0] == request.auth.uid &&
         request.resource.data.keys().hasOnly(
-          ['className', 'teams', 'updatedAt', 'publishedBy']) &&
+          ['className', 'classId', 'teams', 'updatedAt', 'publishedBy']) &&
+        request.resource.data.get('classId', '') is string &&
         request.resource.data.get('teams', []).size() <= 200 &&
         request.resource.data.get('publishedBy', '') == request.auth.uid;
       // Admins keep a cleanup path; a teacher may only delete their own.

@@ -883,6 +883,7 @@ const LeaderboardSystem = {
 
             const writes = [];
             let deferred = 0;
+            const idOf = new Map([...names].map(([id, name]) => [name, id]));
             for (const [key, group] of byClass) {
                 const preset = (group.className && presetByClass.get(group.className)) || 'default';
                 const docId = this._snapshotDocId(user.uid, key === 'default' ? null : key);
@@ -931,8 +932,10 @@ const LeaderboardSystem = {
                 // sessions) can never clobber each other's snapshot. Doc ids
                 // may not contain '/'; keep the rest readable (_snapshotDocId).
                 if (from) basis[docId] = from;
+                const classId = idOf.get(group.className);
                 writes.push(db.collection('classLeaderboards').doc(docId).set({
                     className: group.className,
+                    ...(classId ? { classId } : {}),
                     teams: JSON.parse(JSON.stringify(classTeams)),
                     updatedAt: new Date().toISOString(),
                     publishedBy: user.uid
@@ -1129,10 +1132,10 @@ const LeaderboardSystem = {
      * Read back the published standings doc that belongs to US. Two contexts,
      * disambiguated by how init() was called (student → teamId, hub → className):
      *   - STUDENT (currentTeamId set): among the docs published by the class
-     *     link's teacher (or bearing its class name), return the snapshot
-     *     whose teams array actually contains our team; else, ONLY in a
-     *     single-class pilot (exactly one snapshot exists), use that. Never
-     *     guess among several, and never match a team NAME across teachers.
+     *     link's teacher, the one under the linked class name that holds our
+     *     team; else the one that carries our class's id, which a rename
+     *     leaves alone. Never a guess by a team NAME, which every class has:
+     *     a student of a deleted class saw the teacher's other class.
      *   - HUB/TEACHER (className set): return the snapshot for the selected
      *     class among the signed-in teacher's own published docs — never a lone-doc
      *     guess, which previously surfaced another class's teams on the hub.
@@ -1233,24 +1236,22 @@ const LeaderboardSystem = {
                     const scopeUid = this.teacherUid || (link && link.teacherUid) || null;
                     if (!scopeUid) return null;
                     const hasMine = d => d.teams.some(t => t && t.teamName === mine);
+                    const classId = this.localTeamScope().classId || null;
                     // One teacher, two classes that both hold a 'Team 1': the
-                    // linked class name decides. When the teacher has a doc
-                    // under that name only it may match — a sibling class's
-                    // same-named team is a stranger.
-                    const linked = await read(scopeUid, (link && link.className) || null);
+                    // linked class name decides. A class that got the name of a
+                    // deleted one has an id of its own, and is a stranger.
+                    const named = await read(scopeUid, (link && link.className) || null);
+                    const linked = named && classId && named.classId && named.classId !== classId ? null : named;
                     if (linked && hasMine(linked)) return pick(linked);
                     const own = await teacherDocs(scopeUid);
-                    // No doc under the linked name: the hub can rename a class
-                    // (mcSettingsRenameClass) after students joined, so a stale
-                    // link name must still find the teacher's doc.
-                    if (!linked) {
-                        const hits = own.filter(hasMine);
-                        if (hits.length === 1) return pick(hits[0]);
-                    }
-                    // The teacher has published exactly one class: plausibly
-                    // ours even before our team made it into the snapshot.
-                    if (own.length === 1) return pick(own[0]);
-                    return null;
+                    // The hub can rename a class (mcSettingsRenameClass) after
+                    // students joined: its doc is found by the class's id. A
+                    // deleted class has no doc, and then there is none to show.
+                    const byId = classId && own.find(d => d.classId === classId);
+                    if (byId) return pick(byId);
+                    // Our class's doc, published without ids: shown even before
+                    // our team made it into it, where the teacher has no other.
+                    return linked && own.length === 1 ? pick(linked) : null;
                 }
 
                 // HUB/TEACHER context: the selected class among the OWNING
