@@ -134,31 +134,31 @@ test('Help starts with the first lesson in five steps, Research mode below', asy
     await expect(selectedTab(page)).toHaveText('Teams');
 });
 
-// Until 2 January 2027 the text of a step stood beside its number, 150 px wide
-// at 1280: a justified line held two words, up to 6 em apart. The cards of Data
-// collection, five in a row with the last place empty, left up to 5 em.
-test('on a laptop the texts of the step cards and of Data collection have the width their justified lines need', async ({ page }) => {
+// Until 2 January 2027 the steps stood five in a row: 150 px for a text, later
+// 194, so a justified line held two words, up to 7 em apart in a browser that
+// cannot hyphenate Greek. The cards of the research conditions, four in a row,
+// and those of Data collection, in the first four of five places, were alike.
+test('on a laptop the texts of Help and of Data collection have the width their justified lines need', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await enterAsTeacher(page);
     await page.locator('nav.tab-nav').getByRole('button', { name: 'Help' }).click();
     await expect(page.locator('#help-first-lesson')).toBeVisible();
-    const steps = await page.locator('.help-step').evaluateAll((cards) => cards.map((card) => {
-        const c = getComputedStyle(card);
-        const box = (sel) => card.querySelector(sel).getBoundingClientRect();
-        const [number, title, text, button] = ['.help-step__n', 'strong', 'p', '.help-step__go'].map(box);
-        return {
-            asWideAsCard: text.width > card.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 2,
-            inOrder: number.right < title.left && Math.max(number.bottom, title.bottom) < text.top && text.bottom < button.top,
-        };
+    // A row for each step: number, title, text, button.
+    const steps = await page.locator('.help-step').evaluateAll((rows) => rows.map((row) => {
+        const [number, title, text, button] = ['.help-step__n', 'strong', 'p', '.help-step__go'].map((sel) => row.querySelector(sel).getBoundingClientRect());
+        return { wide: text.width > 480, inOrder: number.right < title.left && title.right <= text.left && text.right <= button.left };
     }));
-    expect(steps).toEqual(Array(9).fill({ asWideAsCard: true, inOrder: true }));
+    expect(steps).toEqual(Array(9).fill({ wide: true, inOrder: true }));
+    // Shown in research mode only, which the demo leaves off.
+    await page.evaluate(() => document.body.classList.add('mv-research-mode'));
+    const places = await page.locator('#help .rc-grid').evaluateAll((grids) => grids.map((grid) => [...grid.children].map((card) => {
+        const box = card.getBoundingClientRect(), all = grid.getBoundingClientRect();
+        return [box.left < all.left + 5 ? 'left' : 'right', Math.round((box.top - all.top) / box.height)].join(' ');
+    })));
+    expect(places, 'the conditions two by two').toEqual([['left 0', 'right 0', 'left 1', 'right 1'], ['left 0', 'right 0']]);
 
     await page.locator('nav.tab-nav').getByRole('button', { name: 'Analytics' }).click();
-    // Shown in research mode only, which the demo leaves off.
-    await page.evaluate(() => {
-        document.body.classList.add('mv-research-mode');
-        window.ahSwitchSubtab('data', document.querySelector('[data-ah-tab="data"]'));
-    });
+    await page.evaluate(() => window.ahSwitchSubtab('data', document.querySelector('[data-ah-tab="data"]')));
     const card = page.locator('.data-card:visible');
     await expect(card.first()).toBeVisible();
     const rows = await card.evaluateAll((cards) => cards.map((c) => ({

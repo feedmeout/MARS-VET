@@ -2590,7 +2590,7 @@
         .tm8-more-menu button { width: 100%; min-height: 44px; text-align: left; }
 
         /* Help: "Your first lesson in 5 steps". */
-        .help-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .help-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
         /* The number beside the title, the text under both: as wide as the card,
            or its justified words stand far apart. */
         .help-step { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 8px 12px; align-items: start; padding: 14px; border: 1px solid #E1E7ED; border-radius: 10px; background: #fff; }
@@ -2599,6 +2599,17 @@
         .help-step__body strong { align-self: center; }
         .help-step__body p { grid-column: 1 / -1; margin: 0; font-size: 0.88rem; color: var(--text-light); line-height: 1.45; }
         .help-step__body .help-step__go { grid-column: 1 / -1; justify-self: start; }
+        /* On a laptop a row for each step: in five cards side by side the words
+           stand far apart in every browser that cannot hyphenate Greek
+           (Firefox), and in English. */
+        @media (min-width: 1100px) {
+            .help-steps { grid-template-columns: auto 14em minmax(0, 1fr) auto; gap: 8px 16px; }
+            .help-step { grid-column: 1 / -1; grid-template-rows: auto; align-items: center; padding: 8px 14px;
+                grid-template-columns: auto 14em minmax(0, 1fr) auto;   /* a browser without subgrid */
+                grid-template-columns: subgrid; }
+            .help-step__body p { grid-column: auto; }
+            .help-step__body .help-step__go { grid-column: auto; justify-self: stretch; }
+        }
         /* What comes next on the path of a teacher's own subject: one line and
            one button (subjectNextWords, hubNextStep in js/pages/hub/controller.js). */
         .hub-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; flex: 1 1 100%; margin-top: 10px; padding: 10px 14px; background: #EAF2FD; border: 1px solid #B9D2F5; border-radius: 8px; font-size: 0.9rem; color: #0A2F66; }
@@ -2828,6 +2839,14 @@
            the Critic's is (otherwise on a phone the Navigator's, the
            Narrator's and the Recorder's icons stand over their names). */
         .help-roles td:first-child { white-space: nowrap; }
+        /* On a phone the duties stand under the name, as wide as the table:
+           beside it they had 200 px. */
+        @media (max-width: 699px) {
+            .help-roles, .help-roles tbody, .help-roles tr, .help-roles td { display: block; }
+            .help-roles tr:first-child { display: none; }
+            .help-roles td:first-child { border-bottom: 0 !important; padding-bottom: 2px !important; }
+            .help-roles td + td { padding-top: 0 !important; }
+        }
     </style>
 </head>
 <body>
@@ -4981,6 +5000,9 @@ Remember to:
                    fully justified underneath. The lead-in is justified too
                    because on a phone it runs to two lines (Greek breaks at
                    syllables where it can). */
+                /* Two by two: four in a row leave their lines too little room. */
+                .rc-grid { display: grid; gap: 16px; }
+                @media (min-width: 900px) { .rc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
                 .rc-grid p { text-align: justify; }
                 .rc-grid p > strong:first-child { display: block; text-align: justify; margin-bottom: 5px; }
                 .rc-grid p:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
@@ -4989,7 +5011,7 @@ Remember to:
             </style>
             <p class="rc-study" role="heading" aria-level="3" data-i18n="hub.mc.study.paper">AR vs paper</p>
             <p style="margin: 0 0 12px; font-size: 0.9rem; color: var(--text-light);" data-i18n="hub.mc.study.paper.p">Compares two tools: some classes use AR, others use printed material. The writing help follows the week.</p>
-            <div class="rc-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+            <div class="rc-grid">
                 <div style="background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 6px; padding: 16px;">
                     <h3 style="margin: 0 0 8px 0; color: #0C4E32;"><span class="micon micon-shuffle" aria-hidden="true"></span> <span data-i18n="hub.help.rc.asym.title">AR + Asymmetric</span></h3>
                     <p style="margin: 0 0 10px 0; font-size: 0.9rem; color: #064e3b;" data-i18n-html="hub.help.rc.asym.p1">
@@ -5037,7 +5059,7 @@ Remember to:
             </div>
             <p class="rc-study" role="heading" aria-level="3" data-i18n="hub.mc.study.same">Same tool</p>
             <p style="margin: 0 0 12px; font-size: 0.9rem; color: var(--text-light);" data-i18n="hub.mc.study.same.p">Every class uses the same AR story, with different information for each role. Only the writing help differs. The training is the same for all.</p>
-            <div class="rc-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+            <div class="rc-grid">
                 <div style="background: #E6F1F6; border: 1px solid #9CC3D5; border-radius: 6px; padding: 16px;">
                     <h3 style="margin: 0 0 8px 0; color: #0A4596;"><span class="micon micon-square-pen" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.arScaf">AR with scaffolding</span></h3>
                     <p style="margin: 0 0 10px 0; font-size: 0.9rem; color: #23374A;" data-i18n-html="hub.help.rc.scaf.p1">
