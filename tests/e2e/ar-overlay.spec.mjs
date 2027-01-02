@@ -1289,6 +1289,9 @@ test('the header keeps its height when the last finding is logged, at every phon
     // 360 px in English the count went to a second row and the scene moved down
     // 16 px under the student's finger. Fails with the tick beside the count,
     // passes with the tick in the place of the dot.
+    // Until 2 January 2027 the count's own length changed too, by up to 2.5 px
+    // with the width of its digits, and the scene still moved on one or two
+    // widths (346 px in English, 365 px in Greek on one machine).
     for (const lang of ['el', 'en']) {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto(`/scene-viewer.html?scenario=tourism-x1&location=1&role=recorder&condition=AR_SYMMETRIC&lang=${lang}`);
@@ -1304,6 +1307,16 @@ test('the header keeps its height when the last finding is logged, at every phon
             return out;
         };
         const before = await heights();
+        const lengths = await page.evaluate(() => {
+            const count = document.getElementById('obs-count');
+            const now = () => `${count.textContent.split(' ')[1]}: ${count.getBoundingClientRect().width.toFixed(1)}`;
+            return [now(), ...window.AROverlay._state.faults.map((f) => {
+                document.querySelector(`.scene-hotspot[data-hotspot-id="${f.id}"]`).click();
+                return now();
+            })];
+        });
+        const room = lengths[0].split(' ')[1];
+        expect(lengths, lang).toEqual([0, 1, 2, 3, 4, 5].map((n) => `${n}/5: ${room}`));
         await observeAll(page);
         await expect(page.locator('#obs-count')).toHaveClass(/complete/);
         expect(await heights(), lang).toEqual(before);

@@ -114,6 +114,14 @@ body {
     overflow-x: hidden;
 }
 
+/* A browser gives buttons and fields letters of its own (Arial); here they take the page's. */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
 /* Accessibility: visually hidden but exposed to assistive technology.
    Used for screen-reader-only transcripts, labels, and live regions. */
 .sr-only:not(:focus) {
@@ -1094,7 +1102,8 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     font-size: 0.9rem;
     cursor: pointer;
 }
-.ws-toggle[aria-pressed="true"] {
+.ws-toggle[aria-pressed="true"],
+.ws-toggle[aria-expanded="true"] {
     background: #0E5468;
     color: #FFFFFF;
 }
@@ -7161,6 +7170,15 @@ h1,
     #writing-screen .tpl-line > label.tpl-check + br {
         display: none;
     }
+}
+
+/* "Words" under the blank in use (app.js _placeBlankWords): a row of the page, nearer to its
+   blank than to the next one. */
+#blank-words {
+    margin: 2px 0 12px;
+}
+#blank-words [hidden] {
+    display: none;
 }
 
 /* «Γράψε στα αγγλικά» above an English form in the Greek app. */

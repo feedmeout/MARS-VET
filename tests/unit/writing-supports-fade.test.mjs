@@ -94,6 +94,8 @@ const METHODS = [
     'insertWordBankTerm(index) {',
     'insertSentenceStarter(index) {',
     '_bindWritingFieldFocus() {',
+    '_placeBlankWords(field) {',
+    'toggleBlankWords() {',
     "insertStarter(starter, hintType = 'sentence_starter') {",
     'getSentenceStarters() {',
     'getStudentCEFRLevel() {',
@@ -505,6 +507,53 @@ test('case 8c: a term gets its Greek when the dictionary comes after the writing
     s.app._renderWritingSupports(null);
     await arrive();
     assert.equal(s.els['writing-supports'].hidden, true);
+});
+
+// "Words" under the blank in use, in the browser: tests/e2e/words-at-the-blank.spec.mjs.
+// Fails against the unmodified tree: 1 of 1.
+test('case 8d: "Words" under a blank lists the word bank\'s words, and its toggle is logged with its place', () => {
+    const s = screen({ sector: 'tourism', id: 'tourism-01', cefr: 'A1' });
+    s.ctx.__vocabSpec = JSON.parse(read('ar-app/js/vocab-spec.json'));
+    const list = s.els['blank-words-list'] = makeEl('blank-words-list');
+    const button = makeEl('button');
+    let gone = 0;
+    const row = s.els['blank-words'] = { children: [button, list], previousElementSibling: { getBoundingClientRect: () => ({ top: 300 }) },
+        getBoundingClientRect: () => ({ bottom: 620 }), remove() { gone++; } };
+    s.app.currentLanguage = 'el';
+    s.app.switchScaffoldLevel('high');
+    assert.equal(list.innerHTML, s.els['ws-word-bank-terms'].innerHTML, 'the same words, with their Greek');
+    assert.match(list.innerHTML, /ws-chip-el/);
+
+    // Over the phone's keyboard (400 px of room) the words come into view, as far as their blank stays in sight.
+    const scrolled = [];
+    s.ctx.scrollBy = (x, y) => scrolled.push(y);
+    s.ctx.visualViewport = { offsetTop: 0, height: 400 };
+    list.hidden = true;
+    s.app.toggleBlankWords();
+    assert.equal(list.hidden, false);
+    assert.equal(button.getAttribute('aria-expanded'), 'true');
+    s.app.toggleBlankWords();
+    assert.equal(button.getAttribute('aria-expanded'), 'false');
+    row.getBoundingClientRect = () => ({ bottom: 900 });
+    s.app.toggleBlankWords();
+    s.ctx.visualViewport = { offsetTop: 0, height: 1000 };
+    s.app.toggleBlankWords();
+    s.app.toggleBlankWords();
+    assert.deepEqual(scrolled, [228, 292], 'by what is hidden, at most to the blank, and not at all where there is room');
+    const at = { fadeLevel: 'HIGH', cefrLevel: 'A1', place: 'blank' };
+    assert.deepEqual(JSON.parse(JSON.stringify(s.log.filter((e) => e[0] === 'toggled'))),
+        [true, false, true, false, true].map((open) => ['toggled', 0, 'wordBank', open, at]));
+
+    // A form that takes nothing, and a week without words: no row.
+    const blank = { closest: () => ({}), readOnly: true };
+    s.app._placeBlankWords(blank);
+    s.app._writingSupports.allowed.wordBank = false;
+    s.app._placeBlankWords({ ...blank, readOnly: false });
+    assert.equal(gone, 2);
+    // The help is taken back from a form that stays: the row goes with it.
+    s.app._renderWritingSupports(null);
+    assert.equal(gone, 3);
+    assert.match(read('ar-app/js/login-i18n.js'), /'writing\.supports\.words':\s*\{ en: 'Words',\s*el: 'Λέξεις' \}/);
 });
 
 test('case 9: the supports markup is escaped and labelled', () => {

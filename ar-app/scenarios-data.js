@@ -1735,7 +1735,7 @@ const SCENARIOS_DATA = {
             },
             "personality": {
               "en": "Patient but thorough. Prefers showing over telling. Uses questions to guide learning: 'What do you notice about the coils?' Expects complete documentation.",
-              "el": "Υπομονετική αλλά σχολαστική. Προτιμά να δείχνει παρά να λέει. Χρησιμοποιεί ερωτήσεις για καθοδήγηση: 'Τι παρατηρείς στα πηνία;' Περιμένει πλήρη τεκμηρίωση."
+              "el": "Υπομονετική αλλά σχολαστική. Προτιμά να δείχνει παρά να λέει. Χρησιμοποιεί ερωτήσεις για καθοδήγηση: «Τι παρατηρείς στα πηνία;» Περιμένει πλήρη τεκμηρίωση."
             },
             "goal": {
               "en": "Train new technicians to work independently and professionally. Ensure they understand not just WHAT to do but WHY.",
@@ -1770,7 +1770,7 @@ const SCENARIOS_DATA = {
             },
             "personality": {
               "en": "Direct and busy. Asks short, practical questions: 'How long will this take?' 'Will we need to close?' Appreciates honest answers even if not what he wants to hear.",
-              "el": "Ευθύς και πολυάσχολος. Κάνει σύντομες, πρακτικές ερωτήσεις: 'Πόσο θα διαρκέσει;' 'Θα χρειαστεί να κλείσουμε;' Εκτιμά τις ειλικρινείς απαντήσεις, ακόμη κι αν δεν είναι αυτές που θέλει να ακούσει."
+              "el": "Ευθύς και πολυάσχολος. Κάνει σύντομες, πρακτικές ερωτήσεις: «Πόσο θα διαρκέσει;» «Θα χρειαστεί να κλείσουμε;» Εκτιμά τις ειλικρινείς απαντήσεις, ακόμη κι αν δεν είναι αυτές που θέλει να ακούσει."
             },
             "goal": {
               "en": "Keep the restaurant running smoothly without disruptions. Minimize costs while maintaining food safety compliance.",
@@ -1805,7 +1805,7 @@ const SCENARIOS_DATA = {
             },
             "personality": {
               "en": "Business-minded, thinks long-term. Asks about costs vs. benefits. Values professional recommendations. Uses phrases like 'What would you recommend?' and 'What is the ROI on that?'",
-              "el": "Έχει επιχειρηματικό μυαλό και σκέφτεται μακροπρόθεσμα. Ρωτά για κόστη έναντι οφελών. Εκτιμά τις επαγγελματικές συστάσεις. Χρησιμοποιεί φράσεις όπως 'Τι θα μου προτείνατε;' και 'Τι απόδοση θα έχει αυτή η επένδυση;'"
+              "el": "Έχει επιχειρηματικό μυαλό και σκέφτεται μακροπρόθεσμα. Ρωτά για κόστη έναντι οφελών. Εκτιμά τις επαγγελματικές συστάσεις. Χρησιμοποιεί φράσεις όπως «Τι θα μου προτείνατε;» και «Τι απόδοση θα έχει αυτή η επένδυση;»"
             },
             "goal": {
               "en": "Protect her investment and avoid costly emergency repairs. Understand the trade-offs between service contract options.",
@@ -3062,15 +3062,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "opt1_temperature": {
                 "en": "Maria shakes her head gently. 'The 6°C reading tells us something's wrong, but it is a symptom — not the thing we fix. Chasing the thermometer will not stop the ice from coming back tomorrow. Look past the number to what is producing it.'",
-                "el": "Η Μαρία κουνάει απαλά το κεφάλι. 'Η ένδειξη 6°C μας λέει ότι κάτι δεν πάει καλά, αλλά είναι σύμπτωμα — όχι αυτό που διορθώνουμε. Κυνηγώντας το θερμόμετρο δεν θα εμποδίσεις τον πάγο να επιστρέψει αύριο. Κοίτα πέρα από τον αριθμό, σε αυτό που τον παράγει.'"
+                "el": "Η Μαρία κουνάει απαλά το κεφάλι. «Η ένδειξη 6°C μας λέει ότι κάτι δεν πάει καλά, αλλά είναι σύμπτωμα — όχι αυτό που διορθώνουμε. Κυνηγώντας το θερμόμετρο δεν θα εμποδίσεις τον πάγο να επιστρέψει αύριο. Κοίτα πέρα από τον αριθμό, σε αυτό που τον παράγει.»"
               },
               "opt2_ice_buildup": {
                 "en": "Maria smiles approvingly. 'Exactly — the ice is actively choking airflow right now, so that is what we tackle first to restore cooling. Good triage. Once the coils are clear we will fix the gasket and the defrost timer so this does not happen again.'",
-                "el": "Η Μαρία χαμογελά επιδοκιμαστικά. 'Ακριβώς — ο πάγος πνίγει αυτή τη στιγμή τη ροή αέρα, οπότε αυτό αντιμετωπίζουμε πρώτο για να αποκαταστήσουμε την ψύξη. Καλή ιεράρχηση. Μόλις καθαρίσουν τα πηνία, πιάνουμε το λάστιχο και τον χρονοδιακόπτη απόψυξης για να μην ξανασυμβεί.'"
+                "el": "Η Μαρία χαμογελά επιδοκιμαστικά. «Ακριβώς — ο πάγος πνίγει αυτή τη στιγμή τη ροή αέρα, οπότε αυτό αντιμετωπίζουμε πρώτο για να αποκαταστήσουμε την ψύξη. Καλή ιεράρχηση. Μόλις καθαρίσουν τα πηνία, πιάνουμε το λάστιχο και τον χρονοδιακόπτη απόψυξης για να μην ξανασυμβεί.»"
               },
               "opt3_door_gasket": {
                 "en": "Maria tilts her head. 'You have spotted one root cause — that is real diagnostic thinking. But if we replace the gasket while the coils are still iced over, the customer sits in the warm zone for hours. Clear the ice first, then fix the gasket and the defrost timer so it does not return.'",
-                "el": "Η Μαρία γέρνει το κεφάλι. 'Εντόπισες μία βασική αιτία — αυτό είναι πραγματική διαγνωστική σκέψη. Αλλά αν αντικαταστήσουμε το λάστιχο ενώ τα πηνία είναι ακόμα παγωμένα, ο πελάτης μένει για ώρες με ζεστό θάλαμο. Πρώτα βγάζουμε τον πάγο, μετά φτιάχνουμε το λάστιχο και τον χρονοδιακόπτη απόψυξης ώστε να μην επιστρέψει.'"
+                "el": "Η Μαρία γέρνει το κεφάλι. «Εντόπισες μία βασική αιτία — αυτό είναι πραγματική διαγνωστική σκέψη. Αλλά αν αντικαταστήσουμε το λάστιχο ενώ τα πηνία είναι ακόμα παγωμένα, ο πελάτης μένει για ώρες με ζεστό θάλαμο. Πρώτα βγάζουμε τον πάγο, μετά φτιάχνουμε το λάστιχο και τον χρονοδιακόπτη απόψυξης ώστε να μην επιστρέψει.»"
               }
             }
           },
@@ -3124,15 +3124,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "opt1_monthly": {
                 "en": "Maria gives a small wince. 'Elena will hear that as upselling, and honestly — for equipment this size, monthly billed visits are overkill. Trust is worth more than an extra invoice. We should pitch something she will actually agree to.'",
-                "el": "Η Μαρία κάνει έναν μικρό μορφασμό. 'Η Έλενα θα το εκλάβει ως υπερπώληση, και ειλικρινά — για εξοπλισμό αυτού του μεγέθους, οι μηνιαίες χρεωμένες επισκέψεις είναι υπερβολή. Η εμπιστοσύνη αξίζει περισσότερο από ένα επιπλέον τιμολόγιο. Ας προτείνουμε κάτι που θα δεχτεί πραγματικά.'"
+                "el": "Η Μαρία κάνει έναν μικρό μορφασμό. «Η Έλενα θα το εκλάβει ως υπερπώληση, και ειλικρινά — για εξοπλισμό αυτού του μεγέθους, οι μηνιαίες χρεωμένες επισκέψεις είναι υπερβολή. Η εμπιστοσύνη αξίζει περισσότερο από ένα επιπλέον τιμολόγιο. Ας προτείνουμε κάτι που θα δεχτεί πραγματικά.»"
               },
               "opt2_quarterly": {
                 "en": "Maria nods firmly. 'That is the recommendation I would sign my name to. Four professional visits a year, plus monthly self-checks by her staff — she catches the small stuff, we catch the technical stuff. Reasonable for her budget, strong for her food safety audit.'",
-                "el": "Η Μαρία γνέφει αποφασιστικά. 'Αυτή είναι η σύσταση που θα υπέγραφα. Τέσσερις επαγγελματικές επισκέψεις τον χρόνο, συν μηνιαίους αυτοελέγχους από το προσωπικό της — εκείνη πιάνει τα μικρά, εμείς τα τεχνικά. Λογική για τον προϋπολογισμό της, ισχυρή για τον υγειονομικό έλεγχο.'"
+                "el": "Η Μαρία γνέφει αποφασιστικά. «Αυτή είναι η σύσταση που θα υπέγραφα. Τέσσερις επαγγελματικές επισκέψεις τον χρόνο, συν μηνιαίους αυτοελέγχους από το προσωπικό της — εκείνη πιάνει τα μικρά, εμείς τα τεχνικά. Λογική για τον προϋπολογισμό της, ισχυρή για τον υγειονομικό έλεγχο.»"
               },
               "opt3_annual": {
                 "en": "Maria frowns. 'Once a year in a working restaurant kitchen? Today's problem was eight months in the making — on an annual plan we would have met it as a full breakdown during lunch service. That is not a saving for her, that is a future emergency call.'",
-                "el": "Η Μαρία συνοφρυώνεται. 'Μία φορά τον χρόνο σε κουζίνα εστιατορίου; Το σημερινό πρόβλημα χρειάστηκε οκτώ μήνες για να φτάσει εδώ — με ετήσιο πρόγραμμα θα το βρίσκαμε ως πλήρη βλάβη στη μέση του μεσημεριανού σέρβις. Αυτό δεν είναι εξοικονόμηση για εκείνη, είναι μελλοντική επείγουσα κλήση.'"
+                "el": "Η Μαρία συνοφρυώνεται. «Μία φορά τον χρόνο σε κουζίνα εστιατορίου; Το σημερινό πρόβλημα χρειάστηκε οκτώ μήνες για να φτάσει εδώ — με ετήσιο πρόγραμμα θα το βρίσκαμε ως πλήρη βλάβη στη μέση του μεσημεριανού σέρβις. Αυτό δεν είναι εξοικονόμηση για εκείνη, είναι μελλοντική επείγουσα κλήση.»"
               }
             }
           }
@@ -3186,7 +3186,7 @@ const SCENARIOS_DATA = {
             "type": "mentor",
             "description": {
               "en": "A veteran technician with 20 years of experience in commercial refrigeration. He has investigated dozens of equipment failures and knows how to read the 'story' that failed equipment tells. He mentors younger technicians in diagnostic thinking.",
-              "el": "Ένας έμπειρος τεχνικός με 20 χρόνια εμπειρίας στην εμπορική ψύξη. Έχει διερευνήσει δεκάδες αστοχίες εξοπλισμού και ξέρει πώς να διαβάζει την 'ιστορία' που αφηγείται ο χαλασμένος εξοπλισμός. Καθοδηγεί νεότερους τεχνικούς στη διαγνωστική σκέψη."
+              "el": "Ένας έμπειρος τεχνικός με 20 χρόνια εμπειρίας στην εμπορική ψύξη. Έχει διερευνήσει δεκάδες αστοχίες εξοπλισμού και ξέρει πώς να διαβάζει την «ιστορία» που αφηγείται ο χαλασμένος εξοπλισμός. Καθοδηγεί νεότερους τεχνικούς στη διαγνωστική σκέψη."
             },
             "personality": {
               "en": "Patient, methodical, and enjoys teaching through questions rather than giving answers directly. Uses technical language precisely but explains concepts clearly when asked.",
@@ -3291,7 +3291,7 @@ const SCENARIOS_DATA = {
             "type": "witness",
             "description": {
               "en": "Was on duty overnight. He reported that the alarm panel showed a 'Freezer High Temp' warning at 2:47 AM but did not know what to do. He tried calling the emergency number but got no answer.",
-              "el": "Ήταν σε βάρδια κατά τη διάρκεια της νύχτας. Ανέφερε ότι ο πίνακας συναγερμού έδειξε προειδοποίηση 'Υψηλή Θερμοκρασία Θαλάμου' στις 2:47 π.μ. αλλά δεν ήξερε τι να κάνει. Προσπάθησε να καλέσει τον αριθμό έκτακτης ανάγκης αλλά δεν απάντησε κανείς."
+              "el": "Ήταν σε βάρδια κατά τη διάρκεια της νύχτας. Ανέφερε ότι ο πίνακας συναγερμού έδειξε προειδοποίηση «Υψηλή Θερμοκρασία Θαλάμου» στις 2:47 π.μ. αλλά δεν ήξερε τι να κάνει. Προσπάθησε να καλέσει τον αριθμό έκτακτης ανάγκης αλλά δεν απάντησε κανείς."
             },
             "personality": {
               "en": "Nervous and defensive, worried about being blamed. Provides information hesitantly and needs reassurance that he is not in trouble.",
@@ -3873,7 +3873,7 @@ const SCENARIOS_DATA = {
             },
             "transitionHook": {
               "en": "The evidence here tells us what happened, but not why. Senior engineer Dimitris suggests examining the machinery room to find the root cause: 'The freezer shows the result. The machinery room will show the cause.'",
-              "el": "Τα στοιχεία εδώ μας λένε τι συνέβη, αλλά όχι γιατί. Ο ανώτερος μηχανικός Δημήτρης προτείνει να εξετάσουμε το μηχανοστάσιο για να βρούμε τη βασική αιτία: 'Ο θάλαμος δείχνει το αποτέλεσμα. Το μηχανοστάσιο θα δείξει την αιτία.'"
+              "el": "Τα στοιχεία εδώ μας λένε τι συνέβη, αλλά όχι γιατί. Ο ανώτερος μηχανικός Δημήτρης προτείνει να εξετάσουμε το μηχανοστάσιο για να βρούμε τη βασική αιτία: «Ο θάλαμος δείχνει το αποτέλεσμα. Το μηχανοστάσιο θα δείξει την αιτία.»"
             },
             "timelineOrder": [
               "navigator",
@@ -3915,7 +3915,7 @@ const SCENARIOS_DATA = {
                   },
                   "content": {
                     "en": "Error: E07\n'Overload Protection Tripped'\nTime logged: 00:23\nCompressor status: STOPPED",
-                    "el": "Σφάλμα: E07\n'Ενεργοποιήθηκε Προστασία Υπερφόρτωσης'\nΏρα καταγραφής: 00:23\nΚατάσταση συμπιεστή: ΣΤΑΜΑΤΗΜΕΝΟΣ"
+                    "el": "Σφάλμα: E07\n«Ενεργοποιήθηκε Προστασία Υπερφόρτωσης»\nΏρα καταγραφής: 00:23\nΚατάσταση συμπιεστή: ΣΤΑΜΑΤΗΜΕΝΟΣ"
                   },
                   "position": {
                     "x": 0.3,
@@ -3951,7 +3951,7 @@ const SCENARIOS_DATA = {
                   },
                   "content": {
                     "en": "Last service: 14 months ago\nRecommended: Every 6 months\nOverdue by: 8 months\nWarning noted: 'Running hot'\nOil change: NOT DONE",
-                    "el": "Τελευταία συντήρηση: 14 μήνες πριν\nΣυνιστώμενο: Κάθε 6 μήνες\nΚαθυστέρηση: 8 μήνες\nΠροειδοποίηση: 'Δουλεύει ζεστός'\nΑλλαγή λαδιού: ΔΕΝ ΕΓΙΝΕ"
+                    "el": "Τελευταία συντήρηση: 14 μήνες πριν\nΣυνιστώμενο: Κάθε 6 μήνες\nΚαθυστέρηση: 8 μήνες\nΠροειδοποίηση: «Δουλεύει ζεστός»\nΑλλαγή λαδιού: ΔΕΝ ΕΓΙΝΕ"
                   },
                   "position": {
                     "x": 0.5,
@@ -4516,15 +4516,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "opt_compressor_failure": {
                 "en": "Adjuster Kostas nods. 'That fits the evidence — dry evaporator coils are telling you refrigerant stopped circulating, which points straight at the compressor. We will confirm it in the machinery room; I want the specific failure mode documented before we write a word of the claim.'",
-                "el": "Ο πραγματογνώμονας Κώστας γνέφει. 'Ταιριάζει με τα στοιχεία — τα ξερά πηνία εξατμιστή σου λένε ότι το ψυκτικό σταμάτησε να κυκλοφορεί, κάτι που δείχνει κατευθείαν προς τον συμπιεστή. Πάμε να το επιβεβαιώσουμε στο μηχανοστάσιο· θέλω την ακριβή μορφή αστοχίας τεκμηριωμένη πριν γράψουμε λέξη στην απαίτηση.'"
+                "el": "Ο πραγματογνώμονας Κώστας γνέφει. «Ταιριάζει με τα στοιχεία — τα ξερά πηνία εξατμιστή σου λένε ότι το ψυκτικό σταμάτησε να κυκλοφορεί, κάτι που δείχνει κατευθείαν προς τον συμπιεστή. Πάμε να το επιβεβαιώσουμε στο μηχανοστάσιο· θέλω την ακριβή μορφή αστοχίας τεκμηριωμένη πριν γράψουμε λέξη στην απαίτηση.»"
               },
               "opt_power_failure": {
                 "en": "Adjuster Kostas frowns. 'Then why were the evaporator fans still humming when we walked in? If there had been a power cut, those would have been dead silent. Your hypothesis has to survive the evidence on site — that one does not.'",
-                "el": "Ο πραγματογνώμονας Κώστας συνοφρυώνεται. 'Τότε γιατί οι ανεμιστήρες εξατμιστή ακόμα βούιζαν όταν μπήκαμε; Αν είχε γίνει διακοπή ρεύματος, θα ήταν εντελώς βουβοί. Η υπόθεσή σου πρέπει να αντέχει στα στοιχεία του χώρου — αυτή δεν αντέχει.'"
+                "el": "Ο πραγματογνώμονας Κώστας συνοφρυώνεται. «Τότε γιατί οι ανεμιστήρες εξατμιστή ακόμα βούιζαν όταν μπήκαμε; Αν είχε γίνει διακοπή ρεύματος, θα ήταν εντελώς βουβοί. Η υπόθεσή σου πρέπει να αντέχει στα στοιχεία του χώρου — αυτή δεν αντέχει.»"
               },
               "opt_door_seal": {
                 "en": "Adjuster Kostas shakes his head. 'I wish it were that tidy, but I already pushed on the seal and it closes clean. And a seal leak would give you frosty coils dripping condensate, not the bone-dry fins we saw. Wrong shape of failure.'",
-                "el": "Ο πραγματογνώμονας Κώστας κουνάει το κεφάλι. 'Μακάρι να ήταν τόσο απλό, αλλά ήδη πίεσα το λάστιχο και κλείνει καθαρά. Και μια διαρροή από τη στεγανοποίηση θα σου έδινε πηνία με πάχνη που στάζουν νερά συμπύκνωσης, όχι τα κατάξερα πτερύγια που είδαμε. Λάθος μοτίβο αστοχίας.'"
+                "el": "Ο πραγματογνώμονας Κώστας κουνάει το κεφάλι. «Μακάρι να ήταν τόσο απλό, αλλά ήδη πίεσα το λάστιχο και κλείνει καθαρά. Και μια διαρροή από τη στεγανοποίηση θα σου έδινε πηνία με πάχνη που στάζουν νερά συμπύκνωσης, όχι τα κατάξερα πτερύγια που είδαμε. Λάθος μοτίβο αστοχίας.»"
               }
             }
           },
@@ -4589,15 +4589,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "opt_fully_preventable": {
                 "en": "Adjuster Kostas breathes out. 'It is not wrong, but it is naked. If I hand the insurer a single-finger report pointing only at the owner, they will reject the claim and the owner's lawyer will tear us apart for ignoring the guard's call and the three hours without an answer. Accurate is not the same as complete.'",
-                "el": "Ο πραγματογνώμονας Κώστας αναστενάζει. 'Δεν είναι λάθος, αλλά είναι λειψό. Αν δώσω στην ασφαλιστική μια αναφορά που δείχνει με το δάχτυλο μόνο τον ιδιοκτήτη, θα απορρίψουν την απαίτηση και ο δικηγόρος του ιδιοκτήτη θα μας διαλύσει που αγνοήσαμε την κλήση του φύλακα και τις τρεις ώρες χωρίς απάντηση. Η ακρίβεια δεν είναι το ίδιο με την πληρότητα.'"
+                "el": "Ο πραγματογνώμονας Κώστας αναστενάζει. «Δεν είναι λάθος, αλλά είναι λειψό. Αν δώσω στην ασφαλιστική μια αναφορά που δείχνει με το δάχτυλο μόνο τον ιδιοκτήτη, θα απορρίψουν την απαίτηση και ο δικηγόρος του ιδιοκτήτη θα μας διαλύσει που αγνοήσαμε την κλήση του φύλακα και τις τρεις ώρες χωρίς απάντηση. Η ακρίβεια δεν είναι το ίδιο με την πληρότητα.»"
               },
               "opt_shared_responsibility": {
                 "en": "Adjuster Kostas taps the file approvingly. 'That is the professional line — root cause named, contributing factors named, no finger-pointing beyond what the evidence supports. An insurer can actually process this. That is the report I will sign.'",
-                "el": "Ο πραγματογνώμονας Κώστας χτυπάει τον φάκελο επιδοκιμαστικά. 'Αυτή είναι η επαγγελματική γραμμή — βασική αιτία κατονομασμένη, συμβάλλοντες παράγοντες κατονομασμένοι, χωρίς δακτυλοδείξεις πέρα από όσα στηρίζουν τα στοιχεία. Η ασφαλιστική μπορεί πραγματικά να την επεξεργαστεί. Αυτή την αναφορά θα υπογράψω.'"
+                "el": "Ο πραγματογνώμονας Κώστας χτυπάει τον φάκελο επιδοκιμαστικά. «Αυτή είναι η επαγγελματική γραμμή — βασική αιτία κατονομασμένη, συμβάλλοντες παράγοντες κατονομασμένοι, χωρίς δακτυλοδείξεις πέρα από όσα στηρίζουν τα στοιχεία. Η ασφαλιστική μπορεί πραγματικά να την επεξεργαστεί. Αυτή την αναφορά θα υπογράψω.»"
               },
               "opt_not_preventable": {
                 "en": "Adjuster Kostas stiffens. 'No. We have a technician's written warning that was ignored and a maintenance log eight months overdue — that is the definition of preventable. Write that assessment and the insurer flags us as compromised investigators. Do not hand them that gift.'",
-                "el": "Ο πραγματογνώμονας Κώστας σφίγγεται. 'Όχι. Έχουμε γραπτή προειδοποίηση τεχνικού που αγνοήθηκε και αρχείο συντήρησης που δείχνει οκτώ μήνες καθυστέρηση — αυτός είναι ο ορισμός του αποτρέψιμου. Γράψε τέτοια αξιολόγηση και η ασφαλιστική μάς στιγματίζει ως μεροληπτικούς ερευνητές. Μην τους χαρίσεις αυτό το όπλο.'"
+                "el": "Ο πραγματογνώμονας Κώστας σφίγγεται. «Όχι. Έχουμε γραπτή προειδοποίηση τεχνικού που αγνοήθηκε και αρχείο συντήρησης που δείχνει οκτώ μήνες καθυστέρηση — αυτός είναι ο ορισμός του αποτρέψιμου. Γράψε τέτοια αξιολόγηση και η ασφαλιστική μάς στιγματίζει ως μεροληπτικούς ερευνητές. Μην τους χαρίσεις αυτό το όπλο.»"
               }
             }
           }
@@ -4702,7 +4702,7 @@ const SCENARIOS_DATA = {
             },
             "keyInfo": {
               "en": "Reveals that the salesperson promised the unit would be 'perfect' without proper assessment, and that she received no written information about system limitations.",
-              "el": "Αποκαλύπτει ότι ο πωλητής υποσχέθηκε ότι η μονάδα θα ήταν 'τέλεια' χωρίς σωστή αξιολόγηση, και ότι δεν έλαβε γραπτές πληροφορίες για τους περιορισμούς του συστήματος."
+              "el": "Αποκαλύπτει ότι ο πωλητής υποσχέθηκε ότι η μονάδα θα ήταν «τέλεια» χωρίς σωστή αξιολόγηση, και ότι δεν έλαβε γραπτές πληροφορίες για τους περιορισμούς του συστήματος."
             },
             "line": {
               "en": "The salesperson said it would be perfect. I never saw the limits in writing.",
@@ -4995,7 +4995,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["recorder"],
                   "expectedDiagnosis": {
                     "en": "Sections 'Customer informed of limitations' and 'Recommended additional measures' were left completely blank despite verbal warnings given.",
-                    "el": "Οι ενότητες 'Ενημέρωση πελάτη για περιορισμούς' και 'Συνιστώμενα πρόσθετα μέτρα' αφέθηκαν εντελώς κενές παρά τις προφορικές προειδοποιήσεις."
+                    "el": "Οι ενότητες «Ενημέρωση πελάτη για περιορισμούς» και «Συνιστώμενα πρόσθετα μέτρα» αφέθηκαν εντελώς κενές παρά τις προφορικές προειδοποιήσεις."
                   },
                   "reportFieldKey": "documentation_gap",
                   "required": true,
@@ -5018,7 +5018,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["narrator"],
                   "expectedDiagnosis": {
                     "en": "Customer states salesperson promised 'perfect' cooling. Technician claims he explained limitations verbally. Key conflict: who told the customer what.",
-                    "el": "Η πελάτισσα αναφέρει ότι ο πωλητής υποσχέθηκε 'τέλεια' ψύξη. Ο τεχνικός ισχυρίζεται ότι εξήγησε τους περιορισμούς προφορικά. Βασική διαφωνία: ποιος είπε τι στην πελάτισσα."
+                    "el": "Η πελάτισσα αναφέρει ότι ο πωλητής υποσχέθηκε «τέλεια» ψύξη. Ο τεχνικός ισχυρίζεται ότι εξήγησε τους περιορισμούς προφορικά. Βασική διαφωνία: ποιος είπε τι στην πελάτισσα."
                   },
                   "reportFieldKey": "complaint_call_evidence",
                   "required": true,
@@ -5395,7 +5395,7 @@ const SCENARIOS_DATA = {
                   },
                   "content": {
                     "en": "Hot days: 28°C+ inside\nTechnician response: 'Working fine'\nCustomer feeling: Blamed\nCurrent status: Frustrated\nDesired outcome: Refund or fix",
-                    "el": "Ζεστές μέρες: 28°C+ μέσα\nΑπάντηση τεχνικού: 'Λειτουργεί καλά'\nΠώς νιώθει η πελάτισσα: Ότι την κατηγορούν\nΤρέχουσα κατάσταση: Απογοητευμένη\nΕπιθυμητή έκβαση: Επιστροφή ή διόρθωση"
+                    "el": "Ζεστές μέρες: 28°C+ μέσα\nΑπάντηση τεχνικού: «Λειτουργεί καλά»\nΠώς νιώθει η πελάτισσα: Ότι την κατηγορούν\nΤρέχουσα κατάσταση: Απογοητευμένη\nΕπιθυμητή έκβαση: Επιστροφή ή διόρθωση"
                   },
                   "position": {
                     "x": -0.2,
@@ -5413,7 +5413,7 @@ const SCENARIOS_DATA = {
                   },
                   "content": {
                     "en": "Salesperson said: 'Perfect'\nTechnician said: 'Hot days'\nCustomer heard: Normal use OK\nResult: Expectation mismatch\nWritten warning: None",
-                    "el": "Πωλητής είπε: 'Τέλειο'\nΤεχνικός είπε: 'Ζεστές μέρες'\nΤι κατάλαβε η πελάτισσα: Κανονική χρήση ΟΚ\nΑποτέλεσμα: Αναντιστοιχία προσδοκιών\nΓραπτή προειδοποίηση: Όχι"
+                    "el": "Πωλητής είπε: «Τέλειο»\nΤεχνικός είπε: «Ζεστές μέρες»\nΤι κατάλαβε η πελάτισσα: Κανονική χρήση ΟΚ\nΑποτέλεσμα: Αναντιστοιχία προσδοκιών\nΓραπτή προειδοποίηση: Όχι"
                   },
                   "position": {
                     "x": 0.5,
@@ -5464,7 +5464,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["narrator", "recorder"],
                   "expectedDiagnosis": {
                     "en": "Email states: 'The 3.5kW unit will perfectly cool your 45m² apartment.' This is a binding sales representation that contradicts the technician's verbal caveats.",
-                    "el": "Το email αναφέρει: 'Η μονάδα 3,5kW θα ψύξει τέλεια το διαμέρισμα 45m².' Πρόκειται για δεσμευτική δήλωση πώλησης που έρχεται σε αντίθεση με τις προφορικές επιφυλάξεις του τεχνικού."
+                    "el": "Το email αναφέρει: «Η μονάδα 3,5kW θα ψύξει τέλεια το διαμέρισμα 45m².» Πρόκειται για δεσμευτική δήλωση πώλησης που έρχεται σε αντίθεση με τις προφορικές επιφυλάξεις του τεχνικού."
                   },
                   "reportFieldKey": "sales_promise_evidence",
                   "required": true,
@@ -5845,7 +5845,7 @@ const SCENARIOS_DATA = {
             },
             "keyDiscovery": {
               "en": "The customer's expectations were set by the salesperson, not the technician. She was promised a 'perfect' solution without being informed of technical limitations - the real problem originated before installation.",
-              "el": "Οι προσδοκίες της πελάτισσας καθορίστηκαν από τον πωλητή, όχι τον τεχνικό. Της υποσχέθηκαν μια 'τέλεια' λύση χωρίς να ενημερωθεί για τεχνικούς περιορισμούς - το πραγματικό πρόβλημα ξεκίνησε πριν την εγκατάσταση."
+              "el": "Οι προσδοκίες της πελάτισσας καθορίστηκαν από τον πωλητή, όχι τον τεχνικό. Της υποσχέθηκαν μια «τέλεια» λύση χωρίς να ενημερωθεί για τεχνικούς περιορισμούς - το πραγματικό πρόβλημα ξεκίνησε πριν την εγκατάσταση."
             },
             "transitionHook": {
               "en": "With both perspectives now documented, it is time for the resolution meeting. Can the manager find a solution that acknowledges everyone's valid concerns while addressing the root cause?",
@@ -5966,15 +5966,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "technician_fault": {
                 "en": "Mediator Eirini raises her pen. 'Careful — pinning it on Andreas alone means ignoring the salesperson's written promise of a 'perfect' fit. If your report only names the technician, you will retrain him and still sell the next customer a unit that is too small.'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη σηκώνει το στυλό της. 'Προσοχή — να το φορτώσεις μόνο στον Ανδρέα σημαίνει να αγνοήσεις τη γραπτή υπόσχεση του πωλητή για 'τέλειο' ταίριασμα. Αν η αναφορά σου κατονομάζει μόνο τον τεχνικό, θα τον επανεκπαιδεύσεις και θα πουλήσεις πάλι στον επόμενο πελάτη μια μονάδα πολύ μικρή για το σπίτι του.'"
+                "el": "Η διαμεσολαβήτρια Ειρήνη σηκώνει το στυλό της. «Προσοχή — να το φορτώσεις μόνο στον Ανδρέα σημαίνει να αγνοήσεις τη γραπτή υπόσχεση του πωλητή για “τέλειο” ταίριασμα. Αν η αναφορά σου κατονομάζει μόνο τον τεχνικό, θα τον επανεκπαιδεύσεις και θα πουλήσεις πάλι στον επόμενο πελάτη μια μονάδα πολύ μικρή για το σπίτι του.»"
               },
               "sales_fault": {
                 "en": "Mediator Eirini makes a note. 'The salesperson's 'perfect' email is damning, yes — but the technician walked into that apartment, took the measurements, and left the limitations checklist blank. One-sided blame here invites a formal complaint from the sales side. Your evidence shows more than one failure.'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη κρατάει σημείωση. 'Το email του πωλητή με το 'τέλειο' είναι καταδικαστικό, ναι — αλλά ο τεχνικός μπήκε σε αυτό το διαμέρισμα, πήρε τις μετρήσεις και άφησε κενή τη λίστα περιορισμών. Αν κατηγορήσουμε μόνο τη μία πλευρά, οι πωλήσεις θα κάνουν επίσημη καταγγελία. Τα στοιχεία σου δείχνουν περισσότερες από μία αστοχίες.'"
+                "el": "Η διαμεσολαβήτρια Ειρήνη κρατάει σημείωση. «Το email του πωλητή με το “τέλειο” είναι καταδικαστικό, ναι — αλλά ο τεχνικός μπήκε σε αυτό το διαμέρισμα, πήρε τις μετρήσεις και άφησε κενή τη λίστα περιορισμών. Αν κατηγορήσουμε μόνο τη μία πλευρά, οι πωλήσεις θα κάνουν επίσημη καταγγελία. Τα στοιχεία σου δείχνουν περισσότερες από μία αστοχίες.»"
               },
               "shared_responsibility": {
                 "en": "Mediator Eirini smiles faintly. 'That is the verdict the evidence supports — a process that let sales overpromise and technical under-communicate, with no one required to bridge them. Naming it as a system failure lets us fix something real instead of sacrificing a scapegoat.'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη χαμογελά αμυδρά. 'Αυτή είναι η ετυμηγορία που στηρίζουν τα στοιχεία — μια διαδικασία που άφησε τις πωλήσεις να υπερυπόσχονται και το τεχνικό τμήμα να μην επικοινωνεί, χωρίς κάποιον να γεφυρώνει τις δύο. Ονομάζοντάς το αστοχία συστήματος διορθώνουμε κάτι πραγματικό αντί να θυσιάσουμε ένα εξιλαστήριο θύμα.'"
+                "el": "Η διαμεσολαβήτρια Ειρήνη χαμογελά αμυδρά. «Αυτή είναι η ετυμηγορία που στηρίζουν τα στοιχεία — μια διαδικασία που άφησε τις πωλήσεις να υπερυπόσχονται και το τεχνικό τμήμα να μην επικοινωνεί, χωρίς κάποιον να γεφυρώνει τις δύο. Ονομάζοντάς το αστοχία συστήματος διορθώνουμε κάτι πραγματικό αντί να θυσιάσουμε ένα εξιλαστήριο θύμα.»"
               }
             }
           },
@@ -6029,15 +6029,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "partial_refund": {
                 "en": "Mediator Eirini sighs. 'Sofia walks away with a cheque and the same hot apartment. Next summer she leaves us a one-star review and tells every neighbour. A refund settles the ledger but not the problem — she will still hate the unit we installed.'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη αναστενάζει. 'Η Σοφία φεύγει με μια επιταγή και το ίδιο ζεστό διαμέρισμα. Το επόμενο καλοκαίρι μας αφήνει κριτική ενός αστεριού και το λέει σε κάθε γείτονα. Η επιστροφή τακτοποιεί τα λογιστικά αλλά όχι το πρόβλημα — θα συνεχίσει να μισεί τη μονάδα που εγκαταστήσαμε.'"
+                "el": "Η διαμεσολαβήτρια Ειρήνη αναστενάζει. «Η Σοφία φεύγει με μια επιταγή και το ίδιο ζεστό διαμέρισμα. Το επόμενο καλοκαίρι μας αφήνει κριτική ενός αστεριού και το λέει σε κάθε γείτονα. Η επιστροφή τακτοποιεί τα λογιστικά αλλά όχι το πρόβλημα — θα συνεχίσει να μισεί τη μονάδα που εγκαταστήσαμε.»"
               },
               "technical_upgrade": {
                 "en": "Mediator Eirini nods firmly. 'Now we are fixing the actual complaint. We correct the refrigerant charge for free, because that fault is ours, and we share the cost of moving the outdoor unit away from the new wall. Then her apartment cools much better. That is a resolution that holds up a year from now.'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη γνέφει αποφασιστικά. 'Τώρα διορθώνουμε την πραγματική καταγγελία. Διορθώνουμε δωρεάν την ποσότητα ψυκτικού, γιατί αυτό το σφάλμα είναι δικό μας, και μοιραζόμαστε το κόστος για να μεταφερθεί η εξωτερική μονάδα μακριά από τον νέο τοίχο. Έτσι το διαμέρισμά της δροσίζεται πολύ καλύτερα. Αυτή είναι λύση που κρατάει και έναν χρόνο μετά.'"
+                "el": "Η διαμεσολαβήτρια Ειρήνη γνέφει αποφασιστικά. «Τώρα διορθώνουμε την πραγματική καταγγελία. Διορθώνουμε δωρεάν την ποσότητα ψυκτικού, γιατί αυτό το σφάλμα είναι δικό μας, και μοιραζόμαστε το κόστος για να μεταφερθεί η εξωτερική μονάδα μακριά από τον νέο τοίχο. Έτσι το διαμέρισμά της δροσίζεται πολύ καλύτερα. Αυτή είναι λύση που κρατάει και έναν χρόνο μετά.»"
               },
               "service_package": {
                 "en": "Mediator Eirini leans back. 'Free service calls are a nice gesture, but while the wall extension blocks the unit's airflow, no amount of tune-ups will make it cool the room. You are buying goodwill without curing the symptom Sofia actually feels on every hot day.'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη ακουμπά πίσω. 'Οι δωρεάν επισκέψεις σέρβις είναι ωραία χειρονομία, αλλά όσο η επέκταση του τοίχου εμποδίζει τον αέρα της μονάδας, καμία συντήρηση δεν θα την κάνει να ψύχει τον χώρο. Αγοράζεις καλή θέληση χωρίς να θεραπεύεις το σύμπτωμα που η Σοφία νιώθει κάθε ζεστή μέρα.'"
+                "el": "Η διαμεσολαβήτρια Ειρήνη ακουμπά πίσω. «Οι δωρεάν επισκέψεις σέρβις είναι ωραία χειρονομία, αλλά όσο η επέκταση του τοίχου εμποδίζει τον αέρα της μονάδας, καμία συντήρηση δεν θα την κάνει να ψύχει τον χώρο. Αγοράζεις καλή θέληση χωρίς να θεραπεύεις το σύμπτωμα που η Σοφία νιώθει κάθε ζεστή μέρα.»"
               }
             }
           },
@@ -6092,15 +6092,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "mandatory_site_assessment": {
                 "en": "Mediator Eirini underlines the recommendation. 'That is the one that would have prevented today's complaint in the first place. Yes, it slows the sales pipeline by a day — but a technician on site before the contract means no more 'perfect' promises that the physics cannot deliver.'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη υπογραμμίζει τη σύσταση. 'Αυτή είναι που θα είχε αποτρέψει τη σημερινή καταγγελία εξαρχής. Ναι, καθυστερεί τη ροή πωλήσεων κατά μία μέρα — αλλά ένας τεχνικός στον χώρο πριν το συμβόλαιο σημαίνει ότι δεν θα υπάρξουν άλλες 'τέλειες' υποσχέσεις που η φυσική δεν μπορεί να εκπληρώσει.'"
+                "el": "Η διαμεσολαβήτρια Ειρήνη υπογραμμίζει τη σύσταση. «Αυτή είναι που θα είχε αποτρέψει τη σημερινή καταγγελία εξαρχής. Ναι, καθυστερεί τη ροή πωλήσεων κατά μία μέρα — αλλά ένας τεχνικός στον χώρο πριν το συμβόλαιο σημαίνει ότι δεν θα υπάρξουν άλλες “τέλειες” υποσχέσεις που η φυσική δεν μπορεί να εκπληρώσει.»"
               },
               "written_limitations": {
                 "en": "Mediator Eirini taps the page. 'A disclosure sheet protects the company in court — but Sofia did not sue, she complained because the apartment is hot. Legal cover is not the same as customer satisfaction, and this recommendation treats her as a future defendant rather than a future repeat buyer.'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη χτυπά τη σελίδα. 'Ένα φύλλο γνωστοποιήσεων προστατεύει την εταιρεία στο δικαστήριο — αλλά η Σοφία δεν μήνυσε, παραπονέθηκε επειδή το διαμέρισμα είναι ζεστό. Η νομική κάλυψη δεν είναι το ίδιο με την ικανοποίηση του πελάτη, και αυτή η σύσταση την αντιμετωπίζει ως μελλοντικό αντίδικο αντί ως μελλοντική πιστή πελάτισσα.'"
+                "el": "Η διαμεσολαβήτρια Ειρήνη χτυπά τη σελίδα. «Ένα φύλλο γνωστοποιήσεων προστατεύει την εταιρεία στο δικαστήριο — αλλά η Σοφία δεν μήνυσε, παραπονέθηκε επειδή το διαμέρισμα είναι ζεστό. Η νομική κάλυψη δεν είναι το ίδιο με την ικανοποίηση του πελάτη, και αυτή η σύσταση την αντιμετωπίζει ως μελλοντικό αντίδικο αντί ως μελλοντική πιστή πελάτισσα.»"
               },
               "sales_technical_alignment": {
                 "en": "Mediator Eirini considers it. 'Weekly alignment meetings are a nice idea on paper, but without a hard gate — like a technician sign-off before the quote goes out — they drift into optional calendar slots. Strong intent, weak enforcement. Can we pair this with something binding?'",
-                "el": "Η διαμεσολαβήτρια Ειρήνη σκέφτεται. 'Εβδομαδιαίες συναντήσεις ευθυγράμμισης είναι ωραία ιδέα στα χαρτιά, αλλά χωρίς δεσμευτικό σημείο ελέγχου — όπως έγκριση τεχνικού πριν φύγει η προσφορά — καταλήγουν προαιρετικές στο ημερολόγιο. Ισχυρή πρόθεση, αδύναμη επιβολή. Μπορούμε να το συνδυάσουμε με κάτι δεσμευτικό;'"
+                "el": "Η διαμεσολαβήτρια Ειρήνη σκέφτεται. «Εβδομαδιαίες συναντήσεις ευθυγράμμισης είναι ωραία ιδέα στα χαρτιά, αλλά χωρίς δεσμευτικό σημείο ελέγχου — όπως έγκριση τεχνικού πριν φύγει η προσφορά — καταλήγουν προαιρετικές στο ημερολόγιο. Ισχυρή πρόθεση, αδύναμη επιβολή. Μπορούμε να το συνδυάσουμε με κάτι δεσμευτικό;»"
               }
             }
           }
@@ -6228,7 +6228,7 @@ const SCENARIOS_DATA = {
             },
             "personality": {
               "en": "Asks probing questions; wants to understand the 'why' behind each status and decision",
-              "el": "Κάνει διεισδυτικές ερωτήσεις· θέλει να καταλάβει το 'γιατί' πίσω από κάθε κατάσταση και απόφαση"
+              "el": "Κάνει διεισδυτικές ερωτήσεις· θέλει να καταλάβει το «γιατί» πίσω από κάθε κατάσταση και απόφαση"
             },
             "goal": {
               "en": "Start the night shift with complete clarity on priorities and potential problems",
@@ -7405,15 +7405,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "pressure_test_first": {
                 "en": "Outgoing lead Giorgos taps the clipboard approvingly. 'Exactly — start the test on ODU-1 now, because it must hold its pressure for 24 hours. My team goes home knowing the handover is clean, and yours can work on the other units while the test runs.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος χτυπάει εγκριτικά το ντοσιέ με κλιπ. 'Ακριβώς — ξεκίνα τώρα τη δοκιμή στην ODU-1, γιατί πρέπει να κρατήσει την πίεσή της για 24 ώρες. Η ομάδα μου πάει σπίτι ξέροντας ότι η παράδοση είναι καθαρή, και η δική σου μπορεί να δουλέψει στις άλλες μονάδες όσο τρέχει η δοκιμή.'"
+                "el": "Ο επικεφαλής βάρδιας Γιώργος χτυπάει εγκριτικά το ντοσιέ με κλιπ. «Ακριβώς — ξεκίνα τώρα τη δοκιμή στην ODU-1, γιατί πρέπει να κρατήσει την πίεσή της για 24 ώρες. Η ομάδα μου πάει σπίτι ξέροντας ότι η παράδοση είναι καθαρή, και η δική σου μπορεί να δουλέψει στις άλλες μονάδες όσο τρέχει η δοκιμή.»"
               },
               "continue_odu3": {
                 "en": "Outgoing lead Giorgos winces. 'You will bury ODU-1 under fresh ODU-3 piping and if the pressure test fails later, you are tearing out tonight's work to get back to it. Start the test that is ready before you add more unfinished piping.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος μορφάζει. 'Θα θάψεις την ODU-1 κάτω από φρέσκες σωληνώσεις ODU-3 και αν η δοκιμή πίεσης αποτύχει αργότερα, θα ξηλώνεις τη σημερινή δουλειά για να επιστρέψεις σε αυτήν. Ξεκίνα τη δοκιμή που είναι έτοιμη πριν προσθέσεις κι άλλες ημιτελείς σωληνώσεις.'"
+                "el": "Ο επικεφαλής βάρδιας Γιώργος μορφάζει. «Θα θάψεις την ODU-1 κάτω από φρέσκες σωληνώσεις ODU-3 και αν η δοκιμή πίεσης αποτύχει αργότερα, θα ξηλώνεις τη σημερινή δουλειά για να επιστρέψεις σε αυτήν. Ξεκίνα τη δοκιμή που είναι έτοιμη πριν προσθέσεις κι άλλες ημιτελείς σωληνώσεις.»"
               },
               "wait_for_breaker": {
                 "en": "Outgoing lead Giorgos shakes his head. 'Two idle hours on a hotel rooftop at night? The shift manager will have questions, and rightly so. Start work that is actually available now — the breaker will keep whether we are staring at the lift or not.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος κουνάει το κεφάλι. 'Δύο ώρες αδράνειας σε ταράτσα ξενοδοχείου μέσα στη νύχτα; Ο υπεύθυνος βάρδιας θα έχει ερωτήσεις, και δικαίως. Ξεκίνα δουλειά που είναι όντως διαθέσιμη τώρα — ο διακόπτης θα έρθει είτε κοιτάμε τον ανελκυστήρα είτε όχι.'"
+                "el": "Ο επικεφαλής βάρδιας Γιώργος κουνάει το κεφάλι. «Δύο ώρες αδράνειας σε ταράτσα ξενοδοχείου μέσα στη νύχτα; Ο υπεύθυνος βάρδιας θα έχει ερωτήσεις, και δικαίως. Ξεκίνα δουλειά που είναι όντως διαθέσιμη τώρα — ο διακόπτης θα έρθει είτε κοιτάμε τον ανελκυστήρα είτε όχι.»"
               }
             }
           },
@@ -7480,15 +7480,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "dedicated_safety_section": {
                 "en": "Outgoing lead Giorgos signs off on the handover sheet. 'Perfect — a boxed safety section that Stavros reads aloud and initials, plus written record if anyone asks tomorrow. Breaker status, bend hazard, quiet hours — all impossible to miss. That is how handovers avoid injuries.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος υπογράφει το φύλλο παράδοσης. 'Τέλεια — μια πλαισιωμένη ενότητα ασφαλείας που ο Σταύρος διαβάζει φωναχτά και μονογράφει, συν γραπτό αρχείο αν το ζητήσει κανείς αύριο. Κατάσταση διακόπτη, κίνδυνος στην καμπή, ώρες ησυχίας — όλα αδύνατο να παραβλεφθούν. Έτσι αποφεύγονται τραυματισμοί στις παραδόσεις.'"
+                "el": "Ο επικεφαλής βάρδιας Γιώργος υπογράφει το φύλλο παράδοσης. «Τέλεια — μια πλαισιωμένη ενότητα ασφαλείας που ο Σταύρος διαβάζει φωναχτά και μονογράφει, συν γραπτό αρχείο αν το ζητήσει κανείς αύριο. Κατάσταση διακόπτη, κίνδυνος στην καμπή, ώρες ησυχίας — όλα αδύνατο να παραβλεφθούν. Έτσι αποφεύγονται τραυματισμοί στις παραδόσεις.»"
               },
               "inline_mentions": {
                 "en": "Outgoing lead Giorgos hesitates. 'Scattering the warnings through the normal status lines means the incoming tech is reading about materials and stumbling onto a de-energised breaker in the same paragraph. One missed bullet at 3 AM and somebody switches on a circuit that must stay off. Pull safety out and put it first.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. 'Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Μία σημείωση να χαθεί στις 3 π.μ. και κάποιος δίνει ρεύμα σε κύκλωμα που πρέπει να μείνει εκτός τάσης. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.'"
+                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. «Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Μία σημείωση να χαθεί στις 3 π.μ. και κάποιος δίνει ρεύμα σε κύκλωμα που πρέπει να μείνει εκτός τάσης. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.»"
               },
               "verbal_only": {
                 "en": "Outgoing lead Giorgos stops the pen mid-air. 'No — not for breaker status. If there is no signature, there is no handover. Six months from now an insurance investigator is going to ask who was told what, and 'I said it at the meeting' is not an answer. Write it down or we do not sign off.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος σταματάει το στυλό στον αέρα. 'Όχι — όχι για κατάσταση διακόπτη. Αν δεν υπάρχει υπογραφή, δεν υπάρχει παράδοση. Σε έξι μήνες ένας ερευνητής ασφαλιστικής θα ρωτήσει ποιος ενημερώθηκε για τι, και το 'το είπα στη συνάντηση' δεν είναι απάντηση. Γράψ' το ή δεν κλείνουμε την παράδοση.'"
+                "el": "Ο επικεφαλής βάρδιας Γιώργος σταματάει το στυλό στον αέρα. «Όχι — όχι για κατάσταση διακόπτη. Αν δεν υπάρχει υπογραφή, δεν υπάρχει παράδοση. Σε έξι μήνες ένας ερευνητής ασφαλιστικής θα ρωτήσει ποιος ενημερώθηκε για τι, και το “το είπα στη συνάντηση” δεν είναι απάντηση. Γράψ' το ή δεν κλείνουμε την παράδοση.»"
               }
             }
           }

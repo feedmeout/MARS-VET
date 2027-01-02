@@ -1329,7 +1329,9 @@ class LearningAnalytics {
      * A student turned one writing support on or off on the writing screen
      * (app.js toggleWritingSupport): 'wordBank', 'sentenceStarters',
      * 'examples' or 'hints'. Carries the week's fade level and the class's
-     * CEFR level, the two mechanisms that decided what started shown.
+     * CEFR level, the two mechanisms that decided what started shown. `place`
+     * is 'blank' for "Words" under the blank in use (toggleBlankWords), and
+     * 'help' for the toggles of "Help me write".
      */
     trackWritingSupportToggled(locationIndex, support, shown, context = {}) {
         if (!this.isActive) return;
@@ -1339,6 +1341,7 @@ class LearningAnalytics {
             shown: !!shown,
             fadeLevel: context.fadeLevel || null,
             cefrLevel: context.cefrLevel || null,
+            place: context.place || 'help',
             researchRelevant: true
         });
     }

@@ -165,6 +165,8 @@
             color: var(--text);
             line-height: 1.6;
         }
+        /* A browser gives buttons and fields letters of its own (Arial); here they take the page's. */
+        button, input, select, textarea { font-family: inherit; }
 
         /* Header */
         .brand-wordmark{display:inline-flex !important;align-items:baseline;gap:0.2em;font-family:'Commissioner', 'Segoe UI', 'Noto Sans', sans-serif;font-weight:600;line-height:0.9;letter-spacing:-0.025em;background:none !important;}

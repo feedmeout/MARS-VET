@@ -227,6 +227,7 @@
         // the target language; only its label and note are translated.
         'writing.supports.label':     { en: 'Writing supports',                                       el: 'Βοηθήματα γραφής' },
         'writing.supports.wordBank':  { en: 'Word bank',                                              el: 'Τράπεζα λέξεων' },
+        'writing.supports.words':     { en: 'Words',                                                  el: 'Λέξεις' },
         'writing.supports.starters':  { en: 'Sentence starters',                                      el: 'Για να ξεκινήσεις' },
         'writing.supports.tapBlank':  { en: 'Tap a blank first',                                        el: 'Πάτα πρώτα ένα κενό' },
         'writing.supports.example':   { en: 'Worked example',                                         el: 'Υπόδειγμα' },

@@ -501,6 +501,12 @@ Every page that wants the webfont loads it as:
 to `all`; the `noscript` copy covers scripting-disabled browsers; `preconnect`
 keeps the non-blocking path fast.
 
+A browser gives `button`, `input`, `select` and `textarea` letters of its own
+(Arial), so each page's CSS, and a new page's too, says `font-family: inherit`
+for the four of them (`tests/e2e/one-letter-type.spec.mjs`). Fixed-width letters
+are chosen on purpose for the form editors, whose blanks line up in them, and for
+a subject's short code.
+
 The pattern replaced a CSS `@import url('https://fonts.googleapis.com/…')` at
 the top of the `<style>` block on six HTML pages (`scene-viewer.html`, `hub.html`,
 `student-progress.html`, `student-login.html`, `teacher-login.html`,

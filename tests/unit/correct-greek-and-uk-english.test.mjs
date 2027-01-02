@@ -7,9 +7,10 @@
  *   - a teacher who pasted one address read «Βρέθηκαν 1 από τις 1 διευθύνσεις»;
  *   - word-for-word Greek: teams that must «συναντηθούν φυσικά» (meet "naturally"), «Ο χρόνος είναι οδηγός, όχι κλείδωμα»,
  *     «Σημειώθηκαν σημεία για επόμενο βήμα», and a nominative after «Ιδανικό για»;
- *   - American spelling in an app that is otherwise British, and a database's product name in a tooltip.
+ *   - American spelling in an app that is otherwise British, and a database's product name in a tooltip;
+ *   - until 2 January 2027, 43 story texts with a quotation in English marks beside 159 in Greek ones.
  *
- * Fails against the unmodified tree: 4 of 4.
+ * Fails against the unmodified tree: 4 of 4, and the one on quotations 1 of 1.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -85,4 +86,28 @@ test('the English is British and names no database product', () => {
     }
     assert.deepEqual(bad, []);
     assert.doesNotMatch(DASH['dash.status.unknownTitle'].en, /Firestore/);
+});
+
+test('a quotation in a Greek story text stands in «…», and one inside it in “…”', () => {
+    const stories = run(['ar-app/scenarios-shared.js', 'ar-app/scenarios-hvac.js', 'ar-app/scenarios-tourism.js']).SCENARIOS_DATA;
+    const wrong = [];
+    let quotations = 0;
+    const walk = (value, at) => {
+        if (value && typeof value === 'object') { for (const [k, v] of Object.entries(value)) walk(v, `${at}.${k}`); return; }
+        if (typeof value !== 'string' || !/[Ͱ-Ͽ]/.test(value)) return;
+        // An apostrophe (γι' αυτό, Athena's) stands after a letter. A mark that opens a quotation does not.
+        const english = /(?:^|[\s(«“—])['"‘][^\s]/.test(value);
+        let open = '';
+        let uneven = false;
+        for (const mark of value.match(/[«»“”]/g) || []) {
+            if (mark === '«' ? open === '' : mark === '“' ? open === '«' : mark === '”' ? open === '«“' : open === '«') {
+                open = mark === '«' || mark === '“' ? open + mark : open.slice(0, -1);
+            } else uneven = true;
+        }
+        quotations += (value.match(/«/g) || []).length;
+        if (english || uneven || open) wrong.push(`${at}: ${value.slice(0, 90)}`);
+    };
+    for (const { scenarios } of Object.values(stories)) for (const story of scenarios) walk(story, story.id);
+    assert.deepEqual(wrong, []);
+    assert.ok(quotations > 200, `the stories were read: ${quotations} quotations`);
 });

@@ -67,6 +67,14 @@ body {
     overflow-x: hidden;
 }
 
+/* A browser gives buttons and fields letters of its own (Arial); here they take the page's. */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
 /* ==================== HEADER ==================== */
 .dashboard-header {
     position: fixed;

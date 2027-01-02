@@ -14315,6 +14315,7 @@ class MARSVETApp {
     // real gate; the .wa-readonly class only handles the visual treatment.
     _setWritingSurfacesReadOnly(on) {
         const structured = document.getElementById('structured-response');
+        if (on) document.getElementById('blank-words')?.remove?.();
         if (structured) {
             structured.querySelectorAll('input.template-field').forEach((inp) => { inp.readOnly = !!on; });
             // The checkboxes are not set with `box.disabled = !!on`, which drops a
@@ -15782,6 +15783,8 @@ class MARSVETApp {
     _renderWritingSupports(state) {
         const box = document.getElementById('writing-supports');
         if (!box) return;
+        // A form the team has begun stays when the help is taken back; "Words" under its blank goes.
+        if (!(state && state.allowed.wordBank)) document.getElementById('blank-words')?.remove?.();
         if (!state) {
             box.hidden = true;
             const list = document.getElementById('writing-help-list');
@@ -15825,16 +15828,19 @@ class MARSVETApp {
      * does not take the caret out of the field the student is writing in: the
      * term goes where the caret is. On a Greek page the word's short Greek
      * stands under it (a phone never shows a title); a tap writes the English
-     * word alone.
+     * word alone. "Words" under the blank in use (_placeBlankWords) lists the
+     * same ones.
      * @private
      */
     _renderWordBank(words) {
-        const box = document.getElementById('ws-word-bank-terms');
-        if (!box) return;
-        box.innerHTML = words.map((v, i) => {
+        const chips = words.map((v, i) => {
             const greek = this.currentLanguage === 'el' ? this._greekWord(v) : '';
             return `<button type="button" class="ws-chip" title="${this.escapeHTML(v.definition ? this.getText(v.definition) : '')}" data-on-mousedown="event.preventDefault()" data-index="${i}" data-on-click="window.app && window.app.insertWordBankTerm(Number(this.dataset.index))">${this.escapeHTML(v.term)}${greek ? `<span class="ws-chip-el" lang="el">${this.escapeHTML(greek)}</span>` : ''}</button>`;
         }).join('');
+        for (const id of ['ws-word-bank-terms', 'blank-words-list']) {
+            const box = document.getElementById(id);
+            if (box) box.innerHTML = chips;
+        }
     }
 
     /** Show or hide each support's panel, and press its toggle, as the state says. @private */
@@ -15918,8 +15924,69 @@ class MARSVETApp {
             const el = e.target;
             if (el && typeof el.matches === 'function' && el.matches('input.template-field, #team-response')) {
                 this._lastWritingField = el;
+                this._placeBlankWords?.(el);
             }
         });
+    }
+
+    /**
+     * "Words" under the blank the student writes in: the word bank within
+     * reach. "Help me write" stands up to three screens below the form's first
+     * blank on a phone, folded in most classes, and nothing above it says so.
+     * A row of the page, not a layer over it, under one blank at a time and
+     * closed until it is tapped. It leaves the blank it stood under, so the page
+     * is scrolled by as much: the blank stays where it was tapped. A read-only
+     * form and a week without a word bank have none.
+     * @private
+     */
+    _placeBlankWords(field) {
+        const state = this._writingSupports;
+        const line = field.closest('.tpl-line');
+        let row = document.getElementById('blank-words');
+        if (!line || field.readOnly || !(state && state.allowed.wordBank)) { if (row) row.remove(); return; }
+        // Two blanks in a line stand one under the other on a phone.
+        const label = field.closest('label');
+        const last = label === [...line.querySelectorAll('label')].pop();
+        const under = last || getComputedStyle(label).display !== 'block' ? line : label;
+        if (row && row.previousElementSibling === under) return;
+        const top = field.getBoundingClientRect().top;
+        if (row) {
+            under.after(row);
+        } else {
+            row = document.createElement('div');
+            row.id = 'blank-words';
+            row.lang = this.currentLanguage;
+            row.innerHTML = `<button type="button" class="ws-toggle" aria-expanded="false" aria-controls="blank-words-list" data-on-mousedown="event.preventDefault()" data-on-click="window.app && window.app.toggleBlankWords()"><span class="micon micon-lightbulb" aria-hidden="true"></span> ${window.i18nT('writing.supports.words', 'Words')}</button>`
+                + '<div id="blank-words-list" class="ws-panel ws-chips" lang="en" hidden></div>';
+            under.after(row);
+            this._renderWordBank(state.terms);
+        }
+        const moved = field.getBoundingClientRect().top - top;
+        if (moved) window.scrollBy(0, moved);
+    }
+
+    /**
+     * Open or fold "Words". Open, it is brought into view above the phone's
+     * keyboard, as far as its blank stays in sight. Logged as the word bank's
+     * own toggle is, with its place.
+     */
+    toggleBlankWords() {
+        const state = this._writingSupports;
+        const row = document.getElementById('blank-words');
+        if (!state || !row) return;
+        const [button, list] = row.children;
+        list.hidden = !list.hidden;
+        button.setAttribute('aria-expanded', String(!list.hidden));
+        if (!list.hidden) {
+            const seen = window.visualViewport || { offsetTop: 0, height: window.innerHeight };
+            const below = row.getBoundingClientRect().bottom + 8 - (seen.offsetTop + seen.height);
+            const above = row.previousElementSibling.getBoundingClientRect().top - 8 - seen.offsetTop;
+            if (Math.min(below, above) > 0) window.scrollBy(0, Math.min(below, above));
+        }
+        if (window.LA && typeof window.LA.trackWritingSupportToggled === 'function') {
+            window.LA.trackWritingSupportToggled(this.currentLocationIndex, 'wordBank', !list.hidden,
+                { fadeLevel: state.fadeLevel, cefrLevel: state.cefrLevel, place: 'blank' });
+        }
     }
 
     renderStructuredTemplate(template) {
@@ -16365,6 +16432,8 @@ class MARSVETApp {
     // the whitespace the completion summary expects.
     _serializeStructuredTemplate(tplEl) {
         const clone = tplEl.cloneNode(true);
+        // "Words" under the blank in use is help, not the report.
+        clone.querySelector('#blank-words')?.remove();
 
         const liveFields = tplEl.querySelectorAll('input.template-field');
         clone.querySelectorAll('input.template-field').forEach((node, i) => {
@@ -20079,6 +20148,9 @@ if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
     },
     "window.app && window.app.toggleWritingSupport(this.dataset.support)": function (event) {
         window.app && window.app.toggleWritingSupport(this.dataset.support)
+    },
+    "window.app && window.app.toggleBlankWords()": function (event) {
+        window.app && window.app.toggleBlankWords()
     },
     "event.preventDefault()": function (event) {
         event.preventDefault()
