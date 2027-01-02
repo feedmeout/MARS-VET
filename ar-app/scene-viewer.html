@@ -570,10 +570,14 @@
         .ar-meta { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 1px; font-size: 0.75rem; line-height: 1.35; color: #C9D3DE; }
         .ar-meta-sep { flex: none; display: flex; align-items: center; justify-content: center; width: 1rem; color: #6B7787; }
         .ar-meta-sep .micon { display: none; font-size: 0.75rem; }
-        .ar-header .obs-count { font-variant-numeric: tabular-nums; }
+        /* The page's digits differ in width (a 0 is half as wide again as a 1),
+           so the count keeps the room of its widest number, data-room. With a
+           finding logged the line keeps its length, and on no phone does the
+           count go to another row and the scene up or down. */
+        .ar-header .obs-count { display: inline-grid; }
+        .ar-header .obs-count::after { content: attr(data-room); height: 0; visibility: hidden; }
         /* Every finding logged: the count turns green and a tick takes the
-           place of the dot. The line keeps its length, so on no phone does the
-           last finding send the count to a second row and the scene down. */
+           place of the dot, for the same reason. */
         .ar-meta.complete .ar-meta-dot { display: none; }
         .ar-meta.complete .ar-meta-sep, .ar-header .obs-count.complete { color: #5FCB99; }
         .ar-meta.complete .ar-meta-sep .micon { display: inline-block; }

@@ -1196,6 +1196,8 @@
             var total = (state && state.total) || 0;
             var marked = (state && state.markedTotal) || 0;
             textEl.textContent = t('findCount') + ' ' + marked + '/' + total;
+            // 0 is the widest digit: the room the count keeps at every number.
+            countEl.dataset.room = (t('findCount') + ' ' + total + '/' + total).replace(/\d/g, '0');
             var done = !!(state && state.complete && total > 0);
             countEl.classList.toggle('complete', done);
             countEl.parentElement.classList.toggle('complete', done);
