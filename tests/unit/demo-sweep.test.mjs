@@ -107,14 +107,14 @@ test('the session status line and the Grading cards name the scenario, not its i
 
 const DEMO = read('ar-app/js/demo-mode.js');
 
-// The DEMO bar is at the top of the page, in its flow (tests/unit/demo-ribbon-taps.test.mjs), so the two never
-// meet and the bar needs no offset for the badge.
+// The DEMO bar is at the top of the page and the badge at its end, both in its flow (tests/unit/demo-ribbon-taps.test.mjs,
+// build-badge-contrast.test.mjs), so the two never meet and the bar needs no offset for the badge.
 test('the DEMO bar is nowhere near the build badge where a page has one', () => {
     const ribbon = DEMO.slice(DEMO.indexOf('function ribbon() {'), DEMO.indexOf('\n    }', DEMO.indexOf('function ribbon() {')));
     assert.doesNotMatch(ribbon, /build-badge/, 'no offset for the badge');
     assert.doesNotMatch(ribbon, /el\.style\.bottom/, 'the bar is not placed from the bottom');
     assert.match(ribbon, /body\.insertBefore\(el, /, 'at the top of the page');
-    assert.match(HUB, /<button id="build-badge"[^>]*\n[^>]*bottom:8px; right:10px;/, 'the badge still sits in that corner');
+    assert.match(HUB, /<p class="build-line"><button id="build-badge"/, 'the badge is the page\'s last line');
 });
 
 // ---------------------------------------------------------------------------

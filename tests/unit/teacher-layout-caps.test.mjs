@@ -92,8 +92,8 @@ test('the hub header stays aligned with the content below it', () => {
                              HUB.indexOf('class="main-header-inner"') + 200);
     assert.ok(!/max-width/.test(header),
         'and must not be re-pinned inline where a media query cannot reach it');
-    assert.match(HUB, /\.tab-content, \.main-header-inner \{ max-width: 100%; \}/,
-        'both must reset together below the old cap');
+    assert.match(HUB, /\.tab-content, \.main-header-inner, \.build-line \{ max-width: 100%; \}/,
+        'they must reset together below the old cap');
 });
 
 // ------------------------------------------------- the grading report clamp

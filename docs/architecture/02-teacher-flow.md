@@ -255,7 +255,8 @@ Firestore IndexedDB cache, and `replace()`s to login.
 
 A build badge (`checkForUpdate()`, in `ar-app/js/pages/hub/update-notice.js`) polls `version.json` against the
 page's `marsvet-build` meta and turns into a red "Update — reload" prompt when
-stale.
+stale. It is the last line of the page, in its flow under every tab, and hidden on
+phones.
 
 Teacher chrome is bilingual since 2 Dec 2026: the hub, both dashboards and
 the teacher sign-in page follow one choice through `js/i18n-core.js`, with

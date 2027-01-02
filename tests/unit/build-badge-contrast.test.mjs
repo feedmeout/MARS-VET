@@ -1,16 +1,17 @@
 /**
- * The teacher hub's build badge ("Build v1.0 · <date>", bottom right) is readable
- * wherever it sits.
+ * The teacher hub's build badge ("Build v1.0 · <date>") is the page's last line,
+ * over nothing, and readable there.
  *
  * The badge's text is var(--text-muted) (#57626E) in the markup and when
  * paintBadge paints a current build: 4.9:1 on the page background (#EDF1F5), more
  * on a card, above the 4.5:1 WCAG AA floor for its 10.6 px text. The old
- * #8A95A1 on the badge's own 6 % dark tint is 2.38:1 on that background. A class
- * with no lesson running has no "Needs attention" rail, so the page is shorter and
- * the badge sits on the page background instead of the edge of a white card,
- * where axe cannot tell the background. The badge appears only once version.json
- * exists, which CI writes (bump-version), so a local run never shows it. The
- * stale state (white on #B3261E) is unchanged.
+ * #8A95A1 on the badge's own 6 % dark tint is 2.38:1 on that background. The badge
+ * appears only once version.json exists, which CI writes (bump-version), so a local
+ * run never shows it. The stale state (white on #B3261E) is unchanged.
+ *
+ * Until 2 January 2027 it was fixed at the bottom right of the window and lay over
+ * whatever the page showed there: a button, the last column of a table. Nothing
+ * floats over a page, so it stands at the end of the page's flow, under every tab.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -59,4 +60,22 @@ test('paintBadge keeps that colour for a current build', () => {
     const style = HUB.match(/<button id="build-badge"[^>]*style="([^"]+)"/)[1];
     assert.equal(painted, /(?:^|;)\s*color:\s*([^;]+);/.exec(style)[1].trim(), 'the markup and paintBadge agree');
     assert.ok(ratio(rgb(resolveColour(painted)), over('rgba(18,26,36,0.06)', rgb(token('bg')))) >= 4.5);
+});
+
+// Fails against the unmodified tree.
+test('the badge stands at the end of the page, under every tab, and floats over nothing', () => {
+    const page = HUB.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
+    const at = page.indexOf('<p class="build-line"><button id="build-badge"');
+    assert.ok(at > 0, 'the label is a line of the page');
+    for (const tab of ['my-classes', 'students', 'content-library', 'analytics-hub', 'help', 'admin']) {
+        assert.ok(page.indexOf(`<div id="${tab}" class="tab-content`) < at, `after the tab "${tab}"`);
+    }
+    // Outside the last tab, or the label would go with it.
+    const last = page.slice(page.indexOf('<div id="admin" class="tab-content'), at);
+    assert.equal((last.match(/<div\b/g) || []).length, (last.match(/<\/div>/g) || []).length, 'the last tab is closed before it');
+    const style = HUB.match(/<button id="build-badge"[^>]*style="([^"]+)"/)[1];
+    assert.doesNotMatch(style, /position|z-index|bottom|right:/);
+    assert.doesNotMatch(/\.build-line \{([^}]*)\}/.exec(HUB)[1], /position|z-index/);
+    assert.match(HUB, /@media \(max-width: 1400px\) \{\s*\.tab-content, \.main-header-inner, \.build-line \{ max-width: 100%; \}/,
+        'as wide as the cards above it');
 });

@@ -206,7 +206,7 @@
         for (let node = card; node.parentElement && node !== global.document.body; node = node.parentElement) {
             for (const sibling of node.parentElement.children) {
                 if (sibling === node || sibling.hasAttribute('inert') || /^(SCRIPT|STYLE|LINK)$/.test(sibling.tagName)) continue;
-                if (sibling.matches('#update-banner, #build-badge, .attn-toast, .dash-toast')) continue;
+                if (sibling.matches('#update-banner, .attn-toast, .dash-toast')) continue;
                 sibling.setAttribute('inert', '');
                 paused.push(sibling);
             }
