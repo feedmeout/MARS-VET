@@ -604,8 +604,8 @@
                                         el: 'Αυτός ο λογαριασμός έχει αφαιρεθεί από τον εκπαιδευτικό σου. Αν έγινε κατά λάθος, ζήτησέ του να τον επαναφέρει.' },
         // E-mail verification (student-login.html). Team access needs a
         // confirmed address, so an e-mail/password student is asked once.
-        'verify.note':        { en: 'Confirm your e-mail to see your team. We sent a link to {email}: open it, then come back here.',
-                                el: 'Επιβεβαίωσε το e-mail σου για να δεις την ομάδα σου. Στείλαμε σύνδεσμο στο {email}: άνοιξέ τον και μετά γύρισε εδώ.' },
+        'verify.note':        { en: 'Confirm your e-mail to see your team. We sent a link to\n{email}\nOpen it, then come back here.',
+                                el: 'Επιβεβαίωσε το e-mail σου για να δεις την ομάδα σου. Στείλαμε σύνδεσμο στο\n{email}\nΆνοιξέ τον και μετά γύρισε εδώ.' },
         'verify.check':       { en: 'I\'ve confirmed my e-mail',
                                 el: 'Επιβεβαίωσα το e-mail μου' },
         'verify.resend':      { en: 'Send the link again',

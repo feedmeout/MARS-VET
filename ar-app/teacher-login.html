@@ -170,6 +170,10 @@
            syllables where the browser can, English never. */
         .alert, .info-box { text-align: justify; }
         :is(.alert, .info-box):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
+        /* The note breaks the line before and after the address: a line
+           cannot break inside one, so the words before it were pulled
+           apart, on a phone over the whole line. */
+        #verify-text { white-space: pre-line; }
 
         .divider {
             display: flex;

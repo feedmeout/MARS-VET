@@ -183,6 +183,8 @@
            syllables where the browser can, English never. */
         .alert, #verify-email-text, [data-i18n="student.resetWelcome"] { text-align: justify; }
         :is(.alert, #verify-email-text, [data-i18n="student.resetWelcome"]):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
+        /* The address has a line of its own, as on teacher-login.html. */
+        #verify-email-text { white-space: pre-line; }
 
         .divider {
             display: flex;
@@ -464,7 +466,7 @@
                 <div style="text-align: center; padding: 20px 0;">
                     <div style="font-size: 3rem; margin-bottom: 15px;"><span class="micon micon-party-popper" aria-hidden="true"></span></div>
                     <h2 tabindex="-1" style="margin-bottom: 10px;" data-i18n="welcomeBack">Welcome back!</h2>
-                    <p id="welcome-name" style="color: var(--text-light); margin-bottom: 20px;"></p>
+                    <p id="welcome-name" style="color: var(--text-light); margin-bottom: 20px; overflow-wrap: anywhere;"></p>
 
                     <!-- Shown to an e-mail/password account whose address is not
                          confirmed yet. Team access needs a confirmed address

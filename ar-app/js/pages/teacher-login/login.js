@@ -117,8 +117,8 @@
             },
             // The confirm-your-e-mail screen (an e-mail/password account).
             'teacher.verify.note': {
-                en: 'Confirm your e-mail before you ask for access: the administrator approves teachers by their confirmed address. We sent a link to {email}: open it, then come back here.',
-                el: 'Επιβεβαιώστε το e-mail σας πριν ζητήσετε πρόσβαση: ο διαχειριστής εγκρίνει τους εκπαιδευτικούς με βάση την επιβεβαιωμένη διεύθυνσή τους. Στείλαμε σύνδεσμο στο {email}: ανοίξτε τον και μετά επιστρέψτε εδώ.',
+                en: 'Confirm your e-mail before you ask for access: the administrator approves teachers by their confirmed address. We sent a link to\n{email}\nOpen it, then come back here.',
+                el: 'Επιβεβαιώστε το e-mail σας πριν ζητήσετε πρόσβαση: ο διαχειριστής εγκρίνει τους εκπαιδευτικούς με βάση την επιβεβαιωμένη διεύθυνσή τους. Στείλαμε σύνδεσμο στο\n{email}\nΑνοίξτε τον και μετά επιστρέψτε εδώ.',
             },
             'teacher.verify.notYet': {
                 en: 'Not confirmed yet. Open the link in the e-mail we sent, then try again.',
@@ -444,7 +444,7 @@
             const user = auth && auth.currentUser;
             if (!el) return;
             el.textContent = tT('teacher.verify.note',
-                'Confirm your e-mail before you ask for access: the administrator approves teachers by their confirmed address. We sent a link to {email}: open it, then come back here.')
+                'Confirm your e-mail before you ask for access: the administrator approves teachers by their confirmed address. We sent a link to\n{email}\nOpen it, then come back here.')
                 .replace('{email}', (user && user.email) || '');
         }
 
