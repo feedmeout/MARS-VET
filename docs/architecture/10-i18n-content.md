@@ -448,7 +448,9 @@ table keeps its "AWAITS A NATIVE SPEAKER'S REVIEW" markers until then.
    `.mv-lang-opt` buttons (`data-lang="el"` first), each calling
    `MarsI18n.choose(...)`.
 5. Mark English content inside a Greek page with `lang="en"`, and names and
-   codes with `translate="no"`.
+   codes with `translate="no"`. The mark also keeps the words whole: Greek
+   running text may break at syllables, a text inside it would inherit that,
+   and the last rule of `lang-switch.css` takes it back for English.
 6. Add the product's tables to `teacher-i18n-tables.test.mjs` and its screens
    to a coverage walk like `teacher-greek-coverage.spec.mjs`.
 7. A product with its own study rules may give the layer its own storage key

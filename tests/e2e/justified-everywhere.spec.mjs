@@ -11,6 +11,9 @@
  * centred under an icon keeps its centred look, justified with its last
  * line centred.
  *
+ * English words stay whole on every one of these screens: Greek may break at
+ * syllables, and an English text inside a Greek block must not inherit that.
+ *
  * The Help tab's role table is checked too: each role's icon and name on
  * one line, as the Critic's is (on a phone the
  * Navigator's, the Narrator's and the Recorder's icons must not stand over their
@@ -69,9 +72,23 @@ function ragged() {
     return out;
 }
 
+/** Every text marked as English whose words the browser may break at syllables. */
+function splittable() {
+    const out = new Set();
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+        const el = n.parentElement;
+        const marked = el && el.closest('[lang]');
+        if (!marked || !/^en/.test(marked.lang) || !/[a-z]{4}/i.test(n.textContent)) continue;
+        if (getComputedStyle(el).hyphens === 'auto') out.add(`${el.tagName.toLowerCase()}.${el.className}: ${n.textContent.trim().slice(0, 40)}`);
+    }
+    return [...out];
+}
+
 async function allJustified(page, where) {
     await settled(page);
     expect(await page.evaluate(ragged), `${where}: running text left ragged`).toEqual([]);
+    expect(await page.evaluate(splittable), `${where}: English words that may be split`).toEqual([]);
 }
 
 for (const lang of ['el', 'en']) {
