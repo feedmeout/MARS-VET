@@ -78,4 +78,7 @@ test('the badge stands at the end of the page, under every tab, and floats over 
     assert.doesNotMatch(/\.build-line \{([^}]*)\}/.exec(HUB)[1], /position|z-index/);
     assert.match(HUB, /@media \(max-width: 1400px\) \{\s*\.tab-content, \.main-header-inner, \.build-line \{ max-width: 100%; \}/,
         'as wide as the cards above it');
+    // A line of the page would be printed too, on a page of its own under the last station card (Ctrl+P).
+    const hidden = /@media print \{\s*([^{}]*)\{\s*display: none !important;/.exec(HUB)[1].split(',').map((s) => s.trim());
+    assert.ok(hidden.includes('.build-line'), 'not on paper');
 });

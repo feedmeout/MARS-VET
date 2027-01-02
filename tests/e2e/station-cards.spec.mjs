@@ -111,6 +111,9 @@ test('the browser\'s own print command: the QR card on one page, each station ca
     const { browser, context, page } = await hub(baseURL, { switchOn: true });
     const pages = async () => ((await page.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
     try {
+        // The live site names its version in the page's last line; a local copy has none.
+        await page.evaluate(() => { const label = document.getElementById('build-badge'); label.textContent = 'MARS-VET v1.0'; label.style.display = ''; });
+        await expect(page.locator('#build-badge')).toBeVisible();
         await page.click('#qr-section button[data-on-click="generateQRs()"]');
         await expect(page.locator('#qr-output .qr-card canvas')).toBeVisible();
         expect(await pages(), 'the QR card alone').toBe(1);
@@ -130,7 +133,7 @@ test('the browser\'s own print command: the QR card on one page, each station ca
                 const r = s.getBoundingClientRect();
                 return [r.left, r.width, ...[...s.children].map((c) => c.getBoundingClientRect().right)].map(Math.round);
             }),
-            others: ['.cl-subtabs', '#station-cards-scenario', '#station-cards-btn', '#print-lang-select']
+            others: ['.cl-subtabs', '#station-cards-scenario', '#station-cards-btn', '#print-lang-select', '#build-badge']
                 .filter((q) => document.querySelector(q).getClientRects().length),
         }));
         for (const [left, width, ...rights] of seen.sheets) {
@@ -138,7 +141,7 @@ test('the browser\'s own print command: the QR card on one page, each station ca
             expect(width).toBe(Math.round(277 * MM));
             expect(Math.max(...rights), 'no part of a card leaves the paper').toBeLessThanOrEqual(width);
         }
-        expect(seen.others, 'no tab, list or button on the paper').toEqual([]);
+        expect(seen.others, 'no tab, list or button on the paper, nor the version label under the last card').toEqual([]);
     } finally { await browser.close(); }
 });
 
