@@ -6720,10 +6720,11 @@ class MARSVETApp {
     _onPendingSubmissionAppeared(docId, data, meta) {
         // A server timestamp is null on the writer's unconfirmed local copy.
         if (data.recordedAt === null) return;
-        // Taken back from here a moment ago: on a weak line the phone that
-        // sent it can miss the server's answer and send the same version once
-        // more. The team's Undo stands.
-        if (this._takenBack?.has(docId + data.version)) {
+        // Taken back from here: on a weak line the phone that sent it can
+        // miss the server's answer and send the same version once more, and
+        // one undone without a connection still waits in the phone's queue,
+        // also where the page was closed meanwhile. The team's Undo stands.
+        if (this._reportsTakenBack?.().has(docId + data.version)) {
             window.SessionLock?.undoSubmission?.(docId, this.currentRole || 'unknown', data.version, true);
             return;
         }
@@ -6776,7 +6777,7 @@ class MARSVETApp {
             onUndo: () => {
                 if (window.SessionLock && typeof window.SessionLock.undoSubmission === 'function') {
                     window.SessionLock.undoSubmission(docId, this.currentRole || 'unknown', pending.version)
-                        ?.then?.((r) => { if (r?.undone) (this._takenBack = this._takenBack || new Set()).add(docId + pending.version); });
+                        ?.then?.((r) => { if (r?.undone) this._reportsTakenBack?.(docId + pending.version); });
                 }
             }
         });
@@ -6817,6 +6818,25 @@ class MARSVETApp {
         };
         this._pendingSubmissions.set(docId, pending);
         if (here) this._showPendingSubmission(pending);
+    }
+
+    /**
+     * The reports taken back on this phone, each as its document and version,
+     * kept on the phone. With `taken`, one more.
+     * @private
+     */
+    _reportsTakenBack(taken) {
+        const KEY = 'marsvet-reports-taken-back';
+        if (!this._takenBack) {
+            let kept = [];
+            try { kept = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (_) { /* unreadable */ }
+            this._takenBack = new Set(Array.isArray(kept) ? kept : []);
+        }
+        if (taken) {
+            this._takenBack.add(taken);
+            try { localStorage.setItem(KEY, JSON.stringify([...this._takenBack].slice(-50))); } catch (_) { /* quota: held for this run */ }
+        }
+        return this._takenBack;
     }
 
     /** The line over a teammate's form again: the report was sent, or taken back. @private */
@@ -16308,7 +16328,10 @@ class MARSVETApp {
                 // teamDrafts roll-back and the local submitted-location
                 // release. The id leaves _localFallbackDocIds so a later
                 // resubmit of the same location renders its strip normally.
+                // The version is noted on the phone first: the wait below ends
+                // with the page, the queued write does not.
                 try {
+                    if (docId && ctx.version != null) this._reportsTakenBack?.(docId + ctx.version);
                     if (docId && this._localFallbackDocIds) this._localFallbackDocIds.delete(docId);
                     if (docId && ctx.pendingWrite && ctx.version != null && window.SessionLock?.db) {
                         const db = window.SessionLock.db;
