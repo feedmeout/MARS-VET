@@ -1168,7 +1168,7 @@ its two mirrors, `scripts/px-fixtures.mjs` and `ar-app/js/demo-walkthrough.js`
 `vocabularyMetrics`. It is **not** the per-location target list the
 `$how-to-use` note describes.
 
-The dictionary is fetched at boot with `{ cache: 'force-cache' }` by
+The dictionary is fetched at boot with `{ cache: 'no-cache' }` by
 `app.js` `_loadVocabSpec` and by `scene-viewer.html`,
 parked on `window.__vocabSpec`, and handed to
 `MarsVocab.init({ dict, lang })`. `app.js` `_wrapVocabTargets`

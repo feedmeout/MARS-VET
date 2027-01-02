@@ -207,7 +207,9 @@
 
     function loadSpec() {
         if (state.spec) return Promise.resolve(state.spec);
-        return fetch(specUrl(), { cache: 'force-cache' })
+        // 'no-cache': the browser asks whether its copy is still the current
+        // one. Without the question it showed the cards' old words for good.
+        return fetch(specUrl(), { cache: 'no-cache' })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (data) {
                 if (data) state.spec = data;
@@ -1939,12 +1941,6 @@
                 });
                 return;
 
-            // `lower-scaffolding` is the same button under its old id.
-            // loadSpec fetches the spec with force-cache, so a teacher's
-            // browser can keep the copy from before the rename for a while,
-            // and that copy's button must raise support too, not fall
-            // through to the stub.
-            case 'lower-scaffolding':
             case 'add-scaffolding':
                 var sDb = getDb();
                 if (!sDb || !meta.teamId) { stubbed(actionId); return; }
@@ -1958,12 +1954,6 @@
                 // _isCurrentLessonDay), so it lasts for this lesson only, and
                 // the dashboard's LOW button takes it back off. It never takes
                 // a team below the level its condition assigns.
-                //
-                // The id was `lower-scaffolding` and the case sent a reset,
-                // which removes a bump and does nothing else. The button was
-                // labelled "Add scaffolding" ("Αύξησε υποστήριξη"), on a card
-                // about a writer who has stopped, so it gave no team any
-                // support. The id now says what the label says.
                 sayWhileWaiting(sDb.collection('interventions').add({
                     teamId: meta.teamId,
                     kind: 'scaffolding-bump',

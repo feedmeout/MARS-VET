@@ -6,8 +6,7 @@
  * in week 2 on HIGH through weeks 4-6, whose assigned level is LOW, and the exported scaffolding_level would stop
  * describing what they received. Two halves are pinned:
  *
- *   a reset intervention the teacher can send (the dashboard's Low button writes `kind: 'scaffolding-reset'`; the
- *   attention queue's lower-scaffolding case does too), and
+ *   a reset intervention the teacher can send (the dashboard's Low button writes `kind: 'scaffolding-reset'`), and
  *   an override that carries the week it was made in, so it stops applying outside that lesson even if nobody sends
  *   a reset.
  *
@@ -257,10 +256,7 @@ test('the dashboard Low button sends a reset instead of nothing', () => {
 // tests/unit/idle-writer-add-scaffolding.test.mjs runs both writers.
 test('the attention queue\'s "Add scaffolding" control raises, as the dashboard\'s HIGH does', () => {
     const body = code(QUEUE);
-    // The old id survives only as an alias that falls into the same branch,
-    // for a spec a browser cached before the rename.
-    assert.match(body, /case 'lower-scaffolding':\s*case 'add-scaffolding':/,
-        'the old id must run the "Add" branch, never a branch of its own');
+    assert.ok(!/lower-scaffolding/.test(body), 'the old id is gone: no browser keeps the old spec (texts-fresh-after-update)');
     const at = body.indexOf("case 'add-scaffolding':");
     assert.notEqual(at, -1);
     const branch = body.slice(at, body.indexOf("case '", at + 1));

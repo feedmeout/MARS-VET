@@ -167,12 +167,12 @@
         //
         // i.e. vocabulary support was dead on the one screen that carries the
         // most technical terminology, for the Greek EFL students it exists
-        // for. Mirrors app.js's loader, including the force-cache hint;
+        // for. Mirrors app.js's loader, including the no-cache hint;
         // js/vocab-spec.json is in the service worker's install list, so the loader
         // works offline.
         (function initVocabForScene() {
             if (!window.MarsVocab || typeof window.MarsVocab.init !== 'function') return;
-            fetch('js/vocab-spec.json', { cache: 'force-cache' })
+            fetch('js/vocab-spec.json', { cache: 'no-cache' })
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (spec) {
                     if (!spec) return;

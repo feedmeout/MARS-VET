@@ -252,7 +252,7 @@ Order, as written:
      overrides `?role=`. The comment states the reason: `?condition=` could
      otherwise be flipped to see every role's exclusive clues.
 4. **Vocabulary** — `initVocabForScene()` fetches `js/vocab-spec.json`
-   (`cache: 'force-cache'`) and calls `MarsVocab.init({dict, lang})`. Without it
+   (`cache: 'no-cache'`) and calls `MarsVocab.init({dict, lang})`. Without it
    `MarsVocab` is inert: no dictionary, no `.vocab-word` click delegate, no
    persisted known/seen marks.
 5. `DOMContentLoaded` → `boot()` (and an immediate `boot()` if

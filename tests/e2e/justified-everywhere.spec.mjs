@@ -167,4 +167,11 @@ test('the Help tab\'s role table puts each role\'s icon and name on one line', a
         expect(c.right, 'the name follows the icon').toBeGreaterThanOrEqual(0);
     }
     for (const td of await page.locator('table.help-roles td + td').all()) await expect(td).toHaveCSS('text-align', 'justify');
+    // On a phone the duties stand under the name, as wide as the table: beside it
+    // they had 200 px, and their justified words stood up to 6 em apart.
+    const duties = await page.locator('table.help-roles').evaluate((table) => [...table.querySelectorAll('td + td')].map((td) => ({
+        under: td.getBoundingClientRect().top >= td.previousElementSibling.getBoundingClientRect().bottom - 1,
+        wide: td.getBoundingClientRect().width > table.getBoundingClientRect().width - 2,
+    })));
+    expect(duties).toEqual(Array(4).fill({ under: true, wide: true }));
 });

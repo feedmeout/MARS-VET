@@ -217,7 +217,7 @@ test('the scene viewer calls init with the spec and the active language', () => 
     // for a Greek student would be its own defect.
     assert.match(SCENE, /window\.MarsVocab\.init\(\{ dict: spec\.dict \|\| \{\}, lang: currentLang \}\)/,
         'the scene viewer must initialise the dictionary in the active language');
-    assert.match(SCENE, /fetch\('js\/vocab-spec\.json', \{ cache: 'force-cache' \}\)/,
+    assert.match(SCENE, /fetch\('js\/vocab-spec\.json', \{ cache: 'no-cache' \}\)/,
         'and load the same spec app.js does');
 });
 

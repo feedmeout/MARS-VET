@@ -11050,7 +11050,7 @@ class MARSVETApp {
     _loadVocabSpec() {
         if (!window.MarsVocab) return;
         const lang = this.currentLanguage || 'en';
-        fetch('js/vocab-spec.json', { cache: 'force-cache' })
+        fetch('js/vocab-spec.json', { cache: 'no-cache' })
             .then(r => r.ok ? r.json() : null)
             .then(spec => {
                 if (!spec) return;
