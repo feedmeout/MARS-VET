@@ -201,6 +201,31 @@ test('every screen tells one story: who did what, who wrote what, and how far ea
     for (const l of ['B', 'D']) assert.equal(state.teams[l].loc, 0, l);
 });
 
+test('the week 4 teams write with "a little help", so Analytics shows both kinds and not "full help 100%"', () => {
+    // Until 2 January 2027 no team of the class logged its help, and the panel read the sample class's alone.
+    const { store, state } = openClass();
+    const help = (s) => Object.values(s.events).filter((e) => e.eventType === 'scaffolding_selection');
+    const of = (l) => help(store).filter((e) => e.teamId === W.teamId(l)).map((e) => [e.data.level, e.data.locationIndex]);
+    assert.equal(state.stalled.C.open, true);
+    assert.deepEqual(['A', 'B', 'C', 'D'].map(of), [[['low', 0], ['low', 1]], [['low', 0]], [], [['low', 0]]],
+        'one record a form, the Recorder\u2019s; Team C has not opened its form');
+    for (const e of help(store)) assert.equal(store.sessions[e.sessionId].role, 'recorder');
+    // Team A's finished report names the help it was written with: shown before it was sent, after the lesson began.
+    const [first] = help(store).filter((e) => e.teamId === W.teamId('A') && e.data.locationIndex === 0);
+    const sent = Object.values(store.events).find((e) => e.eventType === 'writing_submission');
+    assert.ok(Date.parse(first.timestamp) < Date.parse(sent.timestamp) - 5 * MIN);
+    assert.ok(Date.parse(first.timestamp) > state.sessionStartMs);
+    // Once a form, however long the class works; Team C's comes with its report, once help reaches it.
+    store.hints = { h: { teamId: TEAM_C, createdAt: new Date(T0 + MIN).toISOString() } };
+    run(store, state, T0, T0 + 30 * MIN);
+    assert.deepEqual(['A', 'B', 'C', 'D'].map(of), [[['low', 0], ['low', 1]], [['low', 0]], [['low', 0]], [['low', 0]]]);
+    // The evaluation's walkthrough stays as its scripts are: no such record.
+    const built = W.seed({ nowMs: T0, sector, vocabSpec });
+    const store2 = plain(built.store);
+    run(store2, plain(built.state), T0, T0 + 10 * MIN);
+    assert.deepEqual(help(store2), []);
+});
+
 test('the card stays while the class works on; Team C writes nothing, so it is the one card', () => {
     const { store, state } = openClass();
     let checks = 0;
