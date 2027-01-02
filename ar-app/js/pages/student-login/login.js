@@ -382,7 +382,7 @@
             if (!note) return;
             if (!needsVerification(user)) { note.classList.remove('show'); return; }
             document.getElementById('verify-email-text').textContent = joinI18n('verify.note',
-                'Confirm your e-mail to see your team. We sent a link to {email}: open it, then come back here.')
+                'Confirm your e-mail to see your team. We sent a link to\n{email}\nOpen it, then come back here.')
                 .replace('{email}', user.email || '');
             note.classList.add('show');
         }

@@ -7848,9 +7848,9 @@
                     const ok = await mvConfirm(
                         (newCode
                             ? hubT('hub.roster.moveConfirm',
-                                '{email} has already joined {from}. Move them to {to}? Their device leaves the team immediately and re-joins the new one.')
+                                '{email}\nThe student has already joined {from}. Move them to {to}? Their device leaves the team immediately and re-joins the new one.')
                             : hubT('hub.roster.unassignConfirm',
-                                '{email} has already joined {from}. Remove them from it? Their device returns to Team Setup.'))
+                                '{email}\nThe student has already joined {from}. Remove them from it? Their device returns to Team Setup.'))
                             .replace('{email}', () => email)
                             .replace('{from}', st.team.name)
                             .replace('{to}', targetName || ''),

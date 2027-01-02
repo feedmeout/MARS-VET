@@ -438,8 +438,10 @@ Greek breaking at syllables, English never; a sweep of every tab in both
 languages and in research mode (8 Dec 2026) added the Help tab's lead, list,
 notes and role table (each role's icon and name on one line), the scenario
 editor's steps, the Session and Grading lines and the grading key
-(`tests/e2e/justified-everywhere.spec.mjs`). `tests/e2e/teacher-phone.spec.mjs`
-measures it at 390 px and checks a 1366 px laptop keeps its layout.
+(`tests/e2e/justified-everywhere.spec.mjs`). An e-mail address inside running
+text has a line of its own (`tests/e2e/address-on-its-own-line.spec.mjs`): a
+line cannot break inside one, and the words before it were pulled apart.
+`tests/e2e/teacher-phone.spec.mjs` measures the layout at 390 px and checks a 1366 px laptop keeps its layout.
 
 - **Sidebar** (`mcRenderClassList`) lists classes from `getClasses()`
   (which synthesises a `Default Class` sandbox entry whenever
