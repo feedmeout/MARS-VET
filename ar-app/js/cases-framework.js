@@ -336,7 +336,7 @@ class MARSVETFramework {
                                 title: { en: 'Customer Quote', el: 'Αναφορά Πελάτη' },
                                 content: {
                                     en: `"I noticed this issue last week. It's been getting worse." - Explain to team what the customer would experience.`,
-                                    el: `"Παρατήρησα αυτό το πρόβλημα την περασμένη εβδομάδα." - Εξηγήστε στην ομάδα τι θα βίωνε ο πελάτης.`
+                                    el: `«Παρατήρησα αυτό το πρόβλημα την περασμένη εβδομάδα.» - Εξηγήστε στην ομάδα τι θα βίωνε ο πελάτης.`
                                 },
                                 style: 'narrator_exclusive',
                                 isRoleExclusive: true,
@@ -354,8 +354,8 @@ class MARSVETFramework {
                             id: `rec_${item.id}_doc`,
                             title: { en: 'Document the Value', el: 'Καταγράψτε Αυτό' },
                             content: {
-                                en: `Required: Record exact value with units. Use format: "${item.id?.includes('temp') ? '__ °C' : '__ [unit]'}". Get team confirmation before writing.`,
-                                el: `Απαιτείται: Καταγράψτε ακριβή τιμή με μονάδες. Χρησιμοποιήστε μορφή: "__ [μονάδα]".`
+                                en: `Required: Record exact value with units. Use format: "${item.id?.includes('temp') ? '__°C' : '__ [unit]'}". Get team confirmation before writing.`,
+                                el: `Απαιτείται: Καταγράψτε ακριβή τιμή με μονάδες. Χρησιμοποιήστε μορφή: «__ [μονάδα]».`
                             },
                             style: 'recorder_exclusive',
                             isRoleExclusive: true,

@@ -140,7 +140,7 @@ class DecisionSystem {
                 type: 'communication',
                 question: {
                     en: "Restaurant manager Nikos asks: 'How serious is this? Can we keep using the cooler during lunch service?' How do you respond?",
-                    el: "Ο διευθυντής Νίκος ρωτά: 'Πόσο σοβαρό είναι αυτό; Μπορούμε να συνεχίσουμε να χρησιμοποιούμε το ψυγείο κατά τη διάρκεια του γεύματος;' Πώς απαντάτε;"
+                    el: "Ο διευθυντής Νίκος ρωτά: «Πόσο σοβαρό είναι αυτό; Μπορούμε να συνεχίσουμε να χρησιμοποιούμε το ψυγείο κατά τη διάρκεια του γεύματος;» Πώς απαντάτε;"
                 },
                 discussionPrompt: {
                     en: "Consider: How do you balance honesty about the issue with not causing unnecessary alarm? What does the manager need to know?",
@@ -151,7 +151,7 @@ class DecisionSystem {
                         id: 'opt1',
                         text: {
                             en: "Explain clearly: 'Temperature is above safe range but manageable short-term. We'll fix the gasket issue today.'",
-                            el: "Εξηγήστε καθαρά: 'Η θερμοκρασία είναι πάνω από το ασφαλές εύρος αλλά διαχειρίσιμη βραχυπρόθεσμα. Θα διορθώσουμε το πρόβλημα σήμερα.'"
+                            el: "Εξηγήστε καθαρά: «Η θερμοκρασία είναι πάνω από το ασφαλές εύρος αλλά διαχειρίσιμη βραχυπρόθεσμα. Θα διορθώσουμε το πρόβλημα σήμερα.»"
                         },
                         consequence: 'professional_communication',
                         npcResponse: {
@@ -165,7 +165,7 @@ class DecisionSystem {
                         id: 'opt2',
                         text: {
                             en: "Downplay it: 'It's nothing major, just keep using it normally.'",
-                            el: "Υποβαθμίστε το: 'Δεν είναι τίποτα σοβαρό, συνεχίστε να το χρησιμοποιείτε κανονικά.'"
+                            el: "Υποβαθμίστε το: «Δεν είναι τίποτα σοβαρό, συνεχίστε να το χρησιμοποιείτε κανονικά.»"
                         },
                         consequence: 'unprofessional_downplay',
                         npcResponse: {
@@ -179,7 +179,7 @@ class DecisionSystem {
                         id: 'opt3',
                         text: {
                             en: "Use technical jargon: 'The evaporator is experiencing thermal load issues due to gasket degradation affecting the subcooling.'",
-                            el: "Χρησιμοποιήστε τεχνική ορολογία: 'Ο εξατμιστής αντιμετωπίζει προβλήματα θερμικού φορτίου λόγω υποβάθμισης λάστιχου που επηρεάζει την υποψύξη.'"
+                            el: "Χρησιμοποιήστε τεχνική ορολογία: «Ο εξατμιστής αντιμετωπίζει προβλήματα θερμικού φορτίου λόγω υποβάθμισης λάστιχου που επηρεάζει την υποψύξη.»"
                         },
                         consequence: 'poor_communication',
                         npcResponse: {
@@ -193,7 +193,7 @@ class DecisionSystem {
                         id: 'opt4',
                         text: {
                             en: "Alarm them: 'You need to throw out all the food immediately! This is a major health hazard!'",
-                            el: "Τρομάξτε τους: 'Πρέπει να πετάξετε όλα τα τρόφιμα αμέσως! Αυτός είναι μεγάλος κίνδυνος για την υγεία!'"
+                            el: "Τρομάξτε τους: «Πρέπει να πετάξετε όλα τα τρόφιμα αμέσως! Αυτός είναι μεγάλος κίνδυνος για την υγεία!»"
                         },
                         consequence: 'unnecessary_alarm',
                         npcResponse: {
@@ -363,7 +363,7 @@ class DecisionSystem {
                 type: 'communication',
                 question: {
                     en: "Owner Elena asks: 'I want to understand what caused this problem. Can you explain it to me?' How do you explain the technical issues to a non-technical customer?",
-                    el: "Η ιδιοκτήτρια Έλενα ρωτά: 'Θέλω να καταλάβω τι προκάλεσε αυτό το πρόβλημα. Μπορείτε να μου το εξηγήσετε;' Πώς εξηγείτε τα τεχνικά ζητήματα σε μη τεχνικό πελάτη;"
+                    el: "Η ιδιοκτήτρια Έλενα ρωτά: «Θέλω να καταλάβω τι προκάλεσε αυτό το πρόβλημα. Μπορείτε να μου το εξηγήσετε;» Πώς εξηγείτε τα τεχνικά ζητήματα σε μη τεχνικό πελάτη;"
                 },
                 discussionPrompt: {
                     en: "How do you translate technical concepts into everyday language while still being accurate?",
@@ -374,7 +374,7 @@ class DecisionSystem {
                         id: 'opt1',
                         text: {
                             en: "Use an analogy: 'Think of it like a car radiator - when it gets dusty, the engine runs hot. Same principle with your cooler.'",
-                            el: "Χρησιμοποιήστε αναλογία: 'Σκεφτείτε το σαν ψυγείο αυτοκινήτου - όταν σκονίζεται, ο κινητήρας ζεσταίνεται. Ίδια αρχή με τον ψύκτη σας.'"
+                            el: "Χρησιμοποιήστε αναλογία: «Σκεφτείτε το σαν ψυγείο αυτοκινήτου - όταν σκονίζεται, ο κινητήρας ζεσταίνεται. Ίδια αρχή με τον ψύκτη σας.»"
                         },
                         consequence: 'excellent_explanation',
                         npcResponse: {
@@ -388,7 +388,7 @@ class DecisionSystem {
                         id: 'opt2',
                         text: {
                             en: "Use full technical terms: 'The subcooling was insufficient due to condenser fouling affecting the heat rejection coefficient.'",
-                            el: "Χρησιμοποιήστε πλήρεις τεχνικούς όρους: 'Η υποψύξη ήταν ανεπαρκής λόγω ρύπανσης συμπυκνωτή που επηρέασε τον συντελεστή απόρριψης θερμότητας.'"
+                            el: "Χρησιμοποιήστε πλήρεις τεχνικούς όρους: «Η υποψύξη ήταν ανεπαρκής λόγω ρύπανσης συμπυκνωτή που επηρέασε τον συντελεστή απόρριψης θερμότητας.»"
                         },
                         consequence: 'confusing_explanation',
                         npcResponse: {
@@ -402,7 +402,7 @@ class DecisionSystem {
                         id: 'opt3',
                         text: {
                             en: "Oversimplify: 'It just needed cleaning, no big deal.'",
-                            el: "Υπεραπλοποιήστε: 'Απλά χρειαζόταν καθάρισμα, τίποτα σοβαρό.'"
+                            el: "Υπεραπλοποιήστε: «Απλά χρειαζόταν καθάρισμα, τίποτα σοβαρό.»"
                         },
                         consequence: 'dismissive_explanation',
                         npcResponse: {
@@ -416,7 +416,7 @@ class DecisionSystem {
                         id: 'opt4',
                         text: {
                             en: "Blame the customer: 'Well, someone should have been cleaning the outdoor unit regularly.'",
-                            el: "Κατηγορήστε τον πελάτη: 'Λοιπόν, κάποιος έπρεπε να καθάριζε την εξωτερική μονάδα τακτικά.'"
+                            el: "Κατηγορήστε τον πελάτη: «Λοιπόν, κάποιος έπρεπε να καθάριζε την εξωτερική μονάδα τακτικά.»"
                         },
                         consequence: 'unprofessional_blame',
                         npcResponse: {
@@ -436,7 +436,7 @@ class DecisionSystem {
                 type: 'professional_judgment',
                 question: {
                     en: "Elena asks: 'What maintenance schedule do you recommend to prevent these problems in the future?' What do you suggest?",
-                    el: "Η Έλενα ρωτά: 'Τι πρόγραμμα συντήρησης προτείνετε για να αποφύγουμε αυτά τα προβλήματα στο μέλλον;' Τι προτείνετε;"
+                    el: "Η Έλενα ρωτά: «Τι πρόγραμμα συντήρησης προτείνετε για να αποφύγουμε αυτά τα προβλήματα στο μέλλον;» Τι προτείνετε;"
                 },
                 discussionPrompt: {
                     en: "Balance proper maintenance with practical costs. Consider: What's industry standard for a restaurant? What are the trade-offs?",

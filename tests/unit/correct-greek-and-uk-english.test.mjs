@@ -8,16 +8,18 @@
  *   - word-for-word Greek: teams that must «συναντηθούν φυσικά» (meet "naturally"), «Ο χρόνος είναι οδηγός, όχι κλείδωμα»,
  *     «Σημειώθηκαν σημεία για επόμενο βήμα», and a nominative after «Ιδανικό για»;
  *   - American spelling in an app that is otherwise British, and a database's product name in a tooltip;
- *   - until 2 January 2027, 43 story texts with a quotation in English marks beside 159 in Greek ones.
+ *   - until 2 January 2027, 43 story texts with a quotation in English marks beside 159 in Greek ones, and 13 more in old built-in
+ *     questions and hints.
  *
- * Fails against the unmodified tree: 4 of 4, and the one on quotations 1 of 1.
+ * Fails against the unmodified tree: 4 of 4, and each of the two on quotations 1 of 1.
  *
  * Run via:  cd tests && npm run test:unit
  */
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
+import { readdirSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './source.mjs';
@@ -110,4 +112,25 @@ test('a quotation in a Greek story text stands in «…», and one inside it in 
     for (const { scenarios } of Object.values(stories)) for (const story of scenarios) walk(story, story.id);
     assert.deepEqual(wrong, []);
     assert.ok(quotations > 200, `the stories were read: ${quotations} quotations`);
+});
+
+test('no Greek text in the scripts opens a quotation with an English mark either', () => {
+    const files = (dir) => readdirSync(resolve(repo, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory()
+        ? (/^(vendor|images|fonts)$/.test(e.name) ? [] : files(join(dir, e.name)))
+        : (e.name.endsWith('.js') ? [join(dir, e.name)] : [])));
+    const wrong = [];
+    let greek = 0;
+    for (const file of files('ar-app')) {
+        read(file).split('\n').forEach((line, i) => {
+            for (const [, mark, text] of line.matchAll(/\bel"?:\s*(["'`])((?:\\.|(?!\1).)*)\1/g)) {
+                if (!/[Ͱ-Ͽ]/.test(text)) continue;
+                greek += 1;
+                // An apostrophe stands after a letter; inside «…» the second mark is “…”.
+                const outside = text.replace(/\\(["'`])/g, '$1').replace(/«[^»]*»/g, '');
+                if (/(?:^|[\s(«—])['"‘“][^\s]/.test(outside)) wrong.push(`${file}:${i + 1} ${mark}${text.slice(0, 80)}`);
+            }
+        });
+    }
+    assert.deepEqual(wrong, []);
+    assert.ok(greek > 3000, `the texts were read: ${greek}`);
 });
