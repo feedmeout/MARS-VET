@@ -1603,8 +1603,8 @@
                     gl.appendChild(glb); gl.appendChild(document.createTextNode(' — ' + pick(note.gloss)));
                 } else {
                     gl.appendChild(document.createTextNode(
-                        (currentLang === 'el' ? 'Διάλεξε τη λέξη που σημαίνει: ' : 'Choose the word that means: ')
-                        + '“' + pick(note.gloss) + '”'));
+                        currentLang === 'el' ? 'Διάλεξε τη λέξη που σημαίνει: «' + pick(note.gloss) + '»'
+                            : 'Choose the word that means: “' + pick(note.gloss) + '”'));
                 }
                 els.build.appendChild(gl);
                 var s = document.createElement('div'); s.className = 'fd-sentence'; s.lang = 'en';

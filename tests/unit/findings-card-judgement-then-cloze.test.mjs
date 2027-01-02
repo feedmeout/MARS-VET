@@ -418,7 +418,7 @@ test('Greek mode: the English task stays English, the instructions and buttons a
     assert.equal(build.querySelector('.fd-sentence').textContent,
         w.v.note.pre.en + build.querySelector('.fd-blank').textContent + w.v.note.post.en);
     // The instruction and its clue (the definition): Greek only.
-    assert.equal(build.querySelector('.fd-gloss').textContent, 'Διάλεξε τη λέξη που σημαίνει: “' + w.v.note.gloss.el + '”');
+    assert.equal(build.querySelector('.fd-gloss').textContent, 'Διάλεξε τη λέξη που σημαίνει: «' + w.v.note.gloss.el + '»');
     assert.equal(w.$('fd-vocab').textContent, 'συμπλήρωσε');
     // A wrong word: named as shown, explained in Greek.
     const wrong = w.wordIdx(false);
