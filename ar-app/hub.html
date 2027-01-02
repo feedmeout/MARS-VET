@@ -767,9 +767,11 @@
         .data-category-header p { margin: 4px 0 0; font-size: 0.82rem; color: rgba(255,255,255,0.85); }
         .data-category-icon { font-size: 1.75rem; }
 
+        /* Four in a row at most on a laptop: in narrower cards the justified
+           words stand far apart. */
         .data-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
             gap: 15px;
         }
 
@@ -2589,10 +2591,14 @@
 
         /* Help: "Your first lesson in 5 steps". */
         .help-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-        .help-step { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid #E1E7ED; border-radius: 10px; background: #fff; }
+        /* The number beside the title, the text under both: as wide as the card,
+           or its justified words stand far apart. */
+        .help-step { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 8px 12px; align-items: start; padding: 14px; border: 1px solid #E1E7ED; border-radius: 10px; background: #fff; }
+        .help-step__body { display: contents; }
         .help-step__n { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #11657D; color: #fff; font-weight: 700; }
-        .help-step__body strong { display: block; margin-bottom: 4px; }
-        .help-step__body p { margin: 0 0 10px; font-size: 0.88rem; color: var(--text-light); line-height: 1.45; }
+        .help-step__body strong { align-self: center; }
+        .help-step__body p { grid-column: 1 / -1; margin: 0; font-size: 0.88rem; color: var(--text-light); line-height: 1.45; }
+        .help-step__body .help-step__go { grid-column: 1 / -1; justify-self: start; }
         /* What comes next on the path of a teacher's own subject: one line and
            one button (subjectNextWords, hubNextStep in js/pages/hub/controller.js). */
         .hub-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; flex: 1 1 100%; margin-top: 10px; padding: 10px 14px; background: #EAF2FD; border: 1px solid #B9D2F5; border-radius: 8px; font-size: 0.9rem; color: #0A2F66; }
@@ -4878,7 +4884,7 @@ Remember to:
                         <span class="help-step__n" aria-hidden="true">2</span>
                         <div class="help-step__body">
                             <strong data-i18n="hub.help.first.s2.h">Form teams</strong>
-                            <p data-i18n="hub.help.first.s2.p">The class’s Teams tab: write your students’ names or e-mails in the search box, tick them, choose a team size, press “Form teams”. Students join from their own phones, with no code.</p>
+                            <p data-i18n="hub.help.first.s2.p">The class’s Teams tab: write your students’ names or e-&#8288;mails in the search box, tick them, choose a team size, press “Form teams”. Students join from their own phones, with no code.</p>
                             <button type="button" class="btn btn-outline help-step__go" data-on-click="mcHelpGo('teams')"><span data-i18n="hub.help.first.s2.go">Teams tab</span> <span aria-hidden="true">→</span></button>
                         </div>
                     </li>
