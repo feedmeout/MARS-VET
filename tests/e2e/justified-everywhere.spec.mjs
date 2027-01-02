@@ -192,3 +192,21 @@ test('the Help tab\'s role table puts each role\'s icon and name on one line', a
     })));
     expect(duties).toEqual(Array(4).fill({ under: true, wide: true }));
 });
+
+test('on a phone each answer of the grading key stands under its label, as wide as the row', async ({ page }) => {
+    await page.goto('/demo.html');
+    await page.locator('button[data-lang="el"]').click();
+    await page.locator('a.teacher').click();
+    await page.waitForURL(/\/hub\.html$/);
+    await page.locator('.mc-class-btn').filter({ hasText: /HVAC/ }).first().click();
+    await page.evaluate(() => window.mcV2ShowTab('grading'));
+    await expect(page.locator('.mc-key-wrote').first()).toBeVisible({ timeout: 20_000 });
+    // Beside its label an answer had 110 to 180 px, and its justified words
+    // stood up to 4 em apart.
+    const seen = await page.locator('.mc-key-pairs').evaluateAll((all) => all.flatMap((pairs) => [...pairs.querySelectorAll('.mc-key-wrote, .mc-key-expected')].map((v) => ({
+        under: v.getBoundingClientRect().top >= v.previousElementSibling.getBoundingClientRect().bottom - 1,
+        wide: v.getBoundingClientRect().width > pairs.getBoundingClientRect().width - 2,
+    }))));
+    expect(seen.length).toBeGreaterThan(4);
+    expect(seen.filter((x) => !x.under || !x.wide)).toEqual([]);
+});
