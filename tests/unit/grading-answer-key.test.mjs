@@ -266,9 +266,9 @@ test('an open blank is reported as open, not as wrong', () => {
 // ---------------------------------------------------------------------------
 
 test('every authored spec shape renders to something readable', () => {
-    assert.equal(AK.expectedText({ num: { value: 6, tol: 0.5 }, unit: '°C' }, 'en'), '6 °C (±0.5)');
-    assert.equal(AK.expectedText({ num: { value: 6, tol: 0 }, unit: '°C' }, 'en'), '6 °C');
-    assert.equal(AK.expectedText({ range: { min: 2, max: 4 }, unit: '°C' }, 'en'), '2–4 °C');
+    assert.equal(AK.expectedText({ num: { value: 6, tol: 0.5 }, unit: '°C' }, 'en'), '6°C (±0.5)');
+    assert.equal(AK.expectedText({ num: { value: 6, tol: 0 }, unit: '°C' }, 'en'), '6°C');
+    assert.equal(AK.expectedText({ range: { min: 2, max: 4 }, unit: '°C' }, 'en'), '2–4°C');
     assert.equal(AK.expectedText({ accept: { en: ['ice', 'frost'], el: ['πάγος'] } }, 'en'), 'ice / frost');
     assert.equal(AK.expectedText(null, 'en'), '');
 });

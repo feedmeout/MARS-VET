@@ -212,7 +212,7 @@ test('English words and restored report sentences keep their language on a Greek
     await page.reload();
     const sentences = page.locator('.fd-report-notes.show .fd-rtext');
     await expect(sentences).toHaveCount(3);
-    await expect(sentences.first()).toContainText('At 6 °C, the cooler exceeds');
+    await expect(sentences.first()).toContainText('At 6°C, the cooler exceeds');
     for (const row of await sentences.all()) await expect(row).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'el');
 });

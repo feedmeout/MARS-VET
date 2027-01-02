@@ -2419,8 +2419,8 @@ const SCENARIOS_DATA = {
               ],
               "scaffolding": {
                 "high": {
-                  "example": "WALK-IN COOLER INSPECTION REPORT\nClient: Aktaion Hotel kitchen. Equipment: Walk-in cooler\n\nTEMPERATURE CHECK:\nActual temperature 7 °C (target 2-4 °C). Status: Critical.\n\nEVAPORATOR INSPECTION:\nCoils covered in moderate frost. The fan is not running.\n\nDOOR SEAL INSPECTION:\nGasket in good condition. No air leakage detected.\n\nOTHER OBSERVATIONS:\nThe fan motor is hot and hums.\n\nPRELIMINARY DIAGNOSIS:\nThe cooler is not maintaining target temperature because:\n1. the evaporator fan motor has failed, so cold air does not circulate;\n2. frost is building up on the still coils.\n\nIMMEDIATE ACTIONS REQUIRED:\nReplace the fan motor; manual defrost.\n\nNEXT STEPS:\nProceed to condenser unit inspection: Yes",
-                  "template": "WALK-IN COOLER INSPECTION REPORT\n\nDate: _______________\nTechnician(s): _______________\nClient: Athena's Kitchen Restaurant\nEquipment: Walk-in Cooler\n\nTEMPERATURE CHECK:\nTarget temperature: 2-4 °C\nActual temperature: ___ °C\nTemperature status: [ ] Normal  [ ] Warning  [ ] Critical\n\nEVAPORATOR INSPECTION:\nCoil condition: _______________\nIce buildup: [ ] None  [ ] Light  [ ] Moderate  [ ] Heavy\nFan operation: _______________\nFan speed: [ ] Normal  [ ] Reduced  [ ] Not running\n\nDOOR SEAL INSPECTION:\nGasket condition: _______________\nLocation of wear: _______________\nAir leakage detected: [ ] Yes  [ ] No\n\nOTHER OBSERVATIONS:\n_______________________________________________\n_______________________________________________\n\nPRELIMINARY DIAGNOSIS:\nThe cooler is not maintaining target temperature because:\n1. _______________________________________________\n2. _______________________________________________\n\nIMMEDIATE ACTIONS REQUIRED:\n[ ] Manual defrost needed\n[ ] Door gasket replacement\n[ ] Further investigation of compressor\n[ ] Other: _______________\n\nNEXT STEPS:\nProceed to condenser unit inspection: [ ] Yes",
+                  "example": "WALK-IN COOLER INSPECTION REPORT\nClient: Aktaion Hotel kitchen. Equipment: Walk-in cooler\n\nTEMPERATURE CHECK:\nActual temperature 7°C (target 2-4°C). Status: Critical.\n\nEVAPORATOR INSPECTION:\nCoils covered in moderate frost. The fan is not running.\n\nDOOR SEAL INSPECTION:\nGasket in good condition. No air leakage detected.\n\nOTHER OBSERVATIONS:\nThe fan motor is hot and hums.\n\nPRELIMINARY DIAGNOSIS:\nThe cooler is not maintaining target temperature because:\n1. the evaporator fan motor has failed, so cold air does not circulate;\n2. frost is building up on the still coils.\n\nIMMEDIATE ACTIONS REQUIRED:\nReplace the fan motor; manual defrost.\n\nNEXT STEPS:\nProceed to condenser unit inspection: Yes",
+                  "template": "WALK-IN COOLER INSPECTION REPORT\n\nDate: _______________\nTechnician(s): _______________\nClient: Athena's Kitchen Restaurant\nEquipment: Walk-in Cooler\n\nTEMPERATURE CHECK:\nTarget temperature: 2-4°C\nActual temperature: ___°C\nTemperature status: [ ] Normal  [ ] Warning  [ ] Critical\n\nEVAPORATOR INSPECTION:\nCoil condition: _______________\nIce buildup: [ ] None  [ ] Light  [ ] Moderate  [ ] Heavy\nFan operation: _______________\nFan speed: [ ] Normal  [ ] Reduced  [ ] Not running\n\nDOOR SEAL INSPECTION:\nGasket condition: _______________\nLocation of wear: _______________\nAir leakage detected: [ ] Yes  [ ] No\n\nOTHER OBSERVATIONS:\n_______________________________________________\n_______________________________________________\n\nPRELIMINARY DIAGNOSIS:\nThe cooler is not maintaining target temperature because:\n1. _______________________________________________\n2. _______________________________________________\n\nIMMEDIATE ACTIONS REQUIRED:\n[ ] Manual defrost needed\n[ ] Door gasket replacement\n[ ] Further investigation of compressor\n[ ] Other: _______________\n\nNEXT STEPS:\nProceed to condenser unit inspection: [ ] Yes",
                   "answers": [
                     null,
                     null,
@@ -3828,7 +3828,7 @@ const SCENARIOS_DATA = {
               ],
               "scaffolding": {
                 "high": {
-                  "example": "PRELIMINARY INVESTIGATION FINDINGS\nCase: Harbour Fish Market cold store failure\n\nSCENE DESCRIPTION:\nWhen we arrived, the temperature was -6 °C (target: -18 °C). The floor was wet; the fish boxes were soft.\n\nWITNESS STATEMENT SUMMARY:\nThe cleaner reported that the door alarm sounded at 4:10 AM.\n\nTIMELINE (What we know so far):\n• 4:10 AM: The door alarm sounded.\n• 6:30 AM: The manager discovered the damage.\n\nINITIAL HYPOTHESES:\n1. A door was left open, because the alarm sounded first.\n2. A power cut, because the clocks were reset.\n\nEVIDENCE SUPPORTING/CONTRADICTING:\nHeavy frost by the door supports hypothesis 1.\n\nNEXT STEPS:\nWe need to examine the door sensor log.",
+                  "example": "PRELIMINARY INVESTIGATION FINDINGS\nCase: Harbour Fish Market cold store failure\n\nSCENE DESCRIPTION:\nWhen we arrived, the temperature was -6°C (target: -18°C). The floor was wet; the fish boxes were soft.\n\nWITNESS STATEMENT SUMMARY:\nThe cleaner reported that the door alarm sounded at 4:10 AM.\n\nTIMELINE (What we know so far):\n• 4:10 AM: The door alarm sounded.\n• 6:30 AM: The manager discovered the damage.\n\nINITIAL HYPOTHESES:\n1. A door was left open, because the alarm sounded first.\n2. A power cut, because the clocks were reset.\n\nEVIDENCE SUPPORTING/CONTRADICTING:\nHeavy frost by the door supports hypothesis 1.\n\nNEXT STEPS:\nWe need to examine the door sensor log.",
                   "template": "PRELIMINARY INVESTIGATION FINDINGS\n\nCase: Metro Supermarket Freezer Failure\nDate of Incident: _______________\nDate of Investigation: _______________\nLead Investigator: _______________\n\nSCENE DESCRIPTION:\nWhen we arrived at the scene, we observed:\n• Temperature was ___°C (target: -18°C)\n• The floor was _______________\n• Inventory condition: _______________\n• Evaporator coils were _______________\n\nWITNESS STATEMENT SUMMARY:\nThe security guard reported that _______________\nHe stated that at ___ AM, _______________\n\nTIMELINE (What we know so far):\n• 9:45 PM: _______________\n• 10:00 PM: _______________\n• 2:47 AM: _______________\n• 6:00 AM: _______________\n\nINITIAL HYPOTHESES:\nBased on the evidence, the failure may have been caused by:\n1. _______________ because _______________\n2. _______________ because _______________\n\nEVIDENCE SUPPORTING/CONTRADICTING:\n• The dry evaporator suggests _______________\n• The bulging ice cream indicates _______________\n\nNEXT STEPS:\nWe need to examine: _______________",
                   "answers": [
                     null,
@@ -5293,7 +5293,7 @@ const SCENARIOS_DATA = {
               ],
               "scaffolding": {
                 "high": {
-                  "example": "TECHNICIAN'S PERSPECTIVE SUMMARY\n\nGiorgos Petrou, the installation technician, provided the following account:\n\nWHAT GIORGOS CLAIMS HAPPENED:\nGiorgos stated that he had installed a ceiling unit in a bakery on 2 June. He explained that the ovens added a lot of heat. He claimed that the unit was the right size for the shop.\n\nEVIDENCE SUPPORTING HIS ACCOUNT:\nThe test results show that the shop cooled to 22 °C with the ovens off.\n\nGAPS OR LIMITATIONS IN HIS ACCOUNT:\nGiorgos did not measure the shop before the installation.\n\nKEY QUESTION FOR RESOLUTION:\nGiorgos believes the problem is the oven heat, not the unit.",
+                  "example": "TECHNICIAN'S PERSPECTIVE SUMMARY\n\nGiorgos Petrou, the installation technician, provided the following account:\n\nWHAT GIORGOS CLAIMS HAPPENED:\nGiorgos stated that he had installed a ceiling unit in a bakery on 2 June. He explained that the ovens added a lot of heat. He claimed that the unit was the right size for the shop.\n\nEVIDENCE SUPPORTING HIS ACCOUNT:\nThe test results show that the shop cooled to 22°C with the ovens off.\n\nGAPS OR LIMITATIONS IN HIS ACCOUNT:\nGiorgos did not measure the shop before the installation.\n\nKEY QUESTION FOR RESOLUTION:\nGiorgos believes the problem is the oven heat, not the unit.",
                   "template": "TECHNICIAN'S PERSPECTIVE SUMMARY\n\nAndreas Vlachos, the installation technician, provided the following account:\n\nWHAT ANDREAS CLAIMS HAPPENED:\n\nRegarding the installation:\n• Andreas stated that he installed the unit on _______________\n• He explained that the apartment was _______________\n• According to Andreas, he informed the customer that _______________\n\nRegarding the limitations:\n• The technician claimed that _______________\n• He pointed out that the outdoor unit location _______________\n• Andreas mentioned that the window insulation _______________\n\nRegarding the follow-up visit:\n• According to his account, when he returned _______________\n• He reported that the system was _______________\n• Andreas said that he observed _______________\n• He stated that he advised the customer to _______________\n\nEVIDENCE SUPPORTING HIS ACCOUNT:\n• Installation records show _______________\n• Test results indicate _______________\n• Customer signature confirms _______________\n\nGAPS OR LIMITATIONS IN HIS ACCOUNT:\n• Andreas did not document _______________\n• There is no written record of _______________\n• His account does not address _______________\n\nKEY QUESTION FOR RESOLUTION:\nAndreas believes the problem is _______________, not _______________",
                   "answers": [
                     {"accept":{"en":["march 15","15 march","15/3","3/15","15.3","2024-03-15"],"el":["15 μαρτιου","δεκαπεντε μαρτιου","15/3","15.3"],"also":["δεκα πέντε Μαρτίου","δεκάτη πέμπτη Μαρτίου","15 Μάρτη"]},"hint":{"en":"The installation record panel shows the date.","el":"Ο πίνακας αρχείων εγκατάστασης δείχνει την ημερομηνία."}},
@@ -5806,7 +5806,7 @@ const SCENARIOS_DATA = {
               ],
               "scaffolding": {
                 "high": {
-                  "example": "CUSTOMER'S PERSPECTIVE SUMMARY\n\nEleni Daskalaki, the bakery owner, provided the following account:\n\nWHAT ELENI CLAIMS HAPPENED:\nEleni stated that she had asked for a unit for the whole shop. She explained that she expected 24 °C on summer mornings. She said that the shop reached 30 °C in July.\n\nCOMPARISON WITH TECHNICIAN'S ACCOUNT:\nBoth agree that the unit works with the ovens off. Giorgos claimed the size was right, but Eleni said the shop never cooled down.\n\nTHIRD PARTY INVOLVEMENT:\nThe supplier's brochure promised cooling for 60 m².\n\nCUSTOMER'S DESIRED OUTCOME:\nEleni is requesting a second unit at cost price because she believes the size was wrong.",
+                  "example": "CUSTOMER'S PERSPECTIVE SUMMARY\n\nEleni Daskalaki, the bakery owner, provided the following account:\n\nWHAT ELENI CLAIMS HAPPENED:\nEleni stated that she had asked for a unit for the whole shop. She explained that she expected 24°C on summer mornings. She said that the shop reached 30°C in July.\n\nCOMPARISON WITH TECHNICIAN'S ACCOUNT:\nBoth agree that the unit works with the ovens off. Giorgos claimed the size was right, but Eleni said the shop never cooled down.\n\nTHIRD PARTY INVOLVEMENT:\nThe supplier's brochure promised cooling for 60 m².\n\nCUSTOMER'S DESIRED OUTCOME:\nEleni is requesting a second unit at cost price because she believes the size was wrong.",
                   "template": "CUSTOMER'S PERSPECTIVE SUMMARY\n\nSofia Michailidou, the customer, provided the following account:\n\nWHAT SOFIA CLAIMS HAPPENED:\n\nBefore installation:\n• Sofia stated that she told the salesperson _______________\n• According to Sofia, the salesperson said the unit would be _______________\n• She explained that she expected _______________\n\nDuring installation:\n• The customer reported that the technician mentioned _______________\n• She said she understood this to mean _______________\n• Sofia claimed she was not told _______________\n\nAfter installation:\n• According to her account, the apartment temperature _______________\n• She stated that when she called for help _______________\n• Sofia felt that the technician _______________\n\nCOMPARISON WITH TECHNICIAN'S ACCOUNT:\n\nPoints of agreement:\n• Both parties agree that _______________\n• The records confirm _______________\n\nPoints of conflict:\n• Andreas claimed _______________, but Sofia said _______________\n• The technician stated _______________, however the customer experienced _______________\n\nTHIRD PARTY INVOLVEMENT:\nThe salesperson (not Andreas) told Sofia _______________\nThis created an expectation that _______________\n\nCUSTOMER'S DESIRED OUTCOME:\nSofia is requesting _______________ because she believes _______________",
                   "answers": [
                     {"accept":{"en":["whole apartment","entire apartment","cool the whole","cool the entire","ολο","ολοκληρ"],"el":["ολο το διαμερισμα","ολοκληρο","ολο"],"also":["all the apartment","whole flat","entire flat","whole house","whole home","all rooms","every room","cool everything"]},"hint":{"en":"What did Sofia say she wanted the unit to cool?","el":"Τι είπε η Σοφία ότι ήθελε να ψύχει η μονάδα;"}},
@@ -7819,8 +7819,8 @@ const SCENARIOS_DATA = {
                 {
                   "id": "hvac05_temp_climbing",
                   "label": {
-                    "en": "Cooler temperature +5 °C",
-                    "el": "Θερμοκρασία θαλάμου +5 °C"
+                    "en": "Cooler temperature +5°C",
+                    "el": "Θερμοκρασία θαλάμου +5°C"
                   },
                   "observationPrompt": {
                     "en": "Assess the consequence of this reading for stored product.",
@@ -7832,8 +7832,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["narrator", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Already above the 0–4 °C target for seafood. At the current rise rate the cooler reaches +7 °C, the limit in the restaurant's own food-safety plan (HACCP), within about 2.5 hours.",
-                    "el": "Ήδη πάνω από τον στόχο των 0–4 °C για τα θαλασσινά. Με τον τρέχοντα ρυθμό ανόδου, ο θάλαμος φτάνει τους +7 °C, το όριο στο σχέδιο ασφάλειας τροφίμων (HACCP) του ίδιου του εστιατορίου, σε περίπου 2,5 ώρες."
+                    "en": "Already above the 0–4°C target for seafood. At the current rise rate the cooler reaches +7°C, the limit in the restaurant's own food-safety plan (HACCP), within about 2.5 hours.",
+                    "el": "Ήδη πάνω από τον στόχο των 0–4°C για τα θαλασσινά. Με τον τρέχοντα ρυθμό ανόδου, ο θάλαμος φτάνει τους +7°C, το όριο στο σχέδιο ασφάλειας τροφίμων (HACCP) του ίδιου του εστιατορίου, σε περίπου 2,5 ώρες."
                   },
                   "reportFieldKey": "cooler_temp_status",
                   "required": true,
@@ -8130,7 +8130,7 @@ const SCENARIOS_DATA = {
               ],
               "scaffolding": {
                 "high": {
-                  "template": "DECISION EMAIL TO THE SUPERVISOR\n\nTo: Our supervisor\nFrom: _______________\nDate: _______________\nSubject: Walk-in cooler at Taverna Thalassa\n\nWHAT WE FOUND:\nThe part that failed, and how: _______________\nSuction pressure (normal 2-3 bar): _______________\nCooler temperature (target 0-4 °C): _______________\nMarks on the old valve and what they show: _______________\n\nWHAT IS AT RISK:\nWhat the owner can lose: _______________\nTime until the seafood reaches +7 °C: _______________\n\nTHE THREE OPTIONS:\nProblem with the valve in the van: _______________\nWhen the correct valve can be here: _______________\nDanger of the capillary tube: _______________\n\nOUR DECISION:\nThe option we chose: _______________\nThe main reason: _______________\n\nIF THE PLAN FAILS:\nWhat we will do: _______________",
+                  "template": "DECISION EMAIL TO THE SUPERVISOR\n\nTo: Our supervisor\nFrom: _______________\nDate: _______________\nSubject: Walk-in cooler at Taverna Thalassa\n\nWHAT WE FOUND:\nThe part that failed, and how: _______________\nSuction pressure (normal 2-3 bar): _______________\nCooler temperature (target 0-4°C): _______________\nMarks on the old valve and what they show: _______________\n\nWHAT IS AT RISK:\nWhat the owner can lose: _______________\nTime until the seafood reaches +7°C: _______________\n\nTHE THREE OPTIONS:\nProblem with the valve in the van: _______________\nWhen the correct valve can be here: _______________\nDanger of the capillary tube: _______________\n\nOUR DECISION:\nThe option we chose: _______________\nThe main reason: _______________\n\nIF THE PLAN FAILS:\nWhat we will do: _______________",
                   "answers": [
                     null,
                     null,
@@ -8245,8 +8245,8 @@ const SCENARIOS_DATA = {
                 {
                   "id": "hvac05_product_temp_12c",
                   "label": {
-                    "en": "Product temperature now 8 °C",
-                    "el": "Θερμοκρασία προϊόντων τώρα 8 °C"
+                    "en": "Product temperature now 8°C",
+                    "el": "Θερμοκρασία προϊόντων τώρα 8°C"
                   },
                   "observationPrompt": {
                     "en": "Determine what this means for the seafood inventory.",
@@ -8258,8 +8258,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["navigator", "narrator"],
                   "expectedDiagnosis": {
-                    "en": "Above the +7 °C limit in the restaurant's food-safety plan. All product must be discarded regardless of repair outcome — the cold-chain break is already irreversible.",
-                    "el": "Πάνω από το όριο των +7 °C στο σχέδιο ασφάλειας τροφίμων του εστιατορίου. Όλα τα προϊόντα πρέπει να απορριφθούν ανεξάρτητα από το αποτέλεσμα της επισκευής — η ρήξη της ψυκτικής αλυσίδας είναι ήδη μη αναστρέψιμη."
+                    "en": "Above the +7°C limit in the restaurant's food-safety plan. All product must be discarded regardless of repair outcome — the cold-chain break is already irreversible.",
+                    "el": "Πάνω από το όριο των +7°C στο σχέδιο ασφάλειας τροφίμων του εστιατορίου. Όλα τα προϊόντα πρέπει να απορριφθούν ανεξάρτητα από το αποτέλεσμα της επισκευής — η ρήξη της ψυκτικής αλυσίδας είναι ήδη μη αναστρέψιμη."
                   },
                   "reportFieldKey": "product_temp_consequence",
                   "required": true,
@@ -8578,7 +8578,7 @@ const SCENARIOS_DATA = {
               ],
               "scaffolding": {
                 "high": {
-                  "template": "INCIDENT REPORT ENTRY\n\nSite: Taverna Thalassa, walk-in cooler\nDate and time: _______________\nWritten by: _______________\n\nSTATUS NOW:\nProduct temperature (+7 °C is the limit in the plan): _______________\nCompressor temperature and condition: _______________\nService report when we checked it: _______________\nWhat the inspector has on file: _______________\n\nWHAT HAPPENED BEFORE:\nEarlier work on the same valve: _______________\nWhy no courier came tonight: _______________\n\nDECISIONS AND REASONS:\nWhat happens to the seafood, and why: _______________\nWhat we write about the parts we used: _______________\nWhat we told the inspector: _______________\n\nNEXT STEPS:\nFor the compressor: _______________\nWhen the correct valve arrives: _______________\nThe order at risk, its value and its day: _______________\nWhat we check until the repair is finished: _______________",
+                  "template": "INCIDENT REPORT ENTRY\n\nSite: Taverna Thalassa, walk-in cooler\nDate and time: _______________\nWritten by: _______________\n\nSTATUS NOW:\nProduct temperature (+7°C is the limit in the plan): _______________\nCompressor temperature and condition: _______________\nService report when we checked it: _______________\nWhat the inspector has on file: _______________\n\nWHAT HAPPENED BEFORE:\nEarlier work on the same valve: _______________\nWhy no courier came tonight: _______________\n\nDECISIONS AND REASONS:\nWhat happens to the seafood, and why: _______________\nWhat we write about the parts we used: _______________\nWhat we told the inspector: _______________\n\nNEXT STEPS:\nFor the compressor: _______________\nWhen the correct valve arrives: _______________\nThe order at risk, its value and its day: _______________\nWhat we check until the repair is finished: _______________",
                   "answers": [
                     null,
                     null,
@@ -9539,7 +9539,7 @@ const SCENARIOS_DATA = {
               ],
               "scaffolding": {
                 "high": {
-                  "template": "COORDINATION EMAIL TO BOTH TEAMS\n\nTo: Alexis Papadimitriou (HVAC) and Maria Stefanidou (Electrical)\nFrom: _______________\nDate: _______________\nSubject: Cable tray in the server room\n\nTHE CONFLICT:\nWhat blocks the cold air: _______________\nTemperature at the racks (limit 35 °C): _______________\nHow the two plans came into conflict: _______________\n\nWHAT EACH TEAM IS WORRIED ABOUT:\nHVAC team: _______________\nElectrical team: _______________\n\nWHAT IT COSTS TO WAIT:\nFor each day after the deadline: _______________\nPUE penalty for one year: _______________\nTime we have to agree: _______________\n\nWHAT IS POSSIBLE:\nWhat the load certificate allows: _______________\nAnother route for the cables: _______________\n\nOUR PROPOSAL:\nWhat we propose: _______________\nWhat each team gives and gets: _______________\nNext step, who and by when: _______________",
+                  "template": "COORDINATION EMAIL TO BOTH TEAMS\n\nTo: Alexis Papadimitriou (HVAC) and Maria Stefanidou (Electrical)\nFrom: _______________\nDate: _______________\nSubject: Cable tray in the server room\n\nTHE CONFLICT:\nWhat blocks the cold air: _______________\nTemperature at the racks (limit 35°C): _______________\nHow the two plans came into conflict: _______________\n\nWHAT EACH TEAM IS WORRIED ABOUT:\nHVAC team: _______________\nElectrical team: _______________\n\nWHAT IT COSTS TO WAIT:\nFor each day after the deadline: _______________\nPUE penalty for one year: _______________\nTime we have to agree: _______________\n\nWHAT IS POSSIBLE:\nWhat the load certificate allows: _______________\nAnother route for the cables: _______________\n\nOUR PROPOSAL:\nWhat we propose: _______________\nWhat each team gives and gets: _______________\nNext step, who and by when: _______________",
                   "answers": [
                     null,
                     null,
@@ -10693,8 +10693,8 @@ const SCENARIOS_DATA = {
                     "el": "Συνθήκες Διαδρόμου"
                   },
                   "content": {
-                    "en": "Air temperature: 19 °C, steady since 08:00\nWall sleeve: W2\nCold room: CR-2, designed for +2 °C",
-                    "el": "Θερμοκρασία αέρα: 19 °C, σταθερή από τις 08:00\nΧιτώνιο διέλευσης: W2\nΘάλαμος: CR-2, σχεδιασμένος για +2 °C"
+                    "en": "Air temperature: 19°C, steady since 08:00\nWall sleeve: W2\nCold room: CR-2, designed for +2°C",
+                    "el": "Θερμοκρασία αέρα: 19°C, σταθερή από τις 08:00\nΧιτώνιο διέλευσης: W2\nΘάλαμος: CR-2, σχεδιασμένος για +2°C"
                   },
                   "position": {
                     "x": -0.3,
@@ -10730,8 +10730,8 @@ const SCENARIOS_DATA = {
                     "critic"
                   ],
                   "expectedDiagnosis": {
-                    "en": "The pipework lost 2.5 bar in one hour while the corridor stayed at 19 °C, so the system is not leak-tight and the test has failed.",
-                    "el": "Οι σωληνώσεις έχασαν 2,5 bar σε μία ώρα ενώ ο διάδρομος έμεινε στους 19 °C, άρα το σύστημα δεν είναι στεγανό και η δοκιμή απέτυχε."
+                    "en": "The pipework lost 2.5 bar in one hour while the corridor stayed at 19°C, so the system is not leak-tight and the test has failed.",
+                    "el": "Οι σωληνώσεις έχασαν 2,5 bar σε μία ώρα ενώ ο διάδρομος έμεινε στους 19°C, άρα το σύστημα δεν είναι στεγανό και η δοκιμή απέτυχε."
                   },
                   "reportFieldKey": "pressure_test_result",
                   "required": true,
@@ -11330,8 +11330,8 @@ const SCENARIOS_DATA = {
               }
             },
             "keyDiscovery": {
-              "en": "The nitrogen test failed: 30 bar fell to 27.5 bar in one hour at a steady 19 °C. The leak is at tee J4; joint J7 was brazed without nitrogen flowing, two pipe clips are missing, and wall sleeve W2 is still open.",
-              "el": "Η δοκιμή αζώτου απέτυχε: τα 30 bar έπεσαν στα 27,5 bar σε μία ώρα με σταθερή θερμοκρασία 19 °C. Η διαρροή είναι στο ταφ J4· η σύνδεση J7 κολλήθηκε χωρίς ροή αζώτου, λείπουν δύο στηρίγματα και το χιτώνιο W2 είναι ακόμη ανοιχτό."
+              "en": "The nitrogen test failed: 30 bar fell to 27.5 bar in one hour at a steady 19°C. The leak is at tee J4; joint J7 was brazed without nitrogen flowing, two pipe clips are missing, and wall sleeve W2 is still open.",
+              "el": "Η δοκιμή αζώτου απέτυχε: τα 30 bar έπεσαν στα 27,5 bar σε μία ώρα με σταθερή θερμοκρασία 19°C. Η διαρροή είναι στο ταφ J4· η σύνδεση J7 κολλήθηκε χωρίς ροή αζώτου, λείπουν δύο στηρίγματα και το χιτώνιο W2 είναι ακόμη ανοιχτό."
             },
             "transitionHook": {
               "en": "The crew repairs the faults and the re-test holds 30 bar. Now go out to condensing unit CU-1: the system has to be evacuated, charged and signed off before Thursday morning.",
@@ -11845,8 +11845,8 @@ const SCENARIOS_DATA = {
               ],
               "scaffolding": {
                 "high": {
-                  "example": "COMMISSIONING STATUS\nCold room CR-1\n\nDear Ms Alexiou,\n\nWe tested your new flower cold room today.\n\nWHAT WE FOUND:\n• Vacuum 10 minutes after isolation: 380 microns (limit: 500 microns)\n• No leaks found.\n• Superheat 11 K, above the 5 to 8 K target.\n\nWHAT IT MEANS FOR YOU:\nThe system is tight and dry, but the expansion valve needs a small adjustment before we sign the sheet.\n\nOUR PLAN:\n1. Adjust the valve tomorrow at 09:00.\n2. Record the superheat again, sign the commissioning sheet and fix the F-gas label.\n\nThe cold room will be at +4 °C by: Wednesday, 12:00\n\nKind regards,\nKostas Raptis, CoolTech Services",
-                  "template": "COMMISSIONING STATUS\nCold room CR-2\n\nDear Mr Petridis,\n\nWe started the evacuation and commissioning of your new cold room today.\n\nWHAT WE FOUND:\n• Vacuum 10 minutes after isolation: ___ microns (limit: 500 microns)\n• Leak found at: _______________\n• Refrigerant cylinder standing: _______________\n• Unit mounting: _______________\n\nWHAT IT MEANS FOR YOU:\nWe cannot charge the system until _______________.\n\nOUR PLAN:\n1. Make the joint again and repeat the evacuation on: _______________\n2. Charge ___ kg of R-448A as _______________\n3. Fit anti-vibration mounts under the unit\n4. Complete the commissioning sheet and fix the F-gas label\n\nThe cold room will be at +2 °C by: _______________\n\nKind regards,\n_______________\nCoolTech Services",
+                  "example": "COMMISSIONING STATUS\nCold room CR-1\n\nDear Ms Alexiou,\n\nWe tested your new flower cold room today.\n\nWHAT WE FOUND:\n• Vacuum 10 minutes after isolation: 380 microns (limit: 500 microns)\n• No leaks found.\n• Superheat 11 K, above the 5 to 8 K target.\n\nWHAT IT MEANS FOR YOU:\nThe system is tight and dry, but the expansion valve needs a small adjustment before we sign the sheet.\n\nOUR PLAN:\n1. Adjust the valve tomorrow at 09:00.\n2. Record the superheat again, sign the commissioning sheet and fix the F-gas label.\n\nThe cold room will be at +4°C by: Wednesday, 12:00\n\nKind regards,\nKostas Raptis, CoolTech Services",
+                  "template": "COMMISSIONING STATUS\nCold room CR-2\n\nDear Mr Petridis,\n\nWe started the evacuation and commissioning of your new cold room today.\n\nWHAT WE FOUND:\n• Vacuum 10 minutes after isolation: ___ microns (limit: 500 microns)\n• Leak found at: _______________\n• Refrigerant cylinder standing: _______________\n• Unit mounting: _______________\n\nWHAT IT MEANS FOR YOU:\nWe cannot charge the system until _______________.\n\nOUR PLAN:\n1. Make the joint again and repeat the evacuation on: _______________\n2. Charge ___ kg of R-448A as _______________\n3. Fit anti-vibration mounts under the unit\n4. Complete the commissioning sheet and fix the F-gas label\n\nThe cold room will be at +2°C by: _______________\n\nKind regards,\n_______________\nCoolTech Services",
                   "answers": [
                     {
                       "num": {
@@ -15566,7 +15566,7 @@ const SCENARIOS_DATA = {
               ],
               "scaffolding": {
                 "high": {
-                  "example": "GUEST COMPLAINT INVESTIGATION\nCase: The wedding dinner complaint\n\nTHE COMPLAINT:\nThe bride's family complained that dinner was served 50 minutes late and the terrace was too cold. They posted it on Google Reviews.\n\nEVIDENCE WE EXAMINED:\nThe kitchen log: main course out at 21:50; the event order said 21:00. Weather report: 14 °C.\n\nFACTS OUR TEAM VERIFIED:\nDinner was 50 minutes late. No heaters were ordered.\n\nWHAT THE EVIDENCE CONFIRMS SO FAR:\nBoth complaints are confirmed.\n\nPRELIMINARY CAUSE:\nThe kitchen received the final guest list late.\n\nNEXT STEPS IN THE INVESTIGATION:\n1. Interview the head waiter. 2. Find the email with the guest list.",
+                  "example": "GUEST COMPLAINT INVESTIGATION\nCase: The wedding dinner complaint\n\nTHE COMPLAINT:\nThe bride's family complained that dinner was served 50 minutes late and the terrace was too cold. They posted it on Google Reviews.\n\nEVIDENCE WE EXAMINED:\nThe kitchen log: main course out at 21:50; the event order said 21:00. Weather report: 14°C.\n\nFACTS OUR TEAM VERIFIED:\nDinner was 50 minutes late. No heaters were ordered.\n\nWHAT THE EVIDENCE CONFIRMS SO FAR:\nBoth complaints are confirmed.\n\nPRELIMINARY CAUSE:\nThe kitchen received the final guest list late.\n\nNEXT STEPS IN THE INVESTIGATION:\n1. Interview the head waiter. 2. Find the email with the guest list.",
                   "template": "GUEST COMPLAINT INVESTIGATION\n\nCase: The conference complaint\nDate: _______________\nInvestigating team: _______________\n\nTHE COMPLAINT:\nWho complained: _______________\nMain problems the client reported: _______________\nWhere the complaint was published: _______________\n\nEVIDENCE WE EXAMINED:\nRecord 1 and what it showed: _______________\nRecord 2 and what it showed: _______________\nRecord 3 and what it showed: _______________\n\nFACTS OUR TEAM VERIFIED:\nFact 1: _______________\nFact 2: _______________\nFact 3: _______________\nFact 4: _______________\n\nWHAT THE EVIDENCE CONFIRMS SO FAR:\nComplaints confirmed by the evidence: _______________\nClaims not yet explained: _______________\n\nPRELIMINARY CAUSE:\nThe service failed mainly because: _______________\n\nNEXT STEPS IN THE INVESTIGATION:\n1. Person or team to interview: _______________\n2. Record still missing: _______________",
                   "answers": [
                     null,

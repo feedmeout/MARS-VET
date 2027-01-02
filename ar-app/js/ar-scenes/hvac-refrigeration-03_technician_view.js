@@ -151,19 +151,19 @@
                     q: { en: 'Outlet grille temperature?', el: 'Θερμοκρασία γρίλιας εξαγωγής;' },
                     opts: [
                         { label: { en: 'Running hot', el: 'Υψηλή' }, ok: true },
-                        { label: { en: 'Normal', el: 'Κανονική' }, ok: false, why: { en: '“Normal” would mean a cooler grille — but the thermal scan shows 52 °C.', el: 'το «Κανονική» θα σήμαινε γρίλια σε χαμηλότερη, συνηθισμένη θερμοκρασία — όμως η θερμική σάρωση δείχνει 52 °C.' } }
+                        { label: { en: 'Normal', el: 'Κανονική' }, ok: false, why: { en: '“Normal” would mean a cooler grille — but the thermal scan shows 52°C.', el: 'το «Κανονική» θα σήμαινε γρίλια σε χαμηλότερη, συνηθισμένη θερμοκρασία — όμως η θερμική σάρωση δείχνει 52°C.' } }
                     ]
                 },
                 note: {
                     term: { en: 'reveals', el: 'αποκαλύπτει' },
                     gloss: { en: 'shows something that was not obvious', el: 'δείχνει κάτι που δεν ήταν εμφανές' },
                     pre: { en: 'The thermal scan ', el: 'Η θερμική σάρωση ' },
-                    post: { en: ' an outlet grille at 52 °C, hotter than normal.', el: ' γρίλια εξαγωγής στους 52 °C, πιο ζεστή από το κανονικό.' },
-                    hint: { en: 'The scan shows a hot reading that was not obvious — it ___ 52 °C.', el: 'Η σάρωση δείχνει μια ζεστή ένδειξη που δεν φαινόταν — ___ τους 52 °C.' },
+                    post: { en: ' an outlet grille at 52°C, hotter than normal.', el: ' γρίλια εξαγωγής στους 52°C, πιο ζεστή από το κανονικό.' },
+                    hint: { en: 'The scan shows a hot reading that was not obvious — it ___ 52°C.', el: 'Η σάρωση δείχνει μια ζεστή ένδειξη που δεν φαινόταν — ___ τους 52°C.' },
                     options: [
                         { word: { en: 'reveals', el: 'αποκαλύπτει' }, ok: true },
-                        { word: { en: 'conceals', el: 'κρύβει' }, ok: false, why: { en: 'to conceal is to hide something — but the scan shows the 52 °C reading.', el: 'το «κρύβει» σημαίνει αποκρύπτει κάτι — όμως η σάρωση δείχνει την ένδειξη των 52 °C, δεν την κρύβει.' } },
-                        { word: { en: 'lowers', el: 'μειώνει' }, ok: false, why: { en: 'to lower is to bring a value down — but the scan just measures 52 °C.', el: 'το «μειώνει» σημαίνει ρίχνει μια τιμή — όμως η σάρωση απλώς μετρά τους 52 °C, δεν τους αλλάζει.' } }
+                        { word: { en: 'conceals', el: 'κρύβει' }, ok: false, why: { en: 'to conceal is to hide something — but the scan shows the 52°C reading.', el: 'το «κρύβει» σημαίνει αποκρύπτει κάτι — όμως η σάρωση δείχνει την ένδειξη των 52°C, δεν την κρύβει.' } },
+                        { word: { en: 'lowers', el: 'μειώνει' }, ok: false, why: { en: 'to lower is to bring a value down — but the scan just measures 52°C.', el: 'το «μειώνει» σημαίνει ρίχνει μια τιμή — όμως η σάρωση απλώς μετρά τους 52°C, δεν τους αλλάζει.' } }
                     ]
                 }
             },

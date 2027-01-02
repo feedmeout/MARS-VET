@@ -82,18 +82,18 @@
                     q: { en: 'Temperature against target?', el: 'Θερμοκρασία ως προς τον στόχο;' },
                     opts: [
                         { label: { en: 'Out of spec', el: 'Εκτός ορίων' }, ok: true },
-                        { label: { en: 'Within spec', el: 'Εντός ορίων' }, ok: false, why: { en: '“Within spec” would mean a reading on target — but the display shows 6 °C.', el: 'το «Εντός ορίων» θα σήμαινε ένδειξη μέσα στον στόχο — όμως η οθόνη δείχνει 6 °C.' } }
+                        { label: { en: 'Within spec', el: 'Εντός ορίων' }, ok: false, why: { en: '“Within spec” would mean a reading on target — but the display shows 6°C.', el: 'το «Εντός ορίων» θα σήμαινε ένδειξη μέσα στον στόχο — όμως η οθόνη δείχνει 6°C.' } }
                     ]
                 },
                 note: {
                     term: { en: 'exceeds', el: 'υπερβαίνει' },
                     gloss: { en: 'rises above the allowed limit', el: 'ξεπερνά το επιτρεπτό όριο' },
-                    pre: { en: 'At 6 °C, the cooler ', el: 'Στους 6 °C, ο θάλαμος ' },
-                    post: { en: ' the 2–4 °C target.', el: ' τον στόχο των 2–4 °C.' },
-                    hint: { en: '6 °C sits above the 4 °C limit — what does the reading do to it?', el: 'Οι 6 °C είναι πάνω από το όριο των 4 °C — τι κάνει η ένδειξη;' },
+                    pre: { en: 'At 6°C, the cooler ', el: 'Στους 6°C, ο θάλαμος ' },
+                    post: { en: ' the 2–4°C target.', el: ' τον στόχο των 2–4°C.' },
+                    hint: { en: '6°C sits above the 4°C limit — what does the reading do to it?', el: 'Οι 6°C είναι πάνω από το όριο των 4°C — τι κάνει η ένδειξη;' },
                     options: [
                         { word: { en: 'exceeds', el: 'υπερβαίνει' }, ok: true },
-                        { word: { en: 'meets', el: 'πληροί' }, ok: false, why: { en: 'to meet a target is to reach it exactly — but 6 °C is above it.', el: 'το «πληροί» σημαίνει φτάνει ακριβώς τον στόχο — όμως οι 6 °C είναι πάνω από αυτόν.' } },
+                        { word: { en: 'meets', el: 'πληροί' }, ok: false, why: { en: 'to meet a target is to reach it exactly — but 6°C is above it.', el: 'το «πληροί» σημαίνει φτάνει ακριβώς τον στόχο — όμως οι 6°C είναι πάνω από αυτόν.' } },
                         { word: { en: 'holds', el: 'διατηρεί' }, ok: false, why: { en: 'to hold is to keep steady in range — but the reading is past the limit.', el: 'το «διατηρεί» σημαίνει κρατά σταθερή τη θερμοκρασία εντός ορίων — όμως η ένδειξη έχει ξεπεράσει το όριο.' } }
                     ]
                 }

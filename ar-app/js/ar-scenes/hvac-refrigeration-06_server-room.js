@@ -147,7 +147,7 @@
                     term: { en: 'surpasses', el: 'ξεπερνά' },
                     gloss: { en: 'goes beyond, higher than', el: 'πάει πιο πάνω, ξεπερνά' },
                     pre: { en: 'The CFD map shows the rack inlet ', el: 'Ο χάρτης CFD δείχνει την είσοδο rack να ' },
-                    post: { en: ' the 35 °C limit, at 38 °C.', el: ' το όριο των 35 °C, στους 38 °C.' },
+                    post: { en: ' the 35°C limit, at 38°C.', el: ' το όριο των 35°C, στους 38°C.' },
                     hint: { en: '38 is above the 35 limit — the inlet temperature ___ it.', el: 'Οι 38 είναι πάνω από το όριο των 35 — η είσοδος το ___.' },
                     options: [
                         { word: { en: 'surpasses', el: 'ξεπερνά' }, ok: true },

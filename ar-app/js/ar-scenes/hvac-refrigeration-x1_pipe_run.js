@@ -206,7 +206,7 @@
                     hint: { en: 'Nothing holds the middle of the run up — the pipes are ___.', el: 'Τίποτα δεν κρατά τη μέση του δικτύου — οι σωλήνες ___.' },
                     options: [
                         { word: { en: 'sagging', el: 'κάνουν κοιλιά' }, ok: true },
-                        { word: { en: 'expanding', el: 'διαστέλλονται' }, ok: false, why: { en: 'to expand is to grow longer with heat — but the corridor stays at 19 °C.', el: 'το «διαστέλλονται» σημαίνει μακραίνουν με τη ζέστη — όμως ο διάδρομος μένει σταθερά στους 19 °C.' } },
+                        { word: { en: 'expanding', el: 'διαστέλλονται' }, ok: false, why: { en: 'to expand is to grow longer with heat — but the corridor stays at 19°C.', el: 'το «διαστέλλονται» σημαίνει μακραίνουν με τη ζέστη — όμως ο διάδρομος μένει σταθερά στους 19°C.' } },
                         { word: { en: 'vibrating', el: 'δονούνται' }, ok: false, why: { en: 'to vibrate is to shake quickly — but the system is not running yet.', el: 'το «δονούνται» σημαίνει τρέμουν γρήγορα πέρα δώθε — όμως το σύστημα δεν λειτουργεί ακόμη.' } }
                     ]
                 }

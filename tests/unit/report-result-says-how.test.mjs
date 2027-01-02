@@ -135,7 +135,7 @@ test('each checked blank carries its matching answer to the result', () => {
         answers: [null, { num: { value: 6, tol: 0.5 }, unit: '°C' }, { accept: { en: ['ice', 'iced'] } }],
         fieldValues: ['x', '9', ''], fieldLabels: ['a', 'Actual temperature', 'Coil condition'],
     }, { graded: 'answers' }));
-    assert.deepEqual(blanks.map((b) => b.expected), ['6 °C', 'iced']);
+    assert.deepEqual(blanks.map((b) => b.expected), ['6°C', 'iced']);
 });
 
 function outcome(scenario) {

@@ -130,18 +130,18 @@
                     q: { en: 'Product temperature?', el: 'Θερμοκρασία προϊόντος;' },
                     opts: [
                         { label: { en: 'Above safe limit', el: 'Πάνω από το ασφαλές' }, ok: true },
-                        { label: { en: 'Safe', el: 'Ασφαλής' }, ok: false, why: { en: '“Safe” would mean product held below 4 °C — but it reads +8 °C.', el: 'το «Ασφαλής» θα σήμαινε προϊόν κάτω από τους 4 °C — όμως η ένδειξη είναι +8 °C.' } }
+                        { label: { en: 'Safe', el: 'Ασφαλής' }, ok: false, why: { en: '“Safe” would mean product held below 4°C — but it reads +8°C.', el: 'το «Ασφαλής» θα σήμαινε προϊόν κάτω από τους 4°C — όμως η ένδειξη είναι +8°C.' } }
                     ]
                 },
                 note: {
                     term: { en: 'overshot', el: 'ξεπεράσει' },
                     gloss: { en: 'gone past the safe limit', el: 'ξεπέρασε το ασφαλές όριο' },
                     pre: { en: 'The product temperature has ', el: 'Η θερμοκρασία του προϊόντος έχει ' },
-                    post: { en: ' the 4 °C safe limit, now at +8 °C.', el: ' το ασφαλές όριο των 4 °C, τώρα στους +8 °C.' },
-                    hint: { en: '+8 is past the 4 °C limit — the temperature has ___ it.', el: 'Στους +8 °C η θερμοκρασία έχει ___ το όριο των 4 °C.' },
+                    post: { en: ' the 4°C safe limit, now at +8°C.', el: ' το ασφαλές όριο των 4°C, τώρα στους +8°C.' },
+                    hint: { en: '+8 is past the 4°C limit — the temperature has ___ it.', el: 'Στους +8°C η θερμοκρασία έχει ___ το όριο των 4°C.' },
                     options: [
                         { word: { en: 'overshot', el: 'ξεπεράσει' }, ok: true },
-                        { word: { en: 'met', el: 'πιάσει' }, ok: false, why: { en: 'to meet a limit is to reach it exactly — but +8 °C is well beyond.', el: 'το «πιάσει» σημαίνει φτάνει ακριβώς στο όριο — όμως οι +8 °C είναι αρκετά πιο πάνω.' } },
+                        { word: { en: 'met', el: 'πιάσει' }, ok: false, why: { en: 'to meet a limit is to reach it exactly — but +8°C is well beyond.', el: 'το «πιάσει» σημαίνει φτάνει ακριβώς στο όριο — όμως οι +8°C είναι αρκετά πιο πάνω.' } },
                         { word: { en: 'held', el: 'κρατήσει' }, ok: false, why: { en: 'to hold is to keep steady in range — but the reading climbed past the limit.', el: 'το «κρατήσει» σημαίνει μένει σταθερή εντός ορίων — όμως η ένδειξη ανέβηκε πάνω από το όριο.' } }
                     ]
                 }
@@ -159,19 +159,19 @@
                     q: { en: 'Compressor temperature?', el: 'Θερμοκρασία συμπιεστή;' },
                     opts: [
                         { label: { en: 'Running hot', el: 'Υπερθερμασμένος' }, ok: true },
-                        { label: { en: 'Normal', el: 'Κανονική' }, ok: false, why: { en: '“Normal” would mean a compressor at its usual running temperature — but it reads 92 °C.', el: 'το «Κανονική» θα σήμαινε συμπιεστή στη συνηθισμένη θερμοκρασία λειτουργίας — όμως η ένδειξη είναι 92 °C.' } }
+                        { label: { en: 'Normal', el: 'Κανονική' }, ok: false, why: { en: '“Normal” would mean a compressor at its usual running temperature — but it reads 92°C.', el: 'το «Κανονική» θα σήμαινε συμπιεστή στη συνηθισμένη θερμοκρασία λειτουργίας — όμως η ένδειξη είναι 92°C.' } }
                     ]
                 },
                 note: {
                     term: { en: 'overheating', el: 'υπερθερμαίνεται' },
                     gloss: { en: 'getting dangerously too hot', el: 'ζεσταίνεται επικίνδυνα πολύ' },
                     pre: { en: 'The compressor is ', el: 'Ο συμπιεστής ' },
-                    post: { en: ' at 92 °C, far hotter than normal running.', el: ' στους 92 °C, πολύ πιο ζεστός από το κανονικό.' },
-                    hint: { en: 'Getting dangerously too hot at 92 °C — the compressor is ___.', el: 'Ζεσταίνεται επικίνδυνα στους 92 °C — ο συμπιεστής ___.' },
+                    post: { en: ' at 92°C, far hotter than normal running.', el: ' στους 92°C, πολύ πιο ζεστός από το κανονικό.' },
+                    hint: { en: 'Getting dangerously too hot at 92°C — the compressor is ___.', el: 'Ζεσταίνεται επικίνδυνα στους 92°C — ο συμπιεστής ___.' },
                     options: [
                         { word: { en: 'overheating', el: 'υπερθερμαίνεται' }, ok: true },
-                        { word: { en: 'cooling', el: 'ψύχεται' }, ok: false, why: { en: 'cooling means dropping in temperature — but the compressor reads 92 °C, far above normal.', el: 'το «ψύχεται» σημαίνει πέφτει η θερμοκρασία — όμως ο συμπιεστής δείχνει 92 °C, πολύ πάνω από το κανονικό.' } },
-                        { word: { en: 'stabilising', el: 'σταθεροποιείται' }, ok: false, why: { en: 'to stabilise is to settle at a safe level — but 92 °C is too hot.', el: 'το «σταθεροποιείται» σημαίνει μένει σε ασφαλές επίπεδο — όμως οι 92 °C είναι πολύ πάνω από το κανονικό.' } }
+                        { word: { en: 'cooling', el: 'ψύχεται' }, ok: false, why: { en: 'cooling means dropping in temperature — but the compressor reads 92°C, far above normal.', el: 'το «ψύχεται» σημαίνει πέφτει η θερμοκρασία — όμως ο συμπιεστής δείχνει 92°C, πολύ πάνω από το κανονικό.' } },
+                        { word: { en: 'stabilising', el: 'σταθεροποιείται' }, ok: false, why: { en: 'to stabilise is to settle at a safe level — but 92°C is too hot.', el: 'το «σταθεροποιείται» σημαίνει μένει σε ασφαλές επίπεδο — όμως οι 92°C είναι πολύ πάνω από το κανονικό.' } }
                     ]
                 }
             },

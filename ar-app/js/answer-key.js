@@ -309,8 +309,8 @@
      */
     function expectedText(spec, lang, location) {
         if (spec === null || spec === undefined) return '';
-        // "6 °C", but "15%" and "4/10".
-        const unit = spec.unit ? (/^[%/]/.test(String(spec.unit)) ? '' : ' ') + spec.unit : '';
+        // "8 minutes", but "6°C", "15%" and "4/10".
+        const unit = spec.unit ? (/^[%/°]/.test(String(spec.unit)) ? '' : ' ') + spec.unit : '';
         if (spec.num) {
             const tol = typeof spec.num.tol === 'number' ? spec.num.tol : 0;
             return String(spec.num.value) + unit + (tol > 0 ? ' (±' + tol + ')' : '');
@@ -339,8 +339,8 @@
      */
     function firstAnswer(spec, location) {
         if (spec === null || spec === undefined) return '';
-        // "6 °C", but "15%" and "4/10", as in expectedText.
-        const unit = spec.unit ? (/^[%/]/.test(String(spec.unit)) ? '' : ' ') + spec.unit : '';
+        // "8 minutes", but "6°C", "15%" and "4/10", as in expectedText.
+        const unit = spec.unit ? (/^[%/°]/.test(String(spec.unit)) ? '' : ' ') + spec.unit : '';
         if (spec.num) return String(spec.num.value) + unit;
         if (spec.range) return spec.range.min + '–' + spec.range.max + unit;
         const acc = spec.accept || {};

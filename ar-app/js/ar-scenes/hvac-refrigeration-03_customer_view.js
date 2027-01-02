@@ -172,13 +172,13 @@
                     q: { en: 'Does the apartment cool?', el: 'Ψύχεται το διαμέρισμα;' },
                     opts: [
                         { label: { en: "Won't cool", el: 'Δεν ψύχεται' }, ok: true },
-                        { label: { en: 'Cools fine', el: 'Ψύχεται κανονικά' }, ok: false, why: { en: '“Cools fine” would mean reaching the setpoint — but at 36 °C outside, it stays hot.', el: 'το «Ψύχεται κανονικά» θα σήμαινε ότι φτάνει τη ρύθμιση — όμως με 36 °C έξω μένει ζεστό.' } }
+                        { label: { en: 'Cools fine', el: 'Ψύχεται κανονικά' }, ok: false, why: { en: '“Cools fine” would mean reaching the setpoint — but at 36°C outside, it stays hot.', el: 'το «Ψύχεται κανονικά» θα σήμαινε ότι φτάνει τη ρύθμιση — όμως με 36°C έξω μένει ζεστό.' } }
                     ]
                 },
                 note: {
                     term: { en: 'remains', el: 'παραμένει' },
                     gloss: { en: 'continues to stay in the same state', el: 'συνεχίζει να μένει στην ίδια κατάσταση' },
-                    pre: { en: 'With 36 °C outside, the apartment ', el: 'Με 36 °C έξω, το διαμέρισμα ' },
+                    pre: { en: 'With 36°C outside, the apartment ', el: 'Με 36°C έξω, το διαμέρισμα ' },
                     post: { en: ' hot and never reaches the setpoint.', el: ' ζεστό και δεν φτάνει ποτέ τη ρύθμιση.' },
                     hint: { en: 'It keeps staying hot — the apartment ___ hot.', el: 'Συνεχίζει να μένει ζεστό — το διαμέρισμα ___ ζεστό.' },
                     options: [

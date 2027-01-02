@@ -175,7 +175,7 @@ test('a teacher corrects the cooler reading, answer and comments, prints the key
     await recorder.fill((await recorder.inputValue()).replace('6°C', '8 °C'));
     const check = page.locator('#edit-role-checks');
     await expect(check).toContainText('Actual temperature');
-    await expect(check).toContainText('6 °C');
+    await expect(check).toContainText('6°C');
     await check.locator('#edit-expected-2-value').fill('8');
     await save.click();
     await expect(line).toHaveText(/Saved!/);
