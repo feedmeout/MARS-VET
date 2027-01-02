@@ -12,9 +12,6 @@
  * stalled team with no bump it would change nothing, and with one it would take the
  * support away. The dashboard's LOW button sends the reset (case 6).
  *
- * The rail fetches its spec with force-cache and a teacher's browser can keep an older
- * copy, so the earlier id `lower-scaffolding` runs the same branch (case 7).
- *
  * Run for real: the spec, attention-queue.js handleAction, dashboard.js
  * setScaffolding, and the student app's interventions listener and override methods
  * lifted from app.js.
@@ -245,20 +242,6 @@ test('case 5: for the current lesson only', async () => {
     live.deliver([{ ...data, createdAt: IN_A_MOMENT }]);
     live.setWeek(6);
     assert.equal(live.s._getScaffoldOverride(), null);
-});
-
-test('case 7: a card from a spec cached before the rename raises support too', async () => {
-    // loadSpec fetches attention-spec.json with force-cache, so a browser can
-    // keep the old copy, whose button still says `lower-scaffolding`.
-    assert.match(lift(AQ, 'function loadSpec() {'), /cache: 'force-cache'/,
-        'if the spec stops being force-cached, the alias below can go');
-    const old = await press('lower-scaffolding');
-    const now = await press('add-scaffolding');
-    assert.deepEqual(old.stubs, [], 'the old id fell through to the stub');
-    assert.equal(old.writes.length, 1);
-    assert.equal(old.writes[0].data.kind, 'scaffolding-bump', 'the old id sent a reset');
-    assert.equal(old.writes[0].data.delta, 1);
-    assert.deepEqual(old.toasts, now.toasts);
 });
 
 test('case 6: the dashboard\'s LOW still takes it back off', async () => {

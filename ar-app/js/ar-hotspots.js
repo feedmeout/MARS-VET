@@ -755,7 +755,7 @@
         if (_scenesSpec) return Promise.resolve(_scenesSpec);
         if (_scenesSpecPromise) return _scenesSpecPromise;
         const url = 'assets/scenes-spec.json';
-        _scenesSpecPromise = fetch(url, { cache: 'force-cache' })
+        _scenesSpecPromise = fetch(url, { cache: 'no-cache' })
             .then((res) => res.ok ? res.json() : null)
             .then((spec) => {
                 _scenesSpec = spec;
