@@ -6742,6 +6742,7 @@ class MARSVETApp {
             own.strip?.dispose?.();
             this._localFallbackUndo.delete(docId);
             this._localFallbackDocIds.delete(docId);
+            this._dropCheckOfReplaced?.(data);
             local = false;
         }
         if (local && !data.recordedAt) return;
@@ -6996,6 +6997,7 @@ class MARSVETApp {
             if (lf) {
                 if (lf.strip && typeof lf.strip.dispose === 'function') lf.strip.dispose();
                 this._localFallbackUndo.delete(docId);
+                this._dropCheckOfReplaced?.(data);
             }
         } catch (e) { /* the finalize below still runs */ }
         this._pendingSubmissions?.get(docId)?.clear();
@@ -7348,6 +7350,17 @@ class MARSVETApp {
         } catch (e) {
             console.warn('[Writing] Submission retraction could not run:', e);
         }
+    }
+
+    /**
+     * A teammate's report stands at the station where this phone's own was
+     * refused. _sendTurnedDown takes the refused one's check away once the
+     * phone has read the seat's record; where the network went again before
+     * that, the check stood beside the teammate's report until the page closed.
+     * @private
+     */
+    _dropCheckOfReplaced(data) {
+        if (data.recorderStudentId !== this.studentId && this._pendingDocIsForCurrentLocation(data)) this._dropReportCheck(data);
     }
 
     /** The check of a report that no longer stands, and its Continue, go from the writing page. @private */
