@@ -300,7 +300,8 @@ or an open clue.
 stamp. `ar-app/hub.html` (`checkForUpdate()`) polls `version.json?_=<timestamp>` with
 `{cache:'no-store'}` every 2 minutes, compares `data.v` with the page's own
 `<meta name="marsvet-build">` stamp, and paints a build badge — red
-"⟳ Update — … available" when the page is behind. It suppresses the *banner* on a
+"⟳ Update — … available" when the page is behind. The badge is the page's last
+line, in its flow, so that it lies over no button. It suppresses the *banner* on a
 first-ever visit for a profile (`marsvet-hub-seen-build` in `localStorage`),
 because "a new version has been deployed" is a claim about a change and a fresh
 profile has no earlier build to have changed from. `ar-app/student-progress.html`

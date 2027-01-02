@@ -134,6 +134,40 @@ test('Help starts with the first lesson in five steps, Research mode below', asy
     await expect(selectedTab(page)).toHaveText('Teams');
 });
 
+// Until 2 January 2027 the text of a step stood beside its number, 150 px wide
+// at 1280: a justified line held two words, up to 6 em apart. The cards of Data
+// collection, five in a row with the last place empty, left up to 5 em.
+test('on a laptop the texts of the step cards and of Data collection have the width their justified lines need', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await enterAsTeacher(page);
+    await page.locator('nav.tab-nav').getByRole('button', { name: 'Help' }).click();
+    await expect(page.locator('#help-first-lesson')).toBeVisible();
+    const steps = await page.locator('.help-step').evaluateAll((cards) => cards.map((card) => {
+        const c = getComputedStyle(card);
+        const box = (sel) => card.querySelector(sel).getBoundingClientRect();
+        const [number, title, text, button] = ['.help-step__n', 'strong', 'p', '.help-step__go'].map(box);
+        return {
+            asWideAsCard: text.width > card.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 2,
+            inOrder: number.right < title.left && Math.max(number.bottom, title.bottom) < text.top && text.bottom < button.top,
+        };
+    }));
+    expect(steps).toEqual(Array(9).fill({ asWideAsCard: true, inOrder: true }));
+
+    await page.locator('nav.tab-nav').getByRole('button', { name: 'Analytics' }).click();
+    // Shown in research mode only, which the demo leaves off.
+    await page.evaluate(() => {
+        document.body.classList.add('mv-research-mode');
+        window.ahSwitchSubtab('data', document.querySelector('[data-ah-tab="data"]'));
+    });
+    const card = page.locator('.data-card:visible');
+    await expect(card.first()).toBeVisible();
+    const rows = await card.evaluateAll((cards) => cards.map((c) => ({
+        y: Math.round(c.getBoundingClientRect().top), text: c.querySelector('p').getBoundingClientRect().width,
+    })));
+    expect(Math.min(...rows.map((r) => r.text))).toBeGreaterThan(215);
+    expect(new Set(rows.map((r) => r.y)).size, 'the four of them in one row').toBe(1);
+});
+
 for (const [device, viewport, lang, name] of [
     ['a laptop', { width: 1366, height: 768 }, 'en', 'Open the videos'],
     ['a phone', { width: 390, height: 844 }, 'el', 'Άνοιγμα των βίντεο'],

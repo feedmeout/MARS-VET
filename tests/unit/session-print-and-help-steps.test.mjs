@@ -116,7 +116,8 @@ test('Help starts with the first lesson in five steps, each one press from its s
     const map = table();
     assert.equal(map['hub.help.first.title'].en, 'Your first lesson in 5 steps');
     for (const m of help.matchAll(/data-i18n="(hub\.help\.first\.[\w.]+)">([^<]+)</g)) {
-        assert.equal(map[m[1]] && map[m[1]].en, m[2], m[1]);
+        // &#8288; (word joiner) keeps the word e-mail on one line of a narrow card.
+        assert.equal(map[m[1]] && map[m[1]].en, m[2].replaceAll('&#8288;', '\u2060'), m[1]);
         assert.ok(/[Ͱ-Ͽ]/.test(map[m[1]].el), m[1] + ' has Greek');
     }
 });

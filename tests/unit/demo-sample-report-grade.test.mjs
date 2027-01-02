@@ -80,7 +80,7 @@ test('the sample report carries the result the app’s own check gives for its t
 
 /** The sample report's own records in a store: the report, the agreement, the check. */
 const reportRecords = (store) => Object.keys(store.events).filter((id) => id.startsWith('evt_open_hvac_')).sort();
-const RECORDS = ['evt_open_hvac_t002_loc0', 'evt_open_hvac_t002_loc0_check', 'evt_open_hvac_t002_loc0_consensus'];
+const RECORDS = ['evt_open_hvac_t002_loc0', 'evt_open_hvac_t002_loc0_check', 'evt_open_hvac_t002_loc0_consensus', 'evt_open_hvac_t002_loc0_help'];
 
 test('the clean-up of old events leaves the sample report and its check', () => {
     const ctx = vm.createContext({ console, Date, Math, JSON, Object, Array, String, Number, RegExp, Error });

@@ -265,7 +265,7 @@ test('inspection findings: tap focuses a clue with the Finding Builder (vocab + 
     // fill-in placeholder and the DEFINITION is the clue, never the answer
     await expect(page.locator('#fd-vocab')).toHaveText(/fill in/i);
     await expect(page.locator('#fd-build .fd-gloss')).toContainText(/rises above the allowed limit/i);
-    await expect(page.locator('#fd-build')).toContainText(/2–4 °C target/);
+    await expect(page.locator('#fd-build')).toContainText(/2–4°C target/);
     await expect(page.locator('#fd-build .fd-word')).toHaveCount(3);
     // the diagnosis/cause must never surface (callout suppressed; observation only)
     await expect(page.locator('#inspection-findings')).not.toContainText(/setpoint|gasket|seal/i);

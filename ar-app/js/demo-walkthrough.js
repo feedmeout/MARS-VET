@@ -65,6 +65,8 @@
     var SPEC_ID = 'C90';
     var TRACK = 'tourism';
     var WEEK = 4;
+    // "A little help": weeks 4 to 6 (app.js, the week's level).
+    var WEEK_HELP = 'low';
     var SCENARIO_ID = 'tourism-04';
     var SESSION_MINUTES = 90;
     // How long the session has been running when the walkthrough starts. The
@@ -134,10 +136,11 @@
     var ORIENTATION_TIME_SPENT_SEC = 540;
     var ORIENTATION_AGO_MS = 2 * 60000;
     var PENDING_WINDOW_MS = 30000;
-    // What a finished report is made of: the report, the team's agreement, and
-    // the app's own check of it, which the Grading tab turns into a suggested
-    // grade (the open demo's sample report, js/demo-mode.js).
-    var REPORT_EVENT_TYPES = ['writing_submission', 'location_consensus', 'cases_info_integration_validation'];
+    // What a finished report is made of: the report, the team's agreement, the
+    // app's own check of it, which the Grading tab turns into a suggested
+    // grade (the open demo's sample report, js/demo-mode.js), and the help it
+    // was written with, which Analytics names beside it.
+    var REPORT_EVENT_TYPES = ['writing_submission', 'location_consensus', 'cases_info_integration_validation', 'scaffolding_selection'];
     var ORIENTATION_TEXT = [
         'Handover notes for Front Desk and Reservations.',
         'Status: the summer reservation system at reception is still active, but bookings have dropped every week since September.',
@@ -591,6 +594,12 @@
             }
         }
         if (p.draft) {
+            // The open demo: the form opens with week 4's help, as the app
+            // logs it (la-module.js trackScaffoldingSelection).
+            if (state.open && ts.help !== ts.loc) {
+                ts.help = ts.loc;
+                ev(ORIENTATION_MEMBER, 'scaffolding_selection', { level: WEEK_HELP, locationIndex: ts.loc });
+            }
             ts.line += 1;
             bucket(store, 'teamDrafts')[draftId(team, scenario.id, ts.loc)] =
                 liveDraftDoc(team, scenario.id, ts.loc, draftText(ts.line), nowMs);
@@ -781,6 +790,12 @@
             if (drafts[id] && drafts[id].teamId === team && !drafts[id].submitted) delete drafts[id];
         });
         state.teams[letter].line = 0;
+        // Nor the help that comes with the form.
+        delete state.teams[letter].help;
+        var events = store.events || {};
+        Object.keys(events).forEach(function (id) {
+            if (events[id].teamId === team && events[id].eventType === 'scaffolding_selection') delete events[id];
+        });
     }
 
     /**
@@ -971,6 +986,10 @@
             });
             state = built.state;
             state.open = true;
+            // The help Team A's finished report was written with.
+            addEvent(store, state, ORIENTATION_TEAM, ORIENTATION_MEMBER, 'scaffolding_selection',
+                { level: WEEK_HELP, locationIndex: ORIENTATION_LOCATION },
+                past.nowMs - ORIENTATION_AGO_MS - PENDING_WINDOW_MS - ORIENTATION_TIME_SPENT_SEC * 1000);
             // The class's last minutes, a minute at a time; one team stops
             // OPEN_STUCK_AFTER_MIN minutes in. The members are students.
             for (var k = 1; k <= OPEN_HISTORY_MIN; k++) {

@@ -52,7 +52,7 @@ test('it shows an example from this platform\'s actual domain', () => {
     // being shown two steps earlier.
     const high = tag('scaffold-high');
     assert.match(high, /REFRIGERATION SERVICE REPORT/);
-    assert.match(high, /Evaporator temperature: ___ °C/);
+    assert.match(high, /Evaporator temperature: ___°C/);
     assert.match(high, /Suction pressure: ___ bar/);
     assert.match(tag('scaffold-low'), /Write a complete service report/);
     assert.match(HUB, /placeholder="e\.g\., Walk-in Cooler"/, 'the sibling it matches');

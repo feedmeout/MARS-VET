@@ -46,10 +46,10 @@ window.AR_SLICE_SPEC = {
       "revealOrder": 1,
       "title": { "en": "High temperature", "el": "Υψηλή θερμοκρασία" },
       "label": {
-        "en": "Temperature reads 6 °C — too warm.",
-        "en_sub": "Safe target is 2–4 °C.",
-        "el": "Η θερμοκρασία δείχνει 6 °C — πολύ ζεστή.",
-        "el_sub": "Ασφαλής στόχος 2–4 °C."
+        "en": "Temperature reads 6°C — too warm.",
+        "en_sub": "Safe target is 2–4°C.",
+        "el": "Η θερμοκρασία δείχνει 6°C — πολύ ζεστή.",
+        "el_sub": "Ασφαλής στόχος 2–4°C."
       },
       "vocab": [{ "en": "thermostat", "el": "θερμοστάτης" }],
       "anchor": { "x": 720, "y": 196, "fx": 0.600, "fy": 0.245 },
@@ -117,7 +117,7 @@ window.AR_SLICE_SPEC = {
       "faultId": "temp",
       "anchor": { "x": 720, "y": 196, "fx": 0.600, "fy": 0.245 },
       "approxSize": { "w": 200, "h": 80, "units": "scene-px" },
-      "motion": "7-seg numeric readout climbs 4.0 → 6.0 °C over ~1.8s (easeOutCubic), then holds and pulses a red glow. A green 'TARGET 2–4 °C' chip is pinned to its right.",
+      "motion": "7-seg numeric readout climbs 4.0 → 6.0°C over ~1.8s (easeOutCubic), then holds and pulses a red glow. A green 'TARGET 2–4°C' chip is pinned to its right.",
       "directionDependent": ["flashHz", "glow"]
     },
     {
@@ -166,7 +166,7 @@ window.AR_SLICE_SPEC = {
     { "id": "scan", "start": 0, "end": 2.5, "drivenBy": "targetLost", "appears": "Pulsing scan reticle over the printed page; camera feed only, no overlay.", "caption": { "en": "Point at the station card", "el": "Στρέψε την κάμερα στην κάρτα του σταθμού" }, "motionNote": "Half-second scan hint + dashed searching frame." },
     { "id": "lock", "start": 2.5, "end": 5.0, "drivenBy": "targetFound", "appears": "Corner brackets snap to the page, a scan-line sweeps, ANCHOR LOCKED badge.", "caption": { "en": "Target acquired", "el": "Στόχος εντοπίστηκε" }, "motionNote": "Printed scene dims & desaturates → becomes the static target layer." },
     { "id": "wake", "start": 5.0, "end": 7.5, "appears": "Overlay layer washes up (amber glow); guide bubble, layer legend, HUD and control bar slide in.", "caption": { "en": "Inspect the cooler. Something keeps it too warm.", "el": "Έλεγξε τον θάλαμο. Κάτι το κρατά πολύ ζεστό." }, "motionNote": "No fault revealed." },
-    { "id": "fault_temp", "start": 7.5, "end": 15.5, "faultId": "temp", "appears": "Temp gauge + hotspot ① + bilingual callout.", "caption": { "en": "Temperature reads 6 °C — too warm.", "el": "Η θερμοκρασία δείχνει 6 °C — πολύ ζεστή." }, "motionNote": "Gauge climbs 4→6 °C then flashes red; spotlight focuses the display." },
+    { "id": "fault_temp", "start": 7.5, "end": 15.5, "faultId": "temp", "appears": "Temp gauge + hotspot ① + bilingual callout.", "caption": { "en": "Temperature reads 6°C — too warm.", "el": "Η θερμοκρασία δείχνει 6°C — πολύ ζεστή." }, "motionNote": "Gauge climbs 4→6°C then flashes red; spotlight focuses the display." },
     { "id": "fault_ice", "start": 15.5, "end": 23.5, "faultId": "ice", "appears": "Ice growth + hotspot ② + bilingual callout.", "caption": { "en": "Ice has built up on the evaporator coils.", "el": "Πάγος έχει σχηματιστεί στα στοιχεία του εξατμιστή." }, "motionNote": "Frost crystals scale in along the coils; previous callout collapses to its hotspot." },
     { "id": "fault_fan", "start": 23.5, "end": 31.5, "faultId": "fan", "appears": "Sluggish fan sweep + RPM readout + hotspot ③ + bilingual callout (bottom).", "caption": { "en": "The fan is running slower than normal.", "el": "Ο ανεμιστήρας λειτουργεί πιο αργά από το κανονικό." }, "motionNote": "Blade arc rotates slowly; RPM counts to ~420 LOW." },
     { "id": "fault_gasket", "start": 31.5, "end": 40.5, "faultId": "gasket", "appears": "Heat shimmer + warm-air arrows + root-cause connectors + hotspot ④ + ROOT CAUSE callout.", "caption": { "en": "Root cause: the door gasket is worn along the bottom.", "el": "Βασική αιτία: το λάστιχο της πόρτας είναι φθαρμένο στο κάτω μέρος." }, "motionNote": "Lands the aha: connectors trace gasket → coils → temp." },
@@ -221,7 +221,7 @@ window.AR_SLICE_SPEC = {
   },
 
   "accessibility": {
-    "reducedMotionFallback": "On prefers-reduced-motion, the experience shows ONE settled frame: all four faults revealed (gauge at 6 °C, ice present, fan arc static, shimmer static), no pulsing / flashing / spinning / shimmer animation. Hotspots remain tappable.",
+    "reducedMotionFallback": "On prefers-reduced-motion, the experience shows ONE settled frame: all four faults revealed (gauge at 6°C, ice present, fan arc static, shimmer static), no pulsing / flashing / spinning / shimmer animation. Hotspots remain tappable.",
     "minTapTargetPx": 44,
     "actualTapTargetsPx": { "hotspots": 52, "controlBar": 56 },
     "contrast": "HUD overlays use translucent ink (rgba(11,16,24,0.86)) + 12px backdrop blur with chalk (#F7F9FB) text. EN primary ≥19px, EL secondary ≥15px. Status colors meet AA on the ink HUD.",

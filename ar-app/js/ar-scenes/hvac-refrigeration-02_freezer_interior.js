@@ -90,18 +90,18 @@
                     q: { en: 'Freezer temperature?', el: 'Θερμοκρασία θαλάμου;' },
                     opts: [
                         { label: { en: 'Out of spec', el: 'Εκτός ορίων' }, ok: true },
-                        { label: { en: 'Within spec', el: 'Εντός ορίων' }, ok: false, why: { en: '“Within spec” would mean about −18 °C — but the reading is +8 °C.', el: 'το «Εντός ορίων» θα σήμαινε γύρω στους −18 °C — όμως η ένδειξη είναι +8 °C.' } }
+                        { label: { en: 'Within spec', el: 'Εντός ορίων' }, ok: false, why: { en: '“Within spec” would mean about −18°C — but the reading is +8°C.', el: 'το «Εντός ορίων» θα σήμαινε γύρω στους −18°C — όμως η ένδειξη είναι +8°C.' } }
                     ]
                 },
                 note: {
                     term: { en: 'soared', el: 'εκτιναχθεί' },
                     gloss: { en: 'risen sharply and far', el: 'ανέβηκε απότομα και πολύ' },
                     pre: { en: 'The freezer has ', el: 'Ο θάλαμος έχει ' },
-                    post: { en: ' to +8 °C, far above the −18 °C target.', el: ' στους +8 °C, πολύ πάνω από τον στόχο των −18 °C.' },
+                    post: { en: ' to +8°C, far above the −18°C target.', el: ' στους +8°C, πολύ πάνω από τον στόχο των −18°C.' },
                     hint: { en: '+8 is far hotter than −18 — the temperature has ___.', el: 'Οι +8 είναι πολύ πιο ζεστά από τους −18 — η θερμοκρασία έχει ___.' },
                     options: [
                         { word: { en: 'soared', el: 'εκτιναχθεί' }, ok: true },
-                        { word: { en: 'dropped', el: 'πέσει' }, ok: false, why: { en: 'to drop is to fall lower — but +8 °C is far hotter than −18 °C.', el: 'το «πέσει» σημαίνει κατεβαίνει — όμως οι +8 °C είναι πολύ πάνω από τους −18 °C.' } },
+                        { word: { en: 'dropped', el: 'πέσει' }, ok: false, why: { en: 'to drop is to fall lower — but +8°C is far hotter than −18°C.', el: 'το «πέσει» σημαίνει κατεβαίνει — όμως οι +8°C είναι πολύ πάνω από τους −18°C.' } },
                         { word: { en: 'stabilised', el: 'σταθεροποιηθεί' }, ok: false, why: { en: 'to stabilise is to hold steady — but the reading has gone far above target.', el: 'το «σταθεροποιηθεί» σημαίνει μένει σταθερή — όμως η ένδειξη έχει ανέβει πολύ πάνω από τον στόχο.' } }
                     ]
                 }

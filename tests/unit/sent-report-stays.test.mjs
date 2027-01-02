@@ -8,10 +8,13 @@
  *   1. After the team's Undo, the phone that sent the report can send the
  *      same version once more (the server's answer was lost on a weak line):
  *      it is taken back again, quietly. A new version is shown as ever.
+ *      The same for a report undone without a connection, whose page was
+ *      closed before the line came back (until 2 January 2027 the report then
+ *      went out, and the team had to take it back once more).
  *   2. Grading shows the report the team sent, with its own automatic check,
  *      and not the older draft that the end of the lesson handed in meanwhile.
  *
- * Fails against the unmodified tree: 3 of 3.
+ * Fails against the unmodified tree: 4 of 4.
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -21,8 +24,11 @@ import { appSource, hubSource, fn, loadMethod, loadUmd, withMV } from './source.
 
 const ID = 'T001__hvac-refrigeration-01__loc0';
 
+const report = (version) => ({ version, teamId: 'T001', scenarioId: 'hvac-refrigeration-01', locationIndex: 0, recordedAt: {}, submittedByRole: 'recorder', recorderStudentId: 'S1' });
+
 test('a report that was taken back and comes in once more is taken back again, and a new one is shown', async () => {
     const shown = [], undone = [];
+    const localStorage = { getItem: () => null, setItem() {} };
     const window = {
         SessionLock: {
             PENDING_WINDOW_MS: 30000,
@@ -34,12 +40,11 @@ test('a report that was taken back and comes in once more is taken back again, a
         currentRole: 'narrator', studentId: 'S2',
         _pendingDocIsForCurrentLocation: () => true, _noteTeamReportSent() {}, _hidePhaseNotice() {}, _saveSubmissionReceipt() {},
         _showPendingSubmission(p) { shown.push(p.version); p.strip = p.renderStrip(); },
+        _reportsTakenBack: loadMethod(appSource(), '_reportsTakenBack', { localStorage }),
     };
     const appeared = loadMethod(appSource(), '_onPendingSubmissionAppeared', {
-        window, document: { getElementById: () => null }, localStorage: { getItem: () => null, setItem() {} },
-        clearTimeout() {}, setTimeout: () => 0, console,
+        window, document: { getElementById: () => null }, localStorage, clearTimeout() {}, setTimeout: () => 0, console,
     });
-    const report = (version) => ({ version, teamId: 'T001', scenarioId: 'hvac-refrigeration-01', locationIndex: 0, recordedAt: {}, submittedByRole: 'recorder', recorderStudentId: 'S1' });
     appeared.call(phone, ID, report(7), {});
     phone._pendingSubmissions.get(ID).strip.onUndo();
     await new Promise((resolve) => setImmediate(resolve));
@@ -52,6 +57,47 @@ test('a report that was taken back and comes in once more is taken back again, a
     appeared.call(phone, ID, report(8), {});
     assert.deepEqual(shown, [7, 8]);
     assert.equal(undone.length, 2);
+});
+
+test('undone without a connection and the page closed: the report that goes out with the next connection is taken back', () => {
+    const store = {};
+    const localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+    const undone = [], shown = [];
+    let strip = null;
+    const window = {
+        SessionLock: {
+            PENDING_WINDOW_MS: 30000, db: {}, commitSubmission: async () => ({}),
+            undoSubmission: async (...args) => { undone.push(args); return { undone: true }; },
+        },
+        MarsStates: { renderUndoStrip: (o) => o, showUndoWindow: (o) => { strip = o; return { dispose() {} }; } },
+        LA: { logEvent() {} },
+    };
+    const scope = { window, document: { getElementById: () => null }, localStorage, clearTimeout() {}, setTimeout: () => 0, console };
+    const page = () => ({
+        teamId: 'T001', currentRole: 'recorder', studentId: 'S1', currentScenario: { id: 'hvac-refrigeration-01' },
+        _pendingDocIsForCurrentLocation: () => true, _noteTeamReportSent() {}, _retractTeamSubmission() {},
+        _showPendingSubmission(p) { shown.push(p.version); p.strip = p.renderStrip(); },
+        _reportsTakenBack: loadMethod(appSource(), '_reportsTakenBack', scope),
+        _onPendingSubmissionAppeared: loadMethod(appSource(), '_onPendingSubmissionAppeared', scope),
+        _localSubmitFallback: loadMethod(appSource(), '_localSubmitFallback', scope),
+    });
+    // The send never settles: no connection. Undo, and the page is closed.
+    page()._localSubmitFallback({ key: 'hvac-refrigeration-01:0', scenarioId: 'hvac-refrigeration-01', locationIndex: 0, version: 7, pendingWrite: new Promise(() => {}) });
+    strip.onUndo();
+    assert.deepEqual(undone, [], 'nothing to take back yet');
+    // Opened again with a connection: the phone's queue sends the report.
+    const later = page();
+    later._onPendingSubmissionAppeared(ID, report(7), {});
+    assert.deepEqual(undone, [[ID, 'recorder', 7, true]]);
+    assert.deepEqual(shown, [], 'the team is not asked a second time');
+    // The report written since is the team's.
+    later._onPendingSubmissionAppeared(ID, report(8), {});
+    assert.deepEqual([undone.length, shown], [1, [8]]);
+    // The list is short, and unreadable storage never stops a report.
+    for (let v = 100; v < 200; v++) later._reportsTakenBack(ID + v);
+    assert.equal(JSON.parse(store['marsvet-reports-taken-back']).length, 50);
+    store['marsvet-reports-taken-back'] = '{';
+    assert.equal(page()._reportsTakenBack().size, 0);
 });
 
 test('the second time is not a second Undo in the record', async () => {

@@ -1093,8 +1093,8 @@
         // to the domain the sibling placeholders above already use, and given
         // keys so a Greek-first teacher sees them in Greek like every other
         // field in the wizard.
-        'hub.ce.ph.scaffHigh':     { en: 'REFRIGERATION SERVICE REPORT\n\nCustomer: ___\nDate of visit: ___\nReported fault: The customer reports ___\n\nMEASUREMENTS:\n- Evaporator temperature: ___ °C\n- Suction pressure: ___ bar\n- Other observations: ___\n\nDIAGNOSIS:\nBased on the readings, I believe the fault is ___\n\nRECOMMENDATION:\nI recommend that the customer ___',
-                                     el: 'ΔΕΛΤΙΟ ΤΕΧΝΙΚΗΣ ΕΠΙΣΚΕΨΗΣ (ΨΥΞΗ)\n\nΠελάτης: ___\nΗμερομηνία επίσκεψης: ___\nΑναφερόμενη βλάβη: Ο πελάτης ή η πελάτισσα αναφέρει ___\n\nΜΕΤΡΗΣΕΙΣ:\n- Θερμοκρασία εξατμιστή: ___ °C\n- Πίεση αναρρόφησης: ___ bar\n- Άλλες παρατηρήσεις: ___\n\nΔΙΑΓΝΩΣΗ:\nΜε βάση τις μετρήσεις, θεωρώ ότι η βλάβη είναι ___\n\nΣΥΣΤΑΣΗ:\nΣυνιστώ στον πελάτη ή στην πελάτισσα να ___' },
+        'hub.ce.ph.scaffHigh':     { en: 'REFRIGERATION SERVICE REPORT\n\nCustomer: ___\nDate of visit: ___\nReported fault: The customer reports ___\n\nMEASUREMENTS:\n- Evaporator temperature: ___°C\n- Suction pressure: ___ bar\n- Other observations: ___\n\nDIAGNOSIS:\nBased on the readings, I believe the fault is ___\n\nRECOMMENDATION:\nI recommend that the customer ___',
+                                     el: 'ΔΕΛΤΙΟ ΤΕΧΝΙΚΗΣ ΕΠΙΣΚΕΨΗΣ (ΨΥΞΗ)\n\nΠελάτης: ___\nΗμερομηνία επίσκεψης: ___\nΑναφερόμενη βλάβη: Ο πελάτης ή η πελάτισσα αναφέρει ___\n\nΜΕΤΡΗΣΕΙΣ:\n- Θερμοκρασία εξατμιστή: ___°C\n- Πίεση αναρρόφησης: ___ bar\n- Άλλες παρατηρήσεις: ___\n\nΔΙΑΓΝΩΣΗ:\nΜε βάση τις μετρήσεις, θεωρώ ότι η βλάβη είναι ___\n\nΣΥΣΤΑΣΗ:\nΣυνιστώ στον πελάτη ή στην πελάτισσα να ___' },
         'hub.ce.ph.scaffHighHints':{ en: 'e.g., Check the temperature reading, Review the service history, Use correct technical terms',
                                      el: 'π.χ. Έλεγξε τη μέτρηση θερμοκρασίας, Δες το ιστορικό συντήρησης, Χρησιμοποίησε σωστούς τεχνικούς όρους' },
         'hub.ce.ph.scaffLow':      { en: 'Write a complete service report. Include all relevant information from your observations and team discussion.\n\nRemember to:\n- Use correct technical terminology\n- Be specific and accurate\n- Follow the standard report format',
@@ -2890,8 +2890,9 @@
                                           el: 'Οι τάξεις μου › «+ Νέα τάξη»: το όνομά της, η ειδικότητα και η εβδομάδα από την οποία ξεκινά.' },
         'hub.help.first.s1.go':         { en: 'New class',                                            el: 'Νέα τάξη' },
         'hub.help.first.s2.h':          { en: 'Form teams',                                           el: 'Σχηματίστε ομάδες' },
-        'hub.help.first.s2.p':          { en: 'The class’s Teams tab: write your students’ names or e-mails in the search box, tick them, choose a team size, press “Form teams”. Students join from their own phones, with no code.',
-                                          el: 'Η καρτέλα Ομάδες της τάξης: γράψτε τα ονόματα ή τα e-mail των μαθητών σας στην αναζήτηση, σημειώστε τους, διαλέξτε μέγεθος ομάδας, πατήστε «Σχηματισμός ομάδων». Οι μαθητές μπαίνουν από τα κινητά τους, χωρίς κωδικό.' },
+        // \u2060 after the hyphen: the word e-mail stays on one line of the narrow card.
+        'hub.help.first.s2.p':          { en: 'The class’s Teams tab: write your students’ names or e-\u2060mails in the search box, tick them, choose a team size, press “Form teams”. Students join from their own phones, with no code.',
+                                          el: 'Η καρτέλα Ομάδες της τάξης: γράψτε τα ονόματα ή τα e-\u2060mail των μαθητών σας στην αναζήτηση, σημειώστε τους, διαλέξτε μέγεθος ομάδας, πατήστε «Σχηματισμός ομάδων». Οι μαθητές μπαίνουν από τα κινητά τους, χωρίς κωδικό.' },
         'hub.help.first.s2.go':         { en: 'Teams tab',                                            el: 'Καρτέλα Ομάδες' },
         'hub.help.first.s3.h':          { en: 'Choose the week',                                      el: 'Διαλέξτε την εβδομάδα' },
         'hub.help.first.s3.p':          { en: 'The class’s Settings tab › “Curriculum week”. The week decides the scenario students play.',

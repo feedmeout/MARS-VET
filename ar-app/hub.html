@@ -269,6 +269,8 @@
             margin: 0 auto;
         }
 
+        .build-line { max-width: 96vw; margin: -14px auto 14px; padding: 0 30px; text-align: right; }
+
         /* Header inner row — kept in the stylesheet rather than inline so the
            sub-1400 reset below can reach it; an inline max-width would win
            over any media query and leave the header narrower than the content
@@ -479,7 +481,7 @@
         }
 
         @media (max-width: 1400px) {
-            .tab-content, .main-header-inner { max-width: 100%; }
+            .tab-content, .main-header-inner, .build-line { max-width: 100%; }
         }
 
         .tab-content.active {
@@ -765,9 +767,11 @@
         .data-category-header p { margin: 4px 0 0; font-size: 0.82rem; color: rgba(255,255,255,0.85); }
         .data-category-icon { font-size: 1.75rem; }
 
+        /* Four in a row at most on a laptop: in narrower cards the justified
+           words stand far apart. */
         .data-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
             gap: 15px;
         }
 
@@ -991,7 +995,7 @@
         @media print {
             .tab-nav, .main-header, .qr-controls, .btn, .section-card > h2,
             .section-card > p, #base-url, label,
-            .app-link-card, .tm-page, .lb-page,
+            .app-link-card, .tm-page, .lb-page, .build-line,
             .materials-sub-tabs, .materials-label,
             #content-library > .section-card {
                 display: none !important;
@@ -2587,10 +2591,14 @@
 
         /* Help: "Your first lesson in 5 steps". */
         .help-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-        .help-step { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid #E1E7ED; border-radius: 10px; background: #fff; }
+        /* The number beside the title, the text under both: as wide as the card,
+           or its justified words stand far apart. */
+        .help-step { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 8px 12px; align-items: start; padding: 14px; border: 1px solid #E1E7ED; border-radius: 10px; background: #fff; }
+        .help-step__body { display: contents; }
         .help-step__n { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #11657D; color: #fff; font-weight: 700; }
-        .help-step__body strong { display: block; margin-bottom: 4px; }
-        .help-step__body p { margin: 0 0 10px; font-size: 0.88rem; color: var(--text-light); line-height: 1.45; }
+        .help-step__body strong { align-self: center; }
+        .help-step__body p { grid-column: 1 / -1; margin: 0; font-size: 0.88rem; color: var(--text-light); line-height: 1.45; }
+        .help-step__body .help-step__go { grid-column: 1 / -1; justify-self: start; }
         /* What comes next on the path of a teacher's own subject: one line and
            one button (subjectNextWords, hubNextStep in js/pages/hub/controller.js). */
         .hub-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; flex: 1 1 100%; margin-top: 10px; padding: 10px 14px; background: #EAF2FD; border: 1px solid #B9D2F5; border-radius: 8px; font-size: 0.9rem; color: #0A2F66; }
@@ -2686,7 +2694,7 @@
             .mc-subtab-content { padding: 12px 0 !important; }
             #mc-detail-header { margin-bottom: 10px !important; padding-bottom: 10px !important; }
 
-            /* The build tag covered the last lines and buttons of a page. */
+            /* A phone keeps its last lines for the page. */
             #build-badge { display: none !important; }
 
             /* Session: the class is named once, in its header. */
@@ -2895,14 +2903,6 @@
             </div>
         </div>
     </header>
-
-    <!-- Build/version tag — subtle, bottom-right (the place pro dashboards put
-         it). Filled by the version-check script; turns red + pops the reload
-         banner if the running build is behind the deployed one. Its text is
-         --text-muted: the paler #8A95A1 read 2.38:1 where the badge sits on
-         the page background (axe, a class with no lesson running). -->
-    <button id="build-badge" type="button" data-on-click="location.reload(true)" title="Running build — click to reload"
-        style="display:none; position:fixed; bottom:8px; right:10px; z-index:60; background:rgba(18,26,36,0.06); border:1px solid rgba(18,26,36,0.12); color:var(--text-muted); font-size:0.75rem; letter-spacing:0.03em; padding:2px 9px; border-radius:6px; cursor:pointer;"></button>
 
     <nav class="tab-nav">
         <button class="tab-btn has-short active" data-on-click="showTab('my-classes', this)"><span class="micon micon-user-round" aria-hidden="true"></span> <span class="tab-lbl" data-i18n="hub.nav.myClasses">My Classes</span><span class="tab-lbl-short" data-i18n="hub.nav.short.myClasses">Classes</span></button>
@@ -3527,7 +3527,7 @@ Date of visit: ___
 Reported fault: The customer reports ___
 
 MEASUREMENTS:
-- Evaporator temperature: ___ °C
+- Evaporator temperature: ___°C
 - Suction pressure: ___ bar
 - Other observations: ___
 
@@ -4884,7 +4884,7 @@ Remember to:
                         <span class="help-step__n" aria-hidden="true">2</span>
                         <div class="help-step__body">
                             <strong data-i18n="hub.help.first.s2.h">Form teams</strong>
-                            <p data-i18n="hub.help.first.s2.p">The class’s Teams tab: write your students’ names or e-mails in the search box, tick them, choose a team size, press “Form teams”. Students join from their own phones, with no code.</p>
+                            <p data-i18n="hub.help.first.s2.p">The class’s Teams tab: write your students’ names or e-&#8288;mails in the search box, tick them, choose a team size, press “Form teams”. Students join from their own phones, with no code.</p>
                             <button type="button" class="btn btn-outline help-step__go" data-on-click="mcHelpGo('teams')"><span data-i18n="hub.help.first.s2.go">Teams tab</span> <span aria-hidden="true">→</span></button>
                         </div>
                     </li>
@@ -5244,6 +5244,14 @@ Remember to:
         </div>
 
     </div>
+
+    <!-- The version, the last line of every tab: filled by the version check
+         (js/pages/hub/update-notice.js), red when the running build is behind the
+         deployed one. It stands in the page, so it lies over nothing. Its text is
+         --text-muted: the paler #8A95A1 read 2.38:1 on the page background (axe,
+         a class with no lesson running). -->
+    <p class="build-line"><button id="build-badge" type="button" data-on-click="location.reload(true)" title="Running build — click to reload"
+        style="display:none; background:rgba(18,26,36,0.06); border:1px solid rgba(18,26,36,0.12); color:var(--text-muted); font-size:0.75rem; letter-spacing:0.03em; padding:2px 9px; border-radius:6px; cursor:pointer;"></button></p>
 
 
     <script src="scenarios-shared.js"></script>

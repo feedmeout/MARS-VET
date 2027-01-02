@@ -1125,6 +1125,8 @@
         .fd-reading .fd-sep { color: #3a445e; }
         /* the question — Newsreader serif */
         .fd-q { margin-top: 2px; font-family: 'Newsreader', Georgia, serif; font-size: 1rem; line-height: 1.3; font-weight: 600; color: #fbfaf6; }
+        /* Newsreader has no Greek letters: a Greek text takes the page's own, not Georgia's. */
+        .fd-q:lang(el), .fd-rtext:lang(el) { font-family: 'Commissioner', sans-serif; }
         /* the two plausible calls (anomaly option first; correctness never shown) */
         .fd-opts { display: none; flex-wrap: wrap; gap: 10px; margin-top: 11px; }
         .fd-opt, .fd-word { max-width: 100%; overflow-wrap: break-word; }

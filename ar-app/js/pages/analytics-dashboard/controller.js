@@ -3127,11 +3127,11 @@
             const stations = stationsPerScenario();
             const teams = [
                 { team: 'Team Demo', teamId: 'T001', dur: 1500, cardViews: { navigator: 2, narrator: 2, recorder: 3, critic: 3 }, responses: [
-                    'The walk-in cooler reads 6 °C, above the 2-4 °C target. Frost covers the evaporator coils and the fan runs slowly, so the airflow is weak. The bottom of the door gasket is cracked, and warm air gets in. The cooler needs a manual defrost and a new door gasket.',
+                    'The walk-in cooler reads 6°C, above the 2-4°C target. Frost covers the evaporator coils and the fan runs slowly, so the airflow is weak. The bottom of the door gasket is cracked, and warm air gets in. The cooler needs a manual defrost and a new door gasket.',
                     'The condenser coil is dirty, and fresh mulch blocks about a third of the air intake. The compressor runs almost all the time against a high head pressure. Clear the mulch, clean the coil and check the refrigerant charge before the next delivery.'
                 ] },
                 { team: 'Team Odyssey', teamId: 'T003', dur: 1800, cardViews: { navigator: 2, narrator: 3, recorder: 3, critic: 2 }, responses: [
-                    'Temperature 6 °C, target 2-4 °C. Ice on the evaporator coils. The door gasket is cracked at the bottom. The defrost cycle is too short.',
+                    'Temperature 6°C, target 2-4°C. Ice on the evaporator coils. The door gasket is cracked at the bottom. The defrost cycle is too short.',
                     'Mulch blocks the condenser. The compressor is loud and works too hard. Clean the condenser and move the mulch away from the intake.'
                 ] }
             ];

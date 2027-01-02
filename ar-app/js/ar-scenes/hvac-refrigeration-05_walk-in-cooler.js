@@ -180,19 +180,19 @@
                     q: { en: 'Cooler temperature?', el: 'Θερμοκρασία θαλάμου;' },
                     opts: [
                         { label: { en: 'Above target', el: 'Πάνω από τον στόχο' }, ok: true },
-                        { label: { en: 'On target', el: 'Στον στόχο' }, ok: false, why: { en: '“On target” would mean 0-4 °C — but the cooler reads +5 °C, still rising.', el: 'το «Στον στόχο» θα σήμαινε 0-4 °C — όμως ο θάλαμος δείχνει +5 °C και ανεβαίνει ακόμη.' } }
+                        { label: { en: 'On target', el: 'Στον στόχο' }, ok: false, why: { en: '“On target” would mean 0-4°C — but the cooler reads +5°C, still rising.', el: 'το «Στον στόχο» θα σήμαινε 0-4°C — όμως ο θάλαμος δείχνει +5°C και ανεβαίνει ακόμη.' } }
                     ]
                 },
                 note: {
                     term: { en: 'creeping', el: 'σκαρφαλώνει' },
                     gloss: { en: 'rising slowly and steadily', el: 'ανεβαίνει αργά και σταθερά' },
                     pre: { en: 'The cooler temperature is ', el: 'Η θερμοκρασία του θαλάμου ' },
-                    post: { en: ' above the 0–4 °C target, now at +5 °C.', el: ' πάνω από τον στόχο 0–4 °C, τώρα στους +5 °C.' },
+                    post: { en: ' above the 0–4°C target, now at +5°C.', el: ' πάνω από τον στόχο 0–4°C, τώρα στους +5°C.' },
                     hint: { en: 'Slowly and steadily rising past target — the temperature is ___.', el: 'Ανεβαίνει αργά και σταθερά πάνω από τον στόχο — η θερμοκρασία ___.' },
                     options: [
                         { word: { en: 'creeping', el: 'σκαρφαλώνει' }, ok: true },
-                        { word: { en: 'holding', el: 'σταθεροποιείται' }, ok: false, why: { en: 'holding means staying steady in range — but the temperature rose past target to +5 °C.', el: 'το «σταθεροποιείται» σημαίνει μένει σταθερή εντός ορίων — όμως η θερμοκρασία ανέβηκε στους +5 °C.' } },
-                        { word: { en: 'falling', el: 'πέφτει' }, ok: false, why: { en: 'falling means dropping — but the reading is climbing above the 0–4 °C target, not dropping.', el: 'το «πέφτει» σημαίνει κατεβαίνει — όμως η ένδειξη ανεβαίνει πάνω από τον στόχο 0–4 °C, δεν κατεβαίνει.' } }
+                        { word: { en: 'holding', el: 'σταθεροποιείται' }, ok: false, why: { en: 'holding means staying steady in range — but the temperature rose past target to +5°C.', el: 'το «σταθεροποιείται» σημαίνει μένει σταθερή εντός ορίων — όμως η θερμοκρασία ανέβηκε στους +5°C.' } },
+                        { word: { en: 'falling', el: 'πέφτει' }, ok: false, why: { en: 'falling means dropping — but the reading is climbing above the 0–4°C target, not dropping.', el: 'το «πέφτει» σημαίνει κατεβαίνει — όμως η ένδειξη ανεβαίνει πάνω από τον στόχο 0–4°C, δεν κατεβαίνει.' } }
                     ]
                 }
             },

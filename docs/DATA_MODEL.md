@@ -1706,6 +1706,7 @@ sweep over `marsvet-`, `marsvet_`, `marsvet:`, `mvet:`, `mvet_`, `mvet-`, `mars-
 | `marsvet-live-cache`, `marsvet-live-session-ended`, `marsvet-local-session-window` | live-lesson resume state | `app.js` |
 | `marsvet-end-owed` | `{sessionId, at}`: a lesson whose end is still handing its reports in; one left behind is done when the app is next opened | `app.js` |
 | `marsvet-active-scenario`, `marsvet-completed-scenarios`, `marsvet-responses`, `marsvet-writing-committed`, `marsvet-writing-deadline`, `marsvet-session-timer`, `marsvet-station-clock`, `marsvet-phase-timer` | scenario progress, drafts, submit markers, timers | `app.js` / timer modules |
+| `marsvet-reports-taken-back` | `["<pendingSubmissions doc id><version>", …]`, the last 50: the reports taken back with Undo on this device. One undone without a connection still waits in the device's queue, also once the page is closed; when it arrives, it is taken back again | `app.js` |
 | `marsvet-decisions-answered` | `{ "<teamId or solo>::<scenarioId>": { <decisionId>: <optionId> } }`: the decisions answered on this device, so a reload of the AR view does not offer them again or send the student back for them | `js/pages/scene-viewer/controller.js` |
 | `marsvet-rashomon-shared`, `mvet:tapped:<scene>`, `marsvet:findings:<scene>::<role>`, `marsvet-cases-tiles::<scenario>`, `marsvet-narrative-branching`, `marsvet-role-compliance`, `marsvet-scaffold-override-*` | per-mechanic state | the respective modules |
 

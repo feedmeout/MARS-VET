@@ -17,7 +17,10 @@
  *
  * The first form of the change waited for the refused report's draft to land, and then took back whatever stood at the station: the
  * report sent again meanwhile, or the teammate's. It also took an Undo for a refusal where the sender's phone, on a slow line, heard
- * of the Undo before it had the report's time. Against that form 3 of the last 4 cases fail (the Undo with no connection passes).
+ * of the Undo before it had the report's time. Against that form 3 of the 4 cases on it fail (the Undo with no connection passes).
+ *
+ * The last two cases are of 2 January 2027: a phone that lost the network again before it had read who has the seat kept the check
+ * beside the teammate's report. Against the tree before them the first fails.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -90,14 +93,15 @@ function phone({ landed = true, seat = ['critic'], slow = false, onLine = true }
         collectWritingResponse: () => text.value, saveDraft() {}, _hidePhaseNotice() {}, _cancelDraftPublish() {}, _formState: () => null,
         _readCasesTileSnapshot: () => null, _teamChannelKey: () => 'T1', _teamDraftId: () => ID, _teamDraftIdFor: () => ID,
         _getDb: () => db, _draftWriterUid: () => 'uid-1', _refreshLocationNav() {}, proceedAfterWriting() {}, _persistWritingCommitted() {},
+        _showPendingSubmission() {}, _applyWritingRoleGate() {},
         _publishDraft() {}, _setWritingSurfacesReadOnly() {}, _roleLabel: (r) => r, showScreen(id) { active = id; }, renderCurrentLocation() {},
     };
     for (const name of ['submitWritingTask', '_submitWritingTaskInner', '_writingSubmitKey', '_writingSubmitKeyFor', '_seatHolder',
         '_onPendingSubmissionRemoved', '_pendingDocIsForCurrentLocation', '_noteTeamReportSent', '_reportSentHere',
         '_restoreSubmitButtonAffordance', '_localSubmitFallback', '_saveSubmissionReceipt', '_markWritingAnalyticsCommitted',
         '_retractTeamSubmission', '_dropReportCheck', '_forgetReportSent', '_finalizeTeamDraft', '_sendTurnedDown', '_tellSeatPassed', '_teamSentItself',
-        '_stationReportSent']) {
-        if (name === '_dropReportCheck' && !APP.includes('_dropReportCheck(data) {')) continue;   // the unmodified tree
+        '_stationReportSent', '_onPendingSubmissionAppeared', '_onPendingSubmissionFinalized', '_dropCheckOfReplaced']) {
+        if (/^_drop/.test(name) && !APP.includes(name + '(data) {')) continue;   // the unmodified tree
         app[name] = loadMethod(APP, name, scope);
     }
     return {
@@ -108,6 +112,14 @@ function phone({ landed = true, seat = ['critic'], slow = false, onLine = true }
         async land(n) { landing[n](); await settle(); },
         /** The listener's word that the report is gone, with no server time: this phone had only its own copy. */
         async gone() { app._onPendingSubmissionRemoved(ID, { ...STATION, version: sends.at(-1).version, recordedAt: null, recorderStudentId: 'S1' }); await settle(); },
+        /** A report of the station comes to this phone, a teammate's by default. */
+        async came(report = {}) {
+            const data = { ...STATION, version: 7, recordedAt: { toMillis: () => 1 }, recorderStudentId: 'S2', submittedByRole: 'critic',
+                responseText: 'the coil is iced up', status: 'pending', ...report };
+            app[data.status === 'final' ? '_onPendingSubmissionFinalized' : '_onPendingSubmissionAppeared'](ID, data, { remainingMs: 30000 });
+            await settle();
+        },
+        sentVersion: () => sends.at(-1).version,
         finished: () => JSON.parse(store.get('marsvet-completed-scenarios') || '[]'),
         finish() { store.set('marsvet-completed-scenarios', '["tourism-01"]'); active = 'completion-screen'; },
     };
@@ -228,4 +240,35 @@ test('an Undo with no connection is queued at once and stands when the line is b
     assert.equal(p.drafts.length, before + 1);
     assert.equal(p.drafts.at(-1).payload.submitted, true);
     assert.equal(p.app._stationReportSent(), true);
+});
+
+test('the network gone again before the seat was read: the check goes when the teammate\'s report comes', async () => {
+    for (const status of ['pending', 'final']) {
+        const p = phone({ seat: ['recorder'] });
+        await p.submit();
+        await p.refused();
+        assert.equal(p.feedback.style.display, 'block', 'the phone does not know why it was refused');
+        await p.came({ status });
+        assert.equal(p.feedback.style.display, 'none', status);
+        assert.equal(p.result.textContent, '', status);
+        assert.ok(!p.strips.some((s) => s.live), status);
+    }
+});
+
+test('the check stays for this phone\'s own report that was taken late, and another station\'s page is left alone', async () => {
+    for (const status of ['pending', 'final']) {
+        const p = phone({ seat: ['recorder'], onLine: false });
+        await p.submit();
+        await p.accepted();
+        await p.came({ status, version: p.sentVersion(), recorderStudentId: 'S1' });
+        assert.equal(p.feedback.style.display, 'block', status);
+        assert.match(p.result.textContent, /3 of 5/, status);
+
+        const on = phone({ seat: ['recorder'] });
+        await on.submit();
+        await on.refused();
+        on.app.currentLocationIndex = 1;
+        await on.came({ status });
+        assert.equal(on.feedback.style.display, 'block', status + ': the page shows the next station by now');
+    }
 });

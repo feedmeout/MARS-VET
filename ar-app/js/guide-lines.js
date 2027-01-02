@@ -231,8 +231,8 @@
                 walk_in_cooler: {
                     hints: [
                         H('hotspot:temp_display_warning',
-                          "Read the display first, then compare it with the 2–4 °C target. Always write the unit.",
-                          "Διαβάστε πρώτα την ένδειξη και συγκρίνετέ τη με τον στόχο 2–4 °C. Γράφετε πάντα τη μονάδα."),
+                          "Read the display first, then compare it with the 2–4°C target. Always write the unit.",
+                          "Διαβάστε πρώτα την ένδειξη και συγκρίνετέ τη με τον στόχο 2–4°C. Γράφετε πάντα τη μονάδα."),
                         H('hotspot:frost_on_evaporator',
                           "Ice on the coils and a warm room at the same time. Ask yourselves what keeps letting moisture in.",
                           "Πάγος στα πηνία και ζεστός θάλαμος ταυτόχρονα. Αναρωτηθείτε τι αφήνει συνεχώς υγρασία να μπαίνει."),

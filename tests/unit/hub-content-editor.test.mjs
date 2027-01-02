@@ -1078,7 +1078,7 @@ test('the Recorder changes 6 °C to 8 °C and can correct blank 3 there, without
     const warning = change('recorder', '6.0 °C', '8 °C');
     assert.match(warning, /[Bb]lank 3/);
     assert.match(warning, /Actual temperature/);
-    assert.match(warning, /6 °C/);
+    assert.match(warning, /6°C/);
     assert.doesNotMatch(warning, /[Bb]lank 2\b/);
     set(2, 'value', '8');
     ed.ctx.switchRoleInfoLocation(1);
@@ -1095,7 +1095,7 @@ test('the Recorder changes 6 °C to 8 °C and can correct blank 3 there, without
     assert.equal(high(ready).answers[2].num.value, 6);
     await ed.ctx.loadScenarioForEdit();
     assert.ok(panel.hidden);
-    assert.match(change('recorder', '8 °C', '9 °C'), /8 °C/);
+    assert.match(change('recorder', '8 °C', '9 °C'), /8°C/);
     await ed.ctx.resetScenarioChanges();
     assert.ok(panel.hidden);
     assert.match(ed.field('edit-collab-recorder').value, /6°C/);
@@ -1110,7 +1110,7 @@ test('before saving, a missed correction at another station leads back to the ex
     ed.ctx.mvConfirm = async msg => { ed.prompts.push(msg); return false; };
     await ed.ctx.saveScenarioToFirebase();
     assert.equal(ed.copy(), undefined);
-    assert.match(ed.prompts[0], /[Ss]tation 1.*[Bb]lank 3.*Actual temperature.*6 °C/);
+    assert.match(ed.prompts[0], /[Ss]tation 1.*[Bb]lank 3.*Actual temperature.*6°C/);
     assert.match(panel.innerHTML, /Actual temperature/);
     for (const bad of ['', 'NaN', '8kg']) {
         set(2, 'value', bad);
@@ -1198,7 +1198,7 @@ test('older copies already carrying a changed reading get the same warning, and 
     role.en = role.en.replace('6°C', '16°C');
     const ed = await editor(ready, old, [ready]);
     const { panel, set } = roleCheck(ed);
-    assert.match(panel.innerHTML, /Actual temperature[\s\S]*6 °C/);
+    assert.match(panel.innerHTML, /Actual temperature[\s\S]*6°C/);
     set(2, 'value', '16');
     ed.ctx.goToEditTab(5);
     const template = ed.field('edit-scaffold-high');
@@ -1507,11 +1507,11 @@ test('changing a reading twice checks the value the teacher just set, even when 
         ed.ctx.switchRoleInfoLocation(1);
         ed.ctx.switchRoleInfoLocation(0);
         const warning = change('recorder', '8°C', last);
-        assert.match(warning, /Actual temperature[\s\S]*still expects 8 °C/);
+        assert.match(warning, /Actual temperature[\s\S]*still expects 8°C/);
         ed.ctx.mvConfirm = async msg => { ed.prompts.push(msg); return false; };
         await ed.ctx.saveScenarioToFirebase();
         assert.equal(ed.copy(), undefined);
-        assert.match(ed.prompts[0], /blank 3.*8 °C/);
+        assert.match(ed.prompts[0], /blank 3.*8°C/);
         set(2, 'value', last[0]);
         assert.equal(ed.field('edit-check-note-2').textContent, '');
         const saved = await ed.save();

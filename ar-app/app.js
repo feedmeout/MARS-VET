@@ -6720,10 +6720,11 @@ class MARSVETApp {
     _onPendingSubmissionAppeared(docId, data, meta) {
         // A server timestamp is null on the writer's unconfirmed local copy.
         if (data.recordedAt === null) return;
-        // Taken back from here a moment ago: on a weak line the phone that
-        // sent it can miss the server's answer and send the same version once
-        // more. The team's Undo stands.
-        if (this._takenBack?.has(docId + data.version)) {
+        // Taken back from here: on a weak line the phone that sent it can
+        // miss the server's answer and send the same version once more, and
+        // one undone without a connection still waits in the phone's queue,
+        // also where the page was closed meanwhile. The team's Undo stands.
+        if (this._reportsTakenBack?.().has(docId + data.version)) {
             window.SessionLock?.undoSubmission?.(docId, this.currentRole || 'unknown', data.version, true);
             return;
         }
@@ -6741,6 +6742,7 @@ class MARSVETApp {
             own.strip?.dispose?.();
             this._localFallbackUndo.delete(docId);
             this._localFallbackDocIds.delete(docId);
+            this._dropCheckOfReplaced?.(data);
             local = false;
         }
         if (local && !data.recordedAt) return;
@@ -6776,7 +6778,7 @@ class MARSVETApp {
             onUndo: () => {
                 if (window.SessionLock && typeof window.SessionLock.undoSubmission === 'function') {
                     window.SessionLock.undoSubmission(docId, this.currentRole || 'unknown', pending.version)
-                        ?.then?.((r) => { if (r?.undone) (this._takenBack = this._takenBack || new Set()).add(docId + pending.version); });
+                        ?.then?.((r) => { if (r?.undone) this._reportsTakenBack?.(docId + pending.version); });
                 }
             }
         });
@@ -6817,6 +6819,25 @@ class MARSVETApp {
         };
         this._pendingSubmissions.set(docId, pending);
         if (here) this._showPendingSubmission(pending);
+    }
+
+    /**
+     * The reports taken back on this phone, each as its document and version,
+     * kept on the phone. With `taken`, one more.
+     * @private
+     */
+    _reportsTakenBack(taken) {
+        const KEY = 'marsvet-reports-taken-back';
+        if (!this._takenBack) {
+            let kept = [];
+            try { kept = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (_) { /* unreadable */ }
+            this._takenBack = new Set(Array.isArray(kept) ? kept : []);
+        }
+        if (taken) {
+            this._takenBack.add(taken);
+            try { localStorage.setItem(KEY, JSON.stringify([...this._takenBack].slice(-50))); } catch (_) { /* quota: held for this run */ }
+        }
+        return this._takenBack;
     }
 
     /** The line over a teammate's form again: the report was sent, or taken back. @private */
@@ -6976,6 +6997,7 @@ class MARSVETApp {
             if (lf) {
                 if (lf.strip && typeof lf.strip.dispose === 'function') lf.strip.dispose();
                 this._localFallbackUndo.delete(docId);
+                this._dropCheckOfReplaced?.(data);
             }
         } catch (e) { /* the finalize below still runs */ }
         this._pendingSubmissions?.get(docId)?.clear();
@@ -7328,6 +7350,17 @@ class MARSVETApp {
         } catch (e) {
             console.warn('[Writing] Submission retraction could not run:', e);
         }
+    }
+
+    /**
+     * A teammate's report stands at the station where this phone's own was
+     * refused. _sendTurnedDown takes the refused one's check away once the
+     * phone has read the seat's record; where the network went again before
+     * that, the check stood beside the teammate's report until the page closed.
+     * @private
+     */
+    _dropCheckOfReplaced(data) {
+        if (data.recorderStudentId !== this.studentId && this._pendingDocIsForCurrentLocation(data)) this._dropReportCheck(data);
     }
 
     /** The check of a report that no longer stands, and its Continue, go from the writing page. @private */
@@ -9066,13 +9099,14 @@ class MARSVETApp {
         }
         this._labelPhaseNoticeClose(box);
         // Placed, and shown, before its words are written: a live region
-        // announces a change to what is already in the document.
+        // announces a change to what is already in the document. The words make
+        // the notice as tall as it is, so they belong to the change.
         keep(() => {
             this._placePhaseNotice(box);
             box.hidden = false;
+            const msg = box.querySelector('.phase-notice-text');
+            if (msg) msg.textContent = text;
         });
-        const msg = box.querySelector('.phase-notice-text');
-        if (msg) msg.textContent = text;
         if (this._phaseNoticeTimer) { clearTimeout(this._phaseNoticeTimer); this._phaseNoticeTimer = null; }
         if (autoHideMs > 0) {
             this._phaseNoticeTimer = setTimeout(() => this._hidePhaseNotice(), autoHideMs);
@@ -13308,9 +13342,13 @@ class MARSVETApp {
         const lead = this._isDesignatedWriter()
             ? t('writing.demoNote', 'Demo: you write for the team.')
             : t('writing.demoTeamShared', 'What your teammates told you');
-        box.innerHTML = `<p class="wd-tells-lead">${this.escapeHTML(lead)}</p>`
-            + (items.length ? `<ul class="wd-tells-list">${items.join('')}</ul>` : '');
-        if (!old) area.parentNode.insertBefore(box, area);
+        // A line that arrives while the visitor types leaves their blank where it is.
+        const keep = (change) => (typeof window.mvKeepView === 'function' ? window.mvKeepView(change) : change());
+        keep(() => {
+            box.innerHTML = `<p class="wd-tells-lead">${this.escapeHTML(lead)}</p>`
+                + (items.length ? `<ul class="wd-tells-list">${items.join('')}</ul>` : '');
+            if (!old) area.parentNode.insertBefore(box, area);
+        });
     }
 
     /** Stop a pending line of the demo's team (a new station, a page that left the demo). @private */
@@ -16303,7 +16341,10 @@ class MARSVETApp {
                 // teamDrafts roll-back and the local submitted-location
                 // release. The id leaves _localFallbackDocIds so a later
                 // resubmit of the same location renders its strip normally.
+                // The version is noted on the phone first: the wait below ends
+                // with the page, the queued write does not.
                 try {
+                    if (docId && ctx.version != null) this._reportsTakenBack?.(docId + ctx.version);
                     if (docId && this._localFallbackDocIds) this._localFallbackDocIds.delete(docId);
                     if (docId && ctx.pendingWrite && ctx.version != null && window.SessionLock?.db) {
                         const db = window.SessionLock.db;

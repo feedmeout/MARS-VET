@@ -9,7 +9,8 @@
 //   window.mvAlert(message, opts?)   -> Promise<void>   (fire-and-forget OK)
 //   window.mvToast(message)          -> transient bottom toast (3.2 s)
 //   window.mvKeepView(change)        -> runs change(), what the reader looks
-//                                       at staying where it is (Safari too)
+//                                       at, or the field they type in, staying
+//                                       where it is (Safari too)
 // opts: { title, okText, cancelText, danger }
 // ============================================================================
 (function (w, d) {
@@ -335,11 +336,21 @@
     // height. There the element at the top of the view is measured before
     // and after the change, and the page scrolled back by the difference.
     // The change itself always runs; the rest is display only.
+    // A field in use and in sight is held itself, in every browser: the
+    // browsers hold the top of the view, and none of them at the top of the
+    // page, so a notice under the header pushed the blank from under the
+    // finger of a student who was typing.
+    const fieldInUse = () => {
+        const field = d.activeElement;
+        if (!field || !/^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)) return null;
+        const box = field.getBoundingClientRect();
+        return box.bottom > 0 && box.top < w.innerHeight ? field : null;
+    };
     const anchored = !!(w.CSS && typeof w.CSS.supports === 'function' && w.CSS.supports('overflow-anchor', 'auto'));
     w.mvKeepView = (change) => {
-        let mark = null;
-        let before = 0;
-        if (!anchored && (w.scrollY || w.pageYOffset || 0) > 0) {
+        let mark = fieldInUse();
+        let before = mark ? mark.getBoundingClientRect().top : 0;
+        if (!mark && !anchored && (w.scrollY || w.pageYOffset || 0) > 0) {
             try {
                 mark = d.elementFromPoint(Math.round((w.innerWidth || 0) / 2), 2);
                 if (mark) before = mark.getBoundingClientRect().top;

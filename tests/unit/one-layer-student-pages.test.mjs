@@ -188,16 +188,21 @@ test('3. the class banner and the progress page\'s tabs stay in the page', () =>
 
 test('4. a change above the reading place leaves the reading place where it is', () => {
     const UI = read('ar-app/js/ui-dialogs.js');
-    const run = ({ anchored, scrollY, shift }) => {
+    const run = ({ anchored, scrollY, shift, field }) => {
         const marks = [];
         let top = 300;
         const mark = { isConnected: true, getBoundingClientRect: () => ({ top }) };
         const win = {
-            scrollY, innerWidth: 390, CSS: { supports: (p, v) => anchored && p === 'overflow-anchor' && v === 'auto' },
+            scrollY, innerWidth: 390, innerHeight: 800, CSS: { supports: (p, v) => anchored && p === 'overflow-anchor' && v === 'auto' },
             scrollBy: (x, y) => marks.push(y),
         };
         const doc = {
             elementFromPoint: () => mark,
+            // The blank the student types in, `field` pixels from the top of the view.
+            activeElement: field === undefined ? { tagName: 'BODY' } : {
+                tagName: 'INPUT', isConnected: true,
+                getBoundingClientRect: () => ({ top: field + top - 300, bottom: field + top - 260 }),
+            },
             addEventListener() {},
             getElementById: () => null, createElement: () => ({}), head: { appendChild() {} }, body: { appendChild() {} },
         };
@@ -223,10 +228,25 @@ test('4. a change above the reading place leaves the reading place where it is',
     // At the top of the page the change is in sight: nothing to keep.
     r = run({ anchored: false, scrollY: 0, shift: 64 });
     assert.deepEqual(r.marks, []);
+    // A field in use is held in every browser, and at the top of the page too.
+    for (const anchored of [true, false]) {
+        for (const scrollY of [0, 800]) {
+            r = run({ anchored, scrollY, shift: 64, field: 500 });
+            assert.deepEqual([r.ran, r.out, r.marks], [true, 'done', [64]], `anchored ${anchored}, at ${scrollY}`);
+            assert.deepEqual(run({ anchored, scrollY, shift: 0, field: 500 }).marks, [], 'nothing moved, nothing scrolled');
+        }
+    }
+    // One the student has scrolled away from is not: what they read is.
+    for (const field of [-200, 900]) {
+        assert.deepEqual(run({ anchored: true, scrollY: 800, shift: 64, field }).marks, []);
+        assert.deepEqual(run({ anchored: false, scrollY: 800, shift: 64, field }).marks, [64]);
+    }
     // Used where notices come and go above the reading place.
     for (const [file, re] of [
         ['ar-app/js/ms-states.js', /function keepView\(change\)/],
         ['ar-app/js/collaboration-ui.js', /keep\(\(\) => nudge\.remove\(\)\)/],
         ['ar-app/app.js', /window\.mvKeepView\(\(\) => \{ box\.hidden = true; \}\)/],
+        ['ar-app/app.js', /keep\(\(\) => \{\s*box\.innerHTML = `<p class="wd-tells-lead">/],
+        ['ar-app/app.js', /box\.hidden = false;\s*const msg = box\.querySelector\('\.phase-notice-text'\);\s*if \(msg\) msg\.textContent = text;\s*\}\);/],
     ]) assert.match(read(file), re, file);
 });

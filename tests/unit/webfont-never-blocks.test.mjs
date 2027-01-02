@@ -131,3 +131,18 @@ test('index.html — the student entry point — cannot be frozen by a font', ()
     assert.match(src, /media="print" data-on-load="this\.media='all'"/,
         'the font it does want must stay off the critical path');
 });
+
+// The clue's question stands in Newsreader, which has no Greek letters: in Greek
+// it fell back to Georgia, a third kind of letter beside the page's two. Fails
+// against the unmodified tree.
+test('a Greek text in the scene is never left to a typeface without Greek letters', () => {
+    const css = read('ar-app/scene-viewer.html').match(/<style>[\s\S]*?<\/style>/g).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, name, body]) => [name.trim(), body]);
+    const serif = rules.filter(([, body]) => /font-family:\s*'Newsreader'/.test(body)).map(([name]) => name);
+    assert.deepEqual(serif, ['.fd-q', '.fd-sentence', '.fd-rtext']);
+    const greek = rules.filter(([name, body]) => name.includes(':lang(el)') && /font-family:\s*'Commissioner'/.test(body))
+        .flatMap(([name]) => name.split(',').map((one) => one.trim()));
+    // The sentence to complete is English in the Greek app too, and marked so.
+    assert.match(read('ar-app/js/pages/scene-viewer/controller.js'), /className = 'fd-sentence'; s\.lang = 'en';/);
+    assert.deepEqual(greek, ['.fd-q:lang(el)', '.fd-rtext:lang(el)']);
+});
