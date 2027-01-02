@@ -2346,6 +2346,11 @@
             });
             store.events[REPORT_EVENT + '_consensus'] = envelope(REPORT_EVENT + '_consensus', 'location_consensus',
                 { locationIndex: 0, consensus_reached: true, timestamp: reportAt });
+            // The help its form came with in week 1, logged when the form opened:
+            // Analytics names it beside the report.
+            store.events[REPORT_EVENT + '_help'] = Object.assign(
+                envelope(REPORT_EVENT + '_help', 'scaffolding_selection', { level: 'high', locationIndex: 0 }),
+                { timestamp: new Date(reportAtMs - 30000 - 480 * 1000).toISOString() });
             // The app's own check of the report, which the Grading tab turns
             // into the suggested grade. The numbers are what
             // cases-framework.js gives for the text above.

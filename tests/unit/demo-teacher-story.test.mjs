@@ -376,6 +376,17 @@ test('the report is the week\u2019s form filled in: the Grading tab lines it up 
     assert.equal(ev.data.wordCount, ev.data.responseText.trim().split(/\s+/).length);
 });
 
+test('the sample report names the help it was written with, as the class of week 1 logs it', () => {
+    // Until 2 January 2027 Analytics had a dash there, beside two reports that name theirs.
+    const { store } = seedSample();
+    const ev = Object.values(store.events).find((e) => e.eventType === 'writing_submission');
+    const help = Object.values(store.events).filter((e) => e.eventType === 'scaffolding_selection' && e.sessionId === ev.sessionId);
+    assert.deepEqual(help.map((e) => [e.teamId, e.data.level, e.data.locationIndex]), [['T002', 'high', ev.data.locationIndex]]);
+    const opened = Date.parse(help[0].timestamp);
+    assert.ok(opened < Date.parse(ev.timestamp) - ev.data.timeSpentSeconds * 1000, 'the form opened before the team wrote');
+    assert.ok(opened > Date.parse(store.sessions[ev.sessionId].startTime));
+});
+
 test('seeding again on every page adds nothing and resets nothing', () => {
     const first = seedSample();
     const again = seedSample(first.cells);
