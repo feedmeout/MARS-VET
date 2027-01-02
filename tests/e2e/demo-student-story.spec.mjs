@@ -148,6 +148,61 @@ test('the team block and the writing page give the visitor one line from each te
     await expect(page.locator('#writing-told')).toHaveCount(0);
 });
 
+// Until 2 January 2027 each line that arrived pushed the form down by its own
+// height, 2.5 s apart, under the finger of a visitor who had begun to type. In
+// a class the same was true of a time notice and of a teacher's message.
+for (const [width, height] of [[390, 844], [1280, 800]]) {
+    test(`a teammate's line never moves the blank the visitor types in (${width} px wide)`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await enterAs(page, 'recorder');
+        await shareAll(page, 0);
+        await page.click('#writing-task-btn');
+        await expect(page.locator('#writing-screen')).toHaveClass(/active/);
+        const said = page.locator('#writing-demo-shared li.wd-tell:not(.is-speaking)');
+        await expect(said).toHaveCount(1);
+        const first = page.locator('#structured-response input.template-field').first();
+        await first.click();
+        await first.pressSequentially('Te');
+        // Where the blank stands at every frame, while the other two lines arrive.
+        const moved = page.evaluate(() => new Promise((done) => {
+            const blank = document.activeElement;
+            const before = blank.getBoundingClientRect().top;
+            let most = 0;
+            let lines = 0;
+            const end = performance.now() + 7000;
+            const look = () => {
+                most = Math.max(most, Math.abs(blank.getBoundingClientRect().top - before));
+                lines = document.querySelectorAll('#writing-demo-shared li.wd-tell:not(.is-speaking)').length;
+                if (performance.now() < end) requestAnimationFrame(look); else done({ most, lines, same: document.activeElement === blank });
+            };
+            requestAnimationFrame(look);
+        }));
+        const seen = await moved;
+        expect(seen.lines, 'the other two lines arrived meanwhile').toBe(3);
+        expect(seen.same, 'the visitor is still in the blank').toBe(true);
+        expect(seen.most, 'pixels the blank moved').toBeLessThanOrEqual(1);
+        await page.keyboard.type('am');
+        await expect(first).toHaveValue('Team');
+        // The notices a class gets, at the top of the page and a little further down.
+        for (const from of [0, 60]) {
+            const notice = await page.evaluate((y) => {
+                const blank = document.activeElement;
+                window.scrollTo(0, y);
+                const top = () => Math.round(blank.getBoundingClientRect().top);
+                const at = top();
+                window.app._showPhaseNotice('About 30 seconds left in Report. Next: Reflection. Move on when your team is ready.', 0);
+                const shown = [top() - at, document.getElementById('phase-notice').offsetHeight];
+                window.app._hidePhaseNotice();
+                return { y: window.scrollY, shown, gone: top() - at, same: document.activeElement === blank };
+            }, from);
+            expect(notice.shown[1], 'the notice has its height').toBeGreaterThan(30);
+            expect(Math.abs(notice.shown[0]), `a time notice, ${from} px down`).toBeLessThanOrEqual(1);
+            expect(Math.abs(notice.gone), `and when it goes, ${from} px down`).toBeLessThanOrEqual(1);
+            expect(notice.same).toBe(true);
+        }
+    });
+}
+
 test('at a decision the simulated teammates suggest, then the simulated Recorder confirms the visitor’s suggestion', async ({ page }) => {
     test.setTimeout(60_000);
     await enterAs(page, 'navigator');

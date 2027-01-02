@@ -9066,13 +9066,14 @@ class MARSVETApp {
         }
         this._labelPhaseNoticeClose(box);
         // Placed, and shown, before its words are written: a live region
-        // announces a change to what is already in the document.
+        // announces a change to what is already in the document. The words make
+        // the notice as tall as it is, so they belong to the change.
         keep(() => {
             this._placePhaseNotice(box);
             box.hidden = false;
+            const msg = box.querySelector('.phase-notice-text');
+            if (msg) msg.textContent = text;
         });
-        const msg = box.querySelector('.phase-notice-text');
-        if (msg) msg.textContent = text;
         if (this._phaseNoticeTimer) { clearTimeout(this._phaseNoticeTimer); this._phaseNoticeTimer = null; }
         if (autoHideMs > 0) {
             this._phaseNoticeTimer = setTimeout(() => this._hidePhaseNotice(), autoHideMs);
@@ -13308,9 +13309,13 @@ class MARSVETApp {
         const lead = this._isDesignatedWriter()
             ? t('writing.demoNote', 'Demo: you write for the team.')
             : t('writing.demoTeamShared', 'What your teammates told you');
-        box.innerHTML = `<p class="wd-tells-lead">${this.escapeHTML(lead)}</p>`
-            + (items.length ? `<ul class="wd-tells-list">${items.join('')}</ul>` : '');
-        if (!old) area.parentNode.insertBefore(box, area);
+        // A line that arrives while the visitor types leaves their blank where it is.
+        const keep = (change) => (typeof window.mvKeepView === 'function' ? window.mvKeepView(change) : change());
+        keep(() => {
+            box.innerHTML = `<p class="wd-tells-lead">${this.escapeHTML(lead)}</p>`
+                + (items.length ? `<ul class="wd-tells-list">${items.join('')}</ul>` : '');
+            if (!old) area.parentNode.insertBefore(box, area);
+        });
     }
 
     /** Stop a pending line of the demo's team (a new station, a page that left the demo). @private */
