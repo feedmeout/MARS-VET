@@ -11,6 +11,9 @@
  * centred under an icon keeps its centred look, justified with its last
  * line centred.
  *
+ * English words stay whole on every one of these screens: Greek may break at
+ * syllables, and an English text inside a Greek block must not inherit that.
+ *
  * The Help tab's role table is checked too: each role's icon and name on
  * one line, as the Critic's is (on a phone the
  * Navigator's, the Narrator's and the Recorder's icons must not stand over their
@@ -69,9 +72,23 @@ function ragged() {
     return out;
 }
 
+/** Every text marked as English whose words the browser may break at syllables. */
+function splittable() {
+    const out = new Set();
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+        const el = n.parentElement;
+        const marked = el && el.closest('[lang]');
+        if (!marked || !/^en/.test(marked.lang) || !/[a-z]{4}/i.test(n.textContent)) continue;
+        if (getComputedStyle(el).hyphens === 'auto') out.add(`${el.tagName.toLowerCase()}.${el.className}: ${n.textContent.trim().slice(0, 40)}`);
+    }
+    return [...out];
+}
+
 async function allJustified(page, where) {
     await settled(page);
     expect(await page.evaluate(ragged), `${where}: running text left ragged`).toEqual([]);
+    expect(await page.evaluate(splittable), `${where}: English words that may be split`).toEqual([]);
 }
 
 for (const lang of ['el', 'en']) {
@@ -174,4 +191,22 @@ test('the Help tab\'s role table puts each role\'s icon and name on one line', a
         wide: td.getBoundingClientRect().width > table.getBoundingClientRect().width - 2,
     })));
     expect(duties).toEqual(Array(4).fill({ under: true, wide: true }));
+});
+
+test('on a phone each answer of the grading key stands under its label, as wide as the row', async ({ page }) => {
+    await page.goto('/demo.html');
+    await page.locator('button[data-lang="el"]').click();
+    await page.locator('a.teacher').click();
+    await page.waitForURL(/\/hub\.html$/);
+    await page.locator('.mc-class-btn').filter({ hasText: /HVAC/ }).first().click();
+    await page.evaluate(() => window.mcV2ShowTab('grading'));
+    await expect(page.locator('.mc-key-wrote').first()).toBeVisible({ timeout: 20_000 });
+    // Beside its label an answer had 110 to 180 px, and its justified words
+    // stood up to 4 em apart.
+    const seen = await page.locator('.mc-key-pairs').evaluateAll((all) => all.flatMap((pairs) => [...pairs.querySelectorAll('.mc-key-wrote, .mc-key-expected')].map((v) => ({
+        under: v.getBoundingClientRect().top >= v.previousElementSibling.getBoundingClientRect().bottom - 1,
+        wide: v.getBoundingClientRect().width > pairs.getBoundingClientRect().width - 2,
+    }))));
+    expect(seen.length).toBeGreaterThan(4);
+    expect(seen.filter((x) => !x.under || !x.wide)).toEqual([]);
 });

@@ -13,7 +13,8 @@
  *     analytics page; the shared dialog.
  *  2. A sentence set centred under an icon or a control keeps its centred look:
  *     justified, its last line centred.
- *  3. Greek may break at syllables (:lang(el) only); English words never.
+ *  3. Greek may break at syllables (:lang(el) only); English words never, an English
+ *     text inside a Greek block included: one rule in lang-switch.css keeps it whole.
  *  4. The Help tab's role table: each role's icon and name on one line, as the Critic's
  *     always was, and the duties justified.
  *  5. Nothing interactive is justified.
@@ -127,6 +128,17 @@ test('3. only Greek breaks at syllables', () => {
             if (!/(^|[;\s])hyphens:\s*auto/.test(r.body)) continue;
             for (const s of r.sel) assert.match(s, /:lang\(el\)/, `${file}: ${s} hyphenates outside Greek`);
         }
+    }
+});
+
+test('3b. English inside a Greek block does not inherit the Greek\'s syllable breaks', () => {
+    const whole = rules(read('ar-app/lang-switch.css')).find((r) => r.sel.includes('[lang="en"]'));
+    assert.ok(whole, 'lang-switch.css: a rule for English');
+    assert.match(whole.body, /(^|[;\s])hyphens:\s*manual/);
+    assert.match(whole.body, /-webkit-hyphens:\s*manual/, 'Safari on older iPhones');
+    // The pages that show English beside Greek carry that sheet.
+    for (const page of ['index', 'hub', 'scene-viewer', 'teacher-dashboard/index', 'analytics/teacher-dashboard']) {
+        assert.match(read(`ar-app/${page}.html`), /<link rel="stylesheet" href="(\.\.\/)?lang-switch\.css/, `${page}.html`);
     }
 });
 

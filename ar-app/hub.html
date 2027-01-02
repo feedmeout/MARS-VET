@@ -446,6 +446,13 @@
             font-size: 0.82rem;
             overflow-wrap: anywhere;
         }
+        /* On a phone an answer stands under its label, as wide as the row:
+           beside it the column had 110 to 180 px, and the justified words of
+           an answer stood far apart. */
+        @media (max-width: 599px) {
+            .mc-key-pairs { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+            .mc-key-pairs > :not(.mc-key-tag) + .mc-key-tag { margin-top: 4px; }
+        }
 
         .mc-key-tag {
             font-size: 0.75rem;

@@ -3,6 +3,7 @@
  * Both options shown, the one in use marked (aria-pressed="true"), each
  * option at least 44 px high and wide. A stylesheet, so the switch is drawn
  * from the first paint on every page, before any script runs.
+ * At the end, the rule that keeps English words whole on every page.
  */
 .mv-lang-switch {
     display: inline-flex;
@@ -61,3 +62,9 @@
 .mv-lang-switch--dark .mv-lang-opt[aria-pressed="true"] { background: #F7F9FB; color: #121A24; }
 .ar-header .mv-lang-opt:focus-visible,
 .mv-lang-switch--dark .mv-lang-opt:focus-visible { outline-color: #8FB3D9; }
+
+/* English words stay whole on a Greek page too. Greek running text may break
+   at syllables, and a text inside such a block inherits that: the team's
+   report and the key under Grading, a looked-up word in the monitor, a word's
+   example sentence. */
+[lang="en"] { -webkit-hyphens: manual; hyphens: manual; }
